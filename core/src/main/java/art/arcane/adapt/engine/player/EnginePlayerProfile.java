@@ -3,8 +3,10 @@ package art.arcane.adapt.engine.player;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.event.DiscoveryEvent;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.player.DiscoveryKind;
+import art.arcane.adapt.api.player.DiscoverySubject;
 import art.arcane.adapt.api.player.LearnOptions;
 import art.arcane.adapt.api.player.LearnResult;
 import art.arcane.adapt.api.player.MutationResult;
@@ -29,6 +31,7 @@ import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.common.scheduling.Tasks;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -381,9 +384,35 @@ public final class EnginePlayerProfile implements PlayerProfile {
 
   @Override
   public boolean discover(DiscoveryKind kind, String key) {
+    return recordDiscovery(kind, key, null);
+  }
+
+  @Override
+  public boolean discover(DiscoveryKind kind, String key, @Nullable DiscoverySubject subject) {
+    requireOwner();
+    if (subject != null && subject.kind() != kind) {
+      throw new IllegalArgumentException("Discovery subject does not match " + kind);
+    }
+    return recordDiscovery(kind, key, subject);
+  }
+
+  @Override
+  public List<String> discoveries(DiscoveryKind kind) {
+    return List.copyOf(discoveryHistory(kind).getSeen());
+  }
+
+  private boolean recordDiscovery(DiscoveryKind kind, String key, @Nullable DiscoverySubject subject) {
     Objects.requireNonNull(key, "key");
+    if (!discoveryHistory(kind).isNewDiscovery(key)) return false;
+    if (isReady() && PlayerApi.listening(DiscoveryEvent.class)) {
+      PlayerApi.post(new DiscoveryEvent(player(), kind, key, subject));
+    }
+    return true;
+  }
+
+  private Discovery<String> discoveryHistory(DiscoveryKind kind) {
     PlayerData data = data();
-    Discovery<String> seen = switch (Objects.requireNonNull(kind, "kind")) {
+    return switch (Objects.requireNonNull(kind, "kind")) {
       case BLOCK -> data.getSeenBlocks();
       case ITEM -> data.getSeenItems();
       case RECIPE -> data.getSeenRecipes();
@@ -396,7 +425,6 @@ public final class EnginePlayerProfile implements PlayerProfile {
       case POTION_EFFECT -> data.getSeenPotionEffects();
       case BIOME -> data.getSeenBiomes();
     };
-    return seen.isNewDiscovery(key);
   }
 
   @Override

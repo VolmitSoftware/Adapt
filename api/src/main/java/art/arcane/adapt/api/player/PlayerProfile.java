@@ -4,6 +4,7 @@ import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
@@ -181,6 +182,14 @@ public interface PlayerProfile {
    */
   @ApiStatus.Experimental
   boolean discover(DiscoveryKind kind, String key);
+
+  /** Records a discovery with an optional live subject for its event. Call on the owning thread. */
+  @ApiStatus.Experimental
+  boolean discover(DiscoveryKind kind, String key, @Nullable DiscoverySubject subject);
+
+  /** An immutable snapshot of the saved keys in this category. Read on the owning thread. */
+  @ApiStatus.Experimental
+  List<String> discoveries(DiscoveryKind kind);
 
   /** Records that the player entered the chunk; true when they had never entered it before. */
   @ApiStatus.Experimental

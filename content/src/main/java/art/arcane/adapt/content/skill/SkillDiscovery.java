@@ -34,6 +34,7 @@ import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.player.DiscoveryKind;
+import art.arcane.adapt.api.player.DiscoverySubject;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
@@ -341,7 +342,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     if (playerData == null) {
       return;
     }
-    if (playerData.discover(DiscoveryKind.BLOCK, bd.asString())) {
+    if (playerData.discover(DiscoveryKind.BLOCK, bd.asString(), new DiscoverySubject.Block(l))) {
       double value = getValue(bd);
       discovered.award(p, getConfig().discoverBlockBaseXP + (value * getConfig().discoverBlockValueXPMultiplier));
       addStat(p, "discovery.blocks", 1);
@@ -383,11 +384,16 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   }
 
   public void seeItem(PlayerRef p, Id bd) {
+    seeItem(p, bd, null);
+  }
+
+  private void seeItem(PlayerRef p, Id bd, ItemRef stack) {
     PlayerProfile playerData = getPlayer(p);
     if (playerData == null) {
       return;
     }
-    if (playerData.discover(DiscoveryKind.ITEM, DiscoveryNames.enumName(bd))) {
+    var subject = stack == null ? null : new DiscoverySubject.Item(stack);
+    if (playerData.discover(DiscoveryKind.ITEM, DiscoveryNames.enumName(bd), subject)) {
       discovered.award(p, getConfig().discoverItemBaseXP + (getValue(bd) * getConfig().discoverItemValueXPMultiplier));
       addStat(p, "discovery.items", 1);
       found(p, p.location(), false);
@@ -395,7 +401,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   }
 
   public void seeItem(PlayerRef p, ItemRef bd) {
-    seeItem(p, bd.type());
+    seeItem(p, bd.type(), bd);
     Map<Id, Integer> m = bd.enchantments();
 
     for (Id i : m.keySet()) {
@@ -431,7 +437,8 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     if (playerData == null) {
       return;
     }
-    if (playerData.discover(DiscoveryKind.MOB, bd.type() == null ? UNKNOWN_ENTITY_TYPE : DiscoveryNames.enumName(bd.type()))) {
+    if (playerData.discover(DiscoveryKind.MOB, bd.type() == null ? UNKNOWN_ENTITY_TYPE : DiscoveryNames.enumName(bd.type()),
+        new DiscoverySubject.Mob(bd))) {
       discovered.award(p, getConfig().discoverEntityTypeXP);
       addStat(p, "discovery.mobs", 1);
       found(p, p.location(), false);

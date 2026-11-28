@@ -6,12 +6,14 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.event.AdaptationLearnEvent;
 import art.arcane.adapt.api.event.AdaptationUnlearnEvent;
+import art.arcane.adapt.api.event.DiscoveryEvent;
 import art.arcane.adapt.api.event.KnowledgeEvent;
 import art.arcane.adapt.api.event.SkillLevelUpEvent;
 import art.arcane.adapt.api.event.SkillMutateEvent;
 import art.arcane.adapt.api.event.SkillUnmutateEvent;
 import art.arcane.adapt.api.event.SkillXpEvent;
 import art.arcane.adapt.api.mutation.SkillPair;
+import art.arcane.adapt.api.player.DiscoveryKind;
 import art.arcane.adapt.api.player.LearnOptions;
 import art.arcane.adapt.api.player.LearnResult;
 import art.arcane.adapt.api.player.MutationResult;
@@ -80,6 +82,24 @@ class PlayerProfileTest {
   void stop() {
     adapt.close();
     assertThat(adapt.handlerFailures()).isEmpty();
+  }
+
+  @Test
+  void discoveryFiresOnceAndPublishesAnImmutableSnapshot() {
+    var itemKind = DiscoveryKind.ITEM;
+    var eventType = DiscoveryEvent.class;
+    listen(eventType, event -> assertThat(profile.discoveries(itemKind)).contains(event.key()));
+
+    assertThat(profile.discover(itemKind, "QUARTZ")).isTrue();
+    assertThat(profile.discover(itemKind, "QUARTZ")).isFalse();
+    List<String> saved = profile.discoveries(itemKind);
+    assertThat(saved).containsExactly("QUARTZ");
+    assertThatThrownBy(() -> saved.add("DIAMOND")).isInstanceOf(UnsupportedOperationException.class);
+    assertThat(only(eventType).player()).isEqualTo(player);
+
+    assertThat(profile.discover(itemKind, "DIAMOND")).isTrue();
+    assertThat(saved).containsExactly("QUARTZ");
+    assertThat(profile.discoveries(itemKind)).containsExactly("QUARTZ", "DIAMOND");
   }
 
   @Test
