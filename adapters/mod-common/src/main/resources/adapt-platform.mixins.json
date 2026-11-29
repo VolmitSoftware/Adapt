@@ -29,13 +29,15 @@
     "MushroomCowAccess",
     "PlayerAccess",
     "ProjectileAccess",
+    "ResourcePackResponseMixin",
     "ServerPlayerDataMixin",
     "SpectralArrowAccess",
     "UiPayloadOrderMixin",
     "VillagerAccess"
   ],
   "client": [
-    "client.UiPayloadClientOrderMixin"
+    "client.UiPayloadClientOrderMixin",
+    "client.SkinMenuScreensMixin"
   ],
   "injectors": {
     "defaultRequire": 1

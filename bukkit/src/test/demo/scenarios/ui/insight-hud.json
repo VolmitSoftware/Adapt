@@ -1,0 +1,25 @@
+{
+  "set": "discovery-pasture",
+  "level": 0,
+  "grants": ["adapt claim-skill discovery 30 player={actor}", "adaptqa demo learn {actor} adapt:discovery/insight 5"],
+  "pre": [
+    "execute at {actor} run tp {actor} ~ ~ ~2.5 180 0",
+    "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+    "execute at {actor} run data merge entity @e[type=minecraft:pig,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [{"verb": "look", "yaw": 0, "pitch": 5}],
+  "expect": {"visual": "Aiming at the cow and then the pig opens the native Insight plate over each head with its details, and it folds away when the crosshair leaves."},
+  "maxTicks": 360,
+  "beats": [
+    {"verb": "wait", "ticks": 20},
+    {"verb": "lookAt", "offset": [-1.0, 0.7, -1.8], "ticks": 20},
+    {"verb": "wait", "ticks": 80},
+    {"verb": "lookAt", "offset": [2.0, 0.45, -1.8], "ticks": 20},
+    {"verb": "wait", "ticks": 80},
+    {"verb": "lookAt", "offset": [-1.0, 0.7, -1.8], "ticks": 20},
+    {"verb": "wait", "ticks": 40}
+  ],
+  "assert": [
+    {"probe": "ui", "path": ["insight", "plate", "w"], "op": "after>=", "value": 1, "text": "the Insight plate is drawn over the creature in the crosshair"}
+  ]
+}

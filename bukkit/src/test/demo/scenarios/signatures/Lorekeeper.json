@@ -1,0 +1,57 @@
+{
+  "set": "arena",
+  "level": 3,
+  "pre": [
+    "item replace entity {actor} weapon.mainhand with minecraft:air",
+    "execute at {actor} run setblock ~ ~ ~-2 minecraft:chest[facing=south]{LootTable:\"minecraft:chests/stronghold_library\"}"
+  ],
+  "prelude": [
+    {
+      "verb": "lookAt",
+      "offset": [
+        0.5,
+        0.5,
+        -1.5
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 10
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "click",
+      "key": "use"
+    },
+    {
+      "verb": "wait",
+      "ticks": 50
+    },
+    {
+      "verb": "window",
+      "action": "close"
+    },
+    {
+      "verb": "wait",
+      "ticks": 5
+    }
+  ],
+  "expect": {
+    "visual": "Opening a fresh library chest for the first time rolls its enchanted book one level higher, with a burst of enchant sparks over the chest."
+  },
+  "maxTicks": 300,
+  "assert": [
+    {
+      "probe": "command",
+      "command": "execute at {actor} if items block ~ ~ ~-2 container.* minecraft:enchanted_book",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the opened loot chest holds an enchanted book the Lorekeeper raised"
+    }
+  ]
+}

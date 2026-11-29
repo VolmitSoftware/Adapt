@@ -33,7 +33,7 @@ class MutatedTextTest {
    * intended text change. Pair texts and signatures are checked against the composed adaptations below, so adding one
    * does not change this.
    */
-  private static final String ENGLISH_DIGEST = "fb5c5df69b73e6d30796968881860354191633277601b0777f3a8b6666c1473b";
+  private static final String ENGLISH_DIGEST = "123851bfabeb688ed179f39370621a836d30a333f6ee3be1dc2a96ef23b6f405";
   /** The built-in skills in the order of the mutation plan, which the digest is taken in. */
   private static final List<String> PLAN = List.of("swords", "axes", "unarmed", "ranged", "blocking", "stealth", "hunter",
       "tragoul", "agility", "kinetics", "rift", "chronos", "pickaxe", "excavation", "herbalism", "architect", "crafting",

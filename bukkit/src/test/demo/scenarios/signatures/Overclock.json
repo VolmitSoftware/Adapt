@@ -1,0 +1,76 @@
+{
+  "set": "arena",
+  "level": 3,
+  "pre": [
+    "adapt claim-adaptation adapt:golem/animus_binding 5 force=true player={actor}",
+    "item replace entity {actor} weapon.mainhand with minecraft:clock",
+    "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
+    "execute at {actor} run summon minecraft:snow_golem ~ ~ ~-2.5 {Tags:[\"gb\"],Rotation:[0.0f,0.0f],NoAI:1b}",
+    "adaptqa demo bind {actor} gb blank"
+  ],
+  "prelude": [
+    {
+      "verb": "slot",
+      "index": 0
+    },
+    {
+      "verb": "lookAt",
+      "offset": [
+        0.5,
+        1.0,
+        -2.5
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 10
+    },
+    {
+      "verb": "press",
+      "hold": [
+        "sneak"
+      ],
+      "ticks": 12
+    },
+    {
+      "verb": "wait",
+      "ticks": 4
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "click",
+      "key": "swapHands"
+    },
+    {
+      "verb": "wait",
+      "ticks": 20
+    }
+  ],
+  "expect": {
+    "visual": "The clock gesture beside a bound golem overclocks it: electric sparks gather and the chrono bottle loses a minute of stored time."
+  },
+  "maxTicks": 300,
+  "assert": [
+    {
+      "probe": "fired",
+      "adaptation": "{adaptation}",
+      "op": "changed",
+      "text": "the clock gesture beside the golem fires the Overclock"
+    },
+    {
+      "probe": "snapshot",
+      "path": [
+        "chronos",
+        "storedSeconds"
+      ],
+      "op": "delta<=",
+      "value": -60,
+      "text": "the overclock spends 60 seconds of stored bottle time"
+    }
+  ]
+}

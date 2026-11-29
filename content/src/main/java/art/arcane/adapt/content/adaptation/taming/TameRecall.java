@@ -263,7 +263,7 @@ public final class TameRecall {
       scan.player.setFoodLevel(Math.max(0, scan.player.foodLevel() - scan.hungerCost));
     }
 
-    TamingBeastRecall.recallFx(owner, from, safe);
+    TamingBeastRecall.recallFx(owner, scan.player, from, safe);
     onRecall.accept(scan.player);
   }
 

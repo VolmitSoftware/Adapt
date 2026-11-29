@@ -229,7 +229,7 @@ class HarvesterCoreBehaviorTest extends AdaptTestBase {
     assertThat(field.age(2, 64, 2)).isEqualTo(4);
     assertThat(chest[4].amount()).isEqualTo(4);
     verify(core).tended(GOLEM, NOW);
-    feedback.verify(() -> HarvestFeedback.play(eq(core), any(Loc.class), eq(HarvestFeedback.Kind.TEND)));
+    feedback.verify(() -> HarvestFeedback.play(eq(core), any(), any(Loc.class), eq(HarvestFeedback.Kind.TEND)));
   }
 
   @Test
@@ -313,7 +313,7 @@ class HarvesterCoreBehaviorTest extends AdaptTestBase {
 
     assertThat(field.type(1, 64, 0)).isEqualTo(Id.minecraft("wheat"));
     assertThat(field.type(2, 64, 0)).isEqualTo(Id.minecraft("air"));
-    feedback.verify(() -> HarvestFeedback.play(eq(core), any(Loc.class), eq(HarvestFeedback.Kind.PLANT)));
+    feedback.verify(() -> HarvestFeedback.play(eq(core), any(), any(Loc.class), eq(HarvestFeedback.Kind.PLANT)));
   }
 
   @Test

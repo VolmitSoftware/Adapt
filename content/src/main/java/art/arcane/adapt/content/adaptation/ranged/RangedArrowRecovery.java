@@ -7,6 +7,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -103,7 +104,7 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
     deliverRecoveredArrow(shooter, AdaptApi.platform().host().items().create(RangedProjectiles.ARROW, 1));
     addStat(shooter, "ranged.arrow-recovery.arrows-recovered", 1);
     Loc eye = shooter.eyeLocation();
-    fx(impact, FxPriority.AMBIENT)
+    fx(impact, FxPriority.AMBIENT, FxKind.AESTHETIC, shooter)
         .dustBurst(new Rgb(120, 220, 90), 5, 0.2D, 0.9F)
         .line(Particles.ENCHANT, eye.x(), eye.y(), eye.z(), 4)
         .chord(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.4F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.3F, 1.8F);

@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuPaging;
 import art.arcane.adapt.platform.menu.MenuRole;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -28,6 +29,7 @@ import java.util.Objects;
 
 
 final class SorterFetchGui {
+  static final String SKIN = "golemancy:fetch";
   private static final List<Integer> AMOUNTS = List.of(1, 8, 16, 32, 64);
   private static final int DEFAULT_AMOUNT = 64;
   private static final int LEFT_EDGE = -4;
@@ -98,10 +100,14 @@ final class SorterFetchGui {
       window.setViewportHeight(plan.rows());
       window.setLayout(MenuLayout.LIST);
       window.setPaging(new MenuPaging(current, plan.pageCount(), listing.size()));
+      window.setSkin(SKIN);
       if (listing.isEmpty()) {
+        String empty = Text.key("adapt.golemancy.sorter_core.fetch_empty").resolve();
         window.setElement(0, 0, GolemTheme.element("fetch-empty", Id.minecraft("paper"), "gui", "golemancy", "fetch_empty")
-            .setName(TextFormat.GRAY + Text.key("adapt.golemancy.sorter_core.fetch_empty").resolve())
+            .setName(TextFormat.GRAY + empty)
+            .setCell(MenuSkin.Cell.of(MenuSkin.Role.NONE))
             .setRole(MenuRole.INFO));
+        window.setLabel("empty", LEFT_EDGE, RIGHT_EDGE, 0, empty, MenuSkin.Tone.IDLE, MenuSkin.Align.CENTER);
       }
       for (int index = start; index < end; index++) {
         int slot = index - start;
@@ -152,11 +158,12 @@ final class SorterFetchGui {
       int choice = AMOUNTS.get(index);
       boolean selected = choice == amount;
       window.setElement(GolemLayout.centeredPosition(index, AMOUNTS.size()), row,
-          GolemTheme.element("fetch-amount-" + choice, selected ? Id.minecraft("lime_stained_glass_pane") : Id.minecraft("white_stained_glass_pane"),
+          GolemTheme.element("fetch-amount-" + choice, Id.minecraft("gold_nugget"),
                   "gui", "golemancy", "fetch", selected ? "amount_selected" : "amount_available")
               .setName((selected ? TextFormat.GREEN : TextFormat.WHITE) + Text.key("adapt.golemancy.sorter_core.fetch_amount").withMarkup("amount", String.valueOf(choice)).resolve())
               .setCount(choice)
               .setEnchanted(selected)
+              .setCell(new MenuSkin.Cell(MenuSkin.Role.BUTTON, selected ? MenuSkin.Tone.ACTIVE : MenuSkin.Tone.PLAIN, ""))
               .onLeftClick(clicked -> render(player, key, listing, page, choice))
               .setRole(MenuRole.ENTRY)
               .setValue(selected ? Text.key("adapt.golemancy.gui.channel_selected").resolve() : ""));

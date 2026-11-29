@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -90,7 +91,7 @@ public class Witherblade extends SkillUpgrade<Witherblade.Config> {
     cue(player, MutationCue.FIGHT);
     LingeringSound lingering = linger(target);
     AdaptApi.scheduler().runEntity(target, lingering::stop, durationTicks);
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT)
+    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .dustBurst(ASH, 10, 0.3D, 1.1F)
         .particle(Particles.SMOKE, 4, 0, 0, 0, 0.05D, 0.02D);
   }

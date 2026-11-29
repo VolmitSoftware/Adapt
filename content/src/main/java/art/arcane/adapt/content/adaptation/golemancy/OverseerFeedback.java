@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -21,15 +22,15 @@ final class OverseerFeedback {
   }
 
   static void cycled(Adaptation<?> source, PlayerRef owner) {
-    Fx.now(source, owner, FxPriority.GAMEPLAY).only(owner).sound(Sounds.UI_BUTTON_CLICK, CYCLE_VOLUME, CYCLE_PITCH);
+    Fx.now(source, owner, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, owner).only(owner).sound(Sounds.UI_BUTTON_CLICK, CYCLE_VOLUME, CYCLE_PITCH);
   }
 
   static void sent(Adaptation<?> source, PlayerRef owner, GolemSignal signal) {
-    Fx.now(source, owner, FxPriority.GAMEPLAY).only(owner).sound(Sounds.BLOCK_NOTE_BLOCK_CHIME, CHIME_VOLUME, pitch(signal));
+    Fx.now(source, owner, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, owner).only(owner).sound(Sounds.BLOCK_NOTE_BLOCK_CHIME, CHIME_VOLUME, pitch(signal));
   }
 
-  static void pulse(Adaptation<?> source, EntityRef golem) {
-    Fx.now(source, golem, FxPriority.AMBIENT).ring(Particles.END_ROD, PULSE_RADIUS, PULSE_POINTS, golem.height() * PULSE_LIFT);
+  static void pulse(Adaptation<?> source, PlayerRef owner, EntityRef golem) {
+    Fx.now(source, golem, FxPriority.AMBIENT, FxKind.FUNCTIONAL, owner).ring(Particles.END_ROD, PULSE_RADIUS, PULSE_POINTS, golem.height() * PULSE_LIFT);
   }
 
   static float pitch(GolemSignal signal) {

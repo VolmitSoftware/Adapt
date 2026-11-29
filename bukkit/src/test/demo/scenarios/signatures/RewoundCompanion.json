@@ -1,0 +1,73 @@
+{
+  "set": "taming-yard",
+  "level": 3,
+  "claim": false,
+  "pre": [
+    "execute at {actor} run kill @e[type=minecraft:wolf,distance=..48]",
+    "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~1.5 {Tags:[\"rc_pet\"],Sitting:1b,Rotation:[180.0f,0.0f]}",
+    "execute at {actor} as @e[tag=rc_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
+    "execute at {actor} as @e[tag=rc_pet,distance=..24] run attribute @s minecraft:max_health base set 40",
+    "execute at {actor} as @e[tag=rc_pet,distance=..24] run data merge entity @s {Health:40.0f}"
+  ],
+  "prelude": [
+    {
+      "verb": "look",
+      "yaw": 150,
+      "pitch": 10
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 20
+    },
+    {
+      "verb": "command",
+      "text": "damage @e[type=minecraft:wolf,tag=rc_pet,limit=1] 10 minecraft:generic"
+    },
+    {
+      "verb": "wait",
+      "ticks": 25
+    },
+    {
+      "verb": "command",
+      "text": "execute at {actor} run tp @e[tag=rc_pet,limit=1] ~-6 ~ ~-5"
+    },
+    {
+      "verb": "wait",
+      "ticks": 25
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "command",
+      "text": "damage @e[type=minecraft:wolf,tag=rc_pet,limit=1] 100 minecraft:generic"
+    },
+    {
+      "verb": "wait",
+      "ticks": 40
+    }
+  ],
+  "expect": {
+    "visual": "A killing blow on the wolf rewinds it to where it stood before, at full health, instead of dying."
+  },
+  "maxTicks": 220,
+  "assert": [
+    {
+      "probe": "command",
+      "command": "execute as @e[type=minecraft:wolf,tag=rc_pet,limit=1] run data get entity @s Health",
+      "op": "match",
+      "value": "entity data: 40(\\.0+)?f$",
+      "text": "the wolf survives the killing blow at the 40 health it had earlier"
+    },
+    {
+      "probe": "command",
+      "command": "execute at {actor} if entity @e[type=minecraft:wolf,tag=rc_pet,distance=..3.5]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the wolf is back beside the owner where it stood, not at the spot it was moved to"
+    }
+  ]
+}

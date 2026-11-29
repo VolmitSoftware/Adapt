@@ -19,9 +19,9 @@ public final class PortableStations {
 
   /** What the owner shows when a station is refused for hunger or opens. */
   public interface Feedback {
-    void hungry(Loc handTip);
+    void hungry(PlayerRef p, Loc handTip);
 
-    void opened(Loc handTip);
+    void opened(PlayerRef p, Loc handTip);
   }
 
   public static CraftingStation station(Id type) {
@@ -46,7 +46,7 @@ public final class PortableStations {
   public boolean open(PlayerRef p, Id item, CraftingStation station, int cooldownTicks, int hungerCost, Feedback feedback) {
     Loc handTip = p.eyeLocation().add(p.location().direction().multiply(0.8D));
     if (hungerCost > 0 && p.foodLevel() < hungerCost) {
-      feedback.hungry(handTip);
+      feedback.hungry(p, handTip);
       return false;
     }
 
@@ -56,7 +56,7 @@ public final class PortableStations {
 
     p.setCooldown(item, cooldownTicks);
     HudStatus.cooldown(p, owner, cooldownTicks * MILLIS_PER_TICK);
-    feedback.opened(handTip);
+    feedback.opened(p, handTip);
     p.openStation(station);
     return true;
   }

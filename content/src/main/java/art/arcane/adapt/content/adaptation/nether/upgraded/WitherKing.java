@@ -108,7 +108,7 @@ public class WitherKing extends SkillUpgrade<WitherKing.Config> {
     }
 
     withActiveLevel(p, (int level) -> {
-      NetherSkeletonHarvest.harvest(this, e, getBonusBones(level), getBonusCoal(level), getSkullChance(level));
+      NetherSkeletonHarvest.harvest(this, p, e, getBonusBones(level), getBonusCoal(level), getSkullChance(level));
       xpOn(p, e.entity(), getConfig().xpPerHarvest);
       cue(p, MutationCue.WORK);
     });

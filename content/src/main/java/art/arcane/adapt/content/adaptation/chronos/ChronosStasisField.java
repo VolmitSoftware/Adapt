@@ -31,6 +31,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -223,7 +224,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   private void emitDeploy(PlayerRef player, ChronosStasis.StasisBubble bubble, int level) {
     Loc center = stasis.center(bubble);
     if ((getConfig().playClockSounds && preferenceEnabled(player, CLOCK_SOUNDS))) {
-      ChronosSoundFX.playTimeBombDetonate(center);
+      ChronosSoundFX.playTimeBombDetonate(this, player, center);
     }
     stasis.castFx(bubble);
     addStat(player, "chronos.stasis-field.casts", 1D);
@@ -232,12 +233,12 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
 
   /** The flash, ring and expanding dome of a fresh bubble. */
   public static void castFx(Adaptation<?> owner, Loc center, double radius) {
-    Fx.now(owner, center, FxPriority.GAMEPLAY)
+    Fx.now(owner, center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null)
         .particle(Particles.FLASH, 1, 0D, 0D, 0D, 0D, 0D)
         .dustRing(new Rgb(120, 200, 255), radius, 24, 1.2F)
         .chord(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6F, 1.5F,
             Sounds.BLOCK_GLASS_PLACE, 0.5F, 0.7F);
-    FxTimeline.at(owner, center)
+    FxTimeline.at(owner, center, FxKind.FUNCTIONAL, null)
         .duration(4)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(radius + 16D)
@@ -249,8 +250,8 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
         .start();
   }
 
-  public static void freezeFx(Adaptation<?> owner, Loc at) {
-    Fx.now(owner, at, FxPriority.COMBAT)
+  public static void freezeFx(Adaptation<?> owner, Loc at, PlayerRef cause) {
+    Fx.now(owner, at, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .particle(Particles.END_ROD, 3, 0D, 0D, 0D, 0.1D, 0D);
   }
 
@@ -258,7 +259,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   public static void outlineFx(Adaptation<?> owner, Loc center, double radius, int points, long now, BooleanSupplier budget) {
     double spin = ((now % 4_000L) / 4_000D) * Math.PI * 2D;
     double golden = Math.PI * (3D - Math.sqrt(5D));
-    FxEmitter shell = Fx.now(owner, center, FxPriority.AMBIENT);
+    FxEmitter shell = Fx.now(owner, center, FxPriority.AMBIENT, FxKind.FUNCTIONAL, null);
     for (int index = 0; index < points; index++) {
       if (!budget.getAsBoolean()) {
         break;
@@ -282,7 +283,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   }
 
   public static void expiryFx(Adaptation<?> owner, Loc center, double radius) {
-    Fx.now(owner, center, FxPriority.TRANSITION)
+    Fx.now(owner, center, FxPriority.TRANSITION, FxKind.FUNCTIONAL, null)
         .particle(Particles.FLASH, 1, 0D, 0D, 0D, 0D, 0D)
         .particle(Particles.PORTAL, 20, 0D, 0D, 0D, radius * 0.4D, 0.5D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.5F, 0.9F);
@@ -290,7 +291,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
 
   private void playReject(PlayerRef player) {
     if ((getConfig().playClockSounds && preferenceEnabled(player, CLOCK_SOUNDS))) {
-      ChronosSoundFX.playClockReject(player);
+      ChronosSoundFX.playClockReject(this, player);
     }
   }
 

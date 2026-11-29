@@ -26,6 +26,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -214,7 +215,7 @@ public class StealthGhostArmor extends SimpleAdaptation<StealthGhostArmor.Config
     xp(p, damageXP);
     addStat(p, "stealth.ghost-armor.armor-consumed", 1);
     double radius = Math.min(1.6D, 0.8D + (stored * 0.05D));
-    fx(p.location().add(0, 1.0D, 0), FxPriority.COMBAT)
+    fx(p.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .ring(Particles.CRIT, radius, 12, 0)
         .burst(Particles.CRIT, 4, 0.25D)
         .dustBurst(4, 0.4D, 1.0F)
@@ -256,7 +257,7 @@ public class StealthGhostArmor extends SimpleAdaptation<StealthGhostArmor.Config
     session.charged = nowCharged;
     if (nowCharged && !wasCharged) {
       HudStatus.toggle(player.uuid(), this, true);
-      timeline(player).duration(6).priority(FxPriority.TRANSITION).cullRadius(24)
+      timeline(player, FxKind.FUNCTIONAL, player).duration(6).priority(FxPriority.TRANSITION).cullRadius(24)
           .frame((emit, tick, progress) -> {
             emit.ring(Particles.END_ROD, 0.6D, 8, 1.4D + (progress * 0.3D));
             if (tick == 0) {
@@ -270,7 +271,7 @@ public class StealthGhostArmor extends SimpleAdaptation<StealthGhostArmor.Config
       if (wasCharged) {
         HudStatus.clear(player.uuid(), this, HudGlyph.TOGGLE);
       }
-      fx(player.location().add(0, 1.0D, 0), FxPriority.AMBIENT)
+      fx(player.location().add(0, 1.0D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
           .particle(Particles.WAX_ON, 1, 0, 0.3D, 0, 0.1D, 0.01D);
     }
   }

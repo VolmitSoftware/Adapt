@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 from typing import Callable, Protocol
 
+import assertions
 import beats
 import choreography
 import encode
@@ -15,16 +16,22 @@ import proximity
 from studio import BridgeTimeout
 
 PRE_SETTLE_TICKS: int = 60
+# The client sends its rotation only when it changed since its last packet, and a server teleport does not reset that,
+# so a prelude aiming where the previous take ended never reaches the server. An odd angle first forces the update.
+NUDGE_YAW: float = 13.7
+NUDGE_PITCH: float = -11.3
+NUDGE_TICKS: int = 3
 SETTLE_TICKS: int = 20
 CLEAR_POLL_SECONDS: float = 0.2
 CLEAR_TIMEOUT_SECONDS: float = 5.0
 PROBE_COUNTS: re.Pattern[str] = re.compile(r'refunds=(\d+) golems=(\d+)')
 CLAIM_ACCEPTED: str = '\u00a7x\u00a70\u00a70\u00a7f\u00a7f\u00a70\u00a70'
+CLAIM_SET: re.Pattern[str] = re.compile(r'Set \S+ \S+ to level \d+')
 COLOR_CODES: re.Pattern[str] = re.compile('\u00a7x(?:\u00a7[0-9a-f]){6}|\u00a7.')
 REPLAY_TIMEOUT: float = 60.0
 STOP_STATE_TIMEOUT: float = 30.0
 BRIDGE_RETRY_SECONDS: float = 1.0
-LABELS: dict[str, str] = {'recorded': '[TAKE] ', 'failed': '[FAIL] ', 'skipped': '[SKIP] '}
+LABELS: dict[str, str] = {'recorded': '[TAKE] ', 'failed': '[FAIL] '}
 
 
 class BridgeLost(RuntimeError):
@@ -39,9 +46,6 @@ class RecordStudio(Protocol):
     actor: str
     opponent: str
     opponent_bridge: beats.BridgeClient | None
-
-    def await_tps(self) -> None:
-        ...
 
 
 def wait_ticks_factory(bridge: beats.BridgeClient, record_start: int | None = None, max_ticks: int = 0,
@@ -101,7 +105,7 @@ def wait_replay(game: Path, known: set[Path], timeout: float) -> Path:
 
 def keep_replay(replay: Path, folder: Path, identifier: str) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
-    target: Path = folder / (identifier + '.zip')
+    target: Path = folder / (manifest.file_stem(identifier) + '.zip')
     shutil.move(str(replay), str(target))
     return target
 
@@ -142,6 +146,11 @@ def stop_capture(bridge: beats.BridgeClient) -> dict:
         return state
 
 
+def capture_rate(state: dict) -> float:
+    seconds: float = float(state.get('captureSeconds', 0.0))
+    return int(state.get('captureFrames', 0)) / seconds if seconds > 0 else 0.0
+
+
 def capture_pacing(identifier: str, state: dict) -> str:
     frames: int = int(state.get('captureFrames', 0))
     seconds: float = float(state.get('captureSeconds', 0.0))
@@ -171,8 +180,9 @@ def await_cleared(rcon: beats.RconClient, actor: str, refunds: int) -> None:
 
 
 def claim(rcon: beats.RconClient, actor: str, skill: str, name: str, level: int) -> None:
-    reply: str = rcon.command('adapt claim-adaptation ' + skill + ':' + name + ' ' + str(level) + ' force=true player=' + actor)
-    if CLAIM_ACCEPTED not in reply:
+    target: str = name if ':' in name else skill + ':' + name
+    reply: str = rcon.command('adapt claim-adaptation ' + target + ' ' + str(level) + ' force=true player=' + actor)
+    if CLAIM_ACCEPTED not in reply and CLAIM_SET.search(COLOR_CODES.sub('', reply)) is None:
         raise RuntimeError('The claim of ' + name + ' at level ' + str(level) + ' was refused: ' + COLOR_CODES.sub('', reply).strip())
 
 
@@ -191,9 +201,11 @@ def prepare_take(studio: RecordStudio, entry: choreography.Entry, skill: str) ->
         rcon.command('adaptqa demo park ' + studio.opponent)
     rcon.command('adaptqa demo sparring')
     rcon.command('adapt clear adaptations player=' + actor)
+    for command in entry.grants:
+        rcon.command(beats.fill_names(command, actor, studio.opponent))
     for prerequisite in entry.prerequisites:
         claim(rcon, actor, prerequisite.skill, prerequisite.name, prerequisite.level)
-    if entry.showcase is None:
+    if entry.showcase is None and entry.claim:
         claim(rcon, actor, skill, entry.id, entry.level)
     for command in entry.pre:
         rcon.command(beats.fill_names(command, actor, studio.opponent))
@@ -209,10 +221,6 @@ def release_keys(studio: RecordStudio) -> None:
         studio.opponent_bridge.command('release')
 
 
-def still_records(entry: choreography.Entry) -> list[dict]:
-    return [dataclasses.asdict(still) for still in entry.stills]
-
-
 def take_once(studio: RecordStudio, entry: choreography.Entry, skill: str, attempt: int, output: Path, ffmpeg: Path | None) -> manifest.Take:
     if entry.pov_capture and ffmpeg is None:
         raise RuntimeError(entry.id + ' needs an ffmpeg path for povCapture')
@@ -223,7 +231,10 @@ def take_once(studio: RecordStudio, entry: choreography.Entry, skill: str, attem
                                                    wait_ticks=wait_ticks, events_since=events_since_factory(bridge), opponent=studio.opponent,
                                                    opponent_bridge=studio.opponent_bridge)
     wait_ticks(PRE_SETTLE_TICKS)
+    bridge.command('look', yaw=NUDGE_YAW, pitch=NUDGE_PITCH)
+    wait_ticks(NUDGE_TICKS)
     beats.run_steps(entry.prelude, context)
+    before: list[object] = assertions.capture(entry.assertions, studio.rcon, bridge, studio.actor, 'before')
     known: set[Path] = replay_files(studio.game)
     bridge.command('clear-events')
     start_tick: int = int(bridge.command('record', action='start')['recordStartTick'])
@@ -244,29 +255,42 @@ def take_once(studio: RecordStudio, entry: choreography.Entry, skill: str, attem
     finally:
         release_keys(studio)
     wait_ticks_factory(bridge, on_tick=watch.sample)(SETTLE_TICKS)
+    after: list[object] = assertions.capture(entry.assertions, studio.rcon, bridge, studio.actor, 'after') if entry.assertions else []
     stopped: dict = stop_recording(bridge)
+    capture_fps: float = 0.0
     if entry.pov_capture:
-        print(capture_pacing(entry.id, stop_capture(bridge)), flush=True)
+        paced: dict = stop_capture(bridge)
+        print(capture_pacing(entry.id, paced), flush=True)
+        capture_fps = capture_rate(paced)
     stop_tick: int = int(stopped['recordStopTick'])
     result: evidence.EvidenceResult = evidence.check(stopped.get('events', []), start_tick, stop_tick, entry.expect_sound, entry.expect_particle,
                                                      entry.expect_visual)
     replay: Path = keep_replay(wait_replay(studio.game, known, REPLAY_TIMEOUT), output / 'replays', entry.id)
+    verdict: assertions.Verdict | None = None
+    if entry.assertions:
+        verdict = assertions.judge(entry.assertions, before, after)
+        for line in verdict.lines:
+            print('[ASSERT] ' + entry.id + ' ' + line, flush=True)
     close: tuple[float, float] | None = watch.violation()
     if close is not None:
         print('[PROXIMITY] ' + entry.id + ' ' + watch.series(), flush=True)
-    ok: bool = timeout is None and result.ok and close is None
-    detail: str = timeout if timeout is not None else (proximity.message(close, watch.closest()) if close is not None else result.detail)
+    asserted: bool = verdict is None or verdict.ok
+    ok: bool = timeout is None and result.ok and close is None and asserted
+    detail: str = timeout if timeout is not None else (proximity.message(close, watch.closest()) if close is not None else
+                                                        result.detail if asserted else '; '.join(line for line in verdict.lines if line.startswith('FAIL')))
     camera: dict = placed_camera(entry.camera, studio.origin) if entry.camera is not None else set_info['camera']
     return manifest.Take(id=entry.id, skill=skill, set=entry.set, level=entry.level, replay=str(replay), start_tick=start_tick, stop_tick=stop_tick,
                          evidence_ok=ok, evidence_detail=detail, takes=attempt, camera=camera,
                          actor_uuid=str(stopped.get('uuid', '')), status='recorded' if ok else 'failed', visual=entry.expect_visual or '',
-                         pov_capture=entry.pov_capture, stills=still_records(entry), min_golem_distance=watch.minimum(), min_golem_time=watch.minimum_at())
+                         pov_capture=entry.pov_capture, min_golem_distance=watch.minimum(), min_golem_time=watch.minimum_at(),
+                         assertion_ok=None if verdict is None else verdict.ok, assertion_lines=[] if verdict is None else list(verdict.lines),
+                         marks={name: tick - start_tick for name, tick in bounded.marks.items()}, capture_fps=capture_fps)
 
 
 def unrecorded_take(entry: choreography.Entry, skill: str, attempt: int, status: str, detail: str) -> manifest.Take:
     return manifest.Take(id=entry.id, skill=skill, set=entry.set, level=entry.level, replay='', start_tick=-1, stop_tick=-1, evidence_ok=False,
                          evidence_detail=detail, takes=attempt, camera={}, actor_uuid='', status=status, visual=entry.expect_visual or '',
-                         pov_capture=entry.pov_capture, stills=still_records(entry))
+                         pov_capture=entry.pov_capture)
 
 
 def bridge_answers(bridge: beats.BridgeClient) -> bool:
@@ -288,6 +312,7 @@ def abandon_take(studio: RecordStudio, failure: Exception) -> str:
         raise BridgeLost('Client bridge stopped answering after: ' + str(failure)) from failure
     try:
         release_keys(studio)
+        bridge.command('dismiss')
         state: dict = bridge.state()
         if state.get('recording'):
             stop_recording(bridge)
@@ -309,24 +334,3 @@ def shoot(studio: RecordStudio, entry: choreography.Entry, skill: str, retakes: 
             return take
         attempt += 1
 
-
-def distance_note(take: manifest.Take) -> str:
-    if take.min_golem_distance is None:
-        return ''
-    return ' min_golem_distance=' + format(take.min_golem_distance, '.2f') + (' at ' + format(take.min_golem_time, 'g') + 's' if take.min_golem_time is not None else '')
-
-
-def record(studio: RecordStudio, entries: dict[str, choreography.Entry], ids: list[str], manifest_path: Path, skill: str, retakes: int = 3,
-           ffmpeg: Path | None = None) -> dict[str, manifest.Take]:
-    if retakes < 1:
-        raise ValueError('retakes must be at least 1')
-    takes: dict[str, manifest.Take] = manifest.load(manifest_path)
-    if any(not entries[identifier].skip for identifier in ids):
-        studio.await_tps()
-    for identifier in ids:
-        entry: choreography.Entry = entries[identifier]
-        take: manifest.Take = unrecorded_take(entry, skill, 0, 'skipped', entry.skip) if entry.skip else shoot(studio, entry, skill, retakes, manifest_path.parent, ffmpeg)
-        takes[identifier] = take
-        manifest.save(manifest_path, takes)
-        print(LABELS[take.status] + identifier + ' ' + take.evidence_detail + distance_note(take) + ' (takes=' + str(take.takes) + ')', flush=True)
-    return takes

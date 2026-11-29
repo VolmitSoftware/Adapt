@@ -116,7 +116,7 @@ public final class GolemHandle {
   }
 
   public boolean equip(GolemEquipmentSlot slot, ItemRef item) {
-    if (retired || !entity.isValid() || body() != GolemBody.BONE || item.amount() != 1 || !slot.accepts(item.type())
+    if (retired || !entity.isValid() || body() != GolemBody.BONE || item.amount() != 1 || !slot.accepts(item)
         || state.equipment().containsKey(slot)) {
       return false;
     }

@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -135,13 +136,13 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
 
 
   static void strideFx(Adaptation<?> owner, PlayerRef p, Vec3 dir, boolean hadFireResistance) {
-    Fx.now(owner, p.location(), FxPriority.TRAIL)
+    Fx.now(owner, p.location(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
         .trail(Particles.LAVA, dir.x(), 0.1D, dir.z(), 1.0D, 6)
         .trail(Particles.FLAME, dir.x(), 0.1D, dir.z(), 0.8D, 4)
         .particle(Particles.SMOKE, 2, 0D, 0.1D, 0D, 0.15D, 0.02D)
         .chord(Sounds.BLOCK_FIRE_EXTINGUISH, 0.25F, 1.4F, Sounds.ENTITY_BLAZE_AMBIENT, 0.2F, 1.6F);
     if (!hadFireResistance) {
-      Fx.now(owner, p.location(), FxPriority.TRANSITION)
+      Fx.now(owner, p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .dustRing(ORANGE, 0.7D, 8, 1.0F)
           .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.2F, 1.2F);
     }

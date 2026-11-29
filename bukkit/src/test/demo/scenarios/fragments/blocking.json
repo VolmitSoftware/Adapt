@@ -1,0 +1,138 @@
+{
+  "trigger": {
+    "set": "sparring",
+    "target": "mob",
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:shield",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:movement_speed base set 0"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.5
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 45
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "hit",
+        "amount": 3
+      },
+      {
+        "verb": "wait",
+        "ticks": 25
+      }
+    ]
+  },
+  "strike_fight": {
+    "pre": [],
+    "assert": []
+  },
+  "strike_work": {
+    "pre": [],
+    "assert": []
+  },
+  "boon": {
+    "pre": [
+      "data modify storage adapt:demo blocking_kb_seen set value 0b",
+      "execute at {actor} run setblock ~ ~-2 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute store result storage adapt:demo blocking_kb_now int 1 run attribute {actor} minecraft:knockback_resistance get 100\"}",
+      "execute at {actor} run setblock ~1 ~-2 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if data storage adapt:demo {blocking_kb_now:45} run data modify storage adapt:demo blocking_kb_seen set value 1b\"}"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "data get storage adapt:demo blocking_kb_seen",
+        "op": "match",
+        "value": "contents: 1b",
+        "text": "the Blocking boon grants knockback resistance"
+      }
+    ]
+  },
+  "fuel": {
+    "pre": [
+      "item replace entity {actor} weapon.offhand with minecraft:shield"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute unless items entity {actor} weapon.offhand minecraft:shield[minecraft:damage=0] run attribute {actor} minecraft:max_health get",
+        "op": "match",
+        "value": "of attribute .* is [0-9]",
+        "text": "the Blocking fuel wears the shield"
+      }
+    ]
+  },
+  "state": {
+    "pre": [
+      "item replace entity {actor} hotbar.2 with minecraft:shield"
+    ],
+    "beats": [
+      {
+        "verb": "slot",
+        "index": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} rotated as {actor} run summon minecraft:zombie ^ ^ ^2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"adapt_demo_bsrc\"]}"
+      },
+      {
+        "verb": "command",
+        "text": "damage {actor} 1 minecraft:mob_attack by @e[type=minecraft:zombie,tag=adapt_demo_bsrc,limit=1]"
+      },
+      {
+        "verb": "command",
+        "text": "kill @e[type=minecraft:zombie,tag=adapt_demo_bsrc]"
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ]
+  }
+}

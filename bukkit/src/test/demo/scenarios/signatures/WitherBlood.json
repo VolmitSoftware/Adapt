@@ -1,0 +1,66 @@
+{
+  "set": "taming-stable",
+  "level": 3,
+  "claim": false,
+  "pre": [
+    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b,Health:1.0f}",
+    "execute at {actor} run summon minecraft:zombie ~3 ~ ~-2.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"wb_a\"],ArmorItems:[{},{},{},{id:\"minecraft:iron_helmet\",count:1}]}",
+    "execute at {actor} run summon minecraft:zombie ~-2 ~ ~-3 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"wb_b\"],ArmorItems:[{},{},{},{id:\"minecraft:iron_helmet\",count:1}]}",
+    "execute at {actor} run summon minecraft:zombie ~0 ~ ~-11 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"wb_far\"],ArmorItems:[{},{},{},{id:\"minecraft:iron_helmet\",count:1}]}"
+  ],
+  "prelude": [
+    {
+      "verb": "lookAt",
+      "offset": [
+        0.5,
+        1.2,
+        -2.0
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 20
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "click",
+      "key": "attack"
+    },
+    {
+      "verb": "wait",
+      "ticks": 20
+    }
+  ],
+  "expect": {
+    "visual": "Killing the zombie spreads Wither to the zombies standing around its corpse."
+  },
+  "maxTicks": 160,
+  "assert": [
+    {
+      "probe": "command",
+      "command": "execute if entity @e[type=minecraft:zombie,tag=wb_a,nbt={active_effects:[{id:\"minecraft:wither\"}]}]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the zombie beside the corpse is withered"
+    },
+    {
+      "probe": "command",
+      "command": "execute if entity @e[type=minecraft:zombie,tag=wb_b,nbt={active_effects:[{id:\"minecraft:wither\"}]}]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the second zombie beside the corpse is withered"
+    },
+    {
+      "probe": "command",
+      "command": "execute if entity @e[type=minecraft:zombie,tag=wb_far,nbt={active_effects:[{id:\"minecraft:wither\"}]}]",
+      "op": "match",
+      "value": "Test failed",
+      "text": "the zombie 11 blocks away is not withered"
+    }
+  ]
+}

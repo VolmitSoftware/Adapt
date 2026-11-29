@@ -8,6 +8,7 @@ import art.arcane.adapt.api.content.ContentIds;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -122,7 +123,7 @@ public class Comet extends SkillUpgrade<Comet.Config> {
 
     long cooldownMillis = (long) getConfig().formSwitchCooldownMillis;
     if (!formCooldowns.isReady(p.uuid(), cooldownMillis)) {
-      fx(p, FxPriority.GAMEPLAY).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F);
+      fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F);
       return;
     }
 
@@ -314,11 +315,11 @@ public class Comet extends SkillUpgrade<Comet.Config> {
 
   private void playFormFeedback(PlayerRef p, int form) {
     if (form == KineticsMassShift.FORM_TITAN) {
-      fx(p, FxPriority.GAMEPLAY).ring(Particles.CLOUD, 1.1D, 14, 0.03D).sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.7F, 0.5F);
+      fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).ring(Particles.CLOUD, 1.1D, 14, 0.03D).sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.7F, 0.5F);
     } else if (form == KineticsMassShift.FORM_POCKET) {
-      fx(p, FxPriority.GAMEPLAY).ring(Particles.CLOUD, 0.45D, 8, 0.03D).sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 1.7F);
+      fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).ring(Particles.CLOUD, 0.45D, 8, 0.03D).sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 1.7F);
     } else {
-      fx(p, FxPriority.GAMEPLAY).ring(Particles.CLOUD, 0.6D, 8, 0.02D).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F);
+      fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).ring(Particles.CLOUD, 0.6D, 8, 0.02D).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F);
     }
   }
 

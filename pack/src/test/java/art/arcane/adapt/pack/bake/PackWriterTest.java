@@ -48,7 +48,7 @@ class PackWriterTest {
     }
 
     private static PackWriter.Built build() {
-        return new PackWriter("test", UNSTAMPED).icons(icons).tooltipShape(shape).kit(herbalism).art(ArtPieces.builtin(), null)
+        return new PackWriter("test", UNSTAMPED).icons(icons).tooltipShape(shape).kit(herbalism).art(ArtPieces.builtin(), null, null)
                 .hud(icons, ArtPieces.builtin(), shape).textRows(List.of(-1, 0, 18, 40)).build();
     }
 
@@ -56,7 +56,7 @@ class PackWriterTest {
     void sameInputGivesTheSameZip() {
         PackWriter.Built first = build();
         KitBake.Result again = KitBake.bake(Builtin.kit("herbalism"), DesignSpec.builtin().page("A"), null);
-        PackWriter.Built second = new PackWriter("test", UNSTAMPED).icons(icons).tooltipShape(shape).kit(again).art(ArtPieces.builtin(), null)
+        PackWriter.Built second = new PackWriter("test", UNSTAMPED).icons(icons).tooltipShape(shape).kit(again).art(ArtPieces.builtin(), null, null)
                 .hud(icons, ArtPieces.builtin(), shape).textRows(List.of(40, 18, 0, -1)).build();
         assertArrayEquals(first.zip(), second.zip());
         assertEquals(first.manifest().contentHash(), second.manifest().contentHash());

@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -136,7 +137,7 @@ public final class KelpGarden extends Signature<KelpGarden.Config> {
     if (columns > 0) {
       BuildBatches.start(batch.build());
     }
-    fx(at.add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION).ring(Particles.BUBBLE, radius, 24, 0D);
+    fx(at.add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p).ring(Particles.BUBBLE, radius, 24, 0D);
     return Outcome.INSTANT;
   }
 
@@ -202,7 +203,7 @@ public final class KelpGarden extends Signature<KelpGarden.Config> {
       top.setType(KELP_PLANT, false);
       above.setType(KELP, false);
       above.setState(above.state().with("age", Integer.toString(Math.min(KELP_MAX_AGE, head.age() + 1))), true);
-      grown(above);
+      grown(p, above);
       return true;
     }
     if (SEA_PICKLE.equals(type)) {
@@ -210,7 +211,7 @@ public final class KelpGarden extends Signature<KelpGarden.Config> {
       if (count < MAX_PICKLES && "true".equals(block.state().property("waterlogged"))
           && coralBlock(block.relative(0, -1, 0).type()) && allowed(p, learner, block)) {
         block.setState(block.state().with("pickles", Integer.toString(count + 1)), true);
-        grown(block);
+        grown(p, block);
       }
       return true;
     }
@@ -222,7 +223,7 @@ public final class KelpGarden extends Signature<KelpGarden.Config> {
             && side.relative(0, -1, 0).isSolid() && floor.isSolid() && allowed(p, learner, side)) {
           side.setType(floorFan(type), false);
           side.setState(side.state().with("waterlogged", "true"), true);
-          grown(side);
+          grown(p, side);
           return true;
         }
       }
@@ -237,9 +238,9 @@ public final class KelpGarden extends Signature<KelpGarden.Config> {
         && payHungerCost(p, "hunger", 1, () -> learner.consumeFood(getConfig().foodCost, getConfig().foodFloor));
   }
 
-  private void grown(BlockRef block) {
+  private void grown(PlayerRef p, BlockRef block) {
     XpProvenance.recordBonemeal(block);
-    fx(block.center(), FxPriority.TRAIL).burst(Particles.BUBBLE, 3, 0.3D);
+    fx(block.center(), FxPriority.TRAIL, FxKind.AESTHETIC, p).burst(Particles.BUBBLE, 3, 0.3D);
   }
 
   /** Leaves one pickle and drops the rest; returns how many were taken. */

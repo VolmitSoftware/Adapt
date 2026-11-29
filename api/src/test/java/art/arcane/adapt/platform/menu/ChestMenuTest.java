@@ -55,4 +55,22 @@ class ChestMenuTest {
     assertThrows(IllegalArgumentException.class, () -> MenuIcon.of(Id.minecraft("stone"), "x", List.of()).withAmount(0));
     assertEquals(64, MenuIcon.of(Id.minecraft("stone"), "x", null).withAmount(64).amount());
   }
+
+  @Test
+  void themeSurvivesACopy() {
+    ChestMenu menu = ChestMenu.builder("Atlas", 1).theme(Id.adapt("discovery")).build();
+    assertEquals(Id.adapt("discovery"), menu.theme());
+    assertEquals(Id.adapt("discovery"), menu.toBuilder().build().theme());
+    assertNull(ChestMenu.builder("Plain", 1).build().theme());
+  }
+
+  @Test
+  void progressIsClampedAndKeptByEveryWith() {
+    MenuMeta meta = MenuMeta.role(MenuRole.ENTRY).withProgress(1.5).withValue("9 / 9").withSection("Pets");
+    assertEquals(1.0, meta.progress());
+    assertEquals(0.0, MenuMeta.NONE.withProgress(-2.0).progress());
+    assertNull(MenuMeta.NONE.withProgress(Double.NaN).progress());
+    assertNull(MenuMeta.role(MenuRole.ENTRY).progress());
+    assertFalse(meta.equals(meta.withProgress(0.5)));
+  }
 }

@@ -1,0 +1,74 @@
+{
+  "set": "arena",
+  "level": 3,
+  "pre": [
+    "effect clear {actor}",
+    "effect give {actor} minecraft:speed 300 1 true",
+    "effect give {actor} minecraft:regeneration 300 0 true",
+    "effect give {actor} minecraft:weakness 300 0 true",
+    "item replace entity {actor} weapon.mainhand with minecraft:clock"
+  ],
+  "prelude": [],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 20
+    },
+    {
+      "verb": "press",
+      "hold": [
+        "sneak"
+      ],
+      "ticks": 12
+    },
+    {
+      "verb": "wait",
+      "ticks": 4
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "click",
+      "key": "swapHands"
+    },
+    {
+      "verb": "wait",
+      "ticks": 40
+    }
+  ],
+  "expect": {
+    "visual": "The clock gesture lifts Speed and Regeneration off the player; Weakness stays."
+  },
+  "maxTicks": 300,
+  "assert": [
+    {
+      "probe": "fired",
+      "adaptation": "{adaptation}",
+      "op": "changed",
+      "text": "the clock gesture fires Paused Potions"
+    },
+    {
+      "probe": "command",
+      "command": "execute unless entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:speed\"}]}]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "Speed is held aside"
+    },
+    {
+      "probe": "command",
+      "command": "execute unless entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:regeneration\"}]}]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "Regeneration is held aside"
+    },
+    {
+      "probe": "command",
+      "command": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:weakness\"}]}]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the harmful Weakness stays on the player"
+    }
+  ]
+}

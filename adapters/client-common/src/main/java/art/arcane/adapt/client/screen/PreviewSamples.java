@@ -77,7 +77,7 @@ public final class PreviewSamples {
                 List.of()));
         skills.add(skill("taming", "Taming", "Befriend and strengthen animals.", "minecraft:lead", 0xFFFF55, false, List.of(), true,
                 List.of()));
-        return new CatalogView(REVISION, "en_us", skills);
+        return new CatalogView(REVISION, "en_us", skills, List.of(toggle("aesthetic-effects", "Aesthetic effects", "ON", true)));
     }
 
     public static PlayerView player() {
@@ -97,7 +97,8 @@ public final class PreviewSamples {
         preferences.add(value("rift-gate", "gate-style", "DEFAULT"));
         preferences.add(value("rift-gate", "gate-sounds", "ON"));
         preferences.add(value("rift-gate", "gate-particles", "OFF"));
-        return new PlayerView(new PlayerHeader(12, 0.63D, 3, 8, 0L, true), lines, levels, preferences, access());
+        preferences.add(new PreferenceValue(new PreferenceKey(PreferenceOwner.PLAYER, "", "aesthetic-effects"), "ON"));
+        return new PlayerView(new PlayerHeader(12, 0.63D, 3, 8, 0L), lines, levels, preferences, access());
     }
 
     public static PlayerAccess access() {

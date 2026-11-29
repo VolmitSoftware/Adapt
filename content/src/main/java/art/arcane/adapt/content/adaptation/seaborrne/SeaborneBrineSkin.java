@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -99,7 +100,7 @@ public class SeaborneBrineSkin extends SimpleAdaptation<SeaborneBrineSkin.Config
         addStat(player, "seaborne.brine-skin.wet-ticks", getInterval() / 50D);
         if (wetFx.isReady(id, 2000L)) {
           wetFx.mark(id);
-          fx(player.location().add(0D, 1.0D, 0D), FxPriority.AMBIENT)
+          fx(player.location().add(0D, 1.0D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
               .particle(Particles.SPLASH, 3, 0D, 0.4D, 0D, 0.25D, 0.02D)
               .particle(Particles.GLOW, 2, 0D, 0.5D, 0D, 0.2D, 0D);
         }
@@ -128,7 +129,7 @@ public class SeaborneBrineSkin extends SimpleAdaptation<SeaborneBrineSkin.Config
       e.setDamage(e.damage() * (1D - getDamageReduction(level)));
       if (reductionFx.isReady(p.uuid(), 500L)) {
         reductionFx.mark(p.uuid());
-        fx(p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT)
+        fx(p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
             .ring(Particles.SPLASH, 0.6D, 8, 0.1D)
             .sound(Sounds.ITEM_SHIELD_BLOCK, 0.35F, 1.4F);
       }

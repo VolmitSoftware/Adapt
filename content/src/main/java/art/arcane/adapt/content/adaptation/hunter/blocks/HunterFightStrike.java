@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -52,7 +53,7 @@ public class HunterFightStrike extends StrikeBlock<HunterFightStrike.Config> {
       marks.remove(targetId, mark);
       return Outcome.MISSED;
     }
-    fx(target.location().add(0D, target.height() + 0.3D, 0D), FxPriority.COMBAT)
+    fx(target.location().add(0D, target.height() + 0.3D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .particle(Particles.DAMAGE_INDICATOR, 4, 0D, 0D, 0D, 0.15D, 0.02D);
     return Outcome.lasting(target, ticks);
   }

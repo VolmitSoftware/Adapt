@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -250,7 +251,7 @@ public class StealthTrapSense extends SimpleAdaptation<StealthTrapSense.Config> 
     )) {
       e.setCancelled(true);
       showTrap(p, e.block().location(), getMarkerDurationTicks());
-      AdaptApi.scheduler().runEntity(p, () -> fx(p, FxPriority.AMBIENT)
+      AdaptApi.scheduler().runEntity(p, () -> fx(p, FxPriority.AMBIENT, FxKind.FUNCTIONAL, p)
           .sound(Sounds.BLOCK_SCULK_SENSOR_CLICKING_STOP, 0.25F, 1.4F));
     }
   }

@@ -347,7 +347,7 @@ public final class ChronosStasis {
     AdaptApi.players().find(bubble.ownerId).ifPresent((PlayerProfile profile) -> AdaptApi.scheduler()
         .runEntity(profile.player(), () -> profile.addStat("chronos.stasis-field.projectiles-frozen", 1D)));
     if (workBudget.tryFreezeFx()) {
-      ChronosStasisField.freezeFx(owner, projectile.location());
+      ChronosStasisField.freezeFx(owner, projectile.location(), bubble.owner);
     }
     if (!isBubbleCurrent(bubble)) {
       restoreOrphanedProjectileOwned(state);

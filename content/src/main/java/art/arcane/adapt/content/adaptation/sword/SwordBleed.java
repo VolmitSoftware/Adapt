@@ -85,7 +85,7 @@ public final class SwordBleed {
     double dealt = Math.max(0D, before - target.health() - target.absorption());
     if (dealt > 0D) {
       AdaptApi.scheduler().runEntity(pulse.source(), () -> onDamage.accept(pulse.source(), dealt));
-      SwordsBloodyBlade.pulseFx(owner, target);
+      SwordsBloodyBlade.pulseFx(owner, pulse.source(), target);
     }
 
     if (pulse.remaining() > 1 && target.isValid() && !target.isDead()) {

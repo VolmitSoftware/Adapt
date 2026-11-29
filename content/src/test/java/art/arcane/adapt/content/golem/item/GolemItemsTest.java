@@ -42,6 +42,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -51,9 +52,9 @@ class GolemItemsTest extends AdaptTestBase {
   private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-00000000b002");
   private static final DataKey<String> CROOK_CHANNEL_KEY = DataKey.of(Id.of("adapt", "crook_channel"), DataCodecs.STRING);
   private static final PackedGolem PACKED = new PackedGolem(GOLEM, OWNER, "{\"body\":\"IRON\"}");
-  private static final Id BLANK_RUNE_BASE = Id.minecraft("scrape_pottery_sherd");
+  private static final Id BLANK_RUNE_BASE = Id.minecraft("plenty_pottery_sherd");
   private static final Map<GolemRuneType, Id> RUNE_BASES = new EnumMap<>(Map.of(
-      GolemRuneType.SWIFTNESS, Id.minecraft("guster_pottery_sherd"),
+      GolemRuneType.SWIFTNESS, Id.minecraft("explorer_pottery_sherd"),
       GolemRuneType.MIGHT, Id.minecraft("arms_up_pottery_sherd"),
       GolemRuneType.EMBER, Id.minecraft("burn_pottery_sherd"),
       GolemRuneType.TIDE, Id.minecraft("angler_pottery_sherd"),
@@ -70,8 +71,8 @@ class GolemItemsTest extends AdaptTestBase {
   @BeforeEach
   void installItemFactory() {
     models = mockStatic(ItemArt.class);
-    models.when(() -> ItemArt.modelled(any(Id.class), any(String[].class)))
-        .thenAnswer(call -> model(call.getArgument(0), (String[]) call.getRawArguments()[1]));
+    models.when(() -> ItemArt.modelledWithLook(anyString(), any(Id.class), any(String[].class)))
+        .thenAnswer(call -> model(call.getArgument(1), (String[]) call.getRawArguments()[2]));
   }
 
   @AfterEach
@@ -175,7 +176,7 @@ class GolemItemsTest extends AdaptTestBase {
         assertThat(GolemItems.runeOf(tagged)).describedAs("%s tier %d on %s", aspect, tier, tagged.type()).contains(new GolemRune(aspect, tier));
       }
     }
-    assertThat(GolemItems.runeOf(GolemItemStacks.plain(Id.minecraft("guster_pottery_sherd")))).isEmpty();
+    assertThat(GolemItems.runeOf(GolemItemStacks.plain(Id.minecraft("explorer_pottery_sherd")))).isEmpty();
     assertThat(GolemItems.runeOf(GolemItemStacks.tagged(BLANK_RUNE_BASE, "blank_rune", null))).isEmpty();
   }
 

@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -137,7 +138,7 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
     }
 
     if (hand.data().has(RelicAppraisal.APPRAISED)) {
-      fx(p.eyeLocation(), FxPriority.TRANSITION)
+      fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4F, 0.7F);
       return;
@@ -167,7 +168,7 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
     RelicAppraisal.grantRandomSkillXp(p, getSkill(), getConfig().randomSkillXpMin, getConfig().randomSkillXpMax);
     addStat(p, "discovery.relic-appraiser.appraised", 1);
 
-    timeline(p)
+    timeline(p, FxKind.AESTHETIC, p)
         .duration(12)
         .priority(FxPriority.TRANSITION)
         .cullRadius(20)
@@ -177,7 +178,7 @@ public class DiscoveryRelicAppraiser extends SimpleAdaptation<DiscoveryRelicAppr
             f.chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.4F, Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.4F, 1.6F);
           }
         })
-        .onComplete(() -> fx(p.eyeLocation(), FxPriority.TRANSITION).particle(Particles.ENCHANT, 8, 0, 0.4, 0, 0.3, 0.02))
+        .onComplete(() -> fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p).particle(Particles.ENCHANT, 8, 0, 0.4, 0, 0.3, 0.02))
         .start();
   }
 

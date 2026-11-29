@@ -71,7 +71,7 @@ public class ChronosWorkStrike extends StrikeBlock<ChronosWorkStrike.Config> {
       if (furnace == null || !ChronosAura.advanceFurnace(this, player, block, furnace, ticks)) {
         return false;
       }
-      ChronosAccelerate.stationFx(this, block.world(), block.x(), block.y(), block.z(), true);
+      ChronosAccelerate.stationFx(this, block.world(), block.x(), block.y(), block.z(), true, player);
       return true;
     }
     if (ChronosAccelerate.BREWING_STAND.equals(type)) {
@@ -79,7 +79,7 @@ public class ChronosWorkStrike extends StrikeBlock<ChronosWorkStrike.Config> {
       if (stand == null || !ChronosAura.advanceBrewingStand(this, player, block, stand, ticks)) {
         return false;
       }
-      ChronosAccelerate.stationFx(this, block.world(), block.x(), block.y(), block.z(), false);
+      ChronosAccelerate.stationFx(this, block.world(), block.x(), block.y(), block.z(), false, player);
       return true;
     }
     return ChronosAura.growable(block) && ChronosAura.advanceCrop(this, player, block);

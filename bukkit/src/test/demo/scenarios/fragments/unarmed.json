@@ -1,0 +1,160 @@
+{
+  "trigger": {
+    "set": "unarmed-dummy",
+    "target": "mob",
+    "pre": [
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 40",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b,Health:40.0f}",
+      "item replace entity {actor} weapon.mainhand with minecraft:air"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.0
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.0
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 20
+      }
+    ]
+  },
+  "strike_fight": {
+    "pre": [
+      "data modify storage adapt:demo unarmed_weak set value 0b",
+      "execute at {actor} run setblock ~1 ~-2 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if entity @e[type=minecraft:zombie,nbt={active_effects:[{id:\\\"minecraft:weakness\\\"}]}] run data modify storage adapt:demo unarmed_weak set value 1b\"}"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "data get storage adapt:demo unarmed_weak",
+        "op": "match",
+        "value": "contents: 1b",
+        "text": "the Unarmed strike weakens the zombie"
+      }
+    ],
+    "note": "Weakness lasts 3 s and is gone before the after-read, and a NoAI zombie ignores the knockback push, so a repeating command block samples the Weakness into storage."
+  },
+  "strike_work": {
+    "pre": [],
+    "assert": [],
+    "note": "Readies a meditation: absorption needs 3 s of sneaking still, empty-handed, after the strike, and strikes have no beats. Proof is the fired stamp."
+  },
+  "boon": {
+    "pre": [
+      "data modify storage adapt:demo unarmed_regen set value 0b",
+      "execute at {actor} run setblock ~ ~-2 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if entity @a[name={actor},nbt={active_effects:[{id:\\\"minecraft:regeneration\\\"}]}] run data modify storage adapt:demo unarmed_regen set value 1b\"}"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "data get storage adapt:demo unarmed_regen",
+        "op": "match",
+        "value": "contents: 1b",
+        "text": "the Unarmed boon grants Regeneration"
+      }
+    ],
+    "note": "Regeneration lasts 3 s; a repeating command block samples it into storage so the after-read cannot miss it."
+  },
+  "fuel": {
+    "pre": [],
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "food"
+        ],
+        "op": "delta<=",
+        "value": -1,
+        "text": "the Barter spends a point of hunger"
+      }
+    ]
+  },
+  "state": {
+    "pre": [
+      "item replace entity {actor} hotbar.3 with minecraft:air",
+      "execute at {actor} run summon minecraft:husk ~ ~ ~2.4 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"adapt_demo_dummy\"]}"
+    ],
+    "prelude": [],
+    "beats": [
+      {
+        "verb": "slot",
+        "index": 3
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          2.9
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0,
+        "ticks": 4
+      }
+    ],
+    "note": "Punches a NoAI husk standing 2.4 blocks behind from an empty hotbar 3, then returns to hotbar 0. Holds for recipes with a state window (a recent bare-hand hit); a no-window recipe needs both hands empty at trigger time, which the lead trigger item prevents."
+  }
+}

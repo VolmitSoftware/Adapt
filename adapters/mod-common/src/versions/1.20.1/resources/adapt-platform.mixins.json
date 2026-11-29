@@ -36,7 +36,8 @@
     "VillagerAccess"
   ],
   "client": [
-    "client.GameRendererFovAccess"
+    "client.GameRendererFovAccess",
+    "client.SkinMenuScreensMixin"
   ],
   "injectors": {
     "defaultRequire": 1

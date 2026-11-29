@@ -1,9 +1,12 @@
 package art.arcane.adapt.platform.menu;
 
+import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
 
 /** Opens chest menus. Menu clicks never reach {@code InventoryClickEvent} listeners. */
 @ApiStatus.AvailableSince("1.0.0")
@@ -23,6 +26,28 @@ public interface MenuHost {
    * to open it. Call on the viewer's owning thread.
    */
   StorageView openStorage(PlayerRef viewer, String title, int size, Consumer<StorageView> onClose);
+
+  /**
+   * Opens a storage window as {@link #openStorage(PlayerRef, String, int, Consumer)} does, drawn with {@code skin} by
+   * clients that can when the window is a chest of 2 to 6 rows ({@link MenuSkin#storage}) or, for 9 slots, a dispenser
+   * ({@link MenuSkin#dispenserStorage}), and the skin lies on that window's grid. The skin only paints: the
+   * slots, their items and every click stay the storage window's own. Null {@code skin} opens it plain.
+   */
+  @ApiStatus.AvailableSince("1.0.0")
+  default StorageView openStorage(PlayerRef viewer, String title, int size, MenuSkin skin, Consumer<StorageView> onClose) {
+    return openStorage(viewer, title, size, onClose);
+  }
+
+  /**
+   * Opens {@code block}'s own container for the viewer as {@link PlayerRef#openBlockInventory} does. When it opens as a
+   * plain chest window (a chest, large chest or barrel), clients that can draw {@code skin} applied to its row count
+   * over it; any other window opens plain. The skin only paints: the block keeps its items and the window its slots and
+   * clicks. Returns the opened window's top inventory, or null when nothing opened. Call where the block may be read.
+   */
+  @ApiStatus.AvailableSince("1.0.0")
+  default InventoryRef openContainer(PlayerRef viewer, BlockRef block, IntFunction<MenuSkin> skin) {
+    return viewer.openBlockInventory(block);
+  }
 
   /** The viewer's open storage window, or null when their open container is anything else. */
   StorageView currentStorage(PlayerRef viewer);

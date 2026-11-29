@@ -4475,7 +4475,11 @@ channels_clear = "Wyczyść kanały"
 back = "Wstecz"
 take = "Kliknij, aby zabrać"
 more_carried = "+{count} więcej"
-stats = "Statystyki"
+cores = "Rdzenie"
+runes = "Runy"
+carried = "Niesione przedmioty"
+equipment = "Ekwipunek"
+carried_count = "Niesie: {count}"
 kills = "Zabójstwa: {value}"
 damage = "Zadane obrażenia: {value}"
 tasks = "Ukończone zadania: {value}"
@@ -4629,6 +4633,7 @@ refused_aspect = "Runy {aspect} nie pasują do Kościanej kraty"
 duplicate = "Twoja Kościana krata ma już runę: {aspect}"
 no_slot = "Twoja Kościana krata nie ma wolnego miejsca"
 time_left = "zostało {seconds} s"
+no_expiry = "Bez wygaśnięcia"
 
 [adapt.golemancy.guardian_core]
 name = "Rdzeń Strażnika"
@@ -4927,6 +4932,8 @@ area = "Obszar {axis}: od {min} do {max}"
 area_lore = "Lewy przycisk: powiększ, prawy przycisk: zmniejsz"
 area_cap = "Największy promień: {radius}"
 area_shift = "Shift + kliknięcie: zmień o {step}"
+area_heading = "Obszar"
+filter_heading = "Filtr"
 priority = "Priorytet: {priority}"
 redstone = "Czerwony kamień: {mode}"
 redstone_ignore = "Ignorowany"
@@ -5825,7 +5832,7 @@ lore = ["Kliknij blok prawym przyciskiem, aby pobrać stos", "Automatyczne uzupe
 
 [adapt.rift.ender_taglock]
 name = "Znacznik Endu"
-item_name = "Oznaczona Perła Endu"
+item_name = "Znacznik Endu"
 target = "Cel: {target}"
 throw = "Kliknij prawym przyciskiem myszy, aby rzucić"
 description = "Kliknij lewym przyciskiem istoty podczas skradania, trzymając Perłę Endu, aby je przywiązać, a następnie rzuć oznaczoną perłę, aby przenieść tylko ten cel. Rzucający nigdy nie jest teleportowany."
@@ -6316,9 +6323,15 @@ contents = "Zawiera {experience} doświadczenia ({skill})"
 use = "Kliknij prawym przyciskiem, aby zdobyć to doświadczenie"
 
 [adapt.snippets.effects]
-enabled = "Efekty zdolności Adapt są teraz dla ciebie widoczne."
-disabled = "Efekty zdolności Adapt są teraz dla ciebie ukryte."
+enabled = "Efekty estetyczne twoich zdolności są włączone."
+disabled = "Efekty estetyczne twoich zdolności są wyłączone."
+locked = "Serwer ustala efekty estetyczne dla wszystkich."
 invalid_state = "Nieprawidłowy stan. Użyj enabled=true, enabled=false lub pomiń, aby przełączyć."
+
+[adapt.snippets.theme]
+dark = "Księga Adapt jest na ciemnym papierze."
+light = "Księga Adapt jest na jasnym papierze."
+locked = "Serwer ustala papier dla wszystkich."
 
 [adapt.snippets.xp]
 inspired = "Zainspirowany! Premia za świeżą aktywność"
@@ -6690,15 +6703,15 @@ lore = ["wszystkich przypisanych obrażeń zwracane jako zdrowie", "maks. zdrowi
 
 [adapt.tragoul.skeletal_servant]
 name = "Szkieletowy Sługa"
-description = "Skradaj się i kliknij prawym przyciskiem, trzymając kości, aby przyzwać tymczasowe szkieletowe sługi - jeden żywy sługa na poziom! Słudzy pojawiają się z losowym ekwipunkiem zależnym od poziomu, dziedziczą twoje pozostałe zdolności Tragoul i polują na twój cel: cokolwiek uderzysz lub cokolwiek ostatnio uderzyło ciebie. Przyzwanie przy osiągniętym limicie zastępuje najstarszego sługę. Przyzwanie zużywa kości, na wyższych poziomach mniej."
-lore1 = "Skradanie + prawy przycisk z kośćmi w ręce, aby przyzwać sługę"
+description = "Kucnij i kliknij prawym przyciskiem z kośćmi, aby wskrzesić szkieletowych sług, jednego żywego sługę na poziom! Każdy przejmuje rolę swojego miejsca w ekwipunku: Strażnik z mieczem i tarczą, który trzyma się blisko ciebie, Łucznik, który zachowuje dystans, albo Berserker z toporem, który mocno uderza i daleko ściga. Kucnij i kliknij prawym przyciskiem sługę z kością, aby przełączyć jego miejsce na następną rolę. Słudzy wytrzymują do 2 minut, a od poziomu 3 nigdy nie znikają; czas życia ponad 2 minuty zamienia się w obrażenia. Dziedziczą twoje pozostałe atuty Tragoul i polują na twój cel: to, co uderzasz, lub to, co ostatnio uderzyło ciebie. Przywołanie przy limicie zastępuje najstarszego sługę. Zużywa kości przy przywołaniu, mniej na wyższych poziomach."
+lore1 = "Kucnięcie + prawy klik z kośćmi przywołuje; na słudze zmienia jego rolę"
 lore2 = "Czas istnienia sługi"
 lore3 = "Kości zużywane na przyzwanie"
 lore4 = "Czas odnowienia przyzwania"
 lore5 = "Maks. żywych sług"
-lore6 = "Słudzy zdobywają ekwipunek zależny od twojego poziomu, dziedziczą twoje zdolności Tragoul i polują na to, co uderzysz lub co uderzy ciebie"
+lore6 = "Obrażenia sług z czasu życia ponad 2 minuty"
 lore7 = "Maks. zdrowia traconego na żywego sługę"
-lore = ["Skradanie + prawy przycisk z kośćmi w ręce, aby przyzwać sługę", "Czas istnienia sługi", "Kości zużywane na przyzwanie", "Czas odnowienia przyzwania", "Maks. żywych sług", "Słudzy zdobywają ekwipunek zależny od twojego poziomu, dziedziczą twoje zdolności Tragoul i polują na to, co uderzysz lub co uderzy ciebie", "Maks. zdrowia traconego na żywego sługę"]
+lore = ["Kucnięcie + prawy klik z kośćmi przywołuje; na słudze zmienia jego rolę", "Czas istnienia sługi", "Kości zużywane na przyzwanie", "Czas odnowienia przyzwania", "Maks. żywych sług", "Obrażenia sług z czasu życia ponad 2 minuty", "Maks. zdrowia traconego na żywego sługę"]
 
 [adapt.tragoul.marrow_armor]
 name = "Pancerz ze Szpiku"
@@ -6900,7 +6913,9 @@ sound_to_play = "Dźwięk do odtworzenia"
 strength_of_the_boost = "Addytywny mnożnik XP od -0.99 do 999"
 summon_a_particle_at_your_location_for_testing = "Przywołaj cząsteczkę w swojej lokalizacji w celach testowych!"
 target_player_defaults_to_you = "Gracz docelowy, domyślnie ty"
-toggle_adapt_effect_visibility_for_yourself = "Przełącz widoczność efektów Adapt dla siebie"
+toggle_aesthetic_effects = "Włącz lub wyłącz efekty estetyczne swoich zdolności"
+theme = "Pokaż księgę Adapt na jasnym lub ciemnym papierze"
+theme_tone = "light lub dark, pomiń, aby przełączyć"
 toggle_debug_mode_reveals_every_skill_and_adaptation_and_makes_learning_free_and_uncapped = "Przełącz tryb debugowania: ujawnia każdą umiejętność i adaptację oraz sprawia, że nauka jest darmowa i bez limitu"
 toggle_verbose_mode = "Przełącz tryb szczegółowy"
 top_results_to_print = "Liczba najlepszych wyników do wyświetlenia"
@@ -7953,6 +7968,10 @@ off = "Wyłączone"
 on = "Włączone"
 quarter = "Ćwierć zdobytego limitu"
 skill_enabled = "Adaptacje umiejętności włączone"
+aesthetic_effects = "Efekty estetyczne"
+dark_mode = "Tryb ciemny"
+light = "Jasny"
+dark = "Ciemny"
 
 [adapt.ranged.preferences]
 all = "Wszystkie dozwolone"
@@ -8286,6 +8305,14 @@ stance = "Zachowanie sług"
 targets = "Kwalifikujące się rodzaje celów"
 undead = "Tylko nieumarli"
 warm = "Od czerwonego do żółtego"
+slot_1 = "Sługa 1"
+slot_2 = "Sługa 2"
+slot_3 = "Sługa 3"
+slot_4 = "Sługa 4"
+slot_5 = "Sługa 5"
+guard = "Strażnik"
+bowman = "Łucznik"
+berserker = "Berserker"
 
 [adapt.unarmed.preferences]
 airborne_only = "Wymagaj klaśnięcia w powietrzu"
@@ -8576,7 +8603,11 @@ description = ["Liczba milisekund, przez które powiadomienia o poziomie umieję
 
 [adapt.config.fields.core.progressionSoundsEnabled]
 label = "Dźwięki postępu włączone"
-description = ["Odtwarza dźwięki wywołane postępem poziomu umiejętności i poziomu mistrzowskiego.", "Efekt: Wyłącz, aby wyciszyć dźwięki postępu bez wyciszania dźwięków rozgrywki adaptacji; effects.soundsEnabled i preferencja efektów gracza pozostają dodatkowymi globalnymi warunkami."]
+description = ["Odtwarza dźwięki wywołane postępem poziomu umiejętności i poziomu mistrzowskiego oraz nauką adaptacji.", "Efekt: Wyłącz, aby wyciszyć dźwięki postępu bez wyciszania dźwięków rozgrywki adaptacji; preferencja efektów estetycznych gracza również wycisza je dla tego gracza."]
+
+[adapt.config.fields.core.progressionParticlesEnabled]
+label = "Cząsteczki postępu włączone"
+description = ["Rysuje cząsteczki awansów poziomu umiejętności i nauki adaptacji.", "Efekt: Wyłącz, aby awanse poziomu i nauka odbywały się bez cząsteczek; wybuch i tak jest niewielki, a preferencja efektów estetycznych gracza również go ukrywa."]
 
 [adapt.config.fields.core.unlearnAllButton]
 label = "Przycisk „Oducz się wszystkiego”"
@@ -8614,17 +8645,49 @@ description = ["Nazwa umiejętności w rejestrze przypisana do uporządkowanych 
 label = "Pokaż nieaktywne umiejętności"
 description = ["Pokazuje na szaro na stronie umiejętności te umiejętności, których gracz nie rozpoczął, oraz miejsca umiejętności połączonych w mutację.", "Efekt: false ukrywa je na natywnej stronie klienta i w GUI umiejętności, a pozostałe umiejętności przesuwają się w tej samej kolejności."]
 
+[adapt.config.fields.core.gui.darkModePreference]
+label = "Preferencja trybu ciemnego"
+description = ["Wartość domyślna i dozwolone wybory preferencji trybu ciemnego gracza: LIGHT lub DARK.", "Efekt: DARK rysuje księgę na ciemnym papierze na ekranach i w HUD moda klienta oraz na stronach i w narożnym HUD paczki zasobów. Menu skrzyń zachowują wygląd klienta. Przy playerEditable false każdy gracz pozostaje przy defaultValue."]
+
+[adapt.config.fields.core.gui.darkModePreference.playerEditable]
+label = "Edytowalne przez gracza"
+description = ["Pozwala graczom wybrać odblokowaną dozwoloną wartość.", "Efekt: Wartość false wymusza domyślną wartość serwera bez usuwania zapisanych wyborów graczy."]
+
+[adapt.config.fields.core.gui.darkModePreference.defaultValue]
+label = "Wartość domyślna"
+description = ["Domyślna wartość preferencji podana jej zarejestrowaną nazwą wielkimi literami.", "Efekt: Obowiązuje, gdy preferencja jest zablokowana lub zapisany wybór jest niedostępny; wymagania poziomu nadal obowiązują."]
+
+[adapt.config.fields.core.gui.darkModePreference.allowedValues]
+label = "Dozwolone wartości"
+description = ["Wartości preferencji dozwolone przez serwer.", "Efekt: Można wybrać tylko wymienione wartości; wartość domyślna musi być na liście."]
+
 [adapt.config.fields.core.effects]
 label = "Efekty"
 description = ["Steruje ustawieniem „Efekty” w sekcji core.effects."]
 
-[adapt.config.fields.core.effects.particlesEnabled]
-label = "Cząsteczki włączone"
-description = ["Steruje ustawieniem „Cząsteczki włączone” w sekcji core.effects.particlesEnabled."]
+[adapt.config.fields.core.effects.aestheticParticles]
+label = "Cząsteczki estetyczne"
+description = ["Rysuje estetyczne cząsteczki umiejętności i adaptacji: smugi, iskry, aury i wybuchy świętowania.", "Efekt: Wartość false ukrywa je dla wszystkich. Cząsteczki funkcjonalne, takie jak pingi, znaczniki zasięgu i sygnały ostrzegawcze, są zawsze widoczne. Przeładowywane na gorąco."]
 
-[adapt.config.fields.core.effects.soundsEnabled]
-label = "Dźwięki włączone"
-description = ["Steruje ustawieniem „Dźwięki włączone” w sekcji core.effects.soundsEnabled."]
+[adapt.config.fields.core.effects.aestheticSounds]
+label = "Dźwięki estetyczne"
+description = ["Odtwarza estetyczne dźwięki umiejętności i adaptacji oraz dźwięki kliknięć w menu.", "Efekt: Wartość false wycisza je dla wszystkich. Dźwięki funkcjonalne, takie jak ostrzeżenia i sygnały gotowości, są zawsze odtwarzane. Przeładowywane na gorąco."]
+
+[adapt.config.fields.core.effects.aestheticPreference]
+label = "Preferencja efektów estetycznych"
+description = ["Domyślna wartość i dozwolone wybory preferencji efektów estetycznych gracza.", "Efekt: Przy wyłączonej preferencji estetyczne cząsteczki i dźwięki własnych umiejętności i adaptacji tego gracza, łącznie z awansami poziomu, nie są wysyłane do nikogo. Przy playerEditable ustawionym na false każdy gracz pozostaje na defaultValue."]
+
+[adapt.config.fields.core.effects.aestheticPreference.playerEditable]
+label = "Edytowalne przez gracza"
+description = ["Pozwala graczom wybrać odblokowaną dozwoloną wartość.", "Efekt: Wartość false wymusza domyślną wartość serwera bez usuwania zapisanych wyborów graczy."]
+
+[adapt.config.fields.core.effects.aestheticPreference.defaultValue]
+label = "Wartość domyślna"
+description = ["Domyślna wartość preferencji podana jej zarejestrowaną nazwą wielkimi literami.", "Efekt: Obowiązuje, gdy preferencja jest zablokowana lub zapisany wybór jest niedostępny; wymagania poziomu nadal obowiązują."]
+
+[adapt.config.fields.core.effects.aestheticPreference.allowedValues]
+label = "Dozwolone wartości"
+description = ["Wartości preferencji dozwolone przez serwer.", "Efekt: Można wybrać tylko wymienione wartości; wartość domyślna musi być na liście."]
 
 [adapt.config.fields.core.effects.adaptationParticleOverrides]
 label = "Nadpisania cząsteczek adaptacji"
@@ -32462,10 +32525,6 @@ description = ["Zastępuje najstarszego żywego sługę przy przywołaniu po osi
 label = "Okno zagrożenia gracza (ms)"
 description = ["Okno w milisekundach, w którym byt ostatnio trafiony przez właściciela lub go trafiający pozostaje priorytetowym celem stada.", "Efekt: Wyższe wartości dłużej utrzymują polowanie sług na oznaczony cel po ostatnim zdarzeniu walki."]
 
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.gearChancePerPiece]
-label = "Szansa na element wyposażenia"
-description = ["Szansa na założenie każdego elementu pancerza świeżo przywołanemu słudze.", "Efekt: Wyższe wartości dają sługi w cięższym pancerzu."]
-
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceBase]
 label = "Bazowa szansa na zaklęcie"
 description = ["Bazowa szansa, że założony element otrzyma zaklęcie przy średnich klasach wyposażenia.", "Efekt: Wyższe wartości częściej zaklinają wyposażenie sług przed skalowaniem poziomu."]
@@ -32473,10 +32532,6 @@ description = ["Bazowa szansa, że założony element otrzyma zaklęcie przy śr
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceFactor]
 label = "Współczynnik szansy na zaklęcie"
 description = ["Dodatkowa szansa na zaklęcie przyznawana na maksymalnym poziomie.", "Efekt: Wyższe wartości sprawiają, że słudzy wysokiego poziomu częściej pojawiają się z zaklętym wyposażeniem."]
-
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowChance]
-label = "Szansa na łuk"
-description = ["Szansa, że sługa pojawi się z łukiem zamiast miecza.", "Efekt: Wyższe wartości dają więcej sług walczących na dystans."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthBonusPerLevel]
 label = "Premia do zdrowia na poziom"
@@ -32525,6 +32580,78 @@ description = ["Część dodawana do czasu życia sługi na poziom Golemancji. 0
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.golemancyDurationBonusMax]
 label = "Maks. premia Golemancji do czasu"
 description = ["Największy dodatkowy czas życia sługi, jaki mogą dodać poziomy Golemancji, jako część. 0.5 to 50% dłużej.", "Efekt: Wyższe wartości podnoszą limit czasu życia dla golemantów wysokiego poziomu."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.lifetimeCeilingTicks]
+label = "Limit czasu życia w tickach"
+description = ["Najdłuższy czas życia sługi w tickach; 2400 to 2 minuty. Czas przyznany ponad limit nie jest dodawany jako czas, lecz staje się dodatkowymi obrażeniami sługi.", "Efekt: Wyższe wartości pozwalają sługom z czasem żyć dłużej, zanim nadwyżka zamieni się w obrażenia."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.permanentAtLevel]
+label = "Stały od poziomu"
+description = ["Poziom adaptacji, od którego przywołani słudzy nigdy nie znikają; 0 zostawia wszystkich sług z czasem.", "Efekt: Niższe wartości szybciej czynią sług stałymi."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.damageBonusPerExtraTenSeconds]
+label = "Premia do obrażeń za dodatkowe 10 sekund"
+description = ["Dodatkowe obrażenia sługi za każde 10 sekund czasu życia ponad limit, jako ułamek. 0.015 to 1,5% więcej obrażeń na 10 sekund.", "Efekt: Wyższe wartości sprawiają, że poziomy i czas Golemancy ponad limit uderzają mocniej."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardHealthMultiplier]
+label = "Strażnik: mnożnik zdrowia"
+description = ["Maksymalne zdrowie Strażnika jako wielokrotność zdrowia zwykłego sługi.", "Efekt: Wyższe wartości utrudniają zabicie strażników z mieczem i tarczą."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardDamageMultiplier]
+label = "Strażnik: mnożnik obrażeń"
+description = ["Obrażenia wręcz Strażnika jako wielokrotność obrażeń zwykłego sługi.", "Efekt: Wyższe wartości sprawiają, że strażnicy uderzają mocniej."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardArmorChance]
+label = "Strażnik: szansa na zbroję"
+description = ["Szansa, że każde miejsce na zbroję nowego Strażnika będzie miało element, 0-1.", "Efekt: Wyższe wartości mocniej opancerzają strażników."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardFrontBlockFraction]
+label = "Strażnik: blok od frontu"
+description = ["Część ciosu z zakresu 60 stopni przed Strażnikiem, którą zatrzymuje jego tarcza, 0-1.", "Efekt: Wyższe wartości pozwalają strażnikom lepiej znosić ataki, do których są zwróceni."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardLeashRadius]
+label = "Strażnik: promień smyczy"
+description = ["Liczba bloków, o jaką Strażnik może oddalić się od właściciela, zanim porzuci cel i wróci; 0 pozwala strażnikom wędrować.", "Efekt: Niższe wartości trzymają strażników bliżej właściciela."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanHealthMultiplier]
+label = "Łucznik: mnożnik zdrowia"
+description = ["Maksymalne zdrowie Łucznika jako wielokrotność zdrowia zwykłego sługi.", "Efekt: Wyższe wartości utrudniają zabicie łuczników."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArrowDamageMultiplier]
+label = "Łucznik: mnożnik obrażeń strzał"
+description = ["Obrażenia strzał Łucznika jako wielokrotność obrażeń zwykłego sługi z łukiem.", "Efekt: Wyższe wartości sprawiają, że łucznicy strzelają mocniej."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArmorChance]
+label = "Łucznik: szansa na zbroję"
+description = ["Szansa, że każde miejsce na zbroję nowego Łucznika będzie miało element, 0-1.", "Efekt: Wyższe wartości mocniej opancerzają łuczników."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanRetreatDistance]
+label = "Łucznik: dystans odwrotu"
+description = ["Liczba bloków, w obrębie których Łucznik cofa się przed celem; 0 każe łucznikom trzymać pozycję.", "Efekt: Wyższe wartości sprawiają, że łucznicy trzymają większy dystans."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerHealthMultiplier]
+label = "Berserker: mnożnik zdrowia"
+description = ["Maksymalne zdrowie Berserkera jako wielokrotność zdrowia zwykłego sługi.", "Efekt: Wyższe wartości utrudniają zabicie berserkerów."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerDamageMultiplier]
+label = "Berserker: mnożnik obrażeń"
+description = ["Obrażenia wręcz Berserkera jako wielokrotność obrażeń zwykłego sługi, ponad wyższe obrażenia samego topora.", "Efekt: Wyższe wartości sprawiają, że berserkerzy uderzają mocniej."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerArmorChance]
+label = "Berserker: szansa na zbroję"
+description = ["Szansa, że każde miejsce na zbroję nowego Berserkera będzie miało element, 0-1.", "Efekt: Wyższe wartości mocniej opancerzają berserkerów."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerSpeedMultiplier]
+label = "Berserker: mnożnik prędkości"
+description = ["Prędkość ruchu Berserkera jako wielokrotność prędkości zwykłego szkieletu.", "Efekt: Wyższe wartości pozwalają berserkerom szybciej się zbliżać."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerChaseMultiplier]
+label = "Berserker: mnożnik pościgu"
+description = ["Promień szukania i zasięg śledzenia Berserkera jako wielokrotność wartości zwykłego sługi, szukanie wciąż do 24 bloków.", "Efekt: Wyższe wartości pozwalają berserkerom ścigać cele dalej."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerFollowUpFraction]
+label = "Berserker: część drugiego ciosu"
+description = ["Część trafionego ciosu Berserkera, która uderza ponownie pół zamachu później, 0-1; 0 wyłącza drugi cios.", "Efekt: Wyższe wartości zwiększają obrażenia na sekundę berserkerów."]
 
 [adapt.config.fields.adaptations.tragoul.soul_siphon.playerPreferences]
 label = "Preferencje gracza"
@@ -35521,6 +35648,8 @@ untrackable = "Nie da się tropić"
 hungry = "Zbyt głodny"
 empty = "Jeszcze nic nie tropisz"
 menu = "Tropione gatunki"
+tracked = "Tropiony"
+track = "Tropić"
 
 [adapt.upgrade.tragoul.crimson_tide]
 name = "Szkarłatny Przypływ"
@@ -35657,6 +35786,7 @@ waystones_full = "Ustawiono wszystkie {max} kamienie drogi"
 remove = "Usuń"
 harvests_here = "Plony trafiają tutaj"
 harvests_ender = "Plony trafiają do twojej skrzyni Endu"
+here_short = "Tutaj"
 
 [adapt.tool.rift.eye]
 name = "Oko Szczeliny"
@@ -35897,10 +36027,13 @@ name = "Runiczna księga"
 
 [adapt.tool.crafting.artisans_ledger]
 name = "Księga rzemieślnika"
-filled = "Zapisane strony: {pages}"
 empty = "Pusta strona"
 missing = "Brakuje: {items}"
 unknown = "Brak przepisu, który możesz wytworzyć"
+
+[adapt.tool.crafting.artisans_ledger.filled]
+one = "Zapisana strona: {pages}"
+other = "Zapisane strony: {pages}"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "Magiczna Dłoń"
@@ -36024,6 +36157,9 @@ waypoints_full = "Punkty trasy pełne ({max})"
 pins_full = "Przypięcia pełne ({max})"
 make_waystone = "Utwórz kamień drogi"
 remove_waystone = "Usuń kamień drogi"
+section_waypoints = "Punkty trasy"
+section_structures = "Struktury"
+section_biomes = "Biomy"
 
 [adapt.upgrade.taming.alpha]
 name = "Alfa"
@@ -36064,6 +36200,8 @@ role_guard_owner = "Pilnuj ciebie"
 role_guard_spot = "Pilnuj tego miejsca"
 role_fetch = "Aportowanie"
 cannot_build = "Nie możesz tu budować"
+pets = "Zwierzaki"
+next_order = "Następny rozkaz"
 
 [adapt.upgrade.golemancy.grand_overseer]
 name = "Wielki Nadzorca"
@@ -36352,7 +36490,7 @@ settings = "Ustawienia"
 reset = "Resetuj"
 tools = "Narzędzia"
 mutate = "Mutuj"
-unmutate = "Rozdziel"
+unmutate = "Cofnij mutację"
 skill_switch = "Adaptacje umiejętności włączone"
 on = "Wł."
 off = "Wył."
@@ -36372,7 +36510,7 @@ gained = "Zyskane"
 lost = "Utracone"
 confirm_learn = "Potwierdź naukę"
 confirm_reset = "Potwierdź reset"
-confirm_split = "Potwierdź rozdzielenie"
+confirm_unmutate = "Potwierdź cofnięcie"
 confirm_mutate = "Potwierdź mutację"
 get_book = "Zdobądź menu księgi"
 

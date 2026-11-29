@@ -15,7 +15,6 @@ import art.arcane.adapt.client.theme.PageThemes;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.ui.UiHost;
 import art.arcane.adapt.client.ui.kit.UiMotion;
-import art.arcane.adapt.client.ui.kit.UiTheme;
 import art.arcane.adapt.client.view.LearnRules;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.AdaptationView;
@@ -53,7 +52,7 @@ public final class ScreenPreview implements ClientFrameSender {
         state.negotiated(ClientProtocol.VERSION, new ServerInfo("preview", "preview", ClientProtocol.SCREENS | ClientProtocol.PANEL));
         state.acceptCatalog(PreviewSamples.catalog());
         state.acceptPlayer(PreviewSamples.player());
-        router = new ScreenRouter(host, state, actions, UiTheme.DEFAULT, motion, PageThemes.defaults(), fallback);
+        router = new ScreenRouter(host, state, actions, motion, PageThemes.defaults(), fallback);
     }
 
     /** Binds the preview to the "Open skills" key when {@code adapt.client.preview} is {@value #SCREENS}. */
@@ -178,7 +177,9 @@ public final class ScreenPreview implements ClientFrameSender {
         CatalogIndex catalog = router.index();
         PlayerView player = state.player();
         List<PreferenceView> defaults = new ArrayList<>();
-        if (owner == PreferenceOwner.SKILL) {
+        if (owner == PreferenceOwner.PLAYER) {
+            defaults.addAll(catalog.catalog().preferences());
+        } else if (owner == PreferenceOwner.SKILL) {
             SkillView skill = catalog.skill(ownerId);
             if (skill != null) {
                 defaults.addAll(skill.preferences());
@@ -218,7 +219,7 @@ public final class ScreenPreview implements ClientFrameSender {
         }
         PlayerHeader header = player.header();
         PlayerHeader changed = new PlayerHeader(header.masterLevel(), header.masterProgress(), header.powerUsed() + power, header.powerMax(),
-                header.wisdom(), header.effectsEnabled());
+                header.wisdom());
         return new PlayerView(changed, lines, levels, preferences, player.access());
     }
 

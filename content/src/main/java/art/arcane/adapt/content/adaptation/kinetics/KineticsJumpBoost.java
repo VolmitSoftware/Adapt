@@ -59,7 +59,7 @@ public final class KineticsJumpBoost {
 
     if (fxCooldown.isReady(p.uuid(), 1000)) {
       fxCooldown.mark(p.uuid());
-      KineticsMoonJump.hopFx(owner, p.location());
+      KineticsMoonJump.hopFx(owner, p, p.location());
     }
   }
 }

@@ -74,7 +74,7 @@ class NativePanelScreenTest {
     }
 
     private NativePanelScreen open(PanelView view) {
-        NativePanelScreen screen = new NativePanelScreen(view, actions, UiTheme.DEFAULT, clock.motion());
+        NativePanelScreen screen = new NativePanelScreen(view, actions, UiTheme.LIGHT, clock.motion());
         host.open(screen);
         clock.advance(KitScreen.OPEN_MILLIS);
         screen.render(draw, 0, 0, 0.0F);
@@ -101,8 +101,8 @@ class NativePanelScreenTest {
         UiRect origin = screen.tile(0).bounds();
         int rowPitch = screen.tile(9).bounds().y() - origin.y();
         int columnPitch = (screen.tile(8).bounds().x() - origin.x()) / 8;
-        assertTrue(rowPitch >= origin.height() + UiTheme.DEFAULT.gap());
-        assertTrue(columnPitch >= origin.width() + UiTheme.DEFAULT.gap());
+        assertTrue(rowPitch >= origin.height() + UiTheme.LIGHT.gap());
+        assertTrue(columnPitch >= origin.width() + UiTheme.LIGHT.gap());
         assertEquals(origin.x() + 8 * columnPitch, screen.tile(8).bounds().x());
         assertEquals(origin.y(), screen.tile(8).bounds().y());
         assertEquals(origin.x(), screen.tile(9).bounds().x());
@@ -364,9 +364,9 @@ class NativePanelScreenTest {
 
     @Test
     void controllerOpensUpdatesAndClosesWithoutEchoingServerCloses() {
-        PanelScreens screens = new PanelScreens(host, actions, UiTheme.DEFAULT, clock.motion());
+        PanelScreens screens = new PanelScreens(host, actions, clock.motion(), null);
         screens.open(view(1, plain(10, "A")));
-        NativePanelScreen first = screens.current();
+        NativePanelScreen first = (NativePanelScreen) screens.current();
         screens.open(view(2, plain(10, "B")));
         assertSame(first, screens.current());
         assertEquals(1, host.opened());
@@ -375,7 +375,7 @@ class NativePanelScreenTest {
         screens.open(grid(8, 1, "Second", 1, List.of(plain(0, "X"))));
         assertEquals(8, screens.current().sessionId());
         screens.update(grid(8, 2, "Second", 1, List.of(plain(0, "Y"))));
-        assertEquals("Y", screens.current().tile(0).label());
+        assertEquals("Y", ((NativePanelScreen) screens.current()).tile(0).label());
         screens.close(99);
         assertNotNull(screens.current());
         screens.close(8);

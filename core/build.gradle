@@ -46,7 +46,9 @@ dependencies {
 }
 
 tasks.named('test', Test) {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags('media-export')
+    }
     jvmArgs('-Dnet.bytebuddy.experimental=true')
     if (providers.gradleProperty('updatePlatformCatalog').isPresent()) {
         systemProperty('adapt.updatePlatformCatalog', 'true')
@@ -54,8 +56,28 @@ tasks.named('test', Test) {
     if (providers.gradleProperty('updateAdaptationCosts').isPresent()) {
         systemProperty('adapt.updateAdaptationCosts', 'true')
     }
+    if (providers.gradleProperty('updateItemLookGolden').isPresent()) {
+        systemProperty('adapt.updateItemLookGolden', 'true')
+    }
     testLogging {
         events('failed')
+        exceptionFormat = 'full'
+    }
+}
+
+tasks.register('exportDemoMutations', Test) {
+    group = 'documentation'
+    description = 'Writes build/demo-manifest/mutation-slots.jsonl, one row per ordered mutation slot.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags('media-export')
+    }
+    jvmArgs('-Dnet.bytebuddy.experimental=true')
+    outputs.upToDateWhen { false }
+    testLogging {
+        events('failed')
+        showStandardStreams = true
         exceptionFormat = 'full'
     }
 }

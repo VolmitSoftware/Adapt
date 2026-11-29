@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.text.Format;
@@ -101,7 +102,7 @@ public final class ReplayedShot extends Signature<ReplayedShot.Config> {
     double damage = shot.damage() * share(use.level());
     int delay = Math.max(1, getConfig().delayTicks);
     Loc from = shot.from();
-    fx(from, FxPriority.TRAIL).particle(Particles.END_ROD, 6, 0.1D, 0.1D, 0.1D, 0.01D, 0D);
+    fx(from, FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.END_ROD, 6, 0.1D, 0.1D, 0.1D, 0.01D, 0D);
     AdaptApi.scheduler().runAt(from, () -> {
       if (!player.isOnline() || !from.world().isLoaded()) {
         return;
@@ -115,7 +116,7 @@ public final class ReplayedShot extends Signature<ReplayedShot.Config> {
           replay.setVelocity(shot.velocity());
         }
       });
-      fx(from, FxPriority.TRAIL).particle(Particles.END_ROD, 10, 0.15D, 0.15D, 0.15D, 0.02D, 0D);
+      fx(from, FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.END_ROD, 10, 0.15D, 0.15D, 0.15D, 0.02D, 0D);
     }, delay);
     return Outcome.INSTANT;
   }

@@ -49,8 +49,13 @@ import java.util.function.Consumer;
  * native player object if the server replaces it.
  */
 public final class BukkitPlayerRef extends BukkitLivingRef implements PlayerRef {
+  private static final long NO_MOVE = Long.MIN_VALUE;
   private static volatile Optional<PlayerClientAccess> clientAccess;
   private final String name;
+  private long moveTick = NO_MOVE;
+  private double moveX;
+  private double moveY;
+  private double moveZ;
 
   public BukkitPlayerRef(Player player) {
     super(player);
@@ -86,9 +91,34 @@ public final class BukkitPlayerRef extends BukkitLivingRef implements PlayerRef 
     return !BukkitNatives.isServerPlayer(player());
   }
 
+  /**
+   * The step of the last move the server accepted, held through the world tick after the one it arrived in, the way a
+   * mod server clears its known client movement once a client tick passes without one.
+   */
   @Override
   public Vec3 movement() {
-    return BukkitPlayerVersion.movement(player());
+    if (moveTick == NO_MOVE) {
+      return Vec3.ZERO;
+    }
+    long age = player().getWorld().getGameTime() - moveTick;
+    return age >= 0L && age <= 1L ? new Vec3(moveX, moveY, moveZ) : Vec3.ZERO;
+  }
+
+  /** Takes an accepted move as this player's movement; a later move in the same tick replaces it. */
+  public void recordMove(Location from, Location to) {
+    World world = to.getWorld();
+    if (world == null || world != from.getWorld()) {
+      clearMovement();
+      return;
+    }
+    moveX = to.getX() - from.getX();
+    moveY = to.getY() - from.getY();
+    moveZ = to.getZ() - from.getZ();
+    moveTick = world.getGameTime();
+  }
+
+  public void clearMovement() {
+    moveTick = NO_MOVE;
   }
 
   @Override

@@ -21,7 +21,10 @@
       "sound": "minecraft:item.shield.block",
       "particle": "cloud"
     },
-    "maxTicks": 280
+    "maxTicks": 280,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "blocking.bastion-stance.projectiles-softened"], "op": "delta>=", "value": 1, "text": "a skeleton arrow lands on the sneak-raised shield and Bastion Stance softens or negates it"}
+    ]
   },
   "adapt:blocking/bulwark_bash": {
     "set": "blocking-bash",
@@ -50,7 +53,10 @@
       "sound": "minecraft:item.shield.block",
       "particle": "cloud"
     },
-    "maxTicks": 172
+    "maxTicks": 172,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "blocking.bulwark-bash.mobs-bashed"], "op": "delta>=", "value": 3, "text": "the sprint-jump strike bashes the target and both zombies beside it"}
+    ]
   },
   "adapt:blocking/chainarmorer": {
     "set": "herbalism-workbench",
@@ -87,7 +93,11 @@
       "particle": "wax_on"
     },
     "maxTicks": 382,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "blocking.chain-armorer.pieces-crafted"], "op": "delta>=", "value": 1, "text": "four iron nuggets craft through the Chain Armorer recipe"},
+      {"probe": "command", "command": "execute if items entity {actor} container.* minecraft:chainmail_boots", "op": "match", "value": "Test passed", "text": "the actor holds the crafted chainmail boots"}
+    ]
   },
   "adapt:blocking/counter_guard": {
     "set": "sparring",
@@ -114,7 +124,11 @@
       "sound": "minecraft:item.trident.return",
       "particle": "end_rod"
     },
-    "maxTicks": 280
+    "maxTicks": 280,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "blocking.counter-guard.damage-reflected"], "op": "delta>", "value": 0, "text": "blocked zombie hits reflect damage back"},
+      {"probe": "command", "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..8,nbt=!{Health:100.0f}]", "op": "match", "value": "Test passed", "text": "the zombie, which nothing else hurts, is below its full 100 health"}
+    ]
   },
   "adapt:blocking/horsearmorer": {
     "set": "herbalism-workbench",
@@ -158,7 +172,11 @@
       "particle": "wax_on"
     },
     "maxTicks": 436,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "blocking.horse-armorer.armor-crafted"], "op": "delta>=", "value": 1, "text": "eight iron ingots around a saddle craft through the Horse Armorer recipe"},
+      {"probe": "command", "command": "execute if items entity {actor} container.* minecraft:iron_horse_armor", "op": "match", "value": "Test passed", "text": "the actor holds the crafted iron horse armor"}
+    ]
   },
   "adapt:blocking/interpose": {
     "set": "blocking-cactus",
@@ -188,7 +206,11 @@
       "sound": "minecraft:item.shield.block",
       "particle": "end_rod"
     },
-    "maxTicks": 240
+    "maxTicks": 240,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "blocking.interpose.damage-redirected"], "op": "delta>", "value": 0, "text": "cactus damage to the wounded opponent is redirected to the actor"},
+      {"probe": "snapshot", "path": ["guard", "offhand", "damage"], "op": "delta>", "value": 0, "text": "the redirected damage wears the actor's shield, which nothing hits"}
+    ]
   },
   "adapt:blocking/mirror_block": {
     "set": "blocking-volley",
@@ -225,7 +247,10 @@
       "sound": "minecraft:item.shield.block",
       "particle": "wax_on"
     },
-    "maxTicks": 380
+    "maxTicks": 380,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "blocking.mirror-block.projectiles-reflected"], "op": "delta>=", "value": 1, "text": "the raised shield reflects at least one skeleton arrow"}
+    ]
   },
   "adapt:blocking/multiarmor": {
     "set": "herbalism-workbench",
@@ -267,7 +292,11 @@
       "particle": "end_rod"
     },
     "maxTicks": 380,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "blocking.multi-armor.swaps"], "op": "delta>=", "value": 1, "text": "walking on the ground swaps the merged elytra into its chestplate"},
+      {"probe": "snapshot", "path": ["guard", "chest", "type"], "op": "after==", "value": "minecraft:iron_chestplate", "text": "the chest slot ends up holding the iron chestplate"}
+    ]
   },
   "adapt:blocking/perfect_guard": {
     "set": "sparring",
@@ -295,7 +324,12 @@
       "sound": "minecraft:item.shield.block",
       "particle": "end_rod"
     },
-    "maxTicks": 232
+    "maxTicks": 232,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "blocking.perfect-guard.hits-negated"], "op": "delta>=", "value": 2, "text": "both hits taken right after raising the shield are negated"},
+      {"probe": "snapshot", "path": ["health"], "op": "delta>=", "value": 0, "text": "the actor loses no health, though a vanilla shield is not up yet that early"},
+      {"probe": "snapshot", "path": ["guard", "lastHit", "cancelled"], "op": "after==", "value": true, "text": "the last hit on the actor was cancelled"}
+    ]
   },
   "adapt:blocking/phalanx_crafter": {
     "set": "herbalism-workbench",
@@ -350,7 +384,11 @@
       "particle": "wax_on"
     },
     "maxTicks": 549,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "blocking.phalanx-crafter.items-crafted"], "op": "delta>=", "value": 2, "text": "the wool field shield and the netherite shield both craft through Phalanx Crafter"},
+      {"probe": "command", "command": "execute if items entity {actor} container.* minecraft:shield[minecraft:max_damage=1200]", "op": "match", "value": "Test passed", "text": "the actor holds a shield with the netherite 1200 durability"}
+    ]
   },
   "adapt:blocking/saddlecrafter": {
     "set": "herbalism-workbench",
@@ -388,7 +426,11 @@
       "particle": "wax_on"
     },
     "maxTicks": 391,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "blocking.saddlecrafter.saddles-crafted"], "op": "delta>=", "value": 1, "text": "five leather craft through the Saddlecrafter recipe"},
+      {"probe": "command", "command": "execute if items entity {actor} container.* minecraft:saddle", "op": "match", "value": "Test passed", "text": "the actor holds the crafted saddle"}
+    ]
   },
   "adapt:blocking/shield_wall": {
     "set": "blocking-wall",
@@ -414,7 +456,10 @@
       "sound": "minecraft:block.amethyst_block.hit",
       "particle": "end_rod"
     },
-    "maxTicks": 280
+    "maxTicks": 280,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "blocking.shield-wall.damage-shielded"], "op": "delta>", "value": 0, "text": "the skeleton's arrows at the opponent behind the actor lose damage to the shield wall"}
+    ]
   },
   "adapt:blocking/shieldbearers_resolve": {
     "set": "sparring",
@@ -441,7 +486,10 @@
       "particle": "end_rod"
     },
     "maxTicks": 220,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "blocking.shieldbearers-resolve.recoveries"], "op": "delta>=", "value": 1, "text": "the zombie's axe disables the shield and Resolve shortens the cooldown"}
+    ]
   },
   "adapt:blocking/tempered_guard": {
     "set": "sparring",
@@ -467,6 +515,10 @@
     "expect": {
       "sound": "minecraft:block.anvil.land"
     },
-    "maxTicks": 280
+    "maxTicks": 280,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "blocking.tempered-guard.durability-repaired"], "op": "delta>", "value": 0, "text": "blocked zombie hits repair worn gear"},
+      {"probe": "snapshot", "path": ["guard", "boots", "damage"], "op": "delta<", "value": 0, "text": "the worn iron boots, which never take a hit, lose damage"}
+    ]
   }
 }

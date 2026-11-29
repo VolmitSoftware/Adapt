@@ -40,8 +40,8 @@ final class MaxCatalog {
     static final int REQUIREMENTS = 2;
     static final int NAME_CHARS = 25;
     static final int UNGROUPED_TOGGLES = 19;
-    static final int CHOICE_PREFERENCES = 4;
-    static final int ROWS = 13;
+    static final int CHOICE_PREFERENCES = 7;
+    static final int ROWS = 15;
     static final int SWITCH_ROW = 3;
     static final int GROUP_ROW = 15;
     static final int CHOICES = 13;
@@ -64,7 +64,7 @@ final class MaxCatalog {
         for (int index = 0; index < SKILLS; index++) {
             skills.add(skill(index));
         }
-        return new CatalogView(1L, "en_us", skills);
+        return new CatalogView(1L, "en_us", skills, List.of());
     }
 
     static PlayerView player() {
@@ -85,7 +85,7 @@ final class MaxCatalog {
                 }
             }
         }
-        return new PlayerView(new PlayerHeader(999, 0.5D, 120, 999, 0L, true), lines, levels, preferences,
+        return new PlayerView(new PlayerHeader(999, 0.5D, 120, 999, 0L), lines, levels, preferences,
                 new PlayerAccess(false, true, true, skillIds, rows));
     }
 

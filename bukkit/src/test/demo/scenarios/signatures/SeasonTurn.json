@@ -1,0 +1,74 @@
+{
+  "set": "herbalism-farmland",
+  "level": 3,
+  "pre": [
+    "time add 24000",
+    "execute at {actor} run gamerule random_tick_speed 0",
+    "execute at {actor} run fill ~-2 ~ ~-5 ~2 ~ ~-1 minecraft:wheat[age=0]",
+    "item replace entity {actor} weapon.mainhand with minecraft:clock"
+  ],
+  "prelude": [
+    {
+      "verb": "look",
+      "yaw": 180,
+      "pitch": 35,
+      "ticks": 6
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 20
+    },
+    {
+      "verb": "press",
+      "hold": [
+        "sneak"
+      ],
+      "ticks": 12
+    },
+    {
+      "verb": "wait",
+      "ticks": 4
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "click",
+      "key": "swapHands"
+    },
+    {
+      "verb": "wait",
+      "ticks": 40
+    }
+  ],
+  "expect": {
+    "visual": "The clock gesture ages every seedling in the field one stage."
+  },
+  "maxTicks": 300,
+  "assert": [
+    {
+      "probe": "command",
+      "command": "execute at {actor} if block ~ ~ ~-3 minecraft:wheat[age=1]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the crop in the middle of the field is one stage older"
+    },
+    {
+      "probe": "command",
+      "command": "execute at {actor} if block ~2 ~ ~-5 minecraft:wheat[age=1]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the far corner of the field is one stage older"
+    },
+    {
+      "probe": "command",
+      "command": "execute at {actor} if block ~-2 ~ ~-1 minecraft:wheat[age=1]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the near corner of the field is one stage older"
+    }
+  ]
+}

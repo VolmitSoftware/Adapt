@@ -1,0 +1,181 @@
+{
+  "set": "crafting-bench",
+  "level": 3,
+  "claim": false,
+  "pre": [
+    "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 1",
+    "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 1",
+    "item replace entity {actor} hotbar.0 with minecraft:bone 1",
+    "item replace entity {actor} hotbar.1 with minecraft:string 1",
+    "item replace entity {actor} hotbar.2 with minecraft:iron_nugget 1",
+    "adapt claim-adaptation adapt:golem/animus_binding 5 force=true player={actor}",
+    "execute at {actor} run summon minecraft:iron_golem ~4 ~ ~3 {Tags:[\"pi_g\"],Rotation:[0.0f,0.0f],PlayerCreated:1b}",
+    "execute at {actor} run summon minecraft:zombie ~-6 ~ ~-6 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"pi_z\"],ArmorItems:[{},{},{},{id:\"minecraft:iron_helmet\",count:1}]}",
+    "adaptqa demo bind {actor} pi_g guardian"
+  ],
+  "prelude": [
+    {
+      "verb": "slot",
+      "index": 0
+    },
+    {
+      "verb": "lookAt",
+      "offset": [
+        0.5,
+        0.35,
+        -0.05
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 6
+    },
+    {
+      "verb": "click",
+      "key": "use"
+    },
+    {
+      "verb": "wait",
+      "ticks": 5
+    },
+    {
+      "verb": "window",
+      "action": "list"
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 37
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 1,
+      "button": 1
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 38
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 2,
+      "button": 1
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 39
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 3,
+      "button": 1
+    },
+    {
+      "verb": "wait",
+      "ticks": 5
+    },
+    {
+      "verb": "window",
+      "action": "shift",
+      "slot": 0
+    },
+    {
+      "verb": "wait",
+      "ticks": 10
+    },
+    {
+      "verb": "window",
+      "action": "close"
+    },
+    {
+      "verb": "wait",
+      "ticks": 3
+    },
+    {
+      "verb": "slot",
+      "index": 8
+    },
+    {
+      "verb": "look",
+      "yaw": 180,
+      "pitch": 0,
+      "ticks": 6
+    },
+    {
+      "verb": "wait",
+      "ticks": 5
+    },
+    {
+      "verb": "command",
+      "text": "execute at {actor} run damage {actor} 8 minecraft:mob_attack by @e[tag=pi_z,limit=1]"
+    },
+    {
+      "verb": "wait",
+      "ticks": 25
+    },
+    {
+      "verb": "command",
+      "text": "execute at {actor} run tp @e[tag=pi_g,limit=1] ~11 ~ ~"
+    },
+    {
+      "verb": "wait",
+      "ticks": 20
+    },
+    {
+      "verb": "press",
+      "hold": [
+        "sneak"
+      ],
+      "ticks": 12
+    },
+    {
+      "verb": "wait",
+      "ticks": 4
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "click",
+      "key": "use"
+    },
+    {
+      "verb": "wait",
+      "ticks": 40
+    }
+  ],
+  "expect": {
+    "visual": "A hit on the owner lands partly on the iron golem, then the crafted whistle recalls the golem from across the field."
+  },
+  "maxTicks": 420,
+  "assert": [
+    {
+      "probe": "fired",
+      "adaptation": "{adaptation}",
+      "op": "changed",
+      "text": "the whistle recall fires Pack of Iron"
+    },
+    {
+      "probe": "command",
+      "command": "execute at {actor} if entity @e[type=minecraft:iron_golem,tag=pi_g,distance=..5]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the whistle recalls the golem, tp'd 11 blocks away, to the owner"
+    },
+    {
+      "probe": "command",
+      "command": "execute unless entity @e[type=minecraft:iron_golem,tag=pi_g,nbt={Health:100.0f}]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "Blood Bond moved part of the owner's hit onto the golem, so it is below full health"
+    }
+  ]
+}

@@ -29,7 +29,29 @@ public final class TragoulPreferences {
   static final PlayerPreference<Palette> PALETTE = PlayerPreference.of("health-palette", Palette.class, Palette.WARM, List.of(
           choice(Palette.WARM, "warm", Id.minecraft("red_dye")),
           choice(Palette.COOL, "cool", Id.minecraft("cyan_dye")))).labelled(key("palette"));
+  static final PlayerPreference<ServantRole> SLOT_ONE = slot(1, ServantRole.GUARD);
+  static final PlayerPreference<ServantRole> SLOT_TWO = slot(2, ServantRole.BOWMAN);
+  static final PlayerPreference<ServantRole> SLOT_THREE = slot(3, ServantRole.BERSERKER);
+  static final PlayerPreference<ServantRole> SLOT_FOUR = slot(4, ServantRole.GUARD);
+  static final PlayerPreference<ServantRole> SLOT_FIVE = slot(5, ServantRole.BOWMAN);
+  /**
+   * The servant loadout, one role per servant up to the adaptation's five levels; the sixth and seventh servant a
+   * Golemancy bonus allows take the roles of slots 1 and 2.
+   */
+  static final List<PlayerPreference<ServantRole>> SLOTS = List.of(SLOT_ONE, SLOT_TWO, SLOT_THREE, SLOT_FOUR, SLOT_FIVE);
   private TragoulPreferences() {}
+  /** The loadout slot that sets the role of the servant in {@code slot}, counted from 0. */
+  static PlayerPreference<ServantRole> slot(int slot) {
+    return SLOTS.get(Math.floorMod(slot, SLOTS.size()));
+  }
+  /** Slot {@code number} unlocks with the adaptation level that allows that many servants. */
+  private static PlayerPreference<ServantRole> slot(int number, ServantRole defaultRole) {
+    return PlayerPreference.of("servant-slot-" + number, ServantRole.class, defaultRole, List.of(
+        new PlayerPreference.Choice<>(ServantRole.GUARD, key("guard"), Id.minecraft("shield"), number),
+        new PlayerPreference.Choice<>(ServantRole.BOWMAN, key("bowman"), Id.minecraft("bow"), number),
+        new PlayerPreference.Choice<>(ServantRole.BERSERKER, key("berserker"), Id.minecraft("iron_axe"), number)))
+        .labelled(key("slot_" + number));
+  }
   private static Text key(String id) {
     return Text.key("adapt.tragoul.preferences." + id);
   }

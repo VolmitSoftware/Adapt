@@ -254,7 +254,7 @@ public class TimeLord extends SkillUpgrade<TimeLord.Config> {
       return;
     }
     addStat(p, "chronos.time-lord.blocks-restored", result.placed());
-    ChronosTimeInABottle.blockUseFx(this, center, center.center());
+    ChronosTimeInABottle.blockUseFx(this, center, center.center(), p);
     HudStatus.show(p, TextFormat.AQUA + Text.key("adapt.upgrade.chronos.time_lord.restored").withMarkup("count", String.valueOf(result.placed())).resolve());
   }
 
@@ -262,7 +262,7 @@ public class TimeLord extends SkillUpgrade<TimeLord.Config> {
     if (outcome.restored() > 0) {
       addStat(p, "chronos.time-lord.blocks-restored", outcome.restored());
       cue(p, MutationCue.WORK);
-      ChronosTimeInABottle.blockUseFx(this, center, center.center());
+      ChronosTimeInABottle.blockUseFx(this, center, center.center(), p);
     }
     Text message = switch (outcome.shortfall()) {
       case NOTHING -> Text.key("adapt.upgrade.chronos.time_lord.restore_nothing");

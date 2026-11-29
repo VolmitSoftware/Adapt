@@ -9,6 +9,8 @@
     "InteractionDataAccess",
     "ItemDisplayDataAccess",
     "MobSelectorsAccess",
+    "PackCanvasGuardHooks",
+    "PackPromptClickHooks",
     "PlayerAdvancementsResetHook",
     "RecipeManagerAccess",
     "RecipeManagerInjectMixin",

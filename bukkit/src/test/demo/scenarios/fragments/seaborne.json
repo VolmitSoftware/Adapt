@@ -1,0 +1,143 @@
+{
+  "trigger": {
+    "set": "seaborne-pool",
+    "target": "none",
+    "pre": [],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 20
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 20,
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "jump"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      }
+    ],
+    "note": "No hostile stands within the 6 block radius, so an either-form recipe takes its work strike. The jump carries the player off the deck even while a partner State holds the sneak key."
+  },
+  "strike_fight": {
+    "pre": [
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {Fire:600s}"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..40,nbt={Fire:0s}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the Seaborne strike puts out the burning zombie"
+      }
+    ],
+    "note": "A NoAI mob ignores the push, so the strike is read by the fire it puts out: the zombie is set alight for 30 s and its Fire reads 0 once doused."
+  },
+  "strike_work": {
+    "pre": [
+      "execute at {actor} run setblock ~-2 ~-1 ~1 minecraft:soul_soil",
+      "execute at {actor} run setblock ~-2 ~ ~1 minecraft:soul_fire",
+      "execute at {actor} run fill ~2 ~-1 ~-3 ~2 ~-1 ~-11 minecraft:soul_soil",
+      "execute at {actor} run setblock ~2 ~ ~-4 minecraft:soul_fire",
+      "execute at {actor} run setblock ~2 ~ ~-7 minecraft:soul_fire",
+      "execute at {actor} run setblock ~2 ~ ~-10 minecraft:soul_fire",
+      "scoreboard objectives add adaptdemo dummy",
+      "execute store result score #sbend adaptdemo run time query gametime",
+      "scoreboard players add #sbend adaptdemo 600",
+      "execute at {actor} run setblock ~ ~-3 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if score #sbnow adaptdemo < #sbend adaptdemo at @a[name={actor}] run setblock ~-2 ~ ~ minecraft:soul_soil keep\"}",
+      "execute at {actor} run setblock ~ ~-4 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if score #sbnow adaptdemo < #sbend adaptdemo at @a[name={actor}] if block ~-2 ~ ~ minecraft:soul_soil run setblock ~-2 ~1 ~ minecraft:soul_fire keep\"}",
+      "execute at {actor} run setblock ~ ~-6 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute store result score #sbnow adaptdemo run time query gametime\"}"
+    ],
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "seaborne.mutated.soaked"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "the Seaborne strike puts out the fire"
+      }
+    ],
+    "note": "Soul fire on soul soil never burns out, and farmland next to the pool hydrates on its own, so the fire is the proof. A partner Trigger may carry the player away, so the soil and fire follow the player."
+  },
+  "boon": {
+    "pre": [],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:water_breathing\"}]}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the Seaborne boon grants Water Breathing"
+      }
+    ]
+  },
+  "fuel": {
+    "set": "seaborne-swim",
+    "pre": [],
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "food"
+        ],
+        "op": "delta<=",
+        "value": -2,
+        "text": "the Barter spends 2 points of hunger and air under water"
+      }
+    ]
+  },
+  "state": {
+    "pre": [
+      "execute at {actor} run setblock ~ ~ ~ minecraft:air",
+      "scoreboard objectives add adaptdemo dummy",
+      "scoreboard players set #sbend adaptdemo 0",
+      "execute at {actor} run setblock ~ ~-5 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if score #sbnow adaptdemo < #sbend adaptdemo at @a[name={actor},nbt={OnGround:1b}] run setblock ~ ~ ~ minecraft:seagrass keep\"}",
+      "execute at {actor} run setblock ~ ~-6 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute store result score #sbnow adaptdemo run time query gametime\"}"
+    ],
+    "prelude": [],
+    "beats": [
+      {
+        "verb": "command",
+        "text": "execute store result score #sbend adaptdemo run time query gametime"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players add #sbend adaptdemo 200"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run setblock ~ ~ ~ minecraft:seagrass"
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      }
+    ],
+    "note": "A seagrass block puts water at the player's feet without a flow; the sparring biome does not rain. The seagrass repeater runs 10 s from the state beat, so it never reaches the next row."
+  }
+}

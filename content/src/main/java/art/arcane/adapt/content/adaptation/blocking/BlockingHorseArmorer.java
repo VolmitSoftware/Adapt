@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -86,7 +87,7 @@ public class BlockingHorseArmorer extends SimpleAdaptation<BlockingHorseArmorer.
     PlayerRef p = e.player();
     if (hasActiveAdaptation(p) && isAdaptationRecipe(e.recipeKey())) {
       addStat(p, "blocking.horse-armorer.armor-crafted", 1);
-      fx(p, FxPriority.TRANSITION)
+      fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .column(Particles.WAX_ON, 5, 1.4D)
           .burst(Particles.CRIT, 4, 0.3D)
           .chord(Sounds.ENTITY_HORSE_SADDLE, 0.6F, 1.0F, Sounds.BLOCK_ANVIL_USE, 0.3F, 1.3F);

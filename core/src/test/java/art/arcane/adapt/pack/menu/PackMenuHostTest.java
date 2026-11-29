@@ -1,5 +1,6 @@
 package art.arcane.adapt.pack.menu;
 
+import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.pack.FakeMenuHost;
 import art.arcane.adapt.pack.FakePackWindows;
 import art.arcane.adapt.pack.Goldens;
@@ -9,6 +10,7 @@ import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.surface.PackSupport;
 import art.arcane.adapt.pack.surface.SlotLook;
 import art.arcane.adapt.pack.surface.TitleRun;
+import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
@@ -16,11 +18,15 @@ import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuIcon;
+import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuMeta;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.menu.MenuSession;
+import art.arcane.adapt.platform.menu.MenuSkin;
+import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeWorld;
 import org.junit.jupiter.api.Test;
@@ -28,9 +34,11 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 class PackMenuHostTest {
   private static final MenuIcon STONE = MenuIcon.of(Id.minecraft("stone"), "Stone", List.of("first", "second"));
@@ -132,6 +140,41 @@ class PackMenuHostTest {
   }
 
   @Test
+  void declaredListsGetTheirKitsPanelPageAndClickThroughWithTheirOwnSlot() {
+    book.add(player);
+    ChestMenu list = ChestMenu.builder("Anchors", 1).layout(MenuLayout.LIST).theme(Id.adapt("rift"))
+        .set(6, new MenuButton(STONE, clicks::add).withMeta(MenuMeta.role(MenuRole.ENTRY).withValue("world 1, 2, 3"))).build();
+
+    MenuSession session = host.open(player, list);
+
+    FakePackWindows.Window window = windows.window(player);
+    assertThat(window.menu.size()).isEqualTo(54);
+    assertThat(window.surface.titleText()).contains("Anchors").contains("world 1, 2, 3");
+    int shown = window.menu.buttons().entrySet().stream().filter((Map.Entry<Integer, MenuButton> entry) ->
+        entry.getValue().clickable()).mapToInt(Map.Entry::getKey).findFirst().orElseThrow();
+    window.click(shown, ClickKind.RIGHT);
+    assertThat(clicks).containsExactly(new MenuClick(player, session, 6, ClickKind.RIGHT));
+  }
+
+  @Test
+  void skinnedMenusOpenAndUpdateAsTheirSkinPage() {
+    book.add(player);
+    ChestMenu skinned = menu(3).toBuilder().skin(MenuSkin.builder("test:golem", "golemancy").build()).build();
+
+    MenuSession session = host.open(player, skinned);
+
+    FakePackWindows.Window window = windows.window(player);
+    assertThat(window.surface.titleText()).contains("Settings").doesNotContain("Adapt / ");
+    windows.window(player).click(0, ClickKind.LEFT);
+    assertThat(clicks).containsExactly(new MenuClick(player, session, 0, ClickKind.LEFT));
+
+    session.update(menu(3));
+    assertThat(window.surface.titleText()).contains("Adapt / Settings");
+    session.update(skinned);
+    assertThat(window.surface.titleText()).doesNotContain("Adapt / ");
+  }
+
+  @Test
   void freeInventoryMenusKeepThePlayerInventory() {
     book.add(player);
 
@@ -175,6 +218,95 @@ class PackMenuHostTest {
 
     assertThat(delegate.storage).containsExactly("Chest");
     assertThat(windows.opened).isEmpty();
+  }
+
+  @Test
+  void bookViewersSeeASkinnedStorageWindowRetitledWithItsPage() {
+    book.add(player);
+    delegate.storageView = mock(StorageView.class);
+
+    StorageView view = host.openStorage(player, "Backpack", 27, MenuSkin.storage("test:bag", "crafting", 3), (StorageView closed) -> { });
+
+    assertThat(view).isSameAs(delegate.storageView);
+    assertThat(delegate.storage).containsExactly("Backpack");
+    assertThat(delegate.platformSkins).containsExactly((Object) null);
+    assertThat(windows.opened).isEmpty();
+    assertThat(windows.retitled).hasSize(1);
+    assertThat(windows.retitledText()).contains("Backpack");
+  }
+
+  @Test
+  void bookViewersSeeANineSlotStorageRetitledInPlaceAsItsDispenserWindowStays() {
+    book.add(player);
+    delegate.storageView = mock(StorageView.class);
+
+    StorageView view = host.openStorage(player, "Backpack", 9, MenuSkin.dispenserStorage("test:bag", "crafting"),
+        (StorageView closed) -> { });
+
+    assertThat(view).isSameAs(delegate.storageView);
+    assertThat(delegate.storageSizes).containsExactly(9);
+    assertThat(delegate.platformSkins).containsExactly((Object) null);
+    assertThat(windows.opened).isEmpty();
+    assertThat(windows.retitled).hasSize(1);
+    assertThat(windows.retitledText()).contains("Backpack");
+  }
+
+  @Test
+  void storageStaysPlainForViewersWithoutTheBookSkinsOffTheirWindowsGridAndRefusedWindows() {
+    delegate.storageView = mock(StorageView.class);
+    host.openStorage(player, "Backpack", 27, MenuSkin.storage("test:bag", "crafting", 3), (StorageView closed) -> { });
+    host.openStorage(player, "Backpack", 9, MenuSkin.dispenserStorage("test:bag", "crafting"), (StorageView closed) -> { });
+
+    book.add(player);
+    host.openStorage(player, "Backpack", 9, MenuSkin.storage("test:bag", "crafting", 1), (StorageView closed) -> { });
+    host.openStorage(player, "Backpack", 27, null, (StorageView closed) -> { });
+    host.openStorage(player, "Backpack", 20, MenuSkin.storage("test:bag", "crafting", 3), (StorageView closed) -> { });
+    delegate.storageView = null;
+    host.openStorage(player, "Backpack", 27, MenuSkin.storage("test:bag", "crafting", 3), (StorageView closed) -> { });
+    host.openStorage(player, "Backpack", 9, MenuSkin.dispenserStorage("test:bag", "crafting"), (StorageView closed) -> { });
+
+    assertThat(delegate.storageSizes).containsExactly(27, 9, 9, 27, 20, 27, 9);
+    assertThat(windows.retitled).isEmpty();
+  }
+
+  @Test
+  void bookViewersSeeARemoteChestRetitledForItsRowCountAndTitle() {
+    book.add(player);
+    delegate.chestWindow = new HostMenus.ChestWindow(6, "Large Chest");
+    delegate.containerInventory = mock(InventoryRef.class);
+    BlockRef block = mock(BlockRef.class);
+    List<Integer> asked = new ArrayList<>();
+
+    InventoryRef opened = host.openContainer(player, block, (int rows) -> {
+      asked.add(rows);
+      return MenuSkin.storage("test:remote", "rift", rows);
+    });
+
+    assertThat(opened).isSameAs(delegate.containerInventory);
+    assertThat(delegate.containers).containsExactly(block);
+    assertThat(delegate.platformSkins).containsExactly((Object) null);
+    assertThat(asked).containsExactly(6);
+    assertThat(windows.retitled).hasSize(1);
+    assertThat(windows.retitledText()).contains("Large Chest");
+  }
+
+  @Test
+  void otherContainersAndRefusedOpensStayPlain() {
+    book.add(player);
+    BlockRef block = mock(BlockRef.class);
+    delegate.containerInventory = mock(InventoryRef.class);
+    host.openContainer(player, block, (int rows) -> MenuSkin.storage("test:remote", "rift", rows));
+
+    delegate.chestWindow = new HostMenus.ChestWindow(3, "Chest");
+    delegate.containerInventory = null;
+    host.openContainer(player, block, (int rows) -> MenuSkin.storage("test:remote", "rift", rows));
+
+    book.clear();
+    delegate.containerInventory = mock(InventoryRef.class);
+    host.openContainer(player, block, (int rows) -> MenuSkin.storage("test:remote", "rift", rows));
+
+    assertThat(delegate.containers).hasSize(3);
+    assertThat(windows.retitled).isEmpty();
   }
 
   @Test

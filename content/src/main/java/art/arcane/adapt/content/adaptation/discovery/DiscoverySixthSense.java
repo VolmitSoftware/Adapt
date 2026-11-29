@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.RunsWithoutLearnedAdaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -336,13 +337,9 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
   }
 
   private void pulseTowards(PlayerRef player, double ux, double uz, double horizontal) {
-    if (!getConfig().showParticles) {
-      return;
-    }
-
     pointTowards(this, player, ux, uz, horizontal);
-    fx(player, FxPriority.AMBIENT).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.22F, 1.9F);
-    fx(player.location(), FxPriority.AMBIENT)
+    fx(player, FxPriority.AMBIENT, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.22F, 1.9F);
+    fx(player.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
         .ring(Particles.END_ROD, 1.1D, 8, 0.1D);
   }
 

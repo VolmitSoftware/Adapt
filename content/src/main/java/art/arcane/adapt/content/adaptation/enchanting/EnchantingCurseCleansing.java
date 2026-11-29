@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -239,7 +240,7 @@ public class EnchantingCurseCleansing extends SimpleAdaptation<EnchantingCurseCl
   }
 
   private void cleanseFx(PlayerRef p) {
-    timeline(p)
+    timeline(p, FxKind.AESTHETIC, p)
         .duration(8)
         .priority(FxPriority.TRANSITION)
         .cullRadius(16.0D)

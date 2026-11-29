@@ -1,0 +1,138 @@
+{
+  "trigger": {
+    "set": "sparring",
+    "target": "mob",
+    "pre": [
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.5
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 20
+      }
+    ]
+  },
+  "strike_fight": {
+    "pre": [
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run item replace entity @s armor.chest with minecraft:iron_chestplate"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} run attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:armor get",
+        "op": "match",
+        "value": " is [67]\\.[0-9]+\\s*$",
+        "text": "the Axes strike cuts the zombie's armor from 9 to under 8"
+      }
+    ]
+  },
+  "strike_work": {
+    "pre": [],
+    "assert": []
+  },
+  "boon": {
+    "pre": [
+      "scoreboard objectives add adaptdemo dummy",
+      "data modify storage adapt:demo axes_boon set value 0b",
+      "scoreboard players set #axabs adaptdemo 0",
+      "scoreboard players set #axprev adaptdemo 0",
+      "execute at {actor} run setblock ~4 ~-7 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute store result score #axabs adaptdemo run data get entity @a[name={actor},limit=1] AbsorptionAmount 100\"}",
+      "execute at {actor} run setblock ~4 ~-8 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if score #axabs adaptdemo > #axprev adaptdemo run data modify storage adapt:demo axes_boon set value 1b\"}",
+      "execute at {actor} run setblock ~4 ~-9 ~ minecraft:repeating_command_block{auto:1b,TickDelay:20,Command:\"scoreboard players operation #axprev adaptdemo = #axabs adaptdemo\"}"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "data get storage adapt:demo axes_boon",
+        "op": "match",
+        "value": "contents: 1b",
+        "text": "the Axes boon grants absorption hearts"
+      }
+    ],
+    "note": "The absorption is granted on the boon's own cycle and wears off, so the before-read can already hold it; a repeating command block samples AbsorptionAmount and any rise over the sample of one second earlier sets the flag."
+  },
+  "fuel": {
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute unless items entity {actor} weapon.mainhand minecraft:iron_axe[minecraft:damage=0] run attribute {actor} minecraft:max_health get",
+        "op": "match",
+        "value": "of attribute .* is [0-9]",
+        "text": "the Axes fuel wears the axe"
+      }
+    ]
+  },
+  "state": {
+    "pre": [
+      "item replace entity {actor} hotbar.7 with minecraft:iron_axe",
+      "execute at {actor} run setblock ~-1 ~ ~ minecraft:oak_log"
+    ],
+    "beats": [
+      {
+        "verb": "slot",
+        "index": 7
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          0.5,
+          0.5
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 16
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0,
+        "ticks": 4
+      }
+    ]
+  }
+}

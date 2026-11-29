@@ -4475,7 +4475,11 @@ channels_clear = "Xóa kênh"
 back = "Quay lại"
 take = "Nhấp để lấy"
 more_carried = "+{count} nữa"
-stats = "Thống kê"
+cores = "Lõi"
+runes = "Cổ tự"
+carried = "Vật phẩm mang theo"
+equipment = "Trang bị"
+carried_count = "Đang mang: {count}"
 kills = "Hạ gục: {value}"
 damage = "Sát thương gây ra: {value}"
 tasks = "Nhiệm vụ đã hoàn thành: {value}"
@@ -4629,6 +4633,7 @@ refused_aspect = "Cổ Tự {aspect} không vừa với Lưới Xương"
 duplicate = "Lưới Xương của bạn đã có Cổ Tự {aspect}"
 no_slot = "Lưới Xương của bạn không còn ô trống"
 time_left = "còn {seconds} giây"
+no_expiry = "Không hết hạn"
 
 [adapt.golemancy.guardian_core]
 name = "Lõi Hộ Vệ"
@@ -4927,6 +4932,8 @@ area = "Vùng {axis}: từ {min} đến {max}"
 area_lore = "Nhấp chuột trái: mở rộng, nhấp chuột phải: thu hẹp"
 area_cap = "Bán kính lớn nhất: {radius}"
 area_shift = "Shift + nhấp chuột: thay đổi {step} mỗi lần"
+area_heading = "Vùng"
+filter_heading = "Bộ lọc"
 priority = "Độ ưu tiên: {priority}"
 redstone = "Redstone: {mode}"
 redstone_ignore = "Bỏ qua"
@@ -5825,7 +5832,7 @@ lore = ["Nhấp chuột phải vào khối để kéo chồng vật phẩm", "T�
 
 [adapt.rift.ender_taglock]
 name = "Khóa Dấu Ender"
-item_name = "Ngọc Ender khóa mục tiêu"
+item_name = "Dấu Ender"
 target = "Mục tiêu: {target}"
 throw = "Nhấp chuột phải để ném"
 description = "Cúi người rồi nhấp chuột trái vào một thực thể bằng ngọc Ender để liên kết, sau đó ném viên ngọc đã đánh dấu để chỉ dịch chuyển mục tiêu đó. Người ném không bao giờ bị dịch chuyển."
@@ -6316,9 +6323,15 @@ contents = "Chứa {experience} kinh nghiệm {skill}"
 use = "Nhấp chuột phải để nhận kinh nghiệm này"
 
 [adapt.snippets.effects]
-enabled = "Hiệu ứng kỹ năng Adapt giờ đã hiển thị với bạn."
-disabled = "Hiệu ứng kỹ năng Adapt giờ đã bị ẩn với bạn."
+enabled = "Hiệu ứng thẩm mỹ của kỹ năng của bạn đang bật."
+disabled = "Hiệu ứng thẩm mỹ của kỹ năng của bạn đang tắt."
+locked = "Máy chủ đặt hiệu ứng thẩm mỹ cho mọi người."
 invalid_state = "Trạng thái không hợp lệ. Dùng enabled=true, enabled=false, hoặc bỏ trống để bật/tắt."
+
+[adapt.snippets.theme]
+dark = "Sách Adapt đang dùng giấy tối."
+light = "Sách Adapt đang dùng giấy sáng."
+locked = "Máy chủ đặt loại giấy cho mọi người."
 
 [adapt.snippets.xp]
 inspired = "Được soi dẫn! Phần thưởng hoạt động mới"
@@ -6690,15 +6703,15 @@ lore = ["toàn bộ sát thương được tính chuyển lại thành máu", "m
 
 [adapt.tragoul.skeletal_servant]
 name = "Tôi Tớ Xương"
-description = "Cúi người rồi nhấp chuột phải khi cầm xương để triệu hồi tôi tớ xương tạm thời, mỗi cấp cho phép một tôi tớ sống. Tôi tớ mang trang bị ngẫu nhiên theo cấp, thừa hưởng các kỹ năng Tragoul khác và săn dấu ấn của bạn: mục tiêu bạn đánh hoặc kẻ vừa đánh bạn. Triệu hồi khi đã đạt giới hạn sẽ thay tôi tớ cũ nhất. Mỗi lần triệu hồi tiêu hao xương, càng ít ở cấp cao."
-lore1 = "Cúi người + nhấp chuột phải khi cầm xương để triệu hồi tôi tớ"
+description = "Ngồi xuống và nhấp chuột phải với xương để dựng dậy người hầu xương, mỗi cấp một người hầu còn sống! Mỗi người hầu nhận vai trò của ô trang bị của nó: một Vệ binh cầm kiếm và khiên luôn ở gần bạn, một Cung thủ giữ khoảng cách, hoặc một Cuồng chiến binh cầm rìu đánh mạnh và đuổi xa. Ngồi xuống và nhấp chuột phải vào một người hầu với xương để chuyển ô của nó sang vai trò tiếp theo. Người hầu tồn tại tối đa 2 phút và từ cấp 3 không bao giờ biến mất; thời gian sống vượt quá 2 phút sẽ thành sát thương. Chúng thừa hưởng các lợi ích Tragoul khác của bạn và săn mục tiêu của bạn: thứ bạn đánh, hoặc thứ vừa đánh bạn. Triệu hồi khi đã đạt giới hạn sẽ thay người hầu cũ nhất. Tiêu tốn xương khi triệu hồi, ít hơn ở cấp cao."
+lore1 = "Ngồi + chuột phải với xương để triệu hồi; lên một người hầu sẽ đổi vai trò"
 lore2 = "Thời Gian Tồn Tại Của Tôi Tớ"
 lore3 = "Số xương tiêu hao mỗi lần triệu hồi"
 lore4 = "Hồi Chiêu Triệu Hồi"
 lore5 = "Số tôi tớ sống tối đa"
-lore6 = "Tôi tớ nhận trang bị theo cấp, thừa hưởng kỹ năng Tragoul và săn mục tiêu bạn đánh hoặc kẻ đánh bạn"
+lore6 = "Sát thương người hầu từ thời gian sống vượt 2 phút"
 lore7 = "Máu tối đa mất đi cho mỗi tôi tớ còn sống"
-lore = ["Cúi người + nhấp chuột phải khi cầm xương để triệu hồi tôi tớ", "Thời Gian Tồn Tại Của Tôi Tớ", "Số xương tiêu hao mỗi lần triệu hồi", "Hồi Chiêu Triệu Hồi", "Số tôi tớ sống tối đa", "Tôi tớ nhận trang bị theo cấp, thừa hưởng kỹ năng Tragoul và săn mục tiêu bạn đánh hoặc kẻ đánh bạn", "Máu tối đa mất đi cho mỗi tôi tớ còn sống"]
+lore = ["Ngồi + chuột phải với xương để triệu hồi; lên một người hầu sẽ đổi vai trò", "Thời Gian Tồn Tại Của Tôi Tớ", "Số xương tiêu hao mỗi lần triệu hồi", "Hồi Chiêu Triệu Hồi", "Số tôi tớ sống tối đa", "Sát thương người hầu từ thời gian sống vượt 2 phút", "Máu tối đa mất đi cho mỗi tôi tớ còn sống"]
 
 [adapt.tragoul.marrow_armor]
 name = "Giáp Tủy Xương"
@@ -6900,7 +6913,9 @@ sound_to_play = "Âm thanh cần phát"
 strength_of_the_boost = "Hệ số XP cộng thêm từ -0.99 đến 999"
 summon_a_particle_at_your_location_for_testing = "Tạo một hạt tại vị trí của bạn để thử nghiệm!"
 target_player_defaults_to_you = "Người chơi chỉ định, mặc định là bạn"
-toggle_adapt_effect_visibility_for_yourself = "Bật/tắt hiển thị hiệu ứng Adapt cho chính bạn"
+toggle_aesthetic_effects = "Bật/tắt hiệu ứng thẩm mỹ của kỹ năng của bạn"
+theme = "Hiển thị sách Adapt trên giấy sáng hoặc tối"
+theme_tone = "light hoặc dark, bỏ trống để chuyển đổi"
 toggle_debug_mode_reveals_every_skill_and_adaptation_and_makes_learning_free_and_uncapped = "Bật/tắt chế độ gỡ lỗi: hiện mọi kỹ năng và thích nghi, việc học trở nên miễn phí và không giới hạn"
 toggle_verbose_mode = "Bật/tắt chế độ chi tiết"
 top_results_to_print = "Số kết quả hàng đầu cần in"
@@ -7953,6 +7968,10 @@ off = "Tắt"
 on = "Bật"
 quarter = "Một phần tư giới hạn đã đạt"
 skill_enabled = "Bật các thích nghi của kỹ năng"
+aesthetic_effects = "Hiệu ứng thẩm mỹ"
+dark_mode = "Chế độ tối"
+light = "Sáng"
+dark = "Tối"
 
 [adapt.ranged.preferences]
 all = "Mọi thứ được phép"
@@ -8286,6 +8305,14 @@ stance = "Hành vi của tôi tớ"
 targets = "Loại mục tiêu đủ điều kiện"
 undead = "Chỉ xác sống"
 warm = "Đỏ sang vàng"
+slot_1 = "Người hầu 1"
+slot_2 = "Người hầu 2"
+slot_3 = "Người hầu 3"
+slot_4 = "Người hầu 4"
+slot_5 = "Người hầu 5"
+guard = "Vệ binh"
+bowman = "Cung thủ"
+berserker = "Cuồng chiến binh"
 
 [adapt.unarmed.preferences]
 airborne_only = "Yêu cầu vỗ khi đang ở trên không"
@@ -8576,7 +8603,11 @@ description = ["Số mili giây thông báo cấp kỹ năng và cấp bậc th�
 
 [adapt.config.fields.core.progressionSoundsEnabled]
 label = "Bật âm thanh tiến trình"
-description = ["Phát âm thanh do tiến trình cấp kỹ năng và cấp bậc thầy gây ra.", "Tác dụng: Tắt để tắt tiếng âm thanh tiến trình mà không tắt âm thanh lối chơi của năng lực thích nghi; effects.soundsEnabled và tùy chọn hiệu ứng của người chơi vẫn là các cổng toàn cục bổ sung."]
+description = ["Phát âm thanh do tiến trình cấp kỹ năng và cấp bậc thầy cũng như việc học năng lực thích nghi gây ra.", "Tác dụng: Tắt để tắt tiếng âm thanh tiến trình mà không tắt âm thanh lối chơi của năng lực thích nghi; tùy chọn hiệu ứng thẩm mỹ của người chơi cũng tắt tiếng chúng với người chơi đó."]
+
+[adapt.config.fields.core.progressionParticlesEnabled]
+label = "Bật hạt hiệu ứng tiến trình"
+description = ["Vẽ hạt hiệu ứng khi kỹ năng lên cấp và khi học năng lực thích nghi.", "Tác dụng: Tắt để việc lên cấp và học không có hạt hiệu ứng; đợt bùng nổ vốn đã nhỏ, và tùy chọn hiệu ứng thẩm mỹ của người chơi cũng ẩn nó."]
 
 [adapt.config.fields.core.unlearnAllButton]
 label = "Nút bỏ học tất cả"
@@ -8614,17 +8645,49 @@ description = ["Ánh xạ tên đăng ký kỹ năng sang danh sách tên đăng
 label = "Hiện kỹ năng chưa hoạt động"
 description = ["Hiện màu xám trên trang kỹ năng các kỹ năng người chơi chưa bắt đầu và các ô của kỹ năng đã gộp vào một đột biến.", "Tác dụng: false sẽ ẩn chúng trên trang gốc của client và trong GUI kỹ năng, các kỹ năng còn lại dồn lại theo cùng thứ tự."]
 
+[adapt.config.fields.core.gui.darkModePreference]
+label = "Tùy chọn chế độ tối"
+description = ["Giá trị mặc định và các lựa chọn được phép của tùy chọn chế độ tối của người chơi: LIGHT hoặc DARK.", "Tác dụng: DARK vẽ cuốn sách trên giấy tối trong các màn hình và HUD của mod máy khách, cũng như trên các trang và HUD góc của gói tài nguyên. Menu rương giữ giao diện của máy khách. Khi playerEditable là false, mọi người chơi bị giữ ở defaultValue."]
+
+[adapt.config.fields.core.gui.darkModePreference.playerEditable]
+label = "Người chơi có thể chỉnh"
+description = ["Cho phép người chơi chọn một giá trị được phép đã mở khóa.", "Tác dụng: Đặt false sẽ áp dụng giá trị mặc định của máy chủ mà không xóa lựa chọn đã lưu của người chơi."]
+
+[adapt.config.fields.core.gui.darkModePreference.defaultValue]
+label = "Giá trị mặc định"
+description = ["Giá trị mặc định của tùy chọn, dùng tên viết hoa đã đăng ký.", "Tác dụng: Áp dụng khi bị khóa hoặc khi lựa chọn đã lưu không khả dụng; yêu cầu cấp độ vẫn được áp dụng."]
+
+[adapt.config.fields.core.gui.darkModePreference.allowedValues]
+label = "Giá trị được phép"
+description = ["Các giá trị tùy chọn mà máy chủ cho phép.", "Tác dụng: Chỉ có thể chọn các giá trị được liệt kê; giá trị mặc định phải nằm trong danh sách."]
+
 [adapt.config.fields.core.effects]
 label = "Hiệu ứng"
 description = ["Điều khiển hiệu ứng trong phần core.effects."]
 
-[adapt.config.fields.core.effects.particlesEnabled]
-label = "Bật hạt hiệu ứng"
-description = ["Điều khiển bật hạt hiệu ứng trong phần core.effects.particlesEnabled."]
+[adapt.config.fields.core.effects.aestheticParticles]
+label = "Hạt hiệu ứng thẩm mỹ"
+description = ["Vẽ các hạt hiệu ứng thẩm mỹ của kỹ năng và năng lực thích nghi: vệt, ánh lấp lánh, hào quang và các đợt bùng nổ ăn mừng.", "Tác dụng: Đặt false sẽ ẩn chúng với mọi người. Các hạt hiệu ứng chức năng như ping, dấu phạm vi và tín hiệu báo trước luôn hiển thị. Có thể tải lại nóng."]
 
-[adapt.config.fields.core.effects.soundsEnabled]
-label = "Bật âm thanh"
-description = ["Điều khiển bật âm thanh trong phần core.effects.soundsEnabled."]
+[adapt.config.fields.core.effects.aestheticSounds]
+label = "Âm thanh thẩm mỹ"
+description = ["Phát âm thanh thẩm mỹ của kỹ năng và năng lực thích nghi, cùng âm thanh nhấp chuột trong menu.", "Tác dụng: Đặt false sẽ tắt tiếng chúng với mọi người. Các âm thanh chức năng như cảnh báo và tín hiệu sẵn sàng luôn được phát. Có thể tải lại nóng."]
+
+[adapt.config.fields.core.effects.aestheticPreference]
+label = "Tùy chọn hiệu ứng thẩm mỹ"
+description = ["Giá trị mặc định và các lựa chọn được phép của tùy chọn hiệu ứng thẩm mỹ của người chơi.", "Tác dụng: Khi tùy chọn tắt, các hạt hiệu ứng và âm thanh thẩm mỹ từ kỹ năng và năng lực thích nghi của chính người chơi đó, kể cả khi lên cấp, không được gửi tới bất kỳ ai. Khi playerEditable là false, mọi người chơi đều bị giữ ở defaultValue."]
+
+[adapt.config.fields.core.effects.aestheticPreference.playerEditable]
+label = "Người chơi có thể chỉnh"
+description = ["Cho phép người chơi chọn một giá trị được phép đã mở khóa.", "Tác dụng: Đặt false sẽ áp dụng giá trị mặc định của máy chủ mà không xóa lựa chọn đã lưu của người chơi."]
+
+[adapt.config.fields.core.effects.aestheticPreference.defaultValue]
+label = "Giá trị mặc định"
+description = ["Giá trị mặc định của tùy chọn, dùng tên viết hoa đã đăng ký.", "Tác dụng: Áp dụng khi bị khóa hoặc khi lựa chọn đã lưu không khả dụng; yêu cầu cấp độ vẫn được áp dụng."]
+
+[adapt.config.fields.core.effects.aestheticPreference.allowedValues]
+label = "Giá trị được phép"
+description = ["Các giá trị tùy chọn mà máy chủ cho phép.", "Tác dụng: Chỉ có thể chọn các giá trị được liệt kê; giá trị mặc định phải nằm trong danh sách."]
 
 [adapt.config.fields.core.effects.adaptationParticleOverrides]
 label = "Ghi đè hạt hiệu ứng năng lực thích nghi"
@@ -32462,10 +32525,6 @@ description = ["Thay thế tôi tớ còn sống cũ nhất khi triệu hồi l�
 label = "Cửa sổ đe dọa người chơi (ms)"
 description = ["Cửa sổ tính bằng mili giây trong đó thực thể mà chủ nhân vừa đánh hoặc bị đánh vẫn là mục tiêu ưu tiên của đội.", "Tác dụng: Giá trị cao hơn giữ tôi tớ săn mục tiêu đã đánh dấu lâu hơn sau sự kiện chiến đấu cuối."]
 
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.gearChancePerPiece]
-label = "Xác suất trang bị mỗi món"
-description = ["Xác suất mỗi món giáp được trang bị cho tôi tớ mới triệu hồi.", "Tác dụng: Giá trị cao hơn tạo ra tôi tớ mặc giáp nặng hơn."]
-
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceBase]
 label = "Xác suất phù phép cơ bản"
 description = ["Xác suất cơ bản một món đã trang bị nhận phù phép ở bậc trang bị trung bình.", "Tác dụng: Giá trị cao hơn phù phép trang bị tôi tớ thường xuyên hơn trước khi tính theo cấp."]
@@ -32473,10 +32532,6 @@ description = ["Xác suất cơ bản một món đã trang bị nhận phù ph�
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceFactor]
 label = "Hệ số xác suất phù phép"
 description = ["Xác suất phù phép cộng thêm ở cấp tối đa.", "Tác dụng: Giá trị cao hơn làm tôi tớ cấp cao xuất hiện với trang bị phù phép thường xuyên hơn."]
-
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowChance]
-label = "Xác suất cầm cung"
-description = ["Xác suất tôi tớ xuất hiện với cung thay vì kiếm.", "Tác dụng: Giá trị cao hơn tạo ra nhiều tôi tớ tầm xa hơn."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthBonusPerLevel]
 label = "Thưởng máu mỗi cấp"
@@ -32525,6 +32580,78 @@ description = ["Tỷ lệ cộng vào thời gian tồn tại của tôi tớ m�
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.golemancyDurationBonusMax]
 label = "Thưởng thời lượng Thuật Golem tối đa"
 description = ["Thời gian tồn tại tôi tớ cộng thêm tối đa mà cấp kỹ năng Thuật Golem có thể thêm, tính theo tỷ lệ. 0.5 là dài hơn 50%.", "Tác dụng: Giá trị cao hơn nâng trần thời gian tồn tại cho người dùng Thuật Golem cấp cao."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.lifetimeCeilingTicks]
+label = "Trần thời gian sống (tick)"
+description = ["Thời gian sống lâu nhất của người hầu tính bằng tick; 2400 là 2 phút. Thời gian vượt quá mức này không được cộng thêm mà trở thành sát thương thêm của người hầu.", "Tác dụng: Giá trị cao hơn giúp người hầu có thời hạn sống lâu hơn trước khi thời gian dư biến thành sát thương."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.permanentAtLevel]
+label = "Vĩnh viễn từ cấp"
+description = ["Cấp thích nghi từ đó người hầu được triệu hồi không bao giờ biến mất; 0 giữ mọi người hầu có thời hạn.", "Tác dụng: Giá trị thấp hơn khiến người hầu thành vĩnh viễn sớm hơn."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.damageBonusPerExtraTenSeconds]
+label = "Thưởng sát thương mỗi 10 giây dư"
+description = ["Sát thương thêm của người hầu cho mỗi 10 giây sống vượt trần, dạng tỉ lệ. 0.015 là thêm 1,5% sát thương mỗi 10 giây.", "Tác dụng: Giá trị cao hơn khiến các cấp và thời gian Golemancy vượt trần đánh mạnh hơn."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardHealthMultiplier]
+label = "Vệ binh: hệ số máu"
+description = ["Máu tối đa của Vệ binh so với người hầu thường.", "Tác dụng: Giá trị cao hơn khiến vệ binh kiếm và khiên khó bị giết hơn."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardDamageMultiplier]
+label = "Vệ binh: hệ số sát thương"
+description = ["Sát thương cận chiến của Vệ binh so với người hầu thường.", "Tác dụng: Giá trị cao hơn khiến vệ binh đánh mạnh hơn."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardArmorChance]
+label = "Vệ binh: tỉ lệ giáp"
+description = ["Tỉ lệ mỗi ô giáp của Vệ binh mới có một món, 0-1.", "Tác dụng: Giá trị cao hơn trang bị giáp nặng hơn cho vệ binh."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardFrontBlockFraction]
+label = "Vệ binh: tỉ lệ chặn phía trước"
+description = ["Phần của đòn đánh trong 60 độ phía trước Vệ binh mà khiên của nó chặn lại, 0-1.", "Tác dụng: Giá trị cao hơn giúp vệ binh chịu tốt hơn những đòn chúng đối mặt."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardLeashRadius]
+label = "Vệ binh: bán kính dây xích"
+description = ["Số khối Vệ binh được đi xa chủ trước khi bỏ mục tiêu và quay về; 0 cho vệ binh đi tự do.", "Tác dụng: Giá trị thấp hơn giữ vệ binh gần chủ hơn."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanHealthMultiplier]
+label = "Cung thủ: hệ số máu"
+description = ["Máu tối đa của Cung thủ so với người hầu thường.", "Tác dụng: Giá trị cao hơn khiến cung thủ khó bị giết hơn."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArrowDamageMultiplier]
+label = "Cung thủ: hệ số sát thương tên"
+description = ["Sát thương tên của Cung thủ so với người hầu cầm cung thường.", "Tác dụng: Giá trị cao hơn khiến cung thủ bắn mạnh hơn."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArmorChance]
+label = "Cung thủ: tỉ lệ giáp"
+description = ["Tỉ lệ mỗi ô giáp của Cung thủ mới có một món, 0-1.", "Tác dụng: Giá trị cao hơn trang bị giáp nặng hơn cho cung thủ."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanRetreatDistance]
+label = "Cung thủ: khoảng lùi"
+description = ["Số khối mà trong đó Cung thủ lùi khỏi mục tiêu; 0 giữ cung thủ đứng yên.", "Tác dụng: Giá trị cao hơn khiến cung thủ giữ khoảng cách xa hơn."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerHealthMultiplier]
+label = "Cuồng chiến binh: hệ số máu"
+description = ["Máu tối đa của Cuồng chiến binh so với người hầu thường.", "Tác dụng: Giá trị cao hơn khiến cuồng chiến binh khó bị giết hơn."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerDamageMultiplier]
+label = "Cuồng chiến binh: hệ số sát thương"
+description = ["Sát thương cận chiến của Cuồng chiến binh so với người hầu thường, cộng thêm vào sát thương cao sẵn của rìu.", "Tác dụng: Giá trị cao hơn khiến cuồng chiến binh đánh mạnh hơn."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerArmorChance]
+label = "Cuồng chiến binh: tỉ lệ giáp"
+description = ["Tỉ lệ mỗi ô giáp của Cuồng chiến binh mới có một món, 0-1.", "Tác dụng: Giá trị cao hơn trang bị giáp nặng hơn cho cuồng chiến binh."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerSpeedMultiplier]
+label = "Cuồng chiến binh: hệ số tốc độ"
+description = ["Tốc độ di chuyển của Cuồng chiến binh so với bộ xương thường.", "Tác dụng: Giá trị cao hơn giúp cuồng chiến binh áp sát nhanh hơn."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerChaseMultiplier]
+label = "Cuồng chiến binh: hệ số truy đuổi"
+description = ["Bán kính tìm kiếm và tầm bám theo của Cuồng chiến binh so với người hầu thường, tìm kiếm vẫn giới hạn 24 khối.", "Tác dụng: Giá trị cao hơn giúp cuồng chiến binh đuổi mục tiêu xa hơn."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerFollowUpFraction]
+label = "Cuồng chiến binh: tỉ lệ đòn nối"
+description = ["Phần của đòn trúng của Cuồng chiến binh đánh lại sau nửa nhịp vung, 0-1; 0 tắt đòn thứ hai.", "Tác dụng: Giá trị cao hơn tăng sát thương mỗi giây của cuồng chiến binh."]
 
 [adapt.config.fields.adaptations.tragoul.soul_siphon.playerPreferences]
 label = "Tùy chọn người chơi"
@@ -35521,6 +35648,8 @@ untrackable = "Không thể theo dấu"
 hungry = "Quá đói"
 empty = "Chưa theo dấu gì"
 menu = "Các Loài Theo Dấu"
+tracked = "Đang theo dấu"
+track = "Theo dấu"
 
 [adapt.upgrade.tragoul.crimson_tide]
 name = "Thủy Triều Đỏ Thẫm"
@@ -35657,6 +35786,7 @@ waystones_full = "Đã đặt đủ {max} đá dẫn đường"
 remove = "Gỡ bỏ"
 harvests_here = "Thu hoạch đến đây"
 harvests_ender = "Thu hoạch vào rương ender của bạn"
+here_short = "Ở đây"
 
 [adapt.tool.rift.eye]
 name = "Mắt Khe Nứt"
@@ -35897,10 +36027,13 @@ name = "Sách Rune"
 
 [adapt.tool.crafting.artisans_ledger]
 name = "Sổ Của Thợ Thủ Công"
-filled = "Đã ghi {pages} trang"
 empty = "Trang trống"
 missing = "Thiếu: {items}"
 unknown = "Không có công thức bạn chế tạo được"
+
+[adapt.tool.crafting.artisans_ledger.filled]
+one = "Đã ghi {pages} trang"
+other = "Đã ghi {pages} trang"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "Bàn Tay Huyền Bí"
@@ -36024,6 +36157,9 @@ waypoints_full = "Điểm mốc đã đầy ({max})"
 pins_full = "Ghim đã đầy ({max})"
 make_waystone = "Tạo đá dẫn đường"
 remove_waystone = "Gỡ đá dẫn đường"
+section_waypoints = "Điểm mốc"
+section_structures = "Công trình"
+section_biomes = "Quần xã"
 
 [adapt.upgrade.taming.alpha]
 name = "Con Đầu Đàn"
@@ -36064,6 +36200,8 @@ role_guard_owner = "Bảo vệ bạn"
 role_guard_spot = "Canh giữ chỗ này"
 role_fetch = "Nhặt đồ"
 cannot_build = "Bạn không thể xây ở đây"
+pets = "Thú cưng"
+next_order = "Lệnh tiếp theo"
 
 [adapt.upgrade.golemancy.grand_overseer]
 name = "Đại Giám Sát"
@@ -36352,7 +36490,7 @@ settings = "Cài đặt"
 reset = "Đặt lại"
 tools = "Công cụ"
 mutate = "Đột biến"
-unmutate = "Tách"
+unmutate = "Hủy đột biến"
 skill_switch = "Đã bật thích nghi của kỹ năng"
 on = "Bật"
 off = "Tắt"
@@ -36372,7 +36510,7 @@ gained = "Nhận được"
 lost = "Mất đi"
 confirm_learn = "Xác nhận học"
 confirm_reset = "Xác nhận đặt lại"
-confirm_split = "Xác nhận tách"
+confirm_unmutate = "Xác nhận hủy đột biến"
 confirm_mutate = "Xác nhận đột biến"
 get_book = "Nhận menu sách"
 

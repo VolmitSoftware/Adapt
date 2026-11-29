@@ -4,7 +4,8 @@
   "package": "art.arcane.adapt.fabric.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "KeyMappingShiftMixin"
+    "KeyMappingShiftMixin",
+    "PackRepositoryItemLookMixin"
   ],
   "injectors": {
     "defaultRequire": 1

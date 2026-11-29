@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.text.Format;
@@ -89,7 +90,7 @@ public final class ShadowRiposte extends Signature<ShadowRiposte.Config> {
     ripostes.mark(player.uuid(), cooldown());
     Loc origin = player.location();
     if (step.stepBehind(player, riposte.attacker(), riposte.decoyLevel(), true)) {
-      fx(origin.add(0, 1, 0), FxPriority.COMBAT)
+      fx(origin.add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
           .burst(Particles.SMOKE, 10, 0.4D)
           .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D);
     }

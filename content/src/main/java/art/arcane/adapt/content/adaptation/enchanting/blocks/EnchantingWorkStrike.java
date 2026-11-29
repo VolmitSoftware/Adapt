@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.enchanting.blocks;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -55,7 +56,7 @@ public class EnchantingWorkStrike extends StrikeBlock<EnchantingWorkStrike.Confi
   public Outcome strike(BlockUse use) {
     PlayerRef player = use.player();
     primed.put(player.uuid(), System.currentTimeMillis() + getConfig().primeMillis);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION)
+    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .particle(Particles.ENCHANT, 10, 0D, 0.3D, 0D, 0.4D, 0.4D);
     return Outcome.INSTANT;
   }
@@ -100,7 +101,7 @@ public class EnchantingWorkStrike extends StrikeBlock<EnchantingWorkStrike.Confi
       }
     }
     addStat(e.player(), "enchanting.mutated.fortune-rolls", 1);
-    fx(e.block().center(), FxPriority.TRANSITION).particle(Particles.WAX_ON, 6, 0D, 0D, 0D, 0.3D, 0.02D);
+    fx(e.block().center(), FxPriority.TRANSITION, FxKind.AESTHETIC, e.player()).particle(Particles.WAX_ON, 6, 0D, 0D, 0D, 0.3D, 0.02D);
   }
 
   private record Roll(BlockPos at, List<ItemRef> drops) {

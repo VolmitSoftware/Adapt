@@ -22,6 +22,7 @@ import java.util.List;
  * takes this anchor's items; from a Rift Eye they only travel.
  */
 final class RiftAnchorMenu {
+  static final Id THEME = Id.adapt("rift");
   private static final Id LODESTONE = Id.minecraft("lodestone");
   private static final Id WAYSTONE = Id.minecraft("compass");
 
@@ -30,7 +31,7 @@ final class RiftAnchorMenu {
 
   static void open(PocketRealm realm, PlayerRef player, @Nullable RiftAnchors.Anchor here, List<RiftAnchors.Anchor> anchors,
                    int level) {
-    MenuSheet sheet = MenuSheet.themed(1).layout(MenuLayout.LIST);
+    MenuSheet sheet = MenuSheet.themed(1).layout(MenuLayout.LIST).theme(THEME);
     if (anchors.isEmpty()) {
       sheet.set(0, 0, MenuEntry.of(Id.minecraft("paper"))
           .name(TextFormat.GRAY + Text.key("adapt.tool.rift.anchor.empty").resolve(player)).role(MenuRole.INFO));
@@ -54,7 +55,8 @@ final class RiftAnchorMenu {
         .role(MenuRole.ENTRY)
         .value(place);
     if (anchor.equals(here)) {
-      return element.glint(true).lore(TextFormat.GREEN + Text.key("adapt.tool.rift.anchor.here").resolve(player));
+      return element.glint(true).value(Text.key("adapt.tool.rift.anchor.here_short").resolve(player))
+          .lore(TextFormat.GREEN + Text.key("adapt.tool.rift.anchor.here").resolve(player));
     }
     if (anchor.blockless()) {
       String remove = Text.key("adapt.tool.rift.anchor.remove").resolve(player);

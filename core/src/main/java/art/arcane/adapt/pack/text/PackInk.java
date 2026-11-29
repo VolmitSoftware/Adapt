@@ -1,66 +1,20 @@
 package art.arcane.adapt.pack.text;
 
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.theme.SkillInk;
+import art.arcane.adapt.client.theme.ToneRule;
+
 /**
- * The ink a skill's colour is written in on pack pages, derived the way the native screens derive theirs (client
- * {@code Palette.accent}): the colour's hue at an ink's muted saturation, darkened until it reads on the darkest paper.
- * A light colour becomes a lighter, warmer ink than the dark colour of the same hue, golds turn to rust so they stay
- * apart from yellows, and greys become taupe, slate or umber by how light they were.
+ * The inks of pack text. Pages are composed in the light book's colours and the title turns them to the viewer's tone
+ * as it is written; item names and lore are turned here, by {@link #tooltip}, since they reach the client as they are.
  */
 public final class PackInk {
   /** The darkest paper a skill's colour is written on. */
-  public static final int PAPER = 0xDCC9A0;
+  public static final int PAPER = SkillInk.PAPER;
   /** The ink of plain text on a pack page or tooltip frame. */
   public static final int TEXT = 0x2E2216;
-  /** Contrast on {@link #PAPER} of the ink for a mid-light source colour; light sources get less, dark ones more. */
-  private static final double MID_CONTRAST = 6.1;
-  private static final double CONTRAST_SPREAD = 1.4;
-  /** Degrees a light colour's hue leans toward yellow and a dark one's toward blue, so a pair of one hue stays apart. */
-  private static final float HUE_LEAN = 14.0F;
-  private static final float GREY = 0.15F;
-  private static final float MIN_SATURATION = 0.45F;
-  private static final float MAX_SATURATION = 0.62F;
 
   private PackInk() {
-  }
-
-  /** The 0xRRGGBB ink for the skill colour {@code rgb}. */
-  public static int of(int rgb) {
-    float red = (rgb >> 16 & 0xFF) / 255.0F;
-    float green = (rgb >> 8 & 0xFF) / 255.0F;
-    float blue = (rgb & 0xFF) / 255.0F;
-    float max = Math.max(red, Math.max(green, blue));
-    float min = Math.min(red, Math.min(green, blue));
-    float lightness = (max + min) / 2.0F;
-    float spread = max - min;
-    float saturation = spread == 0.0F ? 0.0F : spread / (1.0F - Math.abs(2.0F * lightness - 1.0F));
-    float bias = Math.max(-1.0F, Math.min(1.0F, (lightness - 0.5F) * 6.0F));
-    double target = MID_CONTRAST - CONTRAST_SPREAD * bias;
-    float hue;
-    if (saturation < GREY) {
-      hue = lightness > 0.9F ? 34.0F : lightness > 0.5F ? 210.0F : 28.0F;
-      saturation = lightness > 0.9F ? 0.30F : lightness > 0.5F ? 0.22F : 0.18F;
-      target = lightness > 0.9F ? 4.8 : lightness > 0.5F ? 5.6 : lightness > 0.1F ? 7.0 : 10.0;
-    } else {
-      hue = hue(red, green, blue, max, spread);
-      float goal = bias > 0.0F ? 60.0F : 240.0F;
-      float turn = (goal - hue + 540.0F) % 360.0F - 180.0F;
-      hue = (hue + Math.max(-HUE_LEAN, Math.min(HUE_LEAN, turn)) * Math.abs(bias) + 360.0F) % 360.0F;
-      if (hue >= 30.0F && hue <= 48.0F) {
-        hue -= 18.0F;
-      }
-      saturation = Math.max(MIN_SATURATION, Math.min(MAX_SATURATION, saturation));
-    }
-    float low = 0.0F;
-    float high = 0.6F;
-    for (int step = 0; step < 24; step++) {
-      float middle = (low + high) / 2.0F;
-      if (contrast(hsl(hue, saturation, middle), PAPER) >= target) {
-        low = middle;
-      } else {
-        high = middle;
-      }
-    }
-    return hsl(hue, saturation, low);
   }
 
   /** The sixteen chat colours, by their legacy code {@code 0} to {@code f}. */
@@ -100,7 +54,7 @@ public final class PackInk {
       if (chat < 0) {
         out.append(c).append(legacy.charAt(index + 1));
       } else {
-        out.append(hex(of(CHAT[chat])));
+        out.append(hex(SkillInk.of(CHAT[chat])));
       }
       index += 2;
     }
@@ -109,13 +63,17 @@ public final class PackInk {
 
   /**
    * A tooltip line for a parchment frame: {@link #inked} chat colours, the text ink from the first character unless the
-   * line opens with a colour, and the text ink again after every reset. The client writes an uncoloured name in its
-   * rarity colour (white) and uncoloured lore in purple, both unreadable on parchment.
+   * line opens with a colour, and the text ink again after every reset, every colour in the current tone. The client
+   * writes an uncoloured name in its rarity colour (white) and uncoloured lore in purple, both unreadable on parchment.
    */
   public static String tooltip(String legacy) {
     if (legacy == null || legacy.isEmpty()) {
       return legacy;
     }
+    return toned(lightTooltip(legacy));
+  }
+
+  private static String lightTooltip(String legacy) {
     String ink = hex(TEXT);
     String inked = inked(legacy).replace(SECTION + "r", ink).replace(SECTION + "R", ink);
     int index = 0;
@@ -136,39 +94,31 @@ public final class PackInk {
     return out.toString();
   }
 
+  /** {@code legacy} with every hex colour code in the current tone. */
+  public static String toned(String legacy) {
+    if (!PageTone.dark() || legacy == null || legacy.indexOf(SECTION) < 0) {
+      return legacy;
+    }
+    StringBuilder out = new StringBuilder(legacy.length());
+    int index = 0;
+    while (index < legacy.length()) {
+      if (legacy.charAt(index) == SECTION && index + HEX_CODE <= legacy.length() && Character.toLowerCase(legacy.charAt(index + 1)) == 'x') {
+        StringBuilder digits = new StringBuilder(6);
+        for (int at = index + 3; at < index + HEX_CODE; at += 2) {
+          digits.append(legacy.charAt(at));
+        }
+        out.append(hex(ToneRule.dark(Integer.parseInt(digits.toString(), 16))));
+        index += HEX_CODE;
+      } else {
+        out.append(legacy.charAt(index));
+        index++;
+      }
+    }
+    return out.toString();
+  }
+
   /** The WCAG contrast ratio of two 0xRRGGBB colours. */
   public static double contrast(int first, int second) {
-    double a = luminance(first);
-    double b = luminance(second);
-    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-  }
-
-  private static double luminance(int rgb) {
-    return 0.2126 * linear(rgb >> 16 & 0xFF) + 0.7152 * linear(rgb >> 8 & 0xFF) + 0.0722 * linear(rgb & 0xFF);
-  }
-
-  private static double linear(int channel) {
-    double value = channel / 255.0;
-    return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
-  }
-
-  private static float hue(float red, float green, float blue, float max, float spread) {
-    float sector = max == red ? (green - blue) / spread % 6.0F : max == green ? (blue - red) / spread + 2.0F : (red - green) / spread + 4.0F;
-    return (sector * 60.0F + 360.0F) % 360.0F;
-  }
-
-  private static int hsl(float hue, float saturation, float lightness) {
-    float chroma = (1.0F - Math.abs(2.0F * lightness - 1.0F)) * saturation;
-    float sector = hue / 60.0F;
-    float second = chroma * (1.0F - Math.abs(sector % 2.0F - 1.0F));
-    float red = sector < 1.0F || sector >= 5.0F ? chroma : sector < 2.0F || sector >= 4.0F ? second : 0.0F;
-    float green = sector < 1.0F ? second : sector < 3.0F ? chroma : sector < 4.0F ? second : 0.0F;
-    float blue = sector < 2.0F ? 0.0F : sector < 3.0F ? second : sector < 5.0F ? chroma : second;
-    float lift = lightness - chroma / 2.0F;
-    return channel(red + lift) << 16 | channel(green + lift) << 8 | channel(blue + lift);
-  }
-
-  private static int channel(float value) {
-    return Math.max(0, Math.min(255, Math.round(value * 255.0F)));
+    return ToneRule.contrast(first, second);
   }
 }

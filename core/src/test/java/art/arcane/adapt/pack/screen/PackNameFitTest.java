@@ -103,7 +103,7 @@ class PackNameFitTest {
     }
     server.catalog = catalog;
     server.labels = labels;
-    server.player = new PlayerView(new PlayerHeader(80, 0.5D, 40, 99, 1L, true), lines, Map.of(), List.of(),
+    server.player = new PlayerView(new PlayerHeader(80, 0.5D, 40, 99, 1L), lines, Map.of(), List.of(),
         new PlayerAccess(false, true, true, skills, rows));
   }
 

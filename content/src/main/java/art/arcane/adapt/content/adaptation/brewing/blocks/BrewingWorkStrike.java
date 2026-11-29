@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.brewing.blocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -45,7 +46,7 @@ public class BrewingWorkStrike extends StrikeBlock<BrewingWorkStrike.Config> {
     }
     BrewingDoses.take(player, dose);
     addStat(player, "brewing.mutated.sips", 1);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION)
+    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .particle(Particles.WITCH, 8, 0D, 0D, 0D, 0.3D, 0.02D);
     return Outcome.INSTANT;
   }

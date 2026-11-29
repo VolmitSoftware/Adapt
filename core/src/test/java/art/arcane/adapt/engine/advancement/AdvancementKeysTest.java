@@ -2,6 +2,7 @@ package art.arcane.adapt.engine.advancement;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.addon.AdaptAddon;
+import art.arcane.adapt.api.advancement.Milestone;
 import art.arcane.adapt.api.addon.ContentRegistrar;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
@@ -35,6 +36,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AdvancementKeysTest {
   private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
   private static final Pattern PATH = Pattern.compile("[a-z0-9_./-]+");
+  private static final Pattern STAT = Pattern.compile("[a-z0-9_-]+(\\.[a-z0-9_-]+)*");
 
   @TempDir
   Path dataFolder;
@@ -63,6 +65,22 @@ class AdvancementKeysTest {
       assertThat(adapt.core().getAdvancementManager().isCatalogReady(registry.getCatalogRevision()))
           .as("advancement catalog enabled").isTrue();
       assertThat(platform.log().errors()).as("errors logged at enable").isEmpty();
+    }
+  }
+
+  @Test
+  void everyBuiltInMilestoneStatIsAPlainDottedKey() {
+    TestPlatform platform = TestPlatform.builder(dataFolder).build();
+    try (TestAdapt adapt = TestAdapt.start(platform, new BuiltinAddon())) {
+      platform.scheduler().advance(200);
+      List<String> invalid = new ArrayList<>();
+      for (Skill<?> skill : adapt.core().getAdaptServer().getSkillRegistry().getSkills()) {
+        collectInvalidStats(skill.getMilestones(), invalid);
+        for (Adaptation<?> adaptation : skill.getAdaptations()) {
+          collectInvalidStats(adaptation.getMilestones(), invalid);
+        }
+      }
+      assertThat(invalid).as("milestone stats that are not plain dotted keys").isEmpty();
     }
   }
 
@@ -166,6 +184,14 @@ class AdvancementKeysTest {
           .visibility(AdvancementVisibility.VANILLA)
           .build());
       registerMilestone("first", "collecting.items", 10D, 5D);
+    }
+  }
+
+  private static void collectInvalidStats(List<Milestone> milestones, List<String> invalid) {
+    for (Milestone milestone : milestones) {
+      if (!STAT.matcher(milestone.stat()).matches()) {
+        invalid.add(milestone.stat());
+      }
     }
   }
 

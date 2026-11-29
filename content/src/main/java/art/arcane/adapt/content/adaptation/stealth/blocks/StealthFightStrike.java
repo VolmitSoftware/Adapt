@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.stealth.blocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -49,7 +50,7 @@ public class StealthFightStrike extends StrikeBlock<StealthFightStrike.Config> {
     }
     int ticks = (int) (use.scaled(getConfig().millisAtFirstLevel, getConfig().millisAtTopLevel) / 50D);
     lost.put(player.uuid(), new Lost(mobs, System.currentTimeMillis() + (ticks * 50L)));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT).burst(Particles.SMOKE, 12, 0.6D);
+    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 12, 0.6D);
     return Outcome.lasting(player, ticks);
   }
 

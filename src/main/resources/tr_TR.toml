@@ -4475,7 +4475,11 @@ channels_clear = "Kanalları temizle"
 back = "Geri"
 take = "Almak için tıklayın"
 more_carried = "+{count} daha"
-stats = "İstatistikler"
+cores = "Çekirdekler"
+runes = "Rünler"
+carried = "Taşınan eşyalar"
+equipment = "Ekipman"
+carried_count = "Taşıyor: {count}"
 kills = "Öldürme: {value}"
 damage = "Verilen hasar: {value}"
 tasks = "Tamamlanan görev: {value}"
@@ -4629,6 +4633,7 @@ refused_aspect = "{aspect} rünleri bir Kemik Kafes'e uymaz"
 duplicate = "Kemik Kafes'inde zaten bir {aspect} rünü var"
 no_slot = "Kemik Kafes'inde boş yuva yok"
 time_left = "{seconds} sn kaldı"
+no_expiry = "Süresiz"
 
 [adapt.golemancy.guardian_core]
 name = "Muhafız Çekirdeği"
@@ -4927,6 +4932,8 @@ area = "{axis} alanı: {min} ile {max} arası"
 area_lore = "Sol tık: büyüt, sağ tık: küçült"
 area_cap = "En büyük yarıçap: {radius}"
 area_shift = "Shift + tık: {step} birim değiştir"
+area_heading = "Alan"
+filter_heading = "Filtre"
 priority = "Öncelik: {priority}"
 redstone = "Kızıltaş: {mode}"
 redstone_ignore = "Yok sayılır"
@@ -5825,7 +5832,7 @@ lore = ["Yığın çekmek için bloğa sağ tıkla", "İnşaat sırasında Ender
 
 [adapt.rift.ender_taglock]
 name = "Ender Etiket Kilidi"
-item_name = "Etiket Kilitli Ender İncisi"
+item_name = "Ender Etiket Kilidi"
 target = "Hedef: {target}"
 throw = "Fırlatmak için sağ tıkla"
 description = "Varlıkları bağlamak için elinde Ender İncisi ile onlara eğilip sol tıkla, ardından yalnızca o hedefin yerini değiştirmek için etiketli inciyi fırlat. Fırlatan asla ışınlanmaz."
@@ -6316,9 +6323,15 @@ contents = "{experience} {skill} Deneyimi içerir"
 use = "Bu deneyimi kazanmak için sağ tıklayın"
 
 [adapt.snippets.effects]
-enabled = "Adapt yetenek etkileri artık sizin için görünür."
-disabled = "Adapt yetenek etkileri artık sizin için gizlidir."
+enabled = "Yeteneklerinizin estetik etkileri açık."
+disabled = "Yeteneklerinizin estetik etkileri kapalı."
+locked = "Sunucu estetik etkileri herkes için belirler."
 invalid_state = "Geçersiz durum. enabled=true veya enabled=false kullanın ya da açıp kapatmak için boş bırakın."
+
+[adapt.snippets.theme]
+dark = "Adapt kitabı koyu kağıtta."
+light = "Adapt kitabı açık kağıtta."
+locked = "Kağıdı herkes için sunucu belirler."
 
 [adapt.snippets.xp]
 inspired = "İlham aldın! Yeni etkinlik bonusu"
@@ -6690,15 +6703,15 @@ lore = ["atfedilen tüm hasarın can olarak geri dönen kısmı", "saniye başı
 
 [adapt.tragoul.skeletal_servant]
 name = "İskelet Hizmetkâr"
-description = "Geçici iskelet hizmetkârlar diriltmek için elinde kemikle eğilip sağ tıkla; her seviye için bir canlı hizmetkâr! Hizmetkârlar seviyeye göre ölçeklenen rastgele ekipmanla doğar, diğer Tragoul avantajlarını devralır ve işaretini avlar: neye vurursan ya da sana en son ne vurduysa. Sınırdayken çağırmak en eski hizmetkârını yeniden kullanır. Çağırırken kemik tüketir, yüksek seviyelerde daha az."
-lore1 = "Hizmetkâr çağırmak için elinde kemikle Eğil + Sağ Tıkla"
+description = "Eğilip kemiklerle sağ tıklayarak iskelet hizmetkârlar diriltin, her seviye için bir canlı hizmetkâr! Her biri ekipman yuvasının rolünü alır: yanınızdan ayrılmayan kılıç ve kalkanlı bir Muhafız, mesafesini koruyan bir Okçu ya da sert vuran ve uzağa kovalayan baltalı bir Berserker. Yuvasını sonraki role geçirmek için eğilip bir hizmetkâra kemikle sağ tıklayın. Hizmetkârlar en fazla 2 dakika dayanır ve 3. seviyeden itibaren asla yok olmaz; 2 dakikayı aşan ömür bunun yerine hasara dönüşür. Diğer Tragoul avantajlarınızı devralır ve hedefinizi avlarlar: vurduğunuz şeyi ya da size en son vuranı. Sınırda çağırmak en eski hizmetkârınızı yeniler. Çağırırken kemik harcar, yüksek seviyelerde daha az."
+lore1 = "Eğil + kemikle sağ tık çağırır; bir hizmetkâra yapınca rolünü değiştirir"
 lore2 = "Hizmetkâr Ömrü"
 lore3 = "Çağırma başına tüketilen kemik"
 lore4 = "Çağırma Bekleme Süresi"
 lore5 = "Maksimum canlı hizmetkâr"
-lore6 = "Hizmetkârlar seviyene göre donanır, Tragoul avantajlarını devralır ve neye vurursan ya da sana ne vurursa onu avlar"
+lore6 = "2 dakikayı aşan ömürden gelen hizmetkâr hasarı"
 lore7 = "Canlı hizmetkâr başına kaybedilen maksimum can"
-lore = ["Hizmetkâr çağırmak için elinde kemikle Eğil + Sağ Tıkla", "Hizmetkâr Ömrü", "Çağırma başına tüketilen kemik", "Çağırma Bekleme Süresi", "Maksimum canlı hizmetkâr", "Hizmetkârlar seviyene göre donanır, Tragoul avantajlarını devralır ve neye vurursan ya da sana ne vurursa onu avlar", "Canlı hizmetkâr başına kaybedilen maksimum can"]
+lore = ["Eğil + kemikle sağ tık çağırır; bir hizmetkâra yapınca rolünü değiştirir", "Hizmetkâr Ömrü", "Çağırma başına tüketilen kemik", "Çağırma Bekleme Süresi", "Maksimum canlı hizmetkâr", "2 dakikayı aşan ömürden gelen hizmetkâr hasarı", "Canlı hizmetkâr başına kaybedilen maksimum can"]
 
 [adapt.tragoul.marrow_armor]
 name = "İlik Zırhı"
@@ -6900,7 +6913,9 @@ sound_to_play = "Çalınacak ses"
 strength_of_the_boost = "-0.99 ile 999 arasında eklemeli XP çarpanı"
 summon_a_particle_at_your_location_for_testing = "Test için bulunduğun konumda bir parçacık oluştur!"
 target_player_defaults_to_you = "Hedef oyuncu, varsayılan olarak sen"
-toggle_adapt_effect_visibility_for_yourself = "Adapt etkilerinin senin için görünürlüğünü aç/kapat"
+toggle_aesthetic_effects = "Yeteneklerinin estetik etkilerini aç veya kapat"
+theme = "Adapt kitabını açık veya koyu kağıtta göster"
+theme_tone = "light veya dark, değiştirmek için boş bırak"
 toggle_debug_mode_reveals_every_skill_and_adaptation_and_makes_learning_free_and_uncapped = "Hata ayıklama modunu aç/kapat: her yeteneği ve adaptasyonu gösterir, öğrenmeyi ücretsiz ve sınırsız yapar"
 toggle_verbose_mode = "Ayrıntılı modu aç/kapat"
 top_results_to_print = "Yazdırılacak en üst sonuç sayısı"
@@ -7953,6 +7968,10 @@ off = "Kapalı"
 on = "Açık"
 quarter = "Kazanılan sınırın çeyreği"
 skill_enabled = "Yetenek adaptasyonları etkin"
+aesthetic_effects = "Estetik etkiler"
+dark_mode = "Karanlık mod"
+light = "Açık"
+dark = "Koyu"
 
 [adapt.ranged.preferences]
 all = "İzin verilen tümü"
@@ -8286,6 +8305,14 @@ stance = "Hizmetkâr davranışı"
 targets = "Uygun hedef türleri"
 undead = "Yalnızca ölümsüzler"
 warm = "Kırmızıdan sarıya"
+slot_1 = "Hizmetkâr 1"
+slot_2 = "Hizmetkâr 2"
+slot_3 = "Hizmetkâr 3"
+slot_4 = "Hizmetkâr 4"
+slot_5 = "Hizmetkâr 5"
+guard = "Muhafız"
+bowman = "Okçu"
+berserker = "Berserker"
 
 [adapt.unarmed.preferences]
 airborne_only = "Havada alkış gerektir"
@@ -8576,7 +8603,11 @@ description = ["Yetenek seviyesi ve usta seviyesi bildirimlerinin eylem çubuğu
 
 [adapt.config.fields.core.progressionSoundsEnabled]
 label = "İlerleme Sesleri Etkin"
-description = ["Yetenek seviyesi ve usta seviyesi ilerlemesinin neden olduğu sesleri çalar.", "Etki: Adaptasyon oynanış seslerini kapatmadan ilerleme seslerini kapatmak için devre dışı bırakın; effects.soundsEnabled ve oyuncunun etki tercihi ek genel kapılar olarak kalır."]
+description = ["Yetenek seviyesi ve usta seviyesi ilerlemesinin ve adaptasyon öğrenmenin neden olduğu sesleri çalar.", "Etki: Adaptasyon oynanış seslerini kapatmadan ilerleme seslerini kapatmak için devre dışı bırakın; oyuncunun estetik etkiler tercihi de bunları o oyuncu için susturur."]
+
+[adapt.config.fields.core.progressionParticlesEnabled]
+label = "İlerleme Parçacıkları Etkin"
+description = ["Yetenek seviye atlamalarının ve adaptasyon öğrenmenin parçacıklarını çizer.", "Etki: Seviye atlamaları ve öğrenmeyi parçacıksız tutmak için devre dışı bırakın; patlama zaten küçüktür ve oyuncunun estetik etkiler tercihi de onu gizler."]
 
 [adapt.config.fields.core.unlearnAllButton]
 label = "Tümünü Unut Düğmesi"
@@ -8614,17 +8645,49 @@ description = ["Yetenek kayıt adından, o yeteneğin sıralı adaptasyon kayıt
 label = "Etkin olmayan yetenekleri göster"
 description = ["Oyuncunun başlamadığı yetenekleri ve bir mutasyonda birleşmiş yeteneklerin yuvalarını yetenekler sayfasında gri gösterir.", "Etki: False, bunları yerel istemci sayfasında ve yetenek GUI'sinde gizler; kalan yetenekler aynı sırayla boşlukları kapatır."]
 
+[adapt.config.fields.core.gui.darkModePreference]
+label = "Karanlık mod tercihi"
+description = ["Oyuncunun karanlık mod tercihinin varsayılan değeri ve izin verilen seçenekleri: LIGHT veya DARK.", "Etki: DARK, kitabı istemci modunun ekranlarında ve HUD'unda, kaynak paketinin sayfalarında ve köşe HUD'unda koyu kağıt üzerinde çizer. Sandık menüleri istemcinin görünümünü korur. playerEditable false olduğunda her oyuncu defaultValue değerinde tutulur."]
+
+[adapt.config.fields.core.gui.darkModePreference.playerEditable]
+label = "Oyuncu Düzenleyebilir"
+description = ["Oyuncuların kilidi açılmış, izin verilen bir değeri seçmesine izin verir.", "Etki: false olduğunda kayıtlı oyuncu seçimleri silinmeden sunucu varsayılanı zorunlu kılınır."]
+
+[adapt.config.fields.core.gui.darkModePreference.defaultValue]
+label = "Varsayılan Değer"
+description = ["Kayıtlı büyük harfli adıyla belirtilen varsayılan tercih değeri.", "Etki: Tercih kilitliyken veya kayıtlı bir seçim kullanılamadığında uygulanır; seviye gereksinimleri yine geçerlidir."]
+
+[adapt.config.fields.core.gui.darkModePreference.allowedValues]
+label = "İzin Verilen Değerler"
+description = ["Sunucunun izin verdiği tercih değerleri.", "Etki: Yalnızca listelenen değerler seçilebilir; varsayılan değer listede olmalıdır."]
+
 [adapt.config.fields.core.effects]
 label = "Etkiler"
 description = ["core.effects bölümündeki etkiler ayarını denetler."]
 
-[adapt.config.fields.core.effects.particlesEnabled]
-label = "Parçacıklar Etkin"
-description = ["core.effects.particlesEnabled bölümündeki parçacıkların etkinliği ayarını denetler."]
+[adapt.config.fields.core.effects.aestheticParticles]
+label = "Estetik Parçacıklar"
+description = ["Yeteneklerin ve adaptasyonların estetik parçacıklarını çizer: izler, ışıltılar, auralar ve kutlama patlamaları.", "Etki: false olduğunda herkes için gizlenir. Pingler, menzil işaretleri ve uyarı sinyalleri gibi işlevsel parçacıklar her zaman gösterilir. Anında yeniden yüklenebilir."]
 
-[adapt.config.fields.core.effects.soundsEnabled]
-label = "Sesler Etkin"
-description = ["core.effects.soundsEnabled bölümündeki seslerin etkinliği ayarını denetler."]
+[adapt.config.fields.core.effects.aestheticSounds]
+label = "Estetik Sesler"
+description = ["Yeteneklerin ve adaptasyonların estetik seslerini ve menü tıklama seslerini çalar.", "Etki: false olduğunda herkes için susturulur. Uyarılar ve hazır sinyalleri gibi işlevsel sesler her zaman çalar. Anında yeniden yüklenebilir."]
+
+[adapt.config.fields.core.effects.aestheticPreference]
+label = "Estetik Etkiler Tercihi"
+description = ["Oyuncunun estetik etkiler tercihinin varsayılan değeri ve izin verilen seçenekleri.", "Etki: Tercih kapalıyken o oyuncunun kendi yeteneklerinin ve adaptasyonlarının estetik parçacıkları ve sesleri, seviye atlamalar dahil, kimseye gönderilmez. playerEditable false olduğunda her oyuncu defaultValue değerinde tutulur."]
+
+[adapt.config.fields.core.effects.aestheticPreference.playerEditable]
+label = "Oyuncu Düzenleyebilir"
+description = ["Oyuncuların kilidi açılmış, izin verilen bir değeri seçmesine izin verir.", "Etki: false olduğunda kayıtlı oyuncu seçimleri silinmeden sunucu varsayılanı zorunlu kılınır."]
+
+[adapt.config.fields.core.effects.aestheticPreference.defaultValue]
+label = "Varsayılan Değer"
+description = ["Kayıtlı büyük harfli adıyla belirtilen varsayılan tercih değeri.", "Etki: Tercih kilitliyken veya kayıtlı bir seçim kullanılamadığında uygulanır; seviye gereksinimleri yine geçerlidir."]
+
+[adapt.config.fields.core.effects.aestheticPreference.allowedValues]
+label = "İzin Verilen Değerler"
+description = ["Sunucunun izin verdiği tercih değerleri.", "Etki: Yalnızca listelenen değerler seçilebilir; varsayılan değer listede olmalıdır."]
 
 [adapt.config.fields.core.effects.adaptationParticleOverrides]
 label = "Adaptasyon Parçacık Geçersiz Kılmaları"
@@ -32462,10 +32525,6 @@ description = ["Üst sınırdayken çağırma yapıldığında en eski canlı hi
 label = "Oyuncu Tehdidi Penceresi Milisaniye"
 description = ["Sahibin en son vurduğu veya onu vuran varlığın sürünün öncelikli hedefi olarak kaldığı milisaniye cinsinden pencere.", "Etki: Daha yüksek değerler hizmetkârların son savaş olayından sonra işaretli hedefi daha uzun süre avlamasını sağlar."]
 
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.gearChancePerPiece]
-label = "Parça Başına Teçhizat Olasılığı"
-description = ["Yeni çağrılan bir hizmetkâra her zırh parçasının giydirilme olasılığı.", "Etki: Daha yüksek değerler daha ağır zırhlı hizmetkârlar üretir."]
-
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceBase]
 label = "Temel Büyü Olasılığı"
 description = ["Orta teçhizat kademelerinde giydirilen bir parçanın büyü alma temel olasılığı.", "Etki: Daha yüksek değerler seviye ölçeklemesinden önce hizmetkâr teçhizatını daha sık efsunlar."]
@@ -32473,10 +32532,6 @@ description = ["Orta teçhizat kademelerinde giydirilen bir parçanın büyü al
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceFactor]
 label = "Büyü Olasılığı Katsayısı"
 description = ["Azami seviyede verilen ek büyü olasılığı.", "Etki: Daha yüksek değerler yüksek seviyeli hizmetkârların daha sık büyülü teçhizatla doğmasını sağlar."]
-
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowChance]
-label = "Yay Olasılığı"
-description = ["Bir hizmetkârın kılıç yerine yayla doğma olasılığı.", "Etki: Daha yüksek değerler daha fazla menzilli hizmetkâr üretir."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthBonusPerLevel]
 label = "Seviye Başına Can Bonusu"
@@ -32525,6 +32580,78 @@ description = ["Golemcilik yetenek seviyesi başına hizmetkâr ömrüne eklenen
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.golemancyDurationBonusMax]
 label = "Azami Golemcilik Süre Bonusu"
 description = ["Golemcilik yetenek seviyelerinin ekleyebileceği, oran olarak en fazla ek hizmetkâr ömrü. 0.5, %50 daha uzun demektir.", "Etki: Daha yüksek değerler yüksek seviyeli Golemciler için ömür üst sınırını yükseltir."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.lifetimeCeilingTicks]
+label = "Tick cinsinden ömür tavanı"
+description = ["Bir hizmetkârın tick cinsinden en uzun ömrü; 2400, 2 dakikadır. Bunun üzerinde verilen ömür süre olarak eklenmez, ek hizmetkâr hasarına dönüşür.", "Etki: Daha yüksek değerler, süreli hizmetkârların fazla ömür hasara dönüşmeden önce daha uzun yaşamasını sağlar."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.permanentAtLevel]
+label = "Kalıcı olduğu seviye"
+description = ["Çağrılan hizmetkârların asla yok olmadığı adaptasyon seviyesi; 0 her hizmetkârı süreli tutar.", "Etki: Daha düşük değerler hizmetkârları daha erken kalıcı yapar."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.damageBonusPerExtraTenSeconds]
+label = "Fazladan her 10 saniye için hasar bonusu"
+description = ["Tavanın üzerindeki her 10 saniyelik ömür için ek hizmetkâr hasarı, oran olarak. 0.015, her 10 saniyede %1,5 daha fazla hasardır.", "Etki: Daha yüksek değerler, tavanı aşan seviyelerin ve Golemancy ömrünün daha sert vurmasını sağlar."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardHealthMultiplier]
+label = "Muhafız: can çarpanı"
+description = ["Muhafızın azami canının sıradan bir hizmetkârınkine oranı.", "Etki: Daha yüksek değerler kılıç ve kalkanlı muhafızların öldürülmesini zorlaştırır."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardDamageMultiplier]
+label = "Muhafız: hasar çarpanı"
+description = ["Muhafızın yakın dövüş hasarının sıradan bir hizmetkârınkine oranı.", "Etki: Daha yüksek değerler muhafızların daha sert vurmasını sağlar."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardArmorChance]
+label = "Muhafız: zırh olasılığı"
+description = ["Yeni bir muhafızın her zırh yuvasında bir parça olma olasılığı, 0-1.", "Etki: Daha yüksek değerler muhafızları daha ağır zırhlandırır."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardFrontBlockFraction]
+label = "Muhafız: önden engelleme payı"
+description = ["Muhafızın önündeki 60 derece içinden gelen bir vuruşun kalkanınca durdurulan payı, 0-1.", "Etki: Daha yüksek değerler muhafızların yüz yüze geldikleri saldırılara daha iyi dayanmasını sağlar."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardLeashRadius]
+label = "Muhafız: tasma yarıçapı"
+description = ["Bir muhafızın hedefini bırakıp geri dönmeden önce sahibinden uzaklaşabileceği blok sayısı; 0 muhafızları serbest bırakır.", "Etki: Daha düşük değerler muhafızları sahibine daha yakın tutar."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanHealthMultiplier]
+label = "Okçu: can çarpanı"
+description = ["Okçunun azami canının sıradan bir hizmetkârınkine oranı.", "Etki: Daha yüksek değerler okçuların öldürülmesini zorlaştırır."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArrowDamageMultiplier]
+label = "Okçu: ok hasarı çarpanı"
+description = ["Okçunun ok hasarının sıradan bir yaylı hizmetkârınkine oranı.", "Etki: Daha yüksek değerler okçuların daha sert atış yapmasını sağlar."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArmorChance]
+label = "Okçu: zırh olasılığı"
+description = ["Yeni bir okçunun her zırh yuvasında bir parça olma olasılığı, 0-1.", "Etki: Daha yüksek değerler okçuları daha ağır zırhlandırır."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanRetreatDistance]
+label = "Okçu: geri çekilme mesafesi"
+description = ["Okçunun hedefinden geri çekildiği blok mesafesi; 0 okçuları yerinde tutar.", "Etki: Daha yüksek değerler okçuların daha fazla mesafe korumasını sağlar."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerHealthMultiplier]
+label = "Berserker: can çarpanı"
+description = ["Berserkerin azami canının sıradan bir hizmetkârınkine oranı.", "Etki: Daha yüksek değerler berserkerlerin öldürülmesini zorlaştırır."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerDamageMultiplier]
+label = "Berserker: hasar çarpanı"
+description = ["Berserkerin yakın dövüş hasarının sıradan bir hizmetkârınkine oranı, baltanın kendi yüksek hasarına ek olarak.", "Etki: Daha yüksek değerler berserkerlerin daha sert vurmasını sağlar."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerArmorChance]
+label = "Berserker: zırh olasılığı"
+description = ["Yeni bir berserkerin her zırh yuvasında bir parça olma olasılığı, 0-1.", "Etki: Daha yüksek değerler berserkerleri daha ağır zırhlandırır."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerSpeedMultiplier]
+label = "Berserker: hız çarpanı"
+description = ["Berserkerin hareket hızının sıradan bir iskeletinkine oranı.", "Etki: Daha yüksek değerler berserkerlerin daha hızlı yaklaşmasını sağlar."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerChaseMultiplier]
+label = "Berserker: kovalama çarpanı"
+description = ["Berserkerin arama yarıçapı ve takip menzilinin sıradan bir hizmetkârınkine oranı; arama yine en fazla 24 bloktur.", "Etki: Daha yüksek değerler berserkerlerin hedefleri daha uzağa kovalamasını sağlar."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerFollowUpFraction]
+label = "Berserker: ikinci vuruş payı"
+description = ["İsabet eden bir berserker vuruşunun yarım savuruş sonra yeniden vuran payı, 0-1; 0 ikinci vuruşu kapatır.", "Etki: Daha yüksek değerler berserkerlerin saniye başına hasarını artırır."]
 
 [adapt.config.fields.adaptations.tragoul.soul_siphon.playerPreferences]
 label = "Oyuncu Tercihleri"
@@ -35521,6 +35648,8 @@ untrackable = "İzlenemez"
 hungry = "Çok aç"
 empty = "Henüz iz yok"
 menu = "İzlenen Türler"
+tracked = "İzleniyor"
+track = "İzle"
 
 [adapt.upgrade.tragoul.crimson_tide]
 name = "Kızıl Gelgit"
@@ -35657,6 +35786,7 @@ waystones_full = "{max} yol taşının hepsi kondu"
 remove = "Kaldır"
 harvests_here = "Hasatlar buraya gelir"
 harvests_ender = "Hasatlar Ender sandığına gider"
+here_short = "Burada"
 
 [adapt.tool.rift.eye]
 name = "Yarık Gözü"
@@ -35897,10 +36027,13 @@ name = "Rünlü Kitap"
 
 [adapt.tool.crafting.artisans_ledger]
 name = "Zanaatkârın Defteri"
-filled = "{pages} sayfa dolu"
 empty = "Boş sayfa"
 missing = "Eksik: {items}"
 unknown = "Üretebileceğin bir tarif yok"
+
+[adapt.tool.crafting.artisans_ledger.filled]
+one = "{pages} sayfa dolu"
+other = "{pages} sayfa dolu"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "Gizemli El"
@@ -36024,6 +36157,9 @@ waypoints_full = "Yol noktaları dolu ({max})"
 pins_full = "İğneler dolu ({max})"
 make_waystone = "Yol taşı yap"
 remove_waystone = "Yol taşını kaldır"
+section_waypoints = "Yol noktaları"
+section_structures = "Yapılar"
+section_biomes = "Biyomlar"
 
 [adapt.upgrade.taming.alpha]
 name = "Alfa"
@@ -36064,6 +36200,8 @@ role_guard_owner = "Seni koru"
 role_guard_spot = "Bu noktayı koru"
 role_fetch = "Getirme"
 cannot_build = "Buraya inşa edemezsin"
+pets = "Evcil hayvanlar"
+next_order = "Sonraki emir"
 
 [adapt.upgrade.golemancy.grand_overseer]
 name = "Büyük Gözetmen"
@@ -36352,7 +36490,7 @@ settings = "Ayarlar"
 reset = "Sıfırla"
 tools = "Aletler"
 mutate = "Mutasyon"
-unmutate = "Ayır"
+unmutate = "Mutasyonu geri al"
 skill_switch = "Yetenek adaptasyonları etkin"
 on = "Açık"
 off = "Kapalı"
@@ -36372,7 +36510,7 @@ gained = "Kazanılan"
 lost = "Kaybedilen"
 confirm_learn = "Öğrenmeyi onayla"
 confirm_reset = "Sıfırlamayı onayla"
-confirm_split = "Ayırmayı onayla"
+confirm_unmutate = "Geri almayı onayla"
 confirm_mutate = "Mutasyonu onayla"
 get_book = "Kitap menülerini al"
 

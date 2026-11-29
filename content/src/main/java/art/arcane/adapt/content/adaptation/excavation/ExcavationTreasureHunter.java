@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -98,7 +99,7 @@ public class ExcavationTreasureHunter extends SimpleAdaptation<ExcavationTreasur
       return;
     }
 
-    ExcavationFinds.unearthTreasure(this, e.block().center(), roll);
+    ExcavationFinds.unearthTreasure(this, p, e.block().center(), roll);
     addStat(p, "excavation.treasure-hunter.treasures-found", 1);
     xp(p, getConfig().xpPerTreasure);
   }
@@ -108,15 +109,15 @@ public class ExcavationTreasureHunter extends SimpleAdaptation<ExcavationTreasur
   }
 
 
-  static void unearthFx(Adaptation<?> owner, Loc drop, ItemRef find, boolean rare) {
+  static void unearthFx(Adaptation<?> owner, Loc drop, ItemRef find, boolean rare, PlayerRef cause) {
     int sparkle = rare ? 14 : 6;
     float pling = rare ? 1.9f : 1.4f;
-    Fx.now(owner, drop, FxPriority.TRANSITION)
+    Fx.now(owner, drop, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
         .particle(Particles.WAX_ON, sparkle, 0, 0.1D, 0, 0.25D, 0.02D)
         .particle(Particles.itemCrack(find), 3, 0, 0.15D, 0, 0.15D, 0.02D)
         .chord(Sounds.ITEM_BRUSH_BRUSHING_SAND_COMPLETE, 0.8f, 1.2f, Sounds.BLOCK_NOTE_BLOCK_PLING, 0.6f, pling);
     if (rare) {
-      Fx.now(owner, drop, FxPriority.TRANSITION)
+      Fx.now(owner, drop, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
           .particle(Particles.END_ROD, 4, 0, 0.2D, 0, 0.2D, 0.03D)
           .sound(Sounds.ENTITY_PLAYER_LEVELUP, 0.3f, 2.0f);
     }

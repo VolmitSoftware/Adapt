@@ -45,7 +45,7 @@ public class RiftFightStrike extends StrikeBlock<RiftFightStrike.Config> {
       if (RiftBlinkPath.isSafeDestination(destination, target.height())
           && RiftBlinkPath.hasClearSight(from.add(0D, middle, 0D), destination.add(0D, middle, 0D))
           && allowed(player, target, destination)) {
-        RiftBlink.departFx(this, from, destination);
+        RiftBlink.departFx(this, player, from, destination);
         target.teleport(destination.withRotation(from.yaw(), from.pitch()), TeleportCause.PLUGIN);
         return Outcome.INSTANT;
       }

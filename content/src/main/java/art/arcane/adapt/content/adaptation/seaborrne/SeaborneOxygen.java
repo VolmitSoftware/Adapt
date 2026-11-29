@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -140,7 +141,7 @@ public class SeaborneOxygen extends SimpleAdaptation<SeaborneOxygen.Config> {
           lastUnderwaterSample.remove(id);
           if (was) {
             submerged.put(id, false);
-            fx(player.eyeLocation(), FxPriority.AMBIENT)
+            fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
                 .particle(Particles.SPLASH, 6, 0D, 0D, 0D, 0.2D, 0.05D)
                 .sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.3F, 1.0F);
           }
@@ -165,14 +166,14 @@ public class SeaborneOxygen extends SimpleAdaptation<SeaborneOxygen.Config> {
 
         if (!was) {
           submerged.put(id, true);
-          fx(player.eyeLocation(), FxPriority.TRANSITION)
+          fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
               .ring(Particles.BUBBLE, 0.45D, 10, 0.0D)
               .dustBurst(4, 0.3D, 0.9F)
               .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.35F, 1.15F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.4F);
           return;
         }
 
-        fx(player.eyeLocation(), FxPriority.AMBIENT)
+        fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
             .column(Particles.BUBBLE, 2, 0.6D);
       });
     }

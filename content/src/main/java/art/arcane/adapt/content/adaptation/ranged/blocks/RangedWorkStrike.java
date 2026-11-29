@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.ranged.blocks;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -29,7 +30,7 @@ public class RangedWorkStrike extends StrikeBlock<RangedWorkStrike.Config> {
     @Override
     public void delivered(PlayerRef player, Loc from) {
       Loc eye = player.eyeLocation();
-      fx(from, FxPriority.TRAIL).line(Particles.ENCHANT, eye.x(), eye.y(), eye.z(), 5);
+      fx(from, FxPriority.TRAIL, FxKind.AESTHETIC, player).line(Particles.ENCHANT, eye.x(), eye.y(), eye.z(), 5);
     }
 
     @Override

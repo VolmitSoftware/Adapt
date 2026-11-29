@@ -41,6 +41,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.RunsWithoutLearnedAdaptation;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -332,7 +333,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
 
     Loc hit = target.location().add(0, 1.0D, 0);
     int count = (int) Math.min(18, Math.round(6 * multiplier));
-    FxEmitter impact = fx(hit, FxPriority.COMBAT)
+    FxEmitter impact = fx(hit, FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
         .burst(Particles.CRIT, count, 0.3D)
         .particle(Particles.DAMAGE_INDICATOR, Math.max(2, count / 3), 0, 0, 0, 0.25D, 0.05D)
         .burst(Particles.SMOKE, 3, 0.2D);
@@ -350,7 +351,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
         && AdaptApi.settings().advancements()
         && !getPlayer(attacker).isGranted(getId(), "challenge_stealth_silent_5in10")) {
       getPlayer(attacker).grant(getId(), "challenge_stealth_silent_5in10");
-      timeline(attacker).duration(10).priority(FxPriority.TRANSITION).cullRadius(32)
+      timeline(attacker, FxKind.AESTHETIC, attacker).duration(10).priority(FxPriority.TRANSITION).cullRadius(32)
           .frame((fx, tick, progress) -> {
             fx.ring(Particles.SOUL, 1.2D - progress, 12, 1.0D);
             fx.dustRing(1.2D - progress, 12, 1.0F);
@@ -797,7 +798,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     player.addEffect(EffectInstance.of(DARKNESS, duration, amplifier).withParticles(false).withIcon(false));
     DimState previous = dimmed.put(player.uuid(), new DimState(amplifier, duration));
     if (previous == null) {
-      fx(player.location().add(0, 1.0D, 0), FxPriority.TRANSITION)
+      fx(player.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
           .burst(Particles.SMOKE, 5, 0.25D)
           .sound(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.25F, 0.6F);
     }
@@ -874,7 +875,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
           && (current == null || current.level != ThreatLevel.CAN_DETECT)
           && redThreatCooldown.isReady(viewerId, 1000L)) {
         redThreatCooldown.mark(viewerId);
-        fx(player.location(), FxPriority.COMBAT).sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.3F, 0.5F);
+        fx(player.location(), FxPriority.COMBAT, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.3F, 0.5F);
       }
 
       if (current != null && !current.entity.equals(entity)) {

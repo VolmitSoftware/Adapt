@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.protection.ProtectionProbes;
@@ -35,6 +36,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -156,7 +158,7 @@ public final class ChorusOrchard extends Signature<ChorusOrchard.Config> impleme
     }
     Loc origin = player.location();
     teleport.setTo(landing.withRotation(origin.yaw(), origin.pitch()));
-    fx(origin.add(0, 1, 0), FxPriority.TRANSITION).burst(Particles.PORTAL, 16, 0.4D);
+    fx(origin.add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.PORTAL, 16, 0.4D);
     return Outcome.INSTANT;
   }
 
@@ -168,18 +170,27 @@ public final class ChorusOrchard extends Signature<ChorusOrchard.Config> impleme
     }
     int reach = Math.max(1, Math.min(8, getConfig().reachBase + use.level()));
     int height = Math.max(0, Math.min(4, getConfig().reachHeight));
-    int left = flowersPerHarvest(use.level());
-    int grown = 0;
     BlockRef origin = center.world().blockAt(center);
-    for (int dy = -height; dy <= height && left > 0; dy++) {
-      for (int dx = -reach; dx <= reach && left > 0; dx++) {
-        for (int dz = -reach; dz <= reach && left > 0; dz++) {
+    List<BlockRef> flowers = new ArrayList<>();
+    for (int dy = -height; dy <= height; dy++) {
+      for (int dx = -reach; dx <= reach; dx++) {
+        for (int dz = -reach; dz <= reach; dz++) {
           BlockRef flower = origin.relative(dx, dy, dz);
-          if (flower.type().equals(CHORUS_FLOWER) && grow(player, flower)) {
-            grown++;
-            left--;
+          if (flower.type().equals(CHORUS_FLOWER)) {
+            flowers.add(flower);
           }
         }
+      }
+    }
+    int left = flowersPerHarvest(use.level());
+    int grown = 0;
+    for (BlockRef flower : flowers) {
+      if (left <= 0) {
+        break;
+      }
+      if (grow(player, flower)) {
+        grown++;
+        left--;
       }
     }
     return grown > 0 ? Outcome.INSTANT : Outcome.MISSED;
@@ -203,7 +214,7 @@ public final class ChorusOrchard extends Signature<ChorusOrchard.Config> impleme
         .with("up", "true").with("down", String.valueOf(rooted)), false);
     XpProvenance.recordBonemeal(above);
     XpProvenance.recordBonemeal(flower);
-    fx(above.center(), FxPriority.TRANSITION).burst(Particles.REVERSE_PORTAL, 6, 0.25D);
+    fx(above.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 6, 0.25D);
     return true;
   }
 

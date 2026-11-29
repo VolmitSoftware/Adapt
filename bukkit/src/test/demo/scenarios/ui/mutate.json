@@ -1,0 +1,42 @@
+{
+  "set": "arena",
+  "level": 0,
+  "grants": ["adapt mutation-reset player={actor}", "adapt claim-skill axes 30 player={actor}", "adapt claim-skill swords 30 player={actor}"],
+  "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
+  "expect": {"visual": "The native mutate screen merges Axes and Swords into Bladed Reaver."},
+  "maxTicks": 600,
+  "beats": [
+    {"verb": "wait", "ticks": 15},
+    {"verb": "keybind", "name": "key.adapt.open_skills"},
+    {"verb": "waitUi", "screen": "adapt-skills", "timeout": 60},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "point", "widget": "skill:adapt:axes", "ticks": 12},
+    {"verb": "wait", "ticks": 8},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "waitUi", "screen": "adapt-skill", "timeout": 60},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "point", "widget": "action:mutate", "ticks": 10},
+    {"verb": "wait", "ticks": 8},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "waitUi", "screen": "adapt-mutate", "timeout": 60},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "point", "widget": "gains:lead:adapt:axes/upgrade/timberfall", "ticks": 10},
+    {"verb": "wait", "ticks": 25},
+    {"verb": "point", "widget": "candidates:adapt:swords", "ticks": 12},
+    {"verb": "wait", "ticks": 15},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "waitUi", "widget": "banner:adapt:mutated/axes/adapt/swords/graft", "timeout": 60},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "point", "widget": "banner:adapt:mutated/axes/adapt/swords/graft", "ticks": 10},
+    {"verb": "wait", "ticks": 30},
+    {"verb": "point", "widget": "hold", "ticks": 12},
+    {"verb": "wait", "ticks": 6},
+    {"verb": "hold", "ticks": 45},
+    {"verb": "waitUi", "screen": "adapt-skill", "timeout": 80},
+    {"verb": "wait", "ticks": 50}
+  ],
+  "assert": [
+    {"probe": "ui", "path": ["state", "skill"], "op": "after==", "value": "adapt:axes+adapt:swords", "text": "the hold merges Axes and Swords and opens the mutated skill"},
+    {"probe": "ui", "path": ["title"], "op": "after==", "value": "Bladed Reaver", "text": "the mutated skill page shows its generated name"}
+  ]
+}

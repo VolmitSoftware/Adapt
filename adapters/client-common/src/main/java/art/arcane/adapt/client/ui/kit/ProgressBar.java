@@ -74,7 +74,7 @@ public class ProgressBar extends UiNode {
 
     /** The fill colour for {@code color} on this theme: darkened until it stands 3:1 against the bar's trough. */
     public static int fillColor(int color, UiTheme theme) {
-        return UiContrast.darkenFor(color, theme.tooltip(), UiContrast.GRAPHIC);
+        return UiContrast.against(color, theme.tooltip(), UiContrast.GRAPHIC);
     }
 
     /** How many of {@code span} units are filled at {@code progress}: at least one once there is any progress at all. */
@@ -94,7 +94,7 @@ public class ProgressBar extends UiNode {
         draw.fill(left + 1, top + 1, right - 1, bottom - 1, UiEase.fade(theme.textMuted(), 0.25F));
         int filled = filled(right - left - 2, progress);
         if (filled > 0) {
-            draw.fill(left + 1, top + 1, left + 1 + filled, bottom - 1, UiContrast.darkenFor(color, theme.backdrop(), UiContrast.GRAPHIC));
+            draw.fill(left + 1, top + 1, left + 1 + filled, bottom - 1, UiContrast.against(color, theme.backdrop(), UiContrast.GRAPHIC));
         }
     }
 
@@ -115,7 +115,7 @@ public class ProgressBar extends UiNode {
         int split = box.x() + 1 + filled;
         if (filled > 0) {
             int base = fillColor(color == 0 ? theme.accent() : color, theme);
-            int fill = text.isEmpty() ? base : UiContrast.darkenFor(base, theme.textInverse(), UiContrast.TEXT);
+            int fill = text.isEmpty() ? base : UiContrast.against(base, theme.textInverse(), UiContrast.TEXT);
             draw.fill(box.x() + 1, box.y() + 1, split, box.bottom() - 1, fill);
             if (box.height() > 4) {
                 draw.fill(box.x() + 1, box.y() + 1, split, box.y() + 2, UiEase.mix(fill, theme.tooltip(), 0.3F));

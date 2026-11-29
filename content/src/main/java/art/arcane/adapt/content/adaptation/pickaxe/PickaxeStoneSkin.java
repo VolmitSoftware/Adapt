@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -96,11 +97,11 @@ public class PickaxeStoneSkin extends SimpleAdaptation<PickaxeStoneSkin.Config> 
     }
     int tier = step.tier();
     if (tier > 0 && step.rose()) {
-      fx(p.location().add(0, 1, 0), FxPriority.TRANSITION)
+      fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .dome(Particles.CLOUD, 1.2D, Math.min(20, tier * 4))
           .sound(Sounds.BLOCK_STONE_PLACE, 0.5f, 0.8f + ((tier - 1) * 0.2f));
       if (step.reachedCap()) {
-        fx(p.location(), FxPriority.TRANSITION)
+        fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
             .dustRing(0.9D, 12, 1.0F)
             .sound(Sounds.BLOCK_ANCIENT_DEBRIS_PLACE, 0.4f, 0.9f);
       }

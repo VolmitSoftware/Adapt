@@ -1,0 +1,78 @@
+{
+  "set": "sparring",
+  "level": 3,
+  "pre": [
+    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b,Rotation:[0.0f,0.0f]}",
+    "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+    "attribute {actor} minecraft:max_health base set 10"
+  ],
+  "prelude": [
+    {
+      "verb": "lookAt",
+      "offset": [
+        0.5,
+        1.2,
+        -2.5
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 6
+    },
+    {
+      "verb": "press",
+      "hold": [
+        "sneak"
+      ],
+      "ticks": 50
+    },
+    {
+      "verb": "wait",
+      "ticks": 8
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "hit",
+      "amount": 12
+    },
+    {
+      "verb": "wait",
+      "ticks": 24
+    },
+    {
+      "verb": "command",
+      "text": "attribute {actor} minecraft:max_health base set 20"
+    },
+    {
+      "verb": "wait",
+      "ticks": 4
+    }
+  ],
+  "expect": {
+    "visual": "A hit taken while sneaking is mostly parried and the player vanishes in smoke to stand behind the attacker."
+  },
+  "maxTicks": 160,
+  "assert": [
+    {
+      "probe": "command",
+      "command": "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] at @s positioned ^ ^ ^-1.1 if entity @a[name={actor},distance=..0.9]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the riposte Shadow Steps the player to stand right behind the attacker"
+    },
+    {
+      "probe": "snapshot",
+      "path": [
+        "health"
+      ],
+      "op": "after>=",
+      "value": 1,
+      "text": "a 12 damage hit on a 10 health player is parried to 3.6 and leaves the player alive"
+    }
+  ]
+}

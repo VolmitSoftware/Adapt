@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.crafting.blocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.item.Armor;
 import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.api.mutation.TriggerBlock;
 import art.arcane.adapt.content.adaptation.crafting.CraftingIngredients;
@@ -44,7 +45,7 @@ public class CraftingTrigger extends TriggerBlock<CraftingTrigger.Config> {
     }
     Map<Id, Long> recent = recent(player);
     Id type = e.crafted().type();
-    boolean gear = CraftingMasterwork.isTool(type) || CraftingMasterwork.isArmor(type);
+    boolean gear = CraftingMasterwork.isTool(type) || Armor.is(e.crafted());
     boolean fromFreshParts = gear && usesAny(e.recipeKey(), recent);
     recent.put(type, System.currentTimeMillis());
     if (gear && !fromFreshParts) {

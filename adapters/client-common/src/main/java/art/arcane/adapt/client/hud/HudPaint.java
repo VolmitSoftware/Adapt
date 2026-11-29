@@ -1,12 +1,17 @@
 package art.arcane.adapt.client.hud;
 
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.ui.UiDraw;
 import art.arcane.adapt.client.ui.kit.UiContrast;
 import art.arcane.adapt.client.ui.kit.UiIcons;
 import art.arcane.adapt.client.ui.kit.UiTheme;
 import art.arcane.adapt.client.view.IconRef;
 
-/** Shared drawing for HUD widgets: dark glass over the world and the tome's parchment slips. Colors are ARGB, multiplied by an opacity. */
+/**
+ * Shared drawing for HUD widgets: dark glass over the world and the tome's parchment slips. Colors are ARGB, multiplied
+ * by an opacity. The slips' paper and ink follow the current {@link PageTone}.
+ */
 public final class HudPaint {
     public static final int PANEL = 0xC0101216;
     public static final int PANEL_EDGE = 0x30FFFFFF;
@@ -14,18 +19,43 @@ public final class HudPaint {
     public static final int TEXT = 0xFFF2F2F2;
     public static final int TEXT_DIM = 0xFFA9B0BA;
     public static final int GOLD = 0xFFFFD45C;
-    /** Parchment for HUD slips, a little see-through so the world shows at their edges. */
-    public static final int PAPER = 0xE6EDE1C6;
-    public static final int PAPER_EDGE = 0xFF5A3E26;
-    public static final int INK = 0xFF2E2216;
-    public static final int INK_MUTED = 0xFF5A4430;
-    public static final int INK_TRACK = 0x705A3E26;
+    /** Parchment for HUD slips, a little see-through so the world shows at their edges, as the light book draws it. */
+    private static final int LIGHT_PAPER = 0xE6EDE1C6;
+    private static final int LIGHT_PAPER_EDGE = 0xFF5A3E26;
+    private static final int LIGHT_INK = 0xFF2E2216;
+    private static final int LIGHT_INK_MUTED = 0xFF5A4430;
+    private static final int LIGHT_INK_TRACK = 0x705A3E26;
     private static final int MIN_TEXT_ALPHA = 8;
     private static final double MIN_TEXT_LUMINANCE = 0.6;
     private static final double MIN_ICON_OPACITY = 0.35;
     static final String ELLIPSIS = "...";
 
     private HudPaint() {
+    }
+
+    /** The slips' paper. */
+    public static int paper() {
+        return ToneRule.toned(LIGHT_PAPER);
+    }
+
+    /** The slips' edge. */
+    public static int paperEdge() {
+        return ToneRule.toned(LIGHT_PAPER_EDGE);
+    }
+
+    /** Text on a slip. */
+    public static int ink() {
+        return ToneRule.toned(LIGHT_INK);
+    }
+
+    /** Quiet text on a slip. */
+    public static int inkMuted() {
+        return ToneRule.toned(LIGHT_INK_MUTED);
+    }
+
+    /** The track under a slim bar on a slip. */
+    public static int inkTrack() {
+        return ToneRule.toned(LIGHT_INK_TRACK);
     }
 
     public static int fade(int argb, double opacity) {
@@ -82,7 +112,7 @@ public final class HudPaint {
         }
         int background = fade(color, opacity);
         draw.fill(x + 1, y + 1, x + width - 1, y + height - 1, background);
-        int edge = fade(PAPER_EDGE, opacity);
+        int edge = fade(paperEdge(), opacity);
         draw.fill(x + 1, y, x + width - 1, y + 1, edge);
         draw.fill(x + 1, y + height - 1, x + width - 1, y + height, edge);
         draw.fill(x, y + 1, x + 1, y + height - 1, edge);
@@ -94,16 +124,16 @@ public final class HudPaint {
         if (width <= 0 || height <= 0) {
             return;
         }
-        draw.fill(x, y, x + width, y + height, fade(INK_TRACK, opacity));
+        draw.fill(x, y, x + width, y + height, fade(inkTrack(), opacity));
         int filled = (int) Math.round(width * Math.max(0.0, Math.min(1.0, fraction)));
         if (filled > 0) {
             draw.fill(x, y, x + filled, y + height, fade(argb, opacity));
         }
     }
 
-    /** {@code argb} darkened until it reads as ink on {@link #PAPER}; for a skill's own colour. */
+    /** {@code argb} darkened until it reads as ink on {@link #paper()}; for a skill's own colour. */
     public static int inked(int argb) {
-        return UiContrast.darkenFor(opaque(argb), opaque(PAPER), UiContrast.TEXT);
+        return UiContrast.against(opaque(argb), opaque(paper()), UiContrast.TEXT);
     }
 
     /** Text on parchment: no shadow, section-sign colours redrawn as ink. */
@@ -112,7 +142,7 @@ public final class HudPaint {
         if ((color >>> 24) < MIN_TEXT_ALPHA || text.isEmpty()) {
             return;
         }
-        draw.legacyPalette(UiTheme.INK);
+        draw.legacyPalette(UiTheme.current().legacyColours());
         try {
             draw.text(text, x, y, color, false);
         } finally {
@@ -126,7 +156,7 @@ public final class HudPaint {
         if ((color >>> 24) < MIN_TEXT_ALPHA || text.isEmpty()) {
             return;
         }
-        draw.legacyPalette(UiTheme.INK);
+        draw.legacyPalette(UiTheme.current().legacyColours());
         try {
             draw.wrappedText(text, x, y, width, color, false);
         } finally {

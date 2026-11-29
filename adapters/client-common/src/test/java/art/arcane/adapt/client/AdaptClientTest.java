@@ -78,11 +78,11 @@ class AdaptClientTest {
     @Test
     void debugLineRendersOnlyWhenEnabled() {
         RecordingDraw hidden = new RecordingDraw();
-        new AdaptClient(NO_HOST, new QueuedKeys(), offline(), UiWorld.NONE, false).renderHud(hidden, 0.0F);
+        new AdaptClient(NO_HOST, new QueuedKeys(), offline(), UiWorld.NONE, Runnable::run, false).renderHud(hidden, 0.0F);
         assertTrue(hidden.calls().isEmpty());
 
         RecordingDraw shown = new RecordingDraw();
-        new AdaptClient(NO_HOST, new QueuedKeys(), offline(), UiWorld.NONE, true).renderHud(shown, 0.0F);
+        new AdaptClient(NO_HOST, new QueuedKeys(), offline(), UiWorld.NONE, Runnable::run, true).renderHud(shown, 0.0F);
         String line = "Adapt client " + AdaptModIdentity.VERSION + " (" + AdaptModIdentity.MINECRAFT_TARGET + ")";
         assertEquals(List.of("fill 2,2," + (4 + line.length() * 6 + 2) + ",13 80000000", "text 4,4 ffffffff true " + line), shown.calls());
     }
@@ -90,7 +90,7 @@ class AdaptClientTest {
     @Test
     void toggleHudKeyHidesAndShowsTheHud() {
         QueuedKeys keys = new QueuedKeys();
-        AdaptClient client = new AdaptClient(NO_HOST, keys, offline(), UiWorld.NONE, true);
+        AdaptClient client = new AdaptClient(NO_HOST, keys, offline(), UiWorld.NONE, Runnable::run, true);
         keys.pending.add(AdaptKey.TOGGLE_HUD);
         client.tick();
         assertFalse(client.hudVisible());
@@ -106,7 +106,7 @@ class AdaptClientTest {
     @Test
     void boundKeysRunTheirActionPerPress() {
         QueuedKeys keys = new QueuedKeys();
-        AdaptClient client = new AdaptClient(NO_HOST, keys, offline(), UiWorld.NONE, false);
+        AdaptClient client = new AdaptClient(NO_HOST, keys, offline(), UiWorld.NONE, Runnable::run, false);
         List<String> opened = new ArrayList<>();
         client.bindKey(AdaptKey.OPEN_SKILLS, () -> opened.add("skills"));
         keys.pending.add(AdaptKey.OPEN_SKILLS);
@@ -118,11 +118,23 @@ class AdaptClientTest {
 
     @Test
     void connectionStateFollowsTheLoaderEvents() {
-        AdaptClient client = new AdaptClient(NO_HOST, new QueuedKeys(), offline(), UiWorld.NONE, false);
+        AdaptClient client = new AdaptClient(NO_HOST, new QueuedKeys(), offline(), UiWorld.NONE, Runnable::run, false);
         assertFalse(client.isConnected());
         client.connected();
         assertTrue(client.isConnected());
         client.disconnected();
+        assertFalse(client.isConnected());
+    }
+
+    @Test
+    void disconnectedFromTheNetworkThreadResetsOnlyOnTheClientThread() {
+        List<Runnable> clientThread = new ArrayList<>();
+        AdaptClient client = new AdaptClient(NO_HOST, new QueuedKeys(), offline(), UiWorld.NONE, clientThread::add, false);
+        client.connected();
+        client.disconnected();
+        assertTrue(client.isConnected());
+        assertEquals(1, clientThread.size());
+        clientThread.forEach(Runnable::run);
         assertFalse(client.isConnected());
     }
 }

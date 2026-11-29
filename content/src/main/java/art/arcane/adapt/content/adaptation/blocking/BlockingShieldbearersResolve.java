@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -127,7 +128,7 @@ public class BlockingShieldbearersResolve extends SimpleAdaptation<BlockingShiel
 
     addStat(p, "blocking.shieldbearers-resolve.recoveries", 1);
     xp(p, getConfig().xpOnResolve);
-    fx(p.location().add(0, 1.0D, 0), FxPriority.COMBAT)
+    fx(p.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .ring(Particles.END_ROD, 0.6D, 8, 0)
         .burst(Particles.CRIT, 8, 0.35D)
         .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 0.8F, Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.1F, Sounds.BLOCK_BEACON_ACTIVATE, 0.3F, 1.6F);

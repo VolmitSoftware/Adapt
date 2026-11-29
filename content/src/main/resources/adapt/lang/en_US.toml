@@ -3789,10 +3789,13 @@ name = "Runed Book"
 
 [tool.crafting.artisans_ledger]
 name = "Artisan's Ledger"
-filled = "{pages} pages filled"
 empty = "Empty Page"
 missing = "Missing {items}"
 unknown = "No recipe you can craft"
+
+[tool.crafting.artisans_ledger.filled]
+one = "{pages} page filled"
+other = "{pages} pages filled"
 
 [tool.crafting.prefab_crate]
 name = "Prefab Crate"
@@ -3827,6 +3830,9 @@ waypoints_full = "Waypoints full ({max})"
 pins_full = "Pins full ({max})"
 make_waystone = "Make Waystone"
 remove_waystone = "Remove Waystone"
+section_waypoints = "Waypoints"
+section_structures = "Structures"
+section_biomes = "Biomes"
 
 [tool.excavation.grading_stakes]
 name = "Grading Stakes"
@@ -3855,6 +3861,8 @@ untrackable = "Cannot track that"
 hungry = "Too hungry"
 empty = "Nothing tracked yet"
 menu = "Tracked Kinds"
+tracked = "Tracking"
+track = "Track"
 
 [tool.pickaxe.prospectors_charge]
 name = "Prospector's Charge"
@@ -3903,6 +3911,7 @@ waystones_full = "All {max} waystones are set"
 remove = "Remove"
 harvests_here = "Harvests arrive here"
 harvests_ender = "Harvests go to your ender chest"
+here_short = "Here"
 
 [tool.rift.eye]
 name = "Rift Eye"
@@ -3941,6 +3950,8 @@ role_guard_owner = "Guard You"
 role_guard_spot = "Guard This Spot"
 role_fetch = "Fetch"
 cannot_build = "You cannot build here"
+pets = "Pets"
+next_order = "Next order"
 
 [tool.enchanting.runed_book]
 name = "Runed Book"
@@ -6550,7 +6561,7 @@ short_name = "Pocket Dimension"
 
 [rift.ender_taglock]
 name = "Ender Taglock"
-item_name = "Taglocked Ender Pearl"
+item_name = "Ender Taglock"
 target = "Target: {target}"
 throw = "Right click to throw"
 description = "Sneak-left-click entities with an ender pearl to bind them, then throw the tagged pearl to relocate only that target. The thrower is never teleported."
@@ -7562,6 +7573,14 @@ passive = "Passive"
 palette = "Health outline palette"
 warm = "Red to yellow"
 cool = "Blue to white"
+slot_1 = "Servant 1"
+slot_2 = "Servant 2"
+slot_3 = "Servant 3"
+slot_4 = "Servant 4"
+slot_5 = "Servant 5"
+guard = "Guard"
+bowman = "Bowman"
+berserker = "Berserker"
 
 [tragoul.thorns]
 name = "Thorns"
@@ -7628,15 +7647,15 @@ lore2 = "max health restored per second"
 lore = ["of all attributed damage returned as health", "max health restored per second"]
 
 [tragoul.skeletal_servant]
-description = "Sneak and right-click with bones to raise temporary skeletal servants, one living servant per level! Servants spawn with level-scaled random gear, inherit your other Tragoul perks, and hunt your mark: whatever you strike, or whatever struck you last. Summoning at the cap recycles your oldest servant. Consumes bones on summon, fewer at higher levels."
-lore1 = "Sneak + Right-Click with bones in hand to summon a servant"
+description = "Sneak and right-click with bones to raise skeletal servants, one living servant per level! Each takes the role of its loadout slot: a sword-and-shield Guard that stays near you, a Bowman that keeps its distance, or an axe-wielding Berserker that hits hard and chases far. Sneak and right-click a servant with a bone to switch its slot to the next role. Servants last up to 2 minutes and never expire from level 3; lifetime past 2 minutes adds damage instead. They inherit your other Tragoul perks and hunt your mark: whatever you strike, or whatever struck you last. Summoning at the cap recycles your oldest servant. Consumes bones on summon, fewer at higher levels."
+lore1 = "Sneak + Right-Click with bones to summon; on a servant, switch its role"
 lore2 = "Servant Lifetime"
 lore3 = "Bones consumed per summon"
 lore4 = "Summon Cooldown"
 lore5 = "Max living servants"
-lore6 = "Servants gear up with your level, inherit your Tragoul perks, and hunt whatever you strike or whatever strikes you"
+lore6 = "Servant damage from lifetime past 2 minutes"
 lore7 = "Max health lost per living servant"
-lore = ["Sneak + Right-Click with bones in hand to summon a servant", "Servant Lifetime", "Bones consumed per summon", "Summon Cooldown", "Max living servants", "Servants gear up with your level, inherit your Tragoul perks, and hunt whatever you strike or whatever strikes you", "Max health lost per living servant"]
+lore = ["Sneak + Right-Click with bones to summon; on a servant, switch its role", "Servant Lifetime", "Bones consumed per summon", "Summon Cooldown", "Max living servants", "Servant damage from lifetime past 2 minutes", "Max health lost per living servant"]
 name = "Skeletal Servant"
 
 [tragoul.marrow_armor]
@@ -8172,7 +8191,7 @@ description = "your next hit within 5 s ignores 20% of the target's armor"
 description = "the tool in your hand gets Efficiency +1 for 20 s"
 
 [mutated.block.crafting.boon]
-description = "6 durability on the item in your hand"
+description = "6 durability on the item in your hand, else on your most damaged armor piece"
 
 [mutated.block.crafting.fuel]
 description = "1 iron nugget"
@@ -8347,7 +8366,7 @@ lore3 = "Finisher damage healed"
 
 [mutated.signature.ranged.hunter.convergence]
 name = "Called Shot"
-description = "The nearest natural creature of your Tracker's Compass species glows for you far past the compass's range, and a bow drawn at it locks on so the arrow seeks it."
+description = "The nearest wild creature of your Tracker's Compass species glows for you far past the compass's range, and a bow drawn at it locks on so the arrow seeks it."
 lore1 = "Glow range"
 lore2 = "Lock range"
 
@@ -8386,7 +8405,7 @@ lore1 = "Time after a blink"
 
 [mutated.signature.hunter.ranged.convergence]
 name = "Called Shot"
-description = "The nearest natural creature of your Tracker's Compass species glows for you far past the compass's range, and a bow drawn at it locks on so the arrow seeks it."
+description = "The nearest wild creature of your Tracker's Compass species glows for you far past the compass's range, and a bow drawn at it locks on so the arrow seeks it."
 lore1 = "Glow range"
 lore2 = "Lock range"
 
@@ -9971,7 +9990,11 @@ channels_clear = "Clear Channels"
 back = "Back"
 take = "Click to take"
 more_carried = "+{count} more"
-stats = "Statistics"
+cores = "Cores"
+runes = "Runes"
+carried = "Carried Items"
+equipment = "Equipment"
+carried_count = "Carrying: {count}"
 kills = "Kills: {value}"
 damage = "Damage dealt: {value}"
 tasks = "Tasks completed: {value}"
@@ -10125,6 +10148,7 @@ refused_aspect = "{aspect} runes don't fit a Bone Lattice"
 duplicate = "Your Bone Lattice already has a {aspect} rune"
 no_slot = "Your Bone Lattice has no open slot"
 time_left = "{seconds}s left"
+no_expiry = "No expiry"
 
 [golemancy.guardian_core]
 name = "Guardian Core"
@@ -10393,6 +10417,8 @@ area = "{axis} Area: {min} to {max}"
 area_lore = "Left-click to grow, right-click to shrink"
 area_cap = "Largest radius: {radius}"
 area_shift = "Shift-click to change by {step}"
+area_heading = "Area"
+filter_heading = "Filter"
 priority = "Priority: {priority}"
 redstone = "Redstone: {mode}"
 redstone_ignore = "Ignored"

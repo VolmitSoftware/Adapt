@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -107,7 +108,7 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
     e.setDamage(e.damage() * (1D + getDamageBonus(combat.level())));
     riposteUntil.remove(attacker.uuid());
     HudStatus.clear(attacker.uuid(), this, HudGlyph.DURATION);
-    fx(attacker.location().add(0, 1, 0), FxPriority.COMBAT)
+    fx(attacker.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
         .particle(Particles.SWEEP_ATTACK, 2, 0, 0, 0, 0.1D, 0.02D)
         .particle(Particles.CRIT, 10, 0, 0, 0, 0.3D, 0.1D)
         .dustBurst(GOLD, 3, 0.3D, 1.0F)
@@ -126,7 +127,7 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
     setStorage(attacker, "riposteWindowStart", riposteWindowStart);
     setStorage(attacker, "riposteWindowCount", riposteWindowCount);
     if (riposteWindowCount >= 3 && grantOnce(attacker, "challenge_swords_riposte_3in5")) {
-      fx(attacker.location().add(0, 1, 0), FxPriority.TRANSITION)
+      fx(attacker.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, attacker)
           .burst(Particles.TOTEM, 10, 0.4D)
           .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
           .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1F);
@@ -154,7 +155,7 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
     riposteUntil.put(defender.uuid(), now + getWindowMillis(level));
     HudStatus.duration(defender.uuid(), this, now, getWindowMillis(level));
     int windowTicks = Math.max(4, (int) (getWindowMillis(level) / 50L));
-    timeline(defender)
+    timeline(defender, FxKind.FUNCTIONAL, defender)
         .duration(windowTicks)
         .priority(FxPriority.TRANSITION)
         .cullRadius(20D)

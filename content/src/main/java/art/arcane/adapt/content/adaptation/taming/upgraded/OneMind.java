@@ -38,6 +38,8 @@ import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.menu.MenuHint;
+import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
@@ -65,6 +67,7 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
   private static final double SPOT_LEASH = 16.0D;
   private static final int MENU_PETS = 18;
   private static final int LEFT_EDGE = -4;
+  private static final Id THEME = Id.adapt("taming");
   private final TamePackCommand pack = new TamePackCommand(this, cooldowns(), (PlayerRef p) -> {
     addStat(p, "taming.one-mind.commands", 1);
   });
@@ -274,12 +277,13 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
       }
     }
     int rows = 1 + (int) Math.ceil(named.size() / (double) MenuSheet.WIDTH);
-    MenuSheet sheet = MenuSheet.themed(rows);
+    MenuSheet sheet = MenuSheet.themed(rows).layout(MenuLayout.LIST).theme(THEME);
     boolean fetching = fetches(p);
     sheet.set(-1, 0, MenuEntry.modelled(fetching ? Id.minecraft("lime_dye") : Id.minecraft("gray_dye"),
             "gui", "taming", "whistle", "fetch")
         .name((fetching ? TextFormat.GREEN : TextFormat.GRAY) + (fetching ? Text.key("adapt.tool.taming.whistle.fetch_on") : Text.key("adapt.tool.taming.whistle.fetch_off")).resolve(p))
         .role(MenuRole.SETTING)
+        .hint(MenuHint.toggle(fetching))
         .on(ClickKind.LEFT, (MenuClick clicked) -> {
           p.data().set(FETCH, !fetching);
           if (fetching) {
@@ -312,11 +316,16 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
   private MenuEntry petElement(PlayerRef p, int level, LivingRef pet) {
     TamePetRoles.Role role = TamePetRoles.role(pet);
     String label = Text.key("adapt.tool.taming.whistle.role").withMarkup("role", roleName(role).resolve(p)).resolve(p);
-    return MenuEntry.modelled(Id.minecraft("name_tag"), "gui", "taming", "whistle", "pet")
+    double max = pet.maxHealth();
+    Id egg = pet.type().withPath(pet.type().path() + "_spawn_egg");
+    return MenuEntry.modelled(AdaptApi.platform().host().items().isItem(egg) ? egg : Id.minecraft("name_tag"), "gui", "taming", "whistle", "pet")
         .name(TextFormat.WHITE + pet.customName())
         .lore(TextFormat.GRAY + label)
-        .value(label)
+        .value(roleName(role).resolve(p))
+        .section(Text.key("adapt.tool.taming.whistle.pets").resolve(p))
+        .progress(max > 0D ? pet.health() / max : null)
         .role(MenuRole.ENTRY)
+        .label(ClickKind.LEFT, Text.key("adapt.tool.taming.whistle.next_order").resolve(p))
         .on(ClickKind.LEFT, (MenuClick clicked) -> {
           assign(p, pet, role.next());
           openMenu(p, level);

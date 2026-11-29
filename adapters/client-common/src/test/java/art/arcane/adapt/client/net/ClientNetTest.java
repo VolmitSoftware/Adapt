@@ -18,6 +18,7 @@ import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.protocol.HudGlyph;
 import art.arcane.adapt.client.protocol.ServerFrame;
 import art.arcane.adapt.client.protocol.ServerInfo;
+import art.arcane.adapt.client.protocol.SkinView;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.KeptView;
@@ -28,6 +29,7 @@ import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.ToolView;
 import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -42,8 +44,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ClientNetTest {
     private static final ServerInfo SERVER = new ServerInfo("fabric", "26.3", ClientProtocol.PANEL);
     private static final String HASH = "0123456789abcdef0123456789abcdef01234567";
-    private static final CatalogView CATALOG = new CatalogView(42L, "en_us", List.of());
-    private static final PlayerHeader HEADER = new PlayerHeader(3, 0.25D, 1, 10, 0L, true);
+    private static final CatalogView CATALOG = new CatalogView(42L, "en_us", List.of(), List.of());
+    private static final PlayerHeader HEADER = new PlayerHeader(3, 0.25D, 1, 10, 0L);
     private static final PlayerView PLAYER = new PlayerView(HEADER, List.of(new SkillLineView("rift", 10D, 1, 0.1D, 90D, 0L)),
             Map.of("rift-blink", 1), List.of(), PlayerAccess.NONE);
 
@@ -154,7 +156,7 @@ class ClientNetTest {
         negotiate();
         net.receive(encode(new ServerFrame.Catalog(CATALOG)));
         net.receive(encode(new ServerFrame.Player(PLAYER)));
-        PlayerHeader header = new PlayerHeader(4, 0D, 2, 10, 1L, true);
+        PlayerHeader header = new PlayerHeader(4, 0D, 2, 10, 1L);
         net.receive(encode(new ServerFrame.PlayerUpdate(new PlayerDelta(header, List.of(), Map.of("rift-blink", 0, "rift-gate", 2),
                 List.of(), List.of(), null))));
 
@@ -326,8 +328,8 @@ class ClientNetTest {
         net.receive(encode(new ServerFrame.OpenRoute(new Route.Skill("rift"))));
         net.receive(encode(new ServerFrame.Feedback(FeedbackKind.FAILURE, "Not enough knowledge")));
 
-        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.PANEL | ClientProtocol.SCREENS | ClientProtocol.MUTATE
-                | ClientProtocol.KEPT | ClientProtocol.TOOLS | ClientProtocol.MUTATE_SPREAD
+        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.PANEL | ClientProtocol.THEMED_PANEL | ClientProtocol.SCREENS
+                | ClientProtocol.MUTATE | ClientProtocol.KEPT | ClientProtocol.TOOLS | ClientProtocol.MUTATE_SPREAD
                 | ClientProtocol.XP_GUIDE | ClientProtocol.SPENDING | ClientProtocol.UNMUTATE | ClientProtocol.GROUP_LABELS
                 | ClientProtocol.SHORT_NAMES | ClientProtocol.RECIPES), transport.sent.get(0));
         assertEquals(List.of("reset", "open 7", "update 7", "close 7"), panels.calls);
@@ -424,7 +426,7 @@ class ClientNetTest {
         negotiate();
         net.install(ClientSinks.NONE.withPanels(new RecordingPanels()));
         net.tick();
-        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.PANEL), transport.sent.get(1));
+        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.PANEL | ClientProtocol.THEMED_PANEL), transport.sent.get(1));
     }
 
     @Test
@@ -440,5 +442,38 @@ class ClientNetTest {
 
         assertEquals(List.of(new ClientFrame.Learn("rift-blink", 2, 42L), new ClientFrame.PanelClick(3, 4, 5, ClickKind.SHIFT_LEFT),
                 new ClientFrame.Open(new Route.Skills())), transport.sent.subList(1, 4));
+    }
+
+    @Test
+    void skinFramesReachTheSkinSinkWhichOffersSkins() {
+        SkinView skin = new SkinView(4, 3, MenuSkin.builder("golemancy:golem", "golemancy").field(1, 0, 3).build(),
+                List.of(new SkinView.SkinField(new MenuSkin.Field(1, 0, 3), "Bob")));
+        List<String> calls = new ArrayList<>();
+        net.install(ClientSinks.NONE.withSkins(new SkinSink() {
+            @Override
+            public void open(SkinView view) {
+                calls.add("open " + view.skinId() + " " + view.fields().getFirst().value());
+            }
+
+            @Override
+            public void update(SkinView view) {
+                calls.add("update " + view.skinId());
+            }
+
+            @Override
+            public void reset() {
+                calls.add("reset");
+            }
+        }));
+        negotiate();
+        assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.SKINS), transport.sent.get(0));
+
+        net.receive(encode(new ServerFrame.SkinOpen(skin)));
+        net.receive(encode(new ServerFrame.SkinUpdate(skin)));
+        assertTrue(net.actions().skinInput(4, 1, "Rex"));
+        net.disconnected();
+
+        assertEquals(List.of("reset", "open 4 Bob", "update 4", "reset"), calls);
+        assertEquals(new ClientFrame.SkinInput(4, 1, "Rex"), transport.sent.getLast());
     }
 }

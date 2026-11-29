@@ -238,7 +238,7 @@ class HudRendererTest {
         HudModel model = new HudModel(clock);
         HudRenderer renderer = new HudRenderer(model, TEXT);
         HudFakes.Draw empty = new HudFakes.Draw(640, 360, 2.0, true);
-        model.player(new art.arcane.adapt.client.view.PlayerView(new art.arcane.adapt.client.view.PlayerHeader(1, 0.0, 0, 1, 0, true),
+        model.player(new art.arcane.adapt.client.view.PlayerView(new art.arcane.adapt.client.view.PlayerHeader(1, 0.0, 0, 1, 0),
                 List.of(new art.arcane.adapt.client.view.SkillLineView("agility", 400, 4, 0.4, 5, 0)), java.util.Map.of(), List.of(),
                 art.arcane.adapt.client.view.PlayerAccess.NONE));
         renderer.render(empty, HudDefaults.layout());
@@ -300,7 +300,7 @@ class HudRendererTest {
     void pinnedSkillsStayWithTheirLevel() {
         HudFakes.Clock clock = new HudFakes.Clock();
         HudModel model = new HudModel(clock);
-        model.player(new art.arcane.adapt.client.view.PlayerView(new art.arcane.adapt.client.view.PlayerHeader(1, 0.0, 0, 1, 0, true),
+        model.player(new art.arcane.adapt.client.view.PlayerView(new art.arcane.adapt.client.view.PlayerHeader(1, 0.0, 0, 1, 0),
                 List.of(new art.arcane.adapt.client.view.SkillLineView("agility", 400, 7, 0.4, 5, 0)), java.util.Map.of(), List.of(),
                 art.arcane.adapt.client.view.PlayerAccess.NONE));
         HudProfile profile = HudDefaults.profile("P");

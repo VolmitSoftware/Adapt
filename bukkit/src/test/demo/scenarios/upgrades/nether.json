@@ -1,0 +1,232 @@
+{
+  "adapt:nether/upgrade/hellwalker": {
+    "set": "nether-lava",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill nether 30 player={actor}",
+      "adapt claim-skill architect 30 player={actor}",
+      "adaptqa demo mutate {actor} nether architect",
+      "adaptqa demo learn {actor} adapt:nether/upgrade/hellwalker 5"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 20
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "wait",
+        "ticks": 90
+      }
+    ],
+    "expect": {
+      "visual": "The actor wades into the lava pool and swims on through it unharmed, with clear sight."
+    },
+    "maxTicks": 220,
+    "camera": {
+      "x": 0.0,
+      "y": 3.0,
+      "z": 5.0,
+      "yaw": 0,
+      "pitch": 25,
+      "follow": true
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if block ~ ~ ~ minecraft:lava",
+        "op": "match",
+        "value": "Test passed",
+        "text": "after four seconds the actor is still standing alive in lava"
+      },
+      {
+        "probe": "command",
+        "command": "execute if data entity {actor} active_effects[{id:\"minecraft:night_vision\"}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "lava grants clear sight"
+      },
+      {
+        "probe": "command",
+        "command": "data get entity {actor} Health",
+        "op": "match",
+        "value": "entity data: 20(\\.0)?f$",
+        "text": "the lava dealt no damage"
+      }
+    ]
+  },
+  "adapt:nether/upgrade/wither_king": {
+    "set": "nether-harvest",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill nether 30 player={actor}",
+      "adapt claim-skill architect 30 player={actor}",
+      "adaptqa demo mutate {actor} nether architect",
+      "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 5"
+    ],
+    "pre": [
+      "give {actor} minecraft:stone_sword",
+      "effect give {actor} minecraft:wither 40 1 true",
+      "execute at {actor} as @e[type=minecraft:wither_skeleton,distance=..16] run data merge entity @s {NoAI:1b,Health:1.0f}",
+      "execute at {actor} run item replace entity @e[type=minecraft:wither_skeleton,distance=..16] weapon.mainhand with minecraft:stone_sword"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.4,
+          -2.0
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 25
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      }
+    ],
+    "expect": {
+      "visual": "The wither skeleton falls to one sword hit and drops a heap of bones while the wither effect on the actor does no damage."
+    },
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:bone 0",
+        "op": "match",
+        "value": "Found ([3-9]|[1-9][0-9]+) matching",
+        "text": "three or more bones, above the vanilla maximum of two"
+      },
+      {
+        "probe": "command",
+        "command": "data get entity {actor} Health",
+        "op": "match",
+        "value": "entity data: 20(\\.0)?f$",
+        "text": "the actor under a Wither II effect for seconds still has full health"
+      }
+    ]
+  },
+  "adapt:nether/upgrade/brimstone": {
+    "set": "nether-barter",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill nether 30 player={actor}",
+      "adapt claim-skill architect 30 player={actor}",
+      "adaptqa demo mutate {actor} nether architect",
+      "adaptqa demo learn {actor} adapt:nether/upgrade/brimstone 5"
+    ],
+    "pre": [
+      "execute at {actor} positioned ~-4 ~-1 ~-4 run kill @e[type=minecraft:piglin,dx=2,dy=3,dz=4]",
+      "execute at {actor} positioned ~1 ~-1 ~-4 run kill @e[type=minecraft:piglin,dx=2,dy=3,dz=4]",
+      "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b}",
+      "scoreboard objectives add kbf dummy",
+      "scoreboard players reset {actor} kbf",
+      "scoreboard objectives add kbh dummy",
+      "scoreboard players reset {actor} kbh"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.0,
+          -1.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "hit",
+        "amount": 3
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} store result score {actor} kbf run data get entity @e[type=minecraft:piglin,distance=..8,limit=1,sort=nearest] Fire"
+      },
+      {
+        "verb": "wait",
+        "ticks": 24
+      },
+      {
+        "verb": "command",
+        "text": "damage {actor} 10 minecraft:explosion"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score {actor} kbh run data get entity {actor} Health 10"
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      }
+    ],
+    "expect": {
+      "visual": "The piglin that strikes the actor catches fire, and a blast of 10 damage barely dents the actor's health."
+    },
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "scoreboard players get {actor} kbf",
+        "op": "match",
+        "value": "has [1-9]\\d* \\[",
+        "text": "the piglin that struck the actor is set alight"
+      },
+      {
+        "probe": "command",
+        "command": "scoreboard players get {actor} kbh",
+        "op": "match",
+        "value": "has (1[2-9]\\d|[2-9]\\d\\d) \\[",
+        "text": "an explosion of 10 damage leaves over 12 health"
+      }
+    ]
+  }
+}

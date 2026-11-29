@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -100,7 +101,7 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
         if (reduced > 0) {
           addStat(p, "nether.ghast-ward.damage-reduced", reduced);
         }
-        fx(p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT)
+        fx(p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
             .burst(Particles.CRIT, 6, 0.3D)
             .particle(Particles.SOUL, 2, 0D, 0.2D, 0D, 0.2D, 0.0D)
             .sound(Sounds.ITEM_SHIELD_BLOCK, 0.35F, 1.5F);
@@ -161,7 +162,7 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
     Vec3 rel = p.location().position().subtract(fireball.location().position());
     double yaw = Math.atan2(rel.z(), rel.x());
     int arcPoints = 8 + (int) Math.round(reduction * 8D);
-    FxEmitter emit = Fx.now(owner, p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT)
+    FxEmitter emit = Fx.now(owner, p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .arc(Particles.SOUL, 1.2D, arcPoints, yaw, Math.PI * 0.6D, 0.0D)
         .burst(Particles.CRIT, 4, 0.3D)
         .chord(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.1F, Sounds.ENTITY_WITHER_HURT, 0.3F, 1.6F);
@@ -172,7 +173,7 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
 
   static void blastFx(Adaptation<?> owner, PlayerRef p, double reduction) {
     double domeRadius = 0.9D + (reduction * 0.8D);
-    Fx.now(owner, p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT)
+    Fx.now(owner, p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .dome(Particles.SCULK_SOUL, domeRadius, 14)
         .chord(Sounds.BLOCK_BEACON_DEACTIVATE, 0.4F, 1.4F, Sounds.ENTITY_GENERIC_EXPLODE, 0.25F, 0.6F);
   }

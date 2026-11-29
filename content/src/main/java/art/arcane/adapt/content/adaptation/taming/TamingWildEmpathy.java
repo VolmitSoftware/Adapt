@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -157,7 +158,7 @@ public class TamingWildEmpathy extends SimpleAdaptation<TamingWildEmpathy.Config
     addStat(p, "taming.wild-empathy.angers-resisted", 1);
     if (angerFxCd.isReady(p.uuid(), 1500L)) {
       angerFxCd.mark(p.uuid());
-      fx(e.entity().location().add(0, 0.6, 0), FxPriority.AMBIENT)
+      fx(e.entity().location().add(0, 0.6, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
           .ring(Particles.VILLAGER_HAPPY, 0.5D, 6, 0.2D)
           .sound(Sounds.ENTITY_VILLAGER_YES, 0.35F, 1.4F);
     }
@@ -176,7 +177,7 @@ public class TamingWildEmpathy extends SimpleAdaptation<TamingWildEmpathy.Config
       animals().setAngry(target, false);
     }
 
-    fx(target, FxPriority.TRANSITION)
+    fx(target, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .ring(Particles.VILLAGER_HAPPY, 0.6D, 10, 0.4D)
         .burst(Particles.HEART, 4, 0.2D)
         .chord(Sounds.ENTITY_WOLF_PANT, 0.7F, 1.2F, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.5F, 1.6F);

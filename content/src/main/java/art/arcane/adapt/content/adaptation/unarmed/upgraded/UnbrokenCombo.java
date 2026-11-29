@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -95,11 +96,11 @@ public class UnbrokenCombo extends SkillUpgrade<UnbrokenCombo.Config> {
     int stacks = combo.build(p, maxStacks, windowMillis, now);
     double bonus = stacks * getDamagePerStack(level);
     e.setDamage(e.damage() + bonus);
-    UnarmedComboChain.feedback(this, e.entity().location(), stacks, maxStacks);
+    UnarmedComboChain.feedback(this, p, e.entity().location(), stacks, maxStacks);
     if (attack.target() instanceof LivingRef victim) {
       int slowAmplifier = UnarmedPressure.stack(victim, UnarmedPressure.SLOWNESS,
           Math.min(getMaxSlownessAmplifier(level), stacks - 1), getConfig().slownessDurationTicks);
-      UnarmedPressurePoint.strikeFx(this, victim, slowAmplifier, false);
+      UnarmedPressurePoint.strikeFx(this, p, victim, slowAmplifier, false);
     }
     xpOn(p, attack.target(), bonus * getConfig().xpPerBonusDamage);
     addStat(p, "unarmed.unbroken-combo.combo-hits", 1);
@@ -143,7 +144,7 @@ public class UnbrokenCombo extends SkillUpgrade<UnbrokenCombo.Config> {
     e.setDamage(e.damage() + bonus);
     victim.addEffect(EffectInstance.of(UnarmedPressure.WEAKNESS, getConfig().finisherWeaknessTicks, getFinisherWeaknessAmplifier(level)));
     disarm(p, victim);
-    fx(victim.location().add(0D, 1D, 0D), FxPriority.COMBAT)
+    fx(victim.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.CRIT, 16, 0D, 0D, 0D, 0.4D, 0.1D)
         .particle(Particles.SWEEP_ATTACK, 1, 0D, 0D, 0D, 0D, 0D)
         .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 0.7F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 1.2F);

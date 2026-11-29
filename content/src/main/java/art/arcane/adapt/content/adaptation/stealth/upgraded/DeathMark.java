@@ -4,6 +4,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.MutationCue;
@@ -41,7 +42,7 @@ public class DeathMark extends SkillUpgrade<DeathMark.Config> {
   private final StealthPockets pockets = new StealthPockets((PlayerRef thief, Loc from) -> {
     addStat(thief, "stealth.death-mark.pockets-picked", 1);
     cue(thief, MutationCue.FIGHT);
-    fx(from.add(0, 1.0D, 0), FxPriority.TRAIL).burst(Particles.WAX_OFF, 8, 0.3D);
+    fx(from.add(0, 1.0D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, thief).burst(Particles.WAX_OFF, 8, 0.3D);
   });
 
   public DeathMark() {
@@ -79,7 +80,7 @@ public class DeathMark extends SkillUpgrade<DeathMark.Config> {
     if (maxHealth > 0D && maxHealth <= getHealthCap(level) && cooldowns.isReady(attacker.uuid(), cooldown)) {
       cooldowns.mark(attacker.uuid(), cooldown);
       StealthExecution.applyExecutionDamage(e, target.health());
-      fx(target.location().add(0, 1.0D, 0), FxPriority.COMBAT)
+      fx(target.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
           .burst(Particles.SCULK_SOUL, 12, 0.4D)
           .dustBurst(MARK_BLACK, 10, 0.4D, 1.2F);
       xpOn(attacker, target, getConfig().xpOnExecution);

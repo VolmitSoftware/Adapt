@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -161,7 +162,7 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
     Vec3 direction = SeaborneJet.launch(p, getBurstForce(level), getConfig().hungerCost);
     xp(p, getConfig().jetXp);
     addStat(p, "seaborne.hydro-jet.jets", 1);
-    fx(p.location().add(0D, 0.5D, 0D), FxPriority.GAMEPLAY)
+    fx(p.location().add(0D, 0.5D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .trail(Particles.BUBBLE, -direction.x(), -direction.y(), -direction.z(), 1.6D, 12)
         .particle(Particles.SPLASH, 10, 0D, 0.2D, 0D, 0.35D, 0.05D)
         .ring(Particles.BUBBLE, 0.6D, 8, 0.0D)

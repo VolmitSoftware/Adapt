@@ -30,6 +30,7 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -301,7 +302,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
       e.setCancelled(true);
       ItemCooldowns.pushGroup(p, ChronoTimeBombItem.ITEM.id(), cooldown - now);
       if (getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS)) {
-        ChronosSoundFX.playClockReject(p);
+        ChronosSoundFX.playClockReject(this, p);
       }
     }
   }
@@ -347,7 +348,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     if (cooldown > now) {
       e.setCancelled(true);
       if (getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS)) {
-        ChronosSoundFX.playClockReject(p);
+        ChronosSoundFX.playClockReject(this, p);
       }
       return;
     }
@@ -368,7 +369,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     wakeRuntime();
 
     if (getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS)) {
-      ChronosSoundFX.playTimeBombArm(p);
+      ChronosSoundFX.playTimeBombArm(this, p);
     }
   }
 
@@ -421,15 +422,15 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     }
 
     if (getConfig().playClockSounds && field.clockSounds) {
-      ChronosSoundFX.playTimeBombDetonate(center);
+      ChronosSoundFX.playTimeBombDetonate(this, owner, center);
     }
 
     double fieldRadius = field.radius();
     Loc detonateAt = center;
-    fieldFx(field, fx(detonateAt, FxPriority.GAMEPLAY))
+    fieldFx(field, fx(detonateAt, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null))
         .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
         .particle(Particles.ENCHANT, 24, 0, 0.3D, 0, fieldRadius * 0.4D, 0.12D);
-    timeline(detonateAt)
+    timeline(detonateAt, FxKind.FUNCTIONAL, null)
         .duration(4)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(fieldRadius + 24)
@@ -702,7 +703,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     }
 
     if (pulse.claimFxParticles(3) == 3) {
-      fx(entity.location(), FxPriority.COMBAT).ring(Particles.END_ROD, 0.8D, 3, 0.15D);
+      fx(entity.location(), FxPriority.COMBAT, FxKind.FUNCTIONAL, null).ring(Particles.END_ROD, 0.8D, 3, 0.15D);
     }
     recordFieldImpact(ownerId, true, entity instanceof ProjectileRef, pulse.recordSlowed());
   }
@@ -804,7 +805,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
 
     double radius = Math.max(0.1, field.radius());
     double spin = ((now % 3000L) / 3000.0D) * Math.PI * 2D;
-    FxEmitter lattice = fieldFx(field, fx(field.center(), FxPriority.AMBIENT));
+    FxEmitter lattice = fieldFx(field, fx(field.center(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null));
     double goldenAngle = Math.PI * (3D - Math.sqrt(5D));
     for (int i = 0; i < particleCount; i++) {
       double y = 1D - (2D * (i + 0.5D) / particleCount);
@@ -830,7 +831,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
 
     Loc center = field.center();
     int portalParticles = Math.max(0, particleBudget - 1);
-    AdaptApi.scheduler().runAt(center, () -> fieldFx(field, fx(center, FxPriority.TRANSITION))
+    AdaptApi.scheduler().runAt(center, () -> fieldFx(field, fx(center, FxPriority.TRANSITION, FxKind.FUNCTIONAL, null))
         .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
         .particle(Particles.PORTAL, portalParticles, 0, 0, 0, field.radius() * 0.4D, 0.6D)
         .sound(Sounds.BLOCK_BEACON_DEACTIVATE, 0.6F, 0.9F));
@@ -917,7 +918,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
       if (player != null && getConfig().playClockSounds && preferenceEnabled(player, CLOCK_SOUNDS)) {
         AdaptApi.scheduler().runEntity(player, () -> {
           if (player.isOnline()) {
-            ChronosSoundFX.playCooldownReady(player);
+            ChronosSoundFX.playCooldownReady(this, player);
           }
         });
       }
@@ -978,7 +979,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
       if (soundDue) {
         float pitch = calculateFieldPitch(field, now);
         field.setNextTickSoundAt(now + calculateFieldSoundInterval(field, now));
-        ChronosSoundFX.playTimeFieldTick(field.center(), pitch);
+        ChronosSoundFX.playTimeFieldTick(this, host().player(field.owner()), field.center(), pitch);
       }
     }
   }

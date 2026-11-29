@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.signature;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.text.Format;
@@ -107,13 +108,13 @@ public final class Overclock extends Signature<Overclock.Config> {
     PlayerRef player = use.player();
     Set<UUID> golems = golemsNear(player, player.location(), getConfig().golemRadius);
     if (golems.isEmpty() || !ChronosRestoration.spendCharge(player.inventory(), getConfig().bottleSeconds)) {
-      ChronosSoundFX.playClockReject(player);
+      ChronosSoundFX.playClockReject(this, player);
       SignatureKit.refuse(player);
       return Outcome.MISSED;
     }
     long millis = durationMillis(use.level());
     clocked.put(player.uuid(), new Clocked(System.currentTimeMillis() + millis, Set.copyOf(golems)));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRAIL).particle(Particles.ELECTRIC_SPARK, 16, 0.5D, 0.6D, 0.5D, 0.1D, 0D);
+    fx(player.location().add(0D, 1D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.ELECTRIC_SPARK, 16, 0.5D, 0.6D, 0.5D, 0.1D, 0D);
     return Outcome.lasting(player, (int) (millis / 50L));
   }
 

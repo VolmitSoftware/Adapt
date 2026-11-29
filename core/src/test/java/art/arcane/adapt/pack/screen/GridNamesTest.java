@@ -117,7 +117,7 @@ class GridNamesTest {
       names.add(LegacyText.plain(skill.name()));
     }
     names.sort(Comparator.comparing((String name) -> name.toLowerCase(java.util.Locale.ROOT)));
-    server.player = new PlayerView(new PlayerHeader(80, 0.5D, 40, 99, 1L, true), lines, Map.of(), List.of(),
+    server.player = new PlayerView(new PlayerHeader(80, 0.5D, 40, 99, 1L), lines, Map.of(), List.of(),
         new PlayerAccess(false, true, true, skills, new HashMap<>()));
   }
 

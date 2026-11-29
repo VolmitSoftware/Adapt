@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -164,7 +165,7 @@ public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Co
     }
     windows.compute(playerId, (id, window) -> nextSuccessfulWindow(window, System.currentTimeMillis()));
 
-    fx(p.location().add(0, 1, 0), FxPriority.TRANSITION)
+    fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.WAX_ON, 6, 0, 0, 0, 0.3D, 0)
         .column(Particles.END_ROD, 4, 0.8D)
         .chord(Sounds.BLOCK_COMPOSTER_FILL, 0.6f, 1.3f, Sounds.ITEM_BUNDLE_REMOVE_ONE, 0.4f, 1.4f);
@@ -178,7 +179,7 @@ public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Co
     UUID playerId = player.uuid();
     if (failCd.isReady(playerId, 1500)) {
       failCd.mark(playerId);
-      fx(player.location(), FxPriority.TRANSITION).sound(Sounds.BLOCK_DISPENSER_FAIL, 0.3f, 0.9f);
+      fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_DISPENSER_FAIL, 0.3f, 0.9f);
     }
   }
 

@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -126,7 +127,7 @@ public class CraftingTinkerer extends SimpleAdaptation<CraftingTinkerer.Config> 
 
     addStat(p, "crafting.tinkerer.tools-tinkered", 1);
     Mutations.landed(this, p);
-    fx(p.location().add(0, 1, 0), FxPriority.TRANSITION)
+    fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.ENCHANT, 12, 0, 0.3D, 0, 0.4D, 0.4D)
         .burst(Particles.CRIT, 6, 0.2D)
         .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.1F, Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.5F, lossless ? 1.6F : 1.0F);

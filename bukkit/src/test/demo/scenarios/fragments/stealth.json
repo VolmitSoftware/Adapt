@@ -1,0 +1,113 @@
+{
+  "trigger": {
+    "set": "sparring",
+    "target": "mob",
+    "pre": [
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b,Rotation:[180.0f,0.0f]}"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.5
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 20
+      }
+    ]
+  },
+  "strike_fight": {
+    "pre": [],
+    "assert": [],
+    "note": "Every mob around drops its aggression for 3 to 4 s (StealthFightStrike.lost, in memory); no probe or stat reads it and a NoAI mob has no target to lose. Proof is the fired stamp."
+  },
+  "strike_work": {
+    "pre": [],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if entity @a[name={actor},nbt={Silent:1b}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the Stealth strike silences the player"
+      }
+    ],
+    "note": "Silence lasts 5 to 7 s from the strike (Barter 7 s, Graft 6 s); the probe lands about 4.5 s after the trigger."
+  },
+  "boon": {
+    "pre": [
+      "data modify storage adapt:demo stealth_invis set value 0b",
+      "execute at {actor} run setblock ~ ~-2 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if entity @a[name={actor},nbt={active_effects:[{id:\\\"minecraft:invisibility\\\"}]}] run data modify storage adapt:demo stealth_invis set value 1b\"}"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "data get storage adapt:demo stealth_invis",
+        "op": "match",
+        "value": "contents: 1b",
+        "text": "the Stealth boon grants Invisibility"
+      }
+    ],
+    "note": "Invisibility lasts 5 s; a repeating command block samples it into storage so the after-read cannot miss it."
+  },
+  "fuel": {
+    "pre": [
+      "effect give {actor} minecraft:invisibility 60 0 true"
+    ],
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "food"
+        ],
+        "op": "delta<=",
+        "value": -2,
+        "text": "the Barter spends 2 points of hunger"
+      }
+    ]
+  },
+  "state": {
+    "pre": [],
+    "prelude": [],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 140
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      }
+    ]
+  }
+}

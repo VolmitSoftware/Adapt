@@ -6,6 +6,7 @@ import art.arcane.adapt.client.state.ClientState;
 import art.arcane.adapt.client.state.ClientSubscription;
 import art.arcane.adapt.client.theme.BookGeometry;
 import art.arcane.adapt.client.theme.PageTheme;
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.theme.ThemedBook;
 import art.arcane.adapt.client.theme.TileFrame;
 import art.arcane.adapt.client.ui.UiSprites;
@@ -17,6 +18,7 @@ import art.arcane.adapt.client.ui.UiScrollEvent;
 import art.arcane.adapt.client.ui.kit.Breadcrumbs;
 import art.arcane.adapt.client.ui.kit.Button;
 import art.arcane.adapt.client.ui.kit.KitScreen;
+import art.arcane.adapt.client.ui.kit.LegacyText;
 import art.arcane.adapt.client.ui.kit.Panel;
 import art.arcane.adapt.client.ui.kit.ScrollArea;
 import art.arcane.adapt.client.ui.kit.Snackbar;
@@ -39,6 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import java.util.function.IntConsumer;
 
 /**
  * The frame every Adapt page shares: an open book centred over the world. Each page of the book has a header line of
@@ -66,7 +69,9 @@ import java.util.function.BooleanSupplier;
  * and a new layout, such as after a resize or the pointer moving onto another card, turns to the page holding the
  * first block that was showing. A page may stand one node in the outer margin of its last page ({@link #setGutter}).
  *
- * <p>Messages show on a paper slip under the book, which always leaves room for it, so they never cover the page.
+ * <p>Messages show on a paper slip under the book, which leaves room for it and for its theme's top band above; on a
+ * screen too short for both the book stands on the screen's foot and the slip shows above it, so they never cover the
+ * page.
  * Escape and Backspace go back one level, E closes. The page follows the client state live while open; requests the
  * page sends show a waiting state until the server answers with {@code Feedback}, and nothing on the page changes
  * before the server's own update arrives.
@@ -87,6 +92,12 @@ public abstract class AdaptScreen extends KitScreen {
     static final int BOOK_WIDTH = 460;
     static final int BOOK_HEIGHT = 260;
     private static final int MARGIN = 2;
+    /**
+     * Room kept above the book on every page for the tallest theme's top band, the themed bookmark and the cover's
+     * overhang. A screen too short for it and the message slip below the book stands the book on the screen's foot and
+     * shows the slip above it, over the top band.
+     */
+    public static final int TOP_ROOM = 12;
     private static final int FOOT_GAP = 2;
     private static final int TURN_WIDTH = 16;
     /** Space between the page's title and the control after it. */
@@ -129,6 +140,7 @@ public abstract class AdaptScreen extends KitScreen {
     private ThemedBook themedBook;
     private int themedLeaf = -1;
     private final long themeEpoch;
+    private PageTone tone = PageTone.current();
     private final TileTheming tileTheming = new TileTheming() {
         @Override
         public PageTheme theme(UiSprites sprites, String skillId) {
@@ -161,11 +173,20 @@ public abstract class AdaptScreen extends KitScreen {
     private final List<RowTile> deferred = new ArrayList<>();
 
     protected AdaptScreen(String title, Route route, ScreenRouter router) {
+        this(router, Objects.requireNonNull(route, "route"), title);
+    }
+
+    /** A page no route names, such as a server menu dressed as a page: it has no place in the router's path. */
+    protected AdaptScreen(String title, ScreenRouter router) {
+        this(router, null, title);
+    }
+
+    private AdaptScreen(ScreenRouter router, Route route, String title) {
         super(title, router.theme(), router.motion());
         this.router = Objects.requireNonNull(router, "router");
-        this.route = Objects.requireNonNull(route, "route");
+        this.route = route;
         frame = root().add(new Frame());
-        back = frame.add(new Button("back", UiTome.Glyph.BACK, router::back));
+        back = frame.add(new Button("back", UiTome.Glyph.BACK, this::goBack));
         back.setTooltip(Tooltip.of(ScreenText.BACK.text()));
         crumbs = frame.add(new Breadcrumbs("crumb", (int index) -> {
             if (index < path.size()) {
@@ -173,9 +194,9 @@ public abstract class AdaptScreen extends KitScreen {
             }
         }));
         chips = frame.add(new UiGroup("chips", UiLayoutPolicy.row(2)));
-        previous = frame.add(new Button("leaf:previous", UiTome.Glyph.BACK, () -> turnTo(leaf - 1)));
+        previous = frame.add(new Button("leaf:previous", UiTome.Glyph.BACK, () -> turn(-1)));
         previous.setTooltip(Tooltip.of(ScreenText.PREVIOUS_PAGE.text()));
-        next = frame.add(new Button("leaf:next", UiTome.Glyph.FORWARD, () -> turnTo(leaf + 1)));
+        next = frame.add(new Button("leaf:next", UiTome.Glyph.FORWARD, () -> turn(1)));
         next.setTooltip(Tooltip.of(ScreenText.NEXT_PAGE.text()));
         snackbar = frame.add(new Snackbar("snackbar"));
         ClientState state = router.state();
@@ -190,6 +211,14 @@ public abstract class AdaptScreen extends KitScreen {
         subscriptions.add(state.onGroupLabels(this::refreshNow));
         subscriptions.add(state.onShortNames(this::refreshNow));
         themeEpoch = router.motion().now();
+    }
+
+    /** Draws the page again on the paper the player now reads on: its theme, its accents and its themed book. */
+    private void retone() {
+        tone = PageTone.current();
+        setTheme(router.theme());
+        themedBook = null;
+        refreshNow();
     }
 
     /** The skill whose theme dresses this page, or null for the plain book. */
@@ -243,8 +272,42 @@ public abstract class AdaptScreen extends KitScreen {
     /** Reads the client state again and updates the page in place. */
     protected abstract void refresh();
 
+    /** The route this page shows, or null for a page no route names. */
     public final Route route() {
         return route;
+    }
+
+    /** Goes back one level: the back button, Escape and Backspace. The router's parent page by default. */
+    protected void goBack() {
+        router.back();
+    }
+
+    /** Whether the turning arrows show on an open spread too, with a foot under its pages for them; off by default. */
+    protected boolean turnsOpen() {
+        return false;
+    }
+
+    /** Whether an arrow turns on past the first leaf ({@code -1}) or the last ({@code 1}); never by default. */
+    protected boolean beyond(int direction) {
+        return false;
+    }
+
+    /** Turns past the first leaf ({@code -1}) or the last ({@code 1}), where {@link #beyond} says there is more. */
+    protected void turnBeyond(int direction) {
+    }
+
+    /** The words at the foot of the last page showing in place of the page numbers, or null for the numbers. */
+    protected String footLabel() {
+        return null;
+    }
+
+    private void turn(int direction) {
+        int target = leaf + direction;
+        if ((target < 0 || target >= leaves()) && beyond(direction)) {
+            turnBeyond(direction);
+        } else {
+            turnTo(target);
+        }
     }
 
     protected final ScreenRouter router() {
@@ -315,6 +378,11 @@ public abstract class AdaptScreen extends KitScreen {
         return chips.add(node);
     }
 
+    /** Takes {@code node} out of the header again. */
+    protected final void removeFromHeader(UiNode node) {
+        chips.remove(node);
+    }
+
     /** Puts {@code node} in the header before the chips, at most {@code width} wide. */
     /**
      * Names what the right page holds in its header, before the chips, so the page itself can start at the top; on a
@@ -337,6 +405,12 @@ public abstract class AdaptScreen extends KitScreen {
     protected final void setTool(UiNode node, int width) {
         tool = frame.add(node);
         toolWidth = width;
+    }
+
+    /** Shows {@code labels} as the breadcrumbs, outermost first; picking one calls {@code onSelect} with its index. */
+    protected final void setCrumbs(List<String> labels, IntConsumer onSelect) {
+        path = List.of();
+        crumbs.setCrumbs(labels).setOnSelect(onSelect);
     }
 
     /** Updates the breadcrumb path from the route's place in the router. */
@@ -402,6 +476,9 @@ public abstract class AdaptScreen extends KitScreen {
 
     @Override
     public void tick() {
+        if (tone != PageTone.current()) {
+            retone();
+        }
         if (pendingAction != null && motion().now() - pendingSince >= ANSWER_TIMEOUT_MILLIS) {
             pendingAction = null;
             snackbar.show(Snackbar.Tone.FAILURE, ScreenText.NO_ANSWER.text());
@@ -416,7 +493,9 @@ public abstract class AdaptScreen extends KitScreen {
 
     @Override
     protected void describe(Map<String, String> state) {
-        state.put("route", routeId(route));
+        if (route != null) {
+            state.put("route", routeId(route));
+        }
         state.put("leaf", Integer.toString(leaf));
         state.put("leaves", Integer.toString(leaves()));
         state.put("density", Integer.toString(density));
@@ -452,7 +531,7 @@ public abstract class AdaptScreen extends KitScreen {
         }
         boolean bare = event.modifiers().equals(UiModifiers.NONE);
         if (key == UiKey.ESCAPE || key == UiKey.BACKSPACE && !editingText()) {
-            router.back();
+            goBack();
             return true;
         }
         if (key == UiKey.E && bare && !editingText()) {
@@ -481,7 +560,9 @@ public abstract class AdaptScreen extends KitScreen {
             subscription.cancel();
         }
         subscriptions.clear();
-        router.remember(route, leaf);
+        if (route != null) {
+            router.remember(route, leaf);
+        }
     }
 
     @Override
@@ -493,7 +574,7 @@ public abstract class AdaptScreen extends KitScreen {
             solved = layoutVersion();
             if (!leafRestored) {
                 leafRestored = true;
-                leaf = router.leaf(route);
+                leaf = route == null ? 0 : router.leaf(route);
             } else if (restart) {
                 leaf = 0;
             } else if (anchor != null && leafOf(anchor) >= 0) {
@@ -546,9 +627,9 @@ public abstract class AdaptScreen extends KitScreen {
         for (int index = 0; index < sheets.size(); index++) {
             sheets.get(index).setVisible(pinned ? index == 0 || index - 1 == leaf : index / pagesPerLeaf() == leaf);
         }
-        boolean single = book != null && !book.open();
-        previous.setVisible(single && leaf > 0);
-        next.setVisible(single && leaf < leaves() - 1);
+        boolean turns = book != null && (!book.open() || turnsOpen());
+        previous.setVisible(turns && (leaf > 0 || beyond(-1)));
+        next.setVisible(turns && (leaf < leaves() - 1 || beyond(1)));
     }
 
     /** The book for the current screen and its content poured into pages: see the class comment. */
@@ -562,13 +643,13 @@ public abstract class AdaptScreen extends KitScreen {
         int messageRoom = messageHeight + 2 - MARGIN;
         pageTheme = tileTheming.theme(metrics.sprites(), themeSkill());
         int reserve = pageTheme != null ? THEME_FOOT : 0;
-        int height = Math.min(BOOK_HEIGHT, Math.max(0, area.height() - messageRoom));
+        int height = Math.min(BOOK_HEIGHT, Math.max(0, area.height() - Math.max(messageRoom, TOP_ROOM)));
         int widest = Math.max(0, Math.min(Math.min(BOOK_WIDTH, area.width()), UiLayout.widest(height)) - chrome);
         boolean open = room.spreads();
         int side = open ? UiLayout.snap(Math.max(0, widest - SPREAD_GAP) / 2) : UiLayout.snap(widest);
         int inner = open ? side * 2 + SPREAD_GAP : side;
         int header = open || headerFits(metrics, side, headerGap) ? BAR : BAR * 2 + headerGap;
-        int body = Math.max(0, height - chrome - header - theme.padding() - RULE - (open ? 0 : FOOT + FOOT_GAP) - reserve);
+        int body = Math.max(0, height - chrome - header - theme.padding() - RULE - (open && !turnsOpen() ? 0 : FOOT + FOOT_GAP) - reserve);
         Pagination.Poured poured = null;
         for (int level = 0; level < densities(); level++) {
             Flow flow = new Flow(open, body, level);
@@ -615,7 +696,12 @@ public abstract class AdaptScreen extends KitScreen {
         UiRect area = screen.inset(MARGIN);
         UiRect centred = UiLayout.center(area, shape.width(), shape.height());
         int lift = Math.max(0, centred.bottom() - (area.bottom() - shape.messageRoom()));
-        UiRect box = new UiRect(centred.x(), Math.max(area.y(), centred.y() - lift), centred.width(), centred.height());
+        int y = Math.max(area.y(), centred.y() - lift);
+        boolean low = y < screen.y() + TOP_ROOM;
+        if (low) {
+            y = screen.bottom() - Panel.OVERHANG_FAR - shape.height();
+        }
+        UiRect box = new UiRect(centred.x(), y, centred.width(), centred.height());
         frame.place(box, metrics);
         UiRect inner = frame.contentBounds().inset(shape.edge());
         UiRect left = new UiRect(inner.x(), inner.y(), shape.side(), inner.height());
@@ -638,7 +724,8 @@ public abstract class AdaptScreen extends KitScreen {
         if (gutter != null) {
             gutter.place(new UiRect(right.right(), bodyTop, theme.padding() + shape.edge(), shape.body()), metrics);
         }
-        snackbar.place(new UiRect(box.x(), box.bottom() + 2, box.width(), shape.messageHeight()), metrics);
+        int slipY = low ? Math.max(screen.y(), box.y() - 1 - shape.messageHeight()) : box.bottom() + 2;
+        snackbar.place(new UiRect(box.x(), slipY, box.width(), shape.messageHeight()), metrics);
         frame.inner = inner;
         frame.bodyTop = bodyTop;
         frame.bodyBottom = inner.bottom() - shape.reserve();
@@ -1083,7 +1170,16 @@ public abstract class AdaptScreen extends KitScreen {
         }
 
         private void paintNumber(UiDraw draw, UiTheme theme, UiRect page, int index) {
-            if (leaves() < 2 || pinned && index == 0 || pages.size() > 1) {
+            String label = footLabel();
+            if (label != null) {
+                if (index == pages.size() - 1) {
+                    String shown = LegacyText.truncate(draw, label, page.width() - TURN_WIDTH * 2);
+                    draw.text(shown, page.centerX() - draw.textWidth(shown) / 2, footY + (FOOT - draw.lineHeight()) / 2 + 1,
+                            theme.textMuted(), false);
+                }
+                return;
+            }
+            if (leaves() < 2 || pinned && index == 0 || pages.size() > 1 && !turnsOpen()) {
                 return;
             }
             int sheet = pinned ? leaf + 1 : leaf * pages.size() + index;

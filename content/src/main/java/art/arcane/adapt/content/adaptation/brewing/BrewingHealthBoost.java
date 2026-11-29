@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -81,7 +82,7 @@ public class BrewingHealthBoost extends SimpleAdaptation<BrewingHealthBoost.Conf
     }
     AdaptApi.players().find(e.brewerId()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.health-boost.potions-brewed", e.brewedPotions()));
     Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
-    timeline(loc)
+    timeline(loc, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
         .duration(4)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24.0D)

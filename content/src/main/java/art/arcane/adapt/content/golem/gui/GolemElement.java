@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuIcon;
 import art.arcane.adapt.platform.menu.MenuMeta;
 import art.arcane.adapt.platform.menu.MenuRole;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.ArrayList;
@@ -43,6 +44,8 @@ public final class GolemElement {
   private String value = "";
   private List<String> description;
   private final Map<ClickKind, String> actionLabels = new EnumMap<>(ClickKind.class);
+  private MenuSkin.Cell cell;
+  private int fieldWidth;
 
   public GolemElement(String id) {
     this.id = id;
@@ -160,6 +163,26 @@ public final class GolemElement {
   }
 
   /** Names what a click kind does, for native clients; only kinds with a handler are reported. */
+  /** How the window's skin draws this element; null lets its button decide (see {@link MenuSkin#cell}). */
+  public GolemElement setCell(MenuSkin.Cell cell) {
+    this.cell = cell;
+    return this;
+  }
+
+  public MenuSkin.Cell getCell() {
+    return cell;
+  }
+
+  /** Makes this element's text hint a skin field across {@code width} cells; 0 for none. */
+  public GolemElement setFieldWidth(int width) {
+    this.fieldWidth = width;
+    return this;
+  }
+
+  public int getFieldWidth() {
+    return fieldWidth;
+  }
+
   public GolemElement setActionLabel(ClickKind kind, String label) {
     if (label == null) {
       actionLabels.remove(kind);

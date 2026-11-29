@@ -8,6 +8,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.preference.PreferencePolicy;
 import art.arcane.adapt.api.preference.PreferenceToggleGroup;
+import art.arcane.adapt.engine.gui.SkillCards;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -75,6 +76,7 @@ final class PreferenceGroupGui {
     GuiFrame.apply(window, "skill/" + SkillHost.lineKey(adaptation.getSkill()) + "|" + adaptation.getId() + "|" + group.id(),
         gui.layout.contentRows());
     window.setLayout(MenuLayout.FORM);
+    window.setTheme(SkillCards.theme(adaptation.getSkill()));
     GuiFrame.subject(window, GuiTheme.element("preference-group", group.icon(), "gui", "preferences", "group")
         .setName(AdaptLanguage.textStyled(C.WHITE.toString(), AdaptLanguage.key(group.label().key())))
         .setRole(MenuRole.HEADER));

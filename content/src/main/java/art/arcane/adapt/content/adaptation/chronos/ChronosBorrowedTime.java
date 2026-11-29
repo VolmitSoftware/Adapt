@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.DamageDeferral;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -157,7 +158,7 @@ public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Co
 
   void emitDeferralFeedback(PlayerRef p) {
     Loc chest = p.location().add(0, 1.0, 0);
-    fx(chest, FxPriority.TRANSITION)
+    fx(chest, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .particle(Particles.SOUL, 4, 0, 0.1D, 0, 0.2D, 0.01D)
         .dustRing(new Rgb(210, 150, 60), 0.6D, 8, 0.9F)
         .sound(Sounds.BLOCK_SCULK_CATALYST_BLOOM, 0.4F, 0.8F);
@@ -171,12 +172,12 @@ public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Co
   void emitPaybackFeedback(PlayerRef player, double damage, boolean cleared) {
     int motes = (int) Math.max(2, Math.min(5, Math.round(damage)));
     float pitch = 0.5F + Math.min(0.9F, (float) (damage * 0.12D));
-    fx(player.location().add(0, 1.0, 0), FxPriority.TRAIL)
+    fx(player.location().add(0, 1.0, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player)
         .particle(Particles.SOUL, motes, 0, 0.1D, 0, 0.2D, 0.02D)
         .sound(Sounds.BLOCK_SAND_STEP, 0.2F, pitch);
 
     if (cleared && !player.isDead()) {
-      fx(player.location().add(0, 1.0, 0), FxPriority.TRANSITION)
+      fx(player.location().add(0, 1.0, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
           .column(Particles.END_ROD, 6, 1.2D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.5F);
     }

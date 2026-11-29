@@ -129,7 +129,7 @@ class PackTooltipInkTest {
         rows, List.of(), List.of(ScreenFixtures.superJump(), ScreenFixtures.gate(), own));
     List<SkillView> skills = new ArrayList<>(server.catalog.catalog().skills());
     skills.add(skill);
-    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", skills), Map.of());
+    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", skills, List.of()), Map.of());
     PlayerView base = server.player;
     Map<String, List<List<String>>> access = new LinkedHashMap<>(base.access().adaptationRows());
     access.put(mutated, rows);

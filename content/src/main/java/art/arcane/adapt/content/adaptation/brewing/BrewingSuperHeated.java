@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -35,6 +36,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.BlockOwners;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.BrewEvent;
@@ -47,6 +49,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 import java.util.UUID;
 
 import java.util.concurrent.ThreadLocalRandom;
+import org.jetbrains.annotations.Nullable;
 public class BrewingSuperHeated extends SimpleAdaptation<BrewingSuperHeated.Config> {
   public static final Id ID = Id.adapt("brewing/super_heated");
   private final BrewingHeat heat = new BrewingHeat(this, BrewingSuperHeated::heatAmbience);
@@ -99,7 +102,7 @@ public class BrewingSuperHeated extends SimpleAdaptation<BrewingSuperHeated.Conf
       if (owner != null && ownerLevel(owner) > 0) {
         AdaptApi.players().find(owner).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.super-heated.brews-accelerated", 1));
         Loc loc = block.location().add(0.5D, 0.6D, 0.5D);
-        fx(loc, FxPriority.TRANSITION)
+        fx(loc, FxPriority.TRANSITION, FxKind.AESTHETIC, AdaptApi.platform().host().player(owner))
             .particle(Particles.LAVA, 8, 0, 0.2D, 0, 0.4D, 0.0D)
             .particle(Particles.FLAME, 6, 0, 0.2D, 0, 0.35D, 0.02D)
             .particle(Particles.CAMPFIRE_COSY_SMOKE, 2, 0, 0.4D, 0, 0.2D, 0.02D)
@@ -127,8 +130,8 @@ public class BrewingSuperHeated extends SimpleAdaptation<BrewingSuperHeated.Conf
   }
 
   /** The crackle a heated stand makes while fire or lava speeds it up. */
-  public static void heatAmbience(SimpleAdaptation<?> owner, Loc location, double fire, double lava) {
-    FxEmitter emitter = Fx.now(owner, location, FxPriority.AMBIENT);
+  public static void heatAmbience(SimpleAdaptation<?> owner, @Nullable PlayerRef cause, Loc location, double fire, double lava) {
+    FxEmitter emitter = Fx.now(owner, location, FxPriority.AMBIENT, FxKind.AESTHETIC, cause);
     emitter.sound(Sounds.BLOCK_FIRE_AMBIENT, 1.0F, 1.0F + (0.3F + ThreadLocalRandom.current().nextFloat() * (0.6F - 0.3F)));
     if (fire > 0) {
       emitter.particle(Particles.SMALL_FLAME, (int) fire, 0, 0.1D, 0, 0.25D, 0.01D)

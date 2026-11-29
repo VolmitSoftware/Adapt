@@ -1,9 +1,11 @@
 package art.arcane.adapt.content.golem.plinth;
 
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.fx.ParticleData;
 import art.arcane.adapt.platform.value.Loc;
 
@@ -36,7 +38,7 @@ final class InfusionVisuals {
     if (active == null) {
       return;
     }
-    FxEmitter fx = active.fx(center, FxPriority.TRANSITION);
+    FxEmitter fx = active.fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, ritual.player());
     if (fx.viewerCount() <= 0) {
       return;
     }
@@ -62,12 +64,12 @@ final class InfusionVisuals {
     hum(fx, phase, elapsed, progress);
   }
 
-  void collide(Loc center, InfusionTint tint) {
+  void collide(Loc center, InfusionTint tint, PlayerRef cause) {
     PlinthHost active = host.get();
     if (active == null) {
       return;
     }
-    FxEmitter fx = active.fx(center, FxPriority.TRANSITION)
+    FxEmitter fx = active.fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
         .particle(Particles.FLASH, 1, 0D, InfusionVortex.CORE_HEIGHT, 0D, 0D, 0D, new ParticleData.Color(tint.color()))
         .particle(Particles.END_ROD, BURST_SPARKS, 0D, InfusionVortex.CORE_HEIGHT, 0D, BURST_SPARK_SPREAD, BURST_SPARK_SPEED);
     int colors = tint.dust().size();
@@ -75,7 +77,7 @@ final class InfusionVisuals {
       fx.particle(Particles.DUST, BURST_DUST / colors, 0D, InfusionVortex.CORE_HEIGHT, 0D, BURST_DUST_SPREAD, 0D, tint.dust(color));
     }
     fx.chord(Sounds.BLOCK_BEACON_POWER_SELECT, 0.6F, 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.9F, 1.1F, Sounds.ENTITY_PLAYER_LEVELUP, 0.3F, 1.6F);
-    active.timeline(center.add(0D, InfusionVortex.PLINTH_HEIGHT, 0D))
+    active.timeline(center.add(0D, InfusionVortex.PLINTH_HEIGHT, 0D), FxKind.AESTHETIC, cause)
         .duration(InfusionVortex.RING_TICKS)
         .priority(FxPriority.TRANSITION)
         .frame((ring, tick, progress) -> ring.ring(Particles.DUST, InfusionVortex.ringRadius(progress), InfusionVortex.RING_POINTS, 0D, tint.dust(tick)))
@@ -91,7 +93,7 @@ final class InfusionVisuals {
     double progress = InfusionVortex.progress(ritual.elapsed(), duration);
     Scatter scatter = new Scatter(InfusionVortex.radius(progress), InfusionVortex.angle(ritual.elapsed(), duration), InfusionVortex.height(progress),
         ritual.tint());
-    active.timeline(center)
+    active.timeline(center, FxKind.FUNCTIONAL, ritual.player())
         .duration(InfusionVortex.FIZZLE_TICKS)
         .priority(FxPriority.TRANSITION)
         .frame(scatter::render)

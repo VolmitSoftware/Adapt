@@ -23,6 +23,9 @@ import java.util.function.LongSupplier;
  * the pack nudges again at most every {@link #NUDGE_MILLIS}: the steps after a decline, else an invitation that offers
  * the pack again. {@link Switches#joinNudge} and {@link Switches#menuNudge} turn those off.
  * <p>
+ * A pack published for {@link Reach#PRIVATE_NETWORKS} goes only to players connecting from a private network; the
+ * others are treated as if no pack were hosted, and are neither offered nor nudged.
+ * <p>
  * A new artifact, or the same one at a new address, replaces the old offer on every client that had one. With
  * {@link PackViewers#merged merged} viewers nothing is offered. Thread-safe.
  */
@@ -111,11 +114,11 @@ public final class PackOffers {
   }
 
   /**
-   * Makes {@code artifact}, downloadable at {@code url}, the pack to offer; a null url means nothing hosts it, a null
-   * artifact means none was built. Either withdraws the pack from every client.
+   * Makes {@code artifact}, downloadable at {@code url} by the players {@code reach} names, the pack to offer; a null
+   * url means nothing hosts it, a null artifact means none was built. Either withdraws the pack from every client.
    */
-  public synchronized void published(PackArtifact artifact, String url) {
-    Published next = artifact == null ? null : new Published(artifact, url);
+  public synchronized void published(PackArtifact artifact, String url, Reach reach) {
+    Published next = artifact == null ? null : new Published(artifact, url, Objects.requireNonNull(reach, "reach"));
     Published previous = current;
     if (Objects.equals(previous, next)) {
       return;
@@ -124,7 +127,7 @@ public final class PackOffers {
     for (Map.Entry<UUID, Session> entry : sessions.entrySet()) {
       UUID playerId = entry.getKey();
       Session session = entry.getValue();
-      if (next == null || next.url == null) {
+      if (next == null || next.url == null || !reaches(next, playerId)) {
         withdraw(playerId, session);
       } else if (session.offered != null || due(playerId, session)) {
         offer(playerId, session, false);
@@ -204,7 +207,12 @@ public final class PackOffers {
   private boolean eligible(UUID playerId) {
     Published published = current;
     return !viewers.merged() && published != null && published.url != null && link.available()
-        && !players.clientMod(playerId) && !players.bedrock(playerId);
+        && !players.clientMod(playerId) && !players.bedrock(playerId) && reaches(published, playerId);
+  }
+
+  /** True when the player can download {@code published} from where they connect. */
+  private boolean reaches(Published published, UUID playerId) {
+    return published.reach == Reach.EVERYONE || PrivateNetworks.contains(link.address(playerId));
   }
 
   private Result offer(UUID playerId, Session session, boolean asked) {
@@ -226,6 +234,9 @@ public final class PackOffers {
     }
     if (players.bedrock(playerId)) {
       return Result.BEDROCK;
+    }
+    if (!reaches(published, playerId)) {
+      return Result.UNHOSTED;
     }
     if (!asked && session.declined) {
       return Result.CLIENT_DECLINED;
@@ -279,6 +290,13 @@ public final class PackOffers {
     JOIN,
     FIRST_OPEN,
     OFF
+  }
+
+  /** Which players can download a published pack. */
+  public enum Reach {
+    EVERYONE,
+    /** Only players connecting from a private network, loopback included: the pack's address is private. */
+    PRIVATE_NETWORKS
   }
 
   /** The outcome of a requested offer. */
@@ -389,6 +407,6 @@ public final class PackOffers {
     private String url;
   }
 
-  private record Published(PackArtifact artifact, String url) {
+  private record Published(PackArtifact artifact, String url, Reach reach) {
   }
 }

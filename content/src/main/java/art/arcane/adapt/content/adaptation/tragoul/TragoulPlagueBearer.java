@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -153,12 +154,12 @@ public class TragoulPlagueBearer extends SimpleAdaptation<TragoulPlagueBearer.Co
         + (getLevelPercent(level) * getConfig().spreadDurationTicksFactor));
   }
 
-  static void exhaustedFx(Adaptation<?> owner, LivingRef victim) {
-    Fx.now(owner, victim.location().add(0, 0.8, 0), FxPriority.AMBIENT).burst(Particles.SMOKE, 2, 0.2);
+  static void exhaustedFx(Adaptation<?> owner, LivingRef victim, PlayerRef cause) {
+    Fx.now(owner, victim.location().add(0, 0.8, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, cause).burst(Particles.SMOKE, 2, 0.2);
   }
 
-  static void spreadFx(Adaptation<?> owner, Loc corpse, List<Loc> hosts, double radius, boolean withered) {
-    FxEmitter emitter = Fx.now(owner, corpse.add(0, 0.8, 0), FxPriority.GAMEPLAY);
+  static void spreadFx(Adaptation<?> owner, Loc corpse, List<Loc> hosts, double radius, boolean withered, PlayerRef cause) {
+    FxEmitter emitter = Fx.now(owner, corpse.add(0, 0.8, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause);
     emitter.dustBurst(withered ? PLAGUE_WITHER : PLAGUE_POISON, 8, radius * 0.35, 1.2F);
     emitter.particle(Particles.SPORE_BLOSSOM_AIR, 6, 0, 0.6, 0, radius * 0.3, 0.02);
     for (Loc host : hosts) {
@@ -168,7 +169,7 @@ public class TragoulPlagueBearer extends SimpleAdaptation<TragoulPlagueBearer.Co
   }
 
   static void markFx(Adaptation<?> owner, MobRef mob) {
-    Fx.now(owner, mob.location().add(0, 1.0, 0), FxPriority.AMBIENT)
+    Fx.now(owner, mob.location().add(0, 1.0, 0), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null)
         .particle(Particles.SPORE_BLOSSOM_AIR, 2, 0, 0, 0, 0.2, 0.01);
   }
 

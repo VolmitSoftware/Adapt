@@ -5,7 +5,8 @@
     "beats": [
       {"verb": "keys", "hold": ["forward", "sprint"], "ticks": 140}
     ],
-    "expect": {"sound": "minecraft:entity.blaze.shoot", "particle": "flame"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:entity.blaze.shoot", "particle": "flame"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["location", "z"], "op": "delta<=", "value": -44, "text": "the wound-up 140-tick sprint covers more ground than a vanilla sprint can (about 40 blocks)"}]
   },
   "adapt:agility/wall_jump": {
     "set": "corridor", "level": 5,
@@ -30,7 +31,9 @@
       {"verb": "wait", "ticks": 20},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:item.armor.equip_leather", "particle": "cloud"}, "maxTicks": 400
+    "expect": {"sound": "minecraft:item.armor.equip_leather", "particle": "cloud"}, "maxTicks": 400,
+    "assert": [{"probe": "snapshot", "path": ["stats", "agility.wall-jump.air-jumps"], "op": "delta>=", "value": 2, "text": "releasing sneak off the latched wall kicks the actor up at least twice"},
+               {"probe": "snapshot", "path": ["attributes", "minecraft:gravity"], "op": "after==", "value": 0.08, "text": "letting go of the wall restores normal gravity"}]
   },
   "adapt:agility/super_jump": {
     "set": "arena", "level": 4,
@@ -42,7 +45,8 @@
       {"verb": "press", "hold": ["sneak", "jump"], "ticks": 4},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:item.armor.equip_leather", "particle": "cloud"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:item.armor.equip_leather", "particle": "cloud"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "agility.super-jump.jumps"], "op": "delta>=", "value": 1, "text": "the crouched jump launches a boosted super jump"}]
   },
   "adapt:agility/armor_up": {
     "set": "runway", "level": 5,
@@ -50,7 +54,8 @@
     "beats": [
       {"verb": "keys", "hold": ["forward", "sprint"], "ticks": 120}
     ],
-    "expect": {"sound": "minecraft:item.armor.equip_iron", "particle": "end_rod"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:item.armor.equip_iron", "particle": "end_rod"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "agility.armor-up.ticks-armored"], "op": "delta>=", "value": 80, "text": "sprinting builds armor plating for most of the 120-tick run"}]
   },
   "adapt:agility/ladder_slide": {
     "set": "ladder", "level": 1,
@@ -61,7 +66,9 @@
       {"verb": "keys", "hold": ["forward"], "ticks": 30},
       {"verb": "wait", "ticks": 10}
     ],
-    "expect": {"sound": "minecraft:entity.phantom.flap", "particle": "crit"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:entity.phantom.flap", "particle": "crit"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "agility.ladder-slide.blocks-climbed"], "op": "delta>=", "value": 1, "text": "looking up drives an assisted ladder climb"},
+               {"probe": "snapshot", "path": ["stats", "agility.ladder-slide.blocks-descended"], "op": "delta>=", "value": 1, "text": "looking down slides back down the ladder"}]
   },
   "adapt:agility/roll_landing": {
     "set": "ledge", "level": 5,
@@ -73,7 +80,9 @@
       {"verb": "keys", "hold": ["sneak"], "ticks": 20},
       {"verb": "wait", "ticks": 20}
     ],
-    "expect": {"sound": "minecraft:item.armor.equip_leather", "particle": "cloud"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:item.armor.equip_leather", "particle": "cloud"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "agility.roll-landing.damage-prevented"], "op": "delta>", "value": 0, "text": "the sneaking landing rolls and absorbs fall damage"},
+               {"probe": "snapshot", "path": ["food"], "op": "delta<", "value": 0, "text": "the roll pays its hunger cost"}]
   },
   "adapt:agility/slipstream_slide": {
     "set": "runway", "level": 4,
@@ -85,7 +94,9 @@
       {"verb": "keys", "hold": ["forward"], "ticks": 30},
       {"verb": "wait", "ticks": 20}
     ],
-    "expect": {"sound": "minecraft:block.ladder.step", "particle": "cloud"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:block.ladder.step", "particle": "cloud"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "agility.slipstream-slide.slides"], "op": "delta>=", "value": 1, "text": "sneaking out of the sprint launches a prone slide"},
+               {"probe": "snapshot", "path": ["saturation"], "op": "delta<=", "value": -1.5, "text": "the slide spends its 1.8 saturation cost"}]
   },
   "adapt:agility/air_dash": {
     "set": "runway", "level": 4,
@@ -98,9 +109,11 @@
       {"verb": "wait", "ticks": 4},
       {"verb": "click", "key": "attack"},
       {"verb": "press", "hold": ["forward", "sprint"], "off": ["jump"], "ticks": 20},
-      {"verb": "wait", "ticks": 40}
+      {"verb": "wait", "ticks": 70}
     ],
-    "expect": {"sound": "minecraft:entity.phantom.flap", "particle": "crit"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.phantom.flap", "particle": "crit"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "agility.air-dash.dashes"], "op": "delta>=", "value": 1, "text": "the sprint-jump swing fires one air dash"},
+               {"probe": "snapshot", "path": ["saturation"], "op": "delta<", "value": 0, "text": "the dash pays its hunger cost"}]
   },
   "adapt:agility/cat_reflexes": {
     "set": "archery", "level": 5,
@@ -143,7 +156,8 @@
       {"verb": "command", "text": "execute at {actor} run summon minecraft:arrow ~ ~1.4 ~3 {Motion:[0.0,0.0,-1.0]}"},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:entity.player.attack.sweep", "particle": "crit"}, "maxTicks": 500
+    "expect": {"sound": "minecraft:entity.player.attack.sweep", "particle": "crit"}, "maxTicks": 500,
+    "assert": [{"probe": "snapshot", "path": ["stats", "agility.cat-reflexes.dodges"], "op": "delta>=", "value": 1, "text": "sprinting dodges at least one of the twelve arrows outright"}]
   },
   "adapt:agility/featherfoot": {
     "set": "pressure", "level": 4,
@@ -155,7 +169,8 @@
       {"verb": "press", "hold": ["forward", "sprint"], "ticks": 105},
       {"verb": "wait", "ticks": 135}
     ],
-    "expect": {"sound": "minecraft:item.armor.equip_leather", "particle": "cloud"}, "maxTicks": 400
+    "expect": {"sound": "minecraft:item.armor.equip_leather", "particle": "cloud"}, "maxTicks": 400,
+    "assert": [{"probe": "snapshot", "path": ["stats", "agility.featherfoot.surfaces-ignored"], "op": "delta>=", "value": 3, "text": "the sprint back across the walkway leaves the pressure plates untriggered"}]
   },
   "adapt:agility/vault": {
     "set": "fence", "level": 1,
@@ -168,7 +183,9 @@
       {"verb": "press", "hold": ["forward", "sprint"], "off": ["jump"], "ticks": 20},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:item.armor.equip_leather", "particle": "block"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:item.armor.equip_leather", "particle": "block"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "agility.vault.vaults"], "op": "delta>=", "value": 1, "text": "the sprint jump at the fence triggers a vault"},
+               {"probe": "snapshot", "path": ["location", "z"], "op": "delta<=", "value": -4, "text": "the actor ends past the fence line that stops an ordinary jump"}]
   },
   "adapt:agility/marathoner": {
     "set": "runway", "level": 5, "povCapture": true,
@@ -190,7 +207,9 @@
       {"verb": "wait", "ticks": 20}
     ],
     "expect": {"visual": "Two labelled, matched 80-tick sprints start at 20 hunger, zero saturation and the same exhaustion. The unlearned run drops to 19 hunger; the learned run retains 20. The live hunger HUD and Demo comparison sidebar show the measured results; exhaustion is seeded only before each pass, never injected during the sprint."},
-    "maxTicks": 650
+    "maxTicks": 650,
+    "assert": [{"probe": "snapshot", "path": ["stats", "agility.marathoner.saturation-saved"], "op": "delta>", "value": 0, "text": "the learned sprint has its sprint exhaustion reduced"},
+               {"probe": "snapshot", "path": ["food"], "op": "after==", "value": 20, "text": "the learned sprint ends without losing a hunger point"}]
   },
   "adapt:agility/kip_up": {
     "set": "arena", "level": 4, "opponent": true,
@@ -208,6 +227,7 @@
       {"verb": "keys", "hold": ["jump"], "ticks": 5},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:entity.player.attack.sweep", "particle": "crit"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.player.attack.sweep", "particle": "crit"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "agility.kip-up.recoveries"], "op": "delta>=", "value": 1, "text": "jumping right after the hit turns the knockback into a kip-up recovery"}]
   }
 }

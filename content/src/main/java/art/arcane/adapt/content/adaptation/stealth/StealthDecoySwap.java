@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -178,14 +179,14 @@ public class StealthDecoySwap extends SimpleAdaptation<StealthDecoySwap.Config> 
     cooldowns.mark(p.uuid(), getCooldown(getActiveLevel(p)));
     xp(p, getConfig().xpOnSwap);
     addStat(p, "stealth.decoy-swap.swaps", 1);
-    swapFx(anchorOrigin);
-    swapFx(playerDestination.add(0, 1.0D, 0));
-    fx(p.eyeLocation(), FxPriority.TRANSITION)
+    swapFx(p, anchorOrigin);
+    swapFx(p, playerDestination.add(0, 1.0D, 0));
+    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.5F);
   }
 
-  private void swapFx(Loc location) {
-    fx(location, FxPriority.TRANSITION)
+  private void swapFx(PlayerRef p, Loc location) {
+    fx(location, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .burst(Particles.REVERSE_PORTAL, 14, 0.35D)
         .burst(Particles.SMOKE, 6, 0.25D)
         .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 1.2F, Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.4F, 1.0F);

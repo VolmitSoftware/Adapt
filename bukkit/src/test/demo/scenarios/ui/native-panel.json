@@ -1,0 +1,24 @@
+{
+  "set": "taming-field",
+  "level": 0,
+  "grants": ["adapt mutation-reset player={actor}", "adapt clear knowledge player={actor}", "adapt claim-skill golemancy 0 player={actor}", "adapt claim-skill golemancy 30 player={actor}", "adapt claim-adaptation adapt:golem/animus_binding 5 player={actor}", "adapt claim-adaptation adapt:golem/node_weaving 5 player={actor}", "adapt claim-adaptation adapt:golem/copper_frame 1 player={actor}"],
+  "pre": ["execute at {actor} run summon minecraft:copper_golem ~1.5 ~0 ~-4.0 {Rotation:[0.0f,0.0f],Tags:[\"adapt-qa-golemancy-copper-golem\",\"ga\"],NoAI:1b}", "adaptqa demo bind {actor} ga gatherer"],
+  "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
+  "expect": {"visual": "The Golem Roster opens as a native panel with the bound Copper Golem (Gatherer) row, and the cursor rests on the row."},
+  "maxTicks": 500,
+  "beats": [
+    {"verb": "wait", "ticks": 15},
+    {"verb": "chat", "text": "adapt golem roster"},
+    {"verb": "waitUi", "screen": "panel", "timeout": 80},
+    {"verb": "wait", "ticks": 50},
+    {"verb": "waitUi", "widget": "row:0", "timeout": 60},
+    {"verb": "point", "x": 320, "y": 160, "ticks": 10},
+    {"verb": "wait", "ticks": 40},
+    {"verb": "point", "widget": "row:0", "ticks": 12},
+    {"verb": "wait", "ticks": 110}
+  ],
+  "assert": [
+    {"probe": "ui", "path": ["title"], "op": "after==", "value": "Golem Roster", "text": "the roster panel is the open screen"},
+    {"probe": "ui", "path": ["hovered"], "op": "after==", "value": "row:0", "text": "the cursor rests on the golem row"}
+  ]
+}

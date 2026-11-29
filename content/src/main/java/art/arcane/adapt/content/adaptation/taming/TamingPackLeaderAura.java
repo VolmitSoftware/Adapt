@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -225,7 +226,7 @@ public class TamingPackLeaderAura extends SimpleAdaptation<TamingPackLeaderAura.
 
       if (accruedTicks != null && accruedTicks > 0D && ringCd.isReady(ownerId, 1000L)) {
         ringCd.mark(ownerId);
-        fx(ownerLocation, FxPriority.AMBIENT)
+        fx(ownerLocation, FxPriority.AMBIENT, FxKind.FUNCTIONAL, owner)
             .dustRing(Rgb.of(0xE8E0C8), 1.8D + (amplifier * 0.4D), 8, 1.0F);
       }
     } finally {

@@ -3,6 +3,7 @@ package art.arcane.adapt.bukkit.feature.pack;
 import art.arcane.adapt.bukkit.platform.BukkitText;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
+import art.arcane.adapt.pack.surface.PromptValues;
 import art.arcane.adapt.util.common.scheduling.J;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.dialog.DialogResponseView;

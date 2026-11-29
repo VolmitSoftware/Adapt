@@ -9,6 +9,10 @@ import java.util.List;
 public final class PreferenceMessages {
   public static final TextKey ENABLED = AdaptKeys.text("preferences.enabled", "Adaptation enabled");
   public static final TextKey SKILL_ENABLED = AdaptKeys.text("preferences.skill_enabled", "Skill adaptations enabled");
+  public static final TextKey AESTHETIC_EFFECTS = AdaptKeys.text("preferences.aesthetic_effects", "Aesthetic effects");
+  public static final TextKey DARK_MODE = AdaptKeys.text("preferences.dark_mode", "Dark mode");
+  public static final TextKey LIGHT = AdaptKeys.text("preferences.light", "Light");
+  public static final TextKey DARK = AdaptKeys.text("preferences.dark", "Dark");
   public static final TextKey DEATH_SAVE_PRIORITY = AdaptKeys.text("preferences.death_save_priority", "Death-save priority");
   public static final TextKey FIRST = AdaptKeys.text("preferences.first", "First");
   public static final TextKey NORMAL = AdaptKeys.text("preferences.normal", "Normal");
@@ -24,6 +28,6 @@ public final class PreferenceMessages {
   }
 
   public static void addTo(MessageCatalog.Builder builder) {
-    builder.addAll(List.of(ENABLED, SKILL_ENABLED, DEATH_SAVE_PRIORITY, FIRST, NORMAL, LAST, ON, OFF, FULL, HALF, QUARTER, CONFIRM));
+    builder.addAll(List.of(ENABLED, SKILL_ENABLED, AESTHETIC_EFFECTS, DARK_MODE, LIGHT, DARK, DEATH_SAVE_PRIORITY, FIRST, NORMAL, LAST, ON, OFF, FULL, HALF, QUARTER, CONFIRM));
   }
 }

@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -140,24 +141,24 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
 
   static void startedFx(Adaptation<?> owner, PlayerRef ref) {
     Vec3 back = ref.location().direction().multiply(-1);
-    Fx.now(owner, ref.location().add(0, 0.5D, 0), FxPriority.TRANSITION)
+    Fx.now(owner, ref.location().add(0, 0.5D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, ref)
         .trail(Particles.CLOUD, back.x(), back.y(), back.z(), 1.4D, 8)
         .chord(Sounds.ENTITY_ENDER_DRAGON_FLAP, 0.5F, 1.5F, Sounds.BLOCK_NOTE_BLOCK_PLING, 0.4F, 1.4F);
   }
 
   static void trailFx(Adaptation<?> owner, PlayerRef ref, Vec3 horizontal) {
-    Fx.now(owner, ref.location().add(0, 0.1D, 0), FxPriority.TRAIL)
+    Fx.now(owner, ref.location().add(0, 0.1D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, ref)
         .trail(Particles.CLOUD, -horizontal.x(), 0, -horizontal.z(), 0.8D, 3);
   }
 
   static void brakedFx(Adaptation<?> owner, PlayerRef ref) {
-    Fx.now(owner, ref.location(), FxPriority.TRAIL)
+    Fx.now(owner, ref.location(), FxPriority.TRAIL, FxKind.AESTHETIC, ref)
         .burst(Particles.CLOUD, 4, 0.2D)
         .sound(Sounds.BLOCK_SAND_STEP, 0.3F, 0.8F);
   }
 
   static void endedFx(Adaptation<?> owner, PlayerRef ref) {
-    Fx.now(owner, ref.location().add(0, 1.0D, 0), FxPriority.TRANSITION)
+    Fx.now(owner, ref.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, ref)
         .burst(Particles.SMOKE, 3, 0.2D)
         .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.2F, 0.6F);
   }

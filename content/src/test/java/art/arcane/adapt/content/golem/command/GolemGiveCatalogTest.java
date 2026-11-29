@@ -15,6 +15,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -27,9 +28,9 @@ class GolemGiveCatalogTest {
   @BeforeEach
   void installModels() {
     models = mockStatic(ItemArt.class);
-    models.when(() -> ItemArt.modelled(any(Id.class), any(String[].class))).thenAnswer(call -> {
+    models.when(() -> ItemArt.modelledWithLook(anyString(), any(Id.class), any(String[].class))).thenAnswer(call -> {
       ItemRef model = mock(ItemRef.class);
-      when(model.type()).thenReturn(call.<Id>getArgument(0));
+      when(model.type()).thenReturn(call.<Id>getArgument(1));
       return model;
     });
   }

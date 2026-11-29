@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -219,7 +220,7 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
     }
 
     rewardBatch(p, pending, produced);
-    fx(p.location().add(0, 1, 0), FxPriority.AMBIENT)
+    fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
         .particle(Particles.CRIT, Math.min(16, 4 + produced / 4), 0, 0.2D, 0, 0.35D, 0.2D)
         .chord(Sounds.BLOCK_BARREL_CLOSE, 0.5F, 1.4F, Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.2F);
   }

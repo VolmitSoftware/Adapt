@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.engine.player.PlayerApi;
+import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.AdaptServer;
@@ -80,7 +81,7 @@ class SkillPreferenceGuiSupportTest {
     scheduler.when(() -> Tasks.isOwnedByCurrentRegion(player)).thenReturn(true);
     owner = mock(AdaptPlayer.class);
     data = new PlayerData();
-    data.setEffectsEnabled(false);
+    data.getPreferences().setPlayer(AestheticEffects.PREFERENCE.id(), "OFF");
     when(owner.getData()).thenReturn(data);
     when(owner.getPlayer()).thenReturn(player);
     when(owner.isRuntimeReady()).thenReturn(true);

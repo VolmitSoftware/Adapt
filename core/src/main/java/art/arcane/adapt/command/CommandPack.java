@@ -16,7 +16,7 @@ import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 @CommandPermission(CommandPack.PERMISSION)
 @Director(name = "pack", origin = DirectorOrigin.PLAYER, description = "Adapt resource pack", descriptionKey = "adapt.command.help.adapt_resource_pack")
 public class CommandPack {
-  static final String PERMISSION = "adapt.pack";
+  public static final String PERMISSION = "adapt.pack";
 
   @Director(name = "offer", origin = DirectorOrigin.PLAYER, description = "Send the Adapt pack again", descriptionKey = "adapt.command.help.send_the_adapt_pack_again")
   public void offer() {

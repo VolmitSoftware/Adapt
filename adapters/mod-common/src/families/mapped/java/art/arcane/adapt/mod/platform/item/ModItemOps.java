@@ -7,6 +7,7 @@ import art.arcane.adapt.mod.platform.ModConversions;
 import art.arcane.adapt.mod.platform.ModPlatform;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.item.ArmorStats;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.ToolKind;
@@ -146,6 +147,16 @@ public final class ModItemOps implements ItemOps {
     @Override
     public Set<ToolKind> toolActions(ItemRef item) {
         return LoaderToolActions.kinds(ModRefs.item(item));
+    }
+
+    @Override
+    public art.arcane.adapt.platform.entity.EquipmentSlot armorSlot(ItemRef item) {
+        return ModArmor.slot(ModRefs.item(item));
+    }
+
+    @Override
+    public ArmorStats armorStats(ItemRef item, art.arcane.adapt.platform.entity.EquipmentSlot slot) {
+        return ModArmor.stats(ModRefs.item(item), slot);
     }
 
     @Override

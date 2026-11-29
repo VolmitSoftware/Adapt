@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.DeathSave;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -158,7 +159,7 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
   private void raiseByHand(PlayerRef p, int level) {
     TragoulSkeletalServant pack = pack();
     long cooldownMillis = (long) getConfig().raiseCooldownMillis;
-    if (pack == null || !raiseCooldowns.isReady(p.uuid(), cooldownMillis)) {
+    if (pack == null || pack.rerolledJustNow(p) || !raiseCooldowns.isReady(p.uuid(), cooldownMillis)) {
       return;
     }
     if (pack.servants(p.uuid()).size() + ServantFrame.legion(p.uuid()) >= getServantCap(level)) {
@@ -215,7 +216,7 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
   }
 
   private void refuse(PlayerRef p, float pitch) {
-    sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, pitch);
+    sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, pitch, FxKind.FUNCTIONAL, p);
   }
 
   private int servantLevel(TragoulSkeletalServant pack, int level) {

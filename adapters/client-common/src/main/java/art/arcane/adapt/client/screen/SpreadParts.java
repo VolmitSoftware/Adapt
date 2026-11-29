@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.screen;
 
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.ui.UiDraw;
 import art.arcane.adapt.client.ui.UiMouseEvent;
 import art.arcane.adapt.client.ui.kit.LegacyText;
@@ -407,7 +408,7 @@ final class SpreadParts {
                 UiIcons.paint(draw, icon, box.x() + 1, box.y() + 1, UiIcons.SIZE, false);
             }
             if (!eligible) {
-                draw.fill(box.x() + 1, box.y() + 1, box.right() - 1, box.bottom() - 1, DIM);
+                draw.fill(box.x() + 1, box.y() + 1, box.right() - 1, box.bottom() - 1, ToneRule.toned(DIM));
             }
             if (frame.showsFocus(this)) {
                 UiControl.focusRing(draw, box, theme);

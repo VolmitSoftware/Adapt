@@ -1,5 +1,6 @@
 package art.arcane.adapt.pack.text;
 
+import art.arcane.adapt.client.theme.SkillInk;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -11,7 +12,7 @@ class PackInkTest {
   @Test
   void everyChatColourBecomesAnInkThatReadsOnTheDarkestPaper() {
     for (int colour : CHAT) {
-      assertThat(PackInk.contrast(PackInk.of(colour), PackInk.PAPER)).as(Integer.toHexString(colour)).isGreaterThanOrEqualTo(4.5);
+      assertThat(PackInk.contrast(SkillInk.of(colour), PackInk.PAPER)).as(Integer.toHexString(colour)).isGreaterThanOrEqualTo(4.5);
     }
   }
 
@@ -53,6 +54,6 @@ class PackInkTest {
 
   @Test
   void aLightColourStaysLighterThanTheDarkColourOfTheSameHue() {
-    assertThat(PackInk.contrast(PackInk.of(0x55FF55), PackInk.PAPER)).isLessThan(PackInk.contrast(PackInk.of(0x00AA00), PackInk.PAPER));
+    assertThat(PackInk.contrast(SkillInk.of(0x55FF55), PackInk.PAPER)).isLessThan(PackInk.contrast(SkillInk.of(0x00AA00), PackInk.PAPER));
   }
 }

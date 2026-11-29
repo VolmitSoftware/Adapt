@@ -5,6 +5,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -58,9 +59,9 @@ public final class Prospect extends SimpleAdaptation<Prospect.Config> {
     HudStatus.cooldown(player, this, cooldown);
     List<BlockRef> ores = scan(event.clickedBlock(), radius(level, GeodeLens.holds(player)));
     for (BlockRef found : ores.subList(0, Math.min(ores.size(), getConfig().maxMarkers))) {
-      fx(found.location().add(0.5D, 0.5D, 0.5D), FxPriority.GAMEPLAY).only(player).burst(Particles.WAX_OFF, 6, 0.3D);
+      fx(found.location().add(0.5D, 0.5D, 0.5D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player).only(player).burst(Particles.WAX_OFF, 6, 0.3D);
     }
-    fx(player.location(), FxPriority.GAMEPLAY).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.8F, ores.isEmpty() ? 0.6F : 1.4F);
+    fx(player.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.8F, ores.isEmpty() ? 0.6F : 1.4F);
     HudStatus.show(player, this, text("hud.found").with("count", ores.size()));
     addStat(player, USES_STAT, 1D);
   }

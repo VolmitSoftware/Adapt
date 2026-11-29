@@ -180,7 +180,7 @@ final class KeptTile extends UiNode {
         UiTheme theme = frame.theme();
         UiRect box = bounds();
         String numeral = roman(level);
-        int fill = raised ? UiContrast.darkenFor(Palette.GOOD, theme.textInverse(), UiContrast.TEXT) : theme.tile();
+        int fill = raised ? UiContrast.against(Palette.good(), theme.textInverse(), UiContrast.TEXT) : theme.tile();
         badge(draw, box.right() - badgeWidth(draw, numeral), box.bottom() - BADGE_HEIGHT, numeral, fill,
                 raised ? UiEase.mix(fill, 0xFF000000, 0.35F) : theme.surfaceBorder(), raised ? theme.textInverse() : theme.text());
     }

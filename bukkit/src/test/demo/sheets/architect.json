@@ -363,7 +363,8 @@
     "expect": {
       "sound": "minecraft:block.amethyst_block.chime"
     },
-    "maxTicks": 1080
+    "maxTicks": 1080,
+    "assert": [{"probe": "snapshot", "path": ["stats", "architect.chalk-line.guides-drafted"], "op": "delta>=", "value": 6, "text": "all four chalk tools finish their guides: one straightedge, three polyline segments, one circle and one arc"}]
   },
   "adapt:architect/demolition": {
     "set": "architect-yard",
@@ -422,7 +423,9 @@
       "sound": "minecraft:block.amethyst_block.hit",
       "particle": "scrape"
     },
-    "maxTicks": 540
+    "maxTicks": 540,
+    "assert": [{"probe": "snapshot", "path": ["stats", "architect.demolition.blocks-demolished"], "op": "delta>=", "value": 3, "text": "the three freshly placed stone bricks are demolished by bare-hand hits"},
+               {"probe": "command", "command": "clear {actor} minecraft:stone_bricks 0", "op": "match", "value": "Found 16 matching", "text": "every demolished brick comes back to the inventory, which bare-hand mining of stone bricks never does"}]
   },
   "adapt:architect/elevator": {
     "set": "adapt:architect/elevator",
@@ -454,7 +457,9 @@
       "sound": "minecraft:entity.enderman.teleport",
       "particle": "portal"
     },
-    "maxTicks": 264
+    "maxTicks": 264,
+    "assert": [{"probe": "snapshot", "path": ["stats", "architect.elevator.trips"], "op": "delta>=", "value": 2, "text": "a jump rides the elevator up and a sneak rides it back down"},
+               {"probe": "command", "command": "clear {actor} minecraft:note_block 0", "op": "match", "value": "No items were found", "text": "both elevator blocks were placed from the hand"}]
   },
   "adapt:architect/foundation": {
     "set": "architect-ledge",
@@ -479,7 +484,8 @@
       "sound": "minecraft:block.note_block.hat",
       "particle": "dust"
     },
-    "maxTicks": 220
+    "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "architect.foundation.blocks-placed"], "op": "delta>=", "value": 2, "text": "sneak-walking off the ledge raises temporary foundation blocks under the feet"}]
   },
   "adapt:architect/glass": {
     "set": "architect-window",
@@ -508,7 +514,8 @@
       "sound": "minecraft:block.large_amethyst_bud.break",
       "particle": "reverse_portal"
     },
-    "maxTicks": 212
+    "maxTicks": 212,
+    "assert": [{"probe": "snapshot", "path": ["stats", "architect.glass.blocks-recovered"], "op": "delta>=", "value": 2, "text": "both bare-hand glass breaks recover the glass block instead of shattering it"}]
   },
   "adapt:architect/placement": {
     "set": "architect-planks",
@@ -534,7 +541,9 @@
       "sound": "minecraft:block.amethyst_block.place",
       "particle": "dust"
     },
-    "maxTicks": 200
+    "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "architect.placement.blocks-placed"], "op": "delta>=", "value": 8, "text": "one sneak placement copies the plank wall's face into eight more blocks"},
+               {"probe": "command", "command": "clear {actor} minecraft:oak_planks 0", "op": "match", "value": "Found 23 matching", "text": "the nine-block plane is paid with exactly nine planks"}]
   },
   "adapt:architect/scaffolder": {
     "set": "architect-yard",
@@ -567,7 +576,9 @@
       "sound": "minecraft:block.deepslate.place",
       "particle": "reverse_portal"
     },
-    "maxTicks": 384
+    "maxTicks": 384,
+    "assert": [{"probe": "snapshot", "path": ["stats", "architect.scaffolder.blocks-scaffolded"], "op": "delta>=", "value": 3, "text": "the three sneak-placed bricks are registered as scaffolds"},
+               {"probe": "command", "command": "clear {actor} minecraft:stone_bricks 0", "op": "match", "value": "Found 16 matching", "text": "the scaffolds dissolve within the take and refund all three bricks"}]
   },
   "adapt:architect/smart_shape": {
     "set": "architect-logs",
@@ -590,7 +601,8 @@
       "sound": "minecraft:item.axe.strip",
       "particle": "crit"
     },
-    "maxTicks": 200
+    "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "architect.smart-shape.rotations"], "op": "delta>=", "value": 3, "text": "each of the three empty-hand sneak punches rotates the log instead of mining it"}]
   },
   "adapt:architect/steady_hands": {
     "set": "architect-ledge",
@@ -632,7 +644,8 @@
       "sound": "minecraft:block.wool.step",
       "particle": "dust"
     },
-    "maxTicks": 276
+    "maxTicks": 276,
+    "assert": [{"probe": "snapshot", "path": ["stats", "architect.steady-hands.bridge-blocks"], "op": "delta>=", "value": 3, "text": "the three sneak placements over open air count as steady-hands bridge blocks"}]
   },
   "adapt:architect/stonecutter_savant": {
     "set": "architect-cutter",
@@ -679,7 +692,9 @@
       "sound": "minecraft:block.grindstone.use",
       "particle": "enchant"
     },
-    "maxTicks": 335
+    "maxTicks": 335,
+    "assert": [{"probe": "snapshot", "path": ["stats", "architect.stonecutter-savant.uses"], "op": "delta>=", "value": 1, "text": "the empty-hand sneak punch opens the portable stonecutter from the offhand"},
+               {"probe": "command", "command": "clear {actor} minecraft:stone 0", "op": "match", "value": "No items were found|Found ([0-9]|1[0-5]) matching", "text": "stone is cut in the portable stonecutter with no stonecutter block nearby"}]
   },
   "adapt:architect/supply_line": {
     "set": "architect-yard",
@@ -711,6 +726,8 @@
       "particle": "wax_on"
     },
     "maxTicks": 224,
+    "assert": [{"probe": "snapshot", "path": ["stats", "architect.supply-line.refills"], "op": "delta>=", "value": 1, "text": "placing the last brick in hand pulls the reserve stack into the hand"},
+               {"probe": "command", "command": "clear {actor} minecraft:stone_bricks 0", "op": "match", "value": "Found 15 matching", "text": "the third brick is placed from the refilled hand (18 bricks minus three; without the refill the third click places nothing and 16 remain)"}],
     "povCapture": true
   },
   "adapt:architect/wireless_redstone": {
@@ -744,6 +761,36 @@
       "sound": "minecraft:block.note_block.pling",
       "particle": "electric_spark"
     },
-    "maxTicks": 252
+    "maxTicks": 252,
+    "assert": [{"probe": "snapshot", "path": ["stats", "architect.wireless-redstone.pulses"], "op": "delta>=", "value": 3, "text": "each of the three remote uses pulses the bound lamp"}]
+  },
+  "adapt:architect/brickbat": {
+    "set": "architect-yard",
+    "level": 3,
+    "camera": {"x": 9.5, "y": 2.5, "z": -3.5, "yaw": 90.0, "pitch": 8.0},
+    "pre": [
+      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
+      "item replace entity {actor} hotbar.0 with minecraft:stone 8",
+      "execute at {actor} run summon minecraft:cow ~ ~ ~-8 {NoAI:1b,PersistenceRequired:1b,Health:40.0f,attributes:[{id:\"minecraft:max_health\",base:40.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}]}"
+    ],
+    "prelude": [
+      {"verb": "slot", "index": 0},
+      {"verb": "lookAt", "offset": [0.5, 0.9, -7.5]}
+    ],
+    "beats": [
+      {"verb": "wait", "ticks": 10},
+      {"verb": "click", "key": "attack"},
+      {"verb": "wait", "ticks": 40},
+      {"verb": "click", "key": "attack"},
+      {"verb": "wait", "ticks": 60}
+    ],
+    "expect": {
+      "sound": "minecraft:entity.snowball.throw",
+      "particle": "block"
+    },
+    "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "architect.brickbat.thrown"], "op": "delta>=", "value": 2, "text": "two air swings with stone in hand throw two blocks at the cow eight blocks away"},
+               {"probe": "snapshot", "path": ["stats", "architect.brickbat.hits"], "op": "delta>=", "value": 2, "text": "both thrown blocks hit the cow, far outside melee reach"},
+               {"probe": "command", "command": "clear {actor} minecraft:stone 0", "op": "match", "value": "Found 6 matching", "text": "each throw spends one block from the stack"}]
   }
 }

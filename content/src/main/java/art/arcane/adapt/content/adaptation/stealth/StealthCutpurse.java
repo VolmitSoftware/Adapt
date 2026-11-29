@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -82,8 +83,8 @@ public class StealthCutpurse extends SimpleAdaptation<StealthCutpurse.Config> {
             .visibility(AdvancementVisibility.VANILLA)
             .build())
         .build());
-    registerMilestone("challenge_stealth_cutpurse_100", "stealth.get().cutpurse.pockets-picked", 100, 400);
-    registerMilestone("challenge_stealth_cutpurse_1k", "stealth.get().cutpurse.pockets-picked", 1000, 1500);
+    registerMilestone("challenge_stealth_cutpurse_100", "stealth.cutpurse.pockets-picked", 100, 400);
+    registerMilestone("challenge_stealth_cutpurse_1k", "stealth.cutpurse.pockets-picked", 1000, 1500);
   }
 
   static double computeStealChance(double base, double factor, double maxChance, double percent) {
@@ -137,10 +138,10 @@ public class StealthCutpurse extends SimpleAdaptation<StealthCutpurse.Config> {
   }
 
   private void rewardSteal(PlayerRef p, Loc targetLocation) {
-    addStat(p, "stealth.get().cutpurse.pockets-picked", 1);
+    addStat(p, "stealth.cutpurse.pockets-picked", 1);
     xp(p, getConfig().xpOnSteal);
     Loc eye = p.eyeLocation();
-    fx(targetLocation.add(0, 1.0D, 0), FxPriority.TRAIL)
+    fx(targetLocation.add(0, 1.0D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, p)
         .line(Particles.ENCHANT, eye.x(), eye.y(), eye.z(), 5)
         .chord(Sounds.ENTITY_ITEM_PICKUP, 0.6F, 1.5F, Sounds.ENTITY_VILLAGER_NO, 0.3F, 1.2F);
   }

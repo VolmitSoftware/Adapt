@@ -1,0 +1,36 @@
+{
+  "set": "arena",
+  "level": 0,
+  "label": "debug mode",
+  "grants": ["adapt mutation-reset player={actor}", "adapt clear knowledge player={actor}", "adapt claim-skill axes 0 player={actor}", "adapt claim-skill axes 30 player={actor}", "adapt claim-skill swords 0 player={actor}", "adapt claim-skill swords 30 player={actor}", "adaptqa demo mutate {actor} axes swords"],
+  "pre": ["adapt debug mode enabled=true player={actor}"],
+  "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
+  "expect": {"visual": "In debug mode the Bladed Reaver page shows the Debug tag and the Unmutate control; holding it splits the mutation back into Axes and Swords."},
+  "maxTicks": 800,
+  "beats": [
+    {"verb": "wait", "ticks": 15},
+    {"verb": "keybind", "name": "key.adapt.open_skills"},
+    {"verb": "waitUi", "screen": "adapt-skills", "timeout": 60},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "point", "widget": "skill:adapt:axes", "ticks": 12},
+    {"verb": "wait", "ticks": 8},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "waitUi", "screen": "adapt-skill", "timeout": 60},
+    {"verb": "wait", "ticks": 30},
+    {"verb": "waitUi", "widget": "action:unmutate", "timeout": 60},
+    {"verb": "point", "widget": "action:unmutate", "ticks": 12},
+    {"verb": "wait", "ticks": 25},
+    {"verb": "mark", "name": "trigger"},
+    {"verb": "mouse", "action": "down"},
+    {"verb": "wait", "ticks": 50},
+    {"verb": "waitUi", "widget": "action:mutate", "timeout": 80},
+    {"verb": "point", "widget": "identity", "ticks": 8},
+    {"verb": "mouse", "action": "up"},
+    {"verb": "wait", "ticks": 60},
+    {"verb": "command", "text": "adapt debug mode enabled=false player={actor}"},
+    {"verb": "wait", "ticks": 20}
+  ],
+  "assert": [
+    {"probe": "ui", "path": ["state", "skill"], "op": "after==", "value": "adapt:axes", "text": "holding Unmutate splits the mutation and the page returns to plain Axes"}
+  ]
+}

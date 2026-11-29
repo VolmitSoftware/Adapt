@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PreferencePolicy;
+import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.localization.AdaptLanguage;
@@ -119,7 +120,7 @@ final class SkillPreferenceGuiSupport {
         : PlayerPreferences.setSkillEnabled(skill, player, current == CommonPreferences.Toggle.ON
             ? CommonPreferences.Toggle.OFF : CommonPreferences.Toggle.ON);
     render(true);
-    if (player.getData().isEffectsEnabled() && skill.areSoundsEnabled()) {
+    if (AestheticEffects.isOn(player.getData()) && skill.areSoundsEnabled()) {
       SoundPlayer.of(viewer).play(viewer.location(), accepted ? Sounds.UI_BUTTON_CLICK : Sounds.BLOCK_NOTE_BLOCK_BASS,
           0.3F, accepted ? (reset ? 0.9F : 1.2F) : 0.7F);
     }

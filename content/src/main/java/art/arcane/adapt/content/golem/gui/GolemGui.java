@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuRole;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.value.DyeColor;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -45,24 +46,39 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 
 public final class GolemGui {
-  private static final int ROWS = 5;
-  private static final int HEADER_ROW = 0;
-  private static final int RUNE_ROW = 1;
-  private static final int CARRIED_ROW = 2;
-  private static final int EQUIPMENT_ROW = 2;
-  private static final int FOOTER_ROW = 4;
-  private static final int LEFT_EDGE = -4;
-  private static final int RIGHT_EDGE = 4;
+  static final String SKIN = "golemancy:golem";
+  static final int ROWS = 5;
+  static final int HEADER_ROW = 0;
+  static final int CORE_ROW = 2;
+  static final int ACTION_ROW = 2;
+  static final int RUNE_ROW = 4;
+  static final int CARRIED_ROWS = 4;
+  static final int CARRIED_ROW = 1;
+  static final int EQUIPMENT_ROW = 1;
+  static final int CHANNEL_ROWS = 4;
+  static final int CHANNEL_FOOTER_ROW = 3;
+  static final int LEFT_EDGE = -4;
+  static final int RIGHT_EDGE = 4;
+  static final int BODY_SLOT = LEFT_EDGE;
+  static final int PRIMARY_CORE_SLOT = LEFT_EDGE;
+  static final int SECOND_CORE_SLOT = LEFT_EDGE + 1;
+  static final int MASTERWORK_SLOT = LEFT_EDGE + 2;
+  static final int MODE_SLOT = 0;
+  static final int COMBAT_SLOT = 1;
+  static final int CHANNEL_SLOT = 2;
+  static final int HOME_SLOT = 3;
+  static final int CHEST_SLOT = 4;
+  static final int CARRIED_TAB_SLOT = 0;
+  static final int UTILITY_SLOT = 1;
+  static final int ESSENCE_SLOT = 2;
+  static final int PACK_SLOT = 3;
+  static final int RELEASE_SLOT = 4;
   private static final int CHANNELS_PER_ROW = 8;
-  private static final int ESSENCE_SLOT = 2;
-  private static final int PRIMARY_CORE_SLOT = LEFT_EDGE + 1;
-  private static final int SECOND_CORE_SLOT = LEFT_EDGE + 2;
-  private static final int MASTERWORK_SLOT = LEFT_EDGE + 2;
-  private static final int COMBAT_SLOT = -1;
 
   private final PlayerRef player;
   private final GolemHandle handle;
@@ -139,6 +155,12 @@ public final class GolemGui {
         if (!view.channels().equals(before.channels())) {
           draw(view);
         }
+      } else if (page == Page.CARRIED) {
+        for (GolemView.Section section : view.changes(before)) {
+          if (section == GolemView.Section.CARRIED || section == GolemView.Section.EQUIPMENT) {
+            place(window::updateElement, section, view, before);
+          }
+        }
       } else {
         update(view, before);
       }
@@ -150,8 +172,13 @@ public final class GolemGui {
   private void draw(GolemView view) {
     GolemWindow next = new GolemWindow(player);
     GolemTheme.apply(next, "golemancy-golem");
-    next.setViewportHeight(ROWS);
+    next.setViewportHeight(switch (page) {
+      case MAIN -> ROWS;
+      case CHANNELS -> CHANNEL_ROWS;
+      case CARRIED -> CARRIED_ROWS;
+    });
     next.setFreePlayerInventory(true);
+    next.setSkin(SKIN + (page == Page.MAIN ? "" : "/" + page.name().toLowerCase(Locale.ROOT)));
     Placer target = (int position, int row, GolemElement element) -> {
       if (element != null) {
         next.setElement(position, row, element);
@@ -159,30 +186,49 @@ public final class GolemGui {
     };
     renderedCarried = List.of();
     renderedHidden = 0;
-    if (page == Page.CHANNELS) {
-      placeChannelPicker(target, view);
-    } else {
-      for (GolemView.Section section : GolemView.Section.values()) {
-        place(target, section, view, null);
-      }
-      placeActions(target, view);
-    }
     String golemTitle = Text.key("adapt.golemancy.gui.title").with("body", view.body().displayName()).resolve();
-    next.setTitle(page == Page.CHANNELS ? Text.key("adapt.golemancy.gui.channels_title").resolve() : golemTitle);
+    window = next;
+    switch (page) {
+      case CHANNELS -> placeChannelPicker(target, view);
+      case CARRIED -> {
+        place(target, GolemView.Section.CARRIED, view, null);
+        place(target, GolemView.Section.EQUIPMENT, view, null);
+        target.place(LEFT_EDGE, CARRIED_ROWS - 1, backElement("golem-carried-back"));
+      }
+      case MAIN -> {
+        next.addPanel("orders", MODE_SLOT, CHEST_SLOT, HEADER_ROW, 1, "");
+        next.addPanel("cores", PRIMARY_CORE_SLOT, MASTERWORK_SLOT, CORE_ROW, 1,
+            Text.key("adapt.golemancy.gui.cores").resolve());
+        for (GolemView.Section section : GolemView.Section.values()) {
+          if (section != GolemView.Section.STATS) {
+            place(target, section, view, null);
+          }
+        }
+        placeActions(target, view);
+      }
+    }
+    next.setTitle(switch (page) {
+      case MAIN -> golemTitle;
+      case CHANNELS -> Text.key("adapt.golemancy.gui.channels_title").resolve();
+      case CARRIED -> carriedTitle(view);
+    });
     next.setLayout(page == Page.CHANNELS ? MenuLayout.FORM : MenuLayout.GRID);
-    if (page == Page.CHANNELS) {
+    if (page != Page.MAIN) {
       next.setBreadcrumb(List.of(golemTitle));
     }
     renderedPage = page;
-    window = next;
     next.onClosed(this::closed);
     next.open();
   }
 
   private void update(GolemView view, GolemView before) {
     GolemWindow target = window;
-    for (GolemView.Section section : view.changes(before)) {
-      place(target::updateElement, section, view, before);
+    Set<GolemView.Section> changed = view.changes(before);
+    for (GolemView.Section section : changed) {
+      boolean bodyAgain = section == GolemView.Section.STATS && changed.contains(GolemView.Section.BODY);
+      if (section != GolemView.Section.EQUIPMENT && !bodyAgain) {
+        place(target::updateElement, section, view, before);
+      }
     }
   }
 
@@ -193,19 +239,44 @@ public final class GolemGui {
   }
 
   private void place(Placer target, GolemView.Section section, GolemView view, GolemView before) {
+    if (page == Page.CARRIED) {
+      switch (section) {
+        case CARRIED -> {
+          if (view.body() != GolemBody.BONE) {
+            window.setLabel("count", LEFT_EDGE, RIGHT_EDGE, 0, Text.key("adapt.golemancy.gui.carried_count")
+                .withMarkup("count", String.valueOf(view.carried().total())).resolve(), MenuSkin.Tone.PLAIN, MenuSkin.Align.LEFT);
+            placeCarried(target, view);
+          }
+        }
+        case EQUIPMENT -> placeEquipment(target, view, before);
+        default -> {
+        }
+      }
+      return;
+    }
     switch (section) {
-      case BODY -> target.place(LEFT_EDGE, HEADER_ROW, bodyElement(view));
+      case BODY, STATS -> placeBody(target, view);
       case CORES -> placeCores(target, view);
-      case MODE -> target.place(0, HEADER_ROW, modeElement(view));
-      case CHANNELS -> target.place(1, HEADER_ROW, channelElement(view));
+      case MODE -> target.place(MODE_SLOT, HEADER_ROW, modeElement(view));
+      case CHANNELS -> target.place(CHANNEL_SLOT, HEADER_ROW, channelElement(view));
       case ANCHORS -> placeAnchors(target, view);
       case RUNES -> placeRunes(target, view, before);
-      case CARRIED -> placeCarried(target, view);
-      case STATS -> target.place(LEFT_EDGE, FOOTER_ROW, statsElement(view));
-      case ESSENCE -> target.place(ESSENCE_SLOT, FOOTER_ROW, essenceElement(view));
+      case CARRIED -> target.place(CARRIED_TAB_SLOT, ACTION_ROW, carriedTab(view));
+      case ESSENCE -> target.place(ESSENCE_SLOT, ACTION_ROW, essenceElement(view));
       case TOGGLES -> placeToggles(target, view);
-      case EQUIPMENT -> placeEquipment(target, view, before);
+      case EQUIPMENT -> {
+      }
     }
+  }
+
+  private void placeBody(Placer target, GolemView view) {
+    MenuSkin.Tone tone = GolemGuiActions.stateTone(view.vitals());
+    window.setLabel("state", LEFT_EDGE + 1, -1, HEADER_ROW, GolemGuiActions.stateText(view.vitals(), view.mode()), tone,
+        MenuSkin.Align.LEFT);
+    window.setLabel("health", MODE_SLOT, RIGHT_EDGE, CORE_ROW - 1, Text.key("adapt.golemancy.gui.health")
+        .withMarkup("health", String.valueOf(view.vitals().health()))
+        .withMarkup("maximum", String.valueOf(view.vitals().maxHealth())).resolve(), MenuSkin.Tone.PLAIN, MenuSkin.Align.RIGHT);
+    target.place(BODY_SLOT, HEADER_ROW, bodyElement(view).setCell(new MenuSkin.Cell(MenuSkin.Role.SHOW, tone, "")));
   }
 
   private GolemElement bodyElement(GolemView view) {
@@ -220,15 +291,19 @@ public final class GolemGui {
     if (view.vitals().dormant()) {
       body.addLore(TextFormat.DARK_GRAY + Text.key("adapt.golemancy.gui.dormant").resolve());
     }
+    body.addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.kills").withMarkup("value", String.valueOf(view.stats().kills())).resolve())
+        .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.damage").withMarkup("value", String.valueOf(view.stats().damage())).resolve())
+        .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.tasks").withMarkup("value", String.valueOf(view.stats().tasks())).resolve())
+        .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.items_moved").withMarkup("value", String.valueOf(view.stats().itemsMoved())).resolve());
     return body;
   }
 
   private void placeCores(Placer target, GolemView view) {
     List<GolemCoreType> cores = view.cores().slotted();
-    target.place(PRIMARY_CORE_SLOT, HEADER_ROW, itemElement("golem-core-0", GolemItems.core(cores.getFirst()))
+    target.place(PRIMARY_CORE_SLOT, CORE_ROW, itemElement("golem-core-0", GolemItems.core(cores.getFirst()))
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.help.core.fixed").resolve())
         .setRole(MenuRole.INFO));
-    target.place(SECOND_CORE_SLOT, HEADER_ROW, GolemGuiActions.showsSecondCore(cores, view.cores().dualCore()) ? secondCoreElement(view) : null);
+    target.place(SECOND_CORE_SLOT, CORE_ROW, GolemGuiActions.showsSecondCore(cores, view.cores().dualCore()) ? secondCoreElement(view) : null);
   }
 
   private GolemElement modeElement(GolemView view) {
@@ -257,7 +332,7 @@ public final class GolemGui {
   }
 
   private void placeAnchors(Placer target, GolemView view) {
-    target.place(RIGHT_EDGE - 1, HEADER_ROW, GolemTheme.element("golem-home", Id.minecraft("compass"), "gui", "golemancy", "home")
+    target.place(HOME_SLOT, HEADER_ROW, GolemTheme.element("golem-home", Id.minecraft("compass"), "gui", "golemancy", "home")
         .setName(TextFormat.GREEN + Text.key("adapt.golemancy.gui.set_home").resolve())
         .addLore(TextFormat.GRAY + coordinates(Text.key("adapt.golemancy.gui.home"), view.anchors().home()))
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.help.home.reach").withMarkup("value", String.valueOf(view.anchors().workReach())).resolve())
@@ -266,7 +341,7 @@ public final class GolemGui {
         .setRole(MenuRole.ACTION)
         .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.gui.set_home").resolve()));
     if (view.body() == GolemBody.BONE) {
-      target.place(RIGHT_EDGE, HEADER_ROW, null);
+      target.place(CHEST_SLOT, HEADER_ROW, null);
       return;
     }
     GolemAnchor homeChest = view.anchors().chest();
@@ -280,7 +355,7 @@ public final class GolemGui {
       chest.addLore(tools);
     }
     List<String> description = List.copyOf(chest.getLore());
-    target.place(RIGHT_EDGE, HEADER_ROW, chest
+    target.place(CHEST_SLOT, HEADER_ROW, chest
         .addLore(TextFormat.DARK_GRAY + Text.key("adapt.golemancy.gui.link_hint").resolve())
         .onLeftClick(clicked -> armChestLink())
         .setRole(MenuRole.ACTION)
@@ -308,12 +383,14 @@ public final class GolemGui {
     if (view.cores().slotted().size() > 1) {
       GolemCoreType core = view.cores().slotted().get(1);
       return itemElement("golem-core-1", GolemItems.core(core))
+          .setCell(MenuSkin.Cell.of(MenuSkin.Role.SOCKET))
           .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.masterwork.core_remove").resolve())
           .onLeftClick(clicked -> takeCore(core))
           .setRole(MenuRole.ACTION)
           .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.masterwork.core_remove").resolve());
     }
     return GolemTheme.element("golem-core-1", Id.minecraft("orange_stained_glass_pane"), "gui", "golemancy", "slots", "core_empty")
+        .setCell(new MenuSkin.Cell(MenuSkin.Role.SOCKET, MenuSkin.Tone.PLAIN, "core"))
         .setName(TextFormat.GOLD + Text.key("adapt.golemancy.masterwork.core_empty").resolve())
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.masterwork.core_empty_lore").resolve())
         .onLeftClick(this::slotCoreFromCursor)
@@ -324,6 +401,7 @@ public final class GolemGui {
   private GolemElement masterworkElement(GolemView view) {
     if (view.toggles().masterwork()) {
       return itemElement("golem-masterwork", GolemItems.masterworkHeart())
+          .setCell(MenuSkin.Cell.of(MenuSkin.Role.SOCKET))
           .setName(TextFormat.GOLD + Text.key("adapt.golemancy.masterwork.slot").resolve())
           .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.masterwork.slot_lore").resolve())
           .setEnchanted(true)
@@ -333,6 +411,7 @@ public final class GolemGui {
     }
     String instruction = Text.key("adapt.golemancy.masterwork.slot_empty_lore").withMarkup("count", String.valueOf(view.toggles().masterworks())).withMarkup("maximum", String.valueOf(view.toggles().maxMasterworks())).resolve();
     return GolemTheme.element("golem-masterwork", Id.minecraft("yellow_stained_glass_pane"), "gui", "golemancy", "masterwork_empty")
+        .setCell(new MenuSkin.Cell(MenuSkin.Role.SOCKET, MenuSkin.Tone.PLAIN, "heart"))
         .setName(TextFormat.GOLD + Text.key("adapt.golemancy.masterwork.slot_empty").resolve())
         .addLore(TextFormat.GRAY + instruction)
         .onLeftClick(this::designateFromCursor)
@@ -371,18 +450,17 @@ public final class GolemGui {
               .setName((selected ? TextFormat.GREEN : TextFormat.YELLOW) + GolemGuiActions.channelName(colorMask).resolve())
               .addLore(selected ? TextFormat.GREEN + Text.key("adapt.golemancy.gui.channel_selected").resolve() : TextFormat.GRAY + Text.key("adapt.golemancy.gui.channel_select").resolve())
               .setEnchanted(selected)
+              .setCell(new MenuSkin.Cell(MenuSkin.Role.BUTTON, selected ? MenuSkin.Tone.ACTIVE : MenuSkin.Tone.PLAIN, ""))
               .onLeftClick(clicked -> toggleChannel(color))
               .setHint(MenuHint.toggle(selected))
               .setDescription(List.of()));
     }
-    target.place(LEFT_EDGE, FOOTER_ROW, GolemTheme.element("golem-channels-back", Id.minecraft("arrow"), "gui", "golemancy", "back")
-        .setName(TextFormat.GRAY + Text.key("adapt.golemancy.gui.back").resolve())
-        .onLeftClick(clicked -> show(Page.MAIN)));
-    target.place(0, FOOTER_ROW, GolemGuiActions.channelElement("golem-channels-summary", mask)
+    target.place(LEFT_EDGE, CHANNEL_FOOTER_ROW, backElement("golem-channels-back"));
+    target.place(0, CHANNEL_FOOTER_ROW, GolemGuiActions.channelElement("golem-channels-summary", mask)
         .setName(TextFormat.YELLOW + Text.key("adapt.golemancy.gui.channels").withMarkup("channels", String.valueOf(channelList(mask))).resolve())
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.channels_lore").withMarkup("count", String.valueOf(view.channels().slots())).resolve())
         .setRole(MenuRole.INFO));
-    target.place(RIGHT_EDGE, FOOTER_ROW, GolemTheme.element("golem-channels-clear", Id.minecraft("glass_bottle"), "gui", "golemancy", "channels_clear")
+    target.place(RIGHT_EDGE, CHANNEL_FOOTER_ROW, GolemTheme.element("golem-channels-clear", Id.minecraft("glass_bottle"), "gui", "golemancy", "channels_clear")
         .setName(TextFormat.RED + Text.key("adapt.golemancy.gui.channels_clear").resolve())
         .onLeftClick(clicked -> mutate(() -> handle.setChannels(ChannelMask.NONE)))
         .setRole(MenuRole.ACTION)
@@ -402,6 +480,12 @@ public final class GolemGui {
     }
     for (int index = 0; index < slots; index++) {
       target.place(GolemLayout.centeredPosition(index, slots), RUNE_ROW, runeElement(view, index));
+    }
+    if (slots > 0) {
+      window.addPanel("runes", GolemLayout.centeredPosition(0, slots), GolemLayout.centeredPosition(slots - 1, slots), RUNE_ROW, 1,
+          Text.key("adapt.golemancy.gui.runes").resolve());
+    } else {
+      window.removePanel("runes");
     }
   }
 
@@ -437,12 +521,14 @@ public final class GolemGui {
       lore.add(TextFormat.GRAY + Text.key("adapt.golemancy.gui.rune_remove").resolve());
       item.setLore(lore);
       return itemElement("golem-rune-" + index, item).onLeftClick(clicked -> takeRune(index, rune))
+          .setCell(new MenuSkin.Cell(MenuSkin.Role.SOCKET, note.active() ? MenuSkin.Tone.PLAIN : MenuSkin.Tone.WARNING, ""))
           .setRole(MenuRole.ACTION)
           .setDescription(description)
           .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.gui.rune_remove").resolve());
     }
     if (index < layout.unlockedSlots()) {
       return GolemTheme.element("golem-rune-" + index, Id.minecraft("magenta_stained_glass_pane"), "gui", "golemancy", "slots", "rune_empty")
+          .setCell(new MenuSkin.Cell(MenuSkin.Role.SOCKET, MenuSkin.Tone.PLAIN, "rune"))
           .setName(TextFormat.LIGHT_PURPLE + Text.key("adapt.golemancy.gui.rune_empty").resolve())
           .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.rune_empty_lore").resolve())
           .onLeftClick(this::slotFromCursor)
@@ -450,6 +536,7 @@ public final class GolemGui {
           .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.gui.rune_empty_lore").resolve());
     }
     return GolemTheme.element("golem-rune-" + index, Id.minecraft("black_stained_glass_pane"), "gui", "golemancy", "slots", "rune_locked")
+        .setCell(new MenuSkin.Cell(MenuSkin.Role.SHOW, MenuSkin.Tone.PLAIN, "lock"))
         .setName(TextFormat.RED + Text.key("adapt.golemancy.gui.rune_locked").resolve())
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.rune_unlock_level").withMarkup("level", String.valueOf(layout.slotUnlockLevel(index))).resolve())
         .setRole(MenuRole.INFO);
@@ -501,6 +588,7 @@ public final class GolemGui {
         element.addLore(line);
       }
       return takeable(element.setDescription(element.getLore()))
+          .setCell(MenuSkin.Cell.of(MenuSkin.Role.STORE))
           .onLeftClick(clicked -> take(entry))
           .onShiftLeftClick(clicked -> take(entry));
     }
@@ -534,6 +622,7 @@ public final class GolemGui {
           element.addLore(line);
         }
         return takeable(element.setDescription(element.getLore()))
+            .setCell(MenuSkin.Cell.of(MenuSkin.Role.SOCKET))
             .onLeftClick(clicked -> takeEquipment(slot, encoded))
             .onShiftLeftClick(clicked -> takeEquipment(slot, encoded));
       } catch (RuntimeException unreadable) {
@@ -541,6 +630,7 @@ public final class GolemGui {
       }
     }
     return GolemTheme.element("golem-equipment-" + slot.id(), Id.minecraft("cyan_stained_glass_pane"), "gui", "golemancy", "slots", "equipment_empty")
+        .setCell(new MenuSkin.Cell(MenuSkin.Role.SOCKET, MenuSkin.Tone.PLAIN, GolemGuiActions.equipmentGhost(slot)))
         .setName(TextFormat.AQUA + Text.key("adapt.golemancy.gui.equipment_empty").with("slot", slot.displayName()).resolve())
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.equipment_empty_lore").resolve())
         .onLeftClick(clicked -> equipFromCursor(clicked, slot))
@@ -548,21 +638,11 @@ public final class GolemGui {
         .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.gui.equipment_empty_lore").resolve());
   }
 
-  private GolemElement statsElement(GolemView view) {
-    return GolemTheme.element("golem-stats", Id.minecraft("book"), "gui", "golemancy", "stats")
-        .setName(TextFormat.AQUA + Text.key("adapt.golemancy.gui.stats").resolve())
-        .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.kills").withMarkup("value", String.valueOf(view.stats().kills())).resolve())
-        .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.damage").withMarkup("value", String.valueOf(view.stats().damage())).resolve())
-        .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.tasks").withMarkup("value", String.valueOf(view.stats().tasks())).resolve())
-        .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.items_moved").withMarkup("value", String.valueOf(view.stats().itemsMoved())).resolve())
-        .setRole(MenuRole.INFO);
-  }
-
   private void placeToggles(Placer target, GolemView view) {
     GolemView.Toggles toggles = view.toggles();
     target.place(COMBAT_SLOT, HEADER_ROW, combatElement(toggles));
-    target.place(0, FOOTER_ROW, utilityElement(view));
-    target.place(MASTERWORK_SLOT, FOOTER_ROW,
+    target.place(UTILITY_SLOT, ACTION_ROW, utilityElement(view));
+    target.place(MASTERWORK_SLOT, CORE_ROW,
         GolemGuiActions.showsMasterwork(toggles.masterwork(), toggles.maxMasterworks()) ? masterworkElement(view) : null);
   }
 
@@ -614,14 +694,15 @@ public final class GolemGui {
 
   private void placeActions(Placer target, GolemView view) {
     if (GolemPacking.packs(player)) {
-      target.place(RIGHT_EDGE - 1, FOOTER_ROW, GolemTheme.element("golem-pack", GolemGuiActions.bodyIcon(view.body()), "gui", "golemancy", "pack")
+      target.place(PACK_SLOT, ACTION_ROW, GolemTheme.element("golem-pack", GolemGuiActions.bodyIcon(view.body()), "gui", "golemancy", "pack")
           .setName(TextFormat.AQUA + Text.key("adapt.golemancy.gui.pack").resolve())
           .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.pack_lore").resolve())
           .onLeftClick(clicked -> pack())
           .setRole(MenuRole.ACTION)
           .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.gui.pack").resolve()));
     }
-    target.place(RIGHT_EDGE, FOOTER_ROW, GolemTheme.element("golem-release", Id.minecraft("shears"), "gui", "golemancy", "release")
+    target.place(RELEASE_SLOT, ACTION_ROW, GolemTheme.element("golem-release", Id.minecraft("shears"), "gui", "golemancy", "release")
+        .setCell(new MenuSkin.Cell(MenuSkin.Role.BUTTON, MenuSkin.Tone.BROKEN, ""))
         .setName(TextFormat.RED + Text.key("adapt.golemancy.gui.release").resolve())
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.gui.release_lore").resolve())
         .onLeftClick(clicked -> confirmRelease())
@@ -669,7 +750,7 @@ public final class GolemGui {
       GolemGuiSupport.warn(player, Text.key("adapt.golemancy.message.equipment_needed"));
       return;
     }
-    if (!slot.accepts(cursor.type())) {
+    if (!slot.accepts(cursor)) {
       GolemGuiSupport.warn(player, Text.key("adapt.golemancy.message.equipment_refused").with("slot", slot.displayName()));
       return;
     }
@@ -1033,6 +1114,33 @@ public final class GolemGui {
     return String.join(", ", texts);
   }
 
+  private GolemElement carriedTab(GolemView view) {
+    boolean bone = view.body() == GolemBody.BONE;
+    String name = carriedTitle(view);
+    GolemElement tab = GolemTheme.element("golem-carried", Id.minecraft(bone ? "iron_chestplate" : "chest"), "gui", "golemancy",
+            bone ? "equipment" : "carried")
+        .setName(TextFormat.YELLOW + name)
+        .onLeftClick(clicked -> show(Page.CARRIED))
+        .setRole(MenuRole.NAVIGATION)
+        .setActionLabel(ClickKind.LEFT, name);
+    if (!bone) {
+      String count = Text.key("adapt.golemancy.gui.carried_count").withMarkup("count", String.valueOf(view.carried().total())).resolve();
+      tab.addLore(TextFormat.GRAY + count).setValue(Integer.toString(view.carried().total()))
+          .setCount(Math.max(1, Math.min(64, view.carried().total())));
+    }
+    return tab;
+  }
+
+  private static String carriedTitle(GolemView view) {
+    return Text.key(view.body() == GolemBody.BONE ? "adapt.golemancy.gui.equipment" : "adapt.golemancy.gui.carried").resolve();
+  }
+
+  private GolemElement backElement(String id) {
+    return GolemTheme.element(id, Id.minecraft("arrow"), "gui", "golemancy", "back")
+        .setName(TextFormat.GRAY + Text.key("adapt.golemancy.gui.back").resolve())
+        .onLeftClick(clicked -> show(Page.MAIN));
+  }
+
   private static GolemElement itemElement(String id, ItemRef item) {
     return new GolemElement(id).setItem(item);
   }
@@ -1065,6 +1173,7 @@ public final class GolemGui {
 
   private enum Page {
     MAIN,
-    CHANNELS
+    CHANNELS,
+    CARRIED
   }
 }

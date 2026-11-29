@@ -18,7 +18,8 @@
       {"verb": "hit", "amount": 4},
       {"verb": "wait", "ticks": 70}
     ],
-    "expect": {"sound": "minecraft:item.shield.block", "particle": "glow"}, "maxTicks": 260
+    "expect": {"sound": "minecraft:item.shield.block", "particle": "glow"}, "maxTicks": 260,
+    "assert": [{"probe": "snapshot", "path": ["stats", "seaborne.brine-skin.wet-ticks"], "op": "delta>", "value": 0, "text": "wet skin keeps counting the time spent in water"}]
   },
   "adapt:seaborne/coral_gardener": {
     "set": "arena", "level": 5,
@@ -32,7 +33,8 @@
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 140}
     ],
-    "expect": {"sound": "minecraft:block.coral_block.place", "particle": "happy_villager"}, "maxTicks": 260
+    "expect": {"sound": "minecraft:block.coral_block.place", "particle": "happy_villager"}, "maxTicks": 260,
+    "assert": [{"probe": "snapshot", "path": ["stats", "seaborne.coral-gardener.coral-placed"], "op": "delta>=", "value": 1, "text": "the placed coral block is tracked as preserved coral"}]
   },
   "adapt:seaborne/deep_salvager": {
     "set": "seaborne-wreck", "level": 4,
@@ -52,7 +54,8 @@
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:block.conduit.activate", "particle": "end_rod"}, "maxTicks": 240
+    "expect": {"sound": "minecraft:block.conduit.activate", "particle": "end_rod"}, "maxTicks": 240,
+    "assert": [{"probe": "snapshot", "path": ["stats", "seaborne.deep-salvager.containers-salvaged"], "op": "delta>=", "value": 1, "text": "the submerged chest is salvaged for extra treasure"}]
   },
   "adapt:seaborne/fish_whisperer": {
     "set": "seaborne-shoal", "level": 5,
@@ -67,7 +70,8 @@
     "beats": [
       {"verb": "wait", "ticks": 170}
     ],
-    "expect": {"particle": "bubble"}, "maxTicks": 260
+    "expect": {"particle": "bubble"}, "maxTicks": 260,
+    "assert": [{"probe": "snapshot", "path": ["stats", "seaborne.fish-whisperer.charmed"], "op": "delta>=", "value": 1, "text": "a nearby fish is pulled toward the swimmer"}]
   },
   "adapt:seaborne/fishers_fantasy": {
     "set": "seaborne-pool", "level": 7,
@@ -98,7 +102,8 @@
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:block.conduit.activate", "particle": "glow"}, "maxTicks": 1600
+    "expect": {"sound": "minecraft:block.conduit.activate", "particle": "glow"}, "maxTicks": 1600,
+    "assert": [{"probe": "snapshot", "path": ["stats", "seaborne.fishers-fantasy.fish-caught"], "op": "delta>=", "value": 2, "text": "the adaptation counts each fish reeled in"}]
   },
   "adapt:seaborne/hydro_jet": {
     "set": "seaborne-swim", "level": 5,
@@ -118,7 +123,8 @@
       {"verb": "press", "hold": ["forward", "sprint"], "off": ["sneak"], "ticks": 10},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:entity.dolphin.splash", "particle": "splash"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:entity.dolphin.splash", "particle": "splash"}, "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "seaborne.hydro-jet.jets"], "op": "delta>=", "value": 1, "text": "the swimming sneak fires one hydro jet"}]
   },
   "adapt:seaborne/ink_veil": {
     "set": "seaborne-duel", "level": 5,
@@ -138,7 +144,8 @@
       {"verb": "hit", "amount": 3},
       {"verb": "wait", "ticks": 90}
     ],
-    "expect": {"sound": "minecraft:entity.dolphin.splash", "particle": "squid_ink"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.dolphin.splash", "particle": "squid_ink"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "seaborne.ink-veil.clouds-burst"], "op": "delta>=", "value": 1, "text": "being hit underwater bursts an ink cloud"}]
   },
   "adapt:seaborne/oxygen": {
     "set": "seaborne-pool", "level": 5,
@@ -152,7 +159,8 @@
       {"verb": "look", "yaw": 180, "pitch": 0},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:block.conduit.activate", "particle": "dust"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:block.conduit.activate", "particle": "dust"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "seaborne.oxygen.bonus-air-ticks"], "op": "delta>", "value": 0, "text": "time underwater banks extra breath ticks"}]
   },
   "adapt:seaborne/pressure_diver": {
     "povCapture": true,
@@ -165,7 +173,8 @@
       {"verb": "press", "hold": ["sneak"], "ticks": 100},
       {"verb": "wait", "ticks": 130}
     ],
-    "expect": {"sound": "minecraft:block.conduit.activate", "particle": "bubble"}, "maxTicks": 260
+    "expect": {"sound": "minecraft:block.conduit.activate", "particle": "bubble"}, "maxTicks": 260,
+    "assert": [{"probe": "snapshot", "path": ["absorption"], "op": "delta>", "value": 0, "text": "staying wet builds an absorption ward"}]
   },
   "adapt:seaborne/rain_fed": {
     "povCapture": true,
@@ -182,7 +191,8 @@
       {"verb": "keys", "hold": ["forward"], "ticks": 40},
       {"verb": "wait", "ticks": 120}
     ],
-    "expect": {"sound": "minecraft:entity.generic.eat", "particle": "splash"}, "maxTicks": 260
+    "expect": {"sound": "minecraft:entity.generic.eat", "particle": "splash"}, "maxTicks": 260,
+    "assert": [{"probe": "snapshot", "path": ["food"], "op": "after>=", "value": 20, "text": "swimming leaves the hunger bar full"}]
   },
   "adapt:seaborne/speed": {
     "povCapture": true,
@@ -245,7 +255,8 @@
       "sound": "minecraft:entity.dolphin.splash",
       "particle": "dust"
     },
-    "maxTicks": 226
+    "maxTicks": 226,
+    "assert": [{"probe": "snapshot", "path": ["stats", "seaborne.speed.blocks-swum"], "op": "delta>", "value": 0, "text": "swimming distance is counted under the speed boost"}]
   },
   "adapt:seaborne/storm_strike": {
     "set": "seaborne-duel", "level": 5,
@@ -274,7 +285,8 @@
       {"verb": "wait", "ticks": 40},
       {"verb": "command", "text": "weather clear"}
     ],
-    "expect": {"sound": "minecraft:entity.lightning_bolt.impact", "particle": "electric_spark"}, "maxTicks": 220
+    "expect": {"sound": "minecraft:entity.lightning_bolt.impact", "particle": "electric_spark"}, "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "seaborne.storm-strike.strikes"], "op": "delta>=", "value": 1, "text": "a trident hit from the water calls lightning"}]
   },
   "adapt:seaborne/tidecaller": {
     "set": "seaborne-swim", "level": 5,
@@ -293,7 +305,8 @@
       {"verb": "tap", "key": "sneak", "ticks": 4},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:item.trident.riptide_2", "particle": "splash"}, "maxTicks": 240
+    "expect": {"sound": "minecraft:item.trident.riptide_2", "particle": "splash"}, "maxTicks": 240,
+    "assert": [{"probe": "snapshot", "path": ["stats", "seaborne.tidecaller.dashes"], "op": "delta>=", "value": 1, "text": "the underwater sneak launches a tide dash"}]
   },
   "adapt:seaborne/trident_mastery": {
     "set": "seaborne-duel", "level": 5,
@@ -314,7 +327,8 @@
       {"verb": "keys", "hold": ["use"], "ticks": 15},
       {"verb": "wait", "ticks": 70}
     ],
-    "expect": {"sound": "minecraft:item.trident.hit", "particle": "bubble"}, "maxTicks": 220
+    "expect": {"sound": "minecraft:item.trident.hit", "particle": "bubble"}, "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "seaborne.trident-mastery.trident-hits"], "op": "delta>=", "value": 1, "text": "the trident hit lands with the mastery bonus"}]
   },
   "adapt:seaborne/turtles_mining_speed": {
     "set": "seaborne-dig", "level": 1,
@@ -334,6 +348,7 @@
       {"verb": "keys", "hold": ["attack"], "ticks": 14},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.hit", "particle": "crit"}, "maxTicks": 340
+    "expect": {"sound": "minecraft:block.amethyst_block.hit", "particle": "crit"}, "maxTicks": 340,
+    "assert": [{"probe": "snapshot", "path": ["stats", "seaborne.turtles-mining.blocks-underwater"], "op": "delta>=", "value": 1, "text": "blocks broken underwater get the mining pulse"}]
   }
 }

@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.seaborrne.blocks;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -70,7 +71,7 @@ public class SeaborneWorkStrike extends StrikeBlock<SeaborneWorkStrike.Config> {
         return false;
       }
       block.setType(AIR, true);
-      fx(block.center(), FxPriority.TRANSITION).particle(Particles.CLOUD, 4, 0D, 0D, 0D, 0.2D, 0.02D);
+      fx(block.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).particle(Particles.CLOUD, 4, 0D, 0D, 0D, 0.2D, 0.02D);
       return true;
     }
     if (!FARMLAND.equals(block.type())) {
@@ -82,7 +83,7 @@ public class SeaborneWorkStrike extends StrikeBlock<SeaborneWorkStrike.Config> {
       return false;
     }
     block.setState(state.with(MOISTURE, WET), true);
-    fx(block.center().add(0D, 0.6D, 0D), FxPriority.TRANSITION).particle(Particles.SPLASH, 6, 0D, 0D, 0D, 0.3D, 0.05D);
+    fx(block.center().add(0D, 0.6D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).particle(Particles.SPLASH, 6, 0D, 0D, 0D, 0.3D, 0.05D);
     return true;
   }
 

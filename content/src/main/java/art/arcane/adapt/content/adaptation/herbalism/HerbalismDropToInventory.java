@@ -23,6 +23,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -130,14 +131,14 @@ public class HerbalismDropToInventory extends SimpleAdaptation<HerbalismDropToIn
     if (stored > 0) {
       Loc source = e.block().center();
       Loc chest = p.eyeLocation().add(0, -0.4, 0);
-      fx(source, FxPriority.TRANSITION)
+      fx(source, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .trail(Particles.CRIT, chest.x() - source.x(), chest.y() - source.y(), chest.z() - source.z(), Math.min(6.0D, source.distance(chest)), 4)
           .particle(Particles.VILLAGER_HAPPY, 2, 0, 0.1D, 0, 0.15D, 0.02D)
           .chord(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.5F, 1.6F, Sounds.BLOCK_CALCITE_HIT, 0.3F, 1.2F);
     }
 
     if (overflow) {
-      fx(p.location().add(0, 1, 0), FxPriority.TRANSITION)
+      fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .burst(Particles.SMOKE, 2, 0.25D)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4F, 0.8F);
     }

@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -129,7 +130,7 @@ public class PickaxeObsidianRush extends SimpleAdaptation<PickaxeObsidianRush.Co
 
     if (rush.surge(p, rushSpeedBonus(getAmplifier(context.level())), durationTicks)) {
       Rgb surge = CRYING_OBSIDIAN.equals(e.block().type()) ? Rgb.of(0x8A2BE2) : Rgb.of(0x3B2E5A);
-      timeline(p)
+      timeline(p, FxKind.AESTHETIC, p)
           .duration(6)
           .priority(FxPriority.TRANSITION)
           .frame((fxE, tick, progress) -> {
@@ -156,7 +157,7 @@ public class PickaxeObsidianRush extends SimpleAdaptation<PickaxeObsidianRush.Co
 
     addStat(p, "pickaxe.obsidian-rush.obsidian-mined", 1);
     Rgb tint = CRYING_OBSIDIAN.equals(b.type()) ? Rgb.of(0x8A2BE2) : Rgb.of(0x2A2140);
-    fx(b.center(), FxPriority.COMBAT)
+    fx(b.center(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.blockCrack(b.state()), 8, 0, 0, 0, 0.2, 0.0)
         .dustBurst(tint, 4, 0.2, 1.2f)
         .sound(Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.7f, 1.2f);

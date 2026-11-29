@@ -272,7 +272,7 @@ final class ToastWidget implements HudWidget {
         }
         edge(draw, x, y, width, height, HudPaint.fade(look.edge, opacity));
         if (look.gilt) {
-            edge(draw, x + 2, y + 2, width - 4, height - 4, HudPaint.fade(UiRamp.GOLD[2], opacity * 0.8));
+            edge(draw, x + 2, y + 2, width - 4, height - 4, HudPaint.fade(UiRamp.gold(2), opacity * 0.8));
             UiTome.filigree(draw, UiRect.of(x + 2, y + 2, x + width - 2, y + height - 2), (float) opacity);
         } else {
             stud(draw, x, y, look.leftStud, opacity);
@@ -343,14 +343,14 @@ final class ToastWidget implements HudWidget {
     private static void divider(UiDraw draw, int left, int right, int y, int accent, double opacity) {
         int middle = (left + right) / 2;
         int fade = Math.max(0, Math.min(DIVIDER_FADE, (middle - 4 - left) / 2));
-        int soft = HudPaint.fade(HudPaint.INK_TRACK, opacity * 0.5);
-        int rule = HudPaint.fade(HudPaint.INK_TRACK, opacity);
+        int soft = HudPaint.fade(HudPaint.inkTrack(), opacity * 0.5);
+        int rule = HudPaint.fade(HudPaint.inkTrack(), opacity);
         draw.fill(left, y, left + fade, y + 1, soft);
         draw.fill(left + fade, y, middle - 3, y + 1, rule);
         draw.fill(middle + 4, y, right - fade, y + 1, rule);
         draw.fill(right - fade, y, right, y + 1, soft);
         draw.fill(middle - 1, y, middle + 2, y + 1, HudPaint.fade(accent, opacity));
-        draw.fill(middle, y, middle + 1, y + 1, HudPaint.fade(UiRamp.GOLD[3], opacity));
+        draw.fill(middle, y, middle + 1, y + 1, HudPaint.fade(UiRamp.gold(3), opacity));
     }
 
     private static void drawPill(UiDraw draw, Frame frame, HudToastQueue queue, HudToast toast, ToastLook look, int y, int width) {

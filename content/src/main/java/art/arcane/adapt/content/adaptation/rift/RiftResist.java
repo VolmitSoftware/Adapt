@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -73,13 +74,13 @@ public class RiftResist extends SimpleAdaptation<RiftResist.Config> {
     p.addEffect(EffectInstance.of(RESISTANCE, duration, amplifier).withAmbient(true).withParticles(false).withIcon(false));
 
     if (refresh) {
-      Fx.now(source, location, FxPriority.TRANSITION)
+      Fx.now(source, location, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .particle(Particles.REVERSE_PORTAL, 4, 0, 1.1, 0, 0.2, 0.02)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.6f);
       return;
     }
 
-    Fx.now(source, location, FxPriority.TRANSITION)
+    Fx.now(source, location, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .dome(Particles.ENCHANT, 0.9, 14)
         .particle(Particles.WITCH, 8, 0, 1.0, 0, 0.4, 0.01)
         .chord(Sounds.ITEM_ARMOR_EQUIP_IRON, 1f, 1.24f, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6f, 1.2f, Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5f, 0.8f);

@@ -1,5 +1,6 @@
 package art.arcane.adapt.pack.bake;
 
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.pack.layout.PackArt;
 import art.arcane.adapt.pack.manifest.PackKeys;
 import art.arcane.adapt.pack.raster.Raster;
@@ -33,6 +34,7 @@ public final class PackWriter {
     public static final String NAMESPACE = "adapt";
     public static final String SPACE_FONT = NAMESPACE + ":ui/space";
     public static final String PAINT_FONT = NAMESPACE + ":ui/paint";
+    public static final String DARK_PAINT_FONT = NAMESPACE + ":ui/paint_dark";
     public static final int FIRST_CODEPOINT = 0xE000;
     /** The resource pack formats of the clients the pack is for: 26.1.2 (84.0) through 26.3 (97.1). */
     public static final int MIN_FORMAT = 84;
@@ -42,8 +44,11 @@ public final class PackWriter {
     static final String HIGHLIGHT_BACK = "assets/minecraft/textures/gui/sprites/container/slot_highlight_back.png";
     static final String HIGHLIGHT_FRONT = "assets/minecraft/textures/gui/sprites/container/slot_highlight_front.png";
     static final int HIGHLIGHT_SIZE = 24;
-    /** The hover wash: the page ink at about a fifth. */
-    static final int HOVER = 0x342E2216;
+    /**
+     * The hover wash: a mid brown at about a third, which darkens light paper and lifts dark paper, since a pack has one
+     * highlight sprite for every viewer.
+     */
+    static final int HOVER = 0x5A6E5436;
     private static final LocalDateTime ZIP_TIME = LocalDateTime.of(1980, 1, 1, 0, 0);
 
     private final String description;
@@ -59,6 +64,7 @@ public final class PackWriter {
     private final TreeMap<String, Raster> ornaments = new TreeMap<>();
     private final TreeMap<String, MutateFace> mutateFaces = new TreeMap<>();
     private final List<PackManifest.KitStyle> kitStyles = new ArrayList<>();
+    private List<SkinBake.Piece> skins = List.of();
     private Raster tooltipShape;
     private PackManifest.Hud hud;
 
@@ -146,7 +152,24 @@ public final class PackWriter {
     }
 
     /**
-     * The hover highlight every container draws behind a hovered slot's item: a wash of ink over the slot's whole cell,
+     * Adds one kit baked on dark paper: its layouts as their {@link PackKeys#dark} variants and its tooltip style on dark
+     * paper, named {@link PackKeys#darkKit} so the style doubles as the dark kit's. Its ribbon, ornament, Mutate face and
+     * toast are art and stay the light kit's.
+     */
+    public PackWriter darkKit(KitBake.Result result) {
+        Id skill = result.kit().skill();
+        for (KitBake.Page page : result.pages()) {
+            pageWriter.page(skill, page.as(PackKeys.dark(page.layout())));
+        }
+        if (tooltipShape != null) {
+            out.tooltipStyle(skill.namespace(), PackKeys.dark(skill.path()),
+                    PageTone.call(PageTone.DARK, () -> KitArt.of(result.kit().kitJson()).tooltip(tooltipShape)));
+        }
+        return this;
+    }
+
+    /**
+     * The hover highlight every container draws behind a hovered slot's item: a wash of {@link #HOVER} over the slot's whole cell,
      * 18 wide and as tall as a list row's box, so the hovered part of a row darkens edge to edge with its neighbours'.
      * The client draws it at a fixed 24 pixels square on the hovered slot alone, so it can light no more than that cell.
      * Nothing is drawn over the item.
@@ -162,7 +185,10 @@ public final class PackWriter {
         return back;
     }
 
-    /** Adds an item model for each icon, its greyed copy, and the stack item drawing icons in layers. */
+    /**
+     * Adds an item model for each icon, its greyed copy, its outlined copy for dark paper when it would sink into it, and
+     * the stack item drawing icons in layers.
+     */
     public PackWriter icons(List<IconFiles.Icon> list) {
         for (IconFiles.Icon icon : list) {
             String ns = icon.namespace();
@@ -189,6 +215,20 @@ public final class PackWriter {
             out.put("assets/" + ns + "/models/adapt_ui/" + dim + ".json", PackJson.json(dimJson));
             out.item(ns, "adapt_ui/" + dim, ns + ":adapt_ui/" + dim, false);
             icons.add(new PackManifest.Icon(icon.sprite() + PackArt.DIM, ns + ":adapt_ui/" + dim, "assets/" + ns + "/textures/" + dim + ".png"));
+            Raster outlined = ArtRules.darkOutline(Raster.decode(icon.png()));
+            if (outlined != null) {
+                String dark = path + "_dark";
+                out.put("assets/" + ns + "/textures/" + dark + ".png", outlined.png());
+                JsonObject darkJson = new JsonObject();
+                darkJson.addProperty("parent", "minecraft:item/generated");
+                JsonObject darkTextures = new JsonObject();
+                darkTextures.addProperty("layer0", ns + ":" + dark);
+                darkJson.add("textures", darkTextures);
+                out.put("assets/" + ns + "/models/adapt_ui/" + dark + ".json", PackJson.json(darkJson));
+                out.item(ns, "adapt_ui/" + dark, ns + ":adapt_ui/" + dark, false);
+                icons.add(new PackManifest.Icon(icon.sprite() + PackArt.DARK_ICON, ns + ":adapt_ui/" + dark,
+                        "assets/" + ns + "/textures/" + dark + ".png"));
+            }
         }
         artWriter.stack(list);
         return this;
@@ -212,6 +252,17 @@ public final class PackWriter {
     /** Adds text fonts for rows whose top is each of {@code rows} below the title text's top; rows above -1 are skipped. */
     public PackWriter textRows(List<Integer> rows) {
         textFonts.rows(rows);
+        return this;
+    }
+
+    /** Adds the item looks' files (see {@link PackBake#itemLooks}); none may replace a file already written. */
+    public PackWriter itemLooks(Map<String, byte[]> files) {
+        for (Map.Entry<String, byte[]> file : files.entrySet()) {
+            if (out.has(file.getKey())) {
+                throw new IllegalStateException("An item look would replace " + file.getKey());
+            }
+            out.put(file.getKey(), file.getValue());
+        }
         return this;
     }
 
@@ -251,10 +302,10 @@ public final class PackWriter {
      * Adds the design's fixed art: ledger pages and the plain tome page (and its top-rows-only copy with
      * inventory wells) as title glyph fonts, the plain tome tooltip as a tooltip style, every other piece but the foot-bar
      * faces (paint only) as an item model drawn at its offset from its slot, and the items {@link PackArt#items()} derives
-     * from them.
+     * from them; then the same on dark paper, the dark page's wells from {@code darkWells}.
      */
-    public PackWriter art(List<ArtPieces.Piece> pieces, InventoryWells wells) {
-        artWriter.art(pieces, wells);
+    public PackWriter art(List<ArtPieces.Piece> pieces, InventoryWells wells, InventoryWells darkWells) {
+        artWriter.art(pieces, wells, darkWells);
         return this;
     }
 
@@ -263,7 +314,13 @@ public final class PackWriter {
      * {@code sprites} gives a catalog sprite's PNG by id (null when missing); {@code pieces} without art are left out.
      */
     public PackWriter paint(List<PackArt.Paint> pieces, Function<String, byte[]> sprites, List<ArtPieces.Piece> artPieces) {
-        artWriter.paint(pieces, sprites, artPieces, new ArtWriter.KitPaint(ribbons, ornaments, mutateFaces));
+        artWriter.paint(pieces, sprites, artPieces, new ArtWriter.KitPaint(ribbons, ornaments, mutateFaces, skins));
+        return this;
+    }
+
+    /** Adds the skinned pages' glyphs to the paint {@link #paint} writes. */
+    PackWriter skins(List<SkinBake.Piece> pieces) {
+        skins = List.copyOf(pieces);
         return this;
     }
 

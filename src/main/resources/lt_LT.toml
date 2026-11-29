@@ -4475,7 +4475,11 @@ channels_clear = "Išvalyti kanalus"
 back = "Atgal"
 take = "Spustelėkite, kad paimtumėte"
 more_carried = "Dar +{count}"
-stats = "Statistika"
+cores = "Šerdys"
+runes = "Runos"
+carried = "Nešami daiktai"
+equipment = "Ekipuotė"
+carried_count = "Neša: {count}"
 kills = "Nužudyta: {value}"
 damage = "Padaryta žala: {value}"
 tasks = "Atlikta užduočių: {value}"
@@ -4629,6 +4633,7 @@ refused_aspect = "Runos {aspect} netinka Kaulo grotelei"
 duplicate = "Jūsų Kaulo grotelė jau turi runą: {aspect}"
 no_slot = "Jūsų Kaulo grotelė neturi laisvo lizdo"
 time_left = "liko {seconds} s"
+no_expiry = "Be galiojimo pabaigos"
 
 [adapt.golemancy.guardian_core]
 name = "Sargo šerdis"
@@ -4927,6 +4932,8 @@ area = "{axis} sritis: nuo {min} iki {max}"
 area_lore = "Kairysis spustelėjimas: didinti, dešinysis: mažinti"
 area_cap = "Didžiausias spindulys: {radius}"
 area_shift = "Shift + spustelėjimas: keisti {step}"
+area_heading = "Sritis"
+filter_heading = "Filtras"
 priority = "Prioritetas: {priority}"
 redstone = "Raudonakmenis: {mode}"
 redstone_ignore = "Nepaisoma"
@@ -5825,7 +5832,7 @@ lore = ["Dešiniuoju pelės mygtuku spustelėkite bloką, kad paimtumėte krūve
 
 [adapt.rift.ender_taglock]
 name = "Enderio žymos užraktas"
-item_name = "Prie taikinio pririštas Enderio perlas"
+item_name = "Enderio žymos užraktas"
 target = "Taikinys: {target}"
 throw = "Spustelėkite dešiniuoju pelės mygtuku, kad mestumėte"
 description = "Sėlindami spustelėkite būtybes kairiuoju pelės mygtuku su Enderio perlu, kad jas susietumėte, tada meskite pažymėtą perlą, kad perkeltumėte tik tą taikinį. Metėjas niekada neteleportuojamas."
@@ -6316,9 +6323,15 @@ contents = "Turi {experience} {skill} patirties"
 use = "Spustelėkite dešiniuoju pelės mygtuku, kad gautumėte šią patirtį"
 
 [adapt.snippets.effects]
-enabled = "Adapt gebėjimų efektai dabar jums matomi."
-disabled = "Adapt gebėjimų efektai dabar jums paslėpti."
+enabled = "Jūsų gebėjimų estetiniai efektai įjungti."
+disabled = "Jūsų gebėjimų estetiniai efektai išjungti."
+locked = "Serveris nustato estetinius efektus visiems."
 invalid_state = "Neteisinga būsena. Naudokite enabled=true, enabled=false arba nenurodykite, kad perjungtumėte."
+
+[adapt.snippets.theme]
+dark = "Adapt knyga rodoma ant tamsaus popieriaus."
+light = "Adapt knyga rodoma ant šviesaus popieriaus."
+locked = "Serveris nustato popierių visiems."
 
 [adapt.snippets.xp]
 inspired = "Įkvėpimas! Naujos veiklos premija"
@@ -6690,15 +6703,15 @@ lore = ["visos priskirtos žalos grąžinama kaip sveikata", "didžiausia atkuri
 
 [adapt.tragoul.skeletal_servant]
 name = "Skeleto tarnas"
-description = "Sėlindami spustelėkite dešiniuoju pelės mygtuku su kaulais, kad prikeltumėte laikinus skeletų tarnus – po vieną gyvą tarną už lygį! Tarnai atsiranda su atsitiktine, pagal lygį parinkta įranga, paveldi kitus jūsų Tragoul privalumus ir medžioja jūsų taikinį: tą, kam smogiate, arba tą, kas paskutinis smogė jums. Iškvietus pasiekus ribą, seniausias tarnas pakeičiamas. Iškvietimas sunaudoja kaulus, aukštesniais lygiais – mažiau."
-lore1 = "Sėlinimas + dešinysis spustelėjimas su kaulais rankoje iškviečia tarną"
+description = "Pritūpk ir dešiniuoju pelės mygtuku spustelėk su kaulais, kad prikeltum griaučių tarnus, po vieną gyvą tarną kiekvienam lygiui! Kiekvienas perima savo įrangos vietos vaidmenį: Sargybinis su kardu ir skydu, kuris lieka šalia tavęs, Lankininkas, kuris laikosi atstumo, arba Berserkas su kirviu, kuris smogia stipriai ir vejasi toli. Pritūpk ir spustelėk tarną dešiniuoju mygtuku su kaulu, kad jo vieta pereitų į kitą vaidmenį. Tarnai išsilaiko iki 2 minučių, o nuo 3 lygio niekada neišnyksta; gyvavimo laikas virš 2 minučių virsta žala. Jie paveldi kitus tavo Tragoul pranašumus ir medžioja tavo taikinį: tai, ką smogi, arba tai, kas paskutinis smogė tau. Kviečiant ties riba pakeičiamas seniausias tarnas. Kviečiant naudojami kaulai, aukštesniuose lygiuose mažiau."
+lore1 = "Pritūpimas + dešinysis spustelėjimas su kaulais kviečia; ant tarno keičia jo vaidmenį"
 lore2 = "Tarno gyvavimo laikas"
 lore3 = "Sunaudojami kaulai per iškvietimą"
 lore4 = "Iškvietimo pakartotinio naudojimo laikas"
 lore5 = "Daugiausia gyvų tarnų"
-lore6 = "Tarnų įranga gerėja su jūsų lygiu, jie paveldi jūsų Tragoul privalumus ir medžioja tą, kam smogiate, arba tą, kas smogia jums"
+lore6 = "Tarnų žala iš gyvavimo laiko virš 2 minučių"
 lore7 = "Prarandama didžiausia sveikata už kiekvieną gyvą tarną"
-lore = ["Sėlinimas + dešinysis spustelėjimas su kaulais rankoje iškviečia tarną", "Tarno gyvavimo laikas", "Sunaudojami kaulai per iškvietimą", "Iškvietimo pakartotinio naudojimo laikas", "Daugiausia gyvų tarnų", "Tarnų įranga gerėja su jūsų lygiu, jie paveldi jūsų Tragoul privalumus ir medžioja tą, kam smogiate, arba tą, kas smogia jums", "Prarandama didžiausia sveikata už kiekvieną gyvą tarną"]
+lore = ["Pritūpimas + dešinysis spustelėjimas su kaulais kviečia; ant tarno keičia jo vaidmenį", "Tarno gyvavimo laikas", "Sunaudojami kaulai per iškvietimą", "Iškvietimo pakartotinio naudojimo laikas", "Daugiausia gyvų tarnų", "Tarnų žala iš gyvavimo laiko virš 2 minučių", "Prarandama didžiausia sveikata už kiekvieną gyvą tarną"]
 
 [adapt.tragoul.marrow_armor]
 name = "Kaulų čiulpų šarvai"
@@ -6900,7 +6913,9 @@ sound_to_play = "Grojamas garsas"
 strength_of_the_boost = "Pridedamas XP daugiklis nuo -0.99 iki 999"
 summon_a_particle_at_your_location_for_testing = "Sukurti dalelę savo vietoje bandymui!"
 target_player_defaults_to_you = "Tikslinis žaidėjas, numatytasis – jūs"
-toggle_adapt_effect_visibility_for_yourself = "Perjungti Adapt efektų matomumą sau"
+toggle_aesthetic_effects = "Įjungti arba išjungti savo gebėjimų estetinius efektus"
+theme = "Rodyti Adapt knygą ant šviesaus arba tamsaus popieriaus"
+theme_tone = "light arba dark, praleiskite, kad perjungtumėte"
 toggle_debug_mode_reveals_every_skill_and_adaptation_and_makes_learning_free_and_uncapped = "Perjungti derinimo režimą: atskleidžia visus įgūdžius ir adaptacijas, o mokymąsi padaro nemokamą ir neribotą"
 toggle_verbose_mode = "Perjungti išsamų režimą"
 top_results_to_print = "Kiek geriausių rezultatų išvesti"
@@ -7953,6 +7968,10 @@ off = "Išjungta"
 on = "Įjungta"
 quarter = "Ketvirtis uždirbtos ribos"
 skill_enabled = "Įgūdžio adaptacijos įjungtos"
+aesthetic_effects = "Estetiniai efektai"
+dark_mode = "Tamsusis režimas"
+light = "Šviesus"
+dark = "Tamsus"
 
 [adapt.ranged.preferences]
 all = "Visi leidžiami"
@@ -8286,6 +8305,14 @@ stance = "Tarnų elgsena"
 targets = "Tinkami taikinių tipai"
 undead = "Tik nemirėliai"
 warm = "Nuo raudonos iki geltonos"
+slot_1 = "Tarnas 1"
+slot_2 = "Tarnas 2"
+slot_3 = "Tarnas 3"
+slot_4 = "Tarnas 4"
+slot_5 = "Tarnas 5"
+guard = "Sargybinis"
+bowman = "Lankininkas"
+berserker = "Berserkas"
 
 [adapt.unarmed.preferences]
 airborne_only = "Reikalauti suplojimo ore"
@@ -8576,7 +8603,11 @@ description = ["Kiek milisekundžių įgūdžio lygio ir pagrindinio lygio prane
 
 [adapt.config.fields.core.progressionSoundsEnabled]
 label = "Progreso garsai įjungti"
-description = ["Groja garsus, kuriuos sukelia įgūdžio lygio ir pagrindinio lygio progresas.", "Poveikis: išjunkite, kad nutildytumėte progreso garsus nenutildydami adaptacijų žaidimo garsų; effects.soundsEnabled ir žaidėjo efektų nuostata lieka papildomi bendri apribojimai."]
+description = ["Groja garsus, kuriuos sukelia įgūdžio lygio ir pagrindinio lygio progresas bei adaptacijų išmokimas.", "Poveikis: išjunkite, kad nutildytumėte progreso garsus nenutildydami adaptacijų žaidimo garsų; žaidėjo estetinių efektų nuostata juos taip pat nutildo tam žaidėjui."]
+
+[adapt.config.fields.core.progressionParticlesEnabled]
+label = "Progreso dalelės įjungtos"
+description = ["Piešia įgūdžių lygio kėlimo ir adaptacijų išmokimo daleles.", "Poveikis: išjunkite, kad lygio kėlimai ir išmokimas būtų be dalelių; sprogimas bet kuriuo atveju nedidelis, o žaidėjo estetinių efektų nuostata jį taip pat paslepia."]
 
 [adapt.config.fields.core.unlearnAllButton]
 label = "Mygtukas „Užmiršti viską“"
@@ -8614,17 +8645,49 @@ description = ["Įgūdžio registro pavadinimas, susietas su to įgūdžio adapt
 label = "Rodyti neaktyvius įgūdžius"
 description = ["Įgūdžių puslapyje pilkai rodo įgūdžius, kurių žaidėjas dar nepradėjo, ir į mutaciją sujungtų įgūdžių vietas.", "Poveikis: false juos paslepia kliento puslapyje ir įgūdžių GUI, o likę įgūdžiai susiglaudžia ta pačia tvarka."]
 
+[adapt.config.fields.core.gui.darkModePreference]
+label = "Tamsiojo režimo nuostata"
+description = ["Žaidėjo tamsiojo režimo nuostatos numatytoji reikšmė ir leidžiami pasirinkimai: LIGHT arba DARK.", "Poveikis: DARK piešia knygą ant tamsaus popieriaus kliento modifikacijos ekranuose ir HUD bei išteklių paketo puslapiuose ir kampiniame HUD. Skrynių meniu išlaiko kliento išvaizdą. Kai playerEditable yra false, kiekvienas žaidėjas laikomas ties defaultValue."]
+
+[adapt.config.fields.core.gui.darkModePreference.playerEditable]
+label = "Keičiama žaidėjo"
+description = ["Leidžia žaidėjams pasirinkti atrakintą leidžiamą reikšmę.", "Poveikis: esant false, taikoma serverio numatytoji reikšmė, neištrinant išsaugotų žaidėjų pasirinkimų."]
+
+[adapt.config.fields.core.gui.darkModePreference.defaultValue]
+label = "Numatytoji reikšmė"
+description = ["Numatytoji nuostatos reikšmė, nurodoma jos registruotu pavadinimu didžiosiomis raidėmis.", "Poveikis: taikoma, kai nuostata užrakinta arba išsaugotas pasirinkimas nepasiekiamas; lygio reikalavimai vis tiek galioja."]
+
+[adapt.config.fields.core.gui.darkModePreference.allowedValues]
+label = "Leidžiamos reikšmės"
+description = ["Serverio leidžiamos nuostatos reikšmės.", "Poveikis: galima pasirinkti tik išvardytas reikšmes; numatytoji reikšmė turi būti įtraukta."]
+
 [adapt.config.fields.core.effects]
 label = "Efektai"
 description = ["Valdo nustatymą „Efektai“ skyriuje core.effects."]
 
-[adapt.config.fields.core.effects.particlesEnabled]
-label = "Dalelės įjungtos"
-description = ["Valdo nustatymą „Dalelės įjungtos“ skyriuje core.effects.particlesEnabled."]
+[adapt.config.fields.core.effects.aestheticParticles]
+label = "Estetinės dalelės"
+description = ["Piešia įgūdžių ir adaptacijų estetines daleles: pėdsakus, žibėjimus, auras ir šventinius sprogimus.", "Poveikis: esant false, jos paslepiamos visiems. Funkcinės dalelės, pavyzdžiui, signalai, veikimo zonos žymės ir įspėjamieji ženklai, rodomos visada. Palaiko karštąjį perkrovimą."]
 
-[adapt.config.fields.core.effects.soundsEnabled]
-label = "Garsai įjungti"
-description = ["Valdo nustatymą „Garsai įjungti“ skyriuje core.effects.soundsEnabled."]
+[adapt.config.fields.core.effects.aestheticSounds]
+label = "Estetiniai garsai"
+description = ["Groja įgūdžių ir adaptacijų estetinius garsus bei meniu spustelėjimo garsus.", "Poveikis: esant false, jie nutildomi visiems. Funkciniai garsai, pavyzdžiui, įspėjimai ir pasirengimo signalai, skamba visada. Palaiko karštąjį perkrovimą."]
+
+[adapt.config.fields.core.effects.aestheticPreference]
+label = "Estetinių efektų nuostata"
+description = ["Žaidėjo estetinių efektų nuostatos numatytoji reikšmė ir leidžiami pasirinkimai.", "Poveikis: kai nuostata išjungta, to žaidėjo paties įgūdžių ir adaptacijų estetinės dalelės ir garsai, įskaitant lygio kėlimus, niekam nesiunčiami. Kai playerEditable yra false, kiekvienam žaidėjui paliekama defaultValue."]
+
+[adapt.config.fields.core.effects.aestheticPreference.playerEditable]
+label = "Keičiama žaidėjo"
+description = ["Leidžia žaidėjams pasirinkti atrakintą leidžiamą reikšmę.", "Poveikis: esant false, taikoma serverio numatytoji reikšmė, neištrinant išsaugotų žaidėjų pasirinkimų."]
+
+[adapt.config.fields.core.effects.aestheticPreference.defaultValue]
+label = "Numatytoji reikšmė"
+description = ["Numatytoji nuostatos reikšmė, nurodoma jos registruotu pavadinimu didžiosiomis raidėmis.", "Poveikis: taikoma, kai nuostata užrakinta arba išsaugotas pasirinkimas nepasiekiamas; lygio reikalavimai vis tiek galioja."]
+
+[adapt.config.fields.core.effects.aestheticPreference.allowedValues]
+label = "Leidžiamos reikšmės"
+description = ["Serverio leidžiamos nuostatos reikšmės.", "Poveikis: galima pasirinkti tik išvardytas reikšmes; numatytoji reikšmė turi būti įtraukta."]
 
 [adapt.config.fields.core.effects.adaptationParticleOverrides]
 label = "Adaptacijų dalelių pakeitimai"
@@ -32462,10 +32525,6 @@ description = ["Iškviečiant pasiekus ribą pakeičia seniausią gyvą tarną."
 label = "Žaidėjo grėsmės langas milisekundėmis"
 description = ["Langas milisekundėmis, per kurį esybė, kurią savininkas paskutinė smogė ar kuri jam smogė, lieka būrio prioritetiniu taikiniu.", "Poveikis: didesnės reikšmės priverčia tarnus ilgiau medžioti pažymėtą taikinį po paskutinio kovos įvykio."]
 
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.gearChancePerPiece]
-label = "Įrangos tikimybė daliai"
-description = ["Tikimybė, kad kiekviena šarvų dalis bus uždėta ką tik iškviestam tarnui.", "Poveikis: didesnės reikšmės sukuria stipriau šarvuotus tarnus."]
-
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceBase]
 label = "Užkerėjimo tikimybės bazė"
 description = ["Bazinė tikimybė, kad uždėta dalis gaus užkerėjimą vidutinėse įrangos pakopose.", "Poveikis: didesnės reikšmės dažniau užkeri tarnų įrangą prieš lygio mastelį."]
@@ -32473,10 +32532,6 @@ description = ["Bazinė tikimybė, kad uždėta dalis gaus užkerėjimą vidutin
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceFactor]
 label = "Užkerėjimo tikimybės koeficientas"
 description = ["Papildoma užkerėjimo tikimybė, suteikiama didžiausiame lygyje.", "Poveikis: didesnės reikšmės priverčia aukšto lygio tarnus dažniau atsirasti su užkerėta įranga."]
-
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowChance]
-label = "Lanko tikimybė"
-description = ["Tikimybė, kad tarnas atsiras su lanku, o ne su kardu.", "Poveikis: didesnės reikšmės sukuria daugiau nuotolinės kovos tarnų."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthBonusPerLevel]
 label = "Sveikatos premija už lygį"
@@ -32525,6 +32580,78 @@ description = ["Dalis, pridedama prie tarno gyvavimo laiko už Golemantijos įg�
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.golemancyDurationBonusMax]
 label = "Didžiausia golemantijos trukmės premija"
 description = ["Daugiausia papildomo tarno gyvavimo laiko, kurį gali pridėti Golemantijos įgūdžio lygiai, kaip dalis. 0.5 yra 50% ilgiau.", "Poveikis: didesnės reikšmės pakelia gyvavimo laiko ribą aukšto lygio golemantams."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.lifetimeCeilingTicks]
+label = "Gyvavimo laiko riba tikais"
+description = ["Ilgiausias tarno gyvavimo laikas tikais; 2400 yra 2 minutės. Virš šios ribos suteiktas laikas nepridedamas kaip laikas, o virsta papildoma tarno žala.", "Poveikis: didesnės reikšmės leidžia laikiniems tarnams gyventi ilgiau, kol papildomas laikas virsta žala."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.permanentAtLevel]
+label = "Nuolatinis nuo lygio"
+description = ["Prisitaikymo lygis, nuo kurio pakviesti tarnai niekada neišnyksta; 0 palieka visus tarnus laikinus.", "Poveikis: mažesnės reikšmės anksčiau padaro tarnus nuolatinius."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.damageBonusPerExtraTenSeconds]
+label = "Žalos priedas už papildomas 10 sekundžių"
+description = ["Papildoma tarno žala už kiekvienas 10 sekundžių gyvavimo laiko virš ribos, kaip dalis. 0.015 yra 1,5 % daugiau žalos už 10 sekundžių.", "Poveikis: didesnės reikšmės priverčia lygius ir Golemancy laiką virš ribos smogti stipriau."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardHealthMultiplier]
+label = "Sargybinis: sveikatos daugiklis"
+description = ["Didžiausia Sargybinio sveikata, palyginti su paprasto tarno.", "Poveikis: didesnės reikšmės apsunkina kardo ir skydo sargybinių nugalėjimą."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardDamageMultiplier]
+label = "Sargybinis: žalos daugiklis"
+description = ["Sargybinio artimos kovos žala, palyginti su paprasto tarno.", "Poveikis: didesnės reikšmės priverčia sargybinius smogti stipriau."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardArmorChance]
+label = "Sargybinis: šarvų tikimybė"
+description = ["Tikimybė, kad kiekvienoje naujo Sargybinio šarvų vietoje bus šarvas, 0-1.", "Poveikis: didesnės reikšmės sunkiau šarvuoja sargybinius."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardFrontBlockFraction]
+label = "Sargybinis: blokavimo iš priekio dalis"
+description = ["Smūgio iš 60 laipsnių priešais Sargybinį dalis, kurią sustabdo jo skydas, 0-1.", "Poveikis: didesnės reikšmės padeda sargybiniams atlaikyti atakas, į kurias jie atsisukę."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardLeashRadius]
+label = "Sargybinis: pavadėlio spindulys"
+description = ["Kiek blokų Sargybinis gali nutolti nuo savo šeimininko, kol paleidžia taikinį ir grįžta; 0 leidžia klajoti.", "Poveikis: mažesnės reikšmės laiko sargybinius arčiau šeimininko."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanHealthMultiplier]
+label = "Lankininkas: sveikatos daugiklis"
+description = ["Didžiausia Lankininko sveikata, palyginti su paprasto tarno.", "Poveikis: didesnės reikšmės apsunkina lankininkų nugalėjimą."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArrowDamageMultiplier]
+label = "Lankininkas: strėlių žalos daugiklis"
+description = ["Lankininko strėlių žala, palyginti su paprasto lanko tarno.", "Poveikis: didesnės reikšmės priverčia lankininkus šaudyti stipriau."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArmorChance]
+label = "Lankininkas: šarvų tikimybė"
+description = ["Tikimybė, kad kiekvienoje naujo Lankininko šarvų vietoje bus šarvas, 0-1.", "Poveikis: didesnės reikšmės sunkiau šarvuoja lankininkus."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanRetreatDistance]
+label = "Lankininkas: atsitraukimo atstumas"
+description = ["Blokai, kuriuose Lankininkas atsitraukia nuo taikinio; 0 palieka jį vietoje.", "Poveikis: didesnės reikšmės priverčia lankininkus laikytis didesnio atstumo."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerHealthMultiplier]
+label = "Berserkas: sveikatos daugiklis"
+description = ["Didžiausia Berserko sveikata, palyginti su paprasto tarno.", "Poveikis: didesnės reikšmės apsunkina berserkų nugalėjimą."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerDamageMultiplier]
+label = "Berserkas: žalos daugiklis"
+description = ["Berserko artimos kovos žala, palyginti su paprasto tarno, be paties kirvio didesnės žalos.", "Poveikis: didesnės reikšmės priverčia berserkus smogti stipriau."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerArmorChance]
+label = "Berserkas: šarvų tikimybė"
+description = ["Tikimybė, kad kiekvienoje naujo Berserko šarvų vietoje bus šarvas, 0-1.", "Poveikis: didesnės reikšmės sunkiau šarvuoja berserkus."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerSpeedMultiplier]
+label = "Berserkas: greičio daugiklis"
+description = ["Berserko judėjimo greitis, palyginti su paprasto griaučio.", "Poveikis: didesnės reikšmės leidžia berserkams greičiau priartėti."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerChaseMultiplier]
+label = "Berserkas: persekiojimo daugiklis"
+description = ["Berserko paieškos spindulys ir sekimo nuotolis, palyginti su paprasto tarno, paieška vis tiek iki 24 blokų.", "Poveikis: didesnės reikšmės leidžia berserkams vytis taikinius toliau."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerFollowUpFraction]
+label = "Berserkas: antro smūgio dalis"
+description = ["Pataikiusio Berserko smūgio dalis, kuri smogia dar kartą po pusės mostelėjimo, 0-1; 0 išjungia antrą smūgį.", "Poveikis: didesnės reikšmės didina berserkų žalą per sekundę."]
 
 [adapt.config.fields.adaptations.tragoul.soul_siphon.playerPreferences]
 label = "Žaidėjo nuostatos"
@@ -35521,6 +35648,8 @@ untrackable = "Negalima sekti"
 hungry = "Per daug alkanas"
 empty = "Kol kas nieko nesekama"
 menu = "Sekamos rūšys"
+tracked = "Sekama"
+track = "Sekti"
 
 [adapt.upgrade.tragoul.crimson_tide]
 name = "Raudonasis potvynis"
@@ -35657,6 +35786,7 @@ waystones_full = "Visi {max} kelio akmenys padėti"
 remove = "Pašalinti"
 harvests_here = "Derlius atkeliauja čia"
 harvests_ender = "Derlius keliauja į jūsų Ender skrynią"
+here_short = "Čia"
 
 [adapt.tool.rift.eye]
 name = "Plyšio akis"
@@ -35897,10 +36027,13 @@ name = "Runų knyga"
 
 [adapt.tool.crafting.artisans_ledger]
 name = "Meistro knyga"
-filled = "{pages} puslapiai užpildyti"
 empty = "Tuščias puslapis"
 missing = "Trūksta: {items}"
 unknown = "Nėra recepto, kurį galėtum pagaminti"
+
+[adapt.tool.crafting.artisans_ledger.filled]
+one = "{pages} puslapis užpildytas"
+other = "{pages} puslapiai užpildyti"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "Paslaptinga ranka"
@@ -36024,6 +36157,9 @@ waypoints_full = "Kelio taškų pilna ({max})"
 pins_full = "Prisegimų pilna ({max})"
 make_waystone = "Sukurti kelio akmenį"
 remove_waystone = "Pašalinti kelio akmenį"
+section_waypoints = "Kelio taškai"
+section_structures = "Struktūros"
+section_biomes = "Biomai"
 
 [adapt.upgrade.taming.alpha]
 name = "Alfa"
@@ -36064,6 +36200,8 @@ role_guard_owner = "Saugoti tave"
 role_guard_spot = "Saugoti šią vietą"
 role_fetch = "Atnešimas"
 cannot_build = "Čia negali statyti"
+pets = "Augintiniai"
+next_order = "Kita komanda"
 
 [adapt.upgrade.golemancy.grand_overseer]
 name = "Didysis prižiūrėtojas"
@@ -36352,7 +36490,7 @@ settings = "Nustatymai"
 reset = "Atstatyti"
 tools = "Įrankiai"
 mutate = "Mutuoti"
-unmutate = "Atskirti"
+unmutate = "Atšaukti mutaciją"
 skill_switch = "Įgūdžio adaptacijos įjungtos"
 on = "Įjungta"
 off = "Išjungta"
@@ -36372,7 +36510,7 @@ gained = "Gauta"
 lost = "Prarasta"
 confirm_learn = "Patvirtinti mokymąsi"
 confirm_reset = "Patvirtinti atstatymą"
-confirm_split = "Patvirtinti atskyrimą"
+confirm_unmutate = "Patvirtinti atšaukimą"
 confirm_mutate = "Patvirtinti mutaciją"
 get_book = "Gauti knygos meniu"
 

@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -135,17 +136,17 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
     int staggerTicks = getStaggerTicks(level);
     int staggerAmplifier = getStaggerAmplifier(level);
     double knockback = getConfig().staggerKnockback;
-    AdaptApi.scheduler().runEntity(staggered, () -> applyStagger(staggered, origin, staggerTicks, staggerAmplifier, knockback));
+    AdaptApi.scheduler().runEntity(staggered, () -> applyStagger(defender, staggered, origin, staggerTicks, staggerAmplifier, knockback));
   }
 
-  private void applyStagger(LivingRef attacker, Loc origin, int staggerTicks, int staggerAmplifier, double knockback) {
+  private void applyStagger(PlayerRef defender, LivingRef attacker, Loc origin, int staggerTicks, int staggerAmplifier, double knockback) {
     if (!attacker.isValid()) {
       return;
     }
 
     stagger(attacker, origin, staggerTicks, staggerAmplifier, knockback);
 
-    fx(attacker.location().add(0, 1.0D, 0), FxPriority.COMBAT)
+    fx(attacker.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, defender)
         .burst(Particles.CRIT, 6, 0.3D)
         .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.7F, Sounds.BLOCK_ANVIL_LAND, 0.35F, 1.5F);
   }
@@ -173,7 +174,7 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
   public static void parryFlash(Adaptation<?> owner, PlayerRef defender) {
     Vec3 look = defender.eyeLocation().direction();
     Loc shield = defender.eyeLocation().add(look.x() * 0.6D, look.y() * 0.6D, look.z() * 0.6D);
-    Fx.now(owner, shield, FxPriority.COMBAT)
+    Fx.now(owner, shield, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
         .burst(Particles.END_ROD, 8, 0.25D)
         .ring(Particles.CRIT, 0.6D, 8, 0)
         .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 1.6F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.7F, 1.4F, Sounds.ITEM_TRIDENT_RETURN, 0.4F, 1.8F);

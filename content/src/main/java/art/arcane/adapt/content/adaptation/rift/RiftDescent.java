@@ -30,6 +30,7 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -123,7 +124,7 @@ public class RiftDescent extends SimpleAdaptation<RiftDescent.Config> {
 
   /** The release effects, then fall protection for {@code cooldownSeconds} and a ready ping when it ends. */
   public static void release(Adaptation<?> owner, PlayerRef p, double cooldownSeconds) {
-    Fx.now(owner, p, FxPriority.TRANSITION)
+    Fx.now(owner, p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.REVERSE_PORTAL, 8, 0, 1.2, 0, 0.12, 0.02)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.5f, 1.7f);
 
@@ -135,7 +136,7 @@ public class RiftDescent extends SimpleAdaptation<RiftDescent.Config> {
 
     AdaptApi.scheduler().runEntity(p, () -> FxPresets.readyPing(owner, p), Math.max(1, (int) Math.round(cooldownSeconds * 20D)));
 
-    AdaptApi.scheduler().runEntity(p, () -> Fx.now(owner, p, FxPriority.TRANSITION)
+    AdaptApi.scheduler().runEntity(p, () -> Fx.now(owner, p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.DRAGON_BREATH, 14, 0, -0.2, 0, 0.2, 0.04, new ParticleData.Power(1.0F))
         .particle(Particles.CLOUD, 6, 0, -0.1, 0, 0.25, 0.02)
         .chord(Sounds.ENTITY_ENDER_DRAGON_FLAP, 1f, 1f, Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.5f, 1.2f));

@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -153,18 +154,18 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
     if (knocked != null) {
       ItemEntityRef dropped = victim.world().dropItemNaturally(victim.location().add(0, 0.4, 0).position(), knocked);
       dropped.setPickupDelay(getConfig().pickupDelayTicks);
-      spinTrail(dropped);
+      spinTrail(dropped, p);
     }
 
     if (armor != null) {
       ItemEntityRef droppedArmor = victim.world().dropItemNaturally(victim.location().add(0, 0.4, 0).position(), armor);
       droppedArmor.setPickupDelay(getConfig().pickupDelayTicks);
-      spinTrail(droppedArmor);
+      spinTrail(droppedArmor, p);
     }
 
     targetLockUntil.put(victim.uuid(), now + getConfig().targetCooldownMillis);
 
-    playDisarm(victim, knocked, armor);
+    playDisarm(p, victim, knocked, armor);
     xp(p, getConfig().xpPerDisarm, "disarm");
     addStat(p, "unarmed.disarm.disarms", 1);
   }
@@ -179,17 +180,17 @@ public class UnarmedDisarm extends SimpleAdaptation<UnarmedDisarm.Config> {
     return off != null && off.type().equals(SHIELD) ? EquipmentSlot.OFF_HAND : null;
   }
 
-  private void spinTrail(ItemEntityRef item) {
-    timeline(item)
+  private void spinTrail(ItemEntityRef item, PlayerRef cause) {
+    timeline(item, FxKind.AESTHETIC, cause)
         .duration(6)
         .priority(FxPriority.TRAIL)
         .frame((fx, tick, progress) -> fx.particle(Particles.WAX_ON, 1, 0, 0.1D, 0, 0.05D, 0.0D))
         .start();
   }
 
-  private void playDisarm(LivingRef victim, ItemRef knocked, ItemRef armor) {
+  private void playDisarm(PlayerRef cause, LivingRef victim, ItemRef knocked, ItemRef armor) {
     Loc head = victim.location().add(0, 1.1D, 0);
-    FxEmitter fx = fx(head, FxPriority.COMBAT)
+    FxEmitter fx = fx(head, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .particle(Particles.CRIT, 6, 0, 0, 0, 0.3D, 0.08D)
         .chord(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.8F, 1.35F, Sounds.ITEM_LEAD_BREAK, 0.9F, 0.8F);
     ItemRef sprayItem = knocked != null ? knocked : armor;

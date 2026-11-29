@@ -360,7 +360,7 @@ public final class TameFetcher {
     reservedItems.remove(job.itemId);
     job.carried.set(carried);
     job.phase = FetchPhase.INBOUND;
-    TamingFetch.pickupFx(adaptation, itemLocation);
+    TamingFetch.pickupFx(adaptation, job.owner, itemLocation);
 
     if (!AdaptApi.scheduler().runEntity(job.wolf, () -> steerWolfHomeOwned(job))) {
       abortFetch(job);
@@ -440,7 +440,7 @@ public final class TameFetcher {
 
     wolf.stopPathing();
     Loc from = wolf.location();
-    TamingFetch.deliverFx(adaptation, from);
+    TamingFetch.deliverFx(adaptation, job.owner, from);
     ItemEntityRef delivered = wolf.world().dropItem(from.position(), carried);
     if (delivered != null) {
       delivered.setPickupDelay(0);

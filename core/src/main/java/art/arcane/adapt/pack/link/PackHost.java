@@ -115,6 +115,26 @@ public final class PackHost {
     prune();
   }
 
+  /**
+   * True when the built-in listener has no {@code publicUrl} and the address it hands out is one players on the public
+   * internet cannot reach, such as this machine's address on a private network.
+   */
+  public boolean advertisesPrivateAddress() {
+    if (server == null || !publicUrl.isEmpty()) {
+      return false;
+    }
+    try {
+      return PrivateNetworks.contains(InetAddress.getByName(host()));
+    } catch (UnknownHostException unknown) {
+      return false;
+    }
+  }
+
+  /** The base address handed out with every route, or the external URL in external mode. */
+  public String advertised() {
+    return server == null ? externalUrl : base();
+  }
+
   /** The bound port, or 0 in external mode. */
   public int port() {
     return server == null ? 0 : server.getAddress().getPort();

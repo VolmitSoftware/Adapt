@@ -1,0 +1,295 @@
+{
+ "adapt:crafting/upgrade/grand_artisan": {
+  "set": "crafting-bench",
+  "level": 5,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} crafting ranged",
+   "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 5"
+  ],
+  "pre": [
+   "execute at {actor} run setblock ~ ~ ~-1 minecraft:smithing_table",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe 1",
+   "item replace entity {actor} hotbar.1 with minecraft:diamond 3",
+   "xp add {actor} 30 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.35,
+     -0.05
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 31
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 1
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 32
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 31
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "expect": {
+   "visual": "The smithing table previews a masterwork reforge of the diamond pickaxe from diamonds; taking it hands back the reforged pickaxe with new bonus lines."
+  },
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "crafting.grand-artisan.reforges"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "taking the smithing preview reforges the pickaxe"
+   }
+  ]
+ },
+ "adapt:crafting/upgrade/unmaker": {
+  "set": "crafting-open",
+  "level": 5,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} crafting ranged",
+   "adaptqa demo learn {actor} adapt:crafting/upgrade/unmaker 5"
+  ],
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:iron_ingot 64",
+   "item replace entity {actor} hotbar.1 with minecraft:gold_ingot 64",
+   "item replace entity {actor} hotbar.2 with minecraft:redstone 64"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "swapHands"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking and swapping hands in the open, with no crafting table nearby, packs the full stacks of ingots and dust into blocks."
+  },
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "crafting.unmaker.blocks-compacted"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "sneak and swap away from any table compacts full stacks into blocks"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:iron_block 0",
+    "op": "match",
+    "value": "Found [1-9][0-9]* matching",
+    "text": "the inventory holds the iron blocks it made"
+   }
+  ]
+ },
+ "adapt:crafting/upgrade/field_workshop": {
+  "set": "crafting-bench",
+  "level": 5,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} crafting ranged",
+   "adaptqa demo learn {actor} adapt:crafting/upgrade/field_workshop 5"
+  ],
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:written_book[minecraft:custom_data={PublicBukkitValues:{\"adapt:crafting/tool/artisans_ledger\":'{\"pages\":[{\"result\":\"minecraft:stick\"}]}'}},minecraft:written_book_content={title:{raw:\"\"},author:\"\"},minecraft:custom_name={text:\"Artisan's Ledger\",color:\"dark_aqua\",italic:false}]",
+   "item replace entity {actor} hotbar.4 with minecraft:oak_planks 4"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -45
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "waitUi",
+    "widget": "row:0"
+   },
+   {
+    "verb": "point",
+    "widget": "row:0",
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "mouse",
+    "action": "click",
+    "button": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "screenKey",
+    "key": "escape"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "expect": {
+   "visual": "The Ledger opens from the hand and its stick page crafts sticks from the carried planks."
+  },
+  "maxTicks": 160,
+  "assert": [
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "crafting.field-workshop.ledger-crafts"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "a Ledger page crafts its recipe straight from the inventory"
+   }
+  ]
+ }
+}

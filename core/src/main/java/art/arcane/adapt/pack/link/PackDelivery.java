@@ -159,7 +159,7 @@ public final class PackDelivery {
     Optional<PackArtifact> next = source.current();
     if (next.isEmpty()) {
       published = null;
-      offers.published(null, null);
+      offers.published(null, null, PackOffers.Reach.EVERYONE);
       if (host != null) {
         host.withdraw();
       }
@@ -182,7 +182,7 @@ public final class PackDelivery {
     } else if (release != null && release.serves(artifact)) {
       AdaptLog.info("Players download the Adapt pack from " + url + ".");
     }
-    offers.published(artifact, url);
+    offers.published(artifact, url, reach(release, host, artifact));
   }
 
   /** One client report. A failed download from the release moves delivery to this server's own host. */
@@ -195,7 +195,7 @@ public final class PackDelivery {
     String url = url(artifact);
     AdaptLog.warn("A player could not download the Adapt pack from " + release.url() + "; "
         + (url == null ? "pack.serve is false, so the pack is not offered." : "this server hosts it from now on."));
-    offers.published(artifact, url);
+    offers.published(artifact, url, reach(release, host, artifact));
   }
 
   /** The release while it serves {@code artifact}; else the host, opened on first use and again after it failed to open. */
@@ -204,12 +204,24 @@ public final class PackDelivery {
       return release.url();
     }
     if (host == null) {
-      host = openHost();
+      host = openHost(config);
     }
     return host == null ? null : host.publish(artifact);
   }
 
-  private PackHost openHost() {
+  /**
+   * Who can download {@code artifact}: everyone from the release while it serves the artifact, else only players on a
+   * private network when the built-in listener hands out a private address.
+   */
+  static PackOffers.Reach reach(PackRelease release, PackHost host, PackArtifact artifact) {
+    if (release != null && release.serves(artifact) || host == null || !host.advertisesPrivateAddress()) {
+      return PackOffers.Reach.EVERYONE;
+    }
+    return PackOffers.Reach.PRIVATE_NETWORKS;
+  }
+
+  /** Opens the external host or the built-in listener; a listener handing out a private address is warned about once. */
+  static PackHost openHost(AdaptConfig.Pack config) {
     if (!config.getExternalUrl().isEmpty()) {
       return PackHost.external(config.getExternalUrl());
     }
@@ -219,6 +231,11 @@ public final class PackDelivery {
     try {
       PackHost opened = PackHost.serve(config.getBind(), config.getPort(), config.getPublicUrl());
       AdaptLog.info("Serving the Adapt pack on " + config.getBind() + ":" + opened.port() + ".");
+      if (opened.advertisesPrivateAddress()) {
+        AdaptLog.warn("Players are offered the Adapt pack at " + opened.advertised() + ", a private address, only when "
+            + "they connect from a private network. Set pack.publicUrl to the address players reach, or "
+            + "pack.externalUrl to a pack you host elsewhere.");
+      }
       return opened;
     } catch (IOException failure) {
       AdaptLog.warn("Could not serve the Adapt pack on " + config.getBind() + ":" + config.getPort() + ": "

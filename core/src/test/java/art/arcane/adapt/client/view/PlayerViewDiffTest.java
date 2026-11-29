@@ -8,7 +8,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class PlayerViewDiffTest {
-  private static final PlayerHeader HEADER = new PlayerHeader(10, 0.5D, 3, 10, 0L, true);
+  private static final PlayerHeader HEADER = new PlayerHeader(10, 0.5D, 3, 10, 0L);
   private static final PreferenceKey SKILL_ENABLED = new PreferenceKey(PreferenceOwner.SKILL, "rift", "enabled");
   private static final PreferenceKey BLINK_LANDING = new PreferenceKey(PreferenceOwner.ADAPTATION, "adapt:rift/blink", "landing");
   private static final PreferenceKey GATE_ENABLED = new PreferenceKey(PreferenceOwner.ADAPTATION, "adapt:rift/gate", "enabled");
@@ -38,7 +38,7 @@ class PlayerViewDiffTest {
         new PreferenceValue(BLINK_LANDING, "SERVER"),
         new PreferenceValue(GATE_ENABLED, "ON")
     ));
-    PlayerHeader header = new PlayerHeader(10, 0.5D, 2, 10, 0L, true);
+    PlayerHeader header = new PlayerHeader(10, 0.5D, 2, 10, 0L);
     PlayerView after = view(header, 75D, Map.of("adapt:rift/blink", 2), List.of(
         new PreferenceValue(SKILL_ENABLED, "ON"),
         new PreferenceValue(BLINK_LANDING, "NEAR")

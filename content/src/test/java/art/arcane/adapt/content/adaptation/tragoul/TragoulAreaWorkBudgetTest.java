@@ -5,7 +5,6 @@ import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
-import art.arcane.adapt.platform.item.ItemRef;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -101,15 +100,7 @@ class TragoulAreaWorkBudgetTest {
   }
 
   @Test
-  void corpseLanceTriplesDamageOnlyWhenEveryArmorSlotIsEmpty() {
-    ItemRef armor = mock(ItemRef.class);
-    when(armor.isEmpty()).thenReturn(false);
-    ItemRef[] emptyArmor = new ItemRef[]{null, null, null, null};
-    ItemRef[] equippedArmor = new ItemRef[]{null, armor, null, null};
-
-    assertThat(TragoulLances.isUnarmored(null)).isTrue();
-    assertThat(TragoulLances.isUnarmored(emptyArmor)).isTrue();
-    assertThat(TragoulLances.isUnarmored(equippedArmor)).isFalse();
+  void corpseLanceTriplesDamageOnlyWhenUnarmored() {
     assertThat(new TragoulLance.Config().unarmoredDamageMultiplier).isEqualTo(3D);
     assertThat(TragoulLances.lanceDamage(10D, 1D, 3D, true)).isEqualTo(30D);
     assertThat(TragoulLances.lanceDamage(10D, 1D, 3D, false)).isEqualTo(10D);

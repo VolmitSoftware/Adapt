@@ -22,6 +22,7 @@ import art.arcane.adapt.platform.AdaptScheduler;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.junit.jupiter.api.AfterEach;
@@ -77,12 +78,8 @@ class RosterGuiLiveTest extends AdaptTestBase {
   private PlayerRef player;
 
   @BeforeEach
-  void declareGolemData() {
-    GolemData.declare();
-  }
-
-  @BeforeEach
   void setUp() {
+    GolemData.declare();
     WorldRef world = mock(WorldRef.class);
     lenient().when(world.name()).thenReturn("world");
     MobRef golem = mock(MobRef.class);
@@ -333,6 +330,41 @@ class RosterGuiLiveTest extends AdaptTestBase {
         assertThat(MenuReplay.actions(golem)).containsEntry(ClickKind.SHIFT_RIGHT, Text.key("adapt.golemancy.roster.release").resolve());
       }
     }
+  }
+
+  @Test
+  void theRosterSkinTonesEachGolemTileByItsStatus() {
+    roster.transition(SECOND, GolemRoster.Status.ACTIVE, GolemRoster.Status.PACKED);
+    openAndDraw();
+    GolemWindow window = windows.constructed().getFirst();
+
+    assertThat(MenuReplay.skin(window).id()).isEqualTo(RosterGui.SKIN);
+    assertThat(MenuReplay.cell(window, -4, 0)).isEqualTo(new MenuSkin.Cell(MenuSkin.Role.BUTTON, MenuSkin.Tone.ACTIVE, ""));
+    assertThat(MenuReplay.cell(window, -3, 0)).isEqualTo(new MenuSkin.Cell(MenuSkin.Role.BUTTON, MenuSkin.Tone.IDLE, ""));
+    assertThat(MenuReplay.skin(window).labels()).isEmpty();
+  }
+
+  @Test
+  void eachRosterStatusHasItsOwnTone() {
+    assertThat(RosterGui.statusTone(GolemRoster.Status.ACTIVE)).isEqualTo(MenuSkin.Tone.ACTIVE);
+    assertThat(RosterGui.statusTone(GolemRoster.Status.PACKED)).isEqualTo(MenuSkin.Tone.IDLE);
+    assertThat(RosterGui.statusTone(GolemRoster.Status.SHATTERED)).isEqualTo(MenuSkin.Tone.BROKEN);
+    assertThat(RosterGui.statusTone(GolemRoster.Status.MISSING)).isEqualTo(MenuSkin.Tone.WARNING);
+  }
+
+  @Test
+  void anEmptyRosterIsALabelInSkinnedViews() {
+    roster.remove(FIRST);
+    roster.remove(SECOND);
+    openAndDraw();
+    GolemWindow window = windows.constructed().getFirst();
+
+    assertThat(MenuReplay.cell(window, 0, 0)).isEqualTo(MenuSkin.Cell.of(MenuSkin.Role.NONE));
+    assertThat(MenuReplay.skin(window).labels()).singleElement().satisfies(label -> {
+      assertThat(label.column()).isZero();
+      assertThat(label.width()).isEqualTo(9);
+      assertThat(label.text()).isEqualTo(Text.key("adapt.golemancy.roster.empty").resolve());
+    });
   }
 
   private void openAndDraw() {

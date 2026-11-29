@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -201,7 +202,7 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
     }
 
     engageThrottle.mark(p.uuid());
-    fx(p, FxPriority.TRANSITION)
+    fx(p, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .ring(Particles.END_ROD, getRadius(level), 24, 0.1)
         .sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.4f, 1.5f);
   }
@@ -275,7 +276,7 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
   }
 
   public static void pullFx(Adaptation<?> owner, PlayerRef player, int moved) {
-    Fx.now(owner, player, FxPriority.TRAIL)
+    Fx.now(owner, player, FxPriority.TRAIL, FxKind.AESTHETIC, player)
         .particle(Particles.PORTAL, 8, 0, 1.0, 0, 0.3, 0.05)
         .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.45f, Math.min(1.9f, 1.4f + (moved * 0.02f)));
   }

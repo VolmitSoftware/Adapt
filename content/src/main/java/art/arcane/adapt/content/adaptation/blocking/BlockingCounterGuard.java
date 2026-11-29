@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -131,7 +132,7 @@ public class BlockingCounterGuard extends SimpleAdaptation<BlockingCounterGuard.
         stackGainCue(defender, stacks, maxStacks, nowMaxed);
         if (nowMaxed && !wasMaxed) {
           setStorage(defender, "counterMaxed", 1);
-          fx(defender.location().add(0, 1.0D, 0), FxPriority.COMBAT)
+          fx(defender.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, defender)
               .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.3F, 1.8F);
         }
       }
@@ -178,13 +179,13 @@ public class BlockingCounterGuard extends SimpleAdaptation<BlockingCounterGuard.
     Loc chest = defender.location().add(0, 1.0D, 0);
     int points = Math.min(8, Math.max(1, stacks));
     if (maxed) {
-      fx(chest, FxPriority.COMBAT)
+      fx(chest, FxPriority.COMBAT, FxKind.FUNCTIONAL, defender)
           .ring(Particles.END_ROD, 0.5D, points, 0)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);
       return;
     }
     float pitch = (float) (0.8D + (0.6D * ((double) stacks / maxStacks)));
-    fx(chest, FxPriority.COMBAT)
+    fx(chest, FxPriority.COMBAT, FxKind.FUNCTIONAL, defender)
         .ring(Particles.CRIT, 0.5D, points, 0)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, pitch);
   }
@@ -262,12 +263,12 @@ public class BlockingCounterGuard extends SimpleAdaptation<BlockingCounterGuard.
     Loc to = attackerLocation.add(0, 1.0D, 0);
     if (from.sameWorld(to)) {
       int points = (int) Math.min(8, Math.max(3, from.distance(to) * 2));
-      Fx.now(owner, from, FxPriority.COMBAT)
+      Fx.now(owner, from, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
           .line(Particles.CRIT, to.x(), to.y(), to.z(), points);
     } else {
-      Fx.now(owner, from, FxPriority.COMBAT).burst(Particles.CRIT, 3, 0.2D);
+      Fx.now(owner, from, FxPriority.COMBAT, FxKind.AESTHETIC, defender).burst(Particles.CRIT, 3, 0.2D);
     }
-    Fx.now(owner, to, FxPriority.COMBAT)
+    Fx.now(owner, to, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
         .burst(Particles.END_ROD, 6, 0.2D)
         .chord(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 1.3F, Sounds.ENTITY_ARROW_HIT, 0.5F, 0.9F);
   }

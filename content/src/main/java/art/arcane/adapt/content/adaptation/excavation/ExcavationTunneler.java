@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -126,15 +127,15 @@ public class ExcavationTunneler extends SimpleAdaptation<ExcavationTunneler.Conf
   }
 
 
-  static void durabilityStopFx(Adaptation<?> owner, Loc originCenter) {
-    Fx.now(owner, originCenter, FxPriority.TRANSITION)
+  static void durabilityStopFx(Adaptation<?> owner, Loc originCenter, PlayerRef cause) {
+    Fx.now(owner, originCenter, FxPriority.TRANSITION, FxKind.FUNCTIONAL, cause)
         .particle(Particles.SMOKE, 2, 0, 0.2D, 0, 0.1D, 0.01D)
         .sound(Sounds.ITEM_SHIELD_BLOCK, 0.3f, 1.3f);
   }
 
-  public static void planeSweepFx(Adaptation<?> owner, Loc origin, List<int[]> cells, List<BlockStateRef> data, int broken) {
+  public static void planeSweepFx(Adaptation<?> owner, Loc origin, List<int[]> cells, List<BlockStateRef> data, int broken, PlayerRef cause) {
     int count = cells.size();
-    FxTimeline.at(owner, origin)
+    FxTimeline.at(owner, origin, FxKind.AESTHETIC, cause)
         .duration(Math.max(4, count))
         .priority(FxPriority.TRAIL)
         .cullRadius(20)

@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -402,7 +403,7 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
     double amount = sleepThroughNightXp(getConfig().sleepThroughNightXp, getConfig().sleepStreakBonusXp,
         getConfig().sleepStreakBonusCap, streak);
     sleep.award(p, location, amount * getClockXpMultiplier(p));
-    fx(location.add(0, 1, 0), FxPriority.TRANSITION)
+    fx(location.add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .arc(Particles.END_ROD, 1.4D, 10, 0, Math.PI, 0.4D)
         .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.1F,
             Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);
@@ -592,7 +593,7 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
       if (!p.isOnline()) {
         return;
       }
-      fx(p.location().add(0, 1, 0), FxPriority.AMBIENT)
+      fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
           .particle(Particles.WAX_ON, 4, 0, 0.5D, 0, 0.3D, 0.02D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F);
     };

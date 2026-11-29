@@ -9,4 +9,10 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface KeyMappingAccessor {
     @Accessor("key")
     InputConstants.Key currentKey();
+
+    @Accessor("clickCount")
+    int clickCount();
+
+    @Accessor("clickCount")
+    void clickCount(int count);
 }

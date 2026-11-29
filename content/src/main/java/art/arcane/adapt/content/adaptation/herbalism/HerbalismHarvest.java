@@ -138,7 +138,7 @@ public final class HerbalismHarvest {
     }
     listener.harvested(p, seedConsumed);
 
-    HerbalismReplant.harvestFx(owner, b, (ThreadLocalRandom.current().nextDouble() < (1D / (double) owner.getLevel(p))));
+    HerbalismReplant.harvestFx(owner, p, b, (ThreadLocalRandom.current().nextDouble() < (1D / (double) owner.getLevel(p))));
     return true;
   }
 

@@ -27,7 +27,9 @@
       "z": 0.5,
       "yaw": 90,
       "pitch": 0
-    }
+    },
+    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.burrow.blocks-burrowed"], "op": "delta>=", "value": 4, "text": "the sneak shovel use digs out four or more soil blocks of the shaft"},
+               {"probe": "snapshot", "path": ["location", "y"], "op": "delta<", "value": -3, "text": "the player sinks more than three blocks down the shaft"}]
   },
   "adapt:excavation/drop_to_inventory": {
     "set": "excavation-bank",
@@ -71,7 +73,8 @@
       "particle": "enchant"
     },
     "maxTicks": 292,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.drop-to-inv.items-caught"], "op": "delta>=", "value": 4, "text": "clay drops are pulled straight into the inventory"}]
   },
   "adapt:excavation/earth_mover": {
     "set": "excavation-horde",
@@ -94,7 +97,9 @@
       "sound": "minecraft:block.rooted_dirt.break",
       "particle": "cloud"
     },
-    "maxTicks": 200
+    "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.earth-mover.waves-unleashed"], "op": "delta>=", "value": 1, "text": "the sneak shovel use unleashes one earth wave"},
+               {"probe": "snapshot", "path": ["stats", "excavation.earth-mover.mobs-launched"], "op": "delta>=", "value": 1, "text": "the wave launches at least one nearby zombie"}]
   },
   "adapt:excavation/grave_digger": {
     "set": "excavation-mound",
@@ -293,7 +298,8 @@
       "sound": "minecraft:block.bone_block.break",
       "particle": "ash"
     },
-    "maxTicks": 834
+    "maxTicks": 834,
+    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.grave-digger.bones-unearthed"], "op": "delta>=", "value": 1, "text": "digging the grave soil unearths bones"}]
   },
   "adapt:excavation/haste": {
     "set": "excavation-bank",
@@ -336,7 +342,8 @@
       "sound": "minecraft:block.amethyst_block.chime",
       "particle": "enchant"
     },
-    "maxTicks": 292
+    "maxTicks": 292,
+    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.haste.blocks-while-hasted"], "op": "delta>=", "value": 3, "text": "breaking clay with the shovel keeps excavation haste applied"}]
   },
   "adapt:excavation/mudlark": {
     "set": "excavation-mudflat",
@@ -385,7 +392,8 @@
       "sound": "minecraft:entity.player.splash",
       "particle": "splash"
     },
-    "maxTicks": 304
+    "maxTicks": 304,
+    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.mudlark.bonus-drops"], "op": "delta>=", "value": 1, "text": "digging mud yields a bonus drop"}]
   },
   "adapt:excavation/omnitool": {
     "povCapture": true,
@@ -479,7 +487,8 @@
       {"verb": "wait", "ticks": 45}
     ],
     "expect": {"sound": "minecraft:item.armor.equip_elytra", "particle": "wax_on"},
-    "maxTicks": 1100
+    "maxTicks": 1100,
+    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.omni-tool.auto-swaps"], "op": "delta>=", "value": 2, "text": "the merged tool swaps itself to the right head on different blocks"}]
   },
   "adapt:excavation/seismic_ping": {
     "set": "excavation-seismic",
@@ -527,7 +536,8 @@
     "expect": {
       "sound": "minecraft:block.amethyst_block.chime"
     },
-    "maxTicks": 354
+    "maxTicks": 354,
+    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.seismic-ping.pings-triggered"], "op": "delta>=", "value": 1, "text": "digging soil sends a seismic ping toward the buried ore"}]
   },
   "adapt:excavation/soft_fall": {
     "set": "ledge",
@@ -554,7 +564,8 @@
       "sound": "minecraft:block.sand.break",
       "particle": "cloud"
     },
-    "maxTicks": 200
+    "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.soft-fall.damage-prevented"], "op": "delta>", "value": 0, "text": "the landing on soft ground absorbs fall damage"}]
   },
   "adapt:excavation/spelunker": {
     "set": "excavation-outcrop",
@@ -577,7 +588,8 @@
       "particle": "end_rod"
     },
     "maxTicks": 250,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.spelunker.ores-revealed"], "op": "delta>=", "value": 1, "text": "sneaking with a glow berry and ore in hand reveals nearby ore"}]
   },
   "adapt:excavation/treasure_hunter": {
     "set": "excavation-dig-site",
@@ -731,7 +743,8 @@
       "sound": "minecraft:item.brush.brushing.sand.complete",
       "particle": "wax_on"
     },
-    "maxTicks": 664
+    "maxTicks": 664,
+    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.treasure-hunter.treasures-found"], "op": "delta>=", "value": 1, "text": "digging sand turns up a treasure"}]
   },
   "adapt:excavation/tunneler": {
     "set": "excavation-bank",
@@ -763,6 +776,20 @@
       "sound": "minecraft:item.shovel.flatten",
       "particle": "block"
     },
-    "maxTicks": 268
+    "maxTicks": 268,
+    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.tunneler.blocks-tunneled"], "op": "delta>=", "value": 2, "text": "one shovel break carves the surrounding plane of clay as well"}]
+  },
+  "adapt:excavation/clod_hurler": {
+    "set": "excavation-horde", "level": 5,
+    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel", "enchant {actor} minecraft:efficiency 5", "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:movement_speed base set 0", "execute at {actor} run setblock ~ ~ ~-2 minecraft:dirt"],
+    "prelude": [{"verb": "look", "yaw": 180, "pitch": 8}, {"verb": "lookAt", "offset": [0.5, 0.5, -1.5]}],
+    "beats": [
+      {"verb": "wait", "ticks": 10},
+      {"verb": "click", "key": "attack"},
+      {"verb": "wait", "ticks": 90}
+    ],
+    "expect": {"sound": "minecraft:entity.snowball.throw", "particle": "block"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.clod-hurler.thrown"], "op": "delta>=", "value": 1, "text": "digging the dirt flings the block at a zombie"},
+               {"probe": "snapshot", "path": ["stats", "excavation.clod-hurler.hits"], "op": "delta>=", "value": 1, "text": "the flung block hits the zombie"}]
   }
 }

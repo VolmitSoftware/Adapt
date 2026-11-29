@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -225,7 +226,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     }
 
     double visualRadius = Math.min(8.0D, radius);
-    timeline(center)
+    timeline(center, FxKind.AESTHETIC, p)
         .duration(8)
         .priority(FxPriority.TRANSITION)
         .cullRadius(20)
@@ -244,13 +245,13 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
         .start();
 
     if (updatedLevel >= MAX_COMPOST_LEVEL) {
-      fx(center, FxPriority.TRANSITION)
+      fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .dustRing(new Rgb(120, 230, 120), 1.2D, 16, 1.1F)
           .column(Particles.VILLAGER_HAPPY, 10, 1.4D)
           .chord(Sounds.BLOCK_COMPOSTER_READY, 1.0F, 1.12F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.2F);
     }
 
-    dropRewards(world, center, level, oldLevel, updatedLevel, state, lent ? valuableShare(state) : 1D);
+    dropRewards(p, world, center, level, oldLevel, updatedLevel, state, lent ? valuableShare(state) : 1D);
   }
 
   /** {@code forced} counts everything composted here as forced: a lent cascade cannot tell where loose items grew. */
@@ -347,7 +348,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
         b.setType(AIR, false);
 
         if (puffs[0] < 8) {
-          fx(b.center(), FxPriority.AMBIENT)
+          fx(b.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
               .particle(Particles.SPORE_BLOSSOM_AIR, 2, 0, 0.1D, 0, 0.15D, 0.01D)
               .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.01D);
           puffs[0]++;
@@ -453,7 +454,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
       matured++;
 
       if (sparkles < 6) {
-        fx(b.location().add(0.5, 1.0, 0.5), FxPriority.AMBIENT)
+        fx(b.location().add(0.5, 1.0, 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
             .particle(Particles.VILLAGER_HAPPY, 2, 0, 0, 0, 0.1D, 0.01D)
             .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.01D);
         sparkles++;
@@ -515,7 +516,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     return valuableShare(state.consumed, state.forcedConsumed);
   }
 
-  private void dropRewards(WorldRef world, Loc center, int level, int oldLevel, int newLevel, CompostState state,
+  private void dropRewards(PlayerRef p, WorldRef world, Loc center, int level, int oldLevel, int newLevel, CompostState state,
                            double valuableShare) {
     int boneMeal = getBaseBoneMeal(level)
         + Math.max(0, state.consumed / getItemsPerBoneMeal(level))
@@ -539,7 +540,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
         ItemRef reward = rollValuableReward(level);
         dropReward(world, center, reward);
         if (sparkled < 3) {
-          valuableSparkle(center, reward.type());
+          valuableSparkle(p, center, reward.type());
           sparkled++;
         }
       }
@@ -555,8 +556,8 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     return item.data().has(REWARD_KEY);
   }
 
-  private void valuableSparkle(Loc center, Id type) {
-    FxEmitter emitter = fx(center, FxPriority.TRANSITION)
+  private void valuableSparkle(PlayerRef p, Loc center, Id type) {
+    FxEmitter emitter = fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.WAX_ON, 6, 0, 0.3D, 0, 0.4D, 0.02D)
         .sound(Sounds.BLOCK_AMETHYST_CLUSTER_BREAK, 0.5F, 1.7F);
     if (type.equals(Id.minecraft("diamond"))) {

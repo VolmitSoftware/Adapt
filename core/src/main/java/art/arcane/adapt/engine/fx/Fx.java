@@ -7,9 +7,9 @@ import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.engine.world.AdaptServer;
-import art.arcane.adapt.engine.world.PlayerData;
+import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.fx.FxHost;
@@ -31,27 +31,52 @@ public final class Fx {
   private Fx() {
   }
 
-  public static FxEmitter now(ContentComponent owner, Loc location, FxPriority priority) {
+  public static FxEmitter now(ContentComponent owner, Loc location, FxPriority priority, FxKind kind, PlayerRef cause) {
     if (owner == null || location == null || priority == null) {
       return WorldEmitter.NO_OP;
     }
-    return emitter(owner.areParticlesEnabled(), owner.areSoundsEnabled(), color(owner), location.world(), location.x(), location.y(), location.z(), priority);
+    return emitter(particlesAllowed(owner, kind, cause), soundsAllowed(owner, kind, cause), color(owner), location.world(), location.x(), location.y(), location.z(), priority);
   }
 
-  public static FxEmitter now(ContentComponent owner, EntityRef entity, FxPriority priority) {
+  public static FxEmitter now(ContentComponent owner, EntityRef entity, FxPriority priority, FxKind kind, PlayerRef cause) {
     if (owner == null || entity == null || entity.world() == null || priority == null) {
       return WorldEmitter.NO_OP;
     }
     Loc location = entity.location();
-    return emitter(owner.areParticlesEnabled(), owner.areSoundsEnabled(), color(owner), location.world(), location.x(), location.y(), location.z(), priority);
+    return emitter(particlesAllowed(owner, kind, cause), soundsAllowed(owner, kind, cause), color(owner), location.world(), location.x(), location.y(), location.z(), priority);
   }
 
+  /**
+   * Whether an effect of {@code kind} that {@code owner} makes for {@code cause} may draw particles: always for a
+   * functional one; for an aesthetic one while the server's switches, the owner's settings and the causing player's
+   * aesthetic effects preference all allow it.
+   */
+  public static boolean particlesAllowed(ContentComponent owner, FxKind kind, PlayerRef cause) {
+    if (kind == FxKind.FUNCTIONAL) {
+      return true;
+    }
+    AdaptConfig.Effects effects = AdaptConfig.get().getEffects();
+    return (effects == null || effects.isAestheticParticles()) && owner.areParticlesEnabled()
+        && AestheticEffects.allows(cause);
+  }
+
+  /** As {@link #particlesAllowed}, for sounds. */
+  public static boolean soundsAllowed(ContentComponent owner, FxKind kind, PlayerRef cause) {
+    if (kind == FxKind.FUNCTIONAL) {
+      return true;
+    }
+    AdaptConfig.Effects effects = AdaptConfig.get().getEffects();
+    return (effects == null || effects.isAestheticSounds()) && owner.areSoundsEnabled()
+        && AestheticEffects.allows(cause);
+  }
+
+  /** Aesthetic particles for {@code viewer} alone, caused by them, such as the XP sparkle at what they worked on. */
   public static void targeted(PlayerRef viewer, ParticleSpec particle, Loc location, int count, double spreadX, double spreadY, double spreadZ, double speed) {
     if (viewer == null || particle == null || location == null) {
       return;
     }
     AdaptConfig.Effects effects = AdaptConfig.get().getEffects();
-    if (effects != null && !effects.isParticlesEnabled()) {
+    if ((effects != null && !effects.isAestheticParticles()) || !AestheticEffects.allows(viewer)) {
       return;
     }
     FxHost host = host();
@@ -62,11 +87,7 @@ public final class Fx {
     double x = location.x();
     double y = location.y();
     double z = location.z();
-    FxDispatch.Emission emission = FxDispatch.emission(player -> {
-      if (viewerEffectsEnabled(player)) {
-        host.particle(player, particle, x, y, z, count, spreadX, spreadY, spreadZ, speed, false);
-      }
-    }, null);
+    FxDispatch.Emission emission = FxDispatch.emission(player -> host.particle(player, particle, x, y, z, count, spreadX, spreadY, spreadZ, speed, false), null);
     if (!FxViewers.dispatch(viewer, emission) && FxViewers.shouldFallback(viewer)) {
       FxDispatch.dispatch(viewer, emission);
     }
@@ -74,20 +95,16 @@ public final class Fx {
 
   /**
    * Plays {@code sound} at {@code location} for {@code viewer} alone, wherever the viewer snapshot last placed them; for a
-   * player who has just teleported, whom an emitter at their new location would still miss.
+   * player who has just teleported, whom an emitter at their new location would still miss. The viewer is the cause.
    */
-  public static void sound(Adaptation<?> adaptation, PlayerRef viewer, Loc location, Id sound, float volume, float pitch) {
-    if (adaptation == null || viewer == null || location == null || sound == null || !adaptation.areSoundsEnabled()) {
+  public static void sound(Adaptation<?> adaptation, PlayerRef viewer, Loc location, Id sound, float volume, float pitch, FxKind kind) {
+    if (adaptation == null || viewer == null || location == null || sound == null || !soundsAllowed(adaptation, kind, viewer)) {
       return;
     }
     if (FxBudget.densityScalar(FxPriority.TRANSITION) <= 0) {
       return;
     }
-    FxDispatch.Emission emission = FxDispatch.emission(player -> {
-      if (viewerEffectsEnabled(player)) {
-        player.playSound(location, sound, SoundCategory.MASTER, volume, pitch);
-      }
-    }, null);
+    FxDispatch.Emission emission = FxDispatch.emission(player -> player.playSound(location, sound, SoundCategory.MASTER, volume, pitch), null);
     if (!FxViewers.dispatch(viewer, emission) && FxViewers.shouldFallback(viewer)) {
       FxDispatch.dispatch(viewer, emission);
     }
@@ -141,20 +158,6 @@ public final class Fx {
       return WorldEmitter.NO_OP;
     }
     return WorldEmitter.create(world, x, y, z, priority, FxViewers.DEFAULT_CULL_RADIUS, particles, sounds, color);
-  }
-
-  private static boolean viewerEffectsEnabled(PlayerRef viewer) {
-    try {
-      AdaptCore core = AdaptCore.current();
-      AdaptServer server = core == null ? null : core.getAdaptServer();
-      if (server == null) {
-        return true;
-      }
-      PlayerData data = server.getPlayerData(viewer.uuid()).orElse(null);
-      return data != null && data.isEffectsEnabled();
-    } catch (Throwable ignored) {
-      return true;
-    }
   }
 
   private static Map<C, Rgb> buildSkillColors() {

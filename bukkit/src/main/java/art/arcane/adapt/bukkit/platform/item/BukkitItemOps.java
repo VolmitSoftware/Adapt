@@ -1,9 +1,13 @@
 package art.arcane.adapt.bukkit.platform.item;
 
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.bukkit.platform.BukkitConversions;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.bukkit.platform.BukkitResolve;
 import art.arcane.adapt.nms.NMS;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.item.ArmorStats;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.ToolKind;
@@ -11,7 +15,10 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.util.common.compat.PaperApi;
 import art.arcane.adapt.util.common.compat.PaperCompat;
+import com.google.common.collect.Multimap;
 import org.bukkit.Material;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.block.TileState;
 import org.bukkit.enchantments.Enchantment;
@@ -19,7 +26,10 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BlockStateMeta;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Base64;
@@ -114,6 +124,46 @@ public final class BukkitItemOps implements ItemOps {
   @Override
   public Set<ToolKind> toolActions(ItemRef item) {
     return Set.of();
+  }
+
+  @Override
+  public @Nullable EquipmentSlot armorSlot(ItemRef item) {
+    ItemStack stack = BukkitRefs.item(item);
+    if (stack == null || stack.getType().isAir()) {
+      return null;
+    }
+    ItemMeta meta = stack.getItemMeta();
+    org.bukkit.inventory.EquipmentSlot slot = meta != null && meta.hasEquippable() ? meta.getEquippable().getSlot()
+        : stack.getType().getEquipmentSlot();
+    EquipmentSlot worn = slot == null ? null : BukkitConversions.slot(slot);
+    return worn != null && worn.isArmor() ? worn : null;
+  }
+
+  @Override
+  public ArmorStats armorStats(ItemRef item, EquipmentSlot slot) {
+    ItemStack stack = BukkitRefs.item(item);
+    if (stack == null || stack.getType().isAir() || !slot.isArmor()) {
+      return ArmorStats.NONE;
+    }
+    ItemMeta meta = stack.getItemMeta();
+    org.bukkit.inventory.EquipmentSlot worn = BukkitConversions.slot(slot);
+    Multimap<Attribute, AttributeModifier> modifiers = meta != null && meta.hasAttributeModifiers()
+        ? meta.getAttributeModifiers(worn) : stack.getType().getDefaultAttributeModifiers(worn);
+    return new ArmorStats(flat(modifiers, BukkitResolve.attribute(Attributes.ARMOR)),
+        flat(modifiers, BukkitResolve.attribute(Attributes.ARMOR_TOUGHNESS)));
+  }
+
+  private static double flat(@Nullable Multimap<Attribute, AttributeModifier> modifiers, @Nullable Attribute attribute) {
+    if (modifiers == null || attribute == null) {
+      return 0D;
+    }
+    double total = 0D;
+    for (AttributeModifier modifier : modifiers.get(attribute)) {
+      if (modifier.getOperation() == AttributeModifier.Operation.ADD_NUMBER) {
+        total += modifier.getAmount();
+      }
+    }
+    return total;
   }
 
   @Override

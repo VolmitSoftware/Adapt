@@ -113,7 +113,7 @@ public final class TamePackCommand {
     }
     showTargetGlow(p, target, focusTicks, generation);
     Loc origin = p.location().add(0, 1, 0);
-    TamingAlphasCommand.commandFx(owner, origin);
+    TamingAlphasCommand.commandFx(owner, p, origin);
     onCommand.accept(p);
     return true;
   }
@@ -215,7 +215,7 @@ public final class TamePackCommand {
     }
     pet.setTarget(target);
     applyFocusBuffs(pet, focusTicks, amplifier);
-    TamingAlphasCommand.focusFx(owner, pet);
+    TamingAlphasCommand.focusFx(owner, player, pet);
     scheduleFocusRefresh(focus, focusTicks);
   }
 

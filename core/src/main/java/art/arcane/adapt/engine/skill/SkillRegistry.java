@@ -26,6 +26,7 @@ import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.engine.addon.BuildScope;
 import art.arcane.adapt.engine.bridge.ComponentBuilder;
 import art.arcane.adapt.engine.component.ComponentHost;
+import art.arcane.adapt.engine.preference.AestheticEffects;
 import java.util.Set;
 
 import java.util.HashSet;
@@ -75,6 +76,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.protection.ProtectionCheck;
+import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
@@ -86,6 +88,7 @@ import art.arcane.adapt.util.common.scheduling.Tasks;
 import art.arcane.volmlib.util.collection.KMap;
 import art.arcane.volmlib.util.format.Form;
 import art.arcane.volmlib.util.math.M;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.ArrayDeque;
@@ -219,14 +222,18 @@ public class SkillRegistry extends TickedObject {
 
     if (isAdaptActivator) {
       Loc at = clicked.location();
-      SoundPlayer spw = SoundPlayer.of(clicked.world());
-      spw.play(at, Sounds.ITEM_BOOK_PAGE_TURN, 0.5f, 0.72f);
-      spw.play(at, Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.35f, 0.755f);
       AdaptScreens.openSkills(p);
       e.setCancelled(true);
-      Loc burst = at.add(0.5, 1, 0.5);
-      spawnParticle(burst, Particles.CRIT, 25);
-      spawnParticle(burst, Particles.ENCHANT, 12);
+      if (AestheticEffects.allows(p)) {
+        SoundPlayer spw = SoundPlayer.of(clicked.world());
+        spw.play(at, Sounds.ITEM_BOOK_PAGE_TURN, 0.5f, 0.72f);
+        spw.play(at, Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.35f, 0.755f);
+        if (config.getEffects().isAestheticParticles()) {
+          Loc burst = at.add(0.5, 1, 0.5);
+          spawnParticle(burst, Particles.CRIT, 25);
+          spawnParticle(burst, Particles.ENCHANT, 12);
+        }
+      }
     }
 
     if (isLectern) {
@@ -1109,6 +1116,55 @@ public class SkillRegistry extends TickedObject {
     }
     AdaptRecipeBook.Unlock unlock = adaptationRecipeIndex.get(recipe);
     return unlock == null ? 0 : unlock.requiredLevel();
+  }
+
+  /**
+   * The other registered crafting recipes with the same pattern and ingredients as {@code recipe}, such as one
+   * signature's tool registered for both leads. A crafting grid matches only one of them, whichever the server finds.
+   */
+  public List<RecipeSpec> getRecipeTwins(Id recipe) {
+    RecipeSpec matched = recipeSpec(recipe == null ? null : adaptationRecipeIndex.get(recipe));
+    if (matched == null) {
+      return List.of();
+    }
+    List<RecipeSpec> twins = new ArrayList<>(1);
+    for (AdaptRecipeBook.Unlock unlock : adaptationRecipeIndex.values()) {
+      RecipeSpec candidate = unlock.key().equals(recipe) ? null : recipeSpec(unlock);
+      if (candidate != null && sameGrid(matched, candidate)) {
+        twins.add(candidate);
+      }
+    }
+    return twins;
+  }
+
+  private static @Nullable RecipeSpec recipeSpec(@Nullable AdaptRecipeBook.Unlock unlock) {
+    if (unlock == null) {
+      return null;
+    }
+    for (RecipeSpec spec : unlock.adaptation().getRecipes()) {
+      if (spec.key().equals(unlock.key())) {
+        return spec;
+      }
+    }
+    return null;
+  }
+
+  private static boolean sameGrid(RecipeSpec first, RecipeSpec second) {
+    if (first instanceof RecipeSpec.Shaped a && second instanceof RecipeSpec.Shaped b) {
+      return a.shape().equals(b.shape()) && a.ingredients().equals(b.ingredients());
+    }
+    if (first instanceof RecipeSpec.Shapeless a && second instanceof RecipeSpec.Shapeless b) {
+      return ingredientCounts(a.ingredients()).equals(ingredientCounts(b.ingredients()));
+    }
+    return false;
+  }
+
+  private static Map<Ingredient, Integer> ingredientCounts(List<Ingredient> ingredients) {
+    Map<Ingredient, Integer> counts = new HashMap<>();
+    for (Ingredient ingredient : ingredients) {
+      counts.merge(ingredient, 1, Integer::sum);
+    }
+    return counts;
   }
 
   public synchronized boolean isRecipeRegistrationReady() {

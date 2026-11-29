@@ -26,6 +26,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -180,7 +181,7 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
     if (banked) {
       addStat(p, "swords.heirloom-edge.banks", 1);
       xp(p, getConfig().xpPerBank);
-      fx(p.location().add(0, 1, 0), FxPriority.TRANSITION)
+      fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .dustBurst(HEIRLOOM, 6, 0.3D, 1.0F)
           .burst(Particles.TOTEM, 4, 0.3D)
           .chord(Sounds.BLOCK_ANVIL_USE, 0.3F, 1.7F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.3F);

@@ -1,5 +1,7 @@
 package art.arcane.adapt.client;
 
+import art.arcane.adapt.client.assets.ReceivedAssets;
+import art.arcane.adapt.client.items.look.MinecraftItemLookPack;
 import art.arcane.adapt.client.net.ClientTransport;
 import art.arcane.adapt.client.net.MinecraftClientNet;
 import art.arcane.adapt.client.ui.MinecraftUiDraw;
@@ -9,6 +11,7 @@ import art.arcane.adapt.client.ui.MinecraftUiWorld;
 import art.arcane.adapt.mod.AdaptModIdentity;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
@@ -40,8 +43,9 @@ public final class ClientPlatform implements ClientKeys {
                     : new KeyMapping(key.translationKey(), bound.getType(), bound.getValue(), category));
         }
         client = AdaptClient.initialize(new MinecraftUiHost(), this, MinecraftClientNet.create(transport, configDirectory),
-                new MinecraftUiWorld());
+                new MinecraftUiWorld(), (Runnable task) -> Minecraft.getInstance().execute(task));
         client.onTick(MinecraftUiResources.SPRITES::refresh);
+        client.onTick(() -> MinecraftItemLookPack.PACK.tick(ReceivedAssets.SHARED));
     }
 
     private static InputConstants.Key defaultKey(AdaptKey key) {

@@ -22,8 +22,6 @@ public final class ThemedBook {
     private static final int[] STEP4 = {0, 1, 0, -1};
     private static final int SPARK = 0xFFFFF6D8;
     private static final int WISP_TRAIL = 16;
-    private static final int PAPER = UiRamp.PAGE[1];
-
     private final BookGeometry g;
     private final PageTheme theme;
     private final DrawList layer = new DrawList();
@@ -87,14 +85,14 @@ public final class ThemedBook {
     private void background() {
         BookGeometry.Box b = g.book();
         int f = g.fold();
-        layer.fill(b.x0() + 4, b.y0() + 4, b.x1() - 4, b.y1() - 4, PAPER);
+        layer.fill(b.x0() + 4, b.y0() + 4, b.x1() - 4, b.y1() - 4, paper());
         for (BookGeometry.Box p : g.paper()) {
-            layer.fill(p.x0(), p.y0(), p.x1(), p.y1(), owner((p.x0() + p.x1()) / 2).color('4'));
+            layer.fill(p.x0(), p.y0(), p.x1(), p.y1(), owner((p.x0() + p.x1()) / 2).wash());
         }
         if (!g.single()) {
             if (theme.mutated()) {
-                int leadWash = theme.lead().color('4');
-                int partnerWash = theme.partner().color('4');
+                int leadWash = theme.lead().wash();
+                int partnerWash = theme.partner().wash();
                 for (int y = b.y0() + 4; y < b.y1() - 4; y++) {
                     int t = TONGUE[(y - b.y0()) % TONGUE.length];
                     if (t > 0) {
@@ -143,25 +141,25 @@ public final class ThemedBook {
 
     /** A clean parchment sheet: the contrast treatment under all text, its edge a drawn deckle. */
     private void sheet(int x0, int y0, int x1, int y1) {
-        layer.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, PAPER);
+        layer.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, paper());
         for (int x = x0 + 2; x < x1 - 2; x++) {
             if (DECKLE[(x - x0) % DECKLE.length] == 0) {
-                layer.pixel(x, y0, PAPER, false);
+                layer.pixel(x, y0, paper(), false);
             }
         }
         for (int x = x0 + 2; x < x1 - 2; x++) {
             if (DECKLE[(x - x0 + 9) % DECKLE.length] == 0) {
-                layer.pixel(x, y1 - 1, PAPER, false);
+                layer.pixel(x, y1 - 1, paper(), false);
             }
         }
         for (int y = y0 + 2; y < y1 - 2; y++) {
             if (DECKLE[(y - y0 + 5) % DECKLE.length] == 0) {
-                layer.pixel(x0, y, PAPER, true);
+                layer.pixel(x0, y, paper(), true);
             }
         }
         for (int y = y0 + 2; y < y1 - 2; y++) {
             if (DECKLE[(y - y0 + 14) % DECKLE.length] == 0) {
-                layer.pixel(x1 - 1, y, PAPER, true);
+                layer.pixel(x1 - 1, y, paper(), true);
             }
         }
     }
@@ -223,7 +221,7 @@ public final class ThemedBook {
         }
         int k = kit.color('k');
         int a = kit.color('a');
-        int edge = UiRamp.PAGE[5];
+        int edge = UiRamp.page(5);
         if (s.outerLeft()) {
             layer.fill(c.x0(), c.y0(), c.x0() + 1, c.y1() - 1, k);
             layer.fill(c.x0() + 5, c.y0(), c.x0() + 6, b.y1() - 3, a);
@@ -618,7 +616,7 @@ public final class ThemedBook {
         ThemeKit kit = theme.lead();
         int k = kit.color('k');
         int fill = kit.color('a');
-        for (int i = 0; i < 8 && ThemeColor.contrast(UiRamp.GOLD[3], fill) < 5.2; i++) {
+        for (int i = 0; i < 8 && ThemeColor.contrast(UiRamp.gold(3), fill) < 5.2; i++) {
             fill = ThemeColor.lerp(fill, 0xFF000000, 0.15);
         }
         int end = x + width;
@@ -633,7 +631,7 @@ public final class ThemedBook {
 
     /** A slip of paper under a header title that sits on the dyed page, so it keeps the sheets' contrast. */
     public void slip(UiDraw draw, int textX, int y, int textWidth) {
-        UiTome.soft(draw, textX - 3, y + 2, textX + 4 + textWidth, y + 14, PAPER);
+        UiTome.soft(draw, textX - 3, y + 2, textX + 4 + textWidth, y + 14, paper());
     }
 
     /** The ruled divider under a page's header in its owner's kit: the kit's rule tiles and a jewel in its middle. */
@@ -648,5 +646,9 @@ public final class ThemedBook {
         draw.fill(mid - 2, top - 1, mid + 3, top + 4, kit.color('k'));
         draw.fill(mid - 1, top, mid + 2, top + 3, kit.color('p'));
         draw.fill(mid, top + 1, mid + 1, top + 2, kit.color('q'));
+    }
+
+    private static int paper() {
+        return UiRamp.page(1);
     }
 }

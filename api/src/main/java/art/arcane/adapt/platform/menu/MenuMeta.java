@@ -15,7 +15,7 @@ import java.util.Objects;
 @ApiStatus.AvailableSince("1.0.0")
 public final class MenuMeta {
   /** No native presentation hints. */
-  public static final MenuMeta NONE = new MenuMeta(null, null, "", "", null, Map.of());
+  public static final MenuMeta NONE = new MenuMeta(null, null, "", "", null, Map.of(), null);
 
   private final MenuRole role;
   private final String label;
@@ -23,9 +23,10 @@ public final class MenuMeta {
   private final String value;
   private final List<String> description;
   private final Map<ClickKind, String> actions;
+  private final Double progress;
 
   private MenuMeta(MenuRole role, String label, String section, String value, List<String> description,
-                   Map<ClickKind, String> actions) {
+                   Map<ClickKind, String> actions, Double progress) {
     this.role = role;
     this.label = label;
     this.section = section == null ? "" : section;
@@ -38,36 +39,42 @@ public final class MenuMeta {
       }
     }
     this.actions = Collections.unmodifiableMap(copy);
+    this.progress = progress == null || progress.isNaN() ? null : Math.max(0.0, Math.min(1.0, progress));
   }
 
   /** Meta that only sets the role; null lets the client infer it. */
   public static MenuMeta role(MenuRole role) {
-    return new MenuMeta(role, null, "", "", null, Map.of());
+    return new MenuMeta(role, null, "", "", null, Map.of(), null);
   }
 
   /** This meta with a native name, or null to keep the icon name (for names that carry chest-only markers). */
   public MenuMeta withLabel(String newLabel) {
-    return new MenuMeta(role, newLabel, section, value, description, actions);
+    return new MenuMeta(role, newLabel, section, value, description, actions, progress);
   }
 
   /** This meta under a section heading; null becomes empty. */
   public MenuMeta withSection(String newSection) {
-    return new MenuMeta(role, label, newSection, value, description, actions);
+    return new MenuMeta(role, label, newSection, value, description, actions, progress);
   }
 
   /** This meta with a short current value; null becomes empty. */
   public MenuMeta withValue(String newValue) {
-    return new MenuMeta(role, label, section, newValue, description, actions);
+    return new MenuMeta(role, label, section, newValue, description, actions, progress);
   }
 
   /** This meta with native lore replacing the icon lore, or null to keep the lore. */
   public MenuMeta withDescription(List<String> newDescription) {
-    return new MenuMeta(role, label, section, value, newDescription, actions);
+    return new MenuMeta(role, label, section, value, newDescription, actions, progress);
   }
 
   /** This meta naming what each click kind does, an empty label when unnamed; null becomes empty. */
   public MenuMeta withActions(Map<ClickKind, String> newActions) {
-    return new MenuMeta(role, label, section, value, description, newActions);
+    return new MenuMeta(role, label, section, value, description, newActions, progress);
+  }
+
+  /** This meta with a bar filled {@code fraction} (0 to 1, clamped), or null for none. */
+  public MenuMeta withProgress(Double fraction) {
+    return new MenuMeta(role, label, section, value, description, actions, fraction);
   }
 
   /** What the button is, or null to let the client infer it. */
@@ -100,21 +107,26 @@ public final class MenuMeta {
     return actions;
   }
 
+  /** How full the entry's bar is, 0 to 1, or null for no bar. */
+  public Double progress() {
+    return progress;
+  }
+
   @Override
   public boolean equals(Object other) {
     return other instanceof MenuMeta meta && role == meta.role && Objects.equals(label, meta.label)
         && section.equals(meta.section) && value.equals(meta.value) && Objects.equals(description, meta.description)
-        && actions.equals(meta.actions);
+        && actions.equals(meta.actions) && Objects.equals(progress, meta.progress);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(role, label, section, value, description, actions);
+    return Objects.hash(role, label, section, value, description, actions, progress);
   }
 
   @Override
   public String toString() {
     return "MenuMeta[role=" + role + ", label=" + label + ", section=" + section + ", value=" + value
-        + ", description=" + description + ", actions=" + actions + "]";
+        + ", description=" + description + ", actions=" + actions + ", progress=" + progress + "]";
   }
 }

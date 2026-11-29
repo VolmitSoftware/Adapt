@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -86,7 +87,7 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
       return;
     }
 
-    fx(e.entity().location().add(0, 0.5, 0), FxPriority.TRANSITION)
+    fx(e.entity().location().add(0, 0.5, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, e.killer())
         .particle(Particles.SOUL, 8, 0, 0.3D, 0, 0.3D, 0.01D)
         .particle(Particles.ASH, 3, 0, 0.2D, 0, 0.2D, 0.01D)
         .sound(Sounds.BLOCK_SOUL_SAND_BREAK, 0.6f, 0.8f);
@@ -129,7 +130,7 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
       return;
     }
 
-    ExcavationFinds.unearthBones(this, center, roll);
+    ExcavationFinds.unearthBones(this, p, center, roll);
     addStat(p, "excavation.grave-digger.bones-unearthed", 1);
     xp(p, getConfig().xpPerLoot);
   }
@@ -148,7 +149,7 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
     }
 
     BlockStateRef soilData = AdaptApi.platform().host().items().blockState(Id.minecraft("dirt"));
-    timeline(grave.location().add(0, 0.1, 0))
+    timeline(grave.location().add(0, 0.1, 0), FxKind.AESTHETIC, p)
         .duration(10)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(32)
@@ -177,8 +178,8 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
   }
 
 
-  static void unearthFx(Adaptation<?> owner, Loc center, boolean bony) {
-    Fx.now(owner, center, FxPriority.TRANSITION)
+  static void unearthFx(Adaptation<?> owner, Loc center, boolean bony, PlayerRef cause) {
+    Fx.now(owner, center, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
         .particle(Particles.ASH, 8, 0, 0, 0, 0.25D, 0.01D)
         .particle(bony ? Particles.SOUL : Particles.ENCHANT, bony ? 5 : 3, 0, 0.3D, 0, 0.2D, 0.02D)
         .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.7f, 0.8f, Sounds.BLOCK_BONE_BLOCK_BREAK, 0.6f, 1.0f);

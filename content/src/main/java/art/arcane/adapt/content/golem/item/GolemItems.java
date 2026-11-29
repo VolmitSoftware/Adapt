@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.golem.item;
 
-import art.arcane.adapt.api.content.ContentIds;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.item.ExactIngredient;
 import art.arcane.adapt.api.item.ExactItemResolver;
@@ -322,13 +321,51 @@ public final class GolemItems {
   }
 
   private static ItemRef model(GolemItemKind kind, Id base, GolemItemData data) {
-    Id fallback = base;
+    String look = look(kind, base, data);
     return switch (kind) {
-      case DORMANT_GOLEM -> ItemArt.modelled(fallback, MODEL_ROOT, kind.id(), base.path().toLowerCase(Locale.ROOT));
-      case BLANK_RUNE -> ItemArt.modelled(fallback, MODEL_ROOT, GolemItemKind.RUNE.id(), BLANK_RUNE_MODEL);
-      case RUNE -> ItemArt.modelled(fallback, MODEL_ROOT, kind.id(), data.aspect().id());
-      default -> ItemArt.modelled(fallback, MODEL_ROOT, kind.id());
+      case DORMANT_GOLEM -> ItemArt.modelledWithLook(look, base, MODEL_ROOT, kind.id(), base.path().toLowerCase(Locale.ROOT));
+      case BLANK_RUNE -> ItemArt.modelledWithLook(look, base, MODEL_ROOT, GolemItemKind.RUNE.id(), BLANK_RUNE_MODEL);
+      case RUNE -> ItemArt.modelledWithLook(look, base, MODEL_ROOT, kind.id(), data.aspect().id());
+      default -> ItemArt.modelledWithLook(look, base, MODEL_ROOT, kind.id());
     };
+  }
+
+  /** The client mod's look of one golemancy variant, such as {@code golemancy-rune-ember-2}. */
+  private static String look(GolemItemKind kind, Id base, GolemItemData data) {
+    String variant = switch (kind) {
+      case CROOK -> "crook";
+      case BLANK_CORE -> "core-blank";
+      case CORE -> "core-" + data.role().id();
+      case SHATTERED_CORE -> "core-shattered";
+      case BLANK_NODE -> "node-blank";
+      case NODE -> "node-" + data.type().id();
+      case BLANK_RUNE -> "rune-blank";
+      case RUNE -> "rune-" + data.aspect().id() + "-" + data.tier();
+      case DORMANT_GOLEM -> "dormant-" + dormantLook(base);
+      case MASTERWORK_HEART -> "masterwork-heart";
+    };
+    return NAMESPACE + "-" + variant;
+  }
+
+  private static String dormantLook(Id block) {
+    if (IRON_BLOCK.equals(block)) {
+      return GolemBody.IRON.id();
+    }
+    if (SNOW_BLOCK.equals(block)) {
+      return GolemBody.FROST.id();
+    }
+    if (BONE_BLOCK.equals(block)) {
+      return GolemBody.BONE.id();
+    }
+    int stage = COPPER_BLOCKS.indexOf(block);
+    if (stage >= 0) {
+      return GolemBody.COPPER.id() + "-" + stage;
+    }
+    int waxedStage = WAXED_COPPER_BLOCKS.indexOf(block);
+    if (waxedStage >= 0) {
+      return GolemBody.COPPER.id() + "-" + waxedStage + "-waxed";
+    }
+    throw new IllegalArgumentException("Not a dormant golem block: " + block);
   }
 
   private static Id modelType(GolemItemKind kind, Id base, GolemItemData data) {
@@ -342,7 +379,7 @@ public final class GolemItems {
       case BLANK_CORE, CORE, SHATTERED_CORE -> FIREWORK_STAR;
       case BLANK_NODE -> Id.minecraft("clay_ball");
       case NODE -> Id.minecraft("brick");
-      case BLANK_RUNE -> ContentIds.itemOr(Id.minecraft("scrape_pottery_sherd"), Id.minecraft("plenty_pottery_sherd"));
+      case BLANK_RUNE -> Id.minecraft("plenty_pottery_sherd");
       case MASTERWORK_HEART -> Id.minecraft("heart_of_the_sea");
       case RUNE -> throw new IllegalArgumentException("Runes use the pottery sherd of their aspect");
       case DORMANT_GOLEM -> throw new IllegalArgumentException("Dormant golems use the block of the packed golem");
@@ -351,7 +388,7 @@ public final class GolemItems {
 
   private static Id runeBase(GolemRuneType aspect) {
     return switch (Objects.requireNonNull(aspect)) {
-      case SWIFTNESS -> ContentIds.itemOr(Id.minecraft("guster_pottery_sherd"), Id.minecraft("explorer_pottery_sherd"));
+      case SWIFTNESS -> Id.minecraft("explorer_pottery_sherd");
       case MIGHT -> Id.minecraft("arms_up_pottery_sherd");
       case EMBER -> Id.minecraft("burn_pottery_sherd");
       case TIDE -> Id.minecraft("angler_pottery_sherd");

@@ -130,15 +130,15 @@ public final class AdaptationScreen extends AdaptScreen {
         confirmButton = actionRow.add(new Button(CONFIRM, "", Button.Style.PRIMARY, this::confirm));
         costChip = actionRow.add(new StatChip("stat:cost", SkillsScreen.KNOWLEDGE_ICON, "", ""));
         powerChip = actionRow.add(new StatChip("stat:power-cost", SkillsScreen.POWER_ICON, "", ""));
-        debugTag = actionRow.add(new Tag("tag:debug", ScreenText.DEBUG_TAG.text(), Palette.LOCK));
+        debugTag = actionRow.add(new Tag("tag:debug", ScreenText.DEBUG_TAG.text(), Palette.lock()));
         debugTag.setTooltip(new Tooltip(ScreenText.DEBUG.text(), List.of("§7" + ScreenText.DEBUG_TIP.text())));
         refund = actionRow.add(new StatChip("stat:refund", SkillsScreen.KNOWLEDGE_ICON, "", ""));
-        refund.setValueColor(Palette.GOOD);
+        refund.setValueColor(Palette.good());
         powerRefund = actionRow.add(new StatChip("stat:power-refund", SkillsScreen.POWER_ICON, "", ""));
-        powerRefund.setValueColor(Palette.GOOD);
+        powerRefund.setValueColor(Palette.good());
         unlearnButton = actionRow.add(new Button(UNLEARN, "", Button.Style.NORMAL, this::unlearnTop));
         cancelButton = actionRow.add(new Button(CANCEL, ScreenText.CANCEL.text(), Button.Style.NORMAL, this::cancel));
-        permanentTag = actionRow.add(new Tag("tag:permanent", ScreenText.PERMANENT.text(), Palette.LOCK));
+        permanentTag = actionRow.add(new Tag("tag:permanent", ScreenText.PERMANENT.text(), Palette.lock()));
         permanentTag.setTooltip(new Tooltip(ScreenText.PERMANENT.text(), List.of("§7" + ScreenText.PERMANENT_TIP.text())));
         preferences = new PreferencePanel("preferences", new PreferencePanel.Actions() {
             @Override
@@ -401,7 +401,7 @@ public final class AdaptationScreen extends AdaptScreen {
         if (!open) {
             notice.setText(!ready ? (catalog == null || player == null ? ScreenText.WAITING.text() : ScreenText.UNAVAILABLE.text())
                     : adaptation.enabled() ? ScreenText.DENIED.text() : ScreenText.DISABLED.text());
-            notice.setColor(ready ? Palette.LOCK : 0);
+            notice.setColor(ready ? Palette.lock() : 0);
             offer = null;
             shown = 0;
             if (ready) {
@@ -664,12 +664,12 @@ public final class AdaptationScreen extends AdaptScreen {
             LearnRules.LearnCheck check = LearnRules.learn(catalog, player, adaptation, target, keptBy);
             powerChip.setVisible(!check.free() && check.powerCost() > 0);
             costChip.set(SkillsScreen.KNOWLEDGE_ICON, costText(check), "")
-                    .setValueColor(check.free() ? Palette.GOOD : check.knowledge() < check.knowledgeCost() ? Palette.BAD : 0);
+                    .setValueColor(check.free() ? Palette.good() : check.knowledge() < check.knowledgeCost() ? Palette.bad() : 0);
             costChip.setTooltip(new Tooltip(ScreenText.KNOWLEDGE_COST.text(ScreenText.number(check.knowledgeCost())),
                     List.of("§7" + ScreenText.KNOWLEDGE_SKILL_TIP.text(), "§b" + ScreenText.number(check.knowledge()) + " §7"
                             + ScreenText.KNOWLEDGE.text())));
             powerChip.set(SkillsScreen.POWER_ICON, Integer.toString(check.powerCost()), "")
-                    .setValueColor(!check.free() && check.freePower() < check.powerCost() ? Palette.BAD : 0);
+                    .setValueColor(!check.free() && check.freePower() < check.powerCost() ? Palette.bad() : 0);
             powerChip.setTooltip(new Tooltip(ScreenText.POWER_COST.text(check.powerCost()),
                     List.of("§7" + ScreenText.POWER_TIP.text(check.freePower(), player.header().powerMax()))));
             List<String> requirements = new ArrayList<>();
@@ -691,7 +691,7 @@ public final class AdaptationScreen extends AdaptScreen {
             return;
         }
         LearnRules.UnlearnCheck check = LearnRules.unlearn(catalog, player, adaptation, offer.target(), keptBy);
-        costChip.set(SkillsScreen.KNOWLEDGE_ICON, refundText(check.refund()), "").setValueColor(Palette.GOOD);
+        costChip.set(SkillsScreen.KNOWLEDGE_ICON, refundText(check.refund()), "").setValueColor(Palette.good());
         costChip.setTooltip(Tooltip.of(LearnText.refund(check)));
         confirmButton.setText(unlearnLabel(level, offer.target()));
         confirmButton.setStyle(Button.Style.DESTRUCTIVE);
@@ -987,7 +987,7 @@ public final class AdaptationScreen extends AdaptScreen {
             for (String line : levels.get(selected)) {
                 String mark = mark(line);
                 int indent = mark.isEmpty() ? 0 : INDENT;
-                int color = mark.equals("*") ? Palette.MUTED : frame.theme().text();
+                int color = mark.equals("*") ? Palette.muted() : frame.theme().text();
                 if (!mark.isEmpty()) {
                     draw.text(mark, x, top, color, false);
                 }
@@ -1045,7 +1045,7 @@ public final class AdaptationScreen extends AdaptScreen {
             } else {
                 UiTome.lock(draw, box.x() + 1, box.y());
             }
-            draw.wrappedText(text, box.x() + LOCK_ROOM, box.y(), Math.max(1, box.width() - LOCK_ROOM), met ? frame.theme().text() : Palette.LOCK,
+            draw.wrappedText(text, box.x() + LOCK_ROOM, box.y(), Math.max(1, box.width() - LOCK_ROOM), met ? frame.theme().text() : Palette.lock(),
                     false);
         }
     }
@@ -1110,8 +1110,8 @@ public final class AdaptationScreen extends AdaptScreen {
             UiRect box = bounds();
             int color = switch (note.tone()) {
                 case INFO -> frame.theme().textMuted();
-                case SHORT -> Palette.BAD;
-                case LOCK -> Palette.LOCK;
+                case SHORT -> Palette.bad();
+                case LOCK -> Palette.lock();
             };
             int indent = note.tone() == Tone.LOCK ? LOCK_ROOM : 0;
             if (indent > 0) {

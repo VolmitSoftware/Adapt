@@ -113,7 +113,7 @@ final class SpreadBanner extends UiNode {
         int half = Math.min(room / 2, contentWidth / 2 + PLATE_PAD + RULE_REACH);
         int left = fold - half;
         int right = fold + half;
-        UiTome.soft(draw, left, top, right, bottom, UiRamp.PAGE[1]);
+        UiTome.soft(draw, left, top, right, bottom, UiRamp.page(1));
         UiTome.softEdge(draw, left, top, right - left, bottom - top, UiRamp.alpha(UiTome.GILT, 0x90));
     }
 

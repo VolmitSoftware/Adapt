@@ -8,6 +8,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -180,7 +181,7 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
     attributes.apply(p, getId().toString(), SLOT_SLOW, Attributes.MOVEMENT_SPEED, -getSpeedPenalty(level), AttributeOperation.ADD_MULTIPLIED_TOTAL);
     if (entering) {
       HudStatus.toggle(p.uuid(), this, true);
-      fx(p, FxPriority.TRANSITION)
+      fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .ring(Particles.CLOUD, 0.55D, 8, 0.05D)
           .sound(Sounds.BLOCK_CHAIN_PLACE, 0.35F, 0.7F);
     }
@@ -190,7 +191,7 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
     AdaptAttributeService.get().removeAll(p, getId().toString());
     if (planted.remove(p.uuid()) != null) {
       HudStatus.clear(p.uuid(), this, HudGlyph.TOGGLE);
-      fx(p, FxPriority.TRANSITION)
+      fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .ring(Particles.CLOUD, 0.55D, 6, 0.05D)
           .sound(Sounds.BLOCK_CHAIN_BREAK, 0.3F, 1.25F);
     }

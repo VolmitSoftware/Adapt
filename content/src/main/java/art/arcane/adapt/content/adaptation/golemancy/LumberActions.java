@@ -48,7 +48,7 @@ final class LumberActions {
   void fell(GolemContext golem, LumberTrees.Tree tree, List<LumberTrees.Part> parts) {
     List<ItemRef> drops = remove(golem.world(), parts);
     stow(golem, tree, golem.withBonusYield(drops));
-    LumberFeedback.play(core, center(golem, parts.getFirst()), tree.nether() ? LumberFeedback.Kind.FELL_STEM : LumberFeedback.Kind.FELL);
+    LumberFeedback.play(core, golem.owner(), center(golem, parts.getFirst()), tree.nether() ? LumberFeedback.Kind.FELL_STEM : LumberFeedback.Kind.FELL);
   }
 
   int sweep(GolemContext golem, TreeView view, LumberTrees.Tree tree, List<LumberTrees.Part> leaves, int from) {
@@ -76,7 +76,7 @@ final class LumberActions {
     }
     if (first != null) {
       stow(golem, tree, golem.withBonusYield(drops));
-      LumberFeedback.play(core, center(golem, first), LumberFeedback.Kind.SWEEP);
+      LumberFeedback.play(core, golem.owner(), center(golem, first), LumberFeedback.Kind.SWEEP);
     }
     return index;
   }
@@ -108,7 +108,7 @@ final class LumberActions {
     for (LumberTrees.Part spot : spots) {
       golem.world().blockAt(spot.x(), spot.y(), spot.z()).setType(sapling, true);
     }
-    LumberFeedback.play(core, center(golem, tree.base()), tree.nether() ? LumberFeedback.Kind.PLANT_FUNGUS : LumberFeedback.Kind.PLANT);
+    LumberFeedback.play(core, golem.owner(), center(golem, tree.base()), tree.nether() ? LumberFeedback.Kind.PLANT_FUNGUS : LumberFeedback.Kind.PLANT);
     return true;
   }
 

@@ -114,7 +114,7 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
   }
 
   private double verticalDelta(PlayerRef p) {
-    return p.velocity().y();
+    return p.movement().y();
   }
 
   private double getGravityBoost(int level) {

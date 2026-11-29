@@ -83,11 +83,11 @@ public final class ExcavationShaft {
       AdaptApi.scheduler().runEntity(player, () -> dig(player, block, pitch, durabilityCost), delay);
     }
 
-    AdaptApi.scheduler().runAt(floor, () -> bottomOut(floor, floorData), (size * interval) + interval);
+    AdaptApi.scheduler().runAt(floor, () -> bottomOut(player, floor, floorData), (size * interval) + interval);
   }
 
-  private void bottomOut(Loc floor, BlockStateRef floorData) {
-    ExcavationBurrow.bottomOutFx(owner, floor, floorData);
+  private void bottomOut(PlayerRef player, Loc floor, BlockStateRef floorData) {
+    ExcavationBurrow.bottomOutFx(owner, floor, floorData, player);
   }
 
   /** Digs one block of the shaft; false when it is no longer diggable or the shovel cannot pay. */
@@ -120,7 +120,7 @@ public final class ExcavationShaft {
 
     applyDurability(player, hand, durabilityCost);
     onDug.accept(player, block);
-    ExcavationBurrow.digFx(owner, block.center(), data, pitch);
+    ExcavationBurrow.digFx(owner, block.center(), data, pitch, player);
     return true;
   }
 

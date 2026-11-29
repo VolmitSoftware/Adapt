@@ -5,6 +5,7 @@ import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.bukkit.platform.BukkitText;
 import art.arcane.adapt.pack.manifest.PackManifest;
 import art.arcane.adapt.pack.surface.SlotLook;
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.pack.text.PackInk;
 import art.arcane.adapt.platform.menu.MenuIcon;
 import art.arcane.adapt.platform.value.Id;
@@ -174,11 +175,12 @@ final class PackItems {
   }
 
   /**
-   * The text of one tooltip line: on a pack frame in the text ink wherever it names no colour (see
+   * The text of one tooltip line: on a pack frame in the look's tone, in the text ink wherever it names no colour (see
    * {@link PackInk#tooltip}), else as it is.
    */
   static String text(String markup, SlotLook look) {
-    return look == null || look.tooltipStyle() == null ? markup : PackInk.tooltip(BukkitText.legacy(markup));
+    return look == null || look.tooltipStyle() == null ? markup
+        : PageTone.call(look.tone(), () -> PackInk.tooltip(BukkitText.legacy(markup)));
   }
 
   private static ItemStack base(MenuIcon icon, SlotLook look) {

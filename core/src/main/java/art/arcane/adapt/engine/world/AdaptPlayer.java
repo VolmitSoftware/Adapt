@@ -31,7 +31,6 @@ import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.notification.AdvancementNotification;
 import art.arcane.adapt.engine.notification.Notifier;
 import art.arcane.adapt.engine.protection.RegionGrantRuntime;
-import art.arcane.adapt.engine.protection.RegionPolicyService;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.tick.TickedObject;
@@ -78,6 +77,7 @@ import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 public class AdaptPlayer extends TickedObject {
   private static final long UPDATE_INTERVAL_MS = 1_000L;
   private static final long SAVE_INTERVAL_MS = 60_000L;
+  static final long LEVEL_UP_BURST_INTERVAL_MS = 2_000L;
   private static final long SPATIAL_INTERVAL_MS = 500L;
   private static final long MIN_TICK_INTERVAL_MS = 50L;
   private static final long RETIRED_RETENTION_MS = 60_000L;
@@ -101,6 +101,7 @@ public class AdaptPlayer extends TickedObject {
   private final AtomicReference<CompletableFuture<Void>> pendingCheckpoint = new AtomicReference<>();
   private final AtomicLong checkpointWrites = new AtomicLong();
   private volatile FxPosition fxPosition;
+  private final BurstThrottle levelUpBursts = new BurstThrottle(LEVEL_UP_BURST_INTERVAL_MS);
   private Notifier not;
   private Notifier actionBarNotifier;
   private AdvancementHandler advancementHandler;
@@ -929,6 +930,14 @@ public class AdaptPlayer extends TickedObject {
     queueDelete(uuid, local);
   }
 
+  /**
+   * Whether a skill level-up burst may draw now; at most one per {@link #LEVEL_UP_BURST_INTERVAL_MS}, so a mass XP gain
+   * that levels several skills at once draws a single burst.
+   */
+  public boolean takeLevelUpBurst(long now) {
+    return levelUpBursts.take(now);
+  }
+
   public boolean shouldUnload() {
     return shouldUnload(M.ms(), runtimeReady);
   }
@@ -961,9 +970,7 @@ public class AdaptPlayer extends TickedObject {
       long now = M.ms();
       Loc playerLocation = null;
       if (now >= nextUpdateAt) {
-        if (data.isEffectsEnabled() || RegionPolicyService.isActive()) {
-          playerLocation = capturePosition();
-        }
+        playerLocation = capturePosition();
         RegionGrantRuntime.refresh(this, playerLocation);
         getData().update(this);
         placeholderPort().publishPlayer(this);
@@ -1041,13 +1048,11 @@ public class AdaptPlayer extends TickedObject {
   public void loggedIn() {
     try (LanguageAudience.Scope audience = LanguageAudience.open(player == null ? null : player.uuid())) {
       lastSeen = M.ms();
-      if (data.isEffectsEnabled()) {
-        Tasks.runEntity(player, () -> {
-          if (runtimeReady) {
-            capturePosition();
-          }
-        });
-      }
+      Tasks.runEntity(player, () -> {
+        if (runtimeReady) {
+          capturePosition();
+        }
+      });
       if (loginStatReconciliationComplete.compareAndSet(false, true)) {
         reconcileStatTrackers();
       }

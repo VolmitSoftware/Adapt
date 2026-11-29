@@ -8,8 +8,8 @@ public final class UiContrast {
     public static final double TEXT = 4.5;
     /** WCAG AA for graphics such as icons and control edges. */
     public static final double GRAPHIC = 3.0;
-    /** The paper shade a pale icon's plate starts from before it is darkened. */
-    private static final int SHADE = UiRamp.PAGE[4];
+    /** Relative luminance above which a colour counts as light, so a colour kept apart from it is darkened. */
+    private static final double LIGHT = 0.18;
 
     private UiContrast() {
     }
@@ -42,21 +42,27 @@ public final class UiContrast {
 
     /**
      * A plate to put behind an icon of mean luminance {@code icon} drawn on {@code backdrop}, or 0 when it needs none: art
-     * paler than the paper gets a warm shade dark enough to reach {@link #GRAPHIC} against it. Art darker than the paper
-     * reads on it through its own outline and gets none, as does unknown luminance (below 0).
+     * that fades into the paper gets a paper shade moved away from it until it reaches {@link #GRAPHIC}. On light paper
+     * art darker than the paper reads through its own outline and gets none; on dark paper every icon is drawn for light
+     * paper, so any that comes too close gets one. Unknown luminance (below 0) gets none.
      */
     public static int iconPlate(double icon, int backdrop) {
-        if (icon < 0.0 || icon <= luminance(backdrop) || ratio(icon, luminance(backdrop)) >= GRAPHIC) {
+        double paper = luminance(backdrop);
+        if (icon < 0.0 || paper >= LIGHT && icon <= paper || ratio(icon, paper) >= GRAPHIC) {
             return 0;
         }
-        return darkenFor(SHADE, grey(icon), GRAPHIC);
+        return against(UiRamp.page(4), grey(icon), GRAPHIC);
     }
 
-    /** {@code color} darkened toward black until {@code text} reaches {@code minimum} on it; opaque. */
-    public static int darkenFor(int color, int text, double minimum) {
+    /**
+     * {@code color} moved away from {@code other} until {@code other} reaches {@code minimum} on it, opaque: toward black
+     * when {@code other} is light, toward white when it is dark.
+     */
+    public static int against(int color, int other, double minimum) {
+        int target = luminance(other) >= LIGHT ? 0xFF000000 : 0xFFFFFFFF;
         int shade = color | 0xFF000000;
-        for (int step = 0; step < 20 && ratio(shade, text) < minimum; step++) {
-            shade = UiEase.mix(shade, 0xFF000000, 0.12F);
+        for (int step = 0; step < 20 && ratio(shade, other) < minimum; step++) {
+            shade = UiEase.mix(shade, target, 0.12F);
         }
         return shade;
     }

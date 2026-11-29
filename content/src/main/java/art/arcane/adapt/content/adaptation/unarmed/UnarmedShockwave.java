@@ -66,7 +66,7 @@ public final class UnarmedShockwave {
   /** Plays the wave and pushes its targets. Call it on the thread that owns {@code wave.origin()}. */
   public void release(Wave wave) {
     List<LivingRef> candidates = collectCandidates(wave);
-    UnarmedShockwaveClap.waveFx(owner, wave.origin(), wave.look(), wave.range());
+    UnarmedShockwaveClap.waveFx(owner, wave.player(), wave.origin(), wave.look(), wave.range());
     if (candidates.isEmpty()) {
       return;
     }
@@ -145,7 +145,7 @@ public final class UnarmedShockwave {
     to = to.multiply(1D / Math.sqrt(lengthSquared));
     target.setVelocity(target.velocity().multiply(0.2D).add(to.multiply(batch.wave.force()).withY(batch.wave.upwardForce())));
     if (batch.claimTargetFx()) {
-      UnarmedShockwaveClap.impactFx(owner, targetLocation);
+      UnarmedShockwaveClap.impactFx(owner, batch.player, targetLocation);
     }
     batch.complete();
   }

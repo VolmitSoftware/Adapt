@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.DeathSave;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -218,17 +219,17 @@ public class RiftVoidSkin extends SimpleAdaptation<RiftVoidSkin.Config> implemen
   }
 
   public static void escapeFx(Adaptation<?> owner, PlayerRef p, Loc origin, Loc destination) {
-    Fx.now(owner, origin, FxPriority.TRANSITION)
+    Fx.now(owner, origin, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .dome(Particles.ENCHANT, 1.1, 16)
         .particle(Particles.WITCH, 10, 0, 1.0, 0, 0.4, 0.02)
         .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 0.8f, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5f, 1.2f);
-    Fx.now(owner, destination, FxPriority.TRANSITION)
+    Fx.now(owner, destination, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .ring(Particles.END_ROD, 0.8, 12, 0.1)
         .particle(Particles.REVERSE_PORTAL, 8, 0, 1.0, 0, 0.3, 0.04)
         .except(p)
         .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.3f, Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.5f, 1.1f);
-    Fx.sound(owner, p, destination, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.3f);
-    Fx.sound(owner, p, destination, Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.5f, 1.1f);
+    Fx.sound(owner, p, destination, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.3f, FxKind.AESTHETIC);
+    Fx.sound(owner, p, destination, Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.5f, 1.1f, FxKind.AESTHETIC);
   }
 
   @ConfigDescription("Any lethal damage blinks you to a nearby safe spot, or the current world's spawn when none exists, with brief resistance for one ender pearl.")

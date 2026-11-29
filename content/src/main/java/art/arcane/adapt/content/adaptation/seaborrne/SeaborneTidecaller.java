@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -260,7 +261,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
       Loc launch = p.location();
       int fan = (int) Math.min(20L, 12L + Math.round(dashDistance));
 
-      fx(launch.add(0D, 1.0D, 0D), FxPriority.GAMEPLAY)
+      fx(launch.add(0D, 1.0D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
           .trail(Particles.SPLASH, direction.x(), direction.y(), direction.z(), Math.min(4.0D, dashDistance * 0.4D), fan)
           .particle(Particles.BUBBLE, 10, 0D, 0.2D, 0D, 0.35D, 0.05D)
           .ring(Particles.BUBBLE, 0.6D, 6, 0.0D)
@@ -270,7 +271,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
         applyVelocityDash(p, direction, level);
         Loc target = p.location()
             .add(direction.multiply(Math.max(0.35D, dashDistance * 0.35D)));
-        timeline(p)
+        timeline(p, FxKind.AESTHETIC, p)
             .duration(8)
             .priority(FxPriority.TRAIL)
             .cullRadius(32)
@@ -358,7 +359,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
     }
     Loc actualTarget = p.location();
     applyDashMomentum(p, origin, actualTarget);
-    fx(origin.add(0D, 1.0D, 0D), FxPriority.TRAIL)
+    fx(origin.add(0D, 1.0D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, p)
         .line(Particles.BUBBLE, actualTarget.x(), actualTarget.y() + 1.0D, actualTarget.z(), 12)
         .line(Particles.SPLASH, actualTarget.x(), actualTarget.y() + 1.0D, actualTarget.z(), 8);
     finishSuccessfulDash(p, actualTarget, wasSwimming, dashDistance, level);
@@ -369,11 +370,11 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
     preserveSwimStateAfterDash(p, wasSwimming);
 
     double arrivalRadius = Math.min(1.6D, 0.6D + (dashDistance * 0.08D));
-    fx(target.add(0D, 1.0D, 0D), FxPriority.GAMEPLAY)
+    fx(target.add(0D, 1.0D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .particle(Particles.SPLASH, 24, 0D, 0D, 0D, 0.35D, 0.08D)
         .particle(Particles.BUBBLE, 14, 0D, 0D, 0D, 0.4D, 0.05D)
         .chord(Sounds.ENTITY_DOLPHIN_SPLASH, 0.65F, 1.15F, Sounds.ENTITY_PLAYER_SPLASH, 0.5F, 1.1F);
-    timeline(target)
+    timeline(target, FxKind.AESTHETIC, p)
         .duration(6)
         .priority(FxPriority.TRANSITION)
         .cullRadius(32)

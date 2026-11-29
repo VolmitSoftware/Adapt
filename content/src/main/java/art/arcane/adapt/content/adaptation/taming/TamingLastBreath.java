@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -44,6 +45,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 public class TamingLastBreath extends SimpleAdaptation<TamingLastBreath.Config> {
   public static final Id ID = Id.adapt("tame/last_breath");
@@ -107,15 +109,15 @@ public class TamingLastBreath extends SimpleAdaptation<TamingLastBreath.Config> 
   }
 
 
-  static void saveFx(Adaptation<?> owner, LivingRef pet) {
-    Fx.now(owner, pet.location().add(0, 1, 0), FxPriority.COMBAT)
+  static void saveFx(Adaptation<?> owner, PlayerRef p, LivingRef pet) {
+    Fx.now(owner, pet.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .burst(Particles.TOTEM, 24, 0.4D)
         .column(Particles.VILLAGER_HAPPY, 6, 1.4D)
         .chord(Sounds.ITEM_TOTEM_USE, 0.7F, 1.2F, Sounds.ENTITY_WOLF_WHINE, 0.6F, 1.4F);
   }
 
-  static void arrivalFx(Adaptation<?> owner, Loc destination) {
-    Fx.now(owner, destination, FxPriority.TRANSITION)
+  static void arrivalFx(Adaptation<?> owner, @Nullable PlayerRef p, Loc destination) {
+    Fx.now(owner, destination, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .dome(Particles.PORTAL, 0.6D, 8)
         .particle(Particles.VILLAGER_HAPPY, 4, 0, 0.5D, 0, 0.4D, 0)
         .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.4F, Sounds.ENTITY_WOLF_PANT, 0.6F, 1.3F);

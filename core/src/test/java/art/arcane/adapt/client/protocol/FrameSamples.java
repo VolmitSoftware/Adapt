@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.protocol;
 
 import art.arcane.adapt.engine.notification.HudSlot;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.IconRef;
@@ -51,7 +52,7 @@ final class FrameSamples {
     frames.put("server-catalog", new ServerFrame.Catalog(catalog()));
     frames.put("server-player", new ServerFrame.Player(player()));
     frames.put("server-player-update", new ServerFrame.PlayerUpdate(new PlayerDelta(
-        new PlayerHeader(13, 0.25D, 5, 13, 2L, false),
+        new PlayerHeader(13, 0.25D, 5, 13, 2L),
         List.of(new SkillLineView("agility", 150D, 4, 0.5D, 25D, 3L)),
         Map.of("adapt:agility/wall_jump", 0),
         List.of(new PreferenceValue(new PreferenceKey(PreferenceOwner.SKILL, "agility", "enabled"), "OFF")),
@@ -62,6 +63,10 @@ final class FrameSamples {
     frames.put("server-panel-open", new ServerFrame.PanelOpen(panel()));
     frames.put("server-panel-update", new ServerFrame.PanelUpdate(panel()));
     frames.put("server-panel-close", new ServerFrame.PanelClose(300));
+    frames.put("server-panel-open-dressed", new ServerFrame.PanelOpen(panel().withDress(new PanelDress("adapt:discovery", Map.of(13, 0.5, 14, 1.0)))));
+    frames.put("server-panel-update-dressed", new ServerFrame.PanelUpdate(panel().withDress(PanelDress.PLAIN)));
+    frames.put("server-skin-open", new ServerFrame.SkinOpen(skin()));
+    frames.put("server-skin-update", new ServerFrame.SkinUpdate(skin()));
     frames.put("server-hud-publish", new ServerFrame.HudPublish("adapt:xp", -5, 3000L,
         List.of(HudSlot.LEFT, HudSlot.RIGHT), "§b+12 Agility"));
     frames.put("server-hud-clear", new ServerFrame.HudClear("adapt:xp"));
@@ -137,11 +142,14 @@ final class FrameSamples {
     frames.put("client-set-preference", new ClientFrame.SetPreference(PreferenceOwner.ADAPTATION, "adapt:rift/blink",
         "momentum", "STOP"));
     frames.put("client-reset-preference", new ClientFrame.ResetPreference(PreferenceOwner.SKILL, "agility"));
+    frames.put("client-set-player-preference", new ClientFrame.SetPreference(PreferenceOwner.PLAYER, "",
+        "aesthetic-effects", "OFF"));
     frames.put("client-open", new ClientFrame.Open(new Route.Skill("agility")));
     frames.put("client-open-skills", new ClientFrame.Open(new Route.Skills()));
     frames.put("client-panel-click", new ClientFrame.PanelClick(300, 4, 13, ClickKind.SHIFT_RIGHT));
     frames.put("client-panel-input", new ClientFrame.PanelInput(300, 4, 22, "über 64"));
     frames.put("client-panel-closed", new ClientFrame.PanelClosed(300));
+    frames.put("client-skin-input", new ClientFrame.SkinInput(301, 3, "logs"));
     frames.put("client-jump-key", new ClientFrame.JumpKey(true));
     frames.put("client-mutate", new ClientFrame.Mutate("swords"));
     frames.put("client-mutation-request", new ClientFrame.MutationRequest("swords", "stealth", true));
@@ -210,17 +218,22 @@ final class FrameSamples {
         List.of(enabled),
         List.of(wallJump)
     );
-    return new CatalogView(42L, "en_US", List.of(agility));
+    PreferenceView aesthetic = new PreferenceView("aesthetic-effects", "Aesthetic effects", "ON", List.of(
+        new PreferenceChoiceView("ON", "On", IconRef.item("minecraft:lime_stained_glass_pane"), 1),
+        new PreferenceChoiceView("OFF", "Off", IconRef.item("minecraft:red_stained_glass_pane"), 1)
+    ), false);
+    return new CatalogView(42L, "en_US", List.of(agility), List.of(aesthetic));
   }
 
   static PlayerView player() {
     return new PlayerView(
-        new PlayerHeader(12, 0.5D, 3, 12, 1L, true),
+        new PlayerHeader(12, 0.5D, 3, 12, 1L),
         List.of(new SkillLineView("agility", 100D, 3, 0.25D, 50D, 2L)),
         Map.of("adapt:agility/wall_jump", 2, "adapt:agility/super_jump", 1),
         List.of(
             new PreferenceValue(new PreferenceKey(PreferenceOwner.SKILL, "agility", "enabled"), "ON"),
-            new PreferenceValue(new PreferenceKey(PreferenceOwner.ADAPTATION, "adapt:agility/wall_jump", "enabled"), "ON")
+            new PreferenceValue(new PreferenceKey(PreferenceOwner.ADAPTATION, "adapt:agility/wall_jump", "enabled"), "ON"),
+            new PreferenceValue(new PreferenceKey(PreferenceOwner.PLAYER, "", "aesthetic-effects"), "OFF")
         ),
         new PlayerAccess(true, true, false, List.of("agility"),
             Map.of("agility", List.of(List.of("adapt:agility/wall_jump"), List.of("adapt:agility/super_jump")), "rift", List.of()))
@@ -240,5 +253,15 @@ final class FrameSamples {
                 "FAST", null, List.of(new TileAction(ClickKind.LEFT, "Next"), new TileAction(ClickKind.RIGHT, "Previous"))),
             new PanelTile(22, PLAIN_ICON, 64, "Back", List.of(), false, null, TileRole.NAVIGATION, "", "", null, List.of())
         ));
+  }
+
+  static SkinView skin() {
+    MenuSkin skin = MenuSkin.builder("golemancy:golem", "golemancy")
+        .panel(new MenuSkin.Panel(0, 2, 3, 1, "Cores", MenuSkin.Tone.WARNING))
+        .label(1, 0, 3, "Working", MenuSkin.Tone.ACTIVE, MenuSkin.Align.LEFT)
+        .cell(19, new MenuSkin.Cell(MenuSkin.Role.SOCKET, MenuSkin.Tone.WARNING, "core"))
+        .cell(37, MenuSkin.Cell.of(MenuSkin.Role.STORE))
+        .field(3, 0, 5).build();
+    return new SkinView(301, 5, skin, List.of(new SkinView.SkinField(skin.fields().get(0), "logs")));
   }
 }

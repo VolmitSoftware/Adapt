@@ -4,6 +4,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -120,7 +121,7 @@ public class FateWeaver extends SkillUpgrade<FateWeaver.Config> {
     e.setCancelled(true);
     addStat(p, "enchanting.fate-weaver.rerolls", 1);
     cue(p, MutationCue.WORK);
-    fx(tableTop, FxPriority.TRANSITION)
+    fx(tableTop, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .dome(Particles.ENCHANT, 1.4D, 12 + (getShelfPower(level) * 2))
         .particle(Particles.PORTAL, 10, 0, 0.4D, 0, 0.6D, 0.1D);
   }

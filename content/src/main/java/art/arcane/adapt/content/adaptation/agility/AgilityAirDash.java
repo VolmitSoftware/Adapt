@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -220,7 +221,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
 
 
   static void dashFx(Adaptation<?> owner, PlayerRef p, Vec3 direction) {
-    Fx.now(owner, p.location(), FxPriority.GAMEPLAY)
+    Fx.now(owner, p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .trail(Particles.CLOUD, -direction.x(), 0.05D, -direction.z(), 1.2D, 8)
         .ring(Particles.CRIT, 0.6D, 8, 0.1D)
         .chord(Sounds.ENTITY_PHANTOM_FLAP, 0.6F, 1.4F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.6F);

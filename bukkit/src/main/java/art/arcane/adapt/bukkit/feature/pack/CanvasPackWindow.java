@@ -5,6 +5,9 @@ import art.arcane.adapt.bukkit.canvas.CanvasItem;
 import art.arcane.adapt.bukkit.canvas.CanvasWindow;
 import art.arcane.adapt.bukkit.canvas.Canvases;
 import art.arcane.adapt.pack.surface.PackSlot;
+import art.arcane.adapt.pack.surface.SlotFrame;
+import art.arcane.adapt.pack.surface.SurfaceSession;
+import art.arcane.adapt.pack.surface.SurfaceWindow;
 import art.arcane.adapt.pack.surface.TitleRun;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
@@ -15,19 +18,19 @@ import java.util.List;
 import java.util.Map;
 
 /** A pack window on a server canvas: chest rows plus the 36 player slots, retitled in place. */
-final class CanvasPackWindow implements PackWindow {
-  private volatile BukkitPackSession owner;
+final class CanvasPackWindow implements SurfaceWindow {
+  private volatile SurfaceSession owner;
   private CanvasWindow handle;
 
-  private CanvasPackWindow(BukkitPackSession owner) {
+  private CanvasPackWindow(SurfaceSession owner) {
     this.owner = owner;
   }
 
   /** Opens the window, or returns null when the server refused it. */
   static CanvasPackWindow open(Canvases canvases, Player viewer, int rows, List<TitleRun> title,
-                               Map<Integer, PackFrame.Shown> frame, BukkitPackSession owner) {
+                               Map<Integer, SlotFrame.Shown> frame, SurfaceSession owner) {
     CanvasItem[] items = new CanvasItem[(rows * ChestMenu.COLUMNS) + PackSlot.LOWER_SLOTS];
-    for (Map.Entry<Integer, PackFrame.Shown> entry : frame.entrySet()) {
+    for (Map.Entry<Integer, SlotFrame.Shown> entry : frame.entrySet()) {
       if (entry.getKey() < items.length) {
         items[entry.getKey()] = PackItems.canvas(entry.getValue().icon(), entry.getValue().look());
       }
@@ -72,12 +75,12 @@ final class CanvasPackWindow implements PackWindow {
   }
 
   @Override
-  public void owner(BukkitPackSession session) {
+  public void owner(SurfaceSession session) {
     owner = session;
   }
 
   @Override
-  public void set(int windowSlot, PackFrame.Shown shown) {
+  public void set(int windowSlot, SlotFrame.Shown shown) {
     handle.set(windowSlot, shown == null ? null : PackItems.canvas(shown.icon(), shown.look()));
   }
 

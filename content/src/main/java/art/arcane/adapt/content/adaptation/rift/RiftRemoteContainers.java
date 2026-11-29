@@ -10,6 +10,7 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.world.Chunks;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -35,6 +36,8 @@ import java.util.function.Predicate;
  * unloads. Rift Access opens its bound pearl's container through it, Pocket Realm the containers beside its anchors.
  */
 public final class RiftRemoteContainers {
+  static final String SKIN = "rift:remote";
+  static final String KIT = "rift";
   private static final int PENDING_OPEN_TIMEOUT_TICKS = 40;
   private static final AtomicLong TICKET_OWNER_SEQUENCE = new AtomicLong();
   private static final ConcurrentMap<RiftAccessViewRegistry.ChunkKey, Long> TICKET_OWNERS = new ConcurrentHashMap<>();
@@ -249,7 +252,7 @@ public final class RiftRemoteContainers {
         }
         view = openedView;
       } else {
-        view = player.openBlockInventory(currentBlock);
+        view = AdaptApi.platform().menus().openContainer(player, currentBlock, RiftRemoteContainers::skin);
       }
 
       if (view == null || !activeViews.activate(session, view)) {
@@ -266,6 +269,11 @@ public final class RiftRemoteContainers {
       cancelSession(session);
       showOpenFailure(player);
     }
+  }
+
+  /** The rift kit's dress for a remote chest of {@code rows}; the container keeps its items, slots and clicks. */
+  static MenuSkin skin(int rows) {
+    return MenuSkin.storage(SKIN, KIT, rows);
   }
 
   private void closeViewIfCurrent(PlayerRef player, InventoryRef view) {

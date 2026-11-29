@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -61,11 +62,12 @@ public final class BlockFling {
   }
 
   /** A short block-dust trail behind the flying block and a whoosh as it leaves the hand. */
-  public static void launchFx(Adaptation<?> owner, Loc spawn, ProjectileRef ball, BlockStateRef block, int flightTicks) {
-    Fx.now(owner, spawn, FxPriority.GAMEPLAY)
+  public static void launchFx(Adaptation<?> owner, PlayerRef cause, Loc spawn, ProjectileRef ball, BlockStateRef block,
+                              int flightTicks) {
+    Fx.now(owner, spawn, FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause)
         .burst(Particles.blockCrack(block), 4, 0.15D)
         .chord(Sounds.ENTITY_SNOWBALL_THROW, 0.7F, 0.6F, block.breakSound(), 0.5F, 1.3F);
-    FxTimeline.follow(owner, ball)
+    FxTimeline.follow(owner, ball, FxKind.AESTHETIC, cause)
         .duration(flightTicks)
         .priority(FxPriority.TRAIL)
         .cullRadius(40)
@@ -79,15 +81,15 @@ public final class BlockFling {
   }
 
   /** The block bursting where it landed, with its own break sound. */
-  public static void impactFx(Adaptation<?> owner, Loc impact, BlockStateRef block) {
-    Fx.now(owner, impact, FxPriority.COMBAT)
+  public static void impactFx(Adaptation<?> owner, PlayerRef cause, Loc impact, BlockStateRef block) {
+    Fx.now(owner, impact, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .burst(Particles.blockCrack(block), 16, 0.35D)
         .chord(block.breakSound(), 1.0F, 0.8F, Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.5F, 0.7F);
   }
 
   /** A crit spark on the creature the block struck. */
-  public static void hitFx(Adaptation<?> owner, LivingRef target) {
-    Fx.now(owner, target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT)
+  public static void hitFx(Adaptation<?> owner, PlayerRef cause, LivingRef target) {
+    Fx.now(owner, target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .burst(Particles.CRIT, 8, 0.3D)
         .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.7F, 0.8F);
   }
@@ -126,7 +128,7 @@ public final class BlockFling {
         shown.teleport(new Loc(impact.world(), at.x(), at.y(), at.z()), TeleportCause.PLUGIN);
       }, step);
     }
-    Fx.now(owner, impact, FxPriority.TRAIL)
+    Fx.now(owner, impact, FxPriority.TRAIL, FxKind.AESTHETIC, player)
         .particle(Particles.itemCrack(item), 4, 0D, 0.2D, 0D, 0.15D, 0.02D);
   }
 
@@ -138,7 +140,7 @@ public final class BlockFling {
 
   /** The pickup pop when a returning block reaches its owner. */
   public static void returnFx(Adaptation<?> owner, PlayerRef player) {
-    Fx.now(owner, player.location().add(0D, 1.0D, 0D), FxPriority.TRANSITION)
+    Fx.now(owner, player.location().add(0D, 1.0D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .sound(Sounds.ENTITY_ITEM_PICKUP, 0.6F, 1.2F);
   }
 

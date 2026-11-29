@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.sword.upgraded;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -128,7 +129,7 @@ public final class Whetstone extends MutationTool<Whetstone.Data> {
     int cost = flow.getConfig().whetstoneDurabilityCost;
     if (grind == null || !ItemKinds.isSword(sword) || sharpened(p)
         || (!sword.isUnbreakable() && sword.maxDamage() - sword.damage() <= cost)) {
-      Fx.now(flow, p.location().add(0, 1, 0), FxPriority.GAMEPLAY).sound(Sounds.BLOCK_GRINDSTONE_USE, 0.4F, 0.6F);
+      Fx.now(flow, p.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_GRINDSTONE_USE, 0.4F, 0.6F);
       return;
     }
 
@@ -149,7 +150,7 @@ public final class Whetstone extends MutationTool<Whetstone.Data> {
     ItemRef stone = use.item();
     stone.setAmount(stone.amount() - 1);
     p.inventory().setMainHand(stone.amount() > 0 ? stone : AdaptApi.platform().host().items().empty());
-    Fx.now(flow, p.location().add(0, 1, 0), FxPriority.GAMEPLAY)
+    Fx.now(flow, p.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .particle(Particles.CRIT, 8, 0, 0, 0, 0.2D, 0.05D)
         .chord(Sounds.BLOCK_GRINDSTONE_USE, 0.8F, 1.3F, Sounds.ITEM_AXE_STRIP, 0.5F, 1.5F);
   }

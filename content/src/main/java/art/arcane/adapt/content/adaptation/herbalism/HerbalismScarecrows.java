@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.herbalism;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -105,7 +106,7 @@ public final class HerbalismScarecrows {
       at.data().set(OWNER, p.uuid().toString());
       mine.add(new Post(at.world().uid(), at.pos().x(), at.pos().y(), at.pos().z(), harvests));
       HudStatus.show(p, TextFormat.GREEN + count(mine.size(), rules.count()));
-      Fx.now(owner, at.center(), FxPriority.TRANSITION)
+      Fx.now(owner, at.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .particle(Particles.COMPOSTER, 10, 0, 0.6D, 0, 0.4D, 0.02D)
           .sound(Sounds.BLOCK_GRASS_PLACE, 0.8F, 0.8F);
     });
@@ -202,7 +203,7 @@ public final class HerbalismScarecrows {
     post.harvests = Math.max(0, post.harvests - rules.repairPerHay());
     posts(p.uuid()).save();
     HudStatus.show(p, TextFormat.GREEN + wear(rules.wearLimit() - post.harvests, rules.wearLimit()));
-    Fx.now(owner, block.center(), FxPriority.TRANSITION)
+    Fx.now(owner, block.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.VILLAGER_HAPPY, 6, 0, 0.6D, 0, 0.4D, 0.02D)
         .sound(Sounds.BLOCK_GRASS_PLACE, 0.8F, 1.2F);
     return true;

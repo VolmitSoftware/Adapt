@@ -15,25 +15,9 @@ ROOT = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(ROOT / 'bukkit' / 'src' / 'test' / 'demo'))
 import studio
 
-BASE_CONFIG: str = ('[General]\nConfigVersion=1.3\nInstanceType=OneSix\nJvmArgs="-Dadapt.qa.port=1 -Dadapt.qa.token=old -Dadapt.qa.output=/old"\n'
-                    'MaxMemAlloc=4096\nname=Adapt Demo Studio\nuuid=570bc923ff9247aa82a1a4f68a731958\n\n[UI]\nmods_Page\\Columns="AAAA"\n')
-BASE_FILES: dict[str, str] = {
-    'instance.cfg': BASE_CONFIG,
-    'mmc-pack.json': '{"formatVersion": 1}',
-    '.minecraft/mods/sodium-fabric-0.9.2+mc26.2.jar': 'user mod',
-    '.minecraft/shaderpacks/Complementary.zip': 'user shaders',
-    '.minecraft/options.txt': 'renderDistance:12\n',
-    '.minecraft/config/flashback/flashback.json': '{"configVersion": 2}',
-    '.minecraft/flashback/editor_states/052ad47e.json': '{}',
-    '.minecraft/flashback/replays/take.zip': 'replay',
-    '.minecraft/flashback/temp/recording/chunk.bin': 'temp',
-    '.minecraft/logs/latest.log': 'log',
-    '.minecraft/saves/world/level.dat': 'save',
-    '.minecraft/crash-reports/crash.txt': 'crash',
-}
-COPIED: list[str] = ['.minecraft/config/flashback/flashback.json', '.minecraft/flashback/editor_states/052ad47e.json',
-                     '.minecraft/mods/sodium-fabric-0.9.2+mc26.2.jar', '.minecraft/options.txt', '.minecraft/shaderpacks/Complementary.zip',
-                     'instance.cfg', 'mmc-pack.json']
+ACTOR_REPLY: str = 'ADAPT_QA DEMO STUDIO_ACTOR Magic_Psycho'
+CONNECTED_STATE: dict[str, object] = {'connected': True, 'player': 'Magic_Psycho', 'hiddenRenderer': True, 'windowVisible': False, 'windowFocused': False,
+                                      'mouseGrabbed': False, 'cursorMode': 212993, 'renderWidth': 1920, 'renderHeight': 1080}
 
 
 def write_tree(root: Path, files: dict[str, str]) -> None:
@@ -43,27 +27,21 @@ def write_tree(root: Path, files: dict[str, str]) -> None:
         path.write_text(content)
 
 
-def tree(root: Path) -> list[str]:
-    return sorted(path.relative_to(root).as_posix() for path in root.rglob('*') if path.is_file())
-
-
 class LaneNamingTest(unittest.TestCase):
-    def test_lane_one_is_the_persistent_studio_instance(self) -> None:
-        self.assertEqual((studio.lane_folder(1), studio.lane_title(1)), ('AdaptDemoStudio', 'Adapt Demo Studio'))
-
-    def test_numbered_lanes_get_a_suffixed_folder_and_title(self) -> None:
-        self.assertEqual((studio.lane_folder(2), studio.lane_title(2)), ('AdaptDemoStudio-2', 'Adapt Demo Studio 2'))
-        self.assertEqual((studio.lane_folder(12), studio.lane_title(12)), ('AdaptDemoStudio-12', 'Adapt Demo Studio 12'))
+    def test_every_lane_is_a_numbered_footage_copy(self) -> None:
+        self.assertEqual([studio.footage_client.lane_name(lane) for lane in (1, 2, 12)], ['AdaptFootage-1', 'AdaptFootage-2', 'AdaptFootage-12'])
 
     def test_studio_uses_the_lane_instance(self) -> None:
         demo = studio.Studio(Path('/tmp/unused'), skip_build=True, lane=3)
-        self.assertEqual(demo.instance, studio.clientqa.PRISM / 'instances' / 'AdaptDemoStudio-3')
-        self.assertEqual(demo.game, demo.instance / '.minecraft')
-        self.assertEqual(demo.client_title, 'Adapt Demo Studio 3')
+        self.assertEqual(demo.instance, studio.footage_client.INSTANCES / 'AdaptFootage-3')
+        self.assertEqual(demo.game, demo.instance / 'minecraft')
+        self.assertEqual(demo.client_name, 'AdaptFootage-3')
+        self.assertTrue(demo.server_name.startswith('adapt-footage-3-'))
 
-    def test_studio_defaults_to_lane_one(self) -> None:
+    def test_studio_defaults_to_lane_one_and_deletes_its_copy_on_stop(self) -> None:
         demo = studio.Studio(Path('/tmp/unused'), skip_build=True)
-        self.assertEqual(demo.instance, studio.clientqa.PRISM / 'instances' / 'AdaptDemoStudio')
+        self.assertEqual(demo.instance, studio.footage_client.INSTANCES / 'AdaptFootage-1')
+        self.assertFalse(demo.keep_client)
 
     def test_lane_locks_are_per_lane(self) -> None:
         with mock.patch.object(studio, 'LOCKS', Path('/locks')):
@@ -71,126 +49,80 @@ class LaneNamingTest(unittest.TestCase):
             self.assertNotEqual(studio.lane_lock(1), studio.lane_lock(2))
 
 
-class LaneCloneTest(unittest.TestCase):
-    def test_clone_copies_the_instance_without_run_output(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            base = Path(tmp) / 'AdaptDemoStudio'
-            write_tree(base, BASE_FILES)
-            target = Path(tmp) / 'AdaptDemoStudio-2'
-            created = studio.clone_lane(base, target, 'Adapt Demo Studio 2')
-            copied = tree(target)
-            config = (target / 'instance.cfg').read_text()
-            leftovers = sorted(path.name for path in Path(tmp).iterdir())
-            base_after = tree(base)
-        self.assertTrue(created)
-        self.assertEqual(copied, COPIED)
-        self.assertIn('name=Adapt Demo Studio 2\n', config)
-        self.assertNotIn('uuid=', config)
-        self.assertIn('MaxMemAlloc=4096\n', config)
-        self.assertIn('[UI]\nmods_Page\\Columns="AAAA"\n', config)
-        self.assertEqual(leftovers, ['AdaptDemoStudio', 'AdaptDemoStudio-2'])
-        self.assertEqual(base_after, sorted(BASE_FILES))
-
-    def test_existing_lane_folder_is_never_overwritten(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            base = Path(tmp) / 'AdaptDemoStudio'
-            write_tree(base, BASE_FILES)
-            target = Path(tmp) / 'AdaptDemoStudio-2'
-            write_tree(target, {'instance.cfg': '[General]\nname=Lane two, edited\n', '.minecraft/mods/extra.jar': 'lane mod'})
-            created = studio.clone_lane(base, target, 'Adapt Demo Studio 2')
-            copied = tree(target)
-            config = (target / 'instance.cfg').read_text()
-        self.assertFalse(created)
-        self.assertEqual(copied, ['.minecraft/mods/extra.jar', 'instance.cfg'])
-        self.assertEqual(config, '[General]\nname=Lane two, edited\n')
-
-    def test_missing_base_instance_fails_without_creating_the_lane(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            target = Path(tmp) / 'AdaptDemoStudio-2'
-            with self.assertRaisesRegex(RuntimeError, 'run lane 1 once before cloning it to AdaptDemoStudio-2'):
-                studio.clone_lane(Path(tmp) / 'AdaptDemoStudio', target, 'Adapt Demo Studio 2')
-            exists = target.exists()
-        self.assertFalse(exists)
-
-    def test_stale_staging_copy_is_replaced(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            base = Path(tmp) / 'AdaptDemoStudio'
-            write_tree(base, BASE_FILES)
-            write_tree(Path(tmp) / '.AdaptDemoStudio-2.copy', {'AdaptDemoStudio-2/instance.cfg': '[General]\n', 'AdaptDemoStudio-2/half.jar': 'partial'})
-            studio.clone_lane(base, Path(tmp) / 'AdaptDemoStudio-2', 'Adapt Demo Studio 2')
-            copied = tree(Path(tmp) / 'AdaptDemoStudio-2')
-            staging = (Path(tmp) / '.AdaptDemoStudio-2.copy').exists()
-        self.assertEqual(copied, COPIED)
-        self.assertFalse(staging)
-
-
 class LaneLaunchTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.root = Path(self.tmp.name)
+        self.root: Path = Path(self.tmp.name)
         for patcher in (mock.patch('sys.stdout', new_callable=io.StringIO), mock.patch.object(studio, 'LOCKS', self.root / 'locks'),
+                        mock.patch.object(studio.footage_client, 'INSTANCES', self.root / 'instances'),
                         mock.patch.object(studio.clientqa, 'client_processes', return_value=[]),
                         mock.patch.object(studio.clientqa, 'free_port', return_value=51234)):
             patcher.start()
             self.addCleanup(patcher.stop)
-        mock.patch.object(studio, 'reload_prism_instance').start()
         self.launch = mock.patch.object(studio, 'launch_prism').start()
+        self.create = mock.patch.object(studio.footage_client, 'create').start()
+        self.watchdog = mock.patch.object(studio.footage_client, 'Watchdog').start()
         self.addCleanup(mock.patch.stopall)
-        bridge = mock.MagicMock()
-        bridge.state.return_value = {'connected': True, 'hiddenRenderer': True, 'windowVisible': False, 'windowFocused': False,
-                                     'mouseGrabbed': False, 'cursorMode': 212993, 'renderWidth': 1920, 'renderHeight': 1080}
-        mock.patch.object(studio, 'DemoBridge', return_value=bridge).start()
-        self.bridge_jar = self.root / 'adapt-client-qa.jar'
-        self.bridge_jar.write_text('bridge')
+        self.bridge = mock.MagicMock()
+        self.bridge.state.return_value = dict(CONNECTED_STATE)
+        mock.patch.object(studio, 'DemoBridge', return_value=self.bridge).start()
 
     def studio_for(self, lane: int) -> studio.Studio:
         demo = studio.Studio(self.root / 'out', skip_build=True, lane=lane)
         demo.output.mkdir(exist_ok=True)
-        demo.instance = self.root / 'instances' / studio.lane_folder(lane)
-        demo.game = demo.instance / '.minecraft'
         demo.server = self.root / 'server'
         demo.server.mkdir(exist_ok=True)
         (demo.server / 'server.properties').write_text('server-port=52000\n')
+        demo.rcon = mock.MagicMock()
+        demo.rcon.command.return_value = ACTOR_REPLY
         return demo
 
-    def launch_client(self, demo: studio.Studio) -> None:
-        write_tree(demo.output / 'jars', {'adapt-client-qa.jar': 'bridge'})
-        demo.launch_client([])
-
-    def test_new_lane_is_cloned_then_refreshed_and_launched_by_folder(self) -> None:
-        write_tree(self.root / 'instances' / 'AdaptDemoStudio', BASE_FILES)
-        demo = self.studio_for(2)
-        self.launch_client(demo)
-        config = (demo.instance / 'instance.cfg').read_text()
+    def test_a_new_lane_copies_the_source_prepares_it_and_launches_by_folder_name(self) -> None:
+        demo: studio.Studio = self.studio_for(2)
+        mods: list[Path] = [Path('/mods/flashback.jar')]
+        demo.launch_client(mods)
         command: list[str] = self.launch.call_args.args[0]
-        self.assertIn('name=Adapt Demo Studio 2\n', config)
-        self.assertIn('JvmArgs=-Dadapt.qa.hidden=true -Dadapt.qa.port=51234 -Dadapt.qa.token=' + demo.token + ' -Dadapt.qa.output="' + str(demo.output) + '"\n', config)
-        self.assertIn('OverrideJavaArgs=true\n', config)
-        self.assertEqual((demo.game / 'mods' / 'AdaptClientQa.jar').read_text(), 'bridge')
-        self.assertEqual((demo.game / 'mods' / 'sodium-fabric-0.9.2+mc26.2.jar').read_text(), 'user mod')
-        self.assertIn('pauseOnLostFocus:false', (demo.game / 'options.txt').read_text())
-        self.assertIn('renderDistance:12', (demo.game / 'options.txt').read_text())
-        self.assertTrue(json.loads((demo.game / 'config' / 'flashback' / 'flashback.json').read_text())['recording']['recordHotbar'])
-        self.assertFalse((demo.game / 'logs').exists())
-        self.assertEqual(command[command.index('--launch') + 1], 'AdaptDemoStudio-2')
-        self.assertEqual(self.launch.call_args.args[1:3], ('AdaptDemoStudio-2', demo.token))
-        self.assertIn('[PRISM] cloned AdaptDemoStudio to ' + str(demo.instance), sys.stdout.getvalue())
+        self.create.assert_called_once_with(2, studio.footage_client.Setup(51234, demo.token, demo.output, mods, demo.jars / studio.BRIDGE_JAR,
+                                                                           demo.jars / studio.ADAPT_MOD))
+        self.assertEqual(command[command.index('--launch') + 1:], ['AdaptFootage-2', '--server', '127.0.0.1:52000'])
+        self.assertNotIn('--offline', command)
+        self.assertEqual(self.launch.call_args.args[1:], ('AdaptFootage-2', demo.token, studio.PRISM_LOG))
+        self.assertIn('[PRISM] copied [AUTOMATER] to ' + str(demo.instance), sys.stdout.getvalue())
+        self.assertTrue(demo.launched_client)
         self.assertEqual(demo.bridge_port, 51234)
 
-    def test_existing_lane_is_refreshed_without_copying(self) -> None:
-        write_tree(self.root / 'instances' / 'AdaptDemoStudio', BASE_FILES)
-        write_tree(self.root / 'instances' / 'AdaptDemoStudio-2', {'instance.cfg': '[General]\nname=Adapt Demo Studio 2\n'})
-        demo = self.studio_for(2)
-        self.launch_client(demo)
-        copied = tree(demo.instance)
-        self.assertNotIn('.minecraft/mods/sodium-fabric-0.9.2+mc26.2.jar', copied)
-        self.assertIn('.minecraft/mods/AdaptClientQa.jar', copied)
-        self.assertNotIn('cloned', sys.stdout.getvalue())
+    def test_the_actor_is_the_player_the_client_reports_and_the_fixture_confirms(self) -> None:
+        demo: studio.Studio = self.studio_for(1)
+        demo.launch_client([])
+        self.assertEqual(demo.actor, 'Magic_Psycho')
+        demo.rcon.command.assert_called_once_with('adaptqa demo studio-actor')
+
+    def test_a_client_that_joined_under_a_qa_name_fails_the_launch(self) -> None:
+        demo: studio.Studio = self.studio_for(1)
+        self.bridge.state.return_value = {**CONNECTED_STATE, 'player': 'AQAClient'}
+        with self.assertRaisesRegex(RuntimeError, 'must join with the owner account'):
+            demo.launch_client([])
+        self.assertTrue(demo.launched_client)
+
+    def test_the_watchdog_guards_the_launch(self) -> None:
+        demo: studio.Studio = self.studio_for(1)
+        demo.launch_client([])
+        self.watchdog.assert_called_once_with(demo.instance)
+        self.watchdog.return_value.start.assert_called_once_with()
+        self.assertIs(demo.watchdog, self.watchdog.return_value)
+
+    def test_a_replay_launch_has_no_server_and_no_actor(self) -> None:
+        demo: studio.Studio = self.studio_for(1)
+        demo.launch_client([], replay_only=True)
+        command: list[str] = self.launch.call_args.args[0]
+        self.assertNotIn('--server', command)
+        self.assertEqual(demo.actor, '')
+        demo.rcon.command.assert_not_called()
 
     def test_actor_window_is_fitted_to_1080p_after_the_client_connects(self) -> None:
         demo: studio.Studio = self.studio_for(1)
-        self.launch_client(demo)
+        demo.launch_client([])
         calls: list[mock._Call] = demo.bridge.mock_calls
         self.assertIn(mock.call.command('fit-window', width=1920, height=1080), calls)
         self.assertLess(calls.index(mock.call.state()), calls.index(mock.call.command('fit-window', width=1920, height=1080)))
@@ -198,147 +130,8 @@ class LaneLaunchTest(unittest.TestCase):
     def test_client_connect_time_starts_the_skin_clock(self) -> None:
         demo: studio.Studio = self.studio_for(1)
         with mock.patch.object(studio.time, 'monotonic', return_value=4321.0):
-            self.launch_client(demo)
+            demo.launch_client([])
         self.assertEqual(demo.connected_at, 4321.0)
-
-    def test_lane_one_never_clones(self) -> None:
-        demo = self.studio_for(1)
-        with mock.patch.object(studio, 'clone_lane') as clone:
-            self.launch_client(demo)
-        clone.assert_not_called()
-        self.assertIn('name=Adapt Demo Studio\n', (demo.instance / 'instance.cfg').read_text())
-        self.assertEqual(self.launch.call_args.args[1], 'AdaptDemoStudio')
-
-
-class OpponentLaunchTest(unittest.TestCase):
-    def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.root = Path(self.tmp.name)
-        self.running: list[Path] = []
-        for patcher in (mock.patch('sys.stdout', new_callable=io.StringIO), mock.patch.object(studio, 'LOCKS', self.root / 'locks'),
-                        mock.patch.object(studio.clientqa, 'client_processes', side_effect=lambda folder: [4242] if folder in self.running else []),
-                        mock.patch.object(studio.clientqa, 'free_port', side_effect=iter(range(51234, 51300)))):
-            patcher.start()
-            self.addCleanup(patcher.stop)
-        mock.patch.object(studio, 'reload_prism_instance').start()
-        self.launch = mock.patch.object(studio, 'launch_prism').start()
-        self.addCleanup(mock.patch.stopall)
-        self.bridge = mock.MagicMock()
-        self.bridge.state.return_value = {'connected': True, 'hiddenRenderer': True, 'windowVisible': False, 'windowFocused': False,
-                                          'mouseGrabbed': False, 'cursorMode': 212993, 'renderWidth': 1920, 'renderHeight': 1080}
-        mock.patch.object(studio, 'DemoBridge', return_value=self.bridge).start()
-        self.instances: Path = self.root / 'instances'
-        write_tree(self.instances / 'AdaptDemoStudio', BASE_FILES)
-
-    def studio_for(self, lane: int) -> studio.Studio:
-        demo = studio.Studio(self.root / 'out', skip_build=True, lane=lane)
-        demo.output.mkdir(exist_ok=True)
-        write_tree(demo.output / 'jars', {'adapt-client-qa.jar': 'bridge'})
-        demo.instance = self.instances / studio.lane_folder(lane)
-        demo.game = demo.instance / '.minecraft'
-        demo.opponent_instance = self.instances / studio.lane_folder(lane, studio.OPPONENT_NAME)
-        demo.server = self.root / 'server'
-        demo.server.mkdir(exist_ok=True)
-        (demo.server / 'server.properties').write_text('server-port=52000\n')
-        return demo
-
-    def test_opponent_names_follow_the_lane(self) -> None:
-        self.assertEqual((studio.lane_folder(1, studio.OPPONENT_NAME), studio.lane_title(1, studio.OPPONENT_TITLE)),
-                         ('AdaptDemoOpponent', 'Adapt Demo Opponent'))
-        demo = studio.Studio(Path('/tmp/unused'), skip_build=True, lane=4)
-        self.assertEqual((demo.opponent_name, demo.opponent_title, demo.opponent), ('AdaptDemoOpponent-4', 'Adapt Demo Opponent 4', 'AQAOpponent'))
-        self.assertEqual(demo.opponent_instance, studio.clientqa.PRISM / 'instances' / 'AdaptDemoOpponent-4')
-
-    def test_lane_one_opponent_is_copied_from_the_studio_and_joins_as_the_opponent(self) -> None:
-        demo = self.studio_for(1)
-        demo.launch_opponent([])
-        config: str = (demo.opponent_instance / 'instance.cfg').read_text()
-        command: list[str] = self.launch.call_args.args[0]
-        self.assertIn('name=Adapt Demo Opponent\n', config)
-        self.assertNotIn('uuid=', config)
-        self.assertIn('JvmArgs=-Dadapt.qa.hidden=true -Dadapt.qa.port=' + str(demo.opponent_port) + ' -Dadapt.qa.token=' + demo.opponent_token, config)
-        self.assertIn('.minecraft/mods/sodium-fabric-0.9.2+mc26.2.jar', tree(demo.opponent_instance))
-        self.assertNotIn('.minecraft/flashback/replays/take.zip', tree(demo.opponent_instance))
-        self.assertEqual((demo.opponent_instance / '.minecraft' / 'mods' / 'AdaptClientQa.jar').read_text(), 'bridge')
-        self.assertEqual(command[command.index('--launch') + 1:], ['AdaptDemoOpponent', '--offline', 'AQAOpponent', '--server', '127.0.0.1:52000'])
-        self.assertEqual(self.launch.call_args.args[1:3], ('AdaptDemoOpponent', demo.opponent_token))
-        self.assertTrue((demo.output / 'opponent-launcher.log').is_file())
-        self.assertIs(demo.opponent_bridge, self.bridge)
-        self.assertTrue(demo.launched_opponent)
-        self.assertEqual(tree(self.instances / 'AdaptDemoStudio'), sorted(BASE_FILES))
-        self.assertIn('[PRISM] cloned AdaptDemoStudio to ' + str(demo.opponent_instance), sys.stdout.getvalue())
-
-    def test_numbered_lane_opponent_is_copied_from_the_lane_one_opponent(self) -> None:
-        write_tree(self.instances / 'AdaptDemoOpponent', {'instance.cfg': '[General]\nname=Adapt Demo Opponent\n', '.minecraft/mods/opponent-skin.jar': 'skin'})
-        demo = self.studio_for(2)
-        demo.launch_opponent([])
-        copied: list[str] = tree(demo.opponent_instance)
-        command: list[str] = self.launch.call_args.args[0]
-        self.assertIn('.minecraft/mods/opponent-skin.jar', copied)
-        self.assertNotIn('.minecraft/mods/sodium-fabric-0.9.2+mc26.2.jar', copied)
-        self.assertIn('name=Adapt Demo Opponent 2\n', (demo.opponent_instance / 'instance.cfg').read_text())
-        self.assertEqual(command[command.index('--launch') + 1], 'AdaptDemoOpponent-2')
-        self.assertIn('[PRISM] cloned AdaptDemoOpponent to ' + str(demo.opponent_instance), sys.stdout.getvalue())
-        self.assertNotIn('cloned AdaptDemoStudio', sys.stdout.getvalue())
-
-    def test_numbered_lane_creates_the_lane_one_opponent_first(self) -> None:
-        demo = self.studio_for(3)
-        demo.launch_opponent([])
-        first: Path = self.instances / 'AdaptDemoOpponent'
-        self.assertIn('.minecraft/mods/sodium-fabric-0.9.2+mc26.2.jar', tree(first))
-        self.assertIn('name=Adapt Demo Opponent\n', (first / 'instance.cfg').read_text())
-        self.assertIn('.minecraft/mods/sodium-fabric-0.9.2+mc26.2.jar', tree(demo.opponent_instance))
-        self.assertIn('name=Adapt Demo Opponent 3\n', (demo.opponent_instance / 'instance.cfg').read_text())
-
-    def test_existing_opponent_is_refreshed_and_never_replaced(self) -> None:
-        write_tree(self.instances / 'AdaptDemoOpponent', {'instance.cfg': '[General]\nname=Rival, edited\n', '.minecraft/mods/opponent-skin.jar': 'skin'})
-        demo = self.studio_for(1)
-        demo.launch_opponent([])
-        copied: list[str] = tree(demo.opponent_instance)
-        self.assertIn('.minecraft/mods/opponent-skin.jar', copied)
-        self.assertIn('.minecraft/mods/AdaptClientQa.jar', copied)
-        self.assertNotIn('.minecraft/mods/sodium-fabric-0.9.2+mc26.2.jar', copied)
-        self.assertIn('name=Rival, edited\n', (demo.opponent_instance / 'instance.cfg').read_text())
-        self.assertNotIn('cloned', sys.stdout.getvalue())
-
-    def test_opponent_gets_its_own_bridge_port_and_token(self) -> None:
-        demo = self.studio_for(1)
-        demo.launch_client([])
-        demo.launch_opponent([])
-        opponent_config: str = (demo.opponent_instance / 'instance.cfg').read_text()
-        self.assertNotEqual(demo.opponent_port, demo.bridge_port)
-        self.assertNotEqual(demo.opponent_token, demo.token)
-        self.assertIn('-Dadapt.qa.token=' + demo.opponent_token, opponent_config)
-        self.assertNotIn(demo.token, opponent_config)
-        self.assertEqual(studio.DemoBridge.call_args_list, [mock.call(demo.bridge_port, demo.token), mock.call(demo.opponent_port, demo.opponent_token)])
-        self.assertEqual(sorted(json.loads((self.root / 'locks' / 'ports.json').read_text())), sorted([str(demo.bridge_port), str(demo.opponent_port)]))
-
-    def test_running_opponent_blocks_the_launch(self) -> None:
-        demo = self.studio_for(1)
-        self.running.append(demo.opponent_instance)
-        with self.assertRaisesRegex(RuntimeError, 'AdaptDemoOpponent is already running'):
-            demo.launch_opponent([])
-        self.launch.assert_not_called()
-        self.assertFalse(demo.launched_opponent)
-        self.assertIsNone(demo.opponent_bridge)
-
-    def test_opponent_that_never_connects_fails_the_start(self) -> None:
-        demo = self.studio_for(1)
-        self.bridge.state.return_value = {'connected': False}
-        with mock.patch.object(studio.time, 'sleep'), mock.patch.object(studio.time, 'monotonic', side_effect=iter(range(0, 1000, 60))):
-            with self.assertRaisesRegex(RuntimeError, 'AdaptDemoOpponent did not connect within 180 s'):
-                demo.launch_opponent([])
-        self.assertTrue(demo.launched_opponent)
-        self.assertIsNone(demo.opponent_bridge)
-
-    def test_visible_opponent_fails_before_it_is_available_to_the_take(self) -> None:
-        demo: studio.Studio = self.studio_for(1)
-        self.bridge.state.return_value['windowVisible'] = True
-        with self.assertRaisesRegex(RuntimeError, 'windowVisible'):
-            demo.launch_opponent([])
-        self.assertTrue(demo.launched_opponent)
-        self.assertIsNone(demo.opponent_bridge)
 
 
 class MuxLockTest(unittest.TestCase):
@@ -348,8 +141,8 @@ class MuxLockTest(unittest.TestCase):
         self.held: bool = False
         self.calls: list[tuple[str, bool]] = []
         self.locked: list[int] = []
-        for patcher in (mock.patch.object(studio, 'LOCKS', Path(self.tmp.name) / 'locks'),
-                        mock.patch.object(studio.fcntl, 'flock', side_effect=self.flock)):
+        for patcher in (mock.patch.object(studio, 'LOCKS', Path(self.tmp.name) / 'locks'), mock.patch.object(studio.fcntl, 'flock', side_effect=self.flock),
+                        mock.patch.object(studio.footage_client, 'INSTANCES', Path(self.tmp.name) / 'instances')):
             patcher.start()
             self.addCleanup(patcher.stop)
 
@@ -384,17 +177,17 @@ class MuxLockTest(unittest.TestCase):
 
     def test_every_studio_multiplexor_call_holds_the_lock(self) -> None:
         server = Path(self.tmp.name) / 'server'
-        (server / 'plugins' / 'Adapt').mkdir(parents=True)
-        (server / 'plugins' / 'Adapt' / 'skills').mkdir()
+        (server / 'plugins' / 'Adapt' / 'skills' / 'adapt').mkdir(parents=True)
         (server / 'plugins' / 'Adapt' / 'adapt.toml').write_text('actionbarNotifyXp = true\nactionbarNotifyLevel = true\nactionbarNotifyMasterLevel = true\n')
-        (server / 'plugins' / 'Adapt' / 'skills' / 'discovery.toml').write_text('enabled = true\n')
+        (server / 'plugins' / 'Adapt' / 'skills' / 'adapt' / 'discovery.toml').write_text('enabled = true\n')
         (server / 'server.properties').write_text('server-port=52000\n')
         demo = studio.Studio(Path(self.tmp.name) / 'out', skip_build=True, lane=2)
         demo.output.mkdir()
         with mock.patch.object(studio.clientqa, 'mux', side_effect=self.mux), mock.patch.object(studio.clientqa, 'free_port', return_value=50001), \
                 mock.patch.object(studio.clientqa, 'configure_server'), mock.patch.object(studio.clientqa, 'wait_server'), \
                 mock.patch.object(studio.shutil, 'copy2'), mock.patch.object(studio, 'iris_jar'), mock.patch.object(studio, 'iris_pack'), \
-                mock.patch.object(studio, 'install_pack'), mock.patch.object(studio, 'DemoRcon'), mock.patch('sys.stdout', new_callable=io.StringIO):
+                mock.patch.object(studio, 'install_pack'), mock.patch.object(studio, 'DemoRcon'), mock.patch.object(studio, 'via_jars', return_value=[]), \
+                mock.patch('sys.stdout', new_callable=io.StringIO):
             demo.start_server('agility')
             errors = demo.stop()
         self.assertEqual(errors, [])
@@ -406,9 +199,10 @@ class MuxLockTest(unittest.TestCase):
 
 
 BUILT_JARS: dict[str, str] = {'build/client-qa/adapt-client-qa.jar': 'bridge', 'build/gameplay/plugins/Adapt.jar': 'adapt',
-                               'build/gameplay/plugins/AdaptGameplayFixture.jar': 'fixture'}
-RUN_JARS: dict[str, str] = {'Adapt.jar': 'adapt', 'AdaptGameplayFixture.jar': 'fixture', 'adapt-client-qa.jar': 'bridge'}
-BUILD_STEPS: list[str] = ['gradle', 'mods', 'bridge', 'copy adapt-client-qa.jar', 'copy Adapt.jar', 'copy AdaptGameplayFixture.jar']
+                               'build/gameplay/plugins/AdaptGameplayFixture.jar': 'fixture', 'adapters/fabric/build/26.2/libs/Adapt v1.jar': 'mod'}
+RUN_JARS: dict[str, str] = {'Adapt.jar': 'adapt', 'AdaptGameplayFixture.jar': 'fixture', 'AdaptMod.jar': 'mod', 'adapt-client-qa.jar': 'bridge'}
+BUILD_STEPS: list[str] = ['gradle', 'gradle', 'mods', 'bridge', 'copy adapt-client-qa.jar', 'copy Adapt.jar', 'copy AdaptGameplayFixture.jar', 'copy Adapt v1.jar']
+SKIP_BUILD_STEPS: list[str] = BUILD_STEPS[2:]
 
 
 def contents(folder: Path) -> dict[str, str]:
@@ -464,7 +258,7 @@ class BuildLockTest(unittest.TestCase):
             self.second_request.wait(5)
 
     def process(self, command: list[str], **values: object) -> subprocess.CompletedProcess:
-        self.step('gradle' if command[0] == './gradlew' else 'bridge')
+        self.step('gradle' if command[0] == 'lockf' else 'bridge')
         return subprocess.CompletedProcess(command, 0)
 
     def ensure_mods(self, root: Path) -> list[Path]:
@@ -492,8 +286,8 @@ class BuildLockTest(unittest.TestCase):
     def test_skip_build_still_rebuilds_the_bridge_and_copies_the_jars(self) -> None:
         demo: studio.Studio = self.studio_for(2, True)
         demo.prepare_jars()
-        self.assertEqual([label for _, label, _ in self.steps], BUILD_STEPS[1:])
-        self.assertEqual([held for _, _, held in self.steps], [['build.lock']] * (len(BUILD_STEPS) - 1))
+        self.assertEqual([label for _, label, _ in self.steps], SKIP_BUILD_STEPS)
+        self.assertEqual([held for _, _, held in self.steps], [['build.lock']] * len(SKIP_BUILD_STEPS))
         self.assertEqual(contents(demo.output / 'jars'), RUN_JARS)
 
     def test_two_build_phases_never_overlap(self) -> None:
@@ -512,7 +306,7 @@ class BuildLockTest(unittest.TestCase):
         self.assertEqual(alive, [])
         self.assertEqual(self.requests, ['lane-1', 'lane-2'])
         self.assertEqual([(name, label) for name, label, _ in self.steps],
-                         [('lane-1', label) for label in BUILD_STEPS] + [('lane-2', label) for label in BUILD_STEPS[1:]])
+                         [('lane-1', label) for label in BUILD_STEPS] + [('lane-2', label) for label in SKIP_BUILD_STEPS])
         self.assertTrue(all(held == ['build.lock'] for _, _, held in self.steps))
         self.assertEqual(contents(second.output / 'jars'), RUN_JARS)
 
@@ -525,11 +319,15 @@ class RunJarsTest(unittest.TestCase):
         write_tree(self.root, BUILT_JARS)
         write_tree(self.root, {'iris/Iris-4.0.jar': 'iris', 'server/server.properties': 'server-port=52000\n',
                                'server/plugins/Adapt/adapt.toml': 'actionbarNotifyXp = true\nactionbarNotifyLevel = true\nactionbarNotifyMasterLevel = true\n',
-                               'server/plugins/Adapt/skills/discovery.toml': 'enabled = true\n'})
+                               'server/plugins/Adapt/skills/adapt/discovery.toml': 'enabled = true\n', 'via/ViaVersion.jar': 'via',
+                               'via/ViaBackwards.jar': 'backwards'})
         self.bridge: mock.MagicMock = mock.MagicMock()
-        self.bridge.state.return_value = {'connected': True, 'hiddenRenderer': True, 'windowVisible': False, 'windowFocused': False,
-                                          'mouseGrabbed': False, 'cursorMode': 212993, 'renderWidth': 1920, 'renderHeight': 1080}
+        self.bridge.state.return_value = dict(CONNECTED_STATE)
+        self.rcon: mock.MagicMock = mock.MagicMock()
+        self.rcon.command.return_value = ACTOR_REPLY
         for patcher in (mock.patch.object(studio, 'ROOT', self.root), mock.patch.object(studio, 'LOCKS', self.root / 'locks'),
+                        mock.patch.object(studio.footage_client, 'INSTANCES', self.root / 'instances'),
+                        mock.patch.object(studio, 'VIA_FOLDER', self.root / 'via'),
                         mock.patch('sys.stdout', new_callable=io.StringIO),
                         mock.patch.object(studio.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)),
                         mock.patch.object(studio.clientqa, 'ensure_mods', return_value=[]),
@@ -537,9 +335,9 @@ class RunJarsTest(unittest.TestCase):
                         mock.patch.object(studio.clientqa, 'free_port', side_effect=[52100, 52101]),
                         mock.patch.object(studio.clientqa, 'wait_server'), mock.patch.object(studio.clientqa, 'client_processes', return_value=[]),
                         mock.patch.object(studio, 'iris_jar', return_value=self.root / 'iris' / 'Iris-4.0.jar'),
-                        mock.patch.object(studio, 'iris_pack'), mock.patch.object(studio, 'install_pack'), mock.patch.object(studio, 'DemoRcon'),
+                        mock.patch.object(studio, 'iris_pack'), mock.patch.object(studio, 'install_pack'), mock.patch.object(studio, 'DemoRcon', return_value=self.rcon),
                         mock.patch.object(studio, 'DemoBridge', return_value=self.bridge), mock.patch.object(studio, 'launch_prism'),
-                        mock.patch.object(studio, 'reload_prism_instance')):
+                        mock.patch.object(studio.footage_client, 'Watchdog')):
             patcher.start()
             self.addCleanup(patcher.stop)
 
@@ -549,17 +347,25 @@ class RunJarsTest(unittest.TestCase):
     def test_server_and_client_take_the_copies_made_under_the_build_lock(self) -> None:
         demo: studio.Studio = studio.Studio(self.root / 'out', skip_build=True, lane=1)
         demo.output.mkdir()
-        demo.instance = self.root / 'instances' / 'AdaptDemoStudio'
-        demo.game = demo.instance / '.minecraft'
         demo.prepare_jars()
         write_tree(self.root, {path: text + ' rebuilt by another lane' for path, text in BUILT_JARS.items()})
         demo.start_server('agility')
-        demo.launch_client([])
+        def copy(lane: int, setup: studio.footage_client.Setup) -> Path:
+            write_tree(demo.instance, {'instance.cfg': '[General]\nname=x\n', 'minecraft/mods/sodium.jar': 'user mod'})
+            studio.footage_client.configure(demo.instance, setup)
+            return demo.instance
+
+        with mock.patch.object(studio.footage_client, 'create', side_effect=copy):
+            demo.launch_client([])
         plugins: Path = self.root / 'server' / 'plugins'
         installed: dict[str, str] = {'Adapt.jar': (plugins / 'Adapt.jar').read_text(),
                                      'AdaptGameplayFixture.jar': (plugins / 'AdaptGameplayFixture.jar').read_text(),
+                                     'AdaptMod.jar': (demo.game / 'mods' / 'Adapt.jar').read_text(),
                                      'adapt-client-qa.jar': (demo.game / 'mods' / 'AdaptClientQa.jar').read_text()}
         self.assertEqual(installed, RUN_JARS)
+        self.assertEqual(sorted(path.name for path in plugins.glob('Via*.jar')), ['ViaBackwards.jar', 'ViaVersion.jar'])
+        self.assertEqual(demo.actor, 'Magic_Psycho')
+        self.assertEqual((demo.game / 'mods' / 'sodium.jar').read_text(), 'user mod')
 
 
 class LaneClaimTest(unittest.TestCase):
@@ -584,7 +390,8 @@ class PortReservationTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.locks = Path(self.tmp.name) / 'locks'
         self.held: bool = False
-        for patcher in (mock.patch.object(studio, 'LOCKS', self.locks), mock.patch.object(studio.fcntl, 'flock', side_effect=self.flock)):
+        for patcher in (mock.patch.object(studio, 'LOCKS', self.locks), mock.patch.object(studio.fcntl, 'flock', side_effect=self.flock),
+                        mock.patch.object(studio.footage_client, 'INSTANCES', Path(self.tmp.name) / 'instances')):
             patcher.start()
             self.addCleanup(patcher.stop)
 
@@ -654,10 +461,10 @@ class PortReservationTest(unittest.TestCase):
         self.assertEqual(demo.ports, [])
 
 
-PS_LISTING: str = ('  4101 /java -Djava.library.path=/prism/instances/AdaptDemoStudio/natives -cp x org.prismlauncher.EntryPoint\n'
-                   '  4202 /java -Djava.library.path=/prism/instances/AdaptDemoStudio-2/natives -cp x org.prismlauncher.EntryPoint\n'
-                   '  4303 /java -Djava.library.path=/prism/instances/AdaptDemoStudio-12/natives -cp x org.prismlauncher.EntryPoint\n'
-                   '  4404 /bin/zsh /prism/instances/AdaptDemoStudio/notes.sh\n')
+PS_LISTING: str = ('  4101 /java -Djava.library.path=/prism/instances/AdaptFootage-1/natives -cp x org.prismlauncher.EntryPoint\n'
+                   '  4202 /java -Djava.library.path=/prism/instances/AdaptFootage-2/natives -cp x org.prismlauncher.EntryPoint\n'
+                   '  4303 /java -Djava.library.path=/prism/instances/AdaptFootage-12/natives -cp x org.prismlauncher.EntryPoint\n'
+                   '  4404 /bin/zsh /prism/instances/AdaptFootage-1/notes.sh\n')
 
 
 class LaneProcessTest(unittest.TestCase):
@@ -667,10 +474,10 @@ class LaneProcessTest(unittest.TestCase):
             return studio.clientqa.client_processes(Path('/prism/instances') / folder)
 
     def test_each_lane_finds_only_its_own_client(self) -> None:
-        self.assertEqual(self.processes('AdaptDemoStudio'), [4101])
-        self.assertEqual(self.processes('AdaptDemoStudio-2'), [4202])
-        self.assertEqual(self.processes('AdaptDemoStudio-12'), [4303])
-        self.assertEqual(self.processes('AdaptDemoStudio-1'), [])
+        self.assertEqual(self.processes('AdaptFootage-1'), [4101])
+        self.assertEqual(self.processes('AdaptFootage-2'), [4202])
+        self.assertEqual(self.processes('AdaptFootage-12'), [4303])
+        self.assertEqual(self.processes('AdaptFootage-3'), [])
 
 
 if __name__ == '__main__':

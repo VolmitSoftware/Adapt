@@ -1,6 +1,9 @@
 package art.arcane.adapt.pack.bake;
 
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.pack.layout.PackArt;
+import art.arcane.adapt.pack.manifest.PackKeys;
 import art.arcane.adapt.pack.raster.Raster;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -27,7 +30,8 @@ final class ArtWriter {
     private static final int SEAL_REST_TICKS = 64;
     private static final int SEAL_ARMED_TICKS = 3;
     private static final double SEAL_FILL_ALPHA = 0.8;
-    private static final String TOME_RIBBON = "adapt:gui/kit/ribbon";
+    private static final String KIT_SPRITES = "adapt:gui/kit/";
+    private static final String TOME_RIBBON = KIT_SPRITES + "ribbon";
     private static final int RIBBON_BORDER = 6;
     /** A list row's box height, which a maxed row's ornament is centred on. */
     private static final int BOX_HEIGHT = 17;
@@ -54,29 +58,46 @@ final class ArtWriter {
         return paint;
     }
 
-    /** See {@link PackWriter#art}. */
-    void art(List<ArtPieces.Piece> pieces, InventoryWells wells) {
+    /**
+     * See {@link PackWriter#art}: the pieces as they are, then their dark variants under {@link PackKeys#dark} keys, each
+     * piece's colours turned by {@link ToneRule#dark(int)} and its paper wells from {@code darkWells}.
+     */
+    void art(List<ArtPieces.Piece> pieces, InventoryWells wells, InventoryWells darkWells) {
+        Map<String, Raster> light = new TreeMap<>();
+        Map<String, Raster> dark = new TreeMap<>();
         for (ArtPieces.Piece piece : pieces) {
             Raster raster = Raster.decode(piece.png());
+            light.put(piece.name(), raster);
+            dark.put(piece.name(), ArtRules.dark(raster));
+        }
+        art(pieces, light, wells, "");
+        derived("");
+        art(pieces, dark, darkWells, PackKeys.DARK);
+        derivedDark();
+    }
+
+    /** Writes each piece drawn as {@code drawn} gives it, every key and path behind {@code prefix}. */
+    private void art(List<ArtPieces.Piece> pieces, Map<String, Raster> drawn, InventoryWells wells, String prefix) {
+        for (ArtPieces.Piece piece : pieces) {
             String name = piece.name();
+            Raster raster = drawn.get(name);
             if (name.startsWith("ledger/page_r")) {
-                pages.glyphs(PackArt.TOME, PackArt.LEDGER + name.substring("ledger/page_r".length()), "ui/" + name, raster, piece.offsetX(),
-                        piece.offsetY());
+                pages.glyphs(PackArt.TOME, prefix + PackArt.LEDGER + name.substring("ledger/page_r".length()), "ui/" + prefix + name, raster,
+                        piece.offsetX(), piece.offsetY());
             } else if (name.equals("page/tome")) {
-                pages.glyphs(PackArt.TOME, PackArt.SINGLE, "ui/page/tome", raster, piece.offsetX(), piece.offsetY());
+                pages.glyphs(PackArt.TOME, prefix + PackArt.SINGLE, "ui/" + prefix + "page/tome", raster, piece.offsetX(), piece.offsetY());
                 if (wells != null) {
-                    pages.glyphs(PackArt.TOME, PackArt.FALLBACK, "ui/page/tome_fallback", wells.over(raster, piece.offsetX(), piece.offsetY()),
-                            piece.offsetX(), piece.offsetY());
+                    pages.glyphs(PackArt.TOME, prefix + PackArt.FALLBACK, "ui/" + prefix + "page/tome_fallback",
+                            wells.over(raster, piece.offsetX(), piece.offsetY()), piece.offsetX(), piece.offsetY());
                 }
             } else if (name.startsWith("tooltip/")) {
-                out.tooltipStyle(PackWriter.NAMESPACE, name.substring("tooltip/".length()), raster);
+                out.tooltipStyle(PackWriter.NAMESPACE, prefix + name.substring("tooltip/".length()), raster);
             } else if (!name.startsWith(PackArt.FOOT_FACE_ART)) {
                 boolean fill = name.startsWith("seal/fill_");
-                String texture = texture(name, fill ? ArtRules.faded(raster, SEAL_FILL_ALPHA) : raster);
-                artItem(name, piece.role(), List.of(new Layer(texture, piece.offsetX(), piece.offsetY(), piece.width(), piece.height(), fill)));
+                String texture = texture(prefix + name, fill ? ArtRules.faded(raster, SEAL_FILL_ALPHA) : raster);
+                artItem(prefix + name, piece.role(), List.of(new Layer(texture, piece.offsetX(), piece.offsetY(), piece.width(), piece.height(), fill)));
             }
         }
-        derived();
     }
 
     /**
@@ -129,7 +150,7 @@ final class ArtWriter {
     }
 
     /** The items the screens ask for that are not one design piece each: see {@link PackArt#items()}. */
-    private void derived() {
+    private void derived(String prefix) {
         blank();
         Raster wash = new Raster(18, 18);
         for (int y = 0; y < 18; y++) {
@@ -139,18 +160,35 @@ final class ArtWriter {
         }
         String armed = animated(PackArt.ARMED, List.of(wash, new Raster(18, 18)), new int[][]{{0, ARMED_TICKS}, {1, ARMED_TICKS}});
         artItem(PackArt.ARMED, "armed button wash", List.of(new Layer(armed, -1, -1, 18, 18, false)));
+        seals(prefix);
+        pips(prefix);
+    }
+
+    /**
+     * The dark variants of the derived items that differ on dark paper: the seal marks and the pips. The blank item and the
+     * armed wash are the same on either paper.
+     */
+    private void derivedDark() {
+        seals(PackKeys.DARK);
+        pips(PackKeys.DARK);
+    }
+
+    private void seals(String prefix) {
         List<Raster> marks = new ArrayList<>();
         for (int frame = 0; frame <= 4; frame++) {
-            marks.add(Raster.decode(out.get("assets/" + PackWriter.NAMESPACE + "/textures/" + ART_TEXTURE + "seal/mark_" + frame + ".png")));
+            marks.add(Raster.decode(out.get("assets/" + PackWriter.NAMESPACE + "/textures/" + ART_TEXTURE + prefix + "seal/mark_" + frame + ".png")));
         }
-        String idle = animated(PackArt.SEAL_IDLE, marks, new int[][]{{1, SEAL_GLINT_TICKS}, {2, SEAL_GLINT_TICKS}, {3, SEAL_GLINT_TICKS},
+        String idle = animated(prefix + PackArt.SEAL_IDLE, marks, new int[][]{{1, SEAL_GLINT_TICKS}, {2, SEAL_GLINT_TICKS}, {3, SEAL_GLINT_TICKS},
                 {4, SEAL_GLINT_TICKS}, {0, SEAL_REST_TICKS}});
-        artItem(PackArt.SEAL_IDLE, "seal mark resting", List.of(new Layer(idle, -3, -3, 22, 22, false)));
-        String glint = animated(PackArt.SEAL_ARMED, marks.subList(1, 5), new int[][]{{0, SEAL_ARMED_TICKS}, {1, SEAL_ARMED_TICKS},
+        artItem(prefix + PackArt.SEAL_IDLE, "seal mark resting", List.of(new Layer(idle, -3, -3, 22, 22, false)));
+        String glint = animated(prefix + PackArt.SEAL_ARMED, marks.subList(1, 5), new int[][]{{0, SEAL_ARMED_TICKS}, {1, SEAL_ARMED_TICKS},
                 {2, SEAL_ARMED_TICKS}, {3, SEAL_ARMED_TICKS}});
-        artItem(PackArt.SEAL_ARMED, "seal mark armed", List.of(new Layer(glint, -3, -3, 22, 22, false)));
-        String fill = PackWriter.NAMESPACE + ":" + ART_TEXTURE + "pip/fill";
-        String ring = PackWriter.NAMESPACE + ":" + ART_TEXTURE + "pip/ring";
+        artItem(prefix + PackArt.SEAL_ARMED, "seal mark armed", List.of(new Layer(glint, -3, -3, 22, 22, false)));
+    }
+
+    private void pips(String prefix) {
+        String fill = PackWriter.NAMESPACE + ":" + ART_TEXTURE + prefix + "pip/fill";
+        String ring = PackWriter.NAMESPACE + ":" + ART_TEXTURE + prefix + "pip/ring";
         for (String state : PackArt.PIP_STATES) {
             for (int level = 1; level <= PackArt.PIP_LEVELS; level++) {
                 String key = PackArt.pip(state, level);
@@ -158,12 +196,12 @@ final class ArtWriter {
                 if (state.equals(PackArt.PIP_LEARNED)) {
                     layers.add(new Layer(fill, 0, 0, 16, 16, true));
                 }
-                layers.add(new Layer(PackWriter.NAMESPACE + ":" + ART_TEXTURE + key, 0, 0, 16, 16, false));
+                layers.add(new Layer(PackWriter.NAMESPACE + ":" + ART_TEXTURE + prefix + key, 0, 0, 16, 16, false));
                 if (layers.size() > 1) {
-                    artItem(key, "level pip " + state + " " + level + " over its tinted fill", layers);
+                    artItem(prefix + key, "level pip " + state + " " + level + " over its tinted fill", layers);
                 }
                 layers.add(new Layer(ring, -1, -1, 18, 18, false));
-                artItem(PackArt.pipRing(state, level), "level pip " + state + " " + level + " with the previewed-level ring", layers);
+                artItem(prefix + PackArt.pipRing(state, level), "level pip " + state + " " + level + " with the previewed-level ring", layers);
             }
         }
     }
@@ -265,8 +303,9 @@ final class ArtWriter {
         art.add(new PackManifest.Art(name, role, PackWriter.NAMESPACE + ":" + modelPath, x0, y0, x1 - x0, y1 - y0));
     }
 
-    /** Each skill kit's paint by kit key: its crumb ribbon, its maxed-row ornament and its Mutate face. */
-    record KitPaint(TreeMap<String, Raster> ribbons, TreeMap<String, Raster> ornaments, TreeMap<String, MutateFace> mutateFaces) {
+    /** Each skill kit's paint by kit key: its crumb ribbon, its maxed-row ornament and its Mutate face; and the skinned pages' glyphs. */
+    record KitPaint(TreeMap<String, Raster> ribbons, TreeMap<String, Raster> ornaments, TreeMap<String, MutateFace> mutateFaces,
+                    List<SkinBake.Piece> skins) {
     }
 
     /** See {@link PackWriter#paint}; the tome's crumb ribbon is added to {@code kits}' ribbons. */
@@ -278,7 +317,7 @@ final class ArtWriter {
         JsonArray providers = new JsonArray();
         int codepoint = PackWriter.FIRST_CODEPOINT;
         for (PackArt.Paint piece : pieces) {
-            codepoint = paintGlyph(piece, ArtRules.paint(piece, sprites, named), codepoint, providers);
+            codepoint = paintGlyph(piece, ArtRules.paint(piece, sprites, named), codepoint, providers, "");
         }
         TreeMap<String, Raster> ribbons = kits.ribbons();
         byte[] tome = sprites.apply(TOME_RIBBON);
@@ -287,12 +326,12 @@ final class ArtWriter {
         }
         for (Map.Entry<String, Raster> ribbon : ribbons.entrySet()) {
             for (PackArt.Paint part : ribbonParts(ribbon.getKey())) {
-                codepoint = paintGlyph(part, ArtRules.ribbon(part, ribbon.getValue()), codepoint, providers);
+                codepoint = paintGlyph(part, ArtRules.ribbon(part, ribbon.getValue()), codepoint, providers, "");
             }
         }
         for (Map.Entry<String, Raster> ornament : kits.ornaments().entrySet()) {
             for (PackArt.Paint part : ornamentParts(ornament.getKey(), ornament.getValue())) {
-                codepoint = paintGlyph(part, ornament.getValue(), codepoint, providers);
+                codepoint = paintGlyph(part, ornament.getValue(), codepoint, providers, "");
             }
         }
         byte[] primary = sprites.apply(MUTATE_BUTTON);
@@ -301,17 +340,62 @@ final class ArtWriter {
             for (Map.Entry<String, MutateFace> face : kits.mutateFaces().entrySet()) {
                 Raster drawn = face.getValue().draw(button);
                 for (PackArt.Paint part : mutateParts(face.getKey())) {
-                    codepoint = paintGlyph(part, drawn, codepoint, providers);
+                    codepoint = paintGlyph(part, drawn, codepoint, providers, "");
                 }
             }
+        }
+        for (SkinBake.Piece skin : kits.skins()) {
+            codepoint = paintGlyph(skin.paint(), skin.light(), codepoint, providers, "");
         }
         JsonObject font = new JsonObject();
         font.add("providers", providers);
         out.put("assets/" + PackWriter.NAMESPACE + "/font/ui/paint.json", PackJson.json(font));
+        darkPaint(pieces, sprites, named, kits.mutateFaces(), kits.skins());
     }
 
-    /** Writes {@code raster} as the glyph of paint {@code piece} at {@code codepoint}; returns the next free codepoint. */
-    private int paintGlyph(PackArt.Paint piece, Raster raster, int codepoint, JsonArray providers) {
+    /**
+     * The paint font {@link PackWriter#DARK_PAINT_FONT}: each piece of the screen layout drawn on dark paper, from the dark
+     * kit pieces and the design pieces turned by {@link ToneRule#dark(int)}, and each kit's Mutate face on the dark primary
+     * button, and the skinned pages' dark glyphs, under their {@link PackKeys#dark} keys. The kits' ribbons and ornaments are
+     * art and keep their light glyphs.
+     */
+    private void darkPaint(List<PackArt.Paint> pieces, Function<String, byte[]> sprites, Map<String, Raster> named,
+                           TreeMap<String, MutateFace> mutateFaces, List<SkinBake.Piece> skins) {
+        Map<String, Raster> darkNamed = new TreeMap<>();
+        named.forEach((String name, Raster raster) -> darkNamed.put(name, ArtRules.dark(raster)));
+        Function<String, byte[]> darkSprites = (String id) -> {
+            byte[] dark = id.startsWith(KIT_SPRITES) ? sprites.apply(KIT_SPRITES + PackKeys.DARK + id.substring(KIT_SPRITES.length())) : null;
+            return dark != null ? dark : sprites.apply(id);
+        };
+        JsonArray providers = new JsonArray();
+        int codepoint = PackWriter.FIRST_CODEPOINT;
+        for (PackArt.Paint piece : pieces) {
+            Raster raster = PageTone.call(PageTone.DARK, () -> ArtRules.paint(piece, darkSprites, darkNamed));
+            codepoint = paintGlyph(piece, raster, codepoint, providers, PackKeys.DARK);
+        }
+        byte[] primary = darkSprites.apply(MUTATE_BUTTON);
+        if (primary != null) {
+            Raster button = KitBake.nine(primary, MUTATE_SLOTS * 18, 18, MUTATE_BORDER);
+            for (Map.Entry<String, MutateFace> face : mutateFaces.entrySet()) {
+                Raster drawn = face.getValue().draw(button);
+                for (PackArt.Paint part : mutateParts(face.getKey())) {
+                    codepoint = paintGlyph(part, drawn, codepoint, providers, PackKeys.DARK);
+                }
+            }
+        }
+        for (SkinBake.Piece skin : skins) {
+            codepoint = paintGlyph(skin.paint(), skin.dark(), codepoint, providers, PackKeys.DARK);
+        }
+        JsonObject font = new JsonObject();
+        font.add("providers", providers);
+        out.put("assets/" + PackWriter.NAMESPACE + "/font/ui/paint_dark.json", PackJson.json(font));
+    }
+
+    /**
+     * Writes {@code raster} as the glyph of paint {@code piece} at {@code codepoint}, in the dark paint font under its dark
+     * key when {@code prefix} is {@link PackKeys#DARK}; returns the next free codepoint.
+     */
+    private int paintGlyph(PackArt.Paint piece, Raster raster, int codepoint, JsonArray providers, String prefix) {
         if (raster == null) {
             return codepoint;
         }
@@ -320,9 +404,11 @@ final class ArtWriter {
             throw new IllegalStateException("paint " + piece.key() + " is " + tiles.size() + " glyphs");
         }
         StillTiles.Tile tile = tiles.get(0);
-        out.glyph(PackWriter.NAMESPACE, "font/ui/paint/p" + (codepoint - PackWriter.FIRST_CODEPOINT) + ".png", codepoint, tile, providers);
-        paint.add(new PackManifest.Paint(piece.key(), PackWriter.PAINT_FONT, codepoint, tile.x(), tile.y(), tile.width(), tile.height(),
-                tile.advance()));
+        boolean dark = !prefix.isEmpty();
+        String folder = dark ? "font/ui/paint_dark/p" : "font/ui/paint/p";
+        out.glyph(PackWriter.NAMESPACE, folder + (codepoint - PackWriter.FIRST_CODEPOINT) + ".png", codepoint, tile, providers);
+        paint.add(new PackManifest.Paint(prefix + piece.key(), dark ? PackWriter.DARK_PAINT_FONT : PackWriter.PAINT_FONT, codepoint, tile.x(),
+                tile.y(), tile.width(), tile.height(), tile.advance()));
         return codepoint + 1;
     }
 

@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.hud;
 
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.ui.UiDraw;
 
 import java.util.ArrayList;
@@ -107,7 +109,7 @@ final class SkillTrackerWidget implements HudWidget {
         cursor += draw.textWidth(line.label);
         if (options.showNames()) {
             String name = name(model, line.skillId);
-            HudPaint.ink(draw, name, cursor + GAP, textY, HudPaint.INK_MUTED, opacity);
+            HudPaint.ink(draw, name, cursor + GAP, textY, HudPaint.inkMuted(), opacity);
             cursor += GAP + draw.textWidth(name);
         }
         cursor += GAP;
@@ -119,7 +121,7 @@ final class SkillTrackerWidget implements HudWidget {
         cursor += BAR_WIDTH;
         if (showsLevel(frame, line.levelUpAt)) {
             String level = levelLabel(frame, line.levelText);
-            HudPaint.ink(draw, level, cursor + GAP, textY, HudPaint.mix(HudPaint.INK, LEVEL_INK, Math.min(1.0, 0.4 + flourish)), opacity);
+            HudPaint.ink(draw, level, cursor + GAP, textY, HudPaint.mix(HudPaint.ink(), ToneRule.toned(LEVEL_INK), Math.min(1.0, 0.4 + flourish)), opacity);
         }
     }
 
@@ -144,7 +146,7 @@ final class SkillTrackerWidget implements HudWidget {
         }
         HudPaint.inkBar(draw, cursor, y + (height - BAR_HEIGHT) / 2, BAR_WIDTH, BAR_HEIGHT, state.progress(), ink, opacity);
         cursor += BAR_WIDTH + GAP;
-        int levelColor = flourish > 0.0 ? HudPaint.mix(HudPaint.INK_MUTED, LEVEL_INK, Math.min(1.0, flourish * 2.0)) : HudPaint.INK_MUTED;
+        int levelColor = flourish > 0.0 ? HudPaint.mix(HudPaint.inkMuted(), ToneRule.toned(LEVEL_INK), Math.min(1.0, flourish * 2.0)) : HudPaint.inkMuted();
         HudPaint.ink(draw, state.levelText(), cursor, textY, levelColor, opacity);
     }
 
@@ -166,9 +168,10 @@ final class SkillTrackerWidget implements HudWidget {
         return column == 0 ? 0 : column == 2 ? widgetWidth - width : (widgetWidth - width) / 2;
     }
 
-    /** Parchment, washed with gold while a level-up flourish plays. */
+    /** Parchment, washed with gold while a level-up flourish plays: pale gold on light paper, deep gold on dark. */
     private static int paper(double flourish) {
-        return flourish > 0.0 ? HudPaint.mix(HudPaint.PAPER, LEVEL_GOLD | 0xE6000000, flourish) : HudPaint.PAPER;
+        int gold = (PageTone.dark() ? LEVEL_INK : LEVEL_GOLD) & 0xFFFFFF | 0xE6000000;
+        return flourish > 0.0 ? HudPaint.mix(HudPaint.paper(), gold, flourish) : HudPaint.paper();
     }
 
     /** One row's height including its 1-unit gap. */

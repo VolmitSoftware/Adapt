@@ -26,6 +26,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -285,7 +286,7 @@ public class TamingDamage extends SimpleAdaptation<TamingDamage.Config> {
         return;
       }
       addStat(owner, "taming.damage.pet-kills", 1);
-      fx(deathLocation, FxPriority.COMBAT)
+      fx(deathLocation, FxPriority.COMBAT, FxKind.AESTHETIC, owner)
           .burst(Particles.CRIT, 5, 0.3D)
           .particle(Particles.SWEEP_ATTACK, 1, 0, 0.6D, 0, 0, 0)
           .sound(Sounds.ENTITY_WOLF_GROWL, 0.45F, 1.1F);
@@ -293,7 +294,7 @@ public class TamingDamage extends SimpleAdaptation<TamingDamage.Config> {
   }
 
   private void showBoost(LivingRef j) {
-    fx(j, FxPriority.TRANSITION)
+    fx(j, FxPriority.TRANSITION, FxKind.AESTHETIC, null)
         .ring(Particles.CRIT, 0.4D, 6, 0.6D)
         .dustBurst(Rgb.of(0xB0202A), 3, 0.3D, 1.0F)
         .chord(Sounds.ENTITY_WOLF_GROWL, 0.5F, 0.8F, Sounds.ITEM_TRIDENT_RETURN, 0.3F, 0.7F);

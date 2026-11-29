@@ -9,9 +9,9 @@ import java.util.Objects;
  * {@code Hello}, so the server keeps its chest or action bar fallback for that part.
  */
 public record ClientSinks(PanelSink panels, HudSink hud, RouteSink routes, ItemSink items, FeedbackSink feedback,
-                          InsightSink insight, AssetSink assets) {
+                          InsightSink insight, AssetSink assets, SkinSink skins) {
     public static final ClientSinks NONE = new ClientSinks(PanelSink.NONE, HudSink.NONE, RouteSink.NONE, ItemSink.NONE,
-            FeedbackSink.NONE, InsightSink.NONE, AssetSink.NONE);
+            FeedbackSink.NONE, InsightSink.NONE, AssetSink.NONE, SkinSink.NONE);
 
     public ClientSinks {
         Objects.requireNonNull(panels, "panels");
@@ -21,34 +21,39 @@ public record ClientSinks(PanelSink panels, HudSink hud, RouteSink routes, ItemS
         Objects.requireNonNull(feedback, "feedback");
         Objects.requireNonNull(insight, "insight");
         Objects.requireNonNull(assets, "assets");
+        Objects.requireNonNull(skins, "skins");
     }
 
     public ClientSinks withPanels(PanelSink sink) {
-        return new ClientSinks(sink, hud, routes, items, feedback, insight, assets);
+        return new ClientSinks(sink, hud, routes, items, feedback, insight, assets, skins);
     }
 
     public ClientSinks withHud(HudSink sink) {
-        return new ClientSinks(panels, sink, routes, items, feedback, insight, assets);
+        return new ClientSinks(panels, sink, routes, items, feedback, insight, assets, skins);
     }
 
     public ClientSinks withRoutes(RouteSink sink) {
-        return new ClientSinks(panels, hud, sink, items, feedback, insight, assets);
+        return new ClientSinks(panels, hud, sink, items, feedback, insight, assets, skins);
     }
 
     public ClientSinks withItems(ItemSink sink) {
-        return new ClientSinks(panels, hud, routes, sink, feedback, insight, assets);
+        return new ClientSinks(panels, hud, routes, sink, feedback, insight, assets, skins);
     }
 
     public ClientSinks withFeedback(FeedbackSink sink) {
-        return new ClientSinks(panels, hud, routes, items, sink, insight, assets);
+        return new ClientSinks(panels, hud, routes, items, sink, insight, assets, skins);
     }
 
     public ClientSinks withInsight(InsightSink sink) {
-        return new ClientSinks(panels, hud, routes, items, feedback, sink, assets);
+        return new ClientSinks(panels, hud, routes, items, feedback, sink, assets, skins);
     }
 
     public ClientSinks withAssets(AssetSink sink) {
-        return new ClientSinks(panels, hud, routes, items, feedback, insight, sink);
+        return new ClientSinks(panels, hud, routes, items, feedback, insight, sink, skins);
+    }
+
+    public ClientSinks withSkins(SkinSink sink) {
+        return new ClientSinks(panels, hud, routes, items, feedback, insight, assets, sink);
     }
 
     /** The capability bits this client offers: screens with a route sink, toasts with a HUD sink. */
@@ -60,7 +65,7 @@ public record ClientSinks(PanelSink panels, HudSink hud, RouteSink routes, ItemS
                     | ClientProtocol.SHORT_NAMES | ClientProtocol.RECIPES;
         }
         if (panels != PanelSink.NONE) {
-            mask |= ClientProtocol.PANEL;
+            mask |= ClientProtocol.PANEL | ClientProtocol.THEMED_PANEL;
         }
         if (routes != RouteSink.NONE && panels != PanelSink.NONE) {
             mask |= ClientProtocol.MUTATE | ClientProtocol.MUTATE_SPREAD;
@@ -76,6 +81,9 @@ public record ClientSinks(PanelSink panels, HudSink hud, RouteSink routes, ItemS
         }
         if (assets != AssetSink.NONE) {
             mask |= ClientProtocol.ASSETS;
+        }
+        if (skins != SkinSink.NONE) {
+            mask |= ClientProtocol.SKINS;
         }
         return mask;
     }

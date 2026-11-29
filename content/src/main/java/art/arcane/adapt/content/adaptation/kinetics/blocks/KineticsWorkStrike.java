@@ -63,7 +63,7 @@ public class KineticsWorkStrike extends StrikeBlock<KineticsWorkStrike.Config> {
     }
     AdaptAttributeService.get().remove(player, getId().toString(), SLOT, Attributes.JUMP_STRENGTH);
     if (System.currentTimeMillis() <= until) {
-      KineticsMoonJump.hopFx(this, player.location());
+      KineticsMoonJump.hopFx(this, player, player.location());
     }
   }
 

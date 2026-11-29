@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.signature;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -134,7 +135,7 @@ public final class UnseenBlade extends Signature<UnseenBlade.Config> {
     witherblade.stopHealing(target, noHeal);
     marks.values().removeIf((Mark mark) -> mark.until() < now);
     marks.put(target.uuid(), new Mark(player, now + getConfig().killWindowMillis));
-    fx(target.location().add(0, 1, 0), FxPriority.COMBAT)
+    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
         .dustBurst(ASH, 14, 0.35D, 1.2F)
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D);
     return Outcome.lasting(target, (int) Math.max(1L, noHeal / 50L));
@@ -145,7 +146,7 @@ public final class UnseenBlade extends Signature<UnseenBlade.Config> {
     player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false).withIcon(false));
     hiddenUntil.put(player.uuid(), System.currentTimeMillis() + getConfig().vanishMillis);
     StealthFightStrike.shakeOff(player, getConfig().huntRadius);
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION)
+    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .burst(Particles.SMOKE, 12, 0.4D)
         .ring(Particles.SQUID_INK, 0.7D, 10, 0.05D);
   }

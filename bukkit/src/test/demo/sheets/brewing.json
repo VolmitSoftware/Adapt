@@ -7,8 +7,7 @@
       "execute at {actor} run gamerule show_advancement_messages false",
       "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:healing\"}] 1",
       "give {actor} minecraft:blaze_powder 2",
-      "give {actor} minecraft:quartz 1",
-      "item replace entity {actor} hotbar.7 with minecraft:milk_bucket"
+      "give {actor} minecraft:quartz 1"
     ],
     "prelude": [
       {
@@ -174,28 +173,45 @@
       {
         "verb": "wait",
         "ticks": 100
-      },
-      {
-        "verb": "slot",
-        "index": 7
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 40
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
       }
     ],
     "expect": {
       "sound": "minecraft:block.beacon.power_select",
       "particle": "end_rod"
     },
-    "maxTicks": 750
+    "maxTicks": 750,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.absorption.potions-brewed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the stand completes the learned custom Potion of Absorption recipe for the actor"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "after==",
+        "value": "minecraft:absorption",
+        "text": "drinking the brewed potion leaves the actor with absorption"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "absorption"
+        ],
+        "op": "delta>=",
+        "value": 4,
+        "text": "the actor gains the two absorption hearts the potion grants"
+      }
+    ]
   },
   "adapt:brewing/blindness": {
     "set": "brewing-stand",
@@ -205,8 +221,7 @@
       "execute at {actor} run gamerule show_advancement_messages false",
       "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
       "give {actor} minecraft:blaze_powder 2",
-      "give {actor} minecraft:ink_sac 1",
-      "item replace entity {actor} hotbar.7 with minecraft:milk_bucket"
+      "give {actor} minecraft:ink_sac 1"
     ],
     "prelude": [
       {
@@ -372,28 +387,36 @@
       {
         "verb": "wait",
         "ticks": 100
-      },
-      {
-        "verb": "slot",
-        "index": 7
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 40
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
       }
     ],
     "expect": {
       "sound": "minecraft:entity.elder_guardian.curse",
       "particle": "soul"
     },
-    "maxTicks": 750
+    "maxTicks": 750,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.blindness.potions-brewed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the stand completes the learned custom Potion of Blindness recipe for the actor"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "after==",
+        "value": "minecraft:blindness",
+        "text": "drinking the brewed potion leaves the actor with blindness"
+      }
+    ]
   },
   "adapt:brewing/darkness": {
     "set": "brewing-stand",
@@ -403,8 +426,7 @@
       "execute at {actor} run gamerule show_advancement_messages false",
       "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:night_vision\"}] 1",
       "give {actor} minecraft:blaze_powder 2",
-      "give {actor} minecraft:black_concrete 1",
-      "item replace entity {actor} hotbar.7 with minecraft:milk_bucket"
+      "give {actor} minecraft:black_concrete 1"
     ],
     "prelude": [
       {
@@ -570,28 +592,36 @@
       {
         "verb": "wait",
         "ticks": 100
-      },
-      {
-        "verb": "slot",
-        "index": 7
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 40
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
       }
     ],
     "expect": {
       "sound": "minecraft:block.sculk_catalyst.break",
       "particle": "sculk_soul"
     },
-    "maxTicks": 750
+    "maxTicks": 750,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.darkness.potions-brewed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the stand completes the learned custom Potion of Darkness recipe for the actor"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "after==",
+        "value": "minecraft:darkness",
+        "text": "drinking the brewed potion leaves the actor with darkness"
+      }
+    ]
   },
   "adapt:brewing/decay": {
     "set": "brewing-stand",
@@ -601,8 +631,7 @@
       "execute at {actor} run gamerule show_advancement_messages false",
       "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:weakness\"}] 1",
       "give {actor} minecraft:blaze_powder 2",
-      "give {actor} minecraft:poisonous_potato 1",
-      "item replace entity {actor} hotbar.7 with minecraft:milk_bucket"
+      "give {actor} minecraft:poisonous_potato 1"
     ],
     "prelude": [
       {
@@ -768,28 +797,36 @@
       {
         "verb": "wait",
         "ticks": 100
-      },
-      {
-        "verb": "slot",
-        "index": 7
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 40
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
       }
     ],
     "expect": {
       "sound": "minecraft:entity.wither.shoot",
       "particle": "ash"
     },
-    "maxTicks": 750
+    "maxTicks": 750,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.decay.potions-brewed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the stand completes the learned custom Potion of Decay recipe for the actor"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "after==",
+        "value": "minecraft:wither",
+        "text": "drinking the brewed potion leaves the actor with wither"
+      }
+    ]
   },
   "adapt:brewing/fatigue": {
     "set": "brewing-stand",
@@ -799,8 +836,7 @@
       "execute at {actor} run gamerule show_advancement_messages false",
       "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:weakness\"}] 1",
       "give {actor} minecraft:blaze_powder 2",
-      "give {actor} minecraft:slime_ball 1",
-      "item replace entity {actor} hotbar.7 with minecraft:milk_bucket"
+      "give {actor} minecraft:slime_ball 1"
     ],
     "prelude": [
       {
@@ -966,28 +1002,36 @@
       {
         "verb": "wait",
         "ticks": 100
-      },
-      {
-        "verb": "slot",
-        "index": 7
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 40
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
       }
     ],
     "expect": {
       "sound": "minecraft:block.note_block.didgeridoo",
       "particle": "smoke"
     },
-    "maxTicks": 750
+    "maxTicks": 750,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.fatigue.potions-brewed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the stand completes the learned custom Potion of Fatigue recipe for the actor"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "after==",
+        "value": "minecraft:mining_fatigue",
+        "text": "drinking the brewed potion leaves the actor with mining fatigue"
+      }
+    ]
   },
   "adapt:brewing/haste": {
     "set": "brewing-stand",
@@ -997,8 +1041,7 @@
       "execute at {actor} run gamerule show_advancement_messages false",
       "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:swiftness\"}] 1",
       "give {actor} minecraft:blaze_powder 2",
-      "give {actor} minecraft:amethyst_shard 1",
-      "item replace entity {actor} hotbar.7 with minecraft:milk_bucket"
+      "give {actor} minecraft:amethyst_shard 1"
     ],
     "prelude": [
       {
@@ -1164,28 +1207,36 @@
       {
         "verb": "wait",
         "ticks": 100
-      },
-      {
-        "verb": "slot",
-        "index": 7
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 40
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
       }
     ],
     "expect": {
       "sound": "minecraft:block.amethyst_block.chime",
       "particle": "end_rod"
     },
-    "maxTicks": 750
+    "maxTicks": 750,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.haste.potions-brewed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the stand completes the learned custom Potion of Haste recipe for the actor"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "after==",
+        "value": "minecraft:haste",
+        "text": "drinking the brewed potion leaves the actor with haste"
+      }
+    ]
   },
   "adapt:brewing/healthboost": {
     "set": "brewing-stand",
@@ -1195,8 +1246,7 @@
       "execute at {actor} run gamerule show_advancement_messages false",
       "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:healing\"}] 1",
       "give {actor} minecraft:blaze_powder 2",
-      "give {actor} minecraft:golden_apple 1",
-      "item replace entity {actor} hotbar.7 with minecraft:milk_bucket"
+      "give {actor} minecraft:golden_apple 1"
     ],
     "prelude": [
       {
@@ -1362,28 +1412,46 @@
       {
         "verb": "wait",
         "ticks": 100
-      },
-      {
-        "verb": "slot",
-        "index": 7
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 40
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
       }
     ],
     "expect": {
       "sound": "minecraft:entity.player.levelup",
       "particle": "heart"
     },
-    "maxTicks": 750
+    "maxTicks": 750,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.health-boost.potions-brewed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the stand completes the learned custom Potion of Health Boost recipe for the actor"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "after==",
+        "value": "minecraft:health_boost",
+        "text": "drinking the brewed potion leaves the actor with health boost"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "attributes",
+          "minecraft:max_health"
+        ],
+        "op": "delta>=",
+        "value": 4,
+        "text": "the actor's max health rises by two hearts"
+      }
+    ]
   },
   "adapt:brewing/hunger": {
     "set": "brewing-stand",
@@ -1393,8 +1461,7 @@
       "execute at {actor} run gamerule show_advancement_messages false",
       "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
       "give {actor} minecraft:blaze_powder 2",
-      "give {actor} minecraft:rotten_flesh 1",
-      "item replace entity {actor} hotbar.7 with minecraft:milk_bucket"
+      "give {actor} minecraft:rotten_flesh 1"
     ],
     "prelude": [
       {
@@ -1560,28 +1627,36 @@
       {
         "verb": "wait",
         "ticks": 100
-      },
-      {
-        "verb": "slot",
-        "index": 7
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 40
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
       }
     ],
     "expect": {
       "sound": "minecraft:entity.player.burp",
       "particle": "sneeze"
     },
-    "maxTicks": 750
+    "maxTicks": 750,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.hunger.potions-brewed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the stand completes the learned custom Potion of Hunger recipe for the actor"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "after==",
+        "value": "minecraft:hunger",
+        "text": "drinking the brewed potion leaves the actor with hunger"
+      }
+    ]
   },
   "adapt:brewing/lingering": {
     "set": "brewing-stand",
@@ -1736,13 +1811,68 @@
       {
         "verb": "wait",
         "ticks": 40
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0,
+        "ticks": 12
+      },
+      {
+        "verb": "wait",
+        "ticks": 25
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "use"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
       }
     ],
     "expect": {
       "sound": "minecraft:entity.ender_dragon.flap",
       "particle": "dragon_breath"
     },
-    "maxTicks": 483
+    "maxTicks": 640,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.lingering.potions-extended"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "Lingering extends the vanilla potion the actor brews"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "after==",
+        "value": "minecraft:speed",
+        "text": "drinking the brewed potion gives the actor speed"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "duration"
+        ],
+        "op": "after>=",
+        "value": 4800,
+        "text": "the speed lasts past the 3600 ticks a vanilla Potion of Swiftness gives"
+      }
+    ]
   },
   "adapt:brewing/nausea": {
     "set": "brewing-stand",
@@ -1752,8 +1882,7 @@
       "execute at {actor} run gamerule show_advancement_messages false",
       "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
       "give {actor} minecraft:blaze_powder 2",
-      "give {actor} minecraft:brown_mushroom 1",
-      "item replace entity {actor} hotbar.7 with minecraft:milk_bucket"
+      "give {actor} minecraft:brown_mushroom 1"
     ],
     "prelude": [
       {
@@ -1919,28 +2048,36 @@
       {
         "verb": "wait",
         "ticks": 100
-      },
-      {
-        "verb": "slot",
-        "index": 7
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 40
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
       }
     ],
     "expect": {
       "sound": "minecraft:entity.enderman.teleport",
       "particle": "witch"
     },
-    "maxTicks": 750
+    "maxTicks": 750,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.nausea.potions-brewed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the stand completes the learned custom Potion of Nausea recipe for the actor"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "after==",
+        "value": "minecraft:nausea",
+        "text": "drinking the brewed potion leaves the actor with nausea"
+      }
+    ]
   },
   "adapt:brewing/resistance": {
     "set": "brewing-stand",
@@ -1950,8 +2087,7 @@
       "execute at {actor} run gamerule show_advancement_messages false",
       "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
       "give {actor} minecraft:blaze_powder 2",
-      "give {actor} minecraft:iron_ingot 1",
-      "item replace entity {actor} hotbar.7 with minecraft:milk_bucket"
+      "give {actor} minecraft:iron_ingot 1"
     ],
     "prelude": [
       {
@@ -2117,28 +2253,36 @@
       {
         "verb": "wait",
         "ticks": 100
-      },
-      {
-        "verb": "slot",
-        "index": 7
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 40
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
       }
     ],
     "expect": {
       "sound": "minecraft:block.anvil.land",
       "particle": "end_rod"
     },
-    "maxTicks": 750
+    "maxTicks": 750,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.resistance.potions-brewed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the stand completes the learned custom Potion of Resistance recipe for the actor"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "after==",
+        "value": "minecraft:resistance",
+        "text": "drinking the brewed potion leaves the actor with resistance"
+      }
+    ]
   },
   "adapt:brewing/saturation": {
     "set": "brewing-stand",
@@ -2329,7 +2473,28 @@
       "sound": "minecraft:entity.generic.eat",
       "particle": "campfire_cosy_smoke"
     },
-    "maxTicks": 750
+    "maxTicks": 750,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.saturation.potions-brewed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the stand completes the learned custom Potion of Saturation recipe for the actor"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "food"
+        ],
+        "op": "delta>=",
+        "value": 5,
+        "text": "drinking the brewed potion restores 5 food to the starved actor"
+      }
+    ]
   },
   "adapt:brewing/super_heated": {
     "set": "brewing-heated",
@@ -2486,6 +2651,25 @@
       "sound": "minecraft:block.lava.pop",
       "particle": "lava"
     },
-    "maxTicks": 637
+    "maxTicks": 637,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.super-heated.brews-accelerated"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "Super Heated counts the brew on the actor's stand"
+      },
+      {
+        "probe": "command",
+        "command": "execute if items entity {actor} container.* minecraft:potion[potion_contents={potion:\"minecraft:swiftness\"}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the actor holds the finished Potion of Swiftness, brewed inside the sped-up window"
+      }
+    ]
   }
 }

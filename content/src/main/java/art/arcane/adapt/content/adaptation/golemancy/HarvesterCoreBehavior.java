@@ -163,7 +163,7 @@ final class HarvesterCoreBehavior implements GolemCoreBehavior {
     }
     XpProvenance.recordBonemeal(crop);
     core.tended(golem.handle().id(), golem.nowMillis());
-    HarvestFeedback.play(core, actions.center(crop), HarvestFeedback.Kind.TEND);
+    HarvestFeedback.play(core, golem.owner(), actions.center(crop), HarvestFeedback.Kind.TEND);
     return GolemActResult.DONE;
   }
 

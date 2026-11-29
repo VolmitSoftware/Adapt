@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -174,7 +175,7 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
     xpOn(p, target, getConfig().xpPerBash);
     addStat(p, "blocking.tempered-aegis.bashes", 1);
     cue(p, MutationCue.FIGHT);
-    fx(target.location().add(0, 1.0D, 0), FxPriority.COMBAT)
+    fx(target.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .burst(Particles.CRIT, 6, 0.3D)
         .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.8F, Sounds.BLOCK_ANVIL_PLACE, 0.4F, 1.3F);
   }
@@ -210,7 +211,7 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
     addStat(p, "blocking.tempered-aegis.disables-shrugged", 1);
     xpFromAttacker(p, damager, getConfig().xpOnShrug);
     cue(p, MutationCue.FIGHT);
-    fx(p.location().add(0, 1.0D, 0), FxPriority.COMBAT)
+    fx(p.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .ring(Particles.END_ROD, 0.6D, 8, 0)
         .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.2F, Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.1F);
   }

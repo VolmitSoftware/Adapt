@@ -8,6 +8,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -123,8 +124,8 @@ public class KineticsRubberSoul extends SimpleAdaptation<KineticsRubberSoul.Conf
     return softBlockBonus(getConfig().softBlockBonusBase, getConfig().softBlockBonusFactor, getLevelPercent(level));
   }
 
-  static void springloadFx(Adaptation<?> owner, Loc at) {
-    Fx.now(owner, at, FxPriority.GAMEPLAY)
+  static void springloadFx(Adaptation<?> owner, PlayerRef p, Loc at) {
+    Fx.now(owner, at, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
         .particle(Particles.ITEM_SLIME, 6, 0, 0.2D, 0, 0.3D, 0.05D)
         .sound(Sounds.BLOCK_SLIME_BLOCK_FALL, 0.5F, 1.4F);
   }

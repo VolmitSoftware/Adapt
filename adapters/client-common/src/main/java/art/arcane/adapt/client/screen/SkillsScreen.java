@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.screen;
 
 import art.arcane.adapt.client.protocol.Route;
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.ui.UiDraw;
 import art.arcane.adapt.client.ui.UiKey;
 import art.arcane.adapt.client.ui.UiKeyEvent;
@@ -21,6 +22,8 @@ import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.IconSprites;
 import art.arcane.adapt.client.view.PlayerView;
+import art.arcane.adapt.client.view.PreferenceOwner;
+import art.arcane.adapt.client.view.PreferenceView;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.client.view.XpGuideView;
@@ -54,6 +57,7 @@ public final class SkillsScreen extends AdaptScreen {
     private final Label empty;
     private final Label emptyHint;
     private final Button book;
+    private final Button darkMode;
     private final Map<String, SkillTile> tiles = new HashMap<>();
     private final List<UiNode> seated = new ArrayList<>();
     private final List<UiNode> matching = new ArrayList<>();
@@ -69,14 +73,18 @@ public final class SkillsScreen extends AdaptScreen {
         });
         setTool(search, SEARCH_WIDTH);
         empty = new Label("empty", "").setWrap(true);
-        emptyHint = new Label("empty.hint", "").setWrap(true).setColor(Palette.MUTED);
+        emptyHint = new Label("empty.hint", "").setWrap(true).setColor(Palette.muted());
         book = addToHeader(Button.mark("action:book", ScreenText.BOOK.text(), IconSprites.mark("book"), this::openBookOptions));
+        darkMode = addToHeader(Button.mark("action:dark-mode", "", IconSprites.mark("moon"), this::toggleDarkMode));
         chip("stat:knowledge").setAction(this::openKnowledge);
         chip("stat:power").setAction(this::openPower);
         refresh();
     }
 
-    /** The book's own options: themed pages, reduced motion and inactive skills, the last locked when the server hides them. */
+    /**
+     * The book's own options: themed pages, reduced motion and inactive skills, the last locked when the server hides
+     * them, then the server's player-wide preferences as toggles, locked when the server sets them.
+     */
     private void openBookOptions() {
         UiGroup options = new UiGroup("book.options", UiLayoutPolicy.column(2));
         options.add(new Toggle("option:themed-pages", ScreenText.THEMED_PAGES.text(), router().themes().enabled(), (Boolean on) -> {
@@ -96,7 +104,69 @@ public final class SkillsScreen extends AdaptScreen {
         if (!allowed) {
             inactive.setTooltip(Tooltip.of(ScreenText.INACTIVE_HIDDEN.text()));
         }
+        CatalogIndex catalog = router().index();
+        if (catalog != null) {
+            for (PreferenceView preference : catalog.catalog().preferences()) {
+                if (!isDarkMode(preference)) {
+                    options.add(playerToggle(preference));
+                }
+            }
+        }
         openOverlay(new Popover("book.popover", ScreenText.BOOK.text(), book.bounds(), BOOK_OPTIONS_WIDTH, options));
+    }
+
+    /** A player-wide on/off preference; a click asks the server and the server's answer redraws it. */
+    private Toggle playerToggle(PreferenceView preference) {
+        boolean on = PreferencePanel.ON.equals(CatalogIndex.preference(router().state().player(), PreferenceOwner.PLAYER, "",
+                preference));
+        Toggle toggle = new Toggle("option:" + preference.id(), LegacyText.strip(preference.label()), on,
+                (Boolean value) -> router().actions().setPreference(PreferenceOwner.PLAYER, "", preference.id(),
+                        value ? PreferencePanel.ON : PreferencePanel.OFF)).setBoxFirst(true);
+        toggle.setEnabled(preference.playerEditable());
+        if (!preference.playerEditable()) {
+            toggle.setTooltip(Tooltip.of(ScreenText.SERVER_CONTROLLED.text()));
+        }
+        return toggle;
+    }
+
+    private static boolean isDarkMode(PreferenceView preference) {
+        return preference.id().equals(PlayerView.DARK_MODE.preferenceId());
+    }
+
+    /** The server's dark mode preference, or null when it offers none. */
+    private PreferenceView darkModePreference() {
+        CatalogIndex catalog = router().index();
+        if (catalog != null) {
+            for (PreferenceView preference : catalog.catalog().preferences()) {
+                if (isDarkMode(preference)) {
+                    return preference;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Asks the server for the other paper; its answer turns the book. */
+    private void toggleDarkMode() {
+        PreferenceView preference = darkModePreference();
+        PlayerView player = router().state().player();
+        if (preference != null && preference.playerEditable() && player != null) {
+            PageTone next = player.tone() == PageTone.DARK ? PageTone.LIGHT : PageTone.DARK;
+            router().actions().setPreference(PreferenceOwner.PLAYER, "", preference.id(), next.name());
+        }
+    }
+
+    /** Shows the dark mode mark when the server offers the preference, named by it and locked when the server sets it. */
+    private void updateDarkMode() {
+        PreferenceView preference = darkModePreference();
+        darkMode.setVisible(preference != null);
+        if (preference != null) {
+            String label = LegacyText.strip(preference.label());
+            darkMode.setText(label);
+            darkMode.setEnabled(preference.playerEditable());
+            darkMode.setTooltip(preference.playerEditable() ? new Tooltip(label, List.of())
+                    : new Tooltip(label, List.of("§7" + ScreenText.SERVER_CONTROLLED.text())));
+        }
     }
 
     /** Whether greyed-out seats show: the server allows them and the player has not turned them off. */
@@ -186,6 +256,7 @@ public final class SkillsScreen extends AdaptScreen {
     @Override
     protected void refresh() {
         updatePath();
+        updateDarkMode();
         CatalogIndex catalog = router().index();
         PlayerView player = router().state().player();
         seated.clear();

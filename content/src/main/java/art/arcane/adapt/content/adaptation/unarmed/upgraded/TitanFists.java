@@ -4,6 +4,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -87,7 +88,7 @@ public class TitanFists extends SkillUpgrade<TitanFists.Config> {
 
     int level = attack.level();
     double fist = UnarmedStrike.fist(e, p);
-    double glass = UnarmedGlassCannon.hit(this, e.entity(), fist, getArmorValue(p), getConfig().nakedFactor,
+    double glass = UnarmedGlassCannon.hit(this, p, e.entity(), fist, getArmorValue(p), getConfig().nakedFactor,
         getConfig().flatBonus);
     e.setDamage(e.damage() - fist + strike(fist, glass, level));
     xpOn(p, e.entity(), getConfig().xpPerHit);
@@ -141,9 +142,9 @@ public class TitanFists extends SkillUpgrade<TitanFists.Config> {
     if (target instanceof PlayerRef blocker && blocker.isBlocking()) {
       blocker.setCooldown(BlockingShields.SHIELD,
           Math.max(blocker.cooldownTicks(BlockingShields.SHIELD), getConfig().shieldLockTicks));
-      fx(blocker, FxPriority.COMBAT).sound(Sounds.ITEM_SHIELD_BREAK, 0.9F, 0.8F);
+      fx(blocker, FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ITEM_SHIELD_BREAK, 0.9F, 0.8F);
     }
-    fx(target.location().add(0D, 0.8D, 0D), FxPriority.COMBAT)
+    fx(target.location().add(0D, 0.8D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.EXPLOSION, 1, 0D, 0D, 0D, 0.05D, 0.0D)
         .particle(Particles.CLOUD, 10, 0D, 0D, 0D, 0.25D, 0.05D)
         .sound(Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.7F, 0.7F);

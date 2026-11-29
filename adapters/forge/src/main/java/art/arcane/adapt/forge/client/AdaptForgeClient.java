@@ -2,10 +2,13 @@ package art.arcane.adapt.forge.client;
 
 import art.arcane.adapt.client.AdaptClient;
 import art.arcane.adapt.client.ClientPlatform;
+import art.arcane.adapt.client.items.look.MinecraftItemLookPack;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.server.packs.PackType;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.client.settings.KeyModifier;
+import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -27,6 +30,11 @@ public final class AdaptForgeClient {
         });
         AddGuiOverlayLayersEvent.BUS.addListener((AddGuiOverlayLayersEvent event) -> event.getLayeredDraw().add(ClientPlatform.hudLayer(),
                 (graphics, tracker) -> ClientPlatform.renderHud(graphics, tracker.getGameTimeDeltaPartialTick(false))));
+        AddPackFindersEvent.BUS.addListener((AddPackFindersEvent event) -> {
+            if (event.getPackType() == PackType.CLIENT_RESOURCES) {
+                event.addRepositorySource(MinecraftItemLookPack.SOURCE);
+            }
+        });
         TickEvent.ClientTickEvent.Post.BUS.addListener((TickEvent.ClientTickEvent.Post event) -> client.tick());
         ClientPlayerNetworkEvent.LoggingIn.BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> client.connected());
         ClientPlayerNetworkEvent.LoggingOut.BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> client.disconnected());

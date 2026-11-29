@@ -1,0 +1,155 @@
+{
+  "trigger": {
+    "set": "arena",
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe",
+      "execute at {actor} run setblock ~ ~ ~-2 minecraft:coal_ore"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.5,
+          -1.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.5,
+          -1.5
+        ]
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      }
+    ],
+    "target": "block",
+    "note": "The hold outlasts slower digging when a partner State leaves the player in water."
+  },
+  "strike_fight": {
+    "pre": [],
+    "assert": [],
+    "note": "The stun lasts 1 to 1.75 s (movement speed -100 percent, timed); it has expired by the time the assertions are read, and the strike adds no stat."
+  },
+  "strike_work": {
+    "pre": [
+      "execute at {actor} run setblock ~1 ~ ~-1 minecraft:diamond_ore",
+      "execute at {actor} run setblock ~-1 ~ ~-1 minecraft:gold_ore",
+      "data modify storage adapt:demo pickaxe_glow set value 0b",
+      "scoreboard objectives add adaptdemo dummy",
+      "execute store result score #pkend adaptdemo run time query gametime",
+      "scoreboard players add #pkend adaptdemo 600",
+      "execute at {actor} run setblock ~ ~-2 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute at @a[name={actor}] if entity @e[type=minecraft:block_display,distance=..16] run data modify storage adapt:demo pickaxe_glow set value 1b\"}",
+      "execute at {actor} run setblock ~ ~-3 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if score #pknow adaptdemo < #pkend adaptdemo unless data storage adapt:demo {pickaxe_glow:1b} at @a[name={actor}] run setblock ~ ~4 ~ minecraft:diamond_ore keep\"}",
+      "execute at {actor} run setblock ~ ~-4 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if score #pknow adaptdemo < #pkend adaptdemo unless data storage adapt:demo {pickaxe_glow:1b} at @a[name={actor}] run setblock ~-2 ~2 ~2 minecraft:diamond_ore keep\"}",
+      "execute at {actor} run setblock ~ ~-6 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute store result score #pknow adaptdemo run time query gametime\"}"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "data get storage adapt:demo pickaxe_glow",
+        "op": "match",
+        "value": "contents: 1b",
+        "text": "the Pickaxe strike shows glowing ore displays"
+      }
+    ],
+    "note": "Ores follow the player (a partner Trigger may walk off a tower); the glow is sampled into storage because it lasts 5 s."
+  },
+  "boon": {
+    "pre": [
+      "scoreboard objectives add adaptdemo dummy",
+      "data modify storage adapt:demo pickaxe_boon set value 0b",
+      "execute at {actor} run setblock ~ ~-7 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute as @a[name={actor}] store result score #pkspeed adaptdemo run attribute @s minecraft:block_break_speed get 100\"}",
+      "execute at {actor} run setblock ~ ~-8 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if score #pkspeed adaptdemo matches 150.. run data modify storage adapt:demo pickaxe_boon set value 1b\"}"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "data get storage adapt:demo pickaxe_boon",
+        "op": "match",
+        "value": "contents: 1b",
+        "text": "the Pickaxe boon raises the block break speed"
+      }
+    ],
+    "note": "The boon is a 6 s modifier that attunement renews while the state holds, so the before-read can already see it; a repeating command block samples the attribute into storage instead."
+  },
+  "fuel": {
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if items entity {actor} weapon.mainhand *[minecraft:damage=5]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the Pickaxe fuel wears the pickaxe by 5 durability"
+      }
+    ]
+  },
+  "state": {
+    "pre": [
+      "item replace entity {actor} hotbar.8 with minecraft:netherite_pickaxe",
+      "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone",
+      "attribute {actor} minecraft:submerged_mining_speed base set 1"
+    ],
+    "prelude": [],
+    "beats": [
+      {
+        "verb": "slot",
+        "index": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.5,
+          -1.5
+        ]
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0,
+        "ticks": 4
+      }
+    ],
+    "note": "Full submerged mining speed and a longer hold keep the stone breaking when a partner Trigger leaves the player in the pool; the State lasts 4 s after the break."
+  }
+}

@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -169,7 +170,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
         Math.max(0, RICOCHET_MAX.getOrDefault(projectile, profile.maximumRicochets()))
     );
     if (ricochetCount >= maxRicochets) {
-      fx(hitBlock.center(), FxPriority.TRANSITION)
+      fx(hitBlock.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .burst(Particles.SMOKE, 4, 0.2D)
           .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.3F, 1.2F);
       return;
@@ -217,7 +218,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
         return;
       }
 
-      emitRicochetFx(hitCenter, transition);
+      emitRicochetFx(p, hitCenter, transition);
       AdaptApi.scheduler().runEntity(p, () -> rewardRicochetOwned(p, transition));
       projectile.remove();
       return;
@@ -283,7 +284,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
       e.setDamage(e.damage() + bonusDamage);
       int count = Math.min(12, 4 + (int) Math.round(bonusDamage));
       int ricochets = Math.max(1, RICOCHET_COUNT.getOrDefault(projectile, 1));
-      fx(e.entity(), FxPriority.COMBAT)
+      fx(e.entity(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .burst(Particles.CRIT, count, 0.3D)
           .sound(Sounds.ENTITY_ARROW_HIT, 0.7F, (float) Math.min(2.0, 1.2 + (ricochets * 0.12)));
     }
@@ -424,7 +425,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
     }
 
     Loc hitCenter = template.hitCenter();
-    AdaptApi.scheduler().runAt(hitCenter, () -> emitRicochetFx(hitCenter, template.transition()));
+    AdaptApi.scheduler().runAt(hitCenter, () -> emitRicochetFx(template.shooter(), hitCenter, template.transition()));
     PlayerRef shooter = template.shooter();
     AdaptApi.scheduler().runEntity(shooter, () -> rewardRicochetOwned(shooter, template.transition()));
     return RicochetTransferCompletion.COMPLETED;
@@ -561,10 +562,10 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
     BONUS_DAMAGE.set(projectile, Math.max(0D, bonusDamage));
   }
 
-  void emitRicochetFx(Loc hitCenter, RicochetTransition transition) {
+  void emitRicochetFx(PlayerRef cause, Loc hitCenter, RicochetTransition transition) {
     Vec3 reflected = transition.direction();
     int count = transition.count();
-    fx(hitCenter, FxPriority.COMBAT)
+    fx(hitCenter, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .particle(Particles.ELECTRIC_SPARK, Math.max(1, getConfig().sparkParticleCount),
             0, 0, 0, getConfig().sparkSpread, 0.02D)
         .particle(Particles.CRIT, Math.max(1, getConfig().critParticleCount),
@@ -597,7 +598,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
       return;
     }
     addStat(player, "ranged.ricochet-bolt.ricochet-kills", 1);
-    AdaptApi.scheduler().runAt(deathLocation, () -> fx(deathLocation, FxPriority.COMBAT)
+    AdaptApi.scheduler().runAt(deathLocation, () -> fx(deathLocation, FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .dustRing(new Rgb(90, 220, 230), 1.0D, 16, 1.1F)
         .burst(Particles.FIREWORK, 8, 0.3D)
         .chord(

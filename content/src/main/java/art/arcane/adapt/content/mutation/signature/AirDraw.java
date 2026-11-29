@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.text.Format;
@@ -161,7 +162,7 @@ public final class AirDraw extends Signature<AirDraw.Config> {
       arrow.setVelocity(velocity.multiply(getConfig().fullDrawSpeed / speed));
     }
     arrow.setCritical(true);
-    fx(use.player().location(), FxPriority.GAMEPLAY).burst(Particles.CLOUD, 6, 0.4D);
+    fx(use.player().location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).burst(Particles.CLOUD, 6, 0.4D);
     return Outcome.INSTANT;
   }
 
@@ -173,7 +174,7 @@ public final class AirDraw extends Signature<AirDraw.Config> {
     Skyrunner skyrunner = PairParts.owned(Id.adapt("agility/upgrade/skyrunner"), Skyrunner.class);
     if (skyrunner != null && skyrunner.refreshCharge(shooter)) {
       refreshed.put(shooter.uuid(), true);
-      fx(shooter.location(), FxPriority.GAMEPLAY).burst(Particles.CLOUD, 4, 0.3D);
+      fx(shooter.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, shooter).burst(Particles.CLOUD, 4, 0.3D);
     }
   }
 

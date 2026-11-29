@@ -1,10 +1,12 @@
 package art.arcane.adapt.gameplay;
 
+import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.engine.fx.Fx;
@@ -68,6 +70,7 @@ public final class GameplayFixture {
         }
         platform.requireIsolatedServer();
         Fixtures.install(platform);
+        Fixtures.register(new StudioActorFixture());
         instance = new GameplayFixture(platform);
         return instance;
     }
@@ -193,7 +196,8 @@ public final class GameplayFixture {
                 if (!args[1].equals("true") && !args[1].equals("false")) {
                     throw new IllegalArgumentException("Effects requires true or false");
                 }
-                runtimePlayer(actor).getData().setEffectsEnabled(Boolean.parseBoolean(args[1]));
+                runtimePlayer(actor).getData().getPreferences().setPlayer(AestheticEffects.PREFERENCE.id(),
+                        Boolean.parseBoolean(args[1]) ? "ON" : "OFF");
                 sender.send("ADAPT_QA EFFECTS " + args[1]);
             } else if (args.length == 2 && args[0].equals("earth-refill")) {
                 requireSetup();
@@ -208,7 +212,7 @@ public final class GameplayFixture {
                 requireSetup();
                 Loc at = actor.location();
                 AdaptCore.platform().fx().particle(actor, ParticleSpec.dust(Rgb.of(0xFF0000), 1.0F), at.x(), at.y(), at.z(), 2, 0, 0, 0, 0, false);
-                Fx.now(Fixtures.skill("agility"), actor.location(), FxPriority.GAMEPLAY).dustBurst(3, 0.1D, 1.0F);
+                Fx.now(Fixtures.skill("agility"), actor.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, actor).dustBurst(3, 0.1D, 1.0F);
                 sender.send("ADAPT_QA FEEDBACK DUST");
             } else if (args.length >= 3 && args[0].equals("experience")) {
                 sendJson(sender, "EXPERIENCE " + args[2], ExperienceFixtures.execute(ordinaryPlayer(args[1]), args));
@@ -717,6 +721,12 @@ public final class GameplayFixture {
         return adaptPlayer;
     }
 
+    /** The gameplay snapshot of a studio player, for the demo studio's assertions, which ask over the console. */
+    public JsonObject studioSnapshot(String name) {
+        ensureInstalled();
+        return snapshot(name);
+    }
+
     private JsonObject snapshot(String name) {
         PlayerRef player = ordinaryPlayer(name);
         AdaptPlayer adaptPlayer = runtimePlayer(player);
@@ -726,7 +736,7 @@ public final class GameplayFixture {
         result.addProperty("minecraftVersion", Fixtures.host().minecraftVersion());
         result.addProperty("operator", player.isOp());
         result.addProperty("sneaking", player.isSneaking());
-        result.addProperty("effectsEnabled", adaptPlayer.getData().isEffectsEnabled());
+        result.addProperty("effectsEnabled", AestheticEffects.isOn(adaptPlayer.getData()));
         result.addProperty("health", player.health());
         result.addProperty("absorption", player.absorption());
         result.addProperty("processId", ProcessHandle.current().pid());

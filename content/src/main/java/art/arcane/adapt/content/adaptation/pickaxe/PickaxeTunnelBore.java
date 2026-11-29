@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -128,11 +129,11 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
     }
 
     Loc center = origin.center();
-    fx(center, FxPriority.GAMEPLAY)
+    fx(center, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .ring(Particles.CRIT, 0.9D, 12, 0.1D)
         .sound(Sounds.BLOCK_STONE_BREAK, 0.5f, 0.7f);
     if (boreWidth * boreHeight >= 9) {
-      fx(center, FxPriority.TRANSITION)
+      fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
           .particle(Particles.CLOUD, 12, 0, 0.3, 0, 0.5, 0.02)
           .chord(Sounds.BLOCK_GRAVEL_BREAK, 0.6f, 0.5f, Sounds.ENTITY_RAVAGER_STEP, 0.4f, 0.6f);
     }
@@ -141,7 +142,7 @@ public class PickaxeTunnelBore extends SimpleAdaptation<PickaxeTunnelBore.Config
         (Id type) -> PickaxeBore.STONE.contains(type) && preference(player, PickaxePreferences.MATERIALS).accepts(type),
         getConfig().durabilityPerBonusBlock, (BlockRef target, int index) -> {
           if ((index & 1) == 0) {
-            fx(target.center(), FxPriority.TRAIL)
+            fx(target.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
                 .particle(Particles.blockCrack(target.state()), 3, 0, 0, 0, 0.2, 0.0);
           }
         });

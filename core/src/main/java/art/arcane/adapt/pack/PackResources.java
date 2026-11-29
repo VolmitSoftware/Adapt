@@ -1,5 +1,7 @@
 package art.arcane.adapt.pack;
 
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.IconSprites;
 import art.arcane.adapt.engine.mutation.PairKeys;
@@ -237,7 +239,7 @@ public record PackResources(PackManifest manifest, PackLayout layout, PackFontMe
 
   /** Draws the paint glyph {@code key} relative to {@code x}; false when the pack lacks it. */
   public boolean paint(TitleComposer title, String key, int x) {
-    PackManifest.PaintArt art = manifest.paint().get(key);
+    PackManifest.PaintArt art = manifest.paint(key);
     if (art == null) {
       return false;
     }
@@ -247,12 +249,12 @@ public record PackResources(PackManifest manifest, PackLayout layout, PackFontMe
 
   /** Whether the pack has paint glyph {@code key}. */
   public boolean hasPaint(String key) {
-    return manifest.paint().containsKey(key);
+    return manifest.paint(key) != null;
   }
 
   /** As {@link #paint(TitleComposer, String, int)}, the white glyph tinted {@code colour}. */
   public void paint(TitleComposer title, String key, int x, int colour) {
-    PackManifest.PaintArt art = manifest.paint().get(key);
+    PackManifest.PaintArt art = manifest.paint(key);
     if (art != null) {
       title.moveTo(x + art.dx()).glyph(art.font(), art.text(), art.advance(), colour);
     }
@@ -291,7 +293,7 @@ public record PackResources(PackManifest manifest, PackLayout layout, PackFontMe
    * its middle stretched, its tail.
    */
   public void ribbon(TitleComposer title, String kit, int x, int width) {
-    String owner = manifest.paint().containsKey(PackArt.ribbonHead(kit)) ? kit : PackArt.TOME;
+    String owner = manifest.paint(PackArt.ribbonHead(kit)) != null ? kit : PackArt.TOME;
     int middle = Math.max(0, width - PackArt.RIBBON_HEAD - PackArt.RIBBON_TAIL);
     paint(title, PackArt.ribbonHead(owner), x);
     int at = x + PackArt.RIBBON_HEAD;
@@ -328,7 +330,7 @@ public record PackResources(PackManifest manifest, PackLayout layout, PackFontMe
   private void segments(TitleComposer title, BarSpec bar, int width, int colour) {
     int x = bar.x();
     for (int segment : PackArt.segments(width)) {
-      PackManifest.PaintArt art = manifest.paint().get(PackArt.fill(segment, bar));
+      PackManifest.PaintArt art = manifest.paint(PackArt.fill(segment, bar));
       if (art != null) {
         title.moveTo(x + art.dx()).glyph(art.font(), art.text(), art.advance(), colour);
       }
@@ -392,7 +394,7 @@ public record PackResources(PackManifest manifest, PackLayout layout, PackFontMe
       List<Integer> tints = new ArrayList<>(layers.size());
       for (IconSprites.Layer layer : layers) {
         sprites.add(PackSprites.packId(layer.spriteId()));
-        tints.add(layer.tint());
+        tints.add(layer.tint() == IconSprites.NO_TINT ? layer.tint() : ToneRule.legible(layer.tint()) & 0xFFFFFF);
       }
       return look(stack.model(), kit).withModelData(sprites, List.of(), tints);
     }
@@ -415,6 +417,6 @@ public record PackResources(PackManifest manifest, PackLayout layout, PackFontMe
 
   private SlotLook look(Id model, String kit) {
     PackManifest.TooltipArt tooltip = manifest.tooltip(kit);
-    return SlotLook.of(model, tooltip.style(), tooltip.shadow());
+    return SlotLook.of(model, tooltip.style(), tooltip.shadow(), PageTone.current());
   }
 }

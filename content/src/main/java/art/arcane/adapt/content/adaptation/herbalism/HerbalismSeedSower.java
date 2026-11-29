@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -173,7 +174,7 @@ public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Conf
     xp(p, planted * getConfig().xpPerCrop);
 
     double footprint = Math.max(1.0D, getRadius(level));
-    FxEmitter emitter = fx(origin.center(), FxPriority.TRANSITION)
+    FxEmitter emitter = fx(origin.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .dustRing(LIME, footprint, Math.min(28, (int) Math.round(footprint * 8)), 1.0F)
         .sound(Sounds.ITEM_CROP_PLANT, 0.6F, 1.25F);
     if (planted > 4) {
@@ -220,8 +221,8 @@ public class HerbalismSeedSower extends SimpleAdaptation<HerbalismSeedSower.Conf
     };
   }
 
-  public static void plantFx(Adaptation<?> owner, BlockRef crop) {
-    Fx.now(owner, crop.location().add(0.5, 0.2, 0.5), FxPriority.AMBIENT)
+  public static void plantFx(Adaptation<?> owner, PlayerRef cause, BlockRef crop) {
+    Fx.now(owner, crop.location().add(0.5, 0.2, 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, cause)
         .particle(Particles.COMPOSTER, 1, 0, 0.05D, 0, 0.1D, 0.01D)
         .particle(Particles.HAPPY_VILLAGER, 1, 0, 0.05D, 0, 0.1D, 0.01D);
   }

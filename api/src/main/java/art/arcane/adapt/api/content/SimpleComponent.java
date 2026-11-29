@@ -3,6 +3,7 @@ package art.arcane.adapt.api.content;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.advancement.Milestone;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.internal.ComponentHooks;
@@ -297,29 +298,57 @@ public abstract sealed class SimpleComponent<T> implements ContentComponent perm
     return runtime().cooldowns();
   }
 
-  /** An emitter at {@code location} owned by this component; see {@link art.arcane.adapt.api.fx.Fx}. */
+  /** An {@link FxKind#AESTHETIC} emitter with no causing player; prefer the overload that states the kind. */
   protected final FxEmitter fx(Loc location, FxPriority priority) {
-    return runtime().fx(location, priority);
+    return fx(location, priority, FxKind.AESTHETIC, null);
+  }
+
+  /** An {@link FxKind#AESTHETIC} emitter with no causing player; prefer the overload that states the kind. */
+  protected final FxEmitter fx(EntityRef entity, FxPriority priority) {
+    return fx(entity, priority, FxKind.AESTHETIC, null);
+  }
+
+  /**
+   * An emitter at {@code location} owned by this component; see {@link art.arcane.adapt.api.fx.Fx}. {@code cause} is
+   * the player whose ability makes the effect, whose aesthetic-effects preference applies to an aesthetic one.
+   */
+  protected final FxEmitter fx(Loc location, FxPriority priority, FxKind kind, @Nullable PlayerRef cause) {
+    return runtime().fx(location, priority, kind, cause);
   }
 
   /** An emitter at {@code entity}'s position now. */
-  protected final FxEmitter fx(EntityRef entity, FxPriority priority) {
-    return runtime().fx(entity, priority);
+  protected final FxEmitter fx(EntityRef entity, FxPriority priority, FxKind kind, @Nullable PlayerRef cause) {
+    return runtime().fx(entity, priority, kind, cause);
   }
 
-  /** A timeline anchored at {@code location}; call {@code start()} when it is configured. */
+  /** An {@link FxKind#AESTHETIC} timeline with no causing player; prefer the overload that states the kind. */
   protected final FxTimeline timeline(Loc location) {
-    return runtime().timeline(location);
+    return timeline(location, FxKind.AESTHETIC, null);
+  }
+
+  /** An {@link FxKind#AESTHETIC} timeline with no causing player; prefer the overload that states the kind. */
+  protected final FxTimeline timeline(EntityRef entity) {
+    return timeline(entity, FxKind.AESTHETIC, null);
+  }
+
+  /** A timeline anchored at {@code location} whose frames are of {@code kind}; call {@code start()} when configured. */
+  protected final FxTimeline timeline(Loc location, FxKind kind, @Nullable PlayerRef cause) {
+    return runtime().timeline(location, kind, cause);
   }
 
   /** A timeline that follows {@code entity}. */
-  protected final FxTimeline timeline(EntityRef entity) {
-    return runtime().timeline(entity);
+  protected final FxTimeline timeline(EntityRef entity, FxKind kind, @Nullable PlayerRef cause) {
+    return runtime().timeline(entity, kind, cause);
+  }
+
+  /** One {@link FxKind#AESTHETIC} sound with no causing player; prefer the overload that states the kind. */
+  protected final void sfx(Loc location, Id sound, float volume, float pitch) {
+    sfx(location, sound, volume, pitch, FxKind.AESTHETIC, null);
   }
 
   /** One sound at {@code location} at gameplay priority. */
-  protected final void sfx(Loc location, Id sound, float volume, float pitch) {
-    runtime().sfx(location, sound, volume, pitch);
+  protected final void sfx(Loc location, Id sound, float volume, float pitch, FxKind kind, @Nullable PlayerRef cause) {
+    runtime().sfx(location, sound, volume, pitch, kind, cause);
   }
 
   /** The item worth of a material, used to scale XP by what was mined, crafted or found. */

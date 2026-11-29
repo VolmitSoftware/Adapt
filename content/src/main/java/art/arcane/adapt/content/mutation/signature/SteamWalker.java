@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -255,7 +256,7 @@ public final class SteamWalker extends Signature<SteamWalker.Config> {
     int ticks = walkTicks(use.level());
     walking.put(p.uuid(), System.currentTimeMillis() + (ticks * 50L));
     cool(p, feet(p).relative(0, -1, 0), use.level());
-    fx(p.location(), FxPriority.TRANSITION)
+    fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .burst(Particles.CLOUD, 12, 0.6D)
         .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.8F, 0.8F);
     return Outcome.lasting(p, ticks);
@@ -283,7 +284,7 @@ public final class SteamWalker extends Signature<SteamWalker.Config> {
       }
     }
     if (cooledNow > 0) {
-      fx(center.center().add(0D, 1D, 0D), FxPriority.TRAIL).burst(Particles.CLOUD, Math.min(8, cooledNow * 2), 0.6D);
+      fx(center.center().add(0D, 1D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, p).burst(Particles.CLOUD, Math.min(8, cooledNow * 2), 0.6D);
     }
   }
 

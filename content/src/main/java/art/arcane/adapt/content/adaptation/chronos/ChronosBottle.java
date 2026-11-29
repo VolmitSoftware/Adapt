@@ -98,7 +98,7 @@ public final class ChronosBottle {
   }
 
   public void craft(CraftItemEvent e) {
-    if (e.recipeKey() == null || !e.recipeKey().path().equals(ChronosTimeInABottle.RECIPE_KEY)) {
+    if (!Id.adapt(ChronosTimeInABottle.RECIPE_KEY).equals(e.recipeKey())) {
       return;
     }
 
@@ -118,7 +118,7 @@ public final class ChronosBottle {
       e.setCancelled(true);
       PlayerRef p = e.player();
       if ((config.get().playClockSounds && owner.preferenceEnabled(p, CLOCK_SOUNDS))) {
-        ChronosSoundFX.playClockReject(p);
+        ChronosSoundFX.playClockReject(owner, p);
       }
     }
   }
@@ -332,7 +332,7 @@ public final class ChronosBottle {
     if (ChronoTimeBottle.isBindableItem(e.item())) {
       e.setCancelled(true);
       if ((config.get().playClockSounds && owner.preferenceEnabled(p, CLOCK_SOUNDS))) {
-        ChronosSoundFX.playClockReject(e.player());
+        ChronosSoundFX.playClockReject(owner, e.player());
       }
     }
   }
@@ -403,9 +403,9 @@ public final class ChronosBottle {
 
     Loc burstAt = clicked.location().add(0.5, 1.0, 0.5);
     if ((config.get().playClockSounds && owner.preferenceEnabled(p, CLOCK_SOUNDS))) {
-      ChronosSoundFX.playBottleUse(p, burstAt, result.effectTicks());
+      ChronosSoundFX.playBottleUse(owner, p, burstAt, result.effectTicks());
     }
-    ChronosTimeInABottle.blockUseFx(owner, clicked, burstAt);
+    ChronosTimeInABottle.blockUseFx(owner, clicked, burstAt, p);
     if (newStored <= 0) {
       ChronosTimeInABottle.bottleEmptyFx(owner, burstAt);
     }
@@ -457,9 +457,9 @@ public final class ChronosBottle {
 
     Loc entityBurst = ageable.location().add(0, 1.0, 0);
     if ((config.get().playClockSounds && owner.preferenceEnabled(p, CLOCK_SOUNDS))) {
-      ChronosSoundFX.playBottleUse(p, entityBurst, result.effectTicks());
+      ChronosSoundFX.playBottleUse(owner, p, entityBurst, result.effectTicks());
     }
-    ChronosTimeInABottle.entityUseFx(owner, entityBurst);
+    ChronosTimeInABottle.entityUseFx(owner, entityBurst, p);
     if (newStored <= 0) {
       ChronosTimeInABottle.bottleEmptyFx(owner, entityBurst);
     }
@@ -711,7 +711,7 @@ public final class ChronosBottle {
 
       boolean generated = generateAuthorizedTree(player, block, treeFeature);
       if (generated) {
-        ChronosTimeInABottle.treeFlourishFx(owner, block.location());
+        ChronosTimeInABottle.treeFlourishFx(owner, block.location(), player);
       }
       return generated;
     }

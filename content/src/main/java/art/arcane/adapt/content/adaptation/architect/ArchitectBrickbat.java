@@ -9,6 +9,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -97,31 +98,31 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
     }
 
     @Override
-    public void launchFx(Loc spawn, Vec3 direction, ProjectileRef ball, int flightTicks) {
+    public void launchFx(PlayerRef owner, Loc spawn, Vec3 direction, ProjectileRef ball, int flightTicks) {
     }
 
     @Override
-    public void flingFx(Loc spawn, ProjectileRef ball, BlockStateRef block, int flightTicks) {
-      BlockFling.launchFx(ArchitectBrickbat.this, spawn, ball, block, flightTicks);
+    public void flingFx(PlayerRef owner, Loc spawn, ProjectileRef ball, BlockStateRef block, int flightTicks) {
+      BlockFling.launchFx(ArchitectBrickbat.this, owner, spawn, ball, block, flightTicks);
     }
 
     @Override
-    public void impactFx(Loc impact, BlockStateRef block) {
-      BlockFling.impactFx(ArchitectBrickbat.this, impact, block);
+    public void impactFx(PlayerRef owner, Loc impact, BlockStateRef block) {
+      BlockFling.impactFx(ArchitectBrickbat.this, owner, impact, block);
     }
 
     @Override
-    public void breakFx(Loc impact) {
+    public void breakFx(PlayerRef owner, Loc impact) {
     }
 
     @Override
-    public void hitFx(LivingRef target) {
-      BlockFling.hitFx(ArchitectBrickbat.this, target);
+    public void hitFx(PlayerRef owner, LivingRef target) {
+      BlockFling.hitFx(ArchitectBrickbat.this, owner, target);
     }
 
     @Override
     public void struck(PlayerRef owner, LivingRef target, ItemRef thrown) {
-      BlockFling.hitFx(ArchitectBrickbat.this, target);
+      BlockFling.hitFx(ArchitectBrickbat.this, owner, target);
       double push = knockback(heft(thrown.type()), getConfig());
       if (push <= 0D) {
         return;
@@ -131,7 +132,7 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
         return;
       }
       target.setVelocity(target.velocity().add(away.normalize().multiply(push)).add(0D, push * 0.35D, 0D));
-      Fx.now(ArchitectBrickbat.this, target.location(), FxPriority.COMBAT)
+      Fx.now(ArchitectBrickbat.this, target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
           .burst(Particles.blockCrack(items().blockState(thrown.type())), 6, 0.4D);
     }
 

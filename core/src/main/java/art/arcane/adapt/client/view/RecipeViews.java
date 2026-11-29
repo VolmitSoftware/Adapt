@@ -22,6 +22,7 @@ import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.engine.item.look.ItemLook;
 import art.arcane.adapt.util.common.misc.ItemLooks;
 import art.arcane.volmlib.util.localization.LanguageAudience;
 
@@ -220,8 +221,8 @@ public final class RecipeViews {
   /** The longest {@link ItemLooks} key the recipe key names, as {@code tool-swords-whetstone-keen} names a whetstone. */
   static String look(String recipePath) {
     String found = "";
-    for (ItemLooks.Look look : ItemLooks.LOOKS) {
-      String key = look.key();
+    for (ItemLook look : ItemLooks.LOOKS) {
+      String key = look.id().path();
       boolean named = recipePath.equals(key) || recipePath.startsWith(key + "-") || recipePath.endsWith("-" + key);
       if (named && key.length() > found.length()) {
         found = key;

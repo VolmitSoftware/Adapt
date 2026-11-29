@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -113,7 +114,7 @@ public class AxeBarkHide extends SimpleAdaptation<AxeBarkHide.Config> {
     if (next > current) {
       addStat(p, "axe.bark-hide.stacks-gained", 1);
       xp(p, getConfig().xpPerStack);
-      fx(p.location().add(0D, 1D, 0D), FxPriority.TRANSITION)
+      fx(p.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .particle(Particles.blockCrack(AdaptApi.platform().host().items().blockState(OAK_WOOD)), 6, 0.3D, 0.6D, 0.3D, 0.02D, 0.0D)
           .sound(Sounds.BLOCK_WOOD_PLACE, 0.4F, 0.7F + (next * 0.12F));
     }

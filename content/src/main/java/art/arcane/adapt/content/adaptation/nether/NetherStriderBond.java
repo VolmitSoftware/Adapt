@@ -27,6 +27,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -221,7 +222,7 @@ public class NetherStriderBond extends SimpleAdaptation<NetherStriderBond.Config
       p.setFallDistance(0F);
       addStat(p, "nether.strider-bond.lava-rescues", 1);
       xp(p, getConfig().xpPerRescue);
-      fx(p.location(), FxPriority.TRANSITION)
+      fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .dustRing(0.8D, 12, 1.0F)
           .particle(Particles.CLOUD, 6, 0D, 0.2D, 0D, 0.3D, 0.02D)
           .chord(Sounds.ENTITY_STRIDER_HAPPY, 0.6F, 1.2F, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.4F);

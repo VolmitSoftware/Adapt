@@ -35,6 +35,8 @@ import java.util.Set;
 
 public final class BukkitFixturePlatform implements FixturePlatform {
     private static final Set<String> SUPPORTED_SERVERS = Set.of("Paper", "Leaf", "Folia");
+    /** Written by the demo studio into a footage stage, which runs in online mode so the filmed account keeps its name and skin. */
+    private static final String FOOTAGE_MARKER = ".adapt-footage";
     private static final int UNLOAD_ATTEMPTS = 40;
 
     @Override
@@ -50,9 +52,10 @@ public final class BukkitFixturePlatform implements FixturePlatform {
         } catch (IOException failure) {
             throw new IllegalStateException("Fixture requires a Multiplexor instance with .server-source", failure);
         }
-        if (!SUPPORTED_SERVERS.contains(Bukkit.getName()) || Bukkit.getOnlineMode() || !"127.0.0.1".equals(Bukkit.getIp())
+        boolean footage = Files.isRegularFile(Path.of(FOOTAGE_MARKER));
+        if (!SUPPORTED_SERVERS.contains(Bukkit.getName()) || Bukkit.getOnlineMode() && !footage || !"127.0.0.1".equals(Bukkit.getIp())
                 || source.lines().noneMatch("isolated=true"::equals)) {
-            throw new IllegalStateException("Fixture requires an isolated offline loopback Paper, Leaf or Folia Multiplexor instance");
+            throw new IllegalStateException("Fixture requires an isolated loopback Paper, Leaf or Folia Multiplexor instance, offline unless it is a footage stage");
         }
     }
 

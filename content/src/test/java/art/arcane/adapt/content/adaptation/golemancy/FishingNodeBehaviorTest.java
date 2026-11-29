@@ -304,7 +304,7 @@ class FishingNodeBehaviorTest {
 
     assertThat(carried).isEmpty();
     assertThat(xp).isEmpty();
-    feedback.verify(() -> AnglerFeedback.play(eq(core), argThat(at -> at.x() == 1.5D && at.y() == 65.0D && at.z() == -2.5D),
+    feedback.verify(() -> AnglerFeedback.play(eq(core), any(), argThat(at -> at.x() == 1.5D && at.y() == 65.0D && at.z() == -2.5D),
         eq(AnglerFeedback.Kind.CAST)));
   }
 
@@ -316,7 +316,7 @@ class FishingNodeBehaviorTest {
 
     assertThat(carriedTypes()).containsExactly(Id.minecraft("cod"));
     assertThat(xp).containsExactly(6.0D);
-    feedback.verify(() -> AnglerFeedback.play(eq(core), argThat(at -> at.x() == 0.5D && at.y() == 65.0D && at.z() == -2.5D),
+    feedback.verify(() -> AnglerFeedback.play(eq(core), any(), argThat(at -> at.x() == 0.5D && at.y() == 65.0D && at.z() == -2.5D),
         eq(AnglerFeedback.Kind.CATCH)));
   }
 

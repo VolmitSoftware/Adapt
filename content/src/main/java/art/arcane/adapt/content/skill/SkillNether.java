@@ -24,6 +24,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -266,7 +267,7 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
       addStat(p, "nether.roses.broken", 1);
       Loc roseLocation = e.block().location().add(.5D, .5D, .5D);
       rose.award(p, roseLocation, getConfig().getWitherRoseBreakXp());
-      fx(roseLocation, FxPriority.TRANSITION)
+      fx(roseLocation, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .particle(Particles.SOUL, 6, 0D, 0.1D, 0D, 0.2D, 0.02D)
           .particle(Particles.SMOKE, 4, 0D, 0.1D, 0D, 0.2D, 0.02D)
           .sound(Sounds.PARTICLE_SOUL_ESCAPE, 0.4F, 1.0F);
@@ -311,7 +312,7 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
         addStat(p, "nether.kills", 1);
         addStat(p, "nether.boss.kills", 1);
         kill.award(p, getConfig().getWitherKillXp());
-        fx(dead.location().add(0D, 1.0D, 0D), FxPriority.TRANSITION)
+        fx(dead.location().add(0D, 1.0D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
             .ring(Particles.SOUL, 2.2D, 20, 0.3D)
             .column(Particles.END_ROD, 8, 2.4D)
             .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.0F, Sounds.ENTITY_WITHER_HURT, 0.4F, 0.7F);

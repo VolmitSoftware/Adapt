@@ -2,6 +2,7 @@ package art.arcane.adapt.gameplay;
 
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.gameplay.demo.DemoScope;
+import art.arcane.adapt.gameplay.demo.DemoProbes;
 import art.arcane.adapt.gameplay.demo.DemoSkin;
 import art.arcane.adapt.gameplay.demo.DemoStudio;
 import art.arcane.adapt.gameplay.demo.PassiveComparisonFixtures;
@@ -21,14 +22,15 @@ import java.util.logging.Level;
 
 public final class AdaptGameplayFixture extends JavaPlugin {
     private final DemoStudio demoStudio = new DemoStudio(this);
+    private final DemoProbes demoProbes = new DemoProbes(this);
     private GameplayFixture fixture;
 
     @Override
     public void onEnable() {
         try {
             fixture = GameplayFixture.start(new BukkitFixturePlatform());
-            DemoSkin.install(this);
             SenseAuditFixtures.install(this);
+            DemoSkin.install(this);
         } catch (IllegalStateException failure) {
             getLogger().log(Level.SEVERE, "Adapt gameplay fixture refused this server", failure);
             Bukkit.getPluginManager().disablePlugin(this);
@@ -118,6 +120,13 @@ public final class AdaptGameplayFixture extends JavaPlugin {
             case "near" -> GolemancyDemoFixtures.near(ordinaryPlayer(demoArgument(args, 2)));
             case "lumber" -> lumber(args);
             case "reset" -> demoStudio.reset();
+            case "studio-actor" -> "ADAPT_QA DEMO STUDIO_ACTOR " + Objects.requireNonNullElse(Fixtures.studioActor(), "none");
+            case "snapshot" -> demoProbes.snapshot(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
+            case "fired" -> demoProbes.fired(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
+            case "cooldown-reset" -> demoProbes.cooldownReset(ordinaryPlayer(demoArgument(args, 2)));
+            case "learn" -> demoProbes.learn(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3), Integer.parseInt(demoArgument(args, 4)));
+            case "mutate" -> demoProbes.mutate(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3), demoArgument(args, 4));
+            case "skin-export" -> DemoSkin.export(this, ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
             default -> throw new IllegalArgumentException("Unknown demo command " + args[1]);
         };
     }

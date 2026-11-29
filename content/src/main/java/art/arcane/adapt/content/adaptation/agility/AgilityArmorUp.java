@@ -27,6 +27,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -273,14 +274,14 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
     state.lastBracket = 0;
     state.fullyArmored = false;
     AdaptAttributeService.get().remove(p, getId().toString(), SLOT_PLATING, Attributes.ARMOR);
-    fx(p.location(), FxPriority.TRANSITION)
+    fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .burst(Particles.SMOKE, 3, 0.1D)
         .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 0.5F);
   }
 
   private void emitPlatingFeedback(PlayerRef p, RuntimeState state, double progress) {
     if (progress >= 1.0D && (ThreadLocalRandom.current().nextDouble() < 0.2)) {
-      fx(p.location(), FxPriority.AMBIENT).particle(Particles.END_ROD, 1, 0, 0.1D, 0, 0.05D, 0);
+      fx(p.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, p).particle(Particles.END_ROD, 1, 0, 0.1D, 0, 0.05D, 0);
     }
 
     int bracket = (int) Math.floor(progress / 0.25D);
@@ -295,7 +296,7 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
       }
 
       state.fullyArmored = true;
-      fx(p, FxPriority.GAMEPLAY)
+      fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
           .dome(Particles.WAX_ON, 0.8D, 10)
           .chord(Sounds.BLOCK_ANVIL_LAND, 0.25F, 1.6F, Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.4F, 1.0F);
       return;
@@ -310,7 +311,7 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
       case 2 -> 1.0F;
       default -> 1.3F;
     };
-    fx(p, FxPriority.GAMEPLAY)
+    fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
         .helix(Particles.END_ROD, 0.6D, 1.4D, 6, 0)
         .sound(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.4F, pitch);
   }
@@ -320,7 +321,7 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
       return;
     }
 
-    fx(p.location(), FxPriority.AMBIENT).particle(Particles.END_ROD, 1, 0, 0.1D, 0, 0.02D, 0);
+    fx(p.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, p).particle(Particles.END_ROD, 1, 0, 0.1D, 0, 0.02D, 0);
   }
 
   private void clearAndRemoveState(PlayerRef p) {

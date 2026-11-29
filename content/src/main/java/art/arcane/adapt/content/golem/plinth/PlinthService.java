@@ -242,7 +242,7 @@ public final class PlinthService extends GolemService {
     index.put(spot, stored);
     renderer.spawn(world, spot, single);
     abortCovering(spot);
-    platform.effect(PlinthEffect.LOADED, at);
+    platform.effect(PlinthEffect.LOADED, at, player);
     previewCost(player, world, target.center(), activeHost);
   }
 
@@ -257,7 +257,7 @@ public final class PlinthService extends GolemService {
       return;
     }
     Loc at = spot.center(world);
-    platform.effect(PlinthEffect.RETRIEVED, at);
+    platform.effect(PlinthEffect.RETRIEVED, at, player);
     previewCost(player, world, target.center(), activeHost);
     if (item == null) {
       return;
@@ -292,7 +292,7 @@ public final class PlinthService extends GolemService {
     InfusionRitual ritual = new InfusionRitual(player, center, assessment.infusion(), slots, now);
     ritualsByCenter.put(center, ritual);
     ritualsByPlayer.put(player.uuid(), ritual);
-    platform.effect(PlinthEffect.STARTED, center.center(world));
+    platform.effect(PlinthEffect.STARTED, center.center(world), player);
     showCost(player, center, assessment);
     schedulePulse(world, ritual);
   }
@@ -394,7 +394,7 @@ public final class PlinthService extends GolemService {
     Loc at = new Loc(world, center.x() + CENTER, center.y() + RESULT_HEIGHT, center.z() + CENTER);
     platform.popResult(at, infusion.resultItem().get());
     charge.settle();
-    platform.collide(center.center(world), ritual.tint());
+    platform.collide(center.center(world), ritual.tint(), player);
     platform.tell(player, false, Text.key("adapt.golemancy.plinth.complete"));
     PlinthHost activeHost = host.get();
     if (activeHost != null) {

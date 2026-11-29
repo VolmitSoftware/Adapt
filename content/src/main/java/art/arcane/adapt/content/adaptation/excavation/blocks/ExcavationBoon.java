@@ -40,7 +40,7 @@ public class ExcavationBoon extends BoonBlock<ExcavationBoon.Config> {
     }
     cushioned.remove(player.uuid());
     e.setCancelled(true);
-    ExcavationSoftFall.cushionRing(this, player.location());
+    ExcavationSoftFall.cushionRing(this, player.location(), player);
   }
 
   @ConfigDescription("A safe landing on your next fall.")

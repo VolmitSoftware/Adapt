@@ -15,7 +15,8 @@
       {"verb": "hit", "amount": 2},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.break"}, "maxTicks": 180
+    "expect": {"sound": "minecraft:block.amethyst_block.break"}, "maxTicks": 180,
+    "assert": [{"probe": "snapshot", "path": ["stats", "swords.blade-flow.stacks-built"], "op": "delta>=", "value": 2, "text": "each connected sword hit builds a flow stack"}]
   },
   "adapt:sword/bloody_blade": {
     "set": "sparring", "level": 7,
@@ -27,7 +28,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 80}
     ],
-    "expect": {"sound": "minecraft:block.honey_block.slide", "particle": "dust"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:block.honey_block.slide", "particle": "dust"}, "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "swords.bloody-blade.bleed-damage"], "op": "delta>", "value": 0, "text": "the zombie takes bleed damage after the hit"}]
   },
   "adapt:sword/crescent_guard": {
     "povCapture": true,
@@ -43,7 +45,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:item.totem.use", "particle": "heart"}, "maxTicks": 140
+    "expect": {"sound": "minecraft:item.totem.use", "particle": "heart"}, "maxTicks": 140,
+    "assert": [{"probe": "snapshot", "path": ["stats", "swords.crescent-guard.guarded-kills"], "op": "delta>=", "value": 1, "text": "the sword kill grants the guarding absorption"}]
   },
   "adapt:sword/crimson_cyclone": {
     "set": "swords-cluster", "level": 5,
@@ -61,7 +64,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:entity.ender_dragon.flap", "particle": "crimson_spore"}, "maxTicks": 150
+    "expect": {"sound": "minecraft:entity.ender_dragon.flap", "particle": "crimson_spore"}, "maxTicks": 150,
+    "assert": [{"probe": "snapshot", "path": ["stats", "swords.crimson-cyclone.mobs-hit"], "op": "delta>=", "value": 2, "text": "the cyclone strikes more than the primary target"}]
   },
   "adapt:sword/dual_wield": {
     "set": "sparring", "level": 5,
@@ -79,7 +83,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.chime"}, "maxTicks": 150
+    "expect": {"sound": "minecraft:block.amethyst_block.chime"}, "maxTicks": 150,
+    "assert": [{"probe": "snapshot", "path": ["stats", "swords.dual-wield.bonus-damage"], "op": "delta>", "value": 0, "text": "holding two swords adds bonus damage"}]
   },
   "adapt:sword/duelists_focus": {
     "set": "sparring", "level": 5,
@@ -93,7 +98,8 @@
       {"verb": "hit", "amount": 2},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:item.shield.block", "particle": "dust"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:item.shield.block", "particle": "dust"}, "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "swords.duelists-focus.focused-hits"], "op": "delta>=", "value": 1, "text": "a one-on-one hit gets the duelist bonus"}]
   },
   "adapt:sword/executioners_edge": {
     "set": "sparring", "level": 6,
@@ -113,7 +119,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:block.anvil.land", "particle": "dust"}, "maxTicks": 180
+    "expect": {"sound": "minecraft:block.anvil.land", "particle": "dust"}, "maxTicks": 180,
+    "assert": [{"probe": "snapshot", "path": ["stats", "swords.executioners-edge.executions"], "op": "delta>=", "value": 1, "text": "a hit on the wounded zombie lands as an execution"}]
   },
   "adapt:sword/hamstring": {
     "set": "swords-pursuit", "level": 5, "opponent": true,
@@ -129,7 +136,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:block.honey_block.slide", "particle": "dust"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:block.honey_block.slide", "particle": "dust"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "swords.hamstring.hamstrings"], "op": "delta>=", "value": 1, "text": "the strike hamstrings the fleeing target"}]
   },
   "adapt:sword/heirloom_edge": {
     "set": "swords-heirloom", "level": 5,
@@ -180,7 +188,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:block.anvil.use"}, "maxTicks": 260
+    "expect": {"sound": "minecraft:block.anvil.use"}, "maxTicks": 260,
+    "assert": [{"probe": "snapshot", "path": ["stats", "swords.heirloom-edge.banks"], "op": "delta>=", "value": 1, "text": "five kills bank a permanent damage bonus on the sword"}]
   },
   "adapt:sword/lunge_strike": {
     "set": "swords-lunge", "level": 5,
@@ -193,7 +202,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 34}
     ],
-    "expect": {"sound": "minecraft:item.trident.riptide_1", "particle": "sweep_attack"}, "maxTicks": 150
+    "expect": {"sound": "minecraft:item.trident.riptide_1", "particle": "sweep_attack"}, "maxTicks": 150,
+    "assert": [{"probe": "snapshot", "path": ["stats", "swords.lunge-strike.lunges"], "op": "delta>=", "value": 1, "text": "the sprinting hit lunges forward"}]
   },
   "adapt:sword/machete": {
     "set": "swords-meadow", "level": 3,
@@ -204,7 +214,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:item.axe.strip", "particle": "wax_on"}, "maxTicks": 120
+    "expect": {"sound": "minecraft:item.axe.strip", "particle": "wax_on"}, "maxTicks": 120,
+    "assert": [{"probe": "snapshot", "path": ["stats", "swords.machete.foliage-cut"], "op": "delta>=", "value": 1, "text": "the swing cuts the surrounding foliage"}]
   },
   "adapt:sword/poison_blade": {
     "set": "swords-cow", "level": 7,
@@ -215,7 +226,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 80}
     ],
-    "expect": {"sound": "minecraft:entity.bee.sting", "particle": "sneeze"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:entity.bee.sting", "particle": "sneeze"}, "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "swords.poisoned-blade.poison-applied"], "op": "delta>=", "value": 1, "text": "the hit poisons the cow"}]
   },
   "adapt:sword/riposte_window": {
     "set": "sparring", "level": 5,
@@ -235,7 +247,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:block.anvil.land"}, "maxTicks": 150
+    "expect": {"sound": "minecraft:block.anvil.land"}, "maxTicks": 150,
+    "assert": [{"probe": "snapshot", "path": ["stats", "swords.riposte.ripostes-landed"], "op": "delta>=", "value": 1, "text": "the counter after the blocked hit lands as a riposte"}]
   },
   "adapt:sword/whetstone_ritual": {
     "set": "swords-grindstone", "level": 5,
@@ -252,6 +265,7 @@
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:block.grindstone.use"}, "maxTicks": 150
+    "expect": {"sound": "minecraft:block.grindstone.use"}, "maxTicks": 150,
+    "assert": [{"probe": "snapshot", "path": ["stats", "swords.whetstone-ritual.rituals"], "op": "delta>=", "value": 1, "text": "the grindstone ritual sharpens the sword"}]
   }
 }

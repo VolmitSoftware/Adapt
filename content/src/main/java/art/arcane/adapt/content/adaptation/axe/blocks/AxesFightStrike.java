@@ -5,6 +5,7 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -41,7 +42,7 @@ public class AxesFightStrike extends StrikeBlock<AxesFightStrike.Config> {
       }
       AdaptAttributeService.get().applyTimed(target, getId().toString(), SLOT, Attributes.ARMOR, -cut,
           AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
-      fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT)
+      fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
           .particle(Particles.CRIT, 8, 0D, 0D, 0D, 0.3D, 0.05D);
     });
     return scheduled ? Outcome.lasting(target, ticks) : Outcome.MISSED;

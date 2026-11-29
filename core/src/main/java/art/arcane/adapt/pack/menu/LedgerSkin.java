@@ -117,7 +117,7 @@ public final class LedgerSkin {
   }
 
   /** The button on the carrier item, keeping its name, lore and count, since the pack draws it. */
-  private static MenuButton carried(MenuButton button, PackResources resources) {
+  static MenuButton carried(MenuButton button, PackResources resources) {
     MenuIcon icon = button.icon();
     String name = icon.name() != null ? icon.name() : icon.item() == null ? null : icon.item().displayName();
     List<String> lore = !icon.lore().isEmpty() || icon.item() == null ? icon.lore() : icon.item().lore();
@@ -129,7 +129,7 @@ public final class LedgerSkin {
    * The button with the chat colours of its name and lore (its item's own when it names none) written as inks; the
    * button itself when they carry none.
    */
-  private static MenuButton inked(MenuButton button) {
+  static MenuButton inked(MenuButton button) {
     MenuIcon icon = button.icon();
     String name = icon.name() != null ? icon.name() : icon.item() == null ? null : icon.item().displayName();
     List<String> lore = !icon.lore().isEmpty() || icon.item() == null ? icon.lore() : icon.item().lore();
@@ -155,7 +155,7 @@ public final class LedgerSkin {
     return inked;
   }
 
-  private static MenuButton rebound(MenuButton button, MenuSession exposed) {
+  static MenuButton rebound(MenuButton button, MenuSession exposed) {
     MenuAction action = button.action();
     if (action == null) {
       return button;

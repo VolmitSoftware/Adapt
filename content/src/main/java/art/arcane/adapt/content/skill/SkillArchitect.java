@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -212,7 +213,7 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
           adaptPlayer.addStat("architect.builds.high", 1);
           if (highBuildPing.isReady(p.uuid(), 5000)) {
             highBuildPing.mark(p.uuid());
-            fx(block.location().add(0.5, 1.0, 0.5), FxPriority.TRANSITION)
+            fx(block.location().add(0.5, 1.0, 0.5), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
                 .column(Particles.END_ROD, 3, 1.4)
                 .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25f, 1.9f);
           }

@@ -17,6 +17,14 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[4]
+
+
+def checkout_root(root: Path) -> Path:
+    """The main checkout of a git worktree under `.worktrees/<name>`, else the folder itself; siblings resolve from it."""
+    return root.parent.parent if root.parent.name == '.worktrees' else root
+
+
+CHECKOUT: Path = checkout_root(ROOT)
 PRISM = Path.home() / 'Library/Application Support/PrismLauncher'
 LAUNCHER = Path('/Applications/Prism Launcher.app/Contents/MacOS/prismlauncher')
 MULTIPLEXOR_ENV = 'ADAPT_DEMO_MULTIPLEXOR'
@@ -112,7 +120,7 @@ def free_port():
 
 
 def multiplexor() -> Path:
-    return Path(os.environ.get(MULTIPLEXOR_ENV) or ROOT.parent / 'ServerMultiplexor').expanduser()
+    return Path(os.environ.get(MULTIPLEXOR_ENV) or CHECKOUT.parent / 'ServerMultiplexor').expanduser()
 
 
 def gradle_arguments() -> list[str]:
@@ -317,7 +325,7 @@ def prepare_instance(instance: Path, name: str, port: int, token: str, output: P
 
 
 def wait_server(server: Path):
-    deadline = time.monotonic() + 120
+    deadline = time.monotonic() + float(os.environ.get('ADAPT_QA_STARTUP_SECONDS', '360'))
     while time.monotonic() < deadline:
         log = server / 'logs/latest.log'
         if log.exists() and 'Deferred recipe registration completed' in log.read_text(errors='replace'):

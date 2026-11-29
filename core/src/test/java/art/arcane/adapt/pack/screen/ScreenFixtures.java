@@ -1,6 +1,7 @@
 package art.arcane.adapt.pack.screen;
 
 import art.arcane.adapt.client.protocol.Route;
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.CatalogView;
@@ -91,7 +92,7 @@ final class ScreenFixtures {
         List.of(), List.of(enabled()), List.of(superJump(permanent), wallJump()));
     SkillView rift = new SkillView("adapt:rift", "Rift", "Bend space.", RIFT_ICON, 0xAA55FF, true, List.of(), List.of(enabled()),
         List.of(gate()));
-    return new CatalogIndex(new CatalogView(42L, "en_US", List.of(agility, rift)), Map.of("adapt:agility/wall_jump", "Walls"));
+    return new CatalogIndex(new CatalogView(42L, "en_US", List.of(agility, rift), List.of()), Map.of("adapt:agility/wall_jump", "Walls"));
   }
 
   static PlayerView player(int superJump, long knowledge) {
@@ -108,13 +109,29 @@ final class ScreenFixtures {
     if (superJump > 0) {
       levels.put("adapt:agility/super_jump", superJump);
     }
-    return new PlayerView(new PlayerHeader(12, 0.5D, superJump > 0 ? 1 : 0, 12, 1L, true),
+    return new PlayerView(new PlayerHeader(12, 0.5D, superJump > 0 ? 1 : 0, 12, 1L),
         List.of(new SkillLineView("adapt:agility", 100D, 5, 0.25D, 50D, knowledge), new SkillLineView("adapt:rift", 0D, 0, 0D, 10D, 0L)),
         levels,
         List.of(new PreferenceValue(new PreferenceKey(PreferenceOwner.SKILL, "adapt:agility", "enabled"), "ON"),
             new PreferenceValue(new PreferenceKey(PreferenceOwner.ADAPTATION, "adapt:agility/super_jump", "mode"), "SOFT")),
         new PlayerAccess(debug, true, true, List.of("adapt:agility", "adapt:rift"),
             Map.of("adapt:agility", List.of(List.of("adapt:agility/super_jump", "adapt:agility/wall_jump")), "adapt:rift", List.of(List.of("adapt:rift/gate")))));
+  }
+
+  /** {@code catalog} with the player-wide dark mode preference the server offers. */
+  static CatalogIndex withDarkMode(CatalogIndex catalog) {
+    PreferenceView darkMode = new PreferenceView(PlayerView.DARK_MODE.preferenceId(), "Dark mode", PageTone.LIGHT.name(),
+        List.of(new PreferenceChoiceView(PageTone.LIGHT.name(), "Light", IconRef.item("minecraft:white_stained_glass_pane"), 1),
+            new PreferenceChoiceView(PageTone.DARK.name(), "Dark", IconRef.item("minecraft:black_stained_glass_pane"), 1)), true);
+    CatalogView view = catalog.catalog();
+    return new CatalogIndex(new CatalogView(view.revision(), view.locale(), view.skills(), List.of(darkMode)), catalog.shortNames());
+  }
+
+  /** {@code player} reading on dark paper. */
+  static PlayerView dark(PlayerView player) {
+    List<PreferenceValue> preferences = new ArrayList<>(player.preferences());
+    preferences.add(new PreferenceValue(PlayerView.DARK_MODE, PageTone.DARK.name()));
+    return new PlayerView(player.header(), player.skills(), player.adaptationLevels(), preferences, player.access());
   }
 
   static List<RecipeView> recipes() {

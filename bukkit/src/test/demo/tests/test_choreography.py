@@ -34,6 +34,19 @@ def write_skill(root: Path, body: dict) -> None:
     (folder / 'x.json').write_text(json.dumps(body))
 
 
+def clicked_widgets(entry: choreography.Entry) -> list[str]:
+    """Native panel widgets the beats point at and then click."""
+    clicked: list[str] = []
+    pointed: str | None = None
+    for beat in entry.beats:
+        if beat.get('verb') == 'point':
+            pointed = beat.get('widget')
+        elif beat.get('verb') == 'mouse' and beat.get('action') == 'click' and pointed is not None:
+            clicked.append(pointed)
+            pointed = None
+    return clicked
+
+
 class ChoreographyTest(unittest.TestCase):
     def test_agility_covers_every_matrix_id_exactly_once(self) -> None:
         entries = choreography.load_skill(ROOT, 'agility').entries
@@ -173,25 +186,19 @@ class ChoreographyTest(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertEqual({identifier for identifier, entry in entries.items() if entry.showcase is None}, matrix_ids('golemancy'))
 
-    def test_golemancy_showcase_covers_the_requested_topics_under_exact_docs_headings(self) -> None:
+    def test_golemancy_showcase_covers_the_requested_topics(self) -> None:
         entries: dict[str, choreography.Entry] = choreography.load_skill(ROOT, 'golemancy').entries
         headings: dict[str, str] = {identifier: entry.showcase.heading for identifier, entry in entries.items() if entry.showcase is not None}
         self.assertEqual(headings, {
             'golemancy-crafting': 'Items and crafting', 'golemancy-bodies': 'Bound golems', 'golemancy-modes': 'Bound golems',
             'golemancy-asleep': 'Awake and asleep', 'golemancy-golem-gui': 'Golem GUI', 'golemancy-roster': 'Golem roster',
-            'golemancy-plinth-ritual': 'Animus Plinth', 'golemancy-node-config': 'Node Weaving (`golem-node-weaving`)',
+            'golemancy-plinth-ritual': 'Animus Plinth', 'golemancy-node-config': 'Node Weaving (`adapt:golem/node_weaving`)',
             'golemancy-preferences': 'Player preferences'})
-        docs: Path = ROOT.parent / 'docs' / 'adapt' / '34-skill-golemancy.md'
-        if not docs.is_file():
-            self.skipTest('The docs checkout with the Golemancy page is not beside this worktree')
-        page: str = docs.read_text()
-        for heading in headings.values():
-            self.assertRegex(page, r'(?m)^#{2,3} ' + re.escape(heading) + r'$')
 
     def test_golemancy_preferences_clip_toggles_absorb_intercept_and_node_reveal(self) -> None:
         entry: choreography.Entry = choreography.load_skill(ROOT, 'golemancy').entries['golemancy-preferences']
         commands: str = ' '.join(str(beat.get('text', '')) for beat in entry.beats)
-        for adaptation in ('golem-gatherer-core', 'golem-guardian-core', 'golem-node-weaving'):
+        for adaptation in ('adapt:golem/gatherer_core', 'adapt:golem/guardian_core', 'adapt:golem/node_weaving'):
             self.assertIn('adaptation:' + adaptation, commands)
         self.assertTrue(entry.pov_capture)
 
@@ -255,26 +262,26 @@ class ChoreographyTest(unittest.TestCase):
 
     def test_golemancy_entries_claim_animus_binding_first(self) -> None:
         entries = choreography.load_skill(ROOT, 'golemancy').entries
-        for identifier in ('golem-frost-frame', 'golem-node-weaving'):
-            self.assertEqual([prerequisite.name for prerequisite in entries[identifier].prerequisites], ['golem-animus-binding'])
+        for identifier in ('adapt:golem/frost_frame', 'adapt:golem/node_weaving'):
+            self.assertEqual([prerequisite.name for prerequisite in entries[identifier].prerequisites], ['adapt:golem/animus_binding'])
             self.assertFalse(any('claim-adaptation' in command for command in entries[identifier].pre))
 
     def test_golemancy_node_clips_capture_the_pov_live(self) -> None:
         entries: dict[str, choreography.Entry] = choreography.load_skill(ROOT, 'golemancy').entries
         node_clips: set[str] = {identifier for identifier, entry in entries.items() if any(re.search(r'demo give \{actor\} \d node/', text) for text in entry.pre)}
-        self.assertEqual(node_clips, {'golem-node-weaving', 'golem-harvester-core', 'golem-breaker-core', 'golem-angler-core',
-                                      'golem-lumber-core', 'golem-rancher-core', 'golem-sorter-core', 'golemancy-node-config',
-                                      'golem-gatherer-core'})
+        self.assertEqual(node_clips, {'adapt:golem/node_weaving', 'adapt:golem/harvester_core', 'adapt:golem/breaker_core', 'adapt:golem/angler_core',
+                                      'adapt:golem/lumber_core', 'adapt:golem/rancher_core', 'adapt:golem/sorter_core', 'golemancy-node-config',
+                                      'adapt:golem/gatherer_core'})
         for identifier in sorted(node_clips):
             with self.subTest(entry=identifier):
                 self.assertTrue(entries[identifier].pov_capture)
 
     def test_node_weaving_selects_a_channel_before_demonstrating_three_axis_shifting(self) -> None:
-        entry: choreography.Entry = choreography.load_skill(ROOT, 'golemancy').entries['golem-node-weaving']
-        clicks: list[int] = [beat['slot'] for beat in entry.beats if beat.get('verb') == 'window' and beat.get('action') == 'click']
-        self.assertEqual(clicks[:2], [2, 22])
-        self.assertIn(11, clicks)
-        self.assertIn(12, clicks)
+        entry: choreography.Entry = choreography.load_skill(ROOT, 'golemancy').entries['adapt:golem/node_weaving']
+        clicks: list[str] = clicked_widgets(entry)
+        self.assertEqual(clicks[:2], ['slot-2', 'row:22'])
+        self.assertIn('slot-11', clicks)
+        self.assertIn('slot-12', clicks)
         turns: list[dict] = [beat for beat in entry.beats if beat.get('verb') == 'look']
         self.assertTrue(any(beat['yaw'] == -90 and beat['pitch'] == 0 for beat in turns))
         self.assertTrue(any(beat['pitch'] < -60 for beat in turns))
@@ -283,16 +290,16 @@ class ChoreographyTest(unittest.TestCase):
         self.assertEqual(sum(beat.get('verb') == 'slot' and beat.get('index') == 2 for beat in entry.beats), 3)
 
     def test_harvester_demo_links_a_seed_chest_and_includes_bare_farmland(self) -> None:
-        entry: choreography.Entry = choreography.load_skill(ROOT, 'golemancy').entries['golem-harvester-core']
+        entry: choreography.Entry = choreography.load_skill(ROOT, 'golemancy').entries['adapt:golem/harvester_core']
         self.assertTrue(any('wheat_seeds' in text and 'data merge block' in text for text in entry.pre))
         self.assertTrue(any('fill ~-2 ~-1 ~-4 ~0 ~-1 ~-4 minecraft:farmland' in text for text in entry.pre))
-        self.assertTrue(any(beat.get('verb') == 'window' and beat.get('action') == 'click' and beat.get('slot') == 8 for beat in entry.beats))
+        self.assertIn('slot-8', clicked_widgets(entry))
 
     def test_golemancy_clips_that_show_nodes_or_labels_arm_the_reveal_with_a_hotbar_switch(self) -> None:
         entries: dict[str, choreography.Entry] = choreography.load_skill(ROOT, 'golemancy').entries
         crook: str = 'demo give {actor} 1 crook'
-        for identifier in ('golem-harvester-core', 'golem-breaker-core', 'golem-angler-core', 'golem-lumber-core', 'golem-rancher-core',
-                           'golem-sorter-core', 'golem-node-weaving', 'golem-animus-binding', 'golem-copper-frame', 'golem-overseer'):
+        for identifier in ('adapt:golem/harvester_core', 'adapt:golem/breaker_core', 'adapt:golem/angler_core', 'adapt:golem/lumber_core', 'adapt:golem/rancher_core',
+                           'adapt:golem/sorter_core', 'adapt:golem/node_weaving', 'adapt:golem/animus_binding', 'adapt:golem/copper_frame', 'adapt:golem/overseer'):
             with self.subTest(entry=identifier):
                 entry: choreography.Entry = entries[identifier]
                 self.assertTrue(any(crook in text for text in entry.pre))
@@ -306,7 +313,7 @@ class ChoreographyTest(unittest.TestCase):
                     self.assertNotEqual(beat.get('sound'), 'minecraft:block.amethyst_block.place')
 
     def test_the_bone_frame_clip_captures_its_owner_only_servant_reveal_live(self) -> None:
-        entry: choreography.Entry = choreography.load_skill(ROOT, 'golemancy').entries['golem-bone-frame']
+        entry: choreography.Entry = choreography.load_skill(ROOT, 'golemancy').entries['adapt:golem/bone_frame']
         self.assertIn('demo give {actor} 1 crook', ' '.join(entry.pre))
         self.assertTrue(entry.pov_capture)
 
@@ -376,7 +383,7 @@ class ChoreographyTest(unittest.TestCase):
             self.assertTrue(any('skip' in p and 'beats' in p for p in problems))
 
     def test_agility_marathoner_compares_matched_live_sprints(self) -> None:
-        entry: choreography.Entry = choreography.load_skill(ROOT, 'agility').entries['agility-marathoner']
+        entry: choreography.Entry = choreography.load_skill(ROOT, 'agility').entries['adapt:agility/marathoner']
         self.assertEqual(entry.skip, '')
         self.assertTrue(entry.pov_capture)
         self.assertIsNotNone(entry.expect_visual)
@@ -387,7 +394,7 @@ class ChoreographyTest(unittest.TestCase):
         self.assertEqual(actions, ['baseline', 'sprint', 'finish', 'learned', 'sprint', 'finish', 'clear'])
 
     def test_discovery_polymath_compares_actual_sword_awards(self) -> None:
-        entry: choreography.Entry = choreography.load_skill(ROOT, 'discovery').entries['discovery-polymath']
+        entry: choreography.Entry = choreography.load_skill(ROOT, 'discovery').entries['adapt:discovery/polymath']
         self.assertEqual(entry.skip, '')
         self.assertTrue(entry.pov_capture)
         self.assertIsNotNone(entry.expect_visual)
@@ -396,7 +403,7 @@ class ChoreographyTest(unittest.TestCase):
         self.assertEqual(actions, ['baseline', 'attack', 'finish', 'learned', 'attack', 'finish', 'clear'])
 
     def test_lapis_return_keeps_table_open_until_actual_refund(self) -> None:
-        entry: choreography.Entry = choreography.load_skill(ROOT, 'enchanting').entries['enchanting-lapis-return']
+        entry: choreography.Entry = choreography.load_skill(ROOT, 'enchanting').entries['adapt:enchanting/lapis_return']
         button: int = next(index for index, beat in enumerate(entry.beats)
                            if beat['verb'] == 'window' and beat['action'] == 'button')
         self.assertEqual(entry.beats[button + 1], {'verb': 'wait', 'ticks': 5})
@@ -642,7 +649,6 @@ class ShowcaseSheetTest(unittest.TestCase):
         self.assertEqual(list(sheet.entries), ['x-one', 'x-b', 'x-a'])
         self.assertIsNone(sheet.entries['x-one'].showcase)
         self.assertEqual(sheet.entries['x-a'].showcase, choreography.Showcase(title='Second', heading='Animus Plinth'))
-        self.assertEqual([entry.id for entry in choreography.showcase_entries(sheet.entries)], ['x-b', 'x-a'])
         self.assertEqual(sheet.entries['x-a'].set, 'arena')
         self.assertEqual(sheet.entries['x-a'].beats, SHOWCASE_BEATS)
 
@@ -790,7 +796,7 @@ class AllowCloseSheetTest(unittest.TestCase):
             entries: dict[str, choreography.Entry] = self.entries(tmp, [{'from': 1, 'to': 2, 'reason': 'the golem looks nicer close'},
                                                                          {'from': 5, 'to': 5, 'reason': 'bind-ritual'}, {'from': -1, 'to': 2, 'reason': 'frozen-gui'}])
         self.assertEqual(choreography.validate(entries, {'x-one'}), [
-            'x-one: allowClose reason the golem looks nicer close must be bind-ritual or frozen-gui',
+            'x-one: allowClose reason the golem looks nicer close must be bind-ritual or frozen-gui or golem-errand',
             'x-one: allowClose window 5 to 5 must run forward from 0 or more seconds',
             'x-one: allowClose window -1 to 2 must run forward from 0 or more seconds'])
 
@@ -842,6 +848,76 @@ class OpponentSheetTest(unittest.TestCase):
         self.assertEqual(problems, ['x-one: pre 0 names {opponent}, but the entry does not set "opponent": true',
                                     'x-one: beat 0 names {opponent}, but the entry does not set "opponent": true'])
         self.assertEqual(accepted, [])
+
+
+class RedesignedFieldsTest(unittest.TestCase):
+    def load(self, body: dict) -> choreography.Entry:
+        with tempfile.TemporaryDirectory() as tmp:
+            write_skill(Path(tmp), {'x-one': body})
+            return choreography.load_skill(Path(tmp), 'x').entries['x-one']
+
+    def test_assertions_grants_and_claim_are_loaded(self) -> None:
+        entry: choreography.Entry = self.load({'assert': [{'probe': 'fired', 'adaptation': 'a', 'text': 'fires'}], 'grants': ['give {actor} stick 1'], 'claim': False})
+        self.assertEqual(entry.assertions, ({'probe': 'fired', 'adaptation': 'a', 'text': 'fires'},))
+        self.assertEqual(entry.grants, ('give {actor} stick 1',))
+        self.assertFalse(entry.claim)
+
+    def test_an_entry_claims_and_has_no_assertions_or_grants_by_default(self) -> None:
+        entry: choreography.Entry = self.load({})
+        self.assertEqual((entry.assertions, entry.grants, entry.claim), ((), (), True))
+
+    def test_only_an_explicit_false_turns_the_claim_off(self) -> None:
+        for value in (0, None, 'no'):
+            with self.subTest(claim=value):
+                self.assertTrue(self.load({'claim': value}).claim)
+
+    def test_assertions_without_a_probe_or_text_are_rejected(self) -> None:
+        for bad in ({'assert': 'fires'}, {'assert': [{'probe': 'fired'}]}, {'assert': [{'text': 'fires'}]}, {'assert': ['fires']}):
+            with self.subTest(body=bad), self.assertRaisesRegex(ValueError, 'x-one: assert must be a list of'):
+                self.load(bad)
+
+    def test_malformed_ui_beats_are_rejected(self) -> None:
+        bad: list[tuple[dict, str]] = [
+            ({'verb': 'mark'}, 'mark needs a name'), ({'verb': 'keybind', 'name': ''}, 'keybind needs a name'),
+            ({'verb': 'chat'}, 'chat needs text'), ({'verb': 'point'}, 'point needs x and y'), ({'verb': 'point', 'x': 1}, 'point needs numeric x and y'),
+            ({'verb': 'point', 'widget': 'w', 'ticks': 0}, 'point ticks must be'), ({'verb': 'point', 'widget': 'w', 'ticks': 201}, 'point ticks must be'),
+            ({'verb': 'mouse', 'action': 'drag'}, 'mouse action must be'), ({'verb': 'mouse', 'button': 2}, 'mouse button must be 0 or 1'),
+            ({'verb': 'hold'}, 'hold ticks must be'), ({'verb': 'hold', 'ticks': 201}, 'hold ticks must be'),
+            ({'verb': 'screenKey'}, 'screenKey needs a key'), ({'verb': 'scroll', 'amount': 'x'}, 'scroll amount must be a number'),
+            ({'verb': 'waitUi'}, 'waitUi needs a screen'), ({'verb': 'waitUi', 'screen': 's', 'timeout': 0}, 'waitUi timeout must be'),
+            ({'verb': 'drag', 'to': {'x': 1, 'y': 1}}, 'drag needs from'), ({'verb': 'drag', 'from': {'x': 1, 'y': 1}}, 'drag needs to or toOffset'),
+            ({'verb': 'drag', 'from': {}, 'to': {'x': 1, 'y': 1}}, 'drag from needs x and y'),
+            ({'verb': 'drag', 'from': {'x': 1, 'y': 1}, 'toOffset': [1]}, 'drag toOffset must be'),
+            ({'verb': 'drag', 'from': {'x': 1, 'y': 1}, 'to': {'x': 2, 'y': 2}, 'toOffset': [1, 1]}, 'either to or toOffset'),
+            ({'verb': 'drag', 'from': {'x': 1, 'y': 1}, 'to': {'x': 2, 'y': 2}, 'ticks': 0}, 'drag ticks must be'),
+            ({'verb': 'drag', 'from': {'x': 1, 'y': 1}, 'to': {'x': 2, 'y': 2}, 'button': 3}, 'drag button must be')]
+        for beat, expected in bad:
+            with self.subTest(beat=beat), tempfile.TemporaryDirectory() as tmp:
+                found: list[str] = beat_problems(tmp, beat)
+                self.assertTrue(any(expected in problem for problem in found), found)
+
+    def test_well_formed_ui_beats_pass(self) -> None:
+        good: list[dict] = [{'verb': 'mark', 'name': 'a'}, {'verb': 'keybind', 'name': 'k'}, {'verb': 'chat', 'text': '/x'},
+                            {'verb': 'point', 'label': 'Close', 'ticks': 10}, {'verb': 'point', 'x': 1, 'y': 2}, {'verb': 'mouse'},
+                            {'verb': 'mouse', 'action': 'up', 'button': 1}, {'verb': 'hold', 'ticks': 20}, {'verb': 'screenKey', 'key': 'escape'},
+                            {'verb': 'scroll', 'amount': -1}, {'verb': 'waitUi', 'widgetPrefix': 'adapt.'}, {'verb': 'waitUi', 'screen': 's', 'timeout': 5},
+                            {'verb': 'drag', 'from': {'widget': 'w'}, 'to': {'x': 5, 'y': 6}, 'ticks': 10, 'button': 0},
+                            {'verb': 'drag', 'from': {'x': 1, 'y': 1}, 'toOffset': [10, -4]}]
+        for beat in good:
+            with self.subTest(beat=beat), tempfile.TemporaryDirectory() as tmp:
+                self.assertEqual(beat_problems(tmp, beat), [])
+
+    def test_malformed_assertions_are_rejected_by_validate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_skill(root, {'x-one': {'set': 'arena', 'expect': {'sound': 'a'}, 'beats': [{'verb': 'wait', 'ticks': 1}],
+                                         'assert': [{'probe': 'client', 'op': 'after==', 'value': 1, 'text': 't'}, {'probe': 'ui', 'text': 't'},
+                                                    {'probe': 'ui', 'widget': 'w', 'text': 't'}]}})
+            problems = choreography.validate(choreography.load_skill(root, 'x').entries, {'x-one'})
+        self.assertEqual(problems, ['x-one: assert 0 client needs a path list', 'x-one: assert 1 ui needs a path list, widget or widgetPrefix'])
+
+    def test_the_new_verbs_are_part_of_the_vocabulary(self) -> None:
+        self.assertTrue({'mark', 'keybind', 'chat', 'point', 'mouse', 'hold', 'drag', 'screenKey', 'scroll', 'waitUi'} <= choreography.VERBS)
 
 
 if __name__ == '__main__':

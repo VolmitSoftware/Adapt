@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -258,16 +259,16 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
     }
   }
 
-  void mendFx(LivingRef target, MendingRules.Remedy remedy) {
-    fx(target, FxPriority.GAMEPLAY)
+  void mendFx(PlayerRef player, LivingRef target, MendingRules.Remedy remedy) {
+    fx(target, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .particle(Particles.HEART, 3, 0D, target.height() * 0.6D, 0D, 0.35D, 0D)
         .burst(remedyParticle(remedy), 8, 0.35D)
         .sound(remedySound(remedy), 0.8F, 1.1F)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.6F);
   }
 
-  void rebornFx(MobRef golem) {
-    fx(golem, FxPriority.TRANSITION)
+  void rebornFx(PlayerRef player, MobRef golem) {
+    fx(golem, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .burst(Particles.END_ROD, 24, 0.5D)
         .burst(Particles.TOTEM, 16, 0.4D)
         .sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.6F, 1.4F)
@@ -275,13 +276,13 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
   }
 
   void crumbleFx(PlayerRef player) {
-    fx(player, FxPriority.AMBIENT)
+    fx(player, FxPriority.AMBIENT, FxKind.FUNCTIONAL, player)
         .burst(Particles.SMOKE, 10, 0.3D)
         .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.5F, 1.4F);
   }
 
-  void shatterFx(Loc at) {
-    fx(at, FxPriority.TRANSITION)
+  void shatterFx(PlayerRef owner, Loc at) {
+    fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
         .burst(Particles.SMOKE, 16, 0.5D)
         .burst(Particles.ASH, 12, 0.5D)
         .sound(Sounds.BLOCK_GLASS_BREAK, 0.9F, 0.6F);
@@ -313,7 +314,7 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
     if (player.gameMode() != GameMode.CREATIVE) {
       consumeOne(player.inventory(), e.hand());
     }
-    mendFx(target, remedy);
+    mendFx(player, target, remedy);
     Mutations.landed(this, player);
     if (remedy.body() != null) {
       GolemRepairXp.repaired(player, target, healed);
@@ -381,7 +382,7 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
     handle.get().restoreFullHealth();
     decrementItemstack(inventory.mainHand(), player);
     player.saveData();
-    rebornFx(golem);
+    rebornFx(player, golem);
     notify(player, Text.key("adapt.golemancy.mending.reborn").withMarkup("body", String.valueOf(snapshot.body().displayName().resolve())));
   }
 
@@ -481,7 +482,7 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
 
     @Override
     public void shattered(GolemHandle handle, Loc at) {
-      shatterFx(at);
+      shatterFx(AdaptApi.platform().host().player(handle.owner()), at);
       PlayerProfile owner = AdaptApi.players().find(handle.owner()).orElse(null);
       if (owner != null) {
         warn(owner.player(), Text.key("adapt.golemancy.mending.shattered").withMarkup("body", String.valueOf(handle.body().displayName().resolve())));

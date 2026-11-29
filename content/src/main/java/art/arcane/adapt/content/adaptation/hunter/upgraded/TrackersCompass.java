@@ -9,6 +9,8 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.discovery.DiscoverySixthSense;
 import art.arcane.adapt.content.item.ToolItems;
+import art.arcane.adapt.content.menu.MenuEntry;
+import art.arcane.adapt.content.menu.MenuSheet;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
@@ -16,9 +18,10 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
-import art.arcane.adapt.platform.menu.MenuButton;
+import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuClick;
-import art.arcane.adapt.platform.menu.MenuIcon;
+import art.arcane.adapt.platform.menu.MenuLayout;
+import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Box;
@@ -44,6 +47,7 @@ public final class TrackersCompass extends MutationTool<TrackersCompass.Data> {
   public static final Id ID = Id.adapt("hunter/tool/trackers_compass");
   private static final Id PLAYER = Id.minecraft("player");
   private static final Id COMPASS = Id.minecraft("compass");
+  private static final Id THEME = Id.adapt("hunter");
   private static final String HUD_PURPOSE = "hunter-tracker";
   private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
   private static final double VERTICAL_RANGE = 48D;
@@ -306,15 +310,35 @@ public final class TrackersCompass extends MutationTool<TrackersCompass.Data> {
       HudStatus.ambient(player, HUD_PURPOSE, TextFormat.GRAY + Text.key("adapt.tool.hunter.trackers_compass.empty").resolve());
       return;
     }
+    AdaptApi.platform().menus().open(player, menu(data));
+  }
+
+  /** One row per killed kind, the ones this compass tracks lit and valued "Tracking"; picking one tracks it. */
+  ChestMenu menu(Data data) {
     int shown = Math.min(data.killed.size(), ChestMenu.COLUMNS * 2);
-    ChestMenu.Builder menu = ChestMenu.builder(Text.key("adapt.tool.hunter.trackers_compass.menu").resolve(), shown > ChestMenu.COLUMNS ? 2 : 1);
+    MenuSheet sheet = MenuSheet.plain(shown > ChestMenu.COLUMNS ? 2 : 1).layout(MenuLayout.LIST).theme(THEME)
+        .title(Text.key("adapt.tool.hunter.trackers_compass.menu").resolve());
     for (int slot = 0; slot < shown; slot++) {
       Id kind = Id.parse(data.killed.get(slot));
       boolean tracked = data.kinds.contains(kind.toString());
-      menu.set(slot, new MenuButton(MenuIcon.of(Id.minecraft("compass"), kindName(kind), List.of()).withGlint(tracked),
-          (MenuClick click) -> pick(click, kind)));
+      MenuEntry entry = MenuEntry.of(egg(kind))
+          .name(kindName(kind))
+          .glint(tracked)
+          .role(MenuRole.ENTRY)
+          .label(ClickKind.LEFT, Text.key("adapt.tool.hunter.trackers_compass.track").resolve())
+          .on(ClickKind.LEFT, (MenuClick click) -> pick(click, kind));
+      if (tracked) {
+        entry.value(Text.key("adapt.tool.hunter.trackers_compass.tracked").resolve());
+      }
+      sheet.set((slot % MenuSheet.WIDTH) - (MenuSheet.WIDTH / 2), slot / MenuSheet.WIDTH, entry);
     }
-    AdaptApi.platform().menus().open(player, menu.build());
+    return sheet.build();
+  }
+
+  /** The kind's spawn egg when the server has one, else the compass. */
+  private static Id egg(Id kind) {
+    Id egg = kind.withPath(kind.path() + "_spawn_egg");
+    return AdaptApi.platform().host().items().isItem(egg) ? egg : COMPASS;
   }
 
   private void pick(MenuClick click, Id kind) {

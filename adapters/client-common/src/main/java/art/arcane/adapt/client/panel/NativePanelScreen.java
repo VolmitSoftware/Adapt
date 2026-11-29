@@ -5,6 +5,8 @@ import art.arcane.adapt.client.protocol.PanelLayout;
 import art.arcane.adapt.client.protocol.PanelPaging;
 import art.arcane.adapt.client.protocol.PanelTile;
 import art.arcane.adapt.client.protocol.PanelView;
+import art.arcane.adapt.client.screen.PanelScreen;
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.protocol.TileHint;
 import art.arcane.adapt.client.ui.UiDraw;
 import art.arcane.adapt.client.ui.UiHost;
@@ -45,7 +47,7 @@ import java.util.Set;
  * bar next to the breadcrumb, page controls and summary tiles in the footer. Every input reaches the server as the
  * click a chest would send for the same slot, or as typed text where the server takes it.
  */
-public final class NativePanelScreen extends KitScreen {
+public final class NativePanelScreen extends KitScreen implements PanelScreen {
     public static final int MIN_TILE = 18;
     public static final int SEARCH_MIN_ROWS = 8;
     static final Set<String> CHROME_TARGETS = Set.of("back", "first", "previous", "next", "last", "page-info");
@@ -63,7 +65,8 @@ public final class NativePanelScreen extends KitScreen {
     private static final int CLEAR = 10;
 
     private final PanelActions actions;
-    private final PanelClicks clicks = new PanelClicks();
+    private PageTone tone = PageTone.current();
+    private final PanelInputs inputs;
     private final PanelChrome.Frame frame;
     private final PanelChrome.TitleBar titleBar;
     private final Button backButton;
@@ -74,19 +77,18 @@ public final class NativePanelScreen extends KitScreen {
     private final ScrollArea gridScroll;
     private final PanelFooter footer;
     private final Map<String, Integer> chromeSlots = new LinkedHashMap<>();
-    private final RowHost rowHost = new RowHost();
-    private final PanelEditors editors = new PanelEditors(new EditorHost(), rowHost);
     private PanelView view;
     private boolean silent;
 
     public NativePanelScreen(PanelView view, PanelActions actions) {
-        this(view, actions, UiTheme.DEFAULT, UiMotion.system());
+        this(view, actions, UiTheme.current(), UiMotion.system());
     }
 
     public NativePanelScreen(PanelView view, PanelActions actions, UiTheme theme, UiMotion motion) {
         super(view.title(), theme, motion);
         this.view = Objects.requireNonNull(view, "view");
         this.actions = Objects.requireNonNull(actions, "actions");
+        inputs = new PanelInputs(new Owner(), actions);
         frame = root().add(new PanelChrome.Frame());
         titleBar = frame.add(new PanelChrome.TitleBar(() -> this.view));
         backButton = frame.add(new Button("back", UiTome.Glyph.BACK, () -> sendChrome("back")));
@@ -95,18 +97,30 @@ public final class NativePanelScreen extends KitScreen {
             syncBody();
             requestLayout();
         });
-        list = new PanelList(rowHost);
+        list = new PanelList(inputs.rowHost());
         listScroll = frame.add(new ScrollArea("body.scroll", list));
         grid = new PanelGrid(new TileListener());
         gridScroll = frame.add(new ScrollArea("grid.scroll", grid));
-        footer = new PanelFooter(frame, rowHost, this::sendChrome);
+        footer = new PanelFooter(frame, inputs.rowHost(), this::sendChrome);
         sync();
     }
 
+    @Override
     public PanelView view() {
         return view;
     }
 
+    /** Draws the panel again on the paper the player now reads on. */
+    @Override
+    public void tick() {
+        if (tone != PageTone.current()) {
+            tone = PageTone.current();
+            setTheme(UiTheme.current());
+            requestLayout();
+        }
+    }
+
+    @Override
     public int sessionId() {
         return view.sessionId();
     }
@@ -115,6 +129,7 @@ public final class NativePanelScreen extends KitScreen {
      * Shows a newer revision of the same session in place: rows and tiles keep their nodes, so hover, focus, scroll,
      * search and an open editor survive. Views for another session or an older revision are ignored.
      */
+    @Override
     public void apply(PanelView next) {
         Objects.requireNonNull(next, "view");
         if (next.sessionId() != view.sessionId() || next.revision() < view.revision()) {
@@ -125,13 +140,14 @@ public final class NativePanelScreen extends KitScreen {
         requestLayout();
     }
 
-    /** Closes without telling the server, for closes the server asked for or a replacement panel. */
-    void closeSilently() {
+    @Override
+    public void closeSilently() {
         silent = true;
         close();
     }
 
-    void markSilent() {
+    @Override
+    public void markSilent() {
         silent = true;
     }
 
@@ -164,7 +180,7 @@ public final class NativePanelScreen extends KitScreen {
     }
 
     public Popover editor() {
-        return editors.editor();
+        return inputs.editor();
     }
 
     public PanelLayout layout() {
@@ -219,9 +235,9 @@ public final class NativePanelScreen extends KitScreen {
     public boolean keyPressed(UiKeyEvent event) {
         if (!editingText() && overlays().isEmpty()) {
             ClickKind kind = PanelClicks.key(event.key(), event.modifiers());
-            int target = slotUnder(hovered());
+            int target = inputs.slotOf(hovered());
             if (target < 0) {
-                target = slotUnder(focused());
+                target = inputs.slotOf(focused());
             }
             if (kind != null && target >= 0) {
                 send(target, kind);
@@ -238,18 +254,6 @@ public final class NativePanelScreen extends KitScreen {
             }
         }
         return super.keyPressed(event);
-    }
-
-    private static int slotUnder(UiNode node) {
-        for (UiNode current = node; current != null; current = current.parent()) {
-            if (current instanceof PanelRow row) {
-                return row.slot();
-            }
-            if (current instanceof PanelGrid.SlotTile tile) {
-                return tile.slot();
-            }
-        }
-        return -1;
     }
 
     private boolean listed() {
@@ -274,7 +278,7 @@ public final class NativePanelScreen extends KitScreen {
         syncBody();
         footer.syncChips(info, host());
         syncChrome();
-        editors.sync();
+        inputs.syncEditors();
         UiHost host = host();
         backButton.setTooltip(Tooltip.of(PanelChrome.tooltip(view, chromeSlots, "back", PanelText.BACK.text(host))));
         search.setPlaceholder(PanelText.SEARCH.text(host));
@@ -386,7 +390,7 @@ public final class NativePanelScreen extends KitScreen {
         if (footed) {
             footer.layout(UiRect.of(inner.x(), footerTop, inner.right(), inner.bottom()), metrics, theme, view, chromeSlots, host());
         }
-        editors.anchor();
+        inputs.anchorEditors();
     }
 
     /**
@@ -420,20 +424,7 @@ public final class NativePanelScreen extends KitScreen {
     }
 
     private void send(int slot, ClickKind kind) {
-        actions.click(view.sessionId(), view.revision(), slot, kind);
-    }
-
-    private void input(int slot, String text) {
-        actions.input(view.sessionId(), view.revision(), slot, text);
-    }
-
-    private PanelTile tileData(int slot) {
-        for (PanelTile tile : view.tiles()) {
-            if (tile.slot() == slot) {
-                return tile;
-            }
-        }
-        return null;
+        inputs.click(slot, kind);
     }
 
     /** The chrome target a navigation tile moves to, or null for tiles that stay in the body. */
@@ -450,26 +441,10 @@ public final class NativePanelScreen extends KitScreen {
         return "on".equalsIgnoreCase(value) || "true".equalsIgnoreCase(value);
     }
 
-    private final class RowHost implements PanelRow.Host {
+    private final class Owner implements PanelInputs.Owner {
         @Override
-        public ClickKind press(int slot, UiMouseEvent event) {
-            return clicks.press(slot, event, motion().now());
-        }
-
-        @Override
-        public ClickKind release(int slot, UiMouseEvent event) {
-            return clicks.release(slot, event);
-        }
-
-        @Override
-        public void openActions(PanelRow row) {
-            UiRect anchor = row.moreButton() == null ? row.bounds() : row.moreButton().bounds();
-            editors.openActions(row.slot(), anchor, row.data(), row.alternates());
-        }
-
-        @Override
-        public void openOptions(PanelRow row) {
-            editors.openOptions(row.slot(), row.control().bounds(), row.data());
+        public PanelView view() {
+            return view;
         }
 
         @Override
@@ -478,20 +453,8 @@ public final class NativePanelScreen extends KitScreen {
         }
 
         @Override
-        public void click(int slot, ClickKind kind) {
-            send(slot, kind);
-        }
-
-        @Override
-        public void input(int slot, String text) {
-            NativePanelScreen.this.input(slot, text);
-        }
-    }
-
-    private final class EditorHost implements PanelEditors.Host {
-        @Override
-        public UiHost host() {
-            return NativePanelScreen.this.host();
+        public long now() {
+            return motion().now();
         }
 
         @Override
@@ -502,11 +465,6 @@ public final class NativePanelScreen extends KitScreen {
         @Override
         public void closeOverlay(Popover popover) {
             NativePanelScreen.this.closeOverlay(popover);
-        }
-
-        @Override
-        public PanelTile tile(int slot) {
-            return tileData(slot);
         }
 
         @Override
@@ -527,12 +485,12 @@ public final class NativePanelScreen extends KitScreen {
         @Override
         public void pressed(IconTile tile, UiMouseEvent event) {
             PanelGrid.SlotTile node = (PanelGrid.SlotTile) tile;
-            ClickKind kind = clicks.press(node.slot(), event, motion().now());
+            ClickKind kind = inputs.press(node.slot(), event);
             if (kind == null) {
                 return;
             }
             if (kind == ClickKind.LEFT && node.edits()) {
-                editors.openGrid(node);
+                inputs.editors().openGrid(node);
                 return;
             }
             send(node.slot(), kind);
@@ -541,7 +499,7 @@ public final class NativePanelScreen extends KitScreen {
         @Override
         public void released(IconTile tile, UiMouseEvent event) {
             PanelGrid.SlotTile node = (PanelGrid.SlotTile) tile;
-            ClickKind kind = clicks.release(node.slot(), event);
+            ClickKind kind = inputs.release(node.slot(), event);
             if (kind != null && !node.edits()) {
                 send(node.slot(), kind);
             }
@@ -551,7 +509,7 @@ public final class NativePanelScreen extends KitScreen {
         public void activated(IconTile tile) {
             PanelGrid.SlotTile node = (PanelGrid.SlotTile) tile;
             if (node.edits()) {
-                editors.openGrid(node);
+                inputs.editors().openGrid(node);
             } else {
                 send(node.slot(), ClickKind.LEFT);
             }

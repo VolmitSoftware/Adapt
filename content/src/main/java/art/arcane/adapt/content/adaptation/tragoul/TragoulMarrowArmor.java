@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -131,14 +132,14 @@ public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Conf
   }
 
   static void noBoneFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.location().add(0, 1.0, 0), FxPriority.TRANSITION)
+    Fx.now(owner, p.location().add(0, 1.0, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .burst(Particles.SMOKE, 1, 0.1)
         .sound(Sounds.BLOCK_BONE_BLOCK_HIT, 0.3F, 0.6F);
   }
 
   static void shieldFx(Adaptation<?> owner, PlayerRef p) {
     ParticleSpec boneCrack = Particles.blockCrack(AdaptApi.platform().host().items().blockState(BONE_BLOCK));
-    FxTimeline.follow(owner, p)
+    FxTimeline.follow(owner, p, FxKind.AESTHETIC, p)
         .duration(4)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)

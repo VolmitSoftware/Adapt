@@ -1,8 +1,8 @@
-// Puts Adapt's built-in client art on the server classpath with an index of its files, so the asset catalog can read
+// Puts Adapt's built-in client art (menu art and item look textures) on the server classpath with an index of its files, so the asset catalog can read
 // the `adapt` bundle from a jar that cannot be listed. Mod builds already package client-common's resources; the
 // Bukkit build gets the art folders here.
 File artRoot = new File(buildscript.sourceFile.parentFile.parentFile, 'adapters/client-common/src/main/resources').canonicalFile
-List<String> artFolders = ['assets/adapt/textures/gui/**', 'assets/adapt/themes/**']
+List<String> artFolders = ['assets/adapt/textures/gui/**', 'assets/adapt/textures/item/**', 'assets/adapt/themes/**']
 FileTree art = fileTree(artRoot) { include(artFolders) }
 Provider<Directory> indexDirectory = layout.buildDirectory.dir('generated/resources/adapt-assets')
 

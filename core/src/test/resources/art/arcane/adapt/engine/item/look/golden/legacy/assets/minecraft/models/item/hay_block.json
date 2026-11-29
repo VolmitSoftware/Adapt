@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:block/hay_block",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 400
+      },
+      "model": "adapt:item/bale"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 401
+      },
+      "model": "minecraft:item/hay_block"
+    }
+  ]
+}

@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -118,7 +119,7 @@ public class ArchitectStonecutterSavant extends SimpleAdaptation<ArchitectStonec
 
     withPlayerThread(p, () -> {
       p.openStation(CraftingStation.STONECUTTER);
-      fx(p.location(), FxPriority.GAMEPLAY)
+      fx(p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
           .helix(Particles.ENCHANT, 0.5D, 1.6D, 12, 0)
           .chord(Sounds.BLOCK_GRINDSTONE_USE, 0.8f, 1.4f, Sounds.BLOCK_STONE_PLACE, 0.4f, 0.8f);
       addStat(p, "architect.stonecutter-savant.uses", 1);

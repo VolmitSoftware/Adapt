@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -114,7 +115,7 @@ public class BloodFrenzy extends SkillUpgrade<BloodFrenzy.Config> {
     addStat(p, "hunter.blood-frenzy.frenzies", 1);
     cue(p, MutationCue.BOON);
     startLinger(p, Math.max(strengthTicks, Math.max(speedTicks, regenTicks)));
-    fx(p.eyeLocation().add(0, -0.4D, 0), FxPriority.COMBAT)
+    fx(p.eyeLocation().add(0, -0.4D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .dustBurst(FRENZY_RED, 10, 0.35D, 1.2F)
         .particle(Particles.HEART, 3, 0, 0.3D, 0, 0.4D, 0);
   }

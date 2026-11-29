@@ -1,0 +1,34 @@
+{
+  "set": "swords-grindstone",
+  "level": 0,
+  "grants": ["adapt mutation-reset player={actor}", "adapt clear knowledge player={actor}", "adapt claim-skill swords 0 player={actor}", "adapt claim-skill swords 30 player={actor}", "adaptqa demo learn {actor} adapt:sword/whetstone_ritual 5"],
+  "pre": ["item replace entity {actor} weapon.mainhand with minecraft:iron_sword", "xp add {actor} 5 levels", "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"],
+  "prelude": [{"verb": "lookAt", "offset": [0.5, 0.5, -0.5]}],
+  "expect": {"visual": "The Resources widget is switched on in the HUD editor and shows power, master level and knowledge in the corner; the Whetstone Ritual then starts a cooldown glyph in the ability widget."},
+  "maxTicks": 700,
+  "beats": [
+    {"verb": "wait", "ticks": 15},
+    {"verb": "keybind", "name": "key.adapt.open_hud_editor"},
+    {"verb": "wait", "ticks": 35},
+    {"verb": "point", "x": 600, "y": 240, "ticks": 12},
+    {"verb": "wait", "ticks": 10},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "point", "x": 586, "y": 326, "ticks": 12},
+    {"verb": "wait", "ticks": 15},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "wait", "ticks": 15},
+    {"verb": "screenKey", "key": "h"},
+    {"verb": "wait", "ticks": 45},
+    {"verb": "screenKey", "key": "escape"},
+    {"verb": "wait", "ticks": 60},
+    {"verb": "press", "hold": ["sneak"], "ticks": 40},
+    {"verb": "wait", "ticks": 8},
+    {"verb": "click", "key": "use"},
+    {"verb": "wait", "ticks": 120}
+  ],
+  "assert": [
+    {"probe": "ui", "path": ["hud", "widgets", 1, "drawn"], "op": "after==", "value": true, "text": "the Resources widget is drawn on the HUD"},
+    {"probe": "ui", "path": ["hud", "widgets", 2, "drawn"], "op": "after==", "value": true, "text": "the ability widget draws the Whetstone Ritual cooldown glyph"}
+  ]
+}

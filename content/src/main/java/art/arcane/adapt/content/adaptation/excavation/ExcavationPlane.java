@@ -111,14 +111,14 @@ public final class ExcavationPlane {
     }
 
     if (durabilityStop) {
-      ExcavationTunneler.durabilityStopFx(owner, originCenter);
+      ExcavationTunneler.durabilityStopFx(owner, originCenter, player);
     }
 
     if (carved.isEmpty()) {
       return;
     }
 
-    ExcavationTunneler.planeSweepFx(owner, originCenter, sweepCells, sweepData, carved.size());
+    ExcavationTunneler.planeSweepFx(owner, originCenter, sweepCells, sweepData, carved.size(), player);
     onCarved.accept(player, carved);
   }
 

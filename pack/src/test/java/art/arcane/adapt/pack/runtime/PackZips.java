@@ -73,7 +73,7 @@ public final class PackZips {
         try (Stream<Path> walk = Files.walk(root)) {
             for (Path file : walk.filter(Files::isRegularFile).toList()) {
                 String path = root.relativize(file).toString().replace('\\', '/');
-                if (path.startsWith("textures/gui/") || path.startsWith("themes/")) {
+                if (path.startsWith("textures/gui/") || path.startsWith("textures/item/") || path.startsWith("themes/")) {
                     files.put(path, Files.readAllBytes(file));
                 }
             }

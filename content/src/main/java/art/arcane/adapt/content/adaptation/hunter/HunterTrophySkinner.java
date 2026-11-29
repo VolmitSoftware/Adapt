@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -90,7 +91,7 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
 
     Loc corpse = victim.location().add(0, victim.height() * 0.5D, 0);
     float markPitch = precision.projectileKill() ? 2.0F : 1.4F;
-    timeline(corpse)
+    timeline(corpse, FxKind.AESTHETIC, killer)
         .duration(2)
         .priority(FxPriority.COMBAT)
         .cullRadius(32)
@@ -118,7 +119,7 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
         e.drops().add(trophy);
         addStat(killer, "hunter.trophy-skinner.trophies-collected", 1);
         xp(killer, getConfig().xpPerTrophy);
-        fx(corpse, FxPriority.COMBAT)
+        fx(corpse, FxPriority.COMBAT, FxKind.AESTHETIC, killer)
             .particle(Particles.VILLAGER_HAPPY, 8, 0, 0.2D, 0, 0.3D, 0)
             .chord(Sounds.ENTITY_WOLF_SHAKE, 0.55F, 1.35F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.8F);
       }
@@ -129,7 +130,7 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
       if (head != null) {
         e.drops().add(head);
         addStat(killer, "hunter.trophy-skinner.heads-collected", 1);
-        timeline(corpse)
+        timeline(corpse, FxKind.AESTHETIC, killer)
             .duration(3)
             .priority(FxPriority.TRANSITION)
             .cullRadius(32)

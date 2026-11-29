@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -135,14 +136,14 @@ public class TamingFetch extends SimpleAdaptation<TamingFetch.Config> {
     return Math.min(getConfig().maxCarryRate, getConfig().carryRateBase + (getLevelPercent(level) * getConfig().carryRateFactor));
   }
 
-  static void pickupFx(Adaptation<?> owner, Loc itemLocation) {
-    Fx.now(owner, itemLocation, FxPriority.GAMEPLAY)
+  static void pickupFx(Adaptation<?> owner, PlayerRef p, Loc itemLocation) {
+    Fx.now(owner, itemLocation, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .burst(Particles.VILLAGER_HAPPY, 6, 0.25D)
         .sound(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.4F);
   }
 
-  static void deliverFx(Adaptation<?> owner, Loc from) {
-    Fx.now(owner, from, FxPriority.GAMEPLAY).sound(Sounds.ENTITY_WOLF_PANT, 0.7F, 1.25F);
+  static void deliverFx(Adaptation<?> owner, PlayerRef p, Loc from) {
+    Fx.now(owner, from, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_WOLF_PANT, 0.7F, 1.25F);
   }
 
   @ConfigDescription("Your idle tamed wolves physically run to nearby dropped items, pick them up, and carry them back.")

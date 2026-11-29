@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -148,7 +149,7 @@ public class ArchitectSteadyHands extends SimpleAdaptation<ArchitectSteadyHands.
     Mutations.landed(this, p);
     if (auraCd.isReady(p.uuid(), 250)) {
       auraCd.mark(p.uuid());
-      fx(p.location(), FxPriority.TRANSITION)
+      fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .dustRing(new Rgb(255, 225, 120), 0.5D, 12, 0.8F)
           .sound(Sounds.BLOCK_WOOL_STEP, 0.3f, 1.2f);
     }

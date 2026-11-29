@@ -162,7 +162,8 @@ class BookFitTest {
                         first = frame;
                     }
                     assertEquals(first, frame, where + ": the pages differ in size");
-                    assertTrue(frame.x() >= 0 && frame.y() >= 0 && frame.right() <= size[0] && frame.bottom() <= size[1], where + " leaves the screen");
+                    assertTrue(frame.x() >= 0 && frame.y() >= AdaptScreen.TOP_ROOM && frame.right() <= size[0] && frame.bottom() <= size[1],
+                            where + " leaves the screen or the room for its top band");
                     assertTrue(frame.width() * 9 <= frame.height() * 16, where + " is wider than 16:9");
                     assertTrue(frame.width() <= AdaptScreen.BOOK_WIDTH && frame.height() <= AdaptScreen.BOOK_HEIGHT, where);
                     assertEquals(screen.width() / 2, frame.centerX(), 1.0, where);
@@ -194,12 +195,13 @@ class BookFitTest {
         }
         ScreenFixture quarter = typical(new int[] {480, 270, 4});
         quarter.open(new Route.Skills());
-        assertEquals(new UiRect(16, 2, 448, 252), quarter.find("frame").bounds(), "1080p at GUI 4 leaves room for the message slip");
+        assertEquals(new UiRect(16, 15, 448, 252), quarter.find("frame").bounds(),
+                "1080p at GUI 4 keeps its size and stands on the screen's foot, clear of the top band's room");
         ScreenFixture small = typical(new int[] {427, 240, 2});
         AdaptScreen screen = small.open(new Route.Skill(TypicalCatalog.SKILL));
         UiRect frame = small.find("frame").bounds();
         assertEquals(UiBreakpoint.COMPACT, screen.breakpoint());
-        assertEquals(new UiRect(16, 2, 394, 222), frame);
+        assertEquals(new UiRect(16, 15, 394, 222), frame);
         ScreenFixture squat = typical(new int[] {1720, 480, 2});
         squat.open(new Route.Skills());
         frame = squat.find("frame").bounds();

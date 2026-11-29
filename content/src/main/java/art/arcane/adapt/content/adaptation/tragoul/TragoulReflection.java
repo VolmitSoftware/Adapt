@@ -88,10 +88,10 @@ public final class TragoulReflection {
     if (dealt <= 0D) {
       return;
     }
-    TragoulThorns.reflectFx(owner, attacker);
+    TragoulThorns.reflectFx(owner, attacker, reflection.owner());
     boolean killed = attacker.isDead();
     if (killed) {
-      TragoulThorns.lethalFx(owner, attacker);
+      TragoulThorns.lethalFx(owner, attacker, reflection.owner());
     }
     AdaptApi.scheduler().runEntity(reflection.owner(), () -> {
       if (reflection.owner().isOnline()) {

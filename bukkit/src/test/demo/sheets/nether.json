@@ -9,7 +9,8 @@
       {"verb": "keys", "hold": ["back"], "ticks": 12},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"particle": "ash"}, "maxTicks": 200
+    "expect": {"particle": "ash"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "nether.ashwalker.damage-negated"], "op": "delta>=", "value": 1, "text": "standing on magma, Ashwalker negates the magma damage"}]
   },
   "adapt:nether/blaze_leech": {
     "povCapture": true,
@@ -54,7 +55,8 @@
       "sound": "minecraft:entity.blaze.ambient",
       "particle": "happy_villager"
     },
-    "maxTicks": 260
+    "maxTicks": 260,
+    "assert": [{"probe": "snapshot", "path": ["stats", "nether.blaze-leech.health-from-fire"], "op": "delta>=", "value": 1, "text": "fire damage from the magma procs the leech and feeds the player"}]
   },
   "adapt:nether/crimson_feast": {
     "povCapture": true,
@@ -70,7 +72,8 @@
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:entity.generic.eat", "particle": "crimson_spore"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.generic.eat", "particle": "crimson_spore"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "nether.crimson-feast.fungi-eaten"], "op": "delta>=", "value": 2, "text": "right-clicking crimson fungus eats it as a meal"}]
   },
   "adapt:nether/fire_resist": {
     "set": "nether-fire", "level": 3,
@@ -81,7 +84,8 @@
       {"verb": "keys", "hold": ["back"], "ticks": 12},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:block.fire.extinguish", "particle": "splash"}, "maxTicks": 220
+    "expect": {"sound": "minecraft:block.fire.extinguish", "particle": "splash"}, "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "nether.fire-resist.negated"], "op": "delta>=", "value": 1, "text": "burning hits in the fire block are cancelled"}]
   },
   "adapt:nether/ghast_ward": {
     "set": "nether-blast", "level": 6,
@@ -94,7 +98,8 @@
       {"verb": "keys", "hold": ["back"], "ticks": 12},
       {"verb": "wait", "ticks": 100}
     ],
-    "expect": {"sound": "minecraft:block.beacon.deactivate", "particle": "sculk_soul"}, "maxTicks": 220
+    "expect": {"sound": "minecraft:block.beacon.deactivate", "particle": "sculk_soul"}, "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "nether.ghast-ward.damage-reduced"], "op": "delta>=", "value": 1, "text": "the TNT blast is reduced by the ward"}]
   },
   "adapt:nether/lava_walker": {
     "povCapture": true,
@@ -136,11 +141,13 @@
       "sound": "minecraft:block.fire.extinguish",
       "particle": "lava"
     },
-    "maxTicks": 220
+    "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "nether.lava-walker.blocks-walked"], "op": "delta>=", "value": 1, "text": "walking onto lava triggers a stride over it"},
+               {"probe": "snapshot", "path": ["food"], "op": "delta<", "value": 0, "text": "the stride costs hunger"}]
   },
   "adapt:nether/magma_skin": {
     "set": "nether-brawl", "level": 4,
-    "pre": ["execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b}"],
+    "pre": ["execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,Health:2.5f}"],
     "prelude": [{"verb": "look", "yaw": 180, "pitch": 20}],
     "beats": [
       {"verb": "keys", "hold": ["forward"], "ticks": 10},
@@ -152,7 +159,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:entity.blaze.hurt", "particle": "soul_fire_flame"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.blaze.hurt", "particle": "soul_fire_flame"}, "maxTicks": 200,
+    "assert": [{"probe": "command", "command": "execute if entity @e[type=minecraft:piglin,distance=..16]", "op": "match", "value": "Test failed", "text": "a burning punch with the bonus damage kills the 2.5 health piglin that plain fists could not"}]
   },
   "adapt:nether/netherrack_mason": {
     "set": "nether-quarry", "level": 4,
@@ -180,7 +188,8 @@
       {"verb": "keys", "hold": ["attack"], "ticks": 12},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:block.netherrack.break", "particle": "lava"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:block.netherrack.break", "particle": "lava"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "nether.netherrack-mason.blocks-mined"], "op": "delta>=", "value": 5, "text": "mining blackstone in the Nether counts as mason work"}]
   },
   "adapt:nether/piglin_broker": {
     "set": "nether-barter", "level": 5,
@@ -205,7 +214,8 @@
       {"verb": "lookAt", "offset": [0.5, 1.0, -1.5]},
       {"verb": "wait", "ticks": 160}
     ],
-    "expect": {"sound": "minecraft:entity.piglin.admiring_item", "particle": "wax_on"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:entity.piglin.admiring_item", "particle": "wax_on"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "nether.piglin-broker.improved-barters"], "op": "delta>=", "value": 1, "text": "at least one barter gets an extra roll or bonus"}]
   },
   "adapt:nether/skull_toss": {
     "set": "nether-skull", "level": 3,
@@ -220,7 +230,9 @@
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:entity.wither.shoot", "particle": "soul"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.wither.shoot", "particle": "soul"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "nether.skull-yeet.skulls-thrown"], "op": "delta>=", "value": 3, "text": "each right click throws a wither skull"},
+               {"probe": "command", "command": "clear {actor} minecraft:wither_skeleton_skull 0", "op": "match", "value": "No items were found", "text": "all three skulls left the inventory"}]
   },
   "adapt:nether/soul_strider": {
     "set": "nether-soul", "level": 5,
@@ -229,7 +241,8 @@
       {"verb": "keys", "hold": ["forward"], "ticks": 60},
       {"verb": "wait", "ticks": 20}
     ],
-    "expect": {"sound": "minecraft:particle.soul_escape", "particle": "soul_fire_flame"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:particle.soul_escape", "particle": "soul_fire_flame"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "nether.soul-strider.blocks-walked"], "op": "delta>=", "value": 3, "text": "walking on soul soil counts as striding"}]
   },
   "adapt:nether/strider_bond": {
     "set": "nether-strider", "level": 4,
@@ -248,7 +261,8 @@
       {"verb": "tap", "key": "sneak", "ticks": 4},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:entity.strider.happy", "particle": "cloud"}, "maxTicks": 220
+    "expect": {"sound": "minecraft:entity.strider.happy", "particle": "cloud"}, "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "nether.strider-bond.lava-rescues"], "op": "delta>=", "value": 1, "text": "dismounting over lava teleports the rider to safe ground"}]
   },
   "adapt:nether/wither_harvest": {
     "set": "nether-harvest", "level": 4,
@@ -265,7 +279,9 @@
       {"verb": "keys", "hold": ["forward"], "ticks": 10},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:entity.wither_skeleton.hurt", "particle": "soul"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.wither_skeleton.hurt", "particle": "soul"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "nether.wither-harvest.skeletons-harvested"], "op": "delta>=", "value": 1, "text": "the sword kill is harvested"},
+               {"probe": "command", "command": "clear {actor} minecraft:bone 0", "op": "match", "value": "Found ([3-9]|[1-9][0-9]+) matching", "text": "three or more bones, above the vanilla maximum of two"}]
   },
   "adapt:nether/wither_resist": {
     "povCapture": true,
@@ -282,6 +298,7 @@
       {"verb": "keys", "hold": ["back"], "ticks": 12},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:particle.soul_escape", "particle": "sculk_soul"}, "maxTicks": 350
+    "expect": {"sound": "minecraft:particle.soul_escape", "particle": "sculk_soul"}, "maxTicks": 350,
+    "assert": [{"probe": "snapshot", "path": ["stats", "nether.wither-resist.negated"], "op": "delta>=", "value": 1, "text": "wither rose damage is negated by the netherite pieces"}]
   }
 }

@@ -1,6 +1,8 @@
 package art.arcane.adapt.testkit;
 
+import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.item.ArmorStats;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.ToolKind;
@@ -144,6 +146,16 @@ public final class FakeItems implements ItemOps {
   @Override
   public Set<ToolKind> toolActions(ItemRef item) {
     return item instanceof FakeItem fake ? fake.toolActions() : Set.of();
+  }
+
+  @Override
+  public EquipmentSlot armorSlot(ItemRef item) {
+    return item instanceof FakeItem fake ? fake.armorSlot() : null;
+  }
+
+  @Override
+  public ArmorStats armorStats(ItemRef item, EquipmentSlot slot) {
+    return item instanceof FakeItem fake ? fake.armorStats(slot) : ArmorStats.NONE;
   }
 
   @Override

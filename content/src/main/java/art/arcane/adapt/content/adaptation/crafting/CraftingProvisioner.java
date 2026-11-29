@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -177,7 +178,7 @@ public class CraftingProvisioner extends SimpleAdaptation<CraftingProvisioner.Co
     e.setResult(boosted);
     AdaptApi.scheduler().runEntity(beneficiary, () -> addStat(beneficiary, "crafting.provisioner.bonus-portions", granted));
     Loc above = furnace.add(0.5D, 1.0D, 0.5D);
-    fx(above, FxPriority.AMBIENT)
+    fx(above, FxPriority.AMBIENT, FxKind.AESTHETIC, beneficiary)
         .particle(Particles.CRIT, 4, 0, 0.2D, 0, 0.2D, 0.15D)
         .sound(Sounds.ENTITY_GENERIC_EAT, 0.4F, 1.4F);
   }
@@ -230,7 +231,7 @@ public class CraftingProvisioner extends SimpleAdaptation<CraftingProvisioner.Co
     }
 
     addStat(p, "crafting.provisioner.bonus-portions", portions);
-    fx(p.location().add(0, 1, 0), FxPriority.AMBIENT)
+    fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
         .particle(Particles.CRIT, 4, 0, 0.2D, 0, 0.2D, 0.15D)
         .sound(Sounds.ENTITY_GENERIC_EAT, 0.4F, 1.5F);
   }

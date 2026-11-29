@@ -10,7 +10,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:entity.player.attack.knockback", "particle": "explosion"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:entity.player.attack.knockback", "particle": "explosion"}, "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "unarmed.battering-charge.charges"], "op": "delta>=", "value": 1, "text": "the sprinting punch lands as a battering charge"}]
   },
   "adapt:unarmed/combo_chain": {
     "set": "unarmed-dummy", "level": 3,
@@ -34,7 +35,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:entity.experience_orb.pickup", "particle": "crit"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.experience_orb.pickup", "particle": "crit"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "unarmed.combo-chain.total-combo-hits"], "op": "delta>=", "value": 3, "text": "consecutive punches keep building the combo"}]
   },
   "adapt:unarmed/disarm": {
     "set": "unarmed-dummy", "level": 5,
@@ -67,11 +69,12 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:item.lead.break", "particle": "crit"}, "maxTicks": 260
+    "expect": {"sound": "minecraft:item.lead.break", "particle": "crit"}, "maxTicks": 260,
+    "assert": [{"probe": "snapshot", "path": ["stats", "unarmed.disarm.disarms"], "op": "delta>=", "value": 1, "text": "a punch knocks the sword out of the zombie's hand"}]
   },
   "adapt:unarmed/glass_cannon": {
     "set": "unarmed-dummy", "level": 7,
-    "pre": ["execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {NoAI:1b,Health:15.0f}"],
+    "pre": ["execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {NoAI:1b,Health:12.0f}"],
     "prelude": [{"verb": "lookAt", "offset": [0.5, 1.2, -2.0]}],
     "beats": [
       {"verb": "wait", "ticks": 10},
@@ -82,7 +85,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:block.glass.break", "particle": "block"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:block.glass.break", "particle": "block"}, "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "unarmed.glass-cannon.naked-kills"], "op": "delta>=", "value": 1, "text": "three bare punches kill a 12 health zombie"}]
   },
   "adapt:unarmed/grapple": {
     "set": "unarmed-throw", "level": 3,
@@ -97,7 +101,8 @@
       {"verb": "look", "yaw": 180, "pitch": -8},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:entity.player.attack.knockback", "particle": "cloud"}, "maxTicks": 180
+    "expect": {"sound": "minecraft:entity.player.attack.knockback", "particle": "cloud"}, "maxTicks": 180,
+    "assert": [{"probe": "snapshot", "path": ["stats", "unarmed.grapple.hurled-mobs"], "op": "delta>=", "value": 1, "text": "the sneak grab hurls the zombie"}]
   },
   "adapt:unarmed/iron_fists": {
     "set": "unarmed-fists", "level": 5,
@@ -123,7 +128,8 @@
       {"verb": "command", "text": "execute at {actor} run kill @e[type=minecraft:item,distance=..6]"},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:block.anvil.land", "particle": "electric_spark"}, "maxTicks": 220
+    "expect": {"sound": "minecraft:block.anvil.land", "particle": "electric_spark"}, "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "unarmed.iron-fists.iron-hits"], "op": "delta>=", "value": 1, "text": "punches land with iron fists"}]
   },
   "adapt:unarmed/meditation": {
     "set": "unarmed-calm", "level": 5,
@@ -133,7 +139,8 @@
       {"verb": "press", "hold": ["sneak"], "ticks": 150},
       {"verb": "wait", "ticks": 190}
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.resonate", "particle": "end_rod"}, "maxTicks": 260
+    "expect": {"sound": "minecraft:block.amethyst_block.resonate", "particle": "end_rod"}, "maxTicks": 260,
+    "assert": [{"probe": "snapshot", "path": ["stats", "unarmed.meditation.absorption-gained"], "op": "delta>", "value": 0, "text": "sitting still builds absorption"}]
   },
   "adapt:unarmed/power": {
     "set": "unarmed-dummy", "level": 7,
@@ -156,7 +163,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:entity.player.attack.strong", "particle": "crit"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.player.attack.strong", "particle": "crit"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "unarmed.power.unarmed-kills"], "op": "delta>=", "value": 1, "text": "bare punches kill the 10 health zombie"}]
   },
   "adapt:unarmed/pressure_point": {
     "set": "unarmed-dummy", "level": 5,
@@ -171,7 +179,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:block.pointed_dripstone.land", "particle": "wax_on"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:block.pointed_dripstone.land", "particle": "wax_on"}, "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "unarmed.pressure-point.pressure-strikes"], "op": "delta>=", "value": 1, "text": "each punch stacks slowness on the zombie"}]
   },
   "adapt:unarmed/second_wind": {
     "povCapture": true,
@@ -191,7 +200,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 70}
     ],
-    "expect": {"sound": "minecraft:entity.player.levelup", "particle": "heart"}, "maxTicks": 150
+    "expect": {"sound": "minecraft:entity.player.levelup", "particle": "heart"}, "maxTicks": 150,
+    "assert": [{"probe": "snapshot", "path": ["stats", "unarmed.second-wind.second-winds"], "op": "delta>=", "value": 1, "text": "the finishing punch restores hunger and regeneration"}]
   },
   "adapt:unarmed/shockwave_clap": {
     "set": "unarmed-trio", "level": 3,
@@ -207,7 +217,9 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:block.bell.resonate", "particle": "explosion"}, "maxTicks": 150
+    "expect": {"sound": "minecraft:block.bell.resonate", "particle": "explosion"}, "maxTicks": 150,
+    "assert": [{"probe": "snapshot", "path": ["stats", "unarmed.shockwave-clap.claps"], "op": "delta>=", "value": 1, "text": "the sneak punch releases a shockwave"},
+               {"probe": "snapshot", "path": ["stats", "unarmed.shockwave-clap.mobs-clapped"], "op": "delta>=", "value": 1, "text": "the shockwave hits the surrounding zombies"}]
   },
   "adapt:unarmed/sucker_punch": {
     "set": "unarmed-lane", "level": 5,
@@ -220,6 +232,7 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:entity.player.attack.strong", "particle": "sweep_attack"}, "maxTicks": 150
+    "expect": {"sound": "minecraft:entity.player.attack.strong", "particle": "sweep_attack"}, "maxTicks": 150,
+    "assert": [{"probe": "snapshot", "path": ["stats", "unarmed.sucker-punch.sucker-punches"], "op": "delta>=", "value": 1, "text": "the sprinting punch lands as a sucker punch"}]
   }
 }

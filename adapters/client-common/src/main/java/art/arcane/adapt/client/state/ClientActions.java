@@ -74,6 +74,11 @@ public final class ClientActions {
         return send(new ClientFrame.PanelInput(sessionId, revision, slot, text));
     }
 
+    /** Sends the text typed into the field of skinned chest {@code skinId} whose button is {@code slot}. */
+    public boolean skinInput(int skinId, int slot, String text) {
+        return send(new ClientFrame.SkinInput(skinId, slot, text));
+    }
+
     public boolean panelClosed(int sessionId) {
         return send(new ClientFrame.PanelClosed(sessionId));
     }

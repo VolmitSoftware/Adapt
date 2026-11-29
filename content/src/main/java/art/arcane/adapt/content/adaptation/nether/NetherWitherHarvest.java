@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -83,7 +84,7 @@ public class NetherWitherHarvest extends SimpleAdaptation<NetherWitherHarvest.Co
         return;
       }
 
-      boolean skull = NetherSkeletonHarvest.harvest(this, e, getBonusBones(level), getBonusCoal(level), getSkullChance(level));
+      boolean skull = NetherSkeletonHarvest.harvest(this, p, e, getBonusBones(level), getBonusCoal(level), getSkullChance(level));
       addStat(p, "nether.wither-harvest.skeletons-harvested", 1);
       xp(p, getConfig().xpPerHarvest);
       if (skull) {
@@ -113,14 +114,14 @@ public class NetherWitherHarvest extends SimpleAdaptation<NetherWitherHarvest.Co
   }
 
 
-  static void harvestFx(Adaptation<?> owner, LivingRef skeleton, boolean skull) {
+  static void harvestFx(Adaptation<?> owner, PlayerRef p, LivingRef skeleton, boolean skull) {
     if (skull) {
-      Fx.now(owner, skeleton.location().add(0D, 1.0D, 0D), FxPriority.COMBAT)
+      Fx.now(owner, skeleton.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .column(Particles.END_ROD, 4, 1.4D)
           .particle(Particles.SOUL, 4, 0D, 0.3D, 0D, 0.2D, 0.0D)
           .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.5F, 1.2F, Sounds.ENTITY_WITHER_SKELETON_DEATH, 0.4F, 1.3F);
     } else {
-      Fx.now(owner, skeleton.location().add(0D, 0.6D, 0D), FxPriority.GAMEPLAY)
+      Fx.now(owner, skeleton.location().add(0D, 0.6D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
           .particle(Particles.SOUL, 3, 0.2D, 0.2D, 0.2D, 0.15D, 0.0D)
           .particle(Particles.SMOKE, 2, 0D, 0.1D, 0D, 0.15D, 0.0D)
           .sound(Sounds.ENTITY_WITHER_SKELETON_HURT, 0.4F, 1.1F);

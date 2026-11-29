@@ -16,12 +16,14 @@ import java.util.Map;
  * dressing sprites by slot, its page life, its hover frame sprites and its designed top and foot if it has them, all in one atlas.
  * Roles are the demo's: {@code 1 2 3} growth dark to light, {@code 4} page wash, {@code a b c} frame dark to light,
  * {@code p} accent, {@code q} pale pop, {@code w} well, {@code k} outline, and the derived band panels {@code A B S T} and
- * cover fleck {@code F}.
+ * cover fleck {@code F}. An optional {@code dark} block gives roles their colours on dark paper; without one the wash
+ * follows {@link ToneRule} and the art keeps its colours.
  */
 public final class ThemeKit {
     private static final String ATLAS_FOLDER = "textures/gui/theme/";
     private static final String DATA_FOLDER = "themes/";
     private static final int ROLES = 128;
+    private static final char WASH = '4';
     private static final String FRAME_SPRITE = "fs/";
     private static final String FRAME_RAW = "fr/";
     private static final String CAST = "cast/";
@@ -31,6 +33,7 @@ public final class ThemeKit {
     private final String seed;
     private final UiTexture texture;
     private final int[] palette = new int[ROLES];
+    private final int[] darkPalette = new int[ROLES];
     private final boolean solid;
     private final boolean footBand;
     private final boolean cloth;
@@ -65,6 +68,13 @@ public final class ThemeKit {
         texture = new UiTexture(atlasId(id.namespace(), id.path()), atlas.get(0).getAsInt(), atlas.get(1).getAsInt());
         for (Map.Entry<String, JsonElement> role : data.getAsJsonObject("palette").entrySet()) {
             palette[role.getKey().charAt(0)] = color(role.getValue().getAsString());
+        }
+        darkPalette[WASH] = ToneRule.dark(palette[WASH]);
+        JsonElement dark = data.get("dark");
+        if (dark != null && dark.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> role : dark.getAsJsonObject().entrySet()) {
+                darkPalette[role.getKey().charAt(0)] = color(role.getValue().getAsString());
+            }
         }
         solid = data.get("solid").getAsBoolean();
         footBand = data.get("footBand").getAsBoolean();
@@ -228,9 +238,23 @@ public final class ThemeKit {
         return texture;
     }
 
-    /** The colour of {@code role}, opaque ARGB, or 0 for a role the kit does not have. */
+    /**
+     * The colour of art role {@code role}, opaque ARGB, or 0 for a role the kit does not have. Art keeps its colours on
+     * dark paper unless the kit's {@code dark} block names the role.
+     */
     public int color(char role) {
-        return role < ROLES ? palette[role] : 0;
+        if (role >= ROLES) {
+            return 0;
+        }
+        return PageTone.dark() && role != WASH && darkPalette[role] != 0 ? darkPalette[role] : palette[role];
+    }
+
+    /**
+     * The page wash, opaque ARGB: role {@code 4} on light paper; on dark paper the kit's {@code dark} wash, else role
+     * {@code 4} by {@link ToneRule#dark(int)}.
+     */
+    public int wash() {
+        return PageTone.dark() ? darkPalette[WASH] : palette[WASH];
     }
 
     /** Whether the kit has a solid cover; a ghost kit keeps a thin outline and its dressing rings the page. */

@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -149,7 +150,7 @@ public class StealthSnatch extends SimpleAdaptation<StealthSnatch.Config> {
       return;
     }
     double range = getRange(getLevelPercent(p));
-    timeline(p).duration(6).priority(FxPriority.TRANSITION).cullRadius(range + 8)
+    timeline(p, FxKind.FUNCTIONAL, p).duration(6).priority(FxPriority.TRANSITION).cullRadius(range + 8)
         .frame((fx, tick, progress) -> {
           fx.ring(Particles.ENCHANT, 0.3D + ((range - 0.3D) * progress), 10, 0.1D);
           if (tick == 0) {
@@ -236,7 +237,7 @@ public class StealthSnatch extends SimpleAdaptation<StealthSnatch.Config> {
           Loc target = player.location().add(0, 1.0D, 0);
           float pitch = (float) (1.0D + (ThreadLocalRandom.current().nextDouble() / 3D));
           float pickupPitch = (float) (1.4D + (ThreadLocalRandom.current().nextDouble() * 0.4D));
-          fx(itemLoc, FxPriority.TRAIL)
+          fx(itemLoc, FxPriority.TRAIL, FxKind.AESTHETIC, player)
               .line(Particles.ENCHANT, target.x(), target.y(), target.z(), 4)
               .chord(Sounds.BLOCK_LAVA_POP, 0.6F, pitch, Sounds.ENTITY_ITEM_PICKUP, 0.5F, pickupPitch);
         }
@@ -246,7 +247,7 @@ public class StealthSnatch extends SimpleAdaptation<StealthSnatch.Config> {
     }
 
     if (snatched > 3) {
-      fx(player.location().add(0, 1.0D, 0), FxPriority.TRAIL).burst(Particles.ENCHANT, 5, 0.3D);
+      fx(player.location().add(0, 1.0D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.ENCHANT, 5, 0.3D);
     }
   }
 

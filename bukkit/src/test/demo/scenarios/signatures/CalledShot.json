@@ -1,0 +1,58 @@
+{
+  "set": "arena",
+  "level": 3,
+  "pre": [
+    "execute at {actor} run kill @e[type=minecraft:cow,distance=..80]",
+    "adaptqa demo learn {actor} adapt:hunter/upgrade/apex_predator 1",
+    "execute at {actor} run summon minecraft:cow ~ ~ ~-30 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+    "execute at {actor} as @e[type=minecraft:cow,distance=..80] run attribute @s minecraft:max_health base set 200",
+    "execute at {actor} as @e[type=minecraft:cow,distance=..80] run data merge entity @s {Health:200.0f}",
+    "item replace entity {actor} weapon.mainhand with minecraft:bow",
+    "give {actor} minecraft:arrow 16",
+    "item replace entity {actor} weapon.offhand with minecraft:compass[minecraft:custom_data={PublicBukkitValues:{\"adapt:hunter/tool/trackers_compass\":'{\"kinds\":[\"minecraft:cow\"],\"selected\":0,\"killed\":[]}'}}]"
+  ],
+  "prelude": [
+    {
+      "verb": "lookAt",
+      "offset": [
+        -2.0,
+        2.0,
+        -29.5
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 60
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "press",
+      "hold": [
+        "use"
+      ],
+      "ticks": 26
+    },
+    {
+      "verb": "wait",
+      "ticks": 100
+    }
+  ],
+  "expect": {
+    "visual": "A bow drawn slightly off a cow 30 blocks away still sends the arrow into it."
+  },
+  "maxTicks": 300,
+  "assert": [
+    {
+      "probe": "command",
+      "command": "execute at {actor} run data get entity @e[type=minecraft:cow,limit=1,sort=nearest] Health",
+      "op": "match",
+      "value": "data: (1[0-9]{2}|[0-9]{1,2})(\\.[0-9]+)?f?\\s*$",
+      "text": "the arrow aimed 2.5 blocks wide of the cow still hits it and takes health from 200"
+    }
+  ]
+}

@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -141,7 +142,7 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
     e.setDamage(damagePerEntity);
 
     Loc chest = playerLocation.add(0, 1.0, 0);
-    FxEmitter tether = fx(chest, FxPriority.COMBAT);
+    FxEmitter tether = fx(chest, FxPriority.COMBAT, FxKind.AESTHETIC, p);
     int mobsSharedWith = shareDamage(p, playerId, targets, targetLimit, damagePerEntity, tether);
     if (mobsSharedWith <= 0) {
       e.setDamage(originalDamage);
@@ -150,9 +151,9 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
 
     cooldowns.mark(playerId, cooldownMillis);
     addStat(p, "tragoul.globe.mobs-shared-with", mobsSharedWith);
-    playShareShockwave(playerLocation, range, mobsSharedWith);
+    playShareShockwave(playerLocation, range, mobsSharedWith, p);
     if (mobsSharedWith >= 5) {
-      fx(chest, FxPriority.TRANSITION)
+      fx(chest, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .burst(Particles.SCULK_SOUL, 12, 0.5D)
           .sound(Sounds.BLOCK_SCULK_CATALYST_BLOOM, 0.6F, 1.2F);
       grantOnce(p, "challenge_tragoul_globe_5");
@@ -249,14 +250,14 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
     return Math.max(0D, (originalDamage / divisor) + Math.max(0D, bonusDamage));
   }
 
-  private void playShareShockwave(Loc center, double range, int mobsSharedWith) {
+  private void playShareShockwave(Loc center, double range, int mobsSharedWith, PlayerRef cause) {
     if (mobsSharedWith <= 0) {
       return;
     }
 
     double inner = range * 0.3D;
     int ringPoints = Math.max(8, Math.min(24, mobsSharedWith * 4));
-    timeline(center)
+    timeline(center, FxKind.AESTHETIC, cause)
         .duration(6)
         .priority(FxPriority.TRANSITION)
         .cullRadius(range + 8)

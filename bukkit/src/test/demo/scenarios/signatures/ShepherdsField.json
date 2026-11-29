@@ -1,0 +1,64 @@
+{
+  "set": "taming-field",
+  "level": 3,
+  "claim": false,
+  "pre": [
+    "execute at {actor} run kill @e[type=minecraft:wolf,distance=..48]",
+    "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+    "execute at {actor} run setblock ~ ~-1 ~-2 minecraft:farmland",
+    "execute at {actor} run setblock ~ ~ ~-2 minecraft:wheat[age=7]",
+    "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~1.5 {Tags:[\"sf_pet\"],Sitting:1b,Rotation:[180.0f,0.0f]}",
+    "execute at {actor} as @e[tag=sf_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
+    "execute at {actor} as @e[tag=sf_pet,distance=..24] run attribute @s minecraft:max_health base set 40",
+    "execute at {actor} as @e[tag=sf_pet,distance=..24] run data merge entity @s {Health:10.0f}",
+    "item replace entity {actor} hotbar.4 with minecraft:beef 5"
+  ],
+  "prelude": [
+    {
+      "verb": "lookAt",
+      "offset": [
+        0.5,
+        0.5,
+        -1.5
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 20
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "click",
+      "key": "attack"
+    },
+    {
+      "verb": "wait",
+      "ticks": 40
+    }
+  ],
+  "expect": {
+    "visual": "Breaking ripe wheat feeds the wolf beef from the pack and heals it."
+  },
+  "maxTicks": 200,
+  "assert": [
+    {
+      "probe": "command",
+      "command": "execute as @e[type=minecraft:wolf,tag=sf_pet,limit=1] run data get entity @s Health",
+      "op": "match",
+      "value": "entity data: (1[4-9]|[2-9][0-9])(\\.[0-9]+)?f$",
+      "text": "the fed wolf heals from 10 to at least 14"
+    },
+    {
+      "probe": "command",
+      "command": "clear {actor} minecraft:beef 0",
+      "op": "match",
+      "value": "Found 4 matching",
+      "text": "the feeding takes 1 of the 5 beef"
+    }
+  ]
+}

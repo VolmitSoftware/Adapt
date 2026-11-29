@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -162,7 +163,7 @@ public class EnchantingLapisReturn extends SimpleAdaptation<EnchantingLapisRetur
   private void lapisRefundFx(EnchantItemEvent e, Loc drop) {
     Rgb lapis = new Rgb(38, 97, 156);
     ItemRef fragment = AdaptApi.platform().host().items().create(LAPIS_LAZULI);
-    timeline(drop)
+    timeline(drop, FxKind.AESTHETIC, e.player())
         .duration(6)
         .priority(FxPriority.TRANSITION)
         .cullRadius(16.0D)
@@ -174,7 +175,7 @@ public class EnchantingLapisReturn extends SimpleAdaptation<EnchantingLapisRetur
           }
         })
         .start();
-    fx(e.table().location().add(0.5D, 1.0D, 0.5D), FxPriority.AMBIENT)
+    fx(e.table().location().add(0.5D, 1.0D, 0.5D), FxPriority.AMBIENT, FxKind.AESTHETIC, e.player())
         .particle(Particles.GLOW, 3, 0, 0, 0, 0.1D, 0.02D);
   }
 

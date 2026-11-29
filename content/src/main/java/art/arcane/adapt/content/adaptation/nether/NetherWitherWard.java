@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.nether;
 
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -11,7 +12,6 @@ import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 import java.util.Set;
-import java.util.function.BiFunction;
 
 /** Wither Resistance's armor count and the soul dome it shows when a wither tick is shrugged off. */
 public final class NetherWitherWard {
@@ -20,13 +20,18 @@ public final class NetherWitherWard {
       EquipmentSlot.FEET);
   private static final Set<Id> NETHERITE_ARMOR = Set.of(Id.minecraft("netherite_helmet"), Id.minecraft("netherite_chestplate"),
       Id.minecraft("netherite_leggings"), Id.minecraft("netherite_boots"));
-  private final BiFunction<Loc, FxPriority, FxEmitter> fx;
+  private final Emitters fx;
   private final Cooldowns cooldowns;
 
   /** {@code fx} is the owning adaptation's own effect factory, so its effects stay routed through it. */
-  public NetherWitherWard(BiFunction<Loc, FxPriority, FxEmitter> fx, Cooldowns cooldowns) {
+  public NetherWitherWard(Emitters fx, Cooldowns cooldowns) {
     this.fx = fx;
     this.cooldowns = cooldowns;
+  }
+
+  /** The owning adaptation's effect factory. */
+  public interface Emitters {
+    FxEmitter at(Loc location, FxPriority priority, FxKind kind, PlayerRef cause);
   }
 
   public static int netheritePieces(PlayerRef p) {
@@ -47,7 +52,7 @@ public final class NetherWitherWard {
     }
     cooldowns.mark(p.uuid());
     Loc center = p.location().add(0D, 1.0D, 0D);
-    NetherWitherResist.wardFx(fx.apply(center, FxPriority.COMBAT), mastery);
+    NetherWitherResist.wardFx(fx.at(center, FxPriority.COMBAT, FxKind.AESTHETIC, p), mastery);
     return true;
   }
 }

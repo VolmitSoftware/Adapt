@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
@@ -151,7 +152,7 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
     });
     addStat(player, "pickaxe.motherlode.spawners-kept", 1);
     cue(player, MutationCue.WORK);
-    fx(e.block().center(), FxPriority.GAMEPLAY).ring(Particles.SOUL, 1.2D, 14, 0.4D);
+    fx(e.block().center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).ring(Particles.SOUL, 1.2D, 14, 0.4D);
   }
 
   @ReceiveCancelledEvents
@@ -218,7 +219,7 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
     int broken = PickaxeVein.breakSiblings(this, player, origin, family, siblings, (Id type) -> true,
         (BlockRef block, BlockStateRef state, int count) -> {
           mined.add(block);
-          fx(block.center(), FxPriority.TRAIL).particle(Particles.blockCrack(state), 4, 0, 0, 0, 0.3, 0.0);
+          fx(block.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.blockCrack(state), 4, 0, 0, 0, 0.3, 0.0);
         });
     if (broken <= 0) {
       return;
@@ -231,7 +232,7 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
     xpOnBlocks(player, mined, getConfig().xpPerOre);
     addStat(player, "pickaxe.motherlode.ores-mined", broken);
     cue(player, MutationCue.WORK);
-    fx(origin.center(), FxPriority.GAMEPLAY)
+    fx(origin.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .ring(Particles.WAX_ON, Math.min(3.0D, 0.8D + (broken * 0.05D)), Math.min(24, 8 + broken), 0.2D);
   }
 

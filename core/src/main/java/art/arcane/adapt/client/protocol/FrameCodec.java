@@ -32,6 +32,7 @@ import art.arcane.adapt.client.view.SpendView;
 import art.arcane.adapt.client.view.GroupLabelView;
 import art.arcane.adapt.client.view.XpGuideView;
 import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.MenuSkin;
 
 import java.util.HashMap;
 import java.util.HexFormat;
@@ -92,6 +93,13 @@ public final class FrameCodec {
   public static final int C2S_UNMUTATE = 44;
   public static final int C2S_ASSET_REQUEST = 45;
   public static final int S2C_ASSET = 46;
+  public static final int S2C_SKIN_OPEN = 47;
+  public static final int S2C_SKIN_UPDATE = 48;
+  public static final int C2S_SKIN_INPUT = 49;
+  public static final int S2C_PANEL_OPEN_DRESSED = 50;
+  public static final int S2C_PANEL_UPDATE_DRESSED = 51;
+  /** Bars travel in thousandths. */
+  private static final int PROGRESS_STEPS = 1000;
   private static final int ROUTE_SKILLS = 0;
   private static final int ROUTE_SKILL = 1;
   private static final int ROUTE_ADAPTATION = 2;
@@ -154,6 +162,12 @@ public final class FrameCodec {
           out.varInt(input.slot());
           out.string(input.text(), FrameLimits.MAX_INPUT_BYTES);
         }
+        case ClientFrame.SkinInput input -> {
+          out.u8(C2S_SKIN_INPUT);
+          out.varInt(input.skinId());
+          out.varInt(input.slot());
+          out.string(input.text(), FrameLimits.MAX_INPUT_BYTES);
+        }
         case ClientFrame.PanelClosed closed -> {
           out.u8(C2S_PANEL_CLOSED);
           out.varInt(closed.sessionId());
@@ -206,6 +220,7 @@ public final class FrameCodec {
         case C2S_PANEL_INPUT -> new ClientFrame.PanelInput(in.varInt(), in.varInt(), in.varInt(),
             in.string(FrameLimits.MAX_INPUT_BYTES));
         case C2S_PANEL_CLOSED -> new ClientFrame.PanelClosed(in.varInt());
+        case C2S_SKIN_INPUT -> new ClientFrame.SkinInput(in.varInt(), in.varInt(), in.string(FrameLimits.MAX_INPUT_BYTES));
         case C2S_JUMP_KEY -> new ClientFrame.JumpKey(in.bool());
         case C2S_MUTATE -> new ClientFrame.Mutate(in.string(ID));
         case C2S_MUTATION_REQUEST -> new ClientFrame.MutationRequest(in.string(ID), in.string(ID), in.bool());
@@ -249,16 +264,24 @@ public final class FrameCodec {
           writeRoute(out, open.route());
         }
         case ServerFrame.PanelOpen open -> {
-          out.u8(S2C_PANEL_OPEN);
+          out.u8(open.panel().dress() == null ? S2C_PANEL_OPEN : S2C_PANEL_OPEN_DRESSED);
           writePanel(out, open.panel());
         }
         case ServerFrame.PanelUpdate update -> {
-          out.u8(S2C_PANEL_UPDATE);
+          out.u8(update.panel().dress() == null ? S2C_PANEL_UPDATE : S2C_PANEL_UPDATE_DRESSED);
           writePanel(out, update.panel());
         }
         case ServerFrame.PanelClose close -> {
           out.u8(S2C_PANEL_CLOSE);
           out.varInt(close.sessionId());
+        }
+        case ServerFrame.SkinOpen open -> {
+          out.u8(S2C_SKIN_OPEN);
+          writeSkin(out, open.skin());
+        }
+        case ServerFrame.SkinUpdate update -> {
+          out.u8(S2C_SKIN_UPDATE);
+          writeSkin(out, update.skin());
         }
         case ServerFrame.HudPublish publish -> {
           out.u8(S2C_HUD_PUBLISH);
@@ -399,7 +422,11 @@ public final class FrameCodec {
         case S2C_OPEN_ROUTE -> new ServerFrame.OpenRoute(readRoute(in));
         case S2C_PANEL_OPEN -> new ServerFrame.PanelOpen(readPanel(in));
         case S2C_PANEL_UPDATE -> new ServerFrame.PanelUpdate(readPanel(in));
+        case S2C_PANEL_OPEN_DRESSED -> new ServerFrame.PanelOpen(readPanel(in).withDress(readDress(in)));
+        case S2C_PANEL_UPDATE_DRESSED -> new ServerFrame.PanelUpdate(readPanel(in).withDress(readDress(in)));
         case S2C_PANEL_CLOSE -> new ServerFrame.PanelClose(in.varInt());
+        case S2C_SKIN_OPEN -> new ServerFrame.SkinOpen(readSkin(in));
+        case S2C_SKIN_UPDATE -> new ServerFrame.SkinUpdate(readSkin(in));
         case S2C_HUD_PUBLISH -> new ServerFrame.HudPublish(in.string(ID), in.i32(), in.varLong(),
             in.list(FrameLimits.MAX_HUD_SLOTS, (FrameReader reader) -> reader.enumValue(HudSlot.class)), in.string(TEXT));
         case S2C_HUD_CLEAR -> new ServerFrame.HudClear(in.string(ID));
@@ -715,10 +742,12 @@ public final class FrameCodec {
     out.varLong(catalog.revision());
     out.string(catalog.locale(), ID);
     out.list(catalog.skills(), FrameLimits.MAX_SKILLS, FrameCodec::writeSkill);
+    out.list(catalog.preferences(), FrameLimits.MAX_PREFERENCES, FrameCodec::writePreference);
   }
 
   private static CatalogView readCatalog(FrameReader in) {
-    return new CatalogView(in.varLong(), in.string(ID), in.list(FrameLimits.MAX_SKILLS, FrameCodec::readSkill));
+    return new CatalogView(in.varLong(), in.string(ID), in.list(FrameLimits.MAX_SKILLS, FrameCodec::readSkill),
+        in.list(FrameLimits.MAX_PREFERENCES, FrameCodec::readPreference));
   }
 
   private static void writeSkill(FrameWriter out, SkillView skill) {
@@ -835,11 +864,10 @@ public final class FrameCodec {
     out.varInt(header.powerUsed());
     out.varInt(header.powerMax());
     out.i64(header.wisdom());
-    out.bool(header.effectsEnabled());
   }
 
   private static PlayerHeader readHeader(FrameReader in) {
-    return new PlayerHeader(in.varInt(), in.f64(), in.varInt(), in.varInt(), in.i64(), in.bool());
+    return new PlayerHeader(in.varInt(), in.f64(), in.varInt(), in.varInt(), in.i64());
   }
 
   private static void writeSkillLine(FrameWriter out, SkillLineView line) {
@@ -981,6 +1009,23 @@ public final class FrameCodec {
     }
     out.list(panel.breadcrumb(), FrameLimits.MAX_BREADCRUMB, FrameCodec::writeText);
     out.list(panel.tiles(), FrameLimits.MAX_TILES, FrameCodec::writeTile);
+    if (panel.dress() != null) {
+      out.string(panel.dress().theme(), ID);
+      out.list(List.copyOf(panel.dress().progress().entrySet()), FrameLimits.MAX_TILES,
+          (FrameWriter writer, Map.Entry<Integer, Double> bar) -> {
+            writer.varInt(bar.getKey());
+            writer.varInt((int) Math.round(bar.getValue() * PROGRESS_STEPS));
+          });
+    }
+  }
+
+  private static PanelDress readDress(FrameReader in) {
+    String theme = in.string(ID);
+    Map<Integer, Double> progress = new TreeMap<>();
+    for (int[] bar : in.list(FrameLimits.MAX_TILES, (FrameReader reader) -> new int[] {reader.varInt(), reader.varInt()})) {
+      progress.put(bar[0], Math.min(PROGRESS_STEPS, Math.max(0, bar[1])) / (double) PROGRESS_STEPS);
+    }
+    return new PanelDress(theme, progress);
   }
 
   private static PanelView readPanel(FrameReader in) {
@@ -993,6 +1038,72 @@ public final class FrameCodec {
     List<String> breadcrumb = in.list(FrameLimits.MAX_BREADCRUMB, FrameCodec::readText);
     return new PanelView(sessionId, revision, title, rows, layout, paging, breadcrumb,
         in.list(FrameLimits.MAX_TILES, FrameCodec::readTile));
+  }
+
+  private static void writeSkin(FrameWriter out, SkinView view) {
+    MenuSkin skin = view.skin();
+    out.varInt(view.skinId());
+    out.u8(view.rows());
+    out.string(skin.id(), ID);
+    out.string(skin.kit(), ID);
+    out.list(skin.panels(), FrameLimits.MAX_SKIN_PARTS, (FrameWriter writer, MenuSkin.Panel panel) -> {
+      writeArea(writer, panel.column(), panel.row(), panel.width(), panel.height());
+      writer.string(panel.heading(), TEXT);
+      writer.enumValue(panel.tone());
+    });
+    out.list(skin.labels(), FrameLimits.MAX_SKIN_PARTS, (FrameWriter writer, MenuSkin.Label label) -> {
+      writeArea(writer, label.column(), label.row(), label.width(), 1);
+      writer.string(label.text(), TEXT);
+      writer.enumValue(label.tone());
+      writer.enumValue(label.align());
+    });
+    out.list(List.copyOf(skin.cells().entrySet()), FrameLimits.MAX_TILES,
+        (FrameWriter writer, Map.Entry<Integer, MenuSkin.Cell> entry) -> {
+          writer.u8(entry.getKey());
+          writer.enumValue(entry.getValue().role());
+          writer.enumValue(entry.getValue().tone());
+          writer.string(entry.getValue().ghost(), ID);
+        });
+    out.list(view.fields(), FrameLimits.MAX_SKIN_PARTS, (FrameWriter writer, SkinView.SkinField field) -> {
+      writeArea(writer, field.field().column(), field.field().row(), field.field().width(), 1);
+      writer.string(field.value(), FrameLimits.MAX_INPUT_BYTES);
+    });
+  }
+
+  private static SkinView readSkin(FrameReader in) {
+    int skinId = in.varInt();
+    int rows = in.u8();
+    MenuSkin.Builder skin = MenuSkin.builder(in.string(ID), in.string(ID));
+    in.list(FrameLimits.MAX_SKIN_PARTS, (FrameReader reader) -> skin.panel(new MenuSkin.Panel(reader.u8(), reader.u8(),
+        reader.u8(), reader.u8(), reader.string(TEXT), reader.enumValue(MenuSkin.Tone.class, MenuSkin.Tone.PLAIN))));
+    in.list(FrameLimits.MAX_SKIN_PARTS, (FrameReader reader) -> {
+      int column = reader.u8();
+      int row = reader.u8();
+      int width = reader.u8();
+      reader.u8();
+      return skin.label(column, row, width, reader.string(TEXT), reader.enumValue(MenuSkin.Tone.class, MenuSkin.Tone.PLAIN),
+          reader.enumValue(MenuSkin.Align.class, MenuSkin.Align.LEFT));
+    });
+    in.list(FrameLimits.MAX_TILES, (FrameReader reader) -> skin.cell(reader.u8(), new MenuSkin.Cell(
+        reader.enumValue(MenuSkin.Role.class, MenuSkin.Role.SHOW), reader.enumValue(MenuSkin.Tone.class, MenuSkin.Tone.PLAIN),
+        reader.string(ID))));
+    List<SkinView.SkinField> fields = in.list(FrameLimits.MAX_SKIN_PARTS, (FrameReader reader) -> {
+      int column = reader.u8();
+      int row = reader.u8();
+      int width = reader.u8();
+      reader.u8();
+      MenuSkin.Field field = new MenuSkin.Field(column, row, width);
+      skin.field(column, row, width);
+      return new SkinView.SkinField(field, reader.string(FrameLimits.MAX_INPUT_BYTES));
+    });
+    return new SkinView(skinId, rows, skin.build(), fields);
+  }
+
+  private static void writeArea(FrameWriter out, int column, int row, int width, int height) {
+    out.u8(column);
+    out.u8(row);
+    out.u8(width);
+    out.u8(height);
   }
 
   private static void writeTile(FrameWriter out, PanelTile tile) {

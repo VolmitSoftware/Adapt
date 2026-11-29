@@ -18,6 +18,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuRole;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.value.DyeColor;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.content.golem.gui.GolemElement;
@@ -31,11 +32,13 @@ import java.util.Set;
 
 
 final class BoneLatticeGui {
-  private static final int ROWS = 3;
-  private static final int LEFT_EDGE = -4;
-  private static final int RIGHT_EDGE = 4;
-  private static final int LATTICE_ROW = 0;
-  private static final int FIRST_CHANNEL_ROW = 1;
+  static final String SKIN = "golemancy:lattice";
+  static final int ROWS = 4;
+  static final int LEFT_EDGE = -4;
+  static final int RIGHT_EDGE = 4;
+  static final int LATTICE_ROW = 0;
+  static final int FIRST_CHANNEL_ROW = 1;
+  static final int FOOTER_ROW = 3;
   private static final int CHANNELS_PER_ROW = 8;
   private static final String ASPECT_SEPARATOR = ", ";
 
@@ -65,6 +68,7 @@ final class BoneLatticeGui {
       window.setViewportHeight(ROWS);
       window.setFreePlayerInventory(true);
       window.setLayout(MenuLayout.GRID);
+      window.setSkin(SKIN);
       window.setBreadcrumb(List.of(Text.key("adapt.golemancy.roster.title").resolve()));
       place(window, view);
       window.setTitle(Text.key("adapt.golemancy.bone_frame.lattice").resolve());
@@ -82,14 +86,15 @@ final class BoneLatticeGui {
     for (int index = 0; index < shown; index++) {
       window.setElement(GolemLayout.centeredPosition(index, shown), LATTICE_ROW, slotElement(view, lattice, index));
     }
-    window.setElement(LEFT_EDGE, LATTICE_ROW, GolemTheme.element("bone-lattice-back", Id.minecraft("arrow"), "gui", "golemancy", "back")
+    window.setElement(LEFT_EDGE, FOOTER_ROW, GolemTheme.element("bone-lattice-back", Id.minecraft("arrow"), "gui", "golemancy", "back")
         .setName(TextFormat.GRAY + Text.key("adapt.golemancy.gui.back").resolve())
         .onLeftClick(clicked -> RosterGui.open(view.player(), view.rosterPage())));
     DyeColor selected = view.roster().servantChannel().map(DyeColor::valueOf).orElse(null);
-    window.setElement(RIGHT_EDGE, LATTICE_ROW, GolemTheme.element("bone-lattice-channel-none", Id.minecraft("glass_bottle"), "gui", "golemancy", "channels_clear")
+    window.setElement(RIGHT_EDGE, FOOTER_ROW, GolemTheme.element("bone-lattice-channel-none", Id.minecraft("glass_bottle"), "gui", "golemancy", "channels_clear")
         .setName((selected == null ? TextFormat.GREEN : TextFormat.YELLOW) + channelLabel(Text.key("adapt.golemancy.channel.none")))
         .setLabel(Text.key("adapt.golemancy.channel.none").resolve())
         .setEnchanted(selected == null)
+        .setCell(channelCell(selected == null))
         .onLeftClick(clicked -> setChannel(view, null))
         .setRole(MenuRole.ENTRY)
         .setValue(selected == null ? Text.key("adapt.golemancy.gui.channel_selected").resolve() : "")
@@ -110,12 +115,14 @@ final class BoneLatticeGui {
       return GolemTheme.element("bone-lattice-" + index, Id.minecraft("magenta_stained_glass_pane"), "gui", "golemancy", "slots", "rune_empty")
           .setName(TextFormat.LIGHT_PURPLE + Text.key("adapt.golemancy.bone_frame.slot_empty").resolve())
           .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.bone_frame.slot_empty_lore").withMarkup("aspects", aspectNames(view.frame().aspects())).resolve())
+            .setCell(new MenuSkin.Cell(MenuSkin.Role.SOCKET, MenuSkin.Tone.PLAIN, "rune"))
             .onLeftClick(clicked -> insert(view))
             .setRole(MenuRole.ACTION)
             .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.bone_frame.slot_empty_lore").withMarkup("aspects", aspectNames(view.frame().aspects())).resolve());
     }
     return GolemTheme.element("bone-lattice-" + index, Id.minecraft("black_stained_glass_pane"), "gui", "golemancy", "slots", "rune_locked")
         .setName(TextFormat.RED + Text.key("adapt.golemancy.bone_frame.slot_locked").resolve())
+        .setCell(new MenuSkin.Cell(MenuSkin.Role.SHOW, MenuSkin.Tone.PLAIN, "lock"))
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.bone_frame.slot_unlock_level").withMarkup("level", String.valueOf(view.frame().slotUnlockLevel(index))).resolve())
         .setRole(MenuRole.INFO);
   }
@@ -128,6 +135,8 @@ final class BoneLatticeGui {
       element.addLore(line);
     }
     int tier = BoneFrameRules.effectiveTier(rune.tier(), view.maxTier());
+    boolean working = index < view.slots() && tier > 0;
+    element.setCell(new MenuSkin.Cell(MenuSkin.Role.SOCKET, working ? MenuSkin.Tone.PLAIN : MenuSkin.Tone.WARNING, ""));
     if (index >= view.slots()) {
       element.addLore(TextFormat.RED + Text.key("adapt.golemancy.bone_frame.slot_inert").withMarkup("level", String.valueOf(view.frame().slotUnlockLevel(index))).resolve());
     } else if (tier <= 0) {
@@ -149,11 +158,16 @@ final class BoneLatticeGui {
         .setLabel(GolemGuiActions.channelName(mask).resolve())
         .addLore(selected ? TextFormat.GREEN + Text.key("adapt.golemancy.gui.channel_selected").resolve() : TextFormat.GRAY + Text.key("adapt.golemancy.gui.channel_select").resolve())
         .setEnchanted(selected)
+        .setCell(channelCell(selected))
         .onLeftClick(clicked -> setChannel(view, color))
         .setRole(MenuRole.ENTRY)
         .setValue(selected ? Text.key("adapt.golemancy.gui.channel_selected").resolve() : "")
         .setDescription(List.of())
         .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.gui.channel_select").resolve());
+  }
+
+  private static MenuSkin.Cell channelCell(boolean selected) {
+    return new MenuSkin.Cell(MenuSkin.Role.BUTTON, selected ? MenuSkin.Tone.ACTIVE : MenuSkin.Tone.PLAIN, "");
   }
 
   private static String channelLabel(Text channel) {

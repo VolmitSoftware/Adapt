@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -158,11 +159,11 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     Loc origin = p.location();
     BlockStateRef dirtData = AdaptApi.platform().host().items().blockState(DIRT);
     List<LivingRef> candidates = collectCandidates(p, origin, radius);
-    renderWave(origin, radius);
+    renderWave(p, origin, radius);
     addStat(p, "excavation.earth-mover.waves-unleashed", 1);
 
     if (candidates.isEmpty()) {
-      fx(origin, FxPriority.COMBAT).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.3f, 0.5f);
+      fx(origin, FxPriority.COMBAT, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.3f, 0.5f);
       return;
     }
 
@@ -255,7 +256,7 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
 
     batch.markAffected();
     if (batch.claimTargetFx() && batch.dirtData != null) {
-      fx(enemy, FxPriority.COMBAT)
+      fx(enemy, FxPriority.COMBAT, FxKind.AESTHETIC, batch.player)
           .particle(Particles.blockCrack(batch.dirtData), 4, 0, 0.1D, 0, 0.2D, 0.05D);
     }
     batch.complete();
@@ -278,9 +279,9 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     return location;
   }
 
-  private void renderWave(Loc center, double radius) {
+  private void renderWave(PlayerRef p, Loc center, double radius) {
     ItemRef dirt = AdaptApi.platform().host().items().create(DIRT);
-    timeline(center)
+    timeline(center, FxKind.FUNCTIONAL, p)
         .duration(8)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(32)
@@ -526,11 +527,11 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
 
       int hit = affected.get();
       if (hit <= 0) {
-        fx(origin, FxPriority.COMBAT).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.3f, 0.5f);
+        fx(origin, FxPriority.COMBAT, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.3f, 0.5f);
         return;
       }
 
-      fx(origin, FxPriority.COMBAT).sound(Sounds.ENTITY_HOSTILE_BIG_FALL, 0.4f, 0.8f);
+      fx(origin, FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ENTITY_HOSTILE_BIG_FALL, 0.4f, 0.8f);
       addStat(player, "excavation.earth-mover.mobs-launched", hit);
       xp(player, hit * xpPerMobHit);
     }

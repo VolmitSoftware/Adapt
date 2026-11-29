@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -92,7 +93,7 @@ public final class ShieldbearersPack extends Signature<ShieldbearersPack.Config>
     if (pet == null) {
       return Outcome.MISSED;
     }
-    fx(pet.location().add(0, pet.height() * 0.6D, 0), FxPriority.COMBAT).burst(Particles.CRIT, 6, 0.3D);
+    fx(pet.location().add(0, pet.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 6, 0.3D);
     return Outcome.INSTANT;
   }
 
@@ -109,7 +110,7 @@ public final class ShieldbearersPack extends Signature<ShieldbearersPack.Config>
     double reach = depth(level) + getConfig().halfWidthAtTopLevel + 1D;
     for (LivingRef pet : TamePets.near(owner, reach)) {
       if (pet.health() < pet.maxHealth() && sheltered(owner, pet.location(), null, level)) {
-        AdaptApi.scheduler().runEntity(pet, () -> TameRegeneration.heal(this, pet, heal));
+        AdaptApi.scheduler().runEntity(pet, () -> TameRegeneration.heal(this, owner, pet, heal));
       }
     }
   }

@@ -2,15 +2,20 @@ package art.arcane.adapt.pack.bake;
 
 import art.arcane.adapt.api.asset.AssetEntry;
 import art.arcane.adapt.api.asset.AssetKind;
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.view.IconSprites;
 import art.arcane.adapt.engine.asset.AssetCatalog;
 import art.arcane.adapt.engine.asset.InstalledBundle;
 import art.arcane.adapt.engine.asset.ThemeAssets;
+import art.arcane.adapt.engine.item.look.ItemLook;
+import art.arcane.adapt.engine.item.look.ItemLookFiles;
+import art.arcane.adapt.engine.item.look.VanillaItems;
 import art.arcane.adapt.pack.layout.PackArt;
 import art.arcane.adapt.pack.layout.PackLayoutReader;
 import art.arcane.adapt.pack.manifest.PackSprites;
 import art.arcane.adapt.pack.raster.Raster;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.util.common.misc.ItemLooks;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -27,14 +32,16 @@ import java.util.concurrent.Future;
 
 /**
  * Builds one pack from an asset catalog: every kit's pages, the icons, the design's art, the paint the built-in screen
- * layout draws, the HUD font and the text fonts, validated and zipped. The same catalog and design give the same bytes. Holds no state between calls,
+ * layout draws, the HUD font and the text fonts, each that differs on dark paper also in its dark variant, validated and
+ * zipped. The same catalog and design give the same bytes. Holds no state between calls,
  * draws without a display (only {@code javax.imageio} and plain rasters), and may run off the server thread.
  */
 public final class PackBake {
     /** Changes whenever a bake's output for the same input changes, so cached kit bakes from older code are not reused. */
-    public static final String VERSION = "28";
+    public static final String VERSION = "31";
     static final Id TOOLTIP = Id.adapt("gui/kit/tooltip");
     static final Id TILE = Id.adapt("gui/kit/tile");
+    static final Id DARK_TILE = Id.adapt("gui/kit/dark/tile");
     static final Id TOKEN = Id.adapt("gui/kit/token_learned");
     private static final Set<AssetKind> SPRITES = EnumSet.of(AssetKind.SPRITE, AssetKind.PREFERENCE_ICON, AssetKind.EMBLEM,
             AssetKind.TRIM, AssetKind.GUI_TEXTURE);
@@ -51,8 +58,10 @@ public final class PackBake {
         DesignSpec design = request.design();
         PageSpec single = design.page("A");
         InventoryWells wells = catalog.sprite(TILE).map(InventoryWells::of).orElse(null);
+        InventoryWells darkWells = catalog.sprite(DARK_TILE).map(InventoryWells::of).orElse(wells);
         List<ThemeAssets> themes = themes(catalog);
-        List<KitBake.Result> kits = kits(request, themes, single, wells);
+        List<KitBake.Result> kits = kits(request, themes, single, wells, PageTone.LIGHT);
+        List<KitBake.Result> darkKits = kits(request, themes, single, darkWells, PageTone.DARK);
         List<IconFiles.Icon> icons = icons(catalog);
         TreeSet<Integer> rows = new TreeSet<>(single.textRows());
         for (int y : PackArt.textRows(PackLayoutReader.builtIn())) {
@@ -64,10 +73,13 @@ public final class PackBake {
         for (KitBake.Result kit : kits) {
             writer.kit(kit);
         }
+        for (KitBake.Result kit : darkKits) {
+            writer.darkKit(kit);
+        }
         Raster token = catalog.sprite(TOKEN).map(Raster::decode).orElse(new Raster(16, 16));
-        PackWriter.Built built = writer.art(request.art(), wells)
+        PackWriter.Built built = writer.skins(SkinBake.pieces(catalog)).art(request.art(), wells, darkWells)
                 .paint(PackArt.paint(PackLayoutReader.builtIn()), (String id) -> catalog.sprite(Id.parse(id)).orElse(null), request.art())
-                .hud(icons, request.art(), token).textRows(new ArrayList<>(rows)).build();
+                .hud(icons, request.art(), token).textRows(new ArrayList<>(rows)).itemLooks(itemLooks(catalog)).build();
         List<String> problems = PackValidator.check(built.files());
         if (!problems.isEmpty()) {
             throw new IllegalStateException("pack failed validation: " + problems);
@@ -76,12 +88,13 @@ public final class PackBake {
         return new Result(zip, built.manifest(), PackJson.sha1(zip));
     }
 
-    private static List<KitBake.Result> kits(BakeRequest request, List<ThemeAssets> themes, PageSpec single, InventoryWells wells) {
+    /** Every theme's kit baked on {@code tone}'s paper. */
+    private static List<KitBake.Result> kits(BakeRequest request, List<ThemeAssets> themes, PageSpec single, InventoryWells wells, PageTone tone) {
         List<KitBake.Result> results = new ArrayList<>();
         if (request.threads() == 1) {
             for (ThemeAssets theme : themes) {
                 check(request);
-                results.add(kit(request, theme, single, wells));
+                results.add(kit(request, theme, single, wells, tone));
             }
             return results;
         }
@@ -91,7 +104,7 @@ public final class PackBake {
             for (ThemeAssets theme : themes) {
                 pending.add(pool.submit(() -> {
                     check(request);
-                    return kit(request, theme, single, wells);
+                    return kit(request, theme, single, wells, tone);
                 }));
             }
             for (Future<KitBake.Result> future : pending) {
@@ -111,8 +124,8 @@ public final class PackBake {
         }
     }
 
-    private static KitBake.Result kit(BakeRequest request, ThemeAssets theme, PageSpec single, InventoryWells wells) {
-        String key = theme.skill() + "|" + theme.hash() + "|" + request.design().hash() + "|" + VERSION;
+    private static KitBake.Result kit(BakeRequest request, ThemeAssets theme, PageSpec single, InventoryWells wells, PageTone tone) {
+        String key = theme.skill() + "|" + theme.hash() + "|" + request.design().hash() + "|" + VERSION + "|" + tone;
         BakeRequest.KitCache cache = request.cache();
         if (cache != null) {
             KitBake.Result known = cache.get(key);
@@ -120,7 +133,7 @@ public final class PackBake {
                 return known;
             }
         }
-        KitBake.Result result = KitBake.bake(theme, single, wells);
+        KitBake.Result result = PageTone.call(tone, () -> KitBake.bake(theme, single, wells));
         if (cache != null) {
             cache.put(key, result);
         }
@@ -146,6 +159,26 @@ public final class PackBake {
             catalog.theme(skill).map(overrides::apply).ifPresent(themes::add);
         }
         return themes;
+    }
+
+    /**
+     * The files that draw every item look whose texture the catalog has, built-in looks first, then the addons': the
+     * 26.x item definitions of their materials, their models and their textures (see {@link ItemLookFiles}).
+     */
+    static Map<String, byte[]> itemLooks(AssetCatalog catalog) {
+        List<ItemLook> looks = new ArrayList<>();
+        TreeMap<String, byte[]> files = new TreeMap<>();
+        List<ItemLook> all = new ArrayList<>(ItemLooks.LOOKS);
+        all.addAll(catalog.itemLooks());
+        for (ItemLook look : all) {
+            byte[] png = catalog.sprite(look.art()).orElse(null);
+            if (png != null && IconFiles.width(png) == IconFiles.SIZE && IconFiles.height(png) == IconFiles.SIZE) {
+                looks.add(look);
+                files.put(look.texturePath(), png);
+            }
+        }
+        files.putAll(ItemLookFiles.files(ItemLookFiles.Family.MODERN, looks, VanillaItems.builtin()));
+        return files;
     }
 
     /** Whether the bake draws {@code entry}: a PNG sprite under {@code gui/} that is not a theme atlas. */

@@ -1,0 +1,66 @@
+{
+  "set": "axes-tree",
+  "level": 3,
+  "pre": [
+    "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3",
+    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+    "attribute {actor} minecraft:block_break_speed base set 64",
+    "execute at {actor} run kill @e[type=minecraft:chicken,distance=..64]",
+    "execute at {actor} run kill @e[type=minecraft:item,distance=..64]"
+  ],
+  "prelude": [
+    {
+      "verb": "lookAt",
+      "offset": [
+        0.5,
+        0.5,
+        -3.5
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "verb": "press",
+      "hold": [
+        "sneak"
+      ],
+      "ticks": 80
+    },
+    {
+      "verb": "wait",
+      "ticks": 10
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "click",
+      "key": "attack"
+    },
+    {
+      "verb": "wait",
+      "ticks": 50
+    }
+  ],
+  "expect": {
+    "visual": "One sneaking axe break fells the tree and every log arrives stripped."
+  },
+  "maxTicks": 200,
+  "assert": [
+    {
+      "probe": "command",
+      "command": "clear {actor} minecraft:stripped_oak_log 0",
+      "op": "match",
+      "value": "Found 5 matching",
+      "text": "all five trunk logs arrive stripped"
+    },
+    {
+      "probe": "command",
+      "command": "clear {actor} minecraft:oak_log 0",
+      "op": "match",
+      "value": "No items were found",
+      "text": "no plain oak log is left from the fell"
+    }
+  ]
+}

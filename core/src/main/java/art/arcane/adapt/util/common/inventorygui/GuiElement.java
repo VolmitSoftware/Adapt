@@ -43,6 +43,7 @@ public final class GuiElement {
   private String label;
   private String section = "";
   private String value = "";
+  private Double progress;
   private List<String> description;
   private final Map<ClickKind, String> actionLabels = new EnumMap<>(ClickKind.class);
 
@@ -155,6 +156,12 @@ public final class GuiElement {
 
   public GuiElement setValue(String value) {
     this.value = value == null ? "" : value;
+    return this;
+  }
+
+  /** A bar under the element on native clients, filled {@code fraction} (0 to 1); null for none. */
+  public GuiElement setProgress(Double fraction) {
+    this.progress = fraction;
     return this;
   }
 
@@ -291,10 +298,10 @@ public final class GuiElement {
     for (ClickKind kind : actions.keySet()) {
       labels.put(kind, actionLabels.getOrDefault(kind, ""));
     }
-    if (role == null && label == null && section.isEmpty() && value.isEmpty() && description == null && labels.isEmpty()) {
+    if (role == null && label == null && section.isEmpty() && value.isEmpty() && progress == null && description == null && labels.isEmpty()) {
       return MenuMeta.NONE;
     }
-    return MenuMeta.role(role).withLabel(label).withSection(section).withValue(value).withDescription(description).withActions(labels);
+    return MenuMeta.role(role).withLabel(label).withSection(section).withValue(value).withProgress(progress).withDescription(description).withActions(labels);
   }
 
   private void addWrappedLore(String line) {

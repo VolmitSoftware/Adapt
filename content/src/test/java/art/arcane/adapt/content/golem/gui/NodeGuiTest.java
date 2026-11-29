@@ -16,16 +16,20 @@ import art.arcane.adapt.content.golem.node.NodeCuboid;
 import art.arcane.adapt.content.golem.node.NodeEdits;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
+import art.arcane.adapt.content.golem.node.NodeRules;
 import art.arcane.adapt.content.golem.node.NodeService;
 import art.arcane.adapt.content.golem.node.NodeWeavingPolicy;
 import art.arcane.adapt.platform.AdaptScheduler;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemOps;
+import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuInput;
+import art.arcane.adapt.platform.menu.MenuSkin;
+import art.arcane.adapt.platform.value.DyeColor;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -51,6 +55,7 @@ import java.util.function.UnaryOperator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -292,11 +297,11 @@ class NodeGuiTest extends AdaptTestBase {
     PanelTile redstone = MenuReplay.tile(view, 0, 0);
     assertThat(redstone.hint().kind()).isEqualTo(HintKind.CHOICE);
     assertThat(redstone.hint().options()).hasSize(3);
-    PanelTile mode = MenuReplay.tile(view, 2, 0);
+    PanelTile mode = MenuReplay.tile(view, 1, 0);
     assertThat(mode.hint().kind()).isEqualTo(HintKind.CHOICE);
     assertThat(mode.value()).isEqualTo(Text.key("adapt.golemancy.node_gui.whitelist").resolve());
     assertThat(mode.lore()).hasSize(mode.description().size() + 1);
-    PanelTile tag = MenuReplay.tile(view, 3, 0);
+    PanelTile tag = MenuReplay.tile(view, -1, 2);
     assertThat(tag.role()).isEqualTo(TileRole.SETTING);
     assertThat(tag.hint().kind()).isEqualTo(HintKind.TEXT);
     assertThat(tag.hint().typed()).isTrue();
@@ -311,7 +316,7 @@ class NodeGuiTest extends AdaptTestBase {
     assertThat(x.description()).noneMatch(line -> line.contains("Shift: 4 blocks"));
     assertThat(MenuReplay.tile(view, -4, 0).role()).isEqualTo(TileRole.INFO);
     assertThat(MenuReplay.tile(view, -2, 0).role()).isEqualTo(TileRole.NAVIGATION);
-    assertThat(MenuReplay.tile(view, -4, 2).role()).isEqualTo(TileRole.ACTION);
+    assertThat(MenuReplay.tile(view, -4, 3).role()).isEqualTo(TileRole.ACTION);
   }
 
   @Test
@@ -327,7 +332,7 @@ class NodeGuiTest extends AdaptTestBase {
       render(newGui(key, prompt), record);
     }
     ArgumentCaptor<GolemElement> placed = ArgumentCaptor.forClass(GolemElement.class);
-    verify(windows.constructed().getFirst()).setElement(eq(3), eq(0), placed.capture());
+    verify(windows.constructed().getFirst()).setElement(eq(-1), eq(2), placed.capture());
     GolemElement tag = placed.getValue();
 
     click(tag, ClickKind.LEFT);
@@ -355,6 +360,97 @@ class NodeGuiTest extends AdaptTestBase {
     assertThat(none.name()).contains(Text.key("adapt.golemancy.node.editor.channel_clear").resolve());
     assertThat(none.value()).isEqualTo(Text.key("adapt.golemancy.gui.channel_selected").resolve());
     assertThat(MenuReplay.tile(view, -3, 1).value()).isEmpty();
+  }
+
+  @Test
+  void theNodeMenuDrawsAsTheNodeSkinWithFilterSocketsAndAnInPlaceTagField() throws ReflectiveOperationException {
+    NodeKey key = new NodeKey(WORLD, 0, 64, 0, BlockFace.UP);
+    NodeRecord record = NodeRecord.builder(VIEWER, NodeType.HARVEST, BlockFace.UP).filterTags(List.of("#logs")).build();
+    NodeTagPrompt prompt = mock(NodeTagPrompt.class);
+    when(prompt.input(key)).thenReturn((context, text) -> {
+    });
+    renderAtLevel(newGui(key, prompt), record, NodeRules.BLACKLIST_LEVEL, 9);
+    GolemWindow window = windows.constructed().getFirst();
+
+    MenuSkin skin = MenuReplay.skin(window);
+
+    assertThat(skin.id()).isEqualTo(NodeGui.SKIN);
+    assertThat(MenuReplay.menu(window).rows()).isEqualTo(NodeGui.ROWS);
+    assertThat(MenuReplay.cell(window, NodeGui.LEFT_EDGE, NodeGui.HEADER_ROW)).isEqualTo(MenuSkin.Cell.of(MenuSkin.Role.SHOW));
+    assertThat(MenuReplay.cell(window, NodeGui.PRIORITY_SLOT, NodeGui.HEADER_ROW).role()).isEqualTo(MenuSkin.Role.BUTTON);
+    assertThat(MenuReplay.cell(window, NodeGui.COPY_SLOT, NodeGui.HEADER_ROW).role()).isEqualTo(MenuSkin.Role.BUTTON);
+    assertThat(MenuReplay.cell(window, NodeGui.LEFT_EDGE, NodeGui.FILTER_ROW)).isEqualTo(MenuSkin.Cell.of(MenuSkin.Role.SOCKET));
+    assertThat(MenuReplay.cell(window, NodeGui.LEFT_EDGE + 1, NodeGui.FILTER_ROW))
+        .isEqualTo(new MenuSkin.Cell(MenuSkin.Role.SOCKET, MenuSkin.Tone.PLAIN, "filter"));
+    assertThat(MenuReplay.cell(window, 0, NodeGui.FILTER_ROW + 1))
+        .isEqualTo(new MenuSkin.Cell(MenuSkin.Role.SHOW, MenuSkin.Tone.PLAIN, "lock"));
+    assertThat(skin.fields()).containsExactly(new MenuSkin.Field(3, NodeGui.TAG_ROW, 6));
+    assertThat(skin.labels()).extracting(MenuSkin.Label::column, MenuSkin.Label::row, MenuSkin.Label::width)
+        .containsExactlyInAnyOrder(tuple(0, NodeGui.AREA_ROW, 2), tuple(0, NodeGui.TAG_ROW, 3));
+    for (MenuSkin.Label label : skin.labels()) {
+      for (int column = label.column(); column < label.column() + label.width(); column++) {
+        assertThat(MenuReplay.menu(window).button(ChestMenu.slot(label.row(), column))).as("no button under a label").isNull();
+      }
+    }
+    for (int column = 4; column < 9; column++) {
+      assertThat(MenuReplay.menu(window).button(ChestMenu.slot(NodeGui.TAG_ROW, column))).as("no button under the field").isNull();
+    }
+    assertThat(MenuReplay.cell(window, NodeGui.AREA_SELECT_SLOT, NodeGui.AREA_ROW).role()).isEqualTo(MenuSkin.Role.BUTTON);
+  }
+
+  @Test
+  void lockedNodeSettingsDrawAsRestingDisplaysAndOfferNoField() throws ReflectiveOperationException {
+    NodeKey key = new NodeKey(WORLD, 0, 64, 0, BlockFace.UP);
+    NodeRecord record = NodeRecord.builder(VIEWER, NodeType.HARVEST, BlockFace.UP).build();
+    renderAtLevel(newGui(key, mock(NodeTagPrompt.class)), record, 1, 1);
+    GolemWindow window = windows.constructed().getFirst();
+
+    MenuSkin.Cell locked = new MenuSkin.Cell(MenuSkin.Role.SHOW, MenuSkin.Tone.IDLE, "");
+    assertThat(MenuReplay.cell(window, NodeGui.PRIORITY_SLOT, NodeGui.HEADER_ROW)).isEqualTo(locked);
+    assertThat(MenuReplay.cell(window, NodeGui.REDSTONE_SLOT, NodeGui.HEADER_ROW)).isEqualTo(locked);
+    assertThat(MenuReplay.cell(window, NodeGui.FILTER_MODE_SLOT, NodeGui.HEADER_ROW)).isEqualTo(locked);
+    assertThat(MenuReplay.cell(window, NodeGui.TAG_SLOT, NodeGui.TAG_ROW)).isEqualTo(locked);
+    assertThat(MenuReplay.skin(window).fields()).isEmpty();
+  }
+
+  @Test
+  void theChannelPickerSkinMarksOnlyTheNodesChannelActive() throws ReflectiveOperationException {
+    NodeKey key = new NodeKey(WORLD, 0, 64, 0, BlockFace.UP);
+    NodeRecord record = NodeRecord.builder(VIEWER, NodeType.HARVEST, BlockFace.UP).channel(DyeColor.RED).build();
+    NodeGui gui = newGui(key, mock(NodeTagPrompt.class));
+    Field picker = NodeGui.class.getDeclaredField("channelPicker");
+    picker.setAccessible(true);
+    picker.setBoolean(gui, true);
+
+    render(gui, record);
+    GolemWindow window = windows.constructed().getFirst();
+
+    assertThat(MenuReplay.skin(window).id()).isEqualTo(NodeGui.CHANNEL_SKIN);
+    assertThat(MenuReplay.menu(window).rows()).isEqualTo(NodeGui.CHANNEL_ROWS);
+    ChestMenu menu = MenuReplay.menu(window);
+    MenuSkin skin = menu.skin();
+    List<Integer> active = new ArrayList<>();
+    for (int slot = 0; slot < menu.size(); slot++) {
+      MenuSkin.Cell cell = skin.cell(slot, menu.button(slot));
+      if (cell != null && cell.tone() == MenuSkin.Tone.ACTIVE) {
+        active.add(slot);
+      }
+    }
+    int red = DyeColor.RED.ordinal();
+    assertThat(active).containsExactly(ChestMenu.slot(red / 8, GolemLayout.centeredPosition(red % 8, 8) + 4));
+    assertThat(MenuReplay.cell(window, 0, NodeGui.CHANNEL_FOOTER_ROW)).isEqualTo(MenuSkin.Cell.of(MenuSkin.Role.BUTTON));
+    assertThat(MenuReplay.cell(window, NodeGui.LEFT_EDGE, NodeGui.CHANNEL_FOOTER_ROW).role()).isEqualTo(MenuSkin.Role.BUTTON);
+  }
+
+  private void renderAtLevel(NodeGui gui, NodeRecord record, int level, int slots) throws ReflectiveOperationException {
+    NodeWeavingPolicy policy = mock(NodeWeavingPolicy.class);
+    when(policy.level(player)).thenReturn(level);
+    lenient().when(policy.filterSlots(anyInt())).thenReturn(slots);
+    lenient().when(policy.maxAreaRadius(anyInt())).thenReturn(8);
+    try (MockedStatic<GolemancyRuntime> runtime = mockStatic(GolemancyRuntime.class)) {
+      runtime.when(GolemancyRuntime::nodeWeaving).thenReturn(Optional.of(policy));
+      render(gui, record);
+    }
   }
 
   private NodeGui newGui(NodeKey key, NodeTagPrompt prompt) throws ReflectiveOperationException {

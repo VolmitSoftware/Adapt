@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -180,20 +181,20 @@ public class BlockingPhalanxCrafter extends SimpleAdaptation<BlockingPhalanxCraf
 
   private void craftCue(PlayerRef p, boolean netherite) {
     if (netherite) {
-      fx(p, FxPriority.TRANSITION)
+      fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .column(Particles.WAX_ON, 8, 1.6D)
           .burst(Particles.END_ROD, 6, 0.3D)
           .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 0.7F, Sounds.ITEM_SHIELD_BLOCK, 0.7F, 0.8F, Sounds.BLOCK_BEACON_ACTIVATE, 0.3F, 1.3F);
       return;
     }
-    fx(p, FxPriority.TRANSITION)
+    fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .column(Particles.WAX_ON, 5, 1.4D)
         .burst(Particles.CRIT, 3, 0.25D)
         .chord(Sounds.BLOCK_ANVIL_USE, 0.4F, 1.2F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.5F, 1.0F);
   }
 
   private void denyCue(PlayerRef p) {
-    fx(p, FxPriority.AMBIENT)
+    fx(p, FxPriority.AMBIENT, FxKind.FUNCTIONAL, p)
         .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F);
   }
 

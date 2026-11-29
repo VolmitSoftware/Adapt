@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -236,7 +237,7 @@ public class GolemNodeWeaving extends SimpleAdaptation<GolemNodeWeaving.Config> 
   }
 
   private void confirmPlacement(PlayerRef player, Loc at, NodeType type) {
-    fx(at, FxPriority.GAMEPLAY)
+    fx(at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .burst(Particles.END_ROD, 8, 0.2D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.6F, 1.4F);
     HudStatus.show(player, TextFormat.AQUA + Text.key("adapt.golemancy.node_message.placed").withMarkup("node", type.displayName().resolve()).resolve());

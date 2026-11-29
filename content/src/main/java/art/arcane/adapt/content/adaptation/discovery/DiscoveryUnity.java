@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -103,13 +104,13 @@ public class DiscoveryUnity extends SimpleAdaptation<DiscoveryUnity.Config> {
     UUID id = p.uuid();
     if (chimeThrottle.isReady(id, 300L)) {
       chimeThrottle.mark(id);
-      fx(p.eyeLocation(), FxPriority.AMBIENT)
+      fx(p.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
           .particle(Particles.WAX_ON, 2, 0, 0, 0, 0.1, 0.02)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.7F);
     }
 
     if (((long) distributed + 1L) % 1000L == 0L) {
-      fx(p.location(), FxPriority.TRANSITION)
+      fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .particle(Particles.REVERSE_PORTAL, 12, 0, 0, 0, 0.1, 0.05)
           .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.3F, 1.0F);
     }

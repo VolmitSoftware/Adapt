@@ -138,7 +138,6 @@ public class PlayerData {
   private ItemTransferXpLedger itemTransferXp = new ItemTransferXpLedger();
   private double masterXp = 1;
   private double lastMasterXp = 0;
-  private volatile boolean effectsEnabled = true;
   private volatile String declinedPack;
   private String inspiredSkill = "";
   private long inspiredAssignedAt = 0;

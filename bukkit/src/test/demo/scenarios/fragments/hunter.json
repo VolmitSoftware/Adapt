@@ -1,0 +1,106 @@
+{
+  "trigger": {
+    "set": "hunter-duel",
+    "target": "mob",
+    "pre": [
+      "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b,Health:0.5f}",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "execute at {actor} run summon minecraft:zombie ~-2 ~ ~-2 {NoAI:1b,Silent:1b,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.4,
+          -1.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.4,
+          -1.5
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      }
+    ],
+    "note": "A fight strike after a kill hits the nearest other hostile mob, so a second zombie stands within reach."
+  },
+  "strike_fight": {
+    "pre": [],
+    "assert": [],
+    "note": "The mark raises later hits from the player by 15 to 25 percent and no probe reads it; strikes have no beats, so no second hit can be made. When the trigger is Hunter's own kill the target is already dead."
+  },
+  "strike_work": {
+    "pre": [
+      "execute at {actor} run summon minecraft:sheep ~6 ~ ~3 {NoAI:1b,Silent:1b}"
+    ],
+    "assert": [],
+    "note": "Per-viewer red glow through the packet glow layer; the server snapshot and RCON do not expose it. Needs a mob or animal within 16 blocks, which the trigger set must provide."
+  },
+  "boon": {
+    "pre": [
+      "data modify storage adapt:demo hunter_speed set value 0b",
+      "execute at {actor} run setblock ~ ~-2 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if entity @a[name={actor},nbt={active_effects:[{id:\\\"minecraft:speed\\\"}]}] run data modify storage adapt:demo hunter_speed set value 1b\"}"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "data get storage adapt:demo hunter_speed",
+        "op": "match",
+        "value": "contents: 1b",
+        "text": "the boon grants Speed"
+      }
+    ]
+  },
+  "fuel": {
+    "pre": [
+      "effect give {actor} minecraft:saturation 2 0 true"
+    ],
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "food"
+        ],
+        "op": "delta<=",
+        "value": -2,
+        "text": "the fuel takes 2 points of hunger"
+      }
+    ]
+  },
+  "state": {
+    "pre": [],
+    "prelude": [],
+    "beats": [
+      {
+        "verb": "command",
+        "text": "damage {actor} 17 minecraft:generic"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      }
+    ]
+  }
+}

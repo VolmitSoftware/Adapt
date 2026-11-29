@@ -106,7 +106,7 @@ public final class NetherSkullToss {
       THROWN_SKULLS.put(entity.uuid(), owner.getId().toString());
       owner.xp(p, xpOnThrow);
     });
-    NetherSkullYeet.tossFx(owner, spawn, dir, skull);
+    NetherSkullYeet.tossFx(owner, p, spawn, dir, skull);
     return true;
   }
 

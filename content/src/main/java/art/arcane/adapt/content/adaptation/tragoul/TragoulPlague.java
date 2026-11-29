@@ -177,17 +177,13 @@ public final class TragoulPlague {
 
     Integer storedGeneration = pdc.get(PLAGUE_GENERATION_KEY);
     int generation = Math.max(0, storedGeneration == null ? 0 : storedGeneration);
-    if (generation >= getMaxGenerations()) {
-      TragoulPlagueBearer.exhaustedFx(adaptation, victim);
-      return;
-    }
-
     UUID ownerId = parseOwnerId(ownerRaw);
-    if (ownerId == null) {
+    PlayerRef owner = ownerId == null ? null : AdaptApi.platform().host().player(ownerId);
+    if (generation >= getMaxGenerations()) {
+      TragoulPlagueBearer.exhaustedFx(adaptation, victim, owner);
       return;
     }
 
-    PlayerRef owner = AdaptApi.platform().host().player(ownerId);
     if (owner == null) {
       return;
     }
@@ -395,7 +391,7 @@ public final class TragoulPlague {
       if (spread <= 0 || !plan.owner().isOnline()) {
         return;
       }
-      TragoulPlagueBearer.spreadFx(adaptation, plan.corpse(), new ArrayList<>(batch.hosts()), plan.radius(), plan.withered());
+      TragoulPlagueBearer.spreadFx(adaptation, plan.corpse(), new ArrayList<>(batch.hosts()), plan.radius(), plan.withered(), plan.owner());
       onInfected.accept(plan.owner(), spread);
     } finally {
       plan.lease().release();

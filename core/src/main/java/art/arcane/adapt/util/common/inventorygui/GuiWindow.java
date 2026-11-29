@@ -7,6 +7,7 @@ import art.arcane.adapt.platform.menu.MenuHost;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuPaging;
 import art.arcane.adapt.platform.menu.MenuSession;
+import art.arcane.adapt.platform.value.Id;
 
 import java.util.HashMap;
 import java.util.List;
@@ -31,6 +32,7 @@ public final class GuiWindow {
   private int viewportHeight = GuiLayout.MAX_ROWS;
   private boolean freePlayerInventory;
   private MenuLayout layout;
+  private Id theme;
   private MenuPaging paging;
   private List<String> breadcrumb = List.of();
   private Consumer<GuiWindow> onClosed;
@@ -86,6 +88,12 @@ public final class GuiWindow {
   /** How native clients arrange the window (see {@link ChestMenu#layout()}); null lets them infer it. */
   public GuiWindow setLayout(MenuLayout layout) {
     this.layout = layout;
+    return this;
+  }
+
+  /** The skill whose page theme dresses the window on native clients (see {@link ChestMenu#theme()}); null for the plain book. */
+  public GuiWindow setTheme(Id skill) {
+    this.theme = skill;
     return this;
   }
 
@@ -148,7 +156,7 @@ public final class GuiWindow {
       }
     }
     builder.freePlayerInventory(freePlayerInventory);
-    builder.layout(layout).paging(paging).breadcrumb(breadcrumb);
+    builder.layout(layout).paging(paging).breadcrumb(breadcrumb).theme(theme);
     builder.onClose((MenuSession closed) -> closed(closed));
     return builder.build();
   }

@@ -2,6 +2,7 @@ package art.arcane.adapt.api.internal;
 
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -83,13 +84,13 @@ public interface ComponentRuntime {
 
   @Nullable BlockFace blockFace(PlayerRef player, int maxRange);
 
-  FxEmitter fx(Loc location, FxPriority priority);
+  FxEmitter fx(Loc location, FxPriority priority, FxKind kind, @Nullable PlayerRef cause);
 
-  FxEmitter fx(EntityRef entity, FxPriority priority);
+  FxEmitter fx(EntityRef entity, FxPriority priority, FxKind kind, @Nullable PlayerRef cause);
 
-  FxTimeline timeline(Loc location);
+  FxTimeline timeline(Loc location, FxKind kind, @Nullable PlayerRef cause);
 
-  FxTimeline timeline(EntityRef entity);
+  FxTimeline timeline(EntityRef entity, FxKind kind, @Nullable PlayerRef cause);
 
-  void sfx(Loc location, Id sound, float volume, float pitch);
+  void sfx(Loc location, Id sound, float volume, float pitch, FxKind kind, @Nullable PlayerRef cause);
 }

@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -209,7 +210,7 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
   }
 
   private void openSightFx(PlayerRef p) {
-    timeline(p).duration(5).priority(FxPriority.TRANSITION).cullRadius(12)
+    timeline(p, FxKind.AESTHETIC, p).duration(5).priority(FxPriority.TRANSITION).cullRadius(12)
         .frame((fx, tick, progress) -> {
           fx.ring(Particles.END_ROD, 0.5D - (0.35D * progress), 6, 1.5D);
           if (tick == 0) {
@@ -219,7 +220,7 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
   }
 
   private void closeSightFx(PlayerRef p) {
-    fx(p.eyeLocation(), FxPriority.TRANSITION)
+    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .burst(Particles.SMOKE, 4, 0.15D)
         .sound(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.3F, 0.7F);
   }

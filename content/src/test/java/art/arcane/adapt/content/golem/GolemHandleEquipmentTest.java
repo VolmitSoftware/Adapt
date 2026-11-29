@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.golem;
 
+import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -8,6 +9,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeItems;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -39,6 +41,7 @@ class GolemHandleEquipmentTest extends AdaptTestBase {
 
   @BeforeEach
   void setUp() {
+    lenient().when(AdaptCore.platform().host().items()).thenReturn(new FakeItems());
     platform = new FakeGolemPlatform();
     platform.join(OWNER, new GolemRoster());
     skeleton = entity(GolemBody.BONE);

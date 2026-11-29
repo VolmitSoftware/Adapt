@@ -201,8 +201,7 @@ class ManifestFieldTest(unittest.TestCase):
         take: manifest.Take = manifest.Take(id='a', skill='golemancy', set='taming-field', level=5, replay='', start_tick=1, stop_tick=2, evidence_ok=True,
                                             evidence_detail='', takes=1, camera={}, actor_uuid='', status='recorded')
         self.assertIsNone(take.min_golem_distance)
-        self.assertEqual(take.crf, {})
-        measured: manifest.Take = manifest.Take(**{**take.__dict__, 'min_golem_distance': 2.5, 'crf': {'pov': 30}})
+        measured: manifest.Take = manifest.Take(**{**take.__dict__, 'min_golem_distance': 2.5})
         self.assertEqual(measured.min_golem_distance, 2.5)
         self.assertIsNone(take.min_golem_time)
         self.assertEqual(manifest.Take(**{**take.__dict__, 'min_golem_time': 12.5}).min_golem_time, 12.5)

@@ -1,0 +1,103 @@
+{
+  "set": "arena",
+  "level": 3,
+  "pre": [
+    "adapt claim-adaptation adapt:golem/animus_binding 5 force=true player={actor}",
+    "adapt claim-adaptation adapt:golem/node_weaving 5 force=true player={actor}",
+    "adapt claim-adaptation adapt:golem/harvester_core 5 force=true player={actor}",
+    "item replace entity {actor} hotbar.0 with minecraft:bone 16",
+    "adaptqa demo give {actor} 1 core/guardian 1"
+  ],
+  "prelude": [
+    {
+      "verb": "slot",
+      "index": 0
+    },
+    {
+      "verb": "press",
+      "hold": [
+        "sneak"
+      ],
+      "ticks": 20
+    },
+    {
+      "verb": "wait",
+      "ticks": 4
+    },
+    {
+      "verb": "click",
+      "key": "use"
+    },
+    {
+      "verb": "wait",
+      "ticks": 24
+    },
+    {
+      "verb": "command",
+      "text": "execute at {actor} run tp @e[type=minecraft:skeleton,distance=..8,limit=1,sort=nearest] ~ ~ ~-2"
+    },
+    {
+      "verb": "command",
+      "text": "execute at {actor} run data merge entity @e[type=minecraft:skeleton,distance=..8,limit=1,sort=nearest] {NoAI:1b,Invulnerable:1b}"
+    },
+    {
+      "verb": "wait",
+      "ticks": 6
+    }
+  ],
+  "beats": [
+    {
+      "verb": "slot",
+      "index": 1
+    },
+    {
+      "verb": "lookAt",
+      "offset": [
+        0.5,
+        1.0,
+        -2.0
+      ],
+      "ticks": 8
+    },
+    {
+      "verb": "wait",
+      "ticks": 6
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "click",
+      "key": "use"
+    },
+    {
+      "verb": "wait",
+      "ticks": 40
+    }
+  ],
+  "expect": {
+    "visual": "The player hands a Guardian core to their skeletal servant, which turns into a bone golem and the core leaves the hand."
+  },
+  "maxTicks": 260,
+  "assert": [
+    {
+      "probe": "snapshot",
+      "path": [
+        "golemancy",
+        "servants",
+        "count"
+      ],
+      "op": "delta<=",
+      "value": -1,
+      "text": "the servant leaves the Skeletal Servant roster once Bone Legion binds it as a bone golem"
+    },
+    {
+      "probe": "command",
+      "command": "execute unless items entity {actor} hotbar.1 *",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the core is spent"
+    }
+  ]
+}

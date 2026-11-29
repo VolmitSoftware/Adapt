@@ -1,0 +1,230 @@
+{
+  "trigger": {
+    "set": "crafting-bench",
+    "target": "none",
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:iron_ingot 5"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.35,
+          -0.05
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.35,
+          -0.05
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "list"
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 37
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 1,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 2,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 3,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 4,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 6,
+        "button": 1
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
+        "verb": "window",
+        "action": "close"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      }
+    ]
+  },
+  "strike_fight": {
+    "gap": "The strike only primes the next hit to ignore 20% of armor; the proof (stat crafting.mutated.armor-pierced) needs a second hit that no strike fragment can drive."
+  },
+  "strike_work": {
+    "pre": [
+      "item replace entity {actor} hotbar.1 with minecraft:iron_pickaxe",
+      "execute unless items entity {actor} weapon.mainhand * run item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "attribute {actor} minecraft:mining_efficiency get",
+        "op": "match",
+        "value": " is [1-9]",
+        "text": "the Crafting strike adds mining efficiency"
+      }
+    ]
+  },
+  "boon": {
+    "pre": [
+      "item replace entity {actor} armor.chest with minecraft:iron_chestplate[minecraft:damage=120]",
+      "item replace entity {actor} armor.head with minecraft:iron_helmet[minecraft:damage=100]"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "data get entity {actor} equipment.chest.components.\"minecraft:damage\"",
+        "op": "match",
+        "value": "data: (1[01][0-9]|[0-9]{1,2})$",
+        "text": "the Crafting boon repairs the worn armor"
+      }
+    ]
+  },
+  "fuel": {
+    "pre": [
+      "item replace entity {actor} hotbar.7 with minecraft:iron_nugget 3"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:iron_nugget 0",
+        "op": "match",
+        "value": "Found 2 matching",
+        "text": "the Crafting fuel takes one iron nugget"
+      }
+    ]
+  },
+  "state": {
+    "pre": [
+      "execute at {actor} run setblock ~-1 ~ ~ minecraft:crafting_table",
+      "item replace entity {actor} hotbar.8 with minecraft:oak_log 1"
+    ],
+    "beats": [
+      {
+        "verb": "slot",
+        "index": 8
+      },
+      {
+        "verb": "command",
+        "text": "execute as {actor} at @s positioned ~-1 ~-1.12 ~ run rotate @s facing ~ ~ ~"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "list"
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 45
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 1
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "close"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0,
+        "ticks": 4
+      }
+    ]
+  }
+}

@@ -1,0 +1,523 @@
+{
+  "adapt:brewing/upgrade/master_distiller": {
+    "set": "brewing-stand",
+    "level": 3,
+    "povCapture": true,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adapt claim-skill swords 30 player={actor}",
+      "adaptqa demo mutate {actor} brewing swords",
+      "adaptqa demo learn {actor} adapt:brewing/upgrade/master_distiller 3"
+    ],
+    "pre": [
+      "execute at {actor} run data modify block ~ ~ ~-1 Items set value []",
+      "execute at {actor} run data modify block ~ ~ ~-1 Fuel set value 0",
+      "execute at {actor} run data modify block ~ ~ ~-1 BrewTime set value 0",
+      "execute at {actor} run gamerule show_advancement_messages false",
+      "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
+      "give {actor} minecraft:blaze_powder 2",
+      "give {actor} minecraft:sugar 1"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.5,
+          -0.5
+        ]
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "window",
+        "action": "list"
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 32
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 0
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 33
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 34
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 3
+      },
+      {
+        "verb": "wait",
+        "ticks": 150
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.brewing_stand.brew",
+        "timeout": 300
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "window",
+        "action": "close"
+      },
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "window",
+        "action": "list"
+      },
+      {
+        "verb": "wait",
+        "ticks": 14
+      },
+      {
+        "verb": "window",
+        "action": "hover",
+        "slot": 0
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      },
+      {
+        "verb": "window",
+        "action": "close"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "slot",
+        "index": 8
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0,
+        "ticks": 12
+      },
+      {
+        "verb": "wait",
+        "ticks": 25
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "use"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "wait",
+        "ticks": 60
+      }
+    ],
+    "expect": {
+      "visual": "The stand's brew finishes and the drunk potion lasts well past a vanilla Swiftness."
+    },
+    "maxTicks": 620,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.master-distiller.potions-extended"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "Master Distiller doubles the duration of the vanilla potion the stand brews"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "after==",
+        "value": "minecraft:speed",
+        "text": "drinking the brewed potion gives the actor speed"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "duration"
+        ],
+        "op": "after>=",
+        "value": 6000,
+        "text": "the speed outlasts the 3600 ticks of a vanilla Potion of Swiftness"
+      }
+    ]
+  },
+  "adapt:brewing/upgrade/apothecary": {
+    "set": "brewing-stand",
+    "level": 3,
+    "povCapture": true,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adapt claim-skill swords 30 player={actor}",
+      "adaptqa demo mutate {actor} brewing swords",
+      "adaptqa demo learn {actor} adapt:brewing/upgrade/apothecary 3"
+    ],
+    "pre": [
+      "execute at {actor} run data modify block ~ ~ ~-1 Items set value []",
+      "execute at {actor} run data modify block ~ ~ ~-1 Fuel set value 0",
+      "execute at {actor} run data modify block ~ ~ ~-1 BrewTime set value 0",
+      "execute at {actor} run gamerule show_advancement_messages false",
+      "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:strong_healing\"}] 1",
+      "give {actor} minecraft:blaze_powder 3",
+      "give {actor} minecraft:golden_carrot 1"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.5,
+          -0.5
+        ]
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "window",
+        "action": "list"
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 32
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 0
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 33
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 34
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 3
+      },
+      {
+        "verb": "wait",
+        "ticks": 200
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.brewing_stand.brew",
+        "timeout": 400
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "window",
+        "action": "close"
+      },
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "window",
+        "action": "list"
+      },
+      {
+        "verb": "wait",
+        "ticks": 14
+      },
+      {
+        "verb": "window",
+        "action": "hover",
+        "slot": 0
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      },
+      {
+        "verb": "window",
+        "action": "close"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "slot",
+        "index": 8
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0,
+        "ticks": 12
+      },
+      {
+        "verb": "wait",
+        "ticks": 25
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "use"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "wait",
+        "ticks": 60
+      }
+    ],
+    "expect": {
+      "visual": "The stand turns a Potion of Healing and a golden carrot into the Apothecary elixir, and drinking it grants its defensive effects."
+    },
+    "maxTicks": 700,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.apothecary.elixirs-brewed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the stand completes the Apothecary elixir recipe for the actor"
+      },
+      {
+        "probe": "command",
+        "command": "execute if data entity {actor} active_effects[{id:\"minecraft:resistance\"}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "drinking the elixir leaves the actor with resistance"
+      },
+      {
+        "probe": "command",
+        "command": "execute if data entity {actor} active_effects[{id:\"minecraft:absorption\"}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "drinking the elixir leaves the actor with absorption"
+      }
+    ]
+  },
+  "adapt:brewing/upgrade/witchs_shelf": {
+    "set": "arena",
+    "level": 3,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adapt claim-skill swords 30 player={actor}",
+      "adaptqa demo mutate {actor} brewing swords",
+      "adaptqa demo learn {actor} adapt:brewing/upgrade/witchs_shelf 3"
+    ],
+    "pre": [
+      "execute at {actor} run summon minecraft:zombie ~4.5 ~ ~-3 {NoAI:1b,PersistenceRequired:1b,equipment:{head:{id:\"minecraft:iron_helmet\",count:1}}}",
+      "execute at {actor} run summon minecraft:zombie ~-4.5 ~ ~-3 {NoAI:1b,PersistenceRequired:1b,equipment:{head:{id:\"minecraft:iron_helmet\",count:1}}}",
+      "execute at {actor} run summon minecraft:zombie ~0 ~ ~-7.5 {NoAI:1b,PersistenceRequired:1b,equipment:{head:{id:\"minecraft:iron_helmet\",count:1}}}",
+      "execute at {actor} run summon minecraft:zombie ~0 ~ ~1.5 {NoAI:1b,PersistenceRequired:1b,equipment:{head:{id:\"minecraft:iron_helmet\",count:1}}}",
+      "give {actor} minecraft:splash_potion[minecraft:potion_contents={custom_effects:[{id:\"minecraft:blindness\",duration:600,amplifier:0}]}] 1"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0,
+          -3.0
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 60
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "ticks": 20
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      }
+    ],
+    "expect": {
+      "visual": "A hostile splash thrown ahead reaches zombies standing beyond the vanilla splash radius."
+    },
+    "maxTicks": 160,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.witchs-shelf.targets-reached"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the splash reaches at least one zombie outside vanilla's 4 block radius"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=4.01..9,nbt={active_effects:[{id:\"minecraft:blindness\"}]}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "a zombie farther than 4 blocks from the actor is blinded"
+      }
+    ]
+  }
+}

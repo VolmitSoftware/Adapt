@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -146,7 +147,7 @@ public class DiscoveryTrailblazer extends SimpleAdaptation<DiscoveryTrailblazer.
     addStat(player, "discovery.trailblazer.discoveries", 1);
 
     Rgb color = structure ? new Rgb(255, 200, 60) : new Rgb(0, 255, 255);
-    timeline(player)
+    timeline(player, FxKind.AESTHETIC, player)
         .duration(18)
         .priority(FxPriority.TRANSITION)
         .cullRadius(28)

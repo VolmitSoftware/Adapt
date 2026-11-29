@@ -36,7 +36,7 @@ import static org.mockito.Mockito.doAnswer;
 
 class AdaptCommandTreeTest extends AdaptTestBase {
   private static final List<String> COMMANDS = List.of(
-      "boost", "claim-adaptation", "claim-skill", "client", "determine", "effects", "experience", "global-boost", "gui", "knowledge", "mutate", "mutation-reset", "unmutate",
+      "boost", "claim-adaptation", "claim-skill", "client", "determine", "effects", "experience", "global-boost", "gui", "knowledge", "mutate", "mutation-reset", "theme", "unmutate",
       "language", "version", "configure",
       "clear adaptations", "clear all", "clear discoveries", "clear knowledge", "clear stats", "clear xp",
       "debug dump", "debug mode", "debug pap", "debug particle", "debug perf", "debug psp", "debug sound", "debug verbose", "debug version",
@@ -182,9 +182,35 @@ class AdaptCommandTreeTest extends AdaptTestBase {
     List<String> golem = new AdaptCommands().complete(player, "adapt", new String[]{"golem", ""});
     List<String> debug = new AdaptCommands().complete(player, "adapt", new String[]{"debug", ""});
 
-    assertThat(root).containsExactlyInAnyOrder("effects", "golem", "language", "mutate", "pack");
+    assertThat(root).containsExactlyInAnyOrder("effects", "golem", "language", "mutate", "pack", "theme");
     assertThat(golem).containsExactly("roster");
     assertThat(debug).isEmpty();
+  }
+
+  @Test
+  void theThemeAndEffectsCommandsRunWithoutArguments() {
+    AdaptScheduler scheduler = core.getPlatform().scheduler();
+    doAnswer(call -> {
+      call.<Runnable>getArgument(0).run();
+      return true;
+    }).when(scheduler).runGlobal(any(Runnable.class), anyLong());
+
+    for (String command : List.of("theme", "effects")) {
+      RecordingSource player = defaultPlayer();
+      new AdaptCommands().execute(player, "adapt", new String[]{command});
+
+      List<String> replies = new ArrayList<>(player.sections);
+      replies.addAll(player.literals);
+      assertThat(replies).describedAs(command).noneSatisfy(line -> assertThat(line).contains("Cannot parse default value"));
+    }
+  }
+
+  @Test
+  void theThemeCommandCompletesItsTones() {
+    List<String> tones = new AdaptCommands().complete(defaultPlayer(), "adapt", new String[]{"theme", ""});
+
+    assertThat(tones).anySatisfy((String option) -> assertThat(option).endsWith("light"))
+        .anySatisfy((String option) -> assertThat(option).endsWith("dark"));
   }
 
   @Test
@@ -197,7 +223,7 @@ class AdaptCommandTreeTest extends AdaptTestBase {
       AdaptPorts.uninstall(CommandHelpPort.class);
     }
 
-    assertThat(listed).containsExactlyInAnyOrder("effects", "golem", "language", "mutate", "pack");
+    assertThat(listed).containsExactlyInAnyOrder("effects", "golem", "language", "mutate", "pack", "theme");
   }
 
   @Test

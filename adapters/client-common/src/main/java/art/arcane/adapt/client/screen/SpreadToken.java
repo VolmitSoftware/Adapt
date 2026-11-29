@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.screen;
 
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.ui.UiDraw;
 import art.arcane.adapt.client.ui.kit.LegacyText;
 import art.arcane.adapt.client.ui.kit.Tooltip;
@@ -130,7 +131,7 @@ final class SpreadToken extends UiNode {
             UiIcons.paint(draw, icon, box.x() + UiTome.TOKEN_INSET, box.y() + UiTome.TOKEN_INSET, UiIcons.SIZE, false);
         }
         if (look == Look.LOST) {
-            draw.fill(box.x() + 3, box.y() + 3, box.right() - 3, box.bottom() - 3, DIM);
+            draw.fill(box.x() + 3, box.y() + 3, box.right() - 3, box.bottom() - 3, ToneRule.toned(DIM));
         }
         if (look == Look.MORE) {
             draw.pushPose();
@@ -142,7 +143,7 @@ final class SpreadToken extends UiNode {
             int x = box.right() - draw.textWidth(mark);
             draw.pushPose();
             draw.depth(MARK_DEPTH);
-            draw.text(mark, x, box.bottom() - draw.lineHeight() + 1, look == Look.LOST ? Palette.LOCK : theme.text(), true);
+            draw.text(mark, x, box.bottom() - draw.lineHeight() + 1, look == Look.LOST ? Palette.lock() : theme.text(), true);
             draw.popPose();
         }
         if (lift > 0.0F) {

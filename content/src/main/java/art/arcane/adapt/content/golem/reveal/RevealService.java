@@ -28,6 +28,7 @@ import art.arcane.adapt.content.golem.node.NodeOutline;
 import art.arcane.adapt.content.golem.node.NodeService;
 import art.arcane.adapt.content.golem.node.NodeVisibility;
 import art.arcane.adapt.content.golem.node.NodeWeavingPolicy;
+import art.arcane.adapt.content.minion.ServantPack;
 import art.arcane.adapt.content.adaptation.discovery.EntityInsight;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -858,9 +859,13 @@ public final class RevealService extends GolemService implements EntityInsight.P
 
   private GolemLabel.Content servantContent(MobRef servant, ServantView view, UUID owner) {
     return Text.renderFor(owner, () -> {
-      long seconds = RevealRules.secondsLeft(view.frame().expiresAt(servant), AdaptApi.clock().millis());
+      long expiresAt = view.frame().expiresAt(servant);
+      String status = expiresAt == ServantPack.NEVER_EXPIRES
+          ? Text.key("adapt.golemancy.bone_frame.no_expiry").resolve()
+          : Text.key("adapt.golemancy.bone_frame.time_left")
+              .withMarkup("seconds", String.valueOf(RevealRules.secondsLeft(expiresAt, AdaptApi.clock().millis()))).resolve();
       return new GolemLabel.Content(Markup.escape(Text.key("adapt.tragoul.skeletal_servant.name").resolve()), servant.health(),
-          GolemVitals.maxHealth(servant), Text.key("adapt.golemancy.bone_frame.time_left").withMarkup("seconds", String.valueOf(seconds)).resolve(), "", view.channels(), false, true);
+          GolemVitals.maxHealth(servant), status, "", view.channels(), false, true);
     });
   }
 

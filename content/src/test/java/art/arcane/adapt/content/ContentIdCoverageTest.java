@@ -41,6 +41,7 @@ class ContentIdCoverageTest {
   private static final Pattern ADAPTATION_NAME = Pattern.compile("static final Id ID = Id\\.adapt\\(\"([a-z0-9_/]+)\"\\);");
   private static final Map<String, String> HARMLESS = Map.ofEntries(
       Map.entry("api/attribute/Attributes.java", "attribute ids: AdaptAttributeService emulates or skips missing ones and LivingRef reports absence"),
+      Map.entry("api/item/ArmorResolver.java", "armor tags of later versions: a missing tag is empty and the equipment slot and armor value rules still answer"),
       Map.entry("engine/fx/WorldEmitter.java#tinted_leaves", "compared with a particle type that is never sent"),
       Map.entry("content/golem/plinth/PlinthStructure.java", "chiseled copper pedestals, replaced by cut copper through defaultPedestals"),
       Map.entry("content/golem/GolemBody.java#copper_golem", "body type of a golem that cannot be built without the copper golem"),

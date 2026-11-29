@@ -5,10 +5,12 @@ import art.arcane.adapt.client.protocol.ClientFrame;
 import art.arcane.adapt.client.protocol.FrameCodec;
 import art.arcane.adapt.client.protocol.FrameLimits;
 import art.arcane.adapt.client.protocol.HintKind;
+import art.arcane.adapt.client.protocol.PanelDress;
 import art.arcane.adapt.client.protocol.PanelLayout;
 import art.arcane.adapt.client.protocol.PanelTile;
 import art.arcane.adapt.client.protocol.PanelView;
 import art.arcane.adapt.client.protocol.ServerFrame;
+import art.arcane.adapt.client.protocol.SkinView;
 import art.arcane.adapt.client.protocol.TileHint;
 import art.arcane.adapt.client.protocol.TileRole;
 import art.arcane.adapt.client.view.IconRef;
@@ -21,11 +23,15 @@ import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuIcon;
+import art.arcane.adapt.platform.menu.MenuMeta;
+import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.menu.MenuSession;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeWorld;
 import art.arcane.adapt.util.common.inventorygui.GuiElement;
 import org.junit.jupiter.api.Test;
@@ -39,8 +45,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 class ClientAwareMenuHostTest {
   private static final MenuIcon STONE = MenuIcon.of(Id.minecraft("stone"), "Stone", List.of("a", "b"));
@@ -88,6 +96,23 @@ class ClientAwareMenuHostTest {
     assertThat(host.current(player)).isSameAs(session);
     assertThat(session.isOpen()).isTrue();
     assertThat(session.menu()).isSameAs(menu);
+  }
+
+  @Test
+  void themedClientsGetTheMenusThemeAndBarsAndOthersGetNoDress() {
+    link.capable.add(player.uuid());
+    ChestMenu menu = ChestMenu.builder("Pets", 1).theme(Id.adapt("taming"))
+        .set(2, new MenuButton(STONE, (MenuClick click) -> { }).withMeta(MenuMeta.role(MenuRole.ENTRY).withProgress(0.25))).build();
+
+    host.open(player, menu);
+    assertThat(((ServerFrame.PanelOpen) link.frames.get(0)).panel().dress()).isNull();
+
+    link.themed.add(player.uuid());
+    host.open(player, menu.toBuilder().build());
+    PanelDress dress = ((ServerFrame.PanelUpdate) link.frames.get(link.frames.size() - 1)).panel().dress();
+    assertThat(dress.theme()).isEqualTo("adapt:taming");
+    assertThat(dress.progress(2)).isEqualTo(0.25);
+    assertThat(dress.progress(3)).isNull();
   }
 
   @Test
@@ -294,6 +319,22 @@ class ClientAwareMenuHostTest {
   }
 
   @Test
+  void menusThatTakeItemsFromTheCursorOpenAsAChestAndCloseAnOpenPanel() {
+    link.capable.add(player.uuid());
+    List<MenuSession> closed = new ArrayList<>();
+    MenuSession panel = host.open(player, closing("Roster", closed::add));
+    ChestMenu golem = ChestMenu.builder("Golem", 1).set(4, new MenuButton(STONE, (MenuClick click) -> { }))
+        .freePlayerInventory(true).build();
+
+    MenuSession chest = host.open(player, golem);
+
+    assertThat(delegate.opened).containsExactly(golem);
+    assertThat(closed).containsExactly(panel);
+    assertThat(link.frames).contains(new ServerFrame.PanelClose(openedId()));
+    assertThat(host.current(player)).isSameAs(chest).isSameAs(delegate.current(player));
+  }
+
+  @Test
   void withdrawingContinuesTheSameSessionAsAChest() {
     link.capable.add(player.uuid());
     List<MenuSession> closed = new ArrayList<>();
@@ -433,6 +474,259 @@ class ClientAwareMenuHostTest {
     assertThat(PanelViews.clip(null, 10)).isEmpty();
   }
 
+  @Test
+  void skinnedStorageSendsItsSkinFrameBeforeThePlainWindowOpens() {
+    link.skins.add(player.uuid());
+    List<String> order = new ArrayList<>();
+    delegate.onOpen = () -> order.add("open after " + link.frames.size() + " frames");
+    MenuSkin skin = MenuSkin.storage("test:bag", "crafting", 3);
+
+    StorageView storage = host.openStorage(player, "Backpack", 27, skin, null);
+
+    assertThat(storage).isSameAs(delegate.storage);
+    assertThat(order).containsExactly("open after 1 frames");
+    SkinView view = ((ServerFrame.SkinOpen) link.frames.get(0)).skin();
+    assertThat(view.rows()).isEqualTo(3);
+    assertThat(view.skin()).isEqualTo(skin);
+    assertThat(view.fields()).isEmpty();
+    assertThat(delegate.passedSkins).containsExactly((Object) null);
+  }
+
+  @Test
+  void aNineSlotStorageSendsItsDispenserSkinAndStillOpensTheNineSlotWindow() {
+    link.skins.add(player.uuid());
+    List<String> order = new ArrayList<>();
+    delegate.onOpen = () -> order.add("open after " + link.frames.size() + " frames");
+    MenuSkin skin = MenuSkin.dispenserStorage("test:bag", "crafting");
+
+    StorageView storage = host.openStorage(player, "Backpack", 9, skin, null);
+
+    assertThat(storage).isSameAs(delegate.storage);
+    assertThat(order).containsExactly("open after 1 frames");
+    SkinView view = ((ServerFrame.SkinOpen) link.frames.get(0)).skin();
+    assertThat(view.rows()).isEqualTo(3);
+    assertThat(view.skin()).isEqualTo(skin);
+    assertThat(delegate.passedSkins).containsExactly((Object) null);
+    assertThat(delegate.storageSizes).containsExactly(9);
+  }
+
+  @Test
+  void storageWithoutSkinsOrWithASkinOffItsWindowsGridGetsNoFrameAndPassesItsSkinOn() {
+    MenuSkin skin = MenuSkin.storage("test:bag", "crafting", 3);
+    MenuSkin dispenser = MenuSkin.dispenserStorage("test:bag", "crafting");
+    host.openStorage(player, "Backpack", 27, skin, null);
+    host.openStorage(player, "Backpack", 9, dispenser, null);
+
+    link.skins.add(player.uuid());
+    MenuSkin chestRow = MenuSkin.storage("test:bag", "crafting", 1);
+    host.openStorage(player, "Backpack", 9, chestRow, null);
+    host.openStorage(player, "Backpack", 27, null, null);
+    host.openStorage(player, "Backpack", 20, skin, null);
+
+    assertThat(link.frames).isEmpty();
+    assertThat(delegate.passedSkins).containsExactly(skin, dispenser, chestRow, null, skin);
+    assertThat(delegate.storageSizes).containsExactly(27, 9, 9, 27, 20);
+  }
+
+  @Test
+  void aRemoteChestGetsTheSkinForItsRowCountBeforeItOpens() {
+    link.skins.add(player.uuid());
+    delegate.chestWindow = new HostMenus.ChestWindow(6, "Large Chest");
+    List<String> order = new ArrayList<>();
+    delegate.onOpen = () -> order.add("open after " + link.frames.size() + " frames");
+
+    host.openContainer(player, mock(BlockRef.class), (int rows) -> MenuSkin.storage("test:remote", "rift", rows));
+
+    assertThat(order).containsExactly("open after 1 frames");
+    SkinView view = ((ServerFrame.SkinOpen) link.frames.get(0)).skin();
+    assertThat(view.rows()).isEqualTo(6);
+    assertThat(view.skin()).isEqualTo(MenuSkin.storage("test:remote", "rift", 6));
+    assertThat(delegate.passedSkins).containsExactly((Object) null);
+  }
+
+  @Test
+  void containersThatAreNotPlainChestsOrClientsWithoutSkinsGetNoFrame() {
+    IntFunction<MenuSkin> skin = (int rows) -> MenuSkin.storage("test:remote", "rift", rows);
+    link.skins.add(player.uuid());
+    host.openContainer(player, mock(BlockRef.class), skin);
+
+    link.skins.clear();
+    delegate.chestWindow = new HostMenus.ChestWindow(3, "Chest");
+    host.openContainer(player, mock(BlockRef.class), skin);
+
+    assertThat(link.frames).isEmpty();
+    assertThat(delegate.passedSkins).containsExactly(skin, skin);
+  }
+
+  @Test
+  void skinnedMenusOpenAsARealChestAfterTheSkinFrame() {
+    link.capable.add(player.uuid());
+    link.skins.add(player.uuid());
+    List<String> order = new ArrayList<>();
+    ChestMenu menu = skinned("Golem", 2, (MenuClick click) -> { }).build();
+    delegate.onOpen = () -> order.add("open after " + link.frames.size() + " frames");
+
+    MenuSession session = host.open(player, menu);
+
+    assertThat(order).containsExactly("open after 1 frames");
+    SkinView view = ((ServerFrame.SkinOpen) link.frames.get(0)).skin();
+    assertThat(view.rows()).isEqualTo(2);
+    assertThat(view.skin().panels()).isEqualTo(menu.skin().panels());
+    assertThat(view.skin().cells()).containsEntry(4, MenuSkin.Cell.of(MenuSkin.Role.SOCKET)).hasSize(1);
+    assertThat(delegate.opened).hasSize(1);
+    assertThat(host.current(player)).isSameAs(session);
+    assertThat(session.menu()).isSameAs(menu);
+    assertThat(session.isOpen()).isTrue();
+  }
+
+  @Test
+  void skinnedMenusTakeTheChestPathEvenWithoutAFreeInventory() {
+    link.capable.add(player.uuid());
+    link.skins.add(player.uuid());
+
+    host.open(player, skinned("Roster", 1, (MenuClick click) -> { }).build());
+
+    assertThat(link.frames).noneMatch((ServerFrame frame) -> frame instanceof ServerFrame.PanelOpen);
+    assertThat(delegate.opened).hasSize(1);
+  }
+
+  @Test
+  void panelOnlyClientsKeepThePanelForSkinnedMenus() {
+    link.capable.add(player.uuid());
+
+    host.open(player, skinned("Roster", 1, (MenuClick click) -> { }).build());
+
+    assertThat(link.frames).singleElement().isInstanceOf(ServerFrame.PanelOpen.class);
+    assertThat(delegate.opened).isEmpty();
+  }
+
+  @Test
+  void clientsWithoutSkinsGetThePlainChestWithoutAFrame() {
+    host.open(player, skinned("Roster", 1, (MenuClick click) -> { }).build());
+
+    assertThat(link.frames).isEmpty();
+    assertThat(delegate.opened).hasSize(1);
+  }
+
+  @Test
+  void clicksAndCloseCallbacksSeeTheSkinnedSession() {
+    link.skins.add(player.uuid());
+    List<MenuSession> seen = new ArrayList<>();
+    ChestMenu menu = skinned("Golem", 1, (MenuClick click) -> seen.add(click.session()))
+        .onClose(seen::add).build();
+    MenuSession session = host.open(player, menu);
+
+    ChestMenu chestMenu = delegate.opened.get(0);
+    chestMenu.button(4).action().click(new MenuClick(player, delegate.session, 4, ClickKind.LEFT));
+    session.close();
+
+    assertThat(seen).containsExactly(session, session);
+    assertThat(session.isOpen()).isFalse();
+    assertThat(host.current(player)).isNull();
+  }
+
+  @Test
+  void updatesSendTheSkinOnlyWhenItChanged() {
+    link.skins.add(player.uuid());
+    MenuSession session = host.open(player, skinned("Golem", 1, (MenuClick click) -> { }).build());
+
+    session.update(skinned("Golem", 1, (MenuClick click) -> { }).build());
+    assertThat(link.frames).hasSize(1);
+
+    ChestMenu changed = skinned("Golem", 1, (MenuClick click) -> { })
+        .skin(MenuSkin.builder("test:golem", "golemancy").label(0, 0, 3, "Idle", MenuSkin.Tone.IDLE, MenuSkin.Align.LEFT)
+            .build()).build();
+    session.update(changed);
+
+    assertThat(link.frames).hasSize(2);
+    SkinView update = ((ServerFrame.SkinUpdate) link.frames.get(1)).skin();
+    assertThat(update.skinId()).isEqualTo(((ServerFrame.SkinOpen) link.frames.get(0)).skin().skinId());
+    assertThat(update.skin().labels()).singleElement().extracting(MenuSkin.Label::text).isEqualTo("Idle");
+    assertThat(delegate.session.menu().skin()).isEqualTo(changed.skin());
+  }
+
+  @Test
+  void reopeningAnOpenSkinnedChestOfTheSameTitleUpdatesItsSkinInPlace() {
+    link.skins.add(player.uuid());
+    MenuSession first = host.open(player, skinned("Node", 1, (MenuClick click) -> { }).build());
+    ChestMenu tagged = skinned("Node", 1, (MenuClick click) -> { })
+        .skin(MenuSkin.builder("test:golem", "golemancy").cell(4, MenuSkin.Cell.of(MenuSkin.Role.STORE)).build()).build();
+
+    MenuSession second = host.open(player, tagged);
+
+    assertThat(second).isSameAs(first);
+    assertThat(link.frames).hasSize(2);
+    SkinView update = ((ServerFrame.SkinUpdate) link.frames.get(1)).skin();
+    assertThat(update.skinId()).isEqualTo(((ServerFrame.SkinOpen) link.frames.get(0)).skin().skinId());
+    assertThat(update.skin().cells()).containsEntry(4, MenuSkin.Cell.of(MenuSkin.Role.STORE));
+    assertThat(second.menu()).isSameAs(tagged);
+
+    host.open(player, skinned("Golem", 1, (MenuClick click) -> { }).build());
+    assertThat(link.frames.get(2)).isInstanceOf(ServerFrame.SkinOpen.class);
+    assertThat(first.isOpen()).isFalse();
+  }
+
+  @Test
+  void fieldsCarryTheirTextAndTypedTextReachesTheHint() {
+    link.skins.add(player.uuid());
+    List<String> typed = new ArrayList<>();
+    ChestMenu menu = ChestMenu.builder("Node", 1)
+        .set(2, new MenuButton(STONE, (MenuClick click) -> { }, MenuHint.text("ore",
+            (MenuClick context, String text) -> typed.add(text + "@" + context.slot())), null))
+        .skin(MenuSkin.builder("test:node", "golemancy").field(2, 0, 4).build()).build();
+    host.open(player, menu);
+
+    SkinView view = ((ServerFrame.SkinOpen) link.frames.get(0)).skin();
+    assertThat(view.fields()).singleElement().extracting(SkinView.SkinField::value).isEqualTo("ore");
+
+    host.panels().skinInput(player.uuid(), new ClientFrame.SkinInput(view.skinId(), 2, "logs"));
+    host.panels().skinInput(player.uuid(), new ClientFrame.SkinInput(view.skinId() + 1, 2, "stale"));
+    host.panels().skinInput(player.uuid(), new ClientFrame.SkinInput(view.skinId(), 3, "no field"));
+
+    assertThat(typed).containsExactly("logs@2");
+  }
+
+  @Test
+  void typedTextAfterTheChestClosedIsDropped() {
+    link.skins.add(player.uuid());
+    List<String> typed = new ArrayList<>();
+    ChestMenu menu = ChestMenu.builder("Node", 1)
+        .set(2, new MenuButton(STONE, (MenuClick click) -> { }, MenuHint.text("", (MenuClick context, String text) ->
+            typed.add(text)), null))
+        .skin(MenuSkin.builder("test:node", "golemancy").field(2, 0, 4).build()).build();
+    MenuSession session = host.open(player, menu);
+    int id = ((ServerFrame.SkinOpen) link.frames.get(0)).skin().skinId();
+    session.close();
+
+    host.panels().skinInput(player.uuid(), new ClientFrame.SkinInput(id, 2, "late"));
+
+    assertThat(typed).isEmpty();
+  }
+
+  @Test
+  void skinFramesSurviveTheCodec() throws Exception {
+    MenuSkin skin = MenuSkin.builder("golemancy:golem", "golemancy")
+        .panel(new MenuSkin.Panel(1, 0, 3, 1, "Cores", MenuSkin.Tone.WARNING))
+        .label(5, 0, 4, "Working", MenuSkin.Tone.ACTIVE, MenuSkin.Align.RIGHT)
+        .cell(1, 0, new MenuSkin.Cell(MenuSkin.Role.SOCKET, MenuSkin.Tone.WARNING, "core"))
+        .cell(13, MenuSkin.Cell.of(MenuSkin.Role.STORE))
+        .field(0, 1, 5).build();
+    SkinView view = new SkinView(9, 2, skin, List.of(new SkinView.SkinField(skin.fields().get(0), "ore")));
+
+    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(new ServerFrame.SkinOpen(view))))
+        .isEqualTo(new ServerFrame.SkinOpen(view));
+    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(new ServerFrame.SkinUpdate(view))))
+        .isEqualTo(new ServerFrame.SkinUpdate(view));
+    assertThat(FrameCodec.decodeClient(FrameCodec.encodeClient(new ClientFrame.SkinInput(9, 9, "logs"))))
+        .isEqualTo(new ClientFrame.SkinInput(9, 9, "logs"));
+  }
+
+  private static ChestMenu.Builder skinned(String title, int rows, MenuAction action) {
+    return ChestMenu.builder(title, rows).set(4, new MenuButton(STONE, action))
+        .skin(MenuSkin.builder("test:golem", "golemancy").panel(0, 0, 3, 1, "Cores")
+            .cell(4, MenuSkin.Cell.of(MenuSkin.Role.SOCKET)).build());
+  }
+
   private int openedId() {
     return ((ServerFrame.PanelOpen) link.frames.get(0)).panel().sessionId();
   }
@@ -447,12 +741,24 @@ class ClientAwareMenuHostTest {
 
   private static final class RecordingLink implements PanelLink {
     private final Set<UUID> capable = new HashSet<>();
+    private final Set<UUID> themed = new HashSet<>();
+    private final Set<UUID> skins = new HashSet<>();
     private final List<ServerFrame> frames = new ArrayList<>();
     private boolean failing;
 
     @Override
+    public boolean themed(UUID viewer) {
+      return themed.contains(viewer);
+    }
+
+    @Override
     public boolean capable(UUID viewer) {
       return capable.contains(viewer);
+    }
+
+    @Override
+    public boolean skins(UUID viewer) {
+      return skins.contains(viewer);
     }
 
     @Override
@@ -496,9 +802,14 @@ class ClientAwareMenuHostTest {
     };
     private Chest session;
     private boolean closedAll;
+    private Runnable onOpen = () -> { };
+    private final List<Object> passedSkins = new ArrayList<>();
+    private final List<Integer> storageSizes = new ArrayList<>();
+    private ChestWindow chestWindow;
 
     @Override
     public MenuSession open(PlayerRef viewer, ChestMenu menu) {
+      onOpen.run();
       opened.add(menu);
       Chest previous = open.get(viewer.uuid());
       Chest chest = new Chest(viewer, menu);
@@ -525,7 +836,27 @@ class ClientAwareMenuHostTest {
 
     @Override
     public StorageView openStorage(PlayerRef viewer, String title, int size, Consumer<StorageView> onClose) {
+      onOpen.run();
+      storageSizes.add(size);
       return storage;
+    }
+
+    @Override
+    public StorageView openStorage(PlayerRef viewer, String title, int size, MenuSkin skin, Consumer<StorageView> onClose) {
+      passedSkins.add(skin);
+      return openStorage(viewer, title, size, onClose);
+    }
+
+    @Override
+    public InventoryRef openContainer(PlayerRef viewer, BlockRef block, IntFunction<MenuSkin> skin) {
+      onOpen.run();
+      passedSkins.add(skin);
+      return null;
+    }
+
+    @Override
+    public ChestWindow chestWindow(BlockRef block) {
+      return chestWindow;
     }
 
     @Override

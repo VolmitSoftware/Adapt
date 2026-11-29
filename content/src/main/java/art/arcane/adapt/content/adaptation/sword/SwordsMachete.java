@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -151,7 +152,7 @@ public class SwordsMachete extends SimpleAdaptation<SwordsMachete.Config> {
             dmg += 1;
             AdaptApi.scheduler().runAt(i.location(), () -> {
               i.breakNaturally(null);
-              sfx(i.location(), Sounds.BLOCK_GRASS_BREAK, 0.4F, (float) (ThreadLocalRandom.current().nextDouble() * 1.85D));
+              sfx(i.location(), Sounds.BLOCK_GRASS_BREAK, 0.4F, (float) (ThreadLocalRandom.current().nextDouble() * 1.85D), FxKind.AESTHETIC, p);
             }, ThreadLocalRandom.current().nextInt(0, Math.max(1, (getMaxLevel() - lvl * 2) + 1)));
           }
         }
@@ -164,7 +165,7 @@ public class SwordsMachete extends SimpleAdaptation<SwordsMachete.Config> {
       HudStatus.cooldown(p, this, cooldownTicks * 50L);
       Loc tip = p.eyeLocation().add(p.location().direction().multiply(1.6D));
       float sweepPitch = (float) (ThreadLocalRandom.current().nextDouble() / 2D) + 0.65F;
-      fx(tip, FxPriority.COMBAT)
+      fx(tip, FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .particle(Particles.CRIT, Math.min(8, dmg + 4), 0, 0, 0, 0.25D, 0.05D)
           .particle(Particles.WAX_ON, 2, 0, 0, 0, 0.05D, 0)
           .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1F, sweepPitch, Sounds.ITEM_AXE_STRIP, 0.35F, 1.4F);

@@ -41,6 +41,7 @@ public final class MenuSheet {
   private String title = "";
   private int rows;
   private @Nullable MenuLayout layout;
+  private @Nullable Id theme;
 
   private MenuSheet(boolean themed, int rows) {
     this.themed = themed;
@@ -78,6 +79,12 @@ public final class MenuSheet {
     return this;
   }
 
+  /** The skill whose page theme dresses the menu on native clients; null for Adapt's plain book. */
+  public MenuSheet theme(@Nullable Id skill) {
+    this.theme = skill;
+    return this;
+  }
+
   /** Places the entry; a position outside -4..4 is ignored, as is a row below the sheet when it is built. */
   public MenuSheet set(int position, int row, MenuEntry entry) {
     if (position >= -CENTER && position <= CENTER && row >= 0 && row < ChestMenu.MAX_ROWS) {
@@ -100,7 +107,7 @@ public final class MenuSheet {
         }
       }
     }
-    return builder.layout(layout).build();
+    return builder.layout(layout).theme(theme).build();
   }
 
   /** Closes the menu the click came from, if it is still open. */

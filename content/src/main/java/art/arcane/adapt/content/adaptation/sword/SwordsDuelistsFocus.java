@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -119,12 +120,12 @@ public class SwordsDuelistsFocus extends SimpleAdaptation<SwordsDuelistsFocus.Co
 
     fxThrottle.mark(p.uuid());
     if (offensive) {
-      fx(p.location().add(0, 1, 0), FxPriority.AMBIENT)
+      fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
           .dustBurst(FOCUS, 3, 0.25D, 0.9F)
           .particle(Particles.CRIT, 4, 0, 0, 0, 0.2D, 0.05D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.6F);
     } else {
-      fx(p.location().add(0, 1, 0), FxPriority.COMBAT)
+      fx(p.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .dustRing(FOCUS, 0.9D, 8, 0.9F)
           .sound(Sounds.ITEM_SHIELD_BLOCK, 0.4F, 1.4F);
     }

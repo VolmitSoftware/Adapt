@@ -6,10 +6,11 @@ import java.util.Objects;
 /**
  * A core {@code ChestMenu} as the native generic panel draws it. {@code sessionId} names the open menu;
  * {@code revision} increases on every update so clicks against a stale layout can be ignored. {@code paging} is null
- * for a menu with one page; {@code breadcrumb} names the menus above this one, outermost first.
+ * for a menu with one page; {@code breadcrumb} names the menus above this one, outermost first. {@code dress} is null
+ * for a client that did not negotiate {@link ClientProtocol#THEMED_PANEL}.
  */
 public record PanelView(int sessionId, int revision, String title, int rows, PanelLayout layout, PanelPaging paging,
-                        List<String> breadcrumb, List<PanelTile> tiles) {
+                        List<String> breadcrumb, List<PanelTile> tiles, PanelDress dress) {
   public static final int COLUMNS = 9;
 
   public PanelView {
@@ -27,7 +28,17 @@ public record PanelView(int sessionId, int revision, String title, int rows, Pan
     }
   }
 
+  /** A view without a dress. */
+  public PanelView(int sessionId, int revision, String title, int rows, PanelLayout layout, PanelPaging paging,
+                   List<String> breadcrumb, List<PanelTile> tiles) {
+    this(sessionId, revision, title, rows, layout, paging, breadcrumb, tiles, null);
+  }
+
   public PanelView withRevision(int newRevision) {
-    return new PanelView(sessionId, newRevision, title, rows, layout, paging, breadcrumb, tiles);
+    return new PanelView(sessionId, newRevision, title, rows, layout, paging, breadcrumb, tiles, dress);
+  }
+
+  public PanelView withDress(PanelDress newDress) {
+    return new PanelView(sessionId, revision, title, rows, layout, paging, breadcrumb, tiles, newDress);
   }
 }

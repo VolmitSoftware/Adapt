@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.engine.addon.GolemData;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -16,6 +17,8 @@ import art.arcane.adapt.content.golem.gui.MenuReplay;
 import art.arcane.adapt.platform.AdaptScheduler;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.MenuSkin;
+import art.arcane.adapt.content.golem.gui.GolemLayout;
 import art.arcane.adapt.platform.value.DyeColor;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.content.golem.gui.GolemElement;
@@ -57,6 +60,7 @@ class BoneLatticeGuiTest extends AdaptTestBase {
     player = mock(PlayerRef.class);
     lenient().when(player.uuid()).thenReturn(VIEWER);
     lenient().when(player.isOnline()).thenReturn(true);
+    GolemData.declare();
     GolemRoster roster = new GolemRoster();
     roster.setServantChannel("RED");
     PlayerProfile adaptPlayer = mock(PlayerProfile.class);
@@ -104,7 +108,7 @@ class BoneLatticeGuiTest extends AdaptTestBase {
     assertThat(locked.actions()).isEmpty();
     String selected = Text.key("adapt.golemancy.gui.channel_selected").resolve();
     assertThat(view.tiles().stream().filter(tile -> selected.equals(tile.value()))).hasSize(1);
-    PanelTile none = MenuReplay.tile(view, 4, 0);
+    PanelTile none = MenuReplay.tile(view, BoneLatticeGui.RIGHT_EDGE, BoneLatticeGui.FOOTER_ROW);
     assertThat(none.role()).isEqualTo(TileRole.ENTRY);
     assertThat(none.value()).isEmpty();
     assertThat(none.glint()).isFalse();
@@ -126,5 +130,41 @@ class BoneLatticeGuiTest extends AdaptTestBase {
       channels.add(GolemGuiActions.channelName(ChannelMask.of(color)).resolve());
     }
     assertThat(view.tiles().stream().filter(tile -> tile.role() == TileRole.ENTRY && channels.contains(tile.name()))).hasSize(17);
+  }
+
+  @Test
+  void theLatticeDrawsAsItsSkinWithRuneSocketsAndTheServantChannelActive() {
+    BoneLatticeGui.open(frame, player, 0);
+    GolemWindow window = windows.constructed().getFirst();
+
+    MenuSkin skin = MenuReplay.skin(window);
+
+    assertThat(skin.id()).isEqualTo(BoneLatticeGui.SKIN);
+    assertThat(MenuReplay.menu(window).rows()).isEqualTo(BoneLatticeGui.ROWS);
+    assertThat(MenuReplay.cell(window, -1, BoneLatticeGui.LATTICE_ROW))
+        .isEqualTo(new MenuSkin.Cell(MenuSkin.Role.SOCKET, MenuSkin.Tone.PLAIN, "rune"));
+    assertThat(MenuReplay.cell(window, 1, BoneLatticeGui.LATTICE_ROW))
+        .isEqualTo(new MenuSkin.Cell(MenuSkin.Role.SHOW, MenuSkin.Tone.PLAIN, "lock"));
+    assertThat(MenuReplay.cell(window, BoneLatticeGui.LEFT_EDGE, BoneLatticeGui.LATTICE_ROW)).isNull();
+    assertThat(MenuReplay.cell(window, BoneLatticeGui.RIGHT_EDGE, BoneLatticeGui.LATTICE_ROW)).isNull();
+    assertThat(MenuReplay.cell(window, BoneLatticeGui.LEFT_EDGE, BoneLatticeGui.FOOTER_ROW).role()).isEqualTo(MenuSkin.Role.BUTTON);
+    assertThat(MenuReplay.cell(window, BoneLatticeGui.RIGHT_EDGE, BoneLatticeGui.FOOTER_ROW)).isEqualTo(MenuSkin.Cell.of(MenuSkin.Role.BUTTON));
+    int red = DyeColor.RED.ordinal();
+    assertThat(MenuReplay.cell(window, GolemLayout.centeredPosition(red % 8, 8), BoneLatticeGui.FIRST_CHANNEL_ROW + red / 8))
+        .isEqualTo(new MenuSkin.Cell(MenuSkin.Role.BUTTON, MenuSkin.Tone.ACTIVE, ""));
+  }
+
+  @Test
+  void aSevenSlotLatticeLeavesTheRuneRowToItsRunes() {
+    lenient().when(frame.latticeSlots(anyInt())).thenReturn(7);
+    lenient().when(frame.mostLatticeSlots()).thenReturn(7);
+    BoneLatticeGui.open(frame, player, 0);
+    GolemWindow window = windows.constructed().getFirst();
+
+    for (int position = -3; position <= 3; position++) {
+      assertThat(MenuReplay.cell(window, position, BoneLatticeGui.LATTICE_ROW).role()).isEqualTo(MenuSkin.Role.SOCKET);
+    }
+    assertThat(MenuReplay.cell(window, BoneLatticeGui.LEFT_EDGE, BoneLatticeGui.LATTICE_ROW)).isNull();
+    assertThat(MenuReplay.cell(window, BoneLatticeGui.RIGHT_EDGE, BoneLatticeGui.LATTICE_ROW)).isNull();
   }
 }

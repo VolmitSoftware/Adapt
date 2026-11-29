@@ -1,5 +1,7 @@
 package art.arcane.adapt.pack.screen;
 
+import art.arcane.adapt.client.theme.SkillInk;
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
@@ -20,7 +22,6 @@ import art.arcane.adapt.pack.text.LegacyText;
 import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.surface.SlotCycle;
 import art.arcane.adapt.pack.surface.SlotLook;
-import art.arcane.adapt.pack.text.PackInk;
 import art.arcane.adapt.pack.text.Placement;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ClickKind;
@@ -81,9 +82,15 @@ final class PackAdaptationScreen {
     String tab = tabs.get(Math.min(state.tab, tabs.size() - 1));
     PageBuilder page = frame.page(SCREEN + "." + tab, skill.id(), 0, List.of(skill.name(), adaptation.name()));
     frame.stats(page, skill.id());
+    int leaf = 0;
+    int leaves = 1;
     switch (tab) {
       case RECIPES -> recipes(frame, page, skill, recipes);
-      case SETTINGS -> settings(frame, page, adaptation);
+      case SETTINGS -> {
+        leaves = settingsLeaves(adaptation.preferences().size(), page.layout().slots(PREF_ROWS).size());
+        leaf = Math.min(state.page, leaves - 1);
+        settings(frame, page, adaptation, leaf);
+      }
       default -> levels(frame, page, skill, adaptation);
     }
     List<PageBuilder.Tab> foot = new ArrayList<>();
@@ -94,7 +101,8 @@ final class PackAdaptationScreen {
             (MenuClick click) -> screens.tab(viewer, target)));
       }
     }
-    page.foot((MenuClick click) -> screens.back(viewer, new Route.Skill(skill.id())), 0, 1, (int ignored) -> { }, foot);
+    page.foot((MenuClick click) -> screens.back(viewer, new Route.Skill(skill.id())), leaf, leaves,
+        (int target) -> screens.page(viewer, target), foot);
     return page.build();
   }
 
@@ -125,9 +133,9 @@ final class PackAdaptationScreen {
     int target = target(frame, adaptation, level);
     String rest = description(page, adaptation.description());
     String shown = rest.isEmpty() ? adaptation.description() : rest;
-    page.put(page.layout().slot("icon"), PageBuilder.icon(adaptation.icon(), PackLabels.coloured(PackInk.of(skill.color()), adaptation.name()),
+    page.put(page.layout().slot("icon"), PageBuilder.icon(adaptation.icon(), PackLabels.coloured(SkillInk.of(skill.color()), adaptation.name()),
         shown.isEmpty() ? List.of() : PackLabels.described(shown)), null, page.resources().icon(adaptation.icon(), page.kit(), level == 0));
-    page.name("name", PackLabels.coloured(PackInk.of(skill.color()), adaptation.name()));
+    page.name("name", PackLabels.coloured(SkillInk.of(skill.color()), adaptation.name()));
     page.text("state", level > 0 ? AdaptLanguage.text(GuiMessages.PACK_LEVEL_OF, trusted("level", PackLabels.roman(level)),
         trusted("maximum", PackLabels.roman(adaptation.maxLevel()))) : AdaptLanguage.text(GuiMessages.PACK_NOT_LEARNED));
     List<PackSlot> pips = page.layout().slots("pips");
@@ -144,9 +152,9 @@ final class PackAdaptationScreen {
           : PackLabels.unlearn(adaptation, LearnRules.unlearn(catalog, frame.player(), adaptation, pip - 1, kept)));
       SlotLook pipLook = page.resources().item(pip == target ? PackArt.pipRing(look, pip) : PackArt.pip(look, pip), page.kit());
       if (look.equals(PackArt.PIP_LEARNED)) {
-        pipLook = pipLook.withModelData(List.of(), List.of(), List.of(PackInk.of(skill.color())));
+        pipLook = pipLook.withModelData(List.of(), List.of(), List.of(ToneRule.toned(SkillInk.of(skill.color()))));
       }
-      page.put(pips.get(index), PageBuilder.named(PackLabels.coloured(PackInk.of(skill.color()),
+      page.put(pips.get(index), PageBuilder.named(PackLabels.coloured(SkillInk.of(skill.color()),
               AdaptLanguage.text(GuiMessages.PACK_LEVEL, trusted("level", PackLabels.roman(pip)))), lore),
           (MenuClick click) -> screens.pick(viewer, pip), pipLook);
     }
@@ -193,7 +201,7 @@ final class PackAdaptationScreen {
           }, false, null);
     }
     TextSpec targetSpec = page.layout().text(FOOT_COUNT);
-    page.text(targetSpec == null ? null : targetSpec.coloured(PackInk.of(skill.color())),
+    page.text(targetSpec == null ? null : targetSpec.coloured(SkillInk.of(skill.color())),
         AdaptLanguage.text(GuiMessages.PACK_LEVEL, trusted("level", PackLabels.roman(target))));
   }
 
@@ -293,7 +301,7 @@ final class PackAdaptationScreen {
     PlayerRef viewer = frame.viewer();
     int picked = Math.min(frame.state().recipe, groups.size() - 1);
     List<RecipeView> group = groups.get(picked);
-    page.text("recipe.name", PackLabels.coloured(PackInk.of(skill.color()), name(group.get(0).result())));
+    page.text("recipe.name", PackLabels.coloured(SkillInk.of(skill.color()), name(group.get(0).result())));
     List<PackSlot> grid = page.layout().slots("recipe.grid");
     for (PackSlot tile : grid) {
       page.face(PackArt.TILE, tile);
@@ -383,13 +391,20 @@ final class PackAdaptationScreen {
     return new ArrayList<>(grouped.values());
   }
 
-  private static void settings(PackFrame frame, PageBuilder page, AdaptationView adaptation) {
+  /** How many leaves the Settings tab needs for {@code preferences} controls at {@code rows} per leaf. */
+  static int settingsLeaves(int preferences, int rows) {
+    return rows <= 0 ? 1 : Math.max(1, (preferences + rows - 1) / rows);
+  }
+
+  private static void settings(PackFrame frame, PageBuilder page, AdaptationView adaptation, int leaf) {
     PackScreens screens = frame.screens();
     PlayerRef viewer = frame.viewer();
     int level = CatalogIndex.level(frame.player(), adaptation.id());
     List<PackSlot> rows = page.layout().slots(PREF_ROWS);
-    for (int row = 0; row < rows.size() && row < adaptation.preferences().size(); row++) {
-      PreferenceView preference = adaptation.preferences().get(row);
+    List<PreferenceView> shown = adaptation.preferences().subList(Math.min(adaptation.preferences().size(), leaf * rows.size()),
+        Math.min(adaptation.preferences().size(), (leaf + 1) * rows.size()));
+    for (int row = 0; row < shown.size(); row++) {
+      PreferenceView preference = shown.get(row);
       String current = CatalogIndex.preference(frame.player(), PreferenceOwner.ADAPTATION, adaptation.id(), preference);
       PackSlot control = rows.get(row);
       int x = page.resources().layout().grid().x(control);
@@ -404,7 +419,7 @@ final class PackAdaptationScreen {
       if (valued) {
         page.name(page.layout().text("pref.value").moved(x, y), label(preference, current));
       }
-      if (row < Math.min(rows.size(), adaptation.preferences().size()) - 1) {
+      if (row < shown.size() - 1) {
         BarSpec rule = page.layout().bar(PREF_RULE);
         page.rule(rule == null ? null : rule.moved(x, y));
       }

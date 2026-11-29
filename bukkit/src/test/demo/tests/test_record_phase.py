@@ -1,6 +1,5 @@
 import dataclasses
 import io
-import json
 import sys
 import tempfile
 import unittest
@@ -43,12 +42,8 @@ class FakeStudio:
         self.nearest = 'none'
         self.stops = 0
         self.replays = replays
-        self.gates: list[int] = []
         self.bridge.state.side_effect = self.state
         self.bridge.command.side_effect = self.command
-
-    def await_tps(self) -> None:
-        self.gates.append(self.rcon.command.call_count + self.bridge.command.call_count)
 
     def reply(self, text: str) -> str:
         if text.startswith('adapt claim-adaptation'):
@@ -86,6 +81,11 @@ def operations(studio: FakeStudio) -> list[str]:
     return result
 
 
+def shoot_all(studio: FakeStudio, entries: dict[str, choreography.Entry], ids: list[str], manifest_path: Path, skill: str, retakes: int = 3,
+              ffmpeg: Path | None = None) -> dict[str, manifest.Take]:
+    return {identifier: record_phase.shoot(studio, entries[identifier], skill, retakes, manifest_path.parent, ffmpeg) for identifier in ids}
+
+
 class RecordPhaseTest(unittest.TestCase):
     def setUp(self) -> None:
         for patcher in (mock.patch.object(record_phase.time, 'sleep'), mock.patch('sys.stdout', new_callable=io.StringIO)):
@@ -101,7 +101,7 @@ class RecordPhaseTest(unittest.TestCase):
             replays = Path(tmp) / 'flashback' / 'replays'
             replays.mkdir(parents=True)
             studio = FakeStudio(replays)
-            takes = record_phase.record(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
+            takes = shoot_all(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
         take = takes['agility-wall-jump']
         self.assertEqual(take.status, 'recorded')
         self.assertTrue(take.evidence_ok)
@@ -109,25 +109,24 @@ class RecordPhaseTest(unittest.TestCase):
         self.assertEqual(take.camera['yaw'], -30.0)
         self.assertEqual(take.actor_uuid, 'u-1')
 
-    def test_replay_is_kept_beside_manifest_and_manifest_saved(self) -> None:
+    def test_replay_is_kept_beside_the_output(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             replays = Path(tmp) / 'flashback' / 'replays'
             replays.mkdir(parents=True)
             studio = FakeStudio(replays)
             manifest_path = Path(tmp) / 'out' / 'manifest.json'
-            takes = record_phase.record(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], manifest_path, 'agility')
+            takes = shoot_all(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], manifest_path, 'agility')
             kept = Path(tmp) / 'out' / 'replays' / 'agility-wall-jump.zip'
             self.assertEqual(takes['agility-wall-jump'].replay, str(kept))
             self.assertTrue(kept.is_file())
             self.assertEqual(list(replays.glob('*.zip')), [])
-            self.assertEqual(manifest.load(manifest_path), takes)
 
     def test_adaptations_are_cleared_before_claim(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             replays = Path(tmp) / 'flashback' / 'replays'
             replays.mkdir(parents=True)
             studio = FakeStudio(replays)
-            record_phase.record(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
+            shoot_all(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
         sent = [call.args[0] for call in studio.rcon.command.call_args_list]
         clear = sent.index('adapt clear adaptations player=Magic_Psycho')
         claim = sent.index('adapt claim-adaptation agility:agility-wall-jump 5 force=true player=Magic_Psycho')
@@ -141,7 +140,7 @@ class RecordPhaseTest(unittest.TestCase):
             entry = choreography.Entry(id='golem-frost-frame', set='taming-field', level=5, pre=['say ready'], beats=[{'verb': 'wait', 'ticks': 2}],
                                        expect_sound='minecraft:block.ladder.step', expect_particle=None, max_ticks=100, camera=None,
                                        prerequisites=(choreography.Prerequisite(skill='golemancy', name='golem-animus-binding', level=5),))
-            record_phase.record(studio, {'golem-frost-frame': entry}, ['golem-frost-frame'], Path(tmp) / 'manifest.json', 'golemancy')
+            shoot_all(studio, {'golem-frost-frame': entry}, ['golem-frost-frame'], Path(tmp) / 'manifest.json', 'golemancy')
         sent = [call.args[0] for call in studio.rcon.command.call_args_list]
         clear = sent.index('adapt clear adaptations player=Magic_Psycho')
         prerequisite = sent.index('adapt claim-adaptation golemancy:golem-animus-binding 5 force=true player=Magic_Psycho')
@@ -193,33 +192,11 @@ class RecordPhaseTest(unittest.TestCase):
                                        expect_sound='minecraft:block.ladder.step', expect_particle=None, max_ticks=100, camera=None,
                                        prerequisites=(choreography.Prerequisite(skill='golemancy', name='golem-animus-binding', level=5),),
                                        showcase=choreography.Showcase(title='Plinth ritual', heading='Animus Plinth'))
-            takes = record_phase.record(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'golemancy')
+            takes = shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'golemancy')
         sent = [call.args[0] for call in studio.rcon.command.call_args_list]
         claims = [text for text in sent if text.startswith('adapt claim-adaptation')]
         self.assertEqual(claims, ['adapt claim-adaptation golemancy:golem-animus-binding 5 force=true player=Magic_Psycho'])
         self.assertEqual(takes[entry.id].status, 'recorded')
-
-    def test_declared_stills_are_kept_on_the_take_and_in_the_manifest(self) -> None:
-        stills = (choreography.Still(angle='observer', at=3.5, name='plinth-ritual'), choreography.Still(angle='pov', at=1.0, name='crook'))
-        entry = dataclasses.replace(self.entry(), stills=stills)
-        with tempfile.TemporaryDirectory() as tmp:
-            replays = Path(tmp) / 'flashback' / 'replays'
-            replays.mkdir(parents=True)
-            manifest_path = Path(tmp) / 'manifest.json'
-            takes = record_phase.record(FakeStudio(replays), {entry.id: entry}, [entry.id], manifest_path, 'agility')
-            reloaded = manifest.load(manifest_path)
-        expected = [{'angle': 'observer', 'at': 3.5, 'name': 'plinth-ritual'}, {'angle': 'pov', 'at': 1.0, 'name': 'crook'}]
-        self.assertEqual(takes[entry.id].stills, expected)
-        self.assertEqual(reloaded[entry.id].stills, expected)
-
-    def test_manifest_written_before_stills_existed_still_loads(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / 'manifest.json'
-            take = dataclasses.asdict(manifest.Take(id='agility-wall-jump', skill='agility', set='wall', level=5, replay='', start_tick=0, stop_tick=1,
-                                                    evidence_ok=True, evidence_detail='', takes=1, camera={}, actor_uuid='', status='recorded'))
-            del take['stills']
-            path.write_text('{"agility-wall-jump": ' + json.dumps(take) + '}')
-            self.assertEqual(manifest.load(path)['agility-wall-jump'].stills, [])
 
     def test_keys_are_released_after_beats_before_stop(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -229,7 +206,7 @@ class RecordPhaseTest(unittest.TestCase):
             entry = choreography.Entry(id='agility-wall-jump', set='wall', level=5, pre=[],
                                        beats=[{'verb': 'press', 'hold': ['forward', 'sprint'], 'ticks': 8}, {'verb': 'wait', 'ticks': 2}],
                                        expect_sound='minecraft:block.ladder.step', expect_particle=None, max_ticks=100, camera=None)
-            record_phase.record(studio, {'agility-wall-jump': entry}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
+            shoot_all(studio, {'agility-wall-jump': entry}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
         ops = operations(studio)
         self.assertLess(ops.index('keys'), ops.index('release'))
         self.assertLess(ops.index('release'), ops.index('record:stop'))
@@ -242,7 +219,7 @@ class RecordPhaseTest(unittest.TestCase):
             entry = choreography.Entry(id='agility-wall-jump', set='wall', level=5, pre=[],
                                        beats=[{'verb': 'press', 'hold': ['sprint'], 'ticks': 10}, {'verb': 'waitFor', 'sound': 'minecraft:never', 'timeout': 2}],
                                        expect_sound='minecraft:block.ladder.step', expect_particle=None, max_ticks=100, camera=None)
-            takes = record_phase.record(studio, {'agility-wall-jump': entry}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility', retakes=1)
+            takes = shoot_all(studio, {'agility-wall-jump': entry}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility', retakes=1)
         take = takes['agility-wall-jump']
         self.assertEqual(take.status, 'failed')
         self.assertFalse(take.evidence_ok)
@@ -268,7 +245,7 @@ class RecordPhaseTest(unittest.TestCase):
                 return original(operation, **values)
 
             studio.bridge.command.side_effect = slow
-            takes = record_phase.record(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
+            takes = shoot_all(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
         self.assertEqual(takes['agility-wall-jump'].status, 'recorded')
 
     def test_record_stop_resent_when_timeout_dropped_it(self) -> None:
@@ -286,7 +263,7 @@ class RecordPhaseTest(unittest.TestCase):
                 return original(operation, **values)
 
             studio.bridge.command.side_effect = dropping
-            takes = record_phase.record(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
+            takes = shoot_all(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
         self.assertEqual(takes['agility-wall-jump'].status, 'recorded')
         self.assertEqual(operations(studio).count('record:stop'), 2)
 
@@ -315,7 +292,7 @@ class RecordPhaseTest(unittest.TestCase):
 
             studio.bridge.command.side_effect = slow
             studio.bridge.state.side_effect = state
-            takes = record_phase.record(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
+            takes = shoot_all(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
         self.assertEqual(takes['agility-wall-jump'].status, 'recorded')
         self.assertEqual(busy, [])
 
@@ -333,7 +310,7 @@ class RecordPhaseTest(unittest.TestCase):
                 return result
 
             studio.bridge.command.side_effect = evicting
-            takes = record_phase.record(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
+            takes = shoot_all(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
         self.assertEqual(takes['agility-wall-jump'].status, 'recorded')
         self.assertEqual(takes['agility-wall-jump'].takes, 1)
 
@@ -344,7 +321,7 @@ class RecordPhaseTest(unittest.TestCase):
             studio = FakeStudio(replays)
             entry = choreography.Entry(id='agility-wall-jump', set='wall', level=5, pre=[], beats=[{'verb': 'wait', 'ticks': 1}],
                                        expect_sound='minecraft:nope', expect_particle=None, max_ticks=100, camera=None)
-            takes = record_phase.record(studio, {'agility-wall-jump': entry}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility', retakes=2)
+            takes = shoot_all(studio, {'agility-wall-jump': entry}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility', retakes=2)
         self.assertEqual(takes['agility-wall-jump'].status, 'failed')
         self.assertEqual(takes['agility-wall-jump'].takes, 2)
         self.assertEqual(takes['agility-wall-jump'].evidence_detail, 'sound=False particle=n/a')
@@ -371,7 +348,7 @@ class RecordPhaseTest(unittest.TestCase):
             studio.bridge.command.side_effect = logged
             studio.rcon.command.side_effect = sent
             with mock.patch.object(record_phase, 'wait_ticks_factory', side_effect=waiter):
-                record_phase.record(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
+                shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
         return log
 
     def cleared_take(self, cleared: int, refunds: int, probes: list[str], clock: list[float] | None = None) -> list[str]:
@@ -398,7 +375,7 @@ class RecordPhaseTest(unittest.TestCase):
                 return ticks[0]
 
             with mock.patch.object(record_phase.time, 'monotonic', side_effect=monotonic):
-                record_phase.record(studio, {self.entry().id: self.entry()}, [self.entry().id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
+                shoot_all(studio, {self.entry().id: self.entry()}, [self.entry().id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
         return log
 
     def test_cleared_golem_state_is_polled_until_the_refunds_arrive_before_the_actor_is_reset(self) -> None:
@@ -435,21 +412,19 @@ class RecordPhaseTest(unittest.TestCase):
             studio = FakeStudio(replays)
             studio.nearest = nearest
             entry = dataclasses.replace(self.entry(), beats=[{'verb': 'wait', 'ticks': 60}], **entry_values)
-            takes = record_phase.record(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
+            takes = shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
         return takes[entry.id], sys.stdout.getvalue()
 
-    def test_the_closest_golem_distance_is_kept_on_the_take_and_printed(self) -> None:
+    def test_the_closest_golem_distance_is_kept_on_the_take(self) -> None:
         take, console = self.closest_golem('3.40')
         self.assertEqual(take.status, 'recorded')
         self.assertEqual(take.min_golem_distance, 3.4)
         self.assertIsNotNone(take.min_golem_time)
-        self.assertRegex(console, r'min_golem_distance=3\.40 at \d+(\.\d+)?s')
 
     def test_a_take_without_golems_has_no_distance(self) -> None:
         take, console = self.closest_golem('none')
         self.assertEqual(take.status, 'recorded')
         self.assertIsNone(take.min_golem_distance)
-        self.assertNotIn('min_golem_distance', console)
 
     def test_a_golem_closer_than_two_and_a_half_blocks_fails_the_take(self) -> None:
         take, console = self.closest_golem('1.40')
@@ -480,7 +455,7 @@ class RecordPhaseTest(unittest.TestCase):
             studio = FakeStudio(replays)
             studio.nearest = '1.40'
             entry = dataclasses.replace(self.entry(), beats=[{'verb': 'wait', 'ticks': 1}])
-            takes = record_phase.record(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
+            takes = shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
         self.assertEqual(takes[entry.id].status, 'failed')
         self.assertLess(takes[entry.id].min_golem_time, 0.5)
 
@@ -515,8 +490,16 @@ class RecordPhaseTest(unittest.TestCase):
                                    prelude=[{'verb': 'look', 'yaw': 180.0, 'pitch': 55.0}])
         log = self.ordered_take(entry)
         self.assertLess(log.index('wait:60'), log.index('look'))
-        self.assertLess(log.index('look'), log.index('record:start'))
-        self.assertEqual(log.count('look'), 1)
+        self.assertLess(len(log) - 1 - log[::-1].index('look'), log.index('record:start'))
+        self.assertEqual(log.count('look'), 2)
+
+    def test_an_odd_angle_precedes_the_prelude_so_the_server_gets_the_aim(self) -> None:
+        entry = choreography.Entry(id='agility-wall-jump', set='wall', level=5, pre=[], beats=[{'verb': 'wait', 'ticks': 2}],
+                                   expect_sound='minecraft:block.ladder.step', expect_particle='block', max_ticks=100, camera=None,
+                                   prelude=[{'verb': 'look', 'yaw': 180.0, 'pitch': 55.0}])
+        log = self.ordered_take(entry)
+        first: int = log.index('look')
+        self.assertEqual(log[first + 1], 'wait:' + str(record_phase.NUDGE_TICKS))
 
     def test_max_ticks_ends_the_beats_as_a_failed_take(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -526,7 +509,7 @@ class RecordPhaseTest(unittest.TestCase):
             entry = choreography.Entry(id='agility-wall-jump', set='wall', level=5, pre=[],
                                        beats=[{'verb': 'press', 'hold': ['forward'], 'ticks': 10}, {'verb': 'wait', 'ticks': 400}],
                                        expect_sound='minecraft:block.ladder.step', expect_particle='block', max_ticks=100, camera=None)
-            takes = record_phase.record(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
+            takes = shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
         take = takes[entry.id]
         self.assertEqual(take.status, 'failed')
         self.assertFalse(take.evidence_ok)
@@ -544,7 +527,7 @@ class RecordPhaseTest(unittest.TestCase):
             replays.mkdir(parents=True)
             studio = FakeStudio(replays)
             entry = dataclasses.replace(self.entry(), beats=[{'verb': 'wait', 'ticks': 10}], max_ticks=100)
-            takes = record_phase.record(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
+            takes = shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
         self.assertEqual(takes[entry.id].status, 'recorded')
 
     def test_visual_only_entry_passes_the_text_through(self) -> None:
@@ -555,16 +538,12 @@ class RecordPhaseTest(unittest.TestCase):
             studio.evicted = True
             entry: choreography.Entry = dataclasses.replace(self.entry(), expect_sound=None, expect_particle=None,
                                                             expect_visual='The actor lunges forward.')
-            manifest_path: Path = Path(tmp) / 'manifest.json'
-            takes: dict[str, manifest.Take] = record_phase.record(studio, {entry.id: entry}, [entry.id], manifest_path, 'agility', retakes=1)
-            saved: dict[str, manifest.Take] = manifest.load(manifest_path)
+            takes: dict[str, manifest.Take] = shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
         take: manifest.Take = takes[entry.id]
         self.assertEqual(take.status, 'recorded')
         self.assertTrue(take.evidence_ok)
         self.assertEqual(take.evidence_detail, 'visual-only: The actor lunges forward.')
         self.assertEqual(take.visual, 'The actor lunges forward.')
-        self.assertEqual(saved, takes)
-        self.assertIn('[TAKE] agility-wall-jump visual-only: The actor lunges forward. (takes=1)', sys.stdout.getvalue())
 
     def test_failed_visual_only_take_keeps_the_text(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -574,7 +553,7 @@ class RecordPhaseTest(unittest.TestCase):
             studio.rcon.command.side_effect = RuntimeError('adaptqa demo set arena: ADAPT_QA ERROR unknown set')
             entry: choreography.Entry = dataclasses.replace(self.entry(), expect_sound=None, expect_particle=None,
                                                             expect_visual='The actor lunges forward.')
-            takes: dict[str, manifest.Take] = record_phase.record(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
+            takes: dict[str, manifest.Take] = shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
         self.assertEqual(takes[entry.id].status, 'failed')
         self.assertEqual(takes[entry.id].visual, 'The actor lunges forward.')
         self.assertIn('unknown set', takes[entry.id].evidence_detail)
@@ -584,31 +563,10 @@ class RecordPhaseTest(unittest.TestCase):
             replays: Path = Path(tmp) / 'flashback' / 'replays'
             replays.mkdir(parents=True)
             studio: FakeStudio = FakeStudio(replays)
-            takes: dict[str, manifest.Take] = record_phase.record(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'],
+            takes: dict[str, manifest.Take] = shoot_all(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'],
                                                                   Path(tmp) / 'manifest.json', 'agility')
         self.assertEqual(takes['agility-wall-jump'].visual, '')
         self.assertEqual(takes['agility-wall-jump'].evidence_detail, 'sound=True particle=True')
-
-    def test_skipped_entry_is_recorded_as_skipped_without_touching_the_game(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            replays = Path(tmp) / 'flashback' / 'replays'
-            replays.mkdir(parents=True)
-            studio = FakeStudio(replays)
-            entry = choreography.Entry(id='agility-marathoner', set='', level=0, pre=[], beats=[], expect_sound=None, expect_particle=None,
-                                       max_ticks=400, camera=None, skip='Nothing visible.')
-            manifest_path = Path(tmp) / 'manifest.json'
-            takes = record_phase.record(studio, {entry.id: entry}, [entry.id], manifest_path, 'agility')
-            saved = manifest.load(manifest_path)
-        take = takes[entry.id]
-        self.assertEqual(take.status, 'skipped')
-        self.assertEqual(take.evidence_detail, 'Nothing visible.')
-        self.assertEqual(take.replay, '')
-        self.assertFalse(take.evidence_ok)
-        self.assertEqual(saved, takes)
-        studio.rcon.command.assert_not_called()
-        studio.bridge.command.assert_not_called()
-        self.assertEqual(studio.gates, [])
-        self.assertIn('[SKIP] agility-marathoner Nothing visible.', sys.stdout.getvalue())
 
     def test_take_error_fails_that_take_and_batch_continues(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -626,18 +584,14 @@ class RecordPhaseTest(unittest.TestCase):
             broken = dataclasses.replace(self.entry(), beats=[{'verb': 'press', 'hold': ['forward'], 'ticks': 10},
                                                               {'verb': 'command', 'text': 'kill @e[type=nope]'}])
             fine = dataclasses.replace(self.entry(), id='agility-vault')
-            manifest_path = Path(tmp) / 'manifest.json'
-            takes = record_phase.record(studio, {broken.id: broken, fine.id: fine}, [broken.id, fine.id], manifest_path, 'agility')
-            saved = manifest.load(manifest_path)
+            takes = shoot_all(studio, {broken.id: broken, fine.id: fine}, [broken.id, fine.id], Path(tmp) / 'manifest.json', 'agility')
         self.assertEqual(takes[broken.id].status, 'failed')
         self.assertEqual(takes[broken.id].takes, 1)
         self.assertIn('ADAPT_QA ERROR unknown entity', takes[broken.id].evidence_detail)
         self.assertEqual(takes[fine.id].status, 'recorded')
-        self.assertEqual(saved, takes)
         ops = operations(studio)
         first_stop: int = ops.index('record:stop')
         self.assertLess(first_stop, ops.index('record:start', ops.index('record:start') + 1))
-        self.assertIn('[FAIL] agility-wall-jump', sys.stdout.getvalue())
 
     def test_vanilla_command_error_fails_that_take_and_batch_continues(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -655,7 +609,7 @@ class RecordPhaseTest(unittest.TestCase):
             broken = dataclasses.replace(self.entry(), beats=[{'verb': 'command', 'text': 'effect give {actor} minecraft:nope'}])
             fine = dataclasses.replace(self.entry(), id='agility-vault')
             manifest_path = Path(tmp) / 'manifest.json'
-            takes = record_phase.record(studio, {broken.id: broken, fine.id: fine}, [broken.id, fine.id], manifest_path, 'agility')
+            takes = shoot_all(studio, {broken.id: broken, fine.id: fine}, [broken.id, fine.id], manifest_path, 'agility')
         self.assertEqual(takes[broken.id].status, 'failed')
         self.assertEqual(takes[broken.id].takes, 1)
         self.assertIn('Unknown or incomplete command', takes[broken.id].evidence_detail)
@@ -682,7 +636,7 @@ class RecordPhaseTest(unittest.TestCase):
             second = dataclasses.replace(self.entry(), id='agility-vault')
             with mock.patch.object(record_phase, 'wait_replay', side_effect=[RuntimeError('No replay appeared within 60.0 s'), replays / 'x.zip']), \
                     mock.patch.object(record_phase, 'keep_replay', return_value=Path(tmp) / 'kept.zip'):
-                takes = record_phase.record(studio, {first.id: first, second.id: second}, [first.id, second.id], Path(tmp) / 'manifest.json', 'agility')
+                takes = shoot_all(studio, {first.id: first, second.id: second}, [first.id, second.id], Path(tmp) / 'manifest.json', 'agility')
         self.assertIn('HTTP 400', takes[first.id].evidence_detail)
         self.assertEqual(takes[first.id].status, 'failed')
         self.assertIn('No replay appeared', takes[second.id].evidence_detail)
@@ -710,9 +664,8 @@ class RecordPhaseTest(unittest.TestCase):
             second = dataclasses.replace(self.entry(), id='agility-vault')
             manifest_path = Path(tmp) / 'manifest.json'
             with self.assertRaisesRegex(record_phase.BridgeLost, 'Connection refused'):
-                record_phase.record(studio, {'agility-wall-jump': self.entry(), second.id: second}, ['agility-wall-jump', second.id],
+                shoot_all(studio, {'agility-wall-jump': self.entry(), second.id: second}, ['agility-wall-jump', second.id],
                                     manifest_path, 'agility')
-            self.assertFalse(manifest_path.exists())
         self.assertEqual(len(probes), 2)
         self.assertEqual(operations(studio).count('clear-events'), 1)
 
@@ -738,7 +691,7 @@ class RecordPhaseTest(unittest.TestCase):
 
             studio.bridge.command.side_effect = refusing
             second = dataclasses.replace(self.entry(), id='agility-vault')
-            takes = record_phase.record(studio, {'agility-wall-jump': self.entry(), second.id: second}, ['agility-wall-jump', second.id],
+            takes = shoot_all(studio, {'agility-wall-jump': self.entry(), second.id: second}, ['agility-wall-jump', second.id],
                                         Path(tmp) / 'manifest.json', 'agility')
         self.assertEqual(takes['agility-wall-jump'].status, 'failed')
         self.assertIn('Connection refused', takes['agility-wall-jump'].evidence_detail)
@@ -751,7 +704,7 @@ class RecordPhaseTest(unittest.TestCase):
             studio = FakeStudio(replays)
             studio.rcon.command.side_effect = KeyboardInterrupt
             with self.assertRaises(KeyboardInterrupt):
-                record_phase.record(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
+                shoot_all(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
 
     def test_entry_camera_is_placed_relative_to_the_plate_origin(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -761,7 +714,7 @@ class RecordPhaseTest(unittest.TestCase):
             entry = choreography.Entry(id='agility-wall-jump', set='wall', level=5, pre=[], beats=[{'verb': 'wait', 'ticks': 2}],
                                        expect_sound='minecraft:block.ladder.step', expect_particle='block', max_ticks=100,
                                        camera={'x': 12.5, 'y': 4.0, 'z': -20.5, 'yaw': 90.0, 'pitch': 6.0})
-            takes = record_phase.record(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility')
+            takes = shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility')
         self.assertEqual(takes[entry.id].camera, {'x': 12.5, 'y': 68.0, 'z': -20.5, 'yaw': 90.0, 'pitch': 6.0})
 
     def test_set_reply_keeps_the_follow_flag(self) -> None:
@@ -779,7 +732,7 @@ class RecordPhaseTest(unittest.TestCase):
             reply: str = ('ADAPT_QA DEMO SET runway {"actor":{"x":0.5,"y":64.0,"z":0.5,"yaw":180.0,"pitch":0.0},'
                           '"camera":{"x":3.0,"y":1.2,"z":4.5,"yaw":-33.7,"pitch":12.5,"follow":true}}')
             studio.rcon.command.side_effect = lambda text: reply if text.startswith('adaptqa demo set') else studio.reply(text)
-            takes: dict[str, manifest.Take] = record_phase.record(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'],
+            takes: dict[str, manifest.Take] = shoot_all(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'],
                                                                   Path(tmp) / 'manifest.json', 'agility')
         self.assertEqual(takes['agility-wall-jump'].camera, {'x': 3.0, 'y': 1.2, 'z': 4.5, 'yaw': -33.7, 'pitch': 12.5, 'follow': True})
 
@@ -791,39 +744,10 @@ class RecordPhaseTest(unittest.TestCase):
             entry: choreography.Entry = choreography.Entry(id='agility-wall-jump', set='wall', level=5, pre=[], beats=[{'verb': 'wait', 'ticks': 2}],
                                                            expect_sound='minecraft:block.ladder.step', expect_particle='block', max_ticks=100,
                                                            camera={'x': -2.0, 'y': 1.0, 'z': 5.0, 'yaw': 20.0, 'pitch': 10.0, 'follow': True})
-            takes: dict[str, manifest.Take] = record_phase.record(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility')
+            takes: dict[str, manifest.Take] = shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility')
         self.assertEqual(takes[entry.id].camera, {'x': -2.0, 'y': 1.0, 'z': 5.0, 'yaw': 20.0, 'pitch': 10.0, 'follow': True})
 
 
-    def test_tps_gate_runs_once_before_the_first_take(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            replays = Path(tmp) / 'flashback' / 'replays'
-            replays.mkdir(parents=True)
-            studio = FakeStudio(replays)
-            first = self.entry()
-            second = dataclasses.replace(first, id='agility-wind-up')
-            takes = record_phase.record(studio, {first.id: first, second.id: second}, [first.id, second.id], Path(tmp) / 'manifest.json', 'agility')
-        self.assertEqual(studio.gates, [0])
-        self.assertEqual([takes[identifier].status for identifier in (first.id, second.id)], ['recorded', 'recorded'])
-
-    def test_tps_gate_runs_before_a_take_that_follows_a_skip(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            replays = Path(tmp) / 'flashback' / 'replays'
-            replays.mkdir(parents=True)
-            studio = FakeStudio(replays)
-            skipped = choreography.Entry(id='agility-marathoner', set='', level=0, pre=[], beats=[], expect_sound=None, expect_particle=None,
-                                         max_ticks=400, camera=None, skip='Nothing visible.')
-            shot = self.entry()
-            record_phase.record(studio, {skipped.id: skipped, shot.id: shot}, [skipped.id, shot.id], Path(tmp) / 'manifest.json', 'agility')
-        self.assertEqual(studio.gates, [0])
-
-    def test_run_without_takes_skips_the_tps_gate(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            replays = Path(tmp) / 'flashback' / 'replays'
-            replays.mkdir(parents=True)
-            studio = FakeStudio(replays)
-            record_phase.record(studio, {'agility-wall-jump': self.entry()}, [], Path(tmp) / 'manifest.json', 'agility')
-        self.assertEqual(studio.gates, [])
 
 
 class FakeOpponent:
@@ -866,7 +790,7 @@ class OpponentTakeTest(unittest.TestCase):
                 return original(operation, **values)
 
             studio.bridge.command.side_effect = logged
-            takes = record_phase.record(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
+            takes = shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility', retakes=1)
         return takes[entry.id], [call.args[0] for call in studio.rcon.command.call_args_list if not call.args[0].startswith('adaptqa demo near')], log
 
     def test_opponent_entry_places_equips_and_syncs_the_opponent(self) -> None:
@@ -905,6 +829,130 @@ class OpponentTakeTest(unittest.TestCase):
         self.assertEqual(take.status, 'failed')
         self.assertIn('agility-kip-up needs the opponent client, but it is not running', take.evidence_detail)
         self.assertEqual(sent, [])
+
+
+class RecordPhaseRedesignTest(unittest.TestCase):
+    def setUp(self) -> None:
+        for patcher in (mock.patch.object(record_phase.time, 'sleep'), mock.patch('sys.stdout', new_callable=io.StringIO)):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def entry(self, **changes: object) -> choreography.Entry:
+        base: choreography.Entry = choreography.Entry(id='adapt:agility/wall_jump', set='wall', level=5, pre=[], beats=[{'verb': 'wait', 'ticks': 2}],
+                                                      expect_sound='minecraft:block.ladder.step', expect_particle='block', max_ticks=100, camera=None)
+        return dataclasses.replace(base, **changes)
+
+    def record(self, entry: choreography.Entry, answers: dict[str, str] | None = None) -> tuple[dict[str, manifest.Take], FakeStudio]:
+        with tempfile.TemporaryDirectory() as tmp:
+            replays: Path = Path(tmp) / 'flashback' / 'replays'
+            replays.mkdir(parents=True)
+            studio: FakeStudio = FakeStudio(replays)
+            reply = studio.reply
+            studio.rcon.command.side_effect = lambda text: next((answer for prefix, answer in (answers or {}).items() if text.startswith(prefix)), None) or reply(text)
+            takes: dict[str, manifest.Take] = shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility')
+        return takes, studio
+
+    def sent(self, studio: FakeStudio) -> list[str]:
+        return [call.args[0] for call in studio.rcon.command.call_args_list]
+
+    def test_a_namespaced_id_is_claimed_as_it_is(self) -> None:
+        rcon: mock.MagicMock = mock.MagicMock(**{'command.return_value': CLAIM_OK})
+        record_phase.claim(rcon, 'Magic_Psycho', 'agility', 'adapt:agility/wall_jump', 5)
+        rcon.command.assert_called_once_with('adapt claim-adaptation adapt:agility/wall_jump 5 force=true player=Magic_Psycho')
+
+    def test_a_plain_name_is_prefixed_with_its_skill(self) -> None:
+        rcon: mock.MagicMock = mock.MagicMock(**{'command.return_value': CLAIM_OK})
+        record_phase.claim(rcon, 'Magic_Psycho', 'agility', 'wall-jump', 5)
+        rcon.command.assert_called_once_with('adapt claim-adaptation agility:wall-jump 5 force=true player=Magic_Psycho')
+
+    def test_the_set_reply_without_the_success_colour_is_accepted(self) -> None:
+        for reply in ('Set Steve adapt:agility/wall_jump to level 5.', '\u00a77[Adapt] \u00a7aSet Steve adapt:agility/wall_jump to level 12'):
+            with self.subTest(reply=reply):
+                record_phase.claim(mock.MagicMock(**{'command.return_value': reply}), 'Steve', 'agility', 'adapt:agility/wall_jump', 5)
+
+    def test_a_reply_that_is_neither_accepted_form_is_refused(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, 'claim of adapt:agility/wall_jump at level 5 was refused: Unknown adaptation'):
+            record_phase.claim(mock.MagicMock(**{'command.return_value': 'Unknown adaptation'}), 'Steve', 'agility', 'adapt:agility/wall_jump', 5)
+
+    def test_grants_run_after_the_clear_and_before_prerequisites_and_the_claim(self) -> None:
+        entry: choreography.Entry = self.entry(grants=('give {actor} stick 1', 'xp add {actor} 5 levels'), pre=['say ready'],
+                                               prerequisites=(choreography.Prerequisite(skill='agility', name='adapt:agility/kip_up', level=3),))
+        _, studio = self.record(entry)
+        sent: list[str] = self.sent(studio)
+        clear: int = sent.index('adapt clear adaptations player=Magic_Psycho')
+        first: int = sent.index('give Magic_Psycho stick 1')
+        second: int = sent.index('xp add Magic_Psycho 5 levels')
+        prerequisite: int = sent.index('adapt claim-adaptation adapt:agility/kip_up 3 force=true player=Magic_Psycho')
+        claim: int = sent.index('adapt claim-adaptation adapt:agility/wall_jump 5 force=true player=Magic_Psycho')
+        self.assertEqual([clear < first, first < second, second < prerequisite, prerequisite < claim, claim < sent.index('say ready')], [True] * 5)
+
+    def test_an_entry_that_does_not_claim_sends_no_claim_for_itself(self) -> None:
+        entry: choreography.Entry = self.entry(claim=False, prerequisites=(choreography.Prerequisite(skill='agility', name='adapt:agility/kip_up', level=3),))
+        takes, studio = self.record(entry)
+        claims: list[str] = [text for text in self.sent(studio) if text.startswith('adapt claim-adaptation')]
+        self.assertEqual(claims, ['adapt claim-adaptation adapt:agility/kip_up 3 force=true player=Magic_Psycho'])
+        self.assertEqual(takes[entry.id].status, 'recorded')
+
+    def test_replays_and_takes_are_filed_under_the_file_stem_of_a_namespaced_id(self) -> None:
+        takes, _ = self.record(self.entry())
+        self.assertTrue(takes['adapt:agility/wall_jump'].replay.endswith('/replays/adapt_agility_wall_jump.zip'))
+
+    def test_a_take_without_assertions_records_none(self) -> None:
+        take: manifest.Take = self.record(self.entry())[0]['adapt:agility/wall_jump']
+        self.assertIsNone(take.assertion_ok)
+        self.assertEqual(take.assertion_lines, [])
+
+    def test_assertions_are_captured_before_and_after_and_stored_on_the_take(self) -> None:
+        asserted: tuple[dict, ...] = ({'probe': 'fired', 'adaptation': 'adapt:agility/wall_jump', 'op': 'changed', 'text': 'the jump fires'},)
+        takes, studio = self.record(self.entry(assertions=asserted), {'adaptqa demo fired': 'ADAPT_QA DEMO FIRED adapt:agility/wall_jump 100'})
+        self.assertEqual(takes['adapt:agility/wall_jump'].assertion_ok, False)
+        self.assertEqual(takes['adapt:agility/wall_jump'].status, 'failed')
+        self.assertEqual(takes['adapt:agility/wall_jump'].assertion_lines, ['FAIL the jump fires: 100 -> 100'])
+        self.assertEqual(takes['adapt:agility/wall_jump'].evidence_detail, 'FAIL the jump fires: 100 -> 100')
+        self.assertEqual([text for text in self.sent(studio) if text.startswith('adaptqa demo fired')],
+                         ['adaptqa demo fired Magic_Psycho adapt:agility/wall_jump'] * (2 * takes['adapt:agility/wall_jump'].takes))
+
+    def test_a_passing_assertion_keeps_the_take_recorded(self) -> None:
+        replies: list[str] = ['ADAPT_QA DEMO FIRED adapt:agility/wall_jump 100', 'ADAPT_QA DEMO FIRED adapt:agility/wall_jump 160']
+        asserted: tuple[dict, ...] = ({'probe': 'fired', 'adaptation': 'adapt:agility/wall_jump', 'op': 'changed', 'text': 'the jump fires'},)
+        with tempfile.TemporaryDirectory() as tmp:
+            replays: Path = Path(tmp) / 'flashback' / 'replays'
+            replays.mkdir(parents=True)
+            studio: FakeStudio = FakeStudio(replays)
+            reply = studio.reply
+            studio.rcon.command.side_effect = lambda text: replies.pop(0) if text.startswith('adaptqa demo fired') else reply(text)
+            entry: choreography.Entry = self.entry(assertions=asserted)
+            take: manifest.Take = shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility')[entry.id]
+        self.assertEqual((take.status, take.assertion_ok), ('recorded', True))
+        self.assertEqual(take.assertion_lines, ['PASS the jump fires: 100 -> 160'])
+
+    def test_marks_are_stored_relative_to_the_recording_start(self) -> None:
+        entry: choreography.Entry = self.entry(beats=[{'verb': 'wait', 'ticks': 2}, {'verb': 'mark', 'name': 'peak'}])
+        take: manifest.Take = self.record(entry)[0][entry.id]
+        self.assertEqual(list(take.marks), ['peak'])
+        self.assertGreater(take.marks['peak'], 0)
+        self.assertLess(take.marks['peak'], take.stop_tick - take.start_tick)
+
+    def test_capture_rate_is_frames_per_second_and_zero_without_time(self) -> None:
+        self.assertEqual(record_phase.capture_rate({'captureFrames': 600, 'captureSeconds': 10.0}), 60.0)
+        self.assertEqual(record_phase.capture_rate({'captureFrames': 600, 'captureSeconds': 0.0}), 0.0)
+        self.assertEqual(record_phase.capture_rate({}), 0.0)
+
+    def test_the_live_pov_capture_rate_is_stored_on_the_take(self) -> None:
+        entry: choreography.Entry = self.entry(pov_capture=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            replays: Path = Path(tmp) / 'flashback' / 'replays'
+            replays.mkdir(parents=True)
+            studio: FakeStudio = FakeStudio(replays)
+            command = studio.command
+            studio.bridge.command.side_effect = lambda operation, **values: ({**command(operation, **values), 'captureFrames': 300, 'captureSeconds': 5.0}
+                                                                              if operation == 'capture' and values.get('action') == 'stop'
+                                                                              else command(operation, **values))
+            take: manifest.Take = shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'agility',
+                                                      ffmpeg=Path('/bin/ffmpeg'))[entry.id]
+            started: dict = next(call.kwargs for call in studio.bridge.command.call_args_list if call.args[0] == 'capture' and call.kwargs['action'] == 'start')
+        self.assertEqual(take.capture_fps, 60.0)
+        self.assertTrue(started['path'].endswith('/intermediate/adapt_agility_wall_jump-pov-live.mp4'))
 
 
 if __name__ == '__main__':

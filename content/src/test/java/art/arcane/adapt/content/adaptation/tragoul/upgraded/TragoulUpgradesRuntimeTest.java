@@ -183,6 +183,51 @@ class TragoulUpgradesRuntimeTest {
   }
 
   @Test
+  void aLanceLandsInFullOnAMobTheNovaJustHit() {
+    mutate();
+    PlagueNova nova = learn(PlagueNova.class, 1);
+    FakeLiving victim = killedBy(zombie(2.5D), player);
+    victim.setLastDamage(new EngineLastDamage(DamageCause.ENTITY_ATTACK, player, 4D));
+    FakeLiving bystander = platform.world().add(invulnerableAfterHits(zombie(4.5D)));
+
+    adapt.post(new EntityDeathEvent(victim, player, player, player, DamageCause.ENTITY_ATTACK, List.of(), 0));
+    platform.scheduler().advance(5);
+    double novaDamage = bystander.damageTaken();
+    platform.scheduler().advance(35);
+
+    assertThat(novaDamage).isPositive();
+    assertThat(bystander.damageTaken() - novaDamage)
+        .isCloseTo(4D * nova.getConfig().lanceUnarmoredDamageMultiplier, within(1.0E-9D));
+  }
+
+  /** Keeps vanilla's invulnerability window: a hit inside it only deals what exceeds the hit that opened it. */
+  private static FakeLiving invulnerableAfterHits(FakeLiving mob) {
+    FakeLiving guarded = new FakeLiving(mob.type(), mob.location()) {
+      private double lastHurt;
+
+      @Override
+      public void damage(double amount, EntityRef source) {
+        if (noDamageTicks() > 10) {
+          if (amount > lastHurt) {
+            double extra = amount - lastHurt;
+            lastHurt = amount;
+            super.damage(extra, source);
+          }
+          return;
+        }
+        lastHurt = amount;
+        setNoDamageTicks(20);
+        super.damage(amount, source);
+      }
+    };
+    guarded.trait(EntityTrait.MONSTER);
+    guarded.trait(EntityTrait.ENEMY);
+    guarded.trait(EntityTrait.UNDEAD);
+    guarded.trait(EntityTrait.ZOMBIE);
+    return guarded;
+  }
+
+  @Test
   void deathlessBonesAbsorbPartOfAHeavyHit() {
     mutate();
     Deathless deathless = learn(Deathless.class, 1);

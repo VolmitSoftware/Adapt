@@ -25,7 +25,11 @@ import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuClick;
+import art.arcane.adapt.platform.menu.MenuHint;
+import art.arcane.adapt.platform.menu.MenuLayout;
+import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.BlockFace;
@@ -188,6 +192,71 @@ class ExplorersAtlasTest {
     menu.button(ChestMenu.slot(1, 0)).action().click(new MenuClick(player, null, 0, ClickKind.LEFT));
 
     assertThat(record.pins).containsExactly(record.waypoints.getFirst().id);
+  }
+
+  @Test
+  void theAtlasIsAThemedListWithItsPlacesUnderSectionsAndDirectionValues() {
+    learn(3);
+    standInVillage();
+    omniscience.recordOwned(player);
+    omniscience.addWaypoint(player, "Camp");
+    AtlasRecord record = omniscience.record(player);
+    omniscience.togglePin(player, record.biomes.getFirst().id);
+
+    ChestMenu menu = AtlasGui.open(omniscience, player, 3, record, 0);
+
+    assertThat(menu.theme()).isEqualTo(Id.adapt("discovery"));
+    assertThat(menu.layout()).isEqualTo(MenuLayout.LIST);
+    assertThat(menu.button(ChestMenu.slot(0, 0)).meta().role()).isEqualTo(MenuRole.HEADER);
+    assertThat(menu.button(ChestMenu.slot(0, 4)).meta().role()).isEqualTo(MenuRole.ACTION);
+    MenuButton newWaypoint = menu.button(ChestMenu.slot(0, 8));
+    assertThat(newWaypoint.meta().role()).isEqualTo(MenuRole.ACTION);
+    assertThat(newWaypoint.hint().kind()).isEqualTo(MenuHint.Kind.TEXT);
+    List<MenuButton> entries = new ArrayList<>();
+    for (int slot = 9; slot < 12; slot++) {
+      entries.add(menu.button(slot));
+    }
+    assertThat(entries).extracting((MenuButton button) -> button.meta().role()).containsOnly(MenuRole.ENTRY);
+    assertThat(entries).extracting((MenuButton button) -> button.meta().section())
+        .containsExactly("Pinned", "Waypoints", "Structures");
+    assertThat(entries.get(0).icon().glint()).isTrue();
+    assertThat(entries.get(1).icon().glint()).isFalse();
+    assertThat(entries).extracting((MenuButton button) -> button.meta().value()).allMatch((String value) -> value.matches(".+ \\d+"));
+    assertThat(menu.button(ChestMenu.slot(4, 0))).isNull();
+  }
+
+  @Test
+  void anEmptyAtlasShowsOneInfoTileAndNoPaging() {
+    learn(1);
+
+    ChestMenu menu = AtlasGui.open(omniscience, player, 1, new AtlasRecord(), 0);
+
+    assertThat(menu.button(ChestMenu.slot(2, 4)).meta().role()).isEqualTo(MenuRole.INFO);
+    assertThat(menu.button(ChestMenu.slot(5, 0))).isNull();
+    assertThat(menu.button(ChestMenu.slot(5, 8))).isNull();
+  }
+
+  @Test
+  void aPageTurnIsDrawnInTheFootThroughNavigationHints() {
+    learn(3);
+    AtlasRecord record = new AtlasRecord();
+    for (int index = 0; index < AtlasGui.PER_PAGE + 1; index++) {
+      AtlasRecord.Place biome = new AtlasRecord.Place();
+      biome.id = "biome:" + index;
+      biome.kind = AtlasRecord.Kind.BIOME;
+      biome.type = "minecraft:plains";
+      biome.name = "Plains " + index;
+      biome.world = "elsewhere";
+      biome.worldName = "far";
+      record.biomes.add(biome);
+    }
+
+    ChestMenu menu = AtlasGui.open(omniscience, player, 3, record, 0);
+
+    assertThat(menu.button(ChestMenu.slot(1, 0)).meta().value()).isEqualTo("In far");
+    assertThat(menu.button(ChestMenu.slot(5, 4)).hint().value()).isEqualTo("page-info");
+    assertThat(menu.button(ChestMenu.slot(5, 8)).hint().value()).isEqualTo("next");
+    assertThat(menu.button(ChestMenu.slot(5, 8)).meta().role()).isEqualTo(MenuRole.NAVIGATION);
   }
 
   @Test

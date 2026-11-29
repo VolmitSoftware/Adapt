@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -36,7 +37,7 @@ public class SunderingCleave extends SkillUpgrade<SunderingCleave.Config> {
   private static final Rgb RUST = Rgb.of(0x8A3B12);
   private final AxeCleaveArc arc = new AxeCleaveArc(this, () -> getConfig().ignorePassiveMobs);
   private final AxeSunderMarks marks = new AxeSunderMarks(this, Id.of("adapt", "upgraded-axes-sundering-cleave"),
-      (LivingRef target) -> fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT)
+      (LivingRef target) -> fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, null)
           .dustRing(RUST, 0.8D, 12, 1.1F),
       (PlayerRef attacker) -> addStat(attacker, "axes.sundering-cleave.stacks-applied", 1));
 
@@ -99,7 +100,7 @@ public class SunderingCleave extends SkillUpgrade<SunderingCleave.Config> {
         xpOnMobs(p, targets, getConfig().xpPerTarget);
       });
       Loc eye = p.eyeLocation();
-      fx(eye.add(eye.direction().normalize().multiply(1.8D)), FxPriority.COMBAT)
+      fx(eye.add(eye.direction().normalize().multiply(1.8D)), FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .burst(Particles.SCRAPE, Math.min(12, (total * 2) + 2), 0.6D);
     }
   }

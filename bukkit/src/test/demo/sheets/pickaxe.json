@@ -13,7 +13,8 @@
       {"verb": "keys", "hold": ["forward"], "ticks": 12},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:block.lava.pop", "particle": "flame"}, "maxTicks": 318
+    "expect": {"sound": "minecraft:block.lava.pop", "particle": "flame"}, "maxTicks": 318,
+    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.autosmelt.ores-smelted"], "op": "delta>=", "value": 1, "text": "the mined ores are smelted on the spot"}]
   },
   "adapt:pickaxe/chisel": {
     "set": "pickaxe-orewall", "level": 7,
@@ -35,7 +36,8 @@
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:block.metal.hit", "particle": "electric_spark"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:block.metal.hit", "particle": "electric_spark"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.chisel.extra-ores"], "op": "delta>=", "value": 1, "text": "a chisel strike on an ore pays an extra ore"}]
   },
   "adapt:pickaxe/deep_core": {
     "set": "pickaxe-deepslate", "level": 3,
@@ -67,7 +69,8 @@
       {"verb": "keys", "hold": ["attack"], "ticks": 14},
       {"verb": "wait", "ticks": 20}
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.chime", "particle": "electric_spark"}, "maxTicks": 466
+    "expect": {"sound": "minecraft:block.amethyst_block.chime", "particle": "electric_spark"}, "maxTicks": 466,
+    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.deep-core.deepslate-mined"], "op": "delta>=", "value": 1, "text": "the deepslate breaks are counted as deep-core mining"}]
   },
   "adapt:pickaxe/drop_to_inventory": {
     "set": "pickaxe-orewall", "level": 1,
@@ -83,7 +86,8 @@
       {"verb": "keys", "hold": ["attack"], "ticks": 16},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.chime", "particle": "wax_on"}, "maxTicks": 318
+    "expect": {"sound": "minecraft:block.amethyst_block.chime", "particle": "wax_on"}, "maxTicks": 318,
+    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.drop-to-inv.items-caught"], "op": "delta>=", "value": 1, "text": "the broken ore drops go straight into the inventory"}]
   },
   "adapt:pickaxe/gem_polish": {
     "set": "pickaxe-trophy", "level": 5,
@@ -93,7 +97,8 @@
       {"verb": "keys", "hold": ["attack"], "ticks": 40},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:entity.experience_orb.pickup", "particle": "end_rod"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:entity.experience_orb.pickup", "particle": "end_rod"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.gem-polish.trophies-polished"], "op": "delta>=", "value": 1, "text": "breaking the trophy block polishes it for bonus experience"}]
   },
   "adapt:pickaxe/obsidian_rush": {
     "set": "pickaxe-obsidian", "level": 3,
@@ -103,7 +108,8 @@
       {"verb": "keys", "hold": ["attack"], "ticks": 185},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:block.respawn_anchor.charge", "particle": "dust"}, "maxTicks": 350
+    "expect": {"sound": "minecraft:block.respawn_anchor.charge", "particle": "dust"}, "maxTicks": 350,
+    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.obsidian-rush.obsidian-mined"], "op": "delta>=", "value": 1, "text": "the obsidian is mined under the rush"}]
   },
   "adapt:pickaxe/quarry_sense": {
     "set": "pickaxe-quarry", "level": 5,
@@ -116,7 +122,8 @@
       {"verb": "wait", "ticks": 30},
       {"verb": "wait", "ticks": 120}
     ],
-    "expect": {"sound": "minecraft:block.respawn_anchor.charge", "particle": "enchant"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:block.respawn_anchor.charge", "particle": "enchant"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.quarry-sense.scans"], "op": "delta>=", "value": 1, "text": "sneak-use scans the quarry for ore"}]
   },
   "adapt:pickaxe/repair_rhythm": {
     "set": "pickaxe-floor", "level": 5,
@@ -142,7 +149,8 @@
       {"verb": "keys", "hold": ["attack"], "ticks": 14},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.chime", "particle": "wax_on"}, "maxTicks": 398
+    "expect": {"sound": "minecraft:block.amethyst_block.chime", "particle": "wax_on"}, "maxTicks": 398,
+    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.repair-rhythm.durability-restored"], "op": "delta>=", "value": 1, "text": "mining restores durability to the damaged pickaxe"}]
   },
   "adapt:pickaxe/silk_spawner": {
     "set": "pickaxe-spawner", "level": 2,
@@ -157,7 +165,8 @@
       {"verb": "keys", "hold": ["forward"], "ticks": 12},
       {"verb": "wait", "ticks": 25}
     ],
-    "expect": {"sound": "minecraft:entity.item.pickup", "particle": "portal"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:entity.item.pickup", "particle": "portal"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.silk-spawner.spawners-collected"], "op": "delta>=", "value": 1, "text": "the sneak-mined spawner is collected"}]
   },
   "adapt:pickaxe/stone_skin": {
     "povCapture": true,
@@ -373,7 +382,8 @@
       "sound": "minecraft:block.stone.place",
       "particle": "cloud"
     },
-    "maxTicks": 546
+    "maxTicks": 546,
+    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.stone-skin.stacks-gained"], "op": "delta>=", "value": 1, "text": "breaking stone builds resistance stacks"}]
   },
   "adapt:pickaxe/tunnel_bore": {
     "set": "pickaxe-tunnel", "level": 3,
@@ -386,7 +396,8 @@
       {"verb": "wait", "ticks": 55},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:entity.ravager.step", "particle": "cloud"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:entity.ravager.step", "particle": "cloud"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.tunnel-bore.blocks-bored"], "op": "delta>=", "value": 1, "text": "one sneak break bores the tunnel blocks"}]
   },
   "adapt:pickaxe/unbreakable_pact": {
     "set": "pickaxe-floor", "level": 5,
@@ -406,7 +417,8 @@
       {"verb": "keys", "hold": ["attack"], "ticks": 14},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:block.anvil.place", "particle": "crit"}, "maxTicks": 330
+    "expect": {"sound": "minecraft:block.anvil.place", "particle": "crit"}, "maxTicks": 330,
+    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.unbreakable-pact.saves"], "op": "delta>=", "value": 1, "text": "the pickaxe at one durability is saved instead of breaking"}]
   },
   "adapt:pickaxe/veinminer": {
     "set": "pickaxe-vein", "level": 5,
@@ -419,6 +431,7 @@
       {"verb": "wait", "ticks": 18},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:block.amethyst_cluster.break", "particle": "electric_spark"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:block.amethyst_cluster.break", "particle": "electric_spark"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.veinminer.ores-veinmined"], "op": "delta>=", "value": 1, "text": "one sneak break mines the whole vein"}]
   }
 }

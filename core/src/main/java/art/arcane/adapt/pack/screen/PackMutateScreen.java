@@ -1,5 +1,7 @@
 package art.arcane.adapt.pack.screen;
 
+import art.arcane.adapt.client.theme.SkillInk;
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.MutationCandidate;
@@ -17,7 +19,6 @@ import art.arcane.adapt.pack.layout.PackArt;
 import art.arcane.adapt.pack.layout.TextSpec;
 import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.surface.SlotLook;
-import art.arcane.adapt.pack.text.PackInk;
 import art.arcane.adapt.pack.text.Placement;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.MenuAction;
@@ -75,10 +76,10 @@ final class PackMutateScreen {
     page.put(page.layout().slot("swap"), PageBuilder.named(words.swap()),
         (MenuClick click) -> screens.partner(viewer, spread.partner(), spread.lead()),
         page.resources().sprite(PackArt.SWAP_SPRITE, page.kit(), false));
-    medals(page, page.layout().slots("gains.lead"), brings(spread.leadSide()), PackInk.of(lead.color()), false);
-    medals(page, page.layout().slots("loses.lead"), spread.leadSide().lost(), PackInk.of(lead.color()), true);
-    medals(page, page.layout().slots("gains.partner"), brings(spread.partnerSide()), PackInk.of(partner.color()), false);
-    medals(page, page.layout().slots("loses.partner"), spread.partnerSide().lost(), PackInk.of(partner.color()), true);
+    medals(page, page.layout().slots("gains.lead"), brings(spread.leadSide()), SkillInk.of(lead.color()), false);
+    medals(page, page.layout().slots("loses.lead"), spread.leadSide().lost(), SkillInk.of(lead.color()), true);
+    medals(page, page.layout().slots("gains.partner"), brings(spread.partnerSide()), SkillInk.of(partner.color()), false);
+    medals(page, page.layout().slots("loses.partner"), spread.partnerSide().lost(), SkillInk.of(partner.color()), true);
     boolean gains = !brings(spread.leadSide()).isEmpty() || !brings(spread.partnerSide()).isEmpty();
     boolean losses = !spread.leadSide().lost().isEmpty() || !spread.partnerSide().lost().isEmpty();
     page.text("gains.sign", gains ? GAIN_SIGN : null);
@@ -89,7 +90,7 @@ final class PackMutateScreen {
     medals(page, page.layout().slots("own"), spread.mutated(), PackLabels.GOLD_INK, false);
     page.control(page.layout().slot("tab.partner"), PageBuilder.named(words.partner()), (MenuClick click) -> screens.partners(viewer, true),
         PackArt.tab(PARTNER_TAB, false));
-    seal(frame, page, words, PackInk.of(lead.color()), PackInk.of(partner.color()));
+    seal(frame, page, words, SkillInk.of(lead.color()), SkillInk.of(partner.color()));
     page.foot((MenuClick click) -> screens.back(viewer, new Route.Skill(spread.lead())), 0, 1, (int ignored) -> { }, List.of());
     return page.build();
   }
@@ -167,12 +168,12 @@ final class PackMutateScreen {
       if (pick.selected()) {
         page.face(PackArt.TILE_SELECTED, card.icon());
       }
-      page.group(card.cells(), PageBuilder.icon(skill.icon(), PackLabels.coloured(PackInk.of(skill.color()), skill.name()), pick.lore()),
+      page.group(card.cells(), PageBuilder.icon(skill.icon(), PackLabels.coloured(SkillInk.of(skill.color()), skill.name()), pick.lore()),
           pick.action(), page.resources().icon(skill.icon(), page.kit(), !pick.eligible()));
       page.text(card.text("level"), PackLabels.coloured(pick.eligible() ? PackLabels.INK : PackLabels.FAINT,
           AdaptLanguage.text(GuiMessages.PACK_LV, trusted("level", pick.level()))));
       nameSpecs.add(card.text("name"));
-      names.add(PackLabels.coloured(pick.eligible() ? PackInk.of(skill.color()) : PackLabels.MUTED, skill.name()));
+      names.add(PackLabels.coloured(pick.eligible() ? SkillInk.of(skill.color()) : PackLabels.MUTED, skill.name()));
     }
     page.names(nameSpecs, names);
     TextSpec spec = page.layout().text("heading");
@@ -207,7 +208,7 @@ final class PackMutateScreen {
         boolean filled = depth < fill;
         look = page.resources().item(PackArt.seal(filled, part), page.kit());
         if (filled) {
-          look = look.withModelData(List.of(), List.of(), List.of(index < markAt ? leadInk : partnerInk));
+          look = look.withModelData(List.of(), List.of(), List.of(ToneRule.toned(index < markAt ? leadInk : partnerInk)));
         }
       }
       page.put(slot, PageBuilder.named(label, lore), (MenuClick click) -> screens.seal(viewer, mark), look.withCooldownGroup(SEAL_COOLDOWN));
@@ -218,8 +219,8 @@ final class PackMutateScreen {
 
   private static void side(PageBuilder page, String role, SkillView skill, MutationSide side, String title, MutationWords words) {
     List<String> lore = List.of(PackLabels.GREY + title + ", " + words.level(side.level()));
-    page.put(page.layout().slot(role), PageBuilder.icon(skill.icon(), PackLabels.coloured(PackInk.of(skill.color()), skill.name()), lore), null, page.resources().icon(skill.icon(), page.kit(), false));
-    page.name(role + ".name", PackLabels.coloured(PackInk.of(skill.color()), skill.name()));
+    page.put(page.layout().slot(role), PageBuilder.icon(skill.icon(), PackLabels.coloured(SkillInk.of(skill.color()), skill.name()), lore), null, page.resources().icon(skill.icon(), page.kit(), false));
+    page.name(role + ".name", PackLabels.coloured(SkillInk.of(skill.color()), skill.name()));
     page.text(role + ".role", title);
   }
 

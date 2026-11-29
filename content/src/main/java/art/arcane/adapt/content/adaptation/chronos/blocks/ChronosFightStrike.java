@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.chronos.blocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -39,7 +40,7 @@ public class ChronosFightStrike extends StrikeBlock<ChronosFightStrike.Config> {
         return;
       }
       ChronosRoot.root(target, ticks, amplifier);
-      fx(target.location().add(0D, 0.8D, 0D), FxPriority.COMBAT)
+      fx(target.location().add(0D, 0.8D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
           .particle(Particles.REVERSE_PORTAL, 14, 0D, 0D, 0D, 0.35D, 0.02D);
     });
     return scheduled ? Outcome.lasting(target, ticks) : Outcome.MISSED;

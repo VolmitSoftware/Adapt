@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -106,7 +107,7 @@ public class AxeCraftLogSwap extends SimpleAdaptation<AxeCraftLogSwap.Config> {
     if (e.recipeKind() == CraftItemEvent.RecipeKind.SHAPELESS && recipe != null
         && recipe.namespace().equals("adapt") && recipe.path().startsWith("axe-swap")) {
       addStat(p, "axe.log-swap.conversions", 1);
-      fx(p.location().add(0.0D, 1.0D, 0.0D), FxPriority.TRANSITION)
+      fx(p.location().add(0.0D, 1.0D, 0.0D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .particle(Particles.VILLAGER_HAPPY, 8, 0.0D, 0.0D, 0.0D, 0.4D, 0.02D)
           .dustBurst(4, 0.3D, 1.0F)
           .chord(Sounds.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES, 0.6F, 1.2F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);

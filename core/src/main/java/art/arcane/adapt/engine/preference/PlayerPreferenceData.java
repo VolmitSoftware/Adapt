@@ -6,6 +6,32 @@ import java.util.Map;
 public final class PlayerPreferenceData {
   private volatile Map<String, Map<String, String>> adaptations = Map.of();
   private volatile Map<String, Map<String, String>> skills = Map.of();
+  private volatile Map<String, String> player = Map.of();
+
+  /** A player-wide choice, such as {@link AestheticEffects#PREFERENCE}; null when none is saved. */
+  public String getPlayer(String preferenceId) {
+    Map<String, String> current = player;
+    return current == null ? null : current.get(preferenceId);
+  }
+
+  public void setPlayer(String preferenceId, String value) {
+    Map<String, String> current = player;
+    Map<String, String> updated = current == null ? new LinkedHashMap<>() : new LinkedHashMap<>(current);
+    updated.put(preferenceId, value);
+    player = Map.copyOf(updated);
+  }
+
+  /** Forgets one player-wide choice; false when none was saved. */
+  public boolean removePlayer(String preferenceId) {
+    Map<String, String> current = player;
+    if (current == null || !current.containsKey(preferenceId)) {
+      return false;
+    }
+    Map<String, String> updated = new LinkedHashMap<>(current);
+    updated.remove(preferenceId);
+    player = Map.copyOf(updated);
+    return true;
+  }
 
   public String getSkill(String skillId, String preferenceId) {
     Map<String, Map<String, String>> current = skills;

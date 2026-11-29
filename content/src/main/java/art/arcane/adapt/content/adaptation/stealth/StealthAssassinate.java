@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -94,8 +95,8 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
             .visibility(AdvancementVisibility.VANILLA)
             .build())
         .build());
-    registerMilestone("challenge_stealth_assassinate_50", "stealth.get().assassinate.executions", 50, 500);
-    registerMilestone("challenge_stealth_assassinate_500", "stealth.get().assassinate.executions", 500, 2000);
+    registerMilestone("challenge_stealth_assassinate_50", "stealth.assassinate.executions", 50, 500);
+    registerMilestone("challenge_stealth_assassinate_500", "stealth.assassinate.executions", 500, 2000);
   }
 
   static double computeHealthCap(double base, double factor, double percent) {
@@ -177,16 +178,16 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
     cooldowns.mark(id, cooldown);
     AbilityDamage.fix(e, computeStrike(weaponDamage(attacker), getMultiplier(combat.level()), getConfig().maxDamage));
     xp(attacker, getConfig().xpOnExecution);
-    addStat(attacker, "stealth.get().assassinate.executions", 1);
+    addStat(attacker, "stealth.assassinate.executions", 1);
 
     Loc center = target.location().add(0, 1.0D, 0);
-    fx(center, FxPriority.COMBAT)
+    fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
         .burst(Particles.CRIT, 16, 0.35D)
         .particle(Particles.DAMAGE_INDICATOR, 6, 0, 0, 0, 0.25D, 0.05D)
         .burst(Particles.SMOKE, 8, 0.3D)
         .dustBurst(ASSASSINATE_PURPLE, 8, 0.4D, 1.2F)
         .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 1F, 0.6F, Sounds.ITEM_TRIDENT_HIT, 0.5F, 0.7F, Sounds.BLOCK_SCULK_SHRIEKER_SHRIEK, 0.3F, 1.6F);
-    timeline(target.location()).duration(5).priority(FxPriority.COMBAT).cullRadius(28)
+    timeline(target.location(), FxKind.AESTHETIC, attacker).duration(5).priority(FxPriority.COMBAT).cullRadius(28)
         .frame((fx, tick, progress) -> {
           fx.ring(Particles.SOUL, 1.4D - (1.1D * progress), 12, 0.2D);
           if (tick == 0) {

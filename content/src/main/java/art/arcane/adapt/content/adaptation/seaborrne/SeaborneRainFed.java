@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -131,7 +132,7 @@ public class SeaborneRainFed extends SimpleAdaptation<SeaborneRainFed.Config> {
     }
     if (!feed.shown) {
       feed.shown = true;
-      fx(player.location().add(0D, 1.2D, 0D), FxPriority.AMBIENT)
+      fx(player.location().add(0D, 1.2D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
           .particle(Particles.SPLASH, 6, 0D, 0.3D, 0D, 0.3D, 0.05D)
           .sound(Sounds.ENTITY_GENERIC_EAT, 0.25F, 1.6F);
     }

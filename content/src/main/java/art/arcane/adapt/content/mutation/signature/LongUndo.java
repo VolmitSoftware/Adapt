@@ -76,7 +76,7 @@ public final class LongUndo extends Signature<LongUndo.Config> {
         });
     if (!started) {
       HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.upgrade.architect.wrecking_hand.nothing_to_undo").resolve());
-      ChronosSoundFX.playClockReject(player);
+      ChronosSoundFX.playClockReject(this, player);
       SignatureKit.refuse(player);
       return Outcome.MISSED;
     }

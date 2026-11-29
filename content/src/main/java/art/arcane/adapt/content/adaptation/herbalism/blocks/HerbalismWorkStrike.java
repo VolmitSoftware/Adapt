@@ -74,7 +74,7 @@ public class HerbalismWorkStrike extends StrikeBlock<HerbalismWorkStrike.Config>
     block.setState(next, true);
     XpProvenance.recordBonemeal(block);
     BlockStateRef grown = block.state();
-    HerbalismGrowthAura.growFx(this, block, grown.age() >= 0 && grown.age() >= grown.maxAge());
+    HerbalismGrowthAura.growFx(this, player, block, grown.age() >= 0 && grown.age() >= grown.maxAge());
     return true;
   }
 

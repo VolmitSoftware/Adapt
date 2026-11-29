@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(ROOT / 'bukkit' / 'src' / 'test' / 'demo'))
 import studio
 
-INSTANCE: str = 'AdaptDemoStudio'
+INSTANCE: str = 'AdaptFootage-1'
 OVERWORLD: str = 'iris:adapt_demo'
 NETHER: str = 'minecraft:the_nether'
 TOKEN: str = '5f' * 24
@@ -49,7 +49,7 @@ class PrismLaunchTest(unittest.TestCase):
             return mock.MagicMock()
 
         with mock.patch.object(studio.subprocess, 'Popen', side_effect=start) as popen:
-            studio.launch_prism(['/launcher', '--launch', INSTANCE], INSTANCE, TOKEN, mock.MagicMock(), log, watch=0.3, poll=0.01)
+            studio.launch_prism(['/launcher', '--launch', INSTANCE], INSTANCE, TOKEN, log, watch=0.3, poll=0.01)
         return popen
 
     def test_rejected_launch_is_retried_once(self) -> None:
@@ -91,7 +91,7 @@ class PrismLaunchTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             log = Path(tmp) / 'PrismLauncher-0.log'
             log.write_text('')
-            popen = self.launch(log, [REJECTED.replace(INSTANCE, INSTANCE + '-2')])
+            popen = self.launch(log, [REJECTED.replace(INSTANCE, 'AdaptFootage-12')])
         self.assertEqual(popen.call_count, 1)
 
     def test_launch_of_another_lane_does_not_end_the_watch(self) -> None:
@@ -129,7 +129,7 @@ class PrismLaunchTest(unittest.TestCase):
                 return mock.MagicMock()
 
             with mock.patch.object(studio.subprocess, 'Popen', side_effect=start) as popen:
-                studio.launch_prism(['/launcher'], INSTANCE, TOKEN, mock.MagicMock(), log, watch=0.3, poll=0.01)
+                studio.launch_prism(['/launcher'], INSTANCE, TOKEN, log, watch=0.3, poll=0.01)
         self.assertEqual(popen.call_count, 2)
 
     @unittest.skipUnless(hasattr(os, 'killpg'), 'Process groups require POSIX')
@@ -141,7 +141,7 @@ folder = Path(sys.argv[1])
 log = folder / 'launcher.log'
 if sys.argv[2] == 'retry' and not (folder / 'rejected').exists():
     (folder / 'rejected').touch()
-    log.write_text('"AdaptDemoStudio" resolves to nothing\nFound instance ID "AdaptDemoStudio"\n')
+    log.write_text('"AdaptFootage-1" resolves to nothing\nFound instance ID "AdaptFootage-1"\n')
     sys.exit(0)
 (folder / 'ready').write_text(str(os.getpid()))
 with log.open('a') as handle:
@@ -159,9 +159,8 @@ from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 import studio
 folder = Path(sys.argv[2])
-with (folder / 'launcher.log').open('a') as sink:
-    child = studio.launch_prism([sys.executable, str(folder / 'launcher.py'), str(folder), sys.argv[3]],
-        'AdaptDemoStudio', 'accepted', sink, folder / 'launcher.log', watch=1, poll=0.01)
+child = studio.launch_prism([sys.executable, str(folder / 'launcher.py'), str(folder), sys.argv[3]],
+    'AdaptFootage-1', 'accepted', folder / 'launcher.log', watch=1, poll=0.01)
 (folder / 'child').write_text(str(child.pid))
 time.sleep(8)
 '''
@@ -418,7 +417,7 @@ class IrisJarTest(unittest.TestCase):
 class MultiplexorTest(unittest.TestCase):
     def test_default_is_the_sibling_workspace_of_the_checkout_parents(self) -> None:
         with mock.patch.dict(studio.os.environ, {'ADAPT_DEMO_MULTIPLEXOR': ''}):
-            self.assertEqual(studio.clientqa.multiplexor(), studio.ROOT.parent / 'ServerMultiplexor')
+            self.assertEqual(studio.clientqa.multiplexor(), studio.clientqa.CHECKOUT.parent / 'ServerMultiplexor')
 
     def test_environment_replaces_the_default(self) -> None:
         with mock.patch.dict(studio.os.environ, {'ADAPT_DEMO_MULTIPLEXOR': '/srv/[Minecraft Server]'}):
@@ -455,25 +454,111 @@ class ClientBuildTest(unittest.TestCase):
         self.assertEqual(self.build({'ADAPT_DEMO_GRADLE_ARGS': ''}).call_args.args[0], ['./gradlew', 'build', 'prepareGameplay'])
 
 
-class GradleArgumentsTest(unittest.TestCase):
-    def build(self, command: list[str], environment: dict[str, str]) -> list[str]:
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(studio.os.environ, environment), \
-                mock.patch.object(studio.subprocess, 'run') as run:
-            demo = studio.Studio(Path(tmp) / 'out', skip_build=True)
+class GradleCommandTest(unittest.TestCase):
+    def command(self, environment: dict[str, str], *tasks: str, wrapper: str = './gradlew') -> list[str]:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(studio.os.environ, environment), mock.patch.object(studio, 'LOCKS', Path(tmp) / 'locks'):
+            return studio.gradle_command(*tasks, wrapper=wrapper)
+
+    def test_the_call_runs_under_the_shared_lock_without_a_daemon_and_offline(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(studio.os.environ, {'ADAPT_DEMO_GRADLE_LOCK': '', 'ADAPT_DEMO_GRADLE_ARGS': ''}), \
+                mock.patch.object(studio, 'LOCKS', Path(tmp) / 'locks'):
+            command: list[str] = studio.gradle_command('prepareGameplay')
+            created: bool = (Path(tmp) / 'locks').is_dir()
+        self.assertEqual(command, ['lockf', '-k', str(Path(tmp) / 'locks' / 'gradle.lock'), './gradlew', '--no-daemon', '--offline', 'prepareGameplay'])
+        self.assertTrue(created)
+
+    def test_the_lock_file_can_be_replaced_by_the_environment(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            lock: Path = Path(tmp) / 'shared' / 'gradle.lock'
+            command: list[str] = self.command({'ADAPT_DEMO_GRADLE_LOCK': str(lock), 'ADAPT_DEMO_GRADLE_ARGS': ''}, 'build')
+            created: bool = lock.parent.is_dir()
+        self.assertEqual(command[:3], ['lockf', '-k', str(lock)])
+        self.assertTrue(created)
+
+    def test_extra_arguments_follow_the_tasks(self) -> None:
+        pins: str = '-PlocalIrisDirectory=/work/iris -PlocalVolmLibDirectory="/work/volm lib"'
+        command: list[str] = self.command({'ADAPT_DEMO_GRADLE_LOCK': '', 'ADAPT_DEMO_GRADLE_ARGS': pins}, '-p', '.', 'shadowJar', wrapper='../../gradlew')
+        self.assertEqual(command[3:], ['../../gradlew', '--no-daemon', '--offline', '-p', '.', 'shadowJar', '-PlocalIrisDirectory=/work/iris',
+                                       '-PlocalVolmLibDirectory=/work/volm lib'])
+
+
+class StudioBuildTest(unittest.TestCase):
+    def test_the_command_runs_in_the_given_folder_and_logs_to_the_output(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(studio.subprocess, 'run') as run:
+            demo: studio.Studio = studio.Studio(Path(tmp) / 'out', skip_build=True)
             demo.output.mkdir()
-            demo.build(command, 'build.log')
-        return run.call_args.args[0]
+            demo.build(['bash', 'build.sh'], Path(tmp), 'client-build.log')
+            logged: bool = (demo.output / 'client-build.log').is_file()
+        self.assertEqual(run.call_args.args[0], ['bash', 'build.sh'])
+        self.assertEqual(run.call_args.kwargs['cwd'], Path(tmp))
+        self.assertTrue(run.call_args.kwargs['check'])
+        self.assertNotIn('GIT_CONFIG_COUNT', run.call_args.kwargs['env'])
+        self.assertTrue(logged)
 
-    def test_extra_arguments_follow_every_gradle_command(self) -> None:
-        pins = '-PlocalIrisDirectory=/work/iris -PlocalVolmLibDirectory="/work/volm lib"'
-        self.assertEqual(self.build(['./gradlew', 'build', 'prepareGameplay'], {'ADAPT_DEMO_GRADLE_ARGS': pins}),
-                         ['./gradlew', 'build', 'prepareGameplay', '-PlocalIrisDirectory=/work/iris', '-PlocalVolmLibDirectory=/work/volm lib'])
 
-    def test_other_commands_are_left_alone(self) -> None:
-        self.assertEqual(self.build(['bash', 'build.sh'], {'ADAPT_DEMO_GRADLE_ARGS': '-Pnope=1'}), ['bash', 'build.sh'])
+class AuthenticateTest(unittest.TestCase):
+    def test_the_server_goes_online_and_the_footage_marker_is_written(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            server: Path = Path(tmp)
+            (server / 'server.properties').write_text('server-port=52000\nonline-mode=false\nmotd=x\n')
+            studio.authenticate(server)
+            properties: str = (server / 'server.properties').read_text()
+            marker: bool = (server / studio.FOOTAGE_MARKER).is_file()
+        self.assertEqual(properties, 'server-port=52000\nmotd=x\nonline-mode=true\n')
+        self.assertTrue(marker)
 
-    def test_unset_arguments_leave_the_gradle_command_unchanged(self) -> None:
-        self.assertEqual(self.build(['./gradlew', 'build', 'prepareGameplay'], {'ADAPT_DEMO_GRADLE_ARGS': ''}), ['./gradlew', 'build', 'prepareGameplay'])
+    def test_a_properties_file_without_the_key_gets_it_once(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'server.properties').write_text('server-port=52000\n')
+            studio.authenticate(Path(tmp))
+            studio.authenticate(Path(tmp))
+            properties: str = (Path(tmp) / 'server.properties').read_text()
+        self.assertEqual(properties, 'server-port=52000\nonline-mode=true\n')
+
+    def test_the_marker_name_is_the_one_the_fixture_looks_for(self) -> None:
+        self.assertEqual(studio.FOOTAGE_MARKER, '.adapt-footage')
+
+
+class ViaJarsTest(unittest.TestCase):
+    def test_both_jars_are_returned_in_order(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ('ViaVersion.jar', 'ViaBackwards.jar'):
+                (Path(tmp) / name).write_text('jar')
+            self.assertEqual(studio.via_jars(Path(tmp)), [Path(tmp) / 'ViaVersion.jar', Path(tmp) / 'ViaBackwards.jar'])
+
+    def test_missing_jars_are_named_with_the_folder(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'ViaVersion.jar').write_text('jar')
+            with self.assertRaisesRegex(RuntimeError, 'Missing ViaBackwards.jar in ' + str(Path(tmp))):
+                studio.via_jars(Path(tmp))
+
+    def test_the_default_folder_is_under_the_demo_build_output(self) -> None:
+        self.assertEqual(studio.VIA_FOLDER, studio.ROOT / 'build' / 'demo' / 'via')
+
+
+class AdaptModTest(unittest.TestCase):
+    def test_the_newest_fabric_jar_of_the_client_version_wins(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            libs: Path = Path(tmp) / 'adapters' / 'fabric' / 'build' / studio.CLIENT_VERSION / 'libs'
+            libs.mkdir(parents=True)
+            older: Path = libs / 'Adapt v1.0.jar'
+            newer: Path = libs / 'Adapt v1.1.jar'
+            older.write_text('old')
+            newer.write_text('new')
+            os.utime(older, (10, 10))
+            os.utime(newer, (20, 20))
+            (libs / 'Adapt-sources.jar').write_text('sources')
+            with mock.patch.object(studio, 'ROOT', Path(tmp)):
+                self.assertEqual(studio.adapt_mod(), newer)
+
+    def test_a_missing_build_names_the_gradle_property_to_build_with(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(studio, 'ROOT', Path(tmp)):
+            with self.assertRaisesRegex(RuntimeError, 'No Adapt Fabric ' + studio.CLIENT_VERSION + ' jar; build adapters/fabric with -PminecraftVersion='
+                                                      + studio.CLIENT_VERSION):
+                studio.adapt_mod()
+
+    def test_the_client_and_server_versions_differ_so_via_is_needed(self) -> None:
+        self.assertEqual((studio.CLIENT_VERSION, studio.SERVER_VERSION), ('26.2', '26.3'))
 
 
 ADAPT_TOML: str = ('# Shows aggregated skill XP gains on the action bar.\nactionbarNotifyXp = true\nactionbarXpDurationMillis = 1500\n'
@@ -494,7 +579,7 @@ class StudioRestartTest(unittest.TestCase):
             (demo.server / 'logs').mkdir(parents=True)
             (demo.server / 'logs' / 'latest.log').write_text('Deferred recipe registration completed\n')
             config = demo.server / 'plugins' / 'Adapt' / 'adapt.toml'
-            discovery = demo.server / 'plugins' / 'Adapt' / 'skills' / 'discovery.toml'
+            discovery = demo.server / 'plugins' / 'Adapt' / 'skills' / 'adapt' / 'discovery.toml'
             discovery.parent.mkdir(parents=True)
             config.write_text(ADAPT_TOML)
             discovery.write_text(DISCOVERY_TOML)
@@ -711,9 +796,9 @@ class ModelsCacheRunTest(unittest.TestCase):
         (demo.jars / studio.ADAPT_JAR).write_bytes(jar_bytes)
         demo.server = root / 'server'
         adapt: Path = demo.server / 'plugins' / 'Adapt'
-        (adapt / 'skills').mkdir(parents=True)
+        (adapt / 'skills' / 'adapt').mkdir(parents=True)
         (adapt / 'adapt.toml').write_text(ADAPT_TOML)
-        (adapt / 'skills' / 'discovery.toml').write_text(DISCOVERY_TOML)
+        (adapt / 'skills' / 'adapt' / 'discovery.toml').write_text(DISCOVERY_TOML)
         return demo
 
     def restart(self, demo: studio.Studio) -> str | None:
@@ -837,9 +922,9 @@ class StudioRestartWaitTest(unittest.TestCase):
             demo.server_name = 'adapt-demo-1'
             demo.server = root / 'server'
             adapt: Path = demo.server / 'plugins' / 'Adapt'
-            (adapt / 'skills').mkdir(parents=True)
+            (adapt / 'skills' / 'adapt').mkdir(parents=True)
             (adapt / 'adapt.toml').write_text(ADAPT_TOML)
-            (adapt / 'skills' / 'discovery.toml').write_text(DISCOVERY_TOML)
+            (adapt / 'skills' / 'adapt' / 'discovery.toml').write_text(DISCOVERY_TOML)
             with mock.patch.object(studio.clientqa, 'mux', side_effect=mux), mock.patch.object(studio, 'process_alive', side_effect=process_alive), \
                     mock.patch.object(studio.clientqa, 'wait_server', side_effect=lambda server: events.append('wait')):
                 demo.restart_server('agility')
@@ -948,20 +1033,20 @@ class StudioStopTest(unittest.TestCase):
             patcher = mock.patch(name, new_callable=io.StringIO)
             setattr(self, name.split('.')[1], patcher.start())
             self.addCleanup(patcher.stop)
-        locks = tempfile.TemporaryDirectory()
-        self.addCleanup(locks.cleanup)
-        patcher = mock.patch.object(studio, 'LOCKS', Path(locks.name))
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root: Path = Path(folder.name)
+        for patcher in (mock.patch.object(studio, 'LOCKS', self.root / 'locks'), mock.patch.object(studio.footage_client, 'INSTANCES', self.root / 'instances'),
+                        mock.patch.object(studio.clientqa, 'client_processes', return_value=[])):
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
-    def make_studio(self, root: Path) -> studio.Studio:
-        demo = studio.Studio(root / 'out', skip_build=True)
-        demo.output.mkdir()
-        demo.instance = root / 'AdaptDemoStudio'
-        demo.game = demo.instance / '.minecraft'
-        (demo.game / 'logs').mkdir(parents=True)
+    def make_studio(self, keep_client: bool = False) -> studio.Studio:
+        demo = studio.Studio(self.root / 'out', skip_build=True, keep_client=keep_client)
+        demo.output.mkdir(exist_ok=True)
+        (demo.game / 'logs').mkdir(parents=True, exist_ok=True)
         (demo.game / 'logs' / 'latest.log').write_text('[Render thread/INFO]: Stopping!\n')
-        (demo.instance / 'instance.cfg').write_text('[General]\nJvmArgs=-Dadapt.qa.port=1 -Dadapt.qa.token=' + demo.token + ' -Dadapt.qa.output="/x"\n')
+        (demo.instance / 'instance.cfg').write_text('[General]\nname=Adapt Footage 1\n')
         demo.launched_client = True
         return demo
 
@@ -969,96 +1054,115 @@ class StudioStopTest(unittest.TestCase):
         with mock.patch.object(studio.clientqa, 'shutdown_client', return_value=shutdown):
             return demo.stop()
 
-    def test_stop_keeps_the_instance_and_collects_the_client_log(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            demo = self.make_studio(Path(tmp))
-            before = (demo.instance / 'instance.cfg').read_text()
-            errors = self.stop(demo, [])
-            kept = demo.instance.is_dir()
-            after = (demo.instance / 'instance.cfg').read_text()
-            log = (demo.output / 'logs' / (demo.suffix + '-client.log')).read_text()
+    def test_stop_collects_the_client_log_and_deletes_the_copy(self) -> None:
+        demo: studio.Studio = self.make_studio()
+        errors: list[str] = self.stop(demo, [])
+        log: str = (demo.output / 'logs' / (demo.suffix + '-client.log')).read_text()
         self.assertEqual(errors, [])
-        self.assertTrue(kept)
-        self.assertEqual(after, before)
+        self.assertFalse(demo.instance.exists())
         self.assertIn('Stopping!', log)
 
-    def test_shutdown_errors_are_returned_and_the_instance_is_kept(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            demo = self.make_studio(Path(tmp))
-            errors = self.stop(demo, ['Owned Minecraft client process remains live'])
-            kept = demo.instance.is_dir()
-        self.assertTrue(kept)
+    def test_keep_client_leaves_the_copy_in_place(self) -> None:
+        demo: studio.Studio = self.make_studio(keep_client=True)
+        errors: list[str] = self.stop(demo, [])
+        self.assertEqual(errors, [])
+        self.assertTrue((demo.instance / 'instance.cfg').is_file())
+
+    def test_shutdown_errors_are_returned(self) -> None:
+        demo: studio.Studio = self.make_studio()
+        errors: list[str] = self.stop(demo, ['Owned Minecraft client process remains live'])
         self.assertEqual(errors, ['Owned Minecraft client process remains live'])
 
-    def test_unlaunched_client_is_left_alone(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            demo = self.make_studio(Path(tmp))
-            demo.launched_client = False
-            with mock.patch.object(studio.clientqa, 'shutdown_client') as shutdown:
-                errors = demo.stop()
-            copied = (demo.output / 'logs').exists()
+    def test_a_copy_that_cannot_be_deleted_is_reported(self) -> None:
+        demo: studio.Studio = self.make_studio()
+        with mock.patch.object(studio.footage_client, 'delete', side_effect=RuntimeError('AdaptFootage-1 is still running; not deleting it')):
+            errors: list[str] = self.stop(demo, [])
+        self.assertEqual(errors, ["Client copy cleanup: RuntimeError('AdaptFootage-1 is still running; not deleting it')"])
+        self.assertTrue(demo.instance.exists())
+
+    def test_unlaunched_client_is_not_shut_down_and_has_no_copy_to_delete(self) -> None:
+        demo: studio.Studio = self.make_studio()
+        demo.launched_client = False
+        shutil.rmtree(demo.instance)
+        with mock.patch.object(studio.clientqa, 'shutdown_client') as shutdown:
+            errors: list[str] = demo.stop()
         self.assertEqual(errors, [])
         shutdown.assert_not_called()
-        self.assertFalse(copied)
+        self.assertFalse((demo.output / 'logs').exists())
 
     def test_every_run_keeps_its_own_server_and_client_logs(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root: Path = Path(tmp)
-            suffixes: list[str] = []
-            first: studio.Studio = self.make_studio(root)
-            for run in ('first', 'second'):
-                demo: studio.Studio = first if run == 'first' else studio.Studio(root / 'out', skip_build=True)
-                demo.instance = first.instance
-                demo.game = first.game
-                demo.launched_client = True
-                demo.server = root / ('server-' + run)
-                (demo.server / 'logs').mkdir(parents=True)
-                (demo.server / 'logs' / 'latest.log').write_text('server ' + run + '\n')
-                (demo.game / 'logs' / 'latest.log').write_text('client ' + run + '\n')
-                demo.created_server = True
-                with mock.patch.object(studio.clientqa, 'mux', return_value='') as mux:
-                    self.assertEqual(self.stop(demo, []), [])
-                self.assertEqual([call.args[:2] for call in mux.call_args_list], [('runtime', 'stop'), ('instance', 'delete')])
-                suffixes.append(demo.suffix)
-            logs: Path = root / 'out' / 'logs'
-            names: list[str] = sorted(path.name for path in logs.iterdir())
-            contents: list[str] = [(logs / (suffix + '-' + kind + '.log')).read_text() for suffix in suffixes for kind in ('server', 'client')]
-            overwritten: bool = (root / 'out' / 'server.log').exists() or (root / 'out' / 'client.log').exists()
+        suffixes: list[str] = []
+        for run in ('first', 'second'):
+            demo: studio.Studio = self.make_studio()
+            demo.server = self.root / ('server-' + run)
+            (demo.server / 'logs').mkdir(parents=True)
+            (demo.server / 'logs' / 'latest.log').write_text('server ' + run + '\n')
+            (demo.game / 'logs' / 'latest.log').write_text('client ' + run + '\n')
+            demo.created_server = True
+            with mock.patch.object(studio.clientqa, 'mux', return_value='') as mux:
+                self.assertEqual(self.stop(demo, []), [])
+            self.assertEqual([call.args[:2] for call in mux.call_args_list], [('runtime', 'stop'), ('instance', 'delete')])
+            suffixes.append(demo.suffix)
+        logs: Path = self.root / 'out' / 'logs'
+        names: list[str] = sorted(path.name for path in logs.iterdir())
+        contents: list[str] = [(logs / (suffix + '-' + kind + '.log')).read_text() for suffix in suffixes for kind in ('server', 'client')]
         self.assertNotEqual(suffixes[0], suffixes[1])
         self.assertEqual(names, sorted(suffix + '-' + kind + '.log' for suffix in suffixes for kind in ('server', 'client')))
         self.assertEqual(contents, ['server first\n', 'client first\n', 'server second\n', 'client second\n'])
-        self.assertFalse(overwritten)
 
     def test_run_suffix_names_the_server_and_the_logs(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            demo: studio.Studio = self.make_studio(Path(tmp))
-        self.assertEqual(demo.server_name, 'adapt-demo-' + demo.suffix)
+        demo: studio.Studio = self.make_studio()
+        self.assertEqual(demo.server_name, 'adapt-footage-1-' + demo.suffix)
         self.assertEqual(demo.log_path('server'), demo.output / 'logs' / (demo.suffix + '-server.log'))
 
     def test_cleanup_errors_are_returned_not_printed(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            demo = self.make_studio(Path(tmp))
-            demo.created_server = True
-            with mock.patch.object(studio.clientqa, 'mux', side_effect=RuntimeError('Multiplexor runtime stop failed')):
-                errors = self.stop(demo, [])
-        self.assertEqual(errors, ["Server cleanup: RuntimeError('Multiplexor runtime stop failed')"])
+        demo: studio.Studio = self.make_studio()
+        demo.created_server = True
+        with mock.patch.object(studio.clientqa, 'mux', side_effect=RuntimeError('Multiplexor runtime stop failed')):
+            errors: list[str] = self.stop(demo, [])
+        self.assertEqual(errors, ["Graceful stop failed, forcing: RuntimeError('Multiplexor runtime stop failed')",
+                                  "Server cleanup: RuntimeError('Multiplexor runtime stop failed')"])
         self.assertEqual(self.stderr.getvalue(), '')
 
-    def test_running_studio_client_blocks_a_second_launch(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            demo = self.make_studio(Path(tmp))
-            demo.launched_client = False
-            with mock.patch.object(studio.clientqa, 'client_processes', return_value=[4242]), \
-                    mock.patch.object(studio.clientqa, 'prepare_instance') as prepare:
-                with self.assertRaisesRegex(RuntimeError, 'AdaptDemoStudio is already running'):
-                    demo.launch_client([])
-        prepare.assert_not_called()
+    def test_a_graceful_stop_timeout_forces_the_stop_and_still_deletes(self) -> None:
+        demo: studio.Studio = self.make_studio()
+        demo.created_server = True
+        calls: list[tuple[str, ...]] = []
+
+        def fake_mux(*arguments: str) -> str:
+            calls.append(arguments)
+            if '--graceful' in arguments:
+                raise subprocess.TimeoutExpired(['start.sh'], 180)
+            return ''
+
+        with mock.patch.object(studio.clientqa, 'mux', side_effect=fake_mux):
+            self.stop(demo, [])
+        self.assertIn(('runtime', 'stop', demo.server_name, '--force'), calls)
+        self.assertIn(('instance', 'delete', demo.server_name), calls)
+
+    def test_the_watchdog_stops_and_reports_before_the_copy_goes(self) -> None:
+        demo: studio.Studio = self.make_studio()
+        demo.watchdog = mock.MagicMock(restored=3, killed=[], longest=0.25)
+        watchdog: mock.MagicMock = demo.watchdog
+        self.stop(demo, [])
+        watchdog.stop.assert_called_once_with()
+        self.assertIsNone(demo.watchdog)
+        self.assertIn('[FOCUS] gave the front back 3 times, longest 0.25 s; killed 0 foreground clients', self.stdout.getvalue())
+
+    def test_a_running_footage_client_blocks_a_second_launch(self) -> None:
+        demo: studio.Studio = self.make_studio()
+        demo.launched_client = False
+        with mock.patch.object(studio.clientqa, 'client_processes', return_value=[4242]), mock.patch.object(studio.footage_client, 'create') as create:
+            with self.assertRaisesRegex(RuntimeError, 'AdaptFootage-1 is already running'):
+                demo.launch_client([])
+        create.assert_not_called()
         self.assertFalse(demo.launched_client)
 
 
 class StudioWarmUpTest(unittest.TestCase):
     def test_warm_up_places_the_actor_on_the_plate_and_waits_client_ticks(self) -> None:
         demo = studio.Studio(Path('/tmp/unused'), skip_build=True)
+        demo.actor = 'Magic_Psycho'
         demo.rcon = mock.MagicMock()
         demo.bridge = mock.MagicMock()
         ticks: list[int] = [1000, 1100, 1399, 1400]
@@ -1068,34 +1172,65 @@ class StudioWarmUpTest(unittest.TestCase):
         self.assertEqual([call.args[0] for call in demo.rcon.command.call_args_list], ['adaptqa demo set arena', 'adaptqa demo actor Magic_Psycho'])
         self.assertEqual(ticks, [])
 
-
-    def test_warm_up_places_a_running_opponent_at_its_start(self) -> None:
+    def test_warm_up_places_whichever_player_the_client_joined_as(self) -> None:
         demo = studio.Studio(Path('/tmp/unused'), skip_build=True)
+        demo.actor = 'Somebody_Else'
         demo.rcon = mock.MagicMock()
         demo.bridge = mock.MagicMock()
-        demo.opponent_bridge = mock.MagicMock()
         demo.bridge.state.return_value = {'ticks': 1000}
         with mock.patch.object(studio.time, 'sleep'), mock.patch.object(studio, 'WARM_UP_TICKS', 0), mock.patch('sys.stdout', new_callable=io.StringIO):
             demo.warm_up()
-        self.assertEqual([call.args[0] for call in demo.rcon.command.call_args_list],
-                         ['adaptqa demo set arena', 'adaptqa demo actor Magic_Psycho', 'adaptqa demo actor AQAOpponent opponent'])
+        self.assertEqual([call.args[0] for call in demo.rcon.command.call_args_list], ['adaptqa demo set arena', 'adaptqa demo actor Somebody_Else'])
+
+
+class StudioActorTest(unittest.TestCase):
+    def studio_for(self, player: object, reply: str) -> studio.Studio:
+        demo = studio.Studio(Path('/tmp/unused'), skip_build=True)
+        demo.bridge = mock.MagicMock()
+        demo.bridge.state.return_value = {'player': player}
+        demo.rcon = mock.MagicMock()
+        demo.rcon.command.return_value = reply
+        return demo
+
+    def test_the_actor_is_the_player_the_client_joined_as_and_the_fixture_agrees(self) -> None:
+        demo: studio.Studio = self.studio_for('Magic_Psycho', 'ADAPT_QA DEMO STUDIO_ACTOR Magic_Psycho')
+        with mock.patch('sys.stdout', new_callable=io.StringIO) as stdout:
+            self.assertEqual(demo.studio_actor(), 'Magic_Psycho')
+        demo.rcon.command.assert_called_once_with('adaptqa demo studio-actor')
+        self.assertIn('[ACTOR] Magic_Psycho', stdout.getvalue())
+
+    def test_a_qa_named_or_missing_player_is_refused_before_asking_the_fixture(self) -> None:
+        for player in ('AQAOpponent', '', None):
+            with self.subTest(player=player):
+                demo: studio.Studio = self.studio_for(player, 'ADAPT_QA DEMO STUDIO_ACTOR none')
+                with self.assertRaisesRegex(RuntimeError, 'must join with the owner account'):
+                    demo.studio_actor()
+                demo.rcon.command.assert_not_called()
+
+    def test_a_fixture_that_claimed_someone_else_fails_the_start(self) -> None:
+        demo: studio.Studio = self.studio_for('Magic_Psycho', 'ADAPT_QA DEMO STUDIO_ACTOR Steve')
+        with self.assertRaisesRegex(RuntimeError, "took 'Steve' as the studio actor, but the client joined as 'Magic_Psycho'"):
+            demo.studio_actor()
+
+    def test_a_fixture_without_a_claim_fails_the_start(self) -> None:
+        demo: studio.Studio = self.studio_for('Magic_Psycho', 'ADAPT_QA DEMO STUDIO_ACTOR none')
+        with self.assertRaisesRegex(RuntimeError, "took 'none' as the studio actor"):
+            demo.studio_actor()
 
 
 class StudioIdentityTest(unittest.TestCase):
     ROOT: Path = Path(__file__).resolve().parents[5]
 
-    def test_the_filmed_client_is_magic_psycho(self) -> None:
-        self.assertEqual(studio.ACTOR, 'Magic_Psycho')
-
-    def test_the_real_client_qa_shares_the_studio_actor(self) -> None:
-        self.assertEqual(studio.clientqa.PLAYER, studio.ACTOR)
-
-    def test_the_fixture_scope_names_the_same_actor(self) -> None:
-        scope: str = (self.ROOT / 'bukkit' / 'src' / 'test' / 'gameplay' / 'fixture' / 'java' / 'art' / 'arcane' / 'adapt' / 'gameplay' / 'demo' / 'DemoScope.java').read_text()
-        self.assertIn('STUDIO_ACTOR = "' + studio.ACTOR + '"', scope)
+    def test_the_footage_clients_are_the_owner_account_so_no_actor_constant_exists(self) -> None:
+        self.assertFalse(hasattr(studio, 'ACTOR'))
 
     def test_the_opponent_keeps_the_qa_prefix(self) -> None:
         self.assertEqual(studio.OPPONENT, 'AQAOpponent')
+
+    def test_the_fixture_answers_the_studio_actor_command(self) -> None:
+        fixture: str = (self.ROOT / 'bukkit' / 'src' / 'test' / 'gameplay' / 'fixture' / 'java' / 'art' / 'arcane' / 'adapt' / 'gameplay'
+                        / 'AdaptGameplayFixture.java').read_text()
+        self.assertIn('case "studio-actor" -> "' + studio.STUDIO_ACTOR_REPLY + '"', fixture)
 
     def test_the_retired_actor_name_appears_nowhere_in_the_test_sources(self) -> None:
         retired: str = 'AQA' + 'Client262'
@@ -1132,7 +1267,7 @@ class StudioWarmTest(unittest.TestCase):
         self.addCleanup(output.cleanup)
         demo = studio.Studio(Path(output.name), skip_build=True)
         steps: mock.MagicMock = mock.MagicMock()
-        for name in ('prepare_jars', 'start_server', 'prepare_world', 'warm_items', 'launch_client', 'launch_opponent', 'warm_up', 'await_skin'):
+        for name in ('prepare_jars', 'start_server', 'prepare_world', 'warm_items', 'launch_client', 'warm_up', 'await_skin', 'export_skin'):
             setattr(demo, name, getattr(steps, name))
         demo.start('golemancy')
         names: list[str] = [call[0] for call in steps.mock_calls]
@@ -1143,111 +1278,57 @@ class StudioWarmTest(unittest.TestCase):
 class StudioStartTest(unittest.TestCase):
     MODS: list[Path] = [Path('/mods/fabric-api.jar')]
 
-    def start(self, opponent: bool, world: str | None = None) -> list[object]:
+    def demo(self) -> tuple[studio.Studio, mock.MagicMock]:
         output = tempfile.TemporaryDirectory()
         self.addCleanup(output.cleanup)
         demo = studio.Studio(Path(output.name), skip_build=True)
         steps: mock.MagicMock = mock.MagicMock()
         steps.prepare_jars.return_value = self.MODS
-        for name in ('prepare_jars', 'start_server', 'prepare_world', 'warm_items', 'launch_client', 'launch_opponent', 'warm_up', 'await_skin'):
+        for name in ('prepare_jars', 'start_server', 'prepare_world', 'warm_items', 'launch_client', 'warm_up', 'await_skin', 'export_skin',
+                     'verify_skin', 'launch_opponent'):
             setattr(demo, name, getattr(steps, name))
-        if world is None:
-            demo.start('agility', opponent=opponent)
-        else:
-            demo.start('agility', opponent=opponent, world=world)
-        return steps.mock_calls
+        locks: mock._patch = mock.patch.object(studio, 'LOCKS', Path(output.name) / 'locks')
+        locks.start()
+        self.addCleanup(locks.stop)
+        return demo, steps
 
-    def test_opponent_client_launches_only_when_asked(self) -> None:
-        self.assertEqual(self.start(False), [mock.call.prepare_jars(), mock.call.start_server('agility'), mock.call.prepare_world(OVERWORLD),
-                                             mock.call.warm_items('agility'), mock.call.launch_client(self.MODS), mock.call.warm_up(), mock.call.await_skin()])
+    def test_the_actor_client_joins_after_the_world_and_before_the_warm_up(self) -> None:
+        demo, steps = self.demo()
+        demo.start('agility')
+        self.assertEqual(steps.mock_calls, [mock.call.prepare_jars(), mock.call.start_server('agility'), mock.call.prepare_world(OVERWORLD),
+                                            mock.call.warm_items('agility'), mock.call.launch_client(self.MODS), mock.call.warm_up(), mock.call.await_skin(),
+                                            mock.call.export_skin()])
+        self.assertFalse(demo.offline)
+        self.assertIsNone(demo.skin)
 
-    def test_opponent_client_joins_after_the_actor_and_before_the_warm_up(self) -> None:
-        self.assertEqual(self.start(True), [mock.call.prepare_jars(), mock.call.start_server('agility'), mock.call.prepare_world(OVERWORLD),
-                                            mock.call.warm_items('agility'), mock.call.launch_client(self.MODS), mock.call.launch_opponent(self.MODS), mock.call.warm_up(),
-                                            mock.call.await_skin()])
+    def test_the_world_of_the_sheet_is_plated(self) -> None:
+        demo, steps = self.demo()
+        demo.start('agility', world=NETHER)
+        self.assertIn(mock.call.prepare_world(NETHER), steps.mock_calls)
 
-    def test_world_of_the_sheet_is_plated_and_the_opponent_joins_it_the_same_way(self) -> None:
-        self.assertEqual(self.start(True, NETHER), [mock.call.prepare_jars(), mock.call.start_server('agility'), mock.call.prepare_world(NETHER),
-                                                    mock.call.warm_items('agility'), mock.call.launch_client(self.MODS), mock.call.launch_opponent(self.MODS), mock.call.warm_up(),
-                                                    mock.call.await_skin()])
+    def test_an_opponent_stage_checks_the_staged_skin_before_the_opponent_joins(self) -> None:
+        demo, steps = self.demo()
+        skin: Path = studio.skin_cache() / 'Magic_Psycho.json'
+        skin.parent.mkdir(parents=True)
+        skin.write_text('{}')
+        demo.start('agility', opponent=True)
+        self.assertEqual(steps.mock_calls, [mock.call.prepare_jars(), mock.call.start_server('agility'), mock.call.prepare_world(OVERWORLD),
+                                            mock.call.warm_items('agility'), mock.call.launch_client(self.MODS), mock.call.verify_skin(),
+                                            mock.call.launch_opponent(self.MODS), mock.call.warm_up()])
+        self.assertTrue(demo.offline)
+        self.assertEqual(demo.skin, skin)
 
+    def test_an_opponent_stage_without_a_cached_skin_fails_before_anything_is_built(self) -> None:
+        demo, steps = self.demo()
+        with self.assertRaisesRegex(RuntimeError, 'No cached skin in .*run one online footage batch first'):
+            demo.start('agility', opponent=True)
+        self.assertEqual(steps.mock_calls, [])
 
-class StudioOpponentStopTest(unittest.TestCase):
-    def setUp(self) -> None:
-        for name in ('sys.stdout', 'sys.stderr'):
-            patcher = mock.patch(name, new_callable=io.StringIO)
-            patcher.start()
-            self.addCleanup(patcher.stop)
-        locks = tempfile.TemporaryDirectory()
-        self.addCleanup(locks.cleanup)
-        patcher = mock.patch.object(studio, 'LOCKS', Path(locks.name))
-        patcher.start()
-        self.addCleanup(patcher.stop)
-
-    def make_studio(self, root: Path) -> studio.Studio:
-        demo = studio.Studio(root / 'out', skip_build=True)
-        demo.output.mkdir()
-        demo.instance = root / 'AdaptDemoStudio'
-        demo.game = demo.instance / '.minecraft'
-        demo.opponent_instance = root / 'AdaptDemoOpponent'
-        for game, line in ((demo.game, 'actor client\n'), (demo.opponent_instance / '.minecraft', 'opponent client\n')):
-            (game / 'logs').mkdir(parents=True)
-            (game / 'logs' / 'latest.log').write_text(line)
-        demo.bridge_port = 51001
-        demo.opponent_port = 51002
-        demo.opponent_bridge = mock.MagicMock()
-        demo.launched_client = True
-        demo.launched_opponent = True
-        return demo
-
-    def test_stop_quits_both_clients_and_keeps_both_logs(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            demo = self.make_studio(Path(tmp))
-            with mock.patch.object(studio.clientqa, 'shutdown_client', return_value=[]) as shutdown:
-                errors = demo.stop()
-            logs: Path = demo.output / 'logs'
-            actor_log: str = (logs / (demo.suffix + '-client.log')).read_text()
-            opponent_log: str = (logs / (demo.suffix + '-opponent.log')).read_text()
-            kept: bool = demo.opponent_instance.is_dir()
-        self.assertEqual(errors, [])
-        self.assertEqual([(call.args[0].url, call.args[0].token, call.args[1]) for call in shutdown.call_args_list],
-                         [('http://127.0.0.1:51001', demo.token, demo.instance), ('http://127.0.0.1:51002', demo.opponent_token, demo.opponent_instance)])
-        self.assertEqual((actor_log, opponent_log), ('actor client\n', 'opponent client\n'))
-        self.assertTrue(kept)
-        self.assertIsNone(demo.opponent_bridge)
-        self.assertFalse(demo.launched_opponent)
-
-    def test_opponent_shutdown_errors_name_the_opponent(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            demo = self.make_studio(Path(tmp))
-            outcomes: list[object] = [[], ['Owned Minecraft client process remains live']]
-            with mock.patch.object(studio.clientqa, 'shutdown_client', side_effect=lambda bridge, folder: outcomes.pop(0)):
-                errors = demo.stop()
-            with mock.patch.object(studio.clientqa, 'shutdown_client', side_effect=OSError('refused')):
-                demo.launched_opponent = True
-                failed = demo.stop()
-        self.assertEqual(errors, ['Opponent: Owned Minecraft client process remains live'])
-        self.assertEqual(failed, ["Opponent: Client shutdown: OSError('refused')"])
-
-    def test_unlaunched_opponent_is_left_alone(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            demo = self.make_studio(Path(tmp))
-            demo.launched_opponent = False
-            with mock.patch.object(studio.clientqa, 'shutdown_client', return_value=[]) as shutdown:
-                demo.stop()
-            copied: bool = (demo.output / 'logs' / (demo.suffix + '-opponent.log')).exists()
-        self.assertEqual([call.args[1] for call in shutdown.call_args_list], [demo.instance])
-        self.assertFalse(copied)
-
-    def test_both_launcher_logs_lose_both_tokens(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            demo = self.make_studio(Path(tmp))
-            for name in ('launcher.log', 'opponent-launcher.log'):
-                (demo.output / name).write_text('args ' + demo.token + ' ' + demo.opponent_token + '\n')
-            with mock.patch.object(studio.clientqa, 'shutdown_client', return_value=[]):
-                demo.stop()
-            texts: list[str] = [(demo.output / name).read_text() for name in ('launcher.log', 'opponent-launcher.log')]
-        self.assertEqual(texts, ['args [REDACTED] [REDACTED]\n', 'args [REDACTED] [REDACTED]\n'])
+    def test_only_gloss_is_accepted_as_a_required_plugin(self) -> None:
+        demo, steps = self.demo()
+        with self.assertRaisesRegex(ValueError, 'only Gloss'):
+            demo.start('agility', plugins=('Other',))
+        steps.prepare_jars.assert_not_called()
 
 
 class StudioWorldTest(unittest.TestCase):
@@ -1335,7 +1416,7 @@ class StudioWorldTest(unittest.TestCase):
                          ['adaptqa demo world minecraft:the_nether', 'adaptqa demo locate 1536 64', 'adaptqa demo locate 1536 64',
                           'adaptqa demo plate 64 -128'])
         self.assertEqual(demo.origin, (64.0, 41.0, -128.0))
-        self.assertEqual(json.loads(self.cache.read_text()), {'minecraft:the_nether:78264193:26.2': {'x': 64, 'z': -128, 'biome': 'minecraft:nether_wastes'}})
+        self.assertEqual(json.loads(self.cache.read_text()), {'minecraft:the_nether:78264193:26.3': {'x': 64, 'z': -128, 'biome': 'minecraft:nether_wastes'}})
         self.assertIn('[READY] World minecraft:the_nether plated at 64 41 -128 in minecraft:nether_wastes', self.stdout.getvalue())
 
     def test_overworld_site_is_never_used_for_the_nether(self) -> None:
@@ -1345,22 +1426,22 @@ class StudioWorldTest(unittest.TestCase):
         demo.prepare_world(NETHER)
         self.assertIn('adaptqa demo locate 1536 64', [call.args[0] for call in demo.rcon.command.call_args_list])
         self.assertEqual(json.loads(self.cache.read_text()), {'iris:adapt_demo:78264193:4013': {'x': -1280, 'z': 5120, 'biome': 'temperate/plains'},
-                                                              'minecraft:the_nether:78264193:26.2': {'x': 64, 'z': -128, 'biome': 'minecraft:nether_wastes'}})
+                                                              'minecraft:the_nether:78264193:26.3': {'x': 64, 'z': -128, 'biome': 'minecraft:nether_wastes'}})
 
     def test_cached_nether_site_is_plated_without_locating(self) -> None:
-        self.write_cache({'minecraft:the_nether:78264193:26.2': {'x': 64, 'z': -128, 'biome': 'minecraft:nether_wastes'},
+        self.write_cache({'minecraft:the_nether:78264193:26.3': {'x': 64, 'z': -128, 'biome': 'minecraft:nether_wastes'},
                           'iris:adapt_demo:78264193:4013': {'x': -1280, 'z': 5120, 'biome': 'temperate/plains'}})
         demo = self.studio_with(['ADAPT_QA DEMO WORLD minecraft:the_nether', 'ADAPT_QA DEMO PLATE 64 41 -128'])
         demo.prepare_world(NETHER)
         self.assertEqual([call.args[0] for call in demo.rcon.command.call_args_list], ['adaptqa demo world minecraft:the_nether', 'adaptqa demo plate 64 -128'])
         self.assertIn('[LOCATE] 64 -128 minecraft:nether_wastes from ' + str(self.cache), self.stdout.getvalue())
 
-    def test_nether_site_is_cached_under_the_game_version_without_an_iris_pack_version(self) -> None:
+    def test_nether_site_is_cached_under_the_server_version_without_an_iris_pack_version(self) -> None:
         (self.pack / 'dimensions' / 'overworld.json').write_text('{"name": "Overworld"}')
         demo = self.studio_with(['ADAPT_QA DEMO WORLD minecraft:the_nether', 'ADAPT_QA DEMO LOCATE 64 -128 minecraft:nether_wastes',
                                  'ADAPT_QA DEMO PLATE 64 41 -128'])
         demo.prepare_world(NETHER)
-        self.assertEqual(list(json.loads(self.cache.read_text())), ['minecraft:the_nether:78264193:26.2'])
+        self.assertEqual(list(json.loads(self.cache.read_text())), ['minecraft:the_nether:78264193:26.3'])
 
     def test_failed_locate_does_not_plate(self) -> None:
         demo = self.studio_with(['', 'ADAPT_QA DEMO WORLD iris:adapt_demo', RuntimeError('adaptqa demo locate 6144 256: no grassland origin within 6144 blocks')])
@@ -1369,35 +1450,6 @@ class StudioWorldTest(unittest.TestCase):
         self.assertEqual(demo.rcon.command.call_count, 3)
         self.assertEqual(demo.plate_label(), '')
         self.assertFalse(self.cache.exists())
-
-
-class DemoSkinProfileTest(unittest.TestCase):
-    def test_signed_profile_is_deployed_to_the_fixture_without_changes(self) -> None:
-        with tempfile.TemporaryDirectory() as folder:
-            root: Path = Path(folder)
-            profile: Path = root / 'profile.json'
-            payload: str = json.dumps({'properties': [{'name': 'textures', 'value': 'texture', 'signature': 'signed'}]})
-            profile.write_text(payload)
-            with mock.patch.dict(studio.os.environ, {'ADAPT_DEMO_SKIN_PROFILE': str(profile)}):
-                studio.install_skin_profile(root / 'plugins')
-            self.assertEqual((root / 'plugins/AdaptGameplayFixture/skin-profile.json').read_text(), payload)
-
-    def test_no_profile_keeps_normal_login_profiles(self) -> None:
-        with tempfile.TemporaryDirectory() as folder:
-            with mock.patch.dict(studio.os.environ, {'ADAPT_DEMO_SKIN_PROFILE': ''}):
-                studio.install_skin_profile(Path(folder) / 'plugins')
-            self.assertFalse((Path(folder) / 'plugins').exists())
-
-    def test_missing_or_unsigned_textures_fail_before_recording(self) -> None:
-        for properties in ([], [{'name': 'textures', 'value': 'texture'}], [{'name': 'textures', 'value': '', 'signature': 'signed'}]):
-            with self.subTest(properties=properties), tempfile.TemporaryDirectory() as folder:
-                root: Path = Path(folder)
-                profile: Path = root / 'profile.json'
-                profile.write_text(json.dumps({'properties': properties}))
-                with mock.patch.dict(studio.os.environ, {'ADAPT_DEMO_SKIN_PROFILE': str(profile)}):
-                    with self.assertRaisesRegex(RuntimeError, 'signed textures'):
-                        studio.install_skin_profile(root / 'plugins')
-                self.assertFalse((root / 'plugins').exists())
 
 
 class SeedServerTest(unittest.TestCase):
@@ -1418,9 +1470,9 @@ class SeedServerTest(unittest.TestCase):
 
     def test_server_is_seeded_before_its_first_boot(self) -> None:
         server: Path = self.properties.parent / 'server'
-        (server / 'plugins' / 'Adapt' / 'skills').mkdir(parents=True)
+        (server / 'plugins' / 'Adapt' / 'skills' / 'adapt').mkdir(parents=True)
         (server / 'plugins' / 'Adapt' / 'adapt.toml').write_text('actionbarNotifyXp = true\nactionbarNotifyLevel = true\nactionbarNotifyMasterLevel = true\n')
-        (server / 'plugins' / 'Adapt' / 'skills' / 'discovery.toml').write_text('enabled = true\n')
+        (server / 'plugins' / 'Adapt' / 'skills' / 'adapt' / 'discovery.toml').write_text('enabled = true\n')
         (server / 'server.properties').write_text('level-seed=\nserver-port=52000\n')
         booted: list[str] = []
 
@@ -1434,9 +1486,9 @@ class SeedServerTest(unittest.TestCase):
                 mock.patch.object(studio.clientqa, 'free_port', return_value=52001), mock.patch.object(studio.clientqa, 'configure_server'), \
                 mock.patch.object(studio.clientqa, 'wait_server'), mock.patch.object(studio.shutil, 'copy2'), mock.patch.object(studio, 'iris_jar'), \
                 mock.patch.object(studio, 'iris_pack'), mock.patch.object(studio, 'install_pack'), mock.patch.object(studio, 'DemoRcon'), \
-                mock.patch('sys.stdout', new_callable=io.StringIO):
+                mock.patch.object(studio, 'via_jars', return_value=[]), mock.patch('sys.stdout', new_callable=io.StringIO):
             demo.start_server('agility')
-        self.assertEqual(booted, ['server-port=52000\nlevel-seed=78264193\n'] * 2)
+        self.assertEqual(booted, ['server-port=52000\nlevel-seed=78264193\nonline-mode=true\n'] * 2)
 
 
 class SiteCacheTest(unittest.TestCase):
@@ -1715,55 +1767,6 @@ class SkinWaitTest(unittest.TestCase):
             self.wait([RuntimeError('state rejected with HTTP 403: token')])
 
 
-class PrismReloadTest(unittest.TestCase):
-    def test_reload_restores_files_and_desired_settings(self) -> None:
-        self.exercise_reload(False)
-
-    def test_failed_removal_wait_restores_files_and_desired_settings(self) -> None:
-        self.exercise_reload(True)
-
-    def exercise_reload(self, fail: bool) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            instance: Path = Path(tmp) / 'instances' / 'AdaptDemoStudio-3'
-            instance.mkdir(parents=True)
-            (instance / 'instance.cfg').write_bytes(b'new settings')
-            (instance / 'mod.jar').write_bytes(b'preserved')
-            def wait(log: Path, offset: int, target: Path, *, removed: bool) -> None:
-                if removed:
-                    self.assertFalse(instance.exists())
-                    staged: Path = next(Path(tmp).glob('.AdaptDemoStudio-3-reload-*'))
-                    (staged / 'instance.cfg').write_bytes(b'cached settings')
-                    if fail:
-                        raise RuntimeError('removal timeout')
-                else:
-                    self.assertEqual((instance / 'instance.cfg').read_bytes(), b'new settings')
-            with mock.patch.object(studio.clientqa, 'client_processes', return_value=[]), \
-                    mock.patch.object(studio, 'prism_running', return_value=True), \
-                    mock.patch.object(studio, 'await_instance_reload', side_effect=wait):
-                if fail:
-                    with self.assertRaisesRegex(RuntimeError, 'removal timeout'):
-                        studio.reload_prism_instance(instance, Path(tmp) / 'log')
-                else:
-                    studio.reload_prism_instance(instance, Path(tmp) / 'log')
-            self.assertEqual((instance / 'instance.cfg').read_bytes(), b'new settings')
-            self.assertEqual((instance / 'mod.jar').read_bytes(), b'preserved')
-            self.assertEqual(list(Path(tmp).glob('.*reload-*')), [])
-
-    def test_running_client_is_never_moved(self) -> None:
-        with mock.patch.object(studio.clientqa, 'client_processes', return_value=[42]), \
-                mock.patch.object(studio, 'prism_running') as running:
-            with self.assertRaisesRegex(RuntimeError, 'is running'):
-                studio.reload_prism_instance(Path('/unused/AdaptDemoStudio-3'))
-        running.assert_not_called()
-
-    def test_no_gui_skips_watcher(self) -> None:
-        with mock.patch.object(studio.clientqa, 'client_processes', return_value=[]), \
-                mock.patch.object(studio, 'prism_running', return_value=False), \
-                mock.patch.object(studio, 'await_instance_reload') as wait:
-            studio.reload_prism_instance(Path('/unused/AdaptDemoStudio-3'))
-        wait.assert_not_called()
-
-
 class ReplayStartupTest(unittest.TestCase):
     def test_replay_start_does_not_prepare_server_or_actor(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1788,28 +1791,30 @@ class ReplayStartupTest(unittest.TestCase):
             studio.await_bridge(bridge, 'replay', timeout=1)
         self.assertEqual(bridge.state.call_count, 2)
 
-    def test_replay_launch_omits_server_argument(self) -> None:
+    def test_client_only_preparation_builds_the_mod_and_bridge_but_no_plugins(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            demo: studio.Studio = studio.Studio(Path(tmp), skip_build=True)
-            with mock.patch.object(studio.clientqa, 'prepare_instance'), \
-                    mock.patch.object(studio, 'reload_prism_instance'), \
-                    mock.patch.object(studio, 'launch_prism') as launch, \
-                    mock.patch.object(demo, 'server_port', side_effect=AssertionError('server queried')):
-                demo.open_client(demo.instance, demo.client_title, 1234, 'test', demo.actor, [], 'launcher.log', replay_only=True)
-            self.assertNotIn('--server', launch.call_args.args[0])
-
-    def test_client_only_preparation_does_not_build_or_copy_plugins(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            demo: studio.Studio = studio.Studio(Path(tmp), skip_build=False)
-            with mock.patch.object(studio, 'build_lock'), \
+            mod: Path = Path(tmp) / 'Adapt v1.jar'
+            demo: studio.Studio = studio.Studio(Path(tmp) / 'out', skip_build=False)
+            with mock.patch.object(studio, 'LOCKS', Path(tmp) / 'locks'), \
                     mock.patch.object(studio.clientqa, 'ensure_mods', return_value=[]), \
+                    mock.patch.object(studio, 'adapt_mod', return_value=mod), \
                     mock.patch.object(demo, 'build') as build, \
                     mock.patch.object(studio.shutil, 'copy2') as copy:
                 demo.prepare_jars(client_only=True)
-            self.assertEqual(build.call_count, 1)
-            self.assertEqual(build.call_args.args[1], 'client-build.log')
-            self.assertEqual(copy.call_count, 1)
-            self.assertEqual(copy.call_args.args[0].name, studio.BRIDGE_JAR)
+        self.assertEqual([call.args[2] for call in build.call_args_list], ['mod-build.log', 'client-build.log'])
+        self.assertEqual([call.args[0].name for call in copy.call_args_list], [studio.BRIDGE_JAR, 'Adapt v1.jar'])
+        self.assertEqual(copy.call_args_list[1].args[1].name, studio.ADAPT_MOD)
+
+    def test_client_only_preparation_without_a_build_still_rebuilds_the_bridge(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            demo: studio.Studio = studio.Studio(Path(tmp) / 'out', skip_build=True)
+            with mock.patch.object(studio, 'LOCKS', Path(tmp) / 'locks'), \
+                    mock.patch.object(studio.clientqa, 'ensure_mods', return_value=[]), \
+                    mock.patch.object(studio, 'adapt_mod', return_value=Path(tmp) / 'Adapt v1.jar'), \
+                    mock.patch.object(demo, 'build') as build, \
+                    mock.patch.object(studio.shutil, 'copy2'):
+                demo.prepare_jars(client_only=True)
+        self.assertEqual([call.args[2] for call in build.call_args_list], ['client-build.log'])
 
 
 if __name__ == '__main__':

@@ -124,6 +124,18 @@ class ChorusOrchardTest {
   }
 
   @Test
+  void aHarvestGrowsEachFlowerOneStepEvenWhenTheLevelGrowsSeveral() {
+    kit.mutate("rift", "herbalism");
+    kit.learn("rift", "herbalism", Recipe.CONVERGENCE, 3);
+
+    harvest();
+
+    assertThat(world.blockAt(3, 61, 3).type()).isEqualTo(PLANT);
+    assertThat(world.blockAt(3, 62, 3).type()).isEqualTo(FLOWER);
+    assertThat(world.blockAt(3, 63, 3).type().isAir()).isTrue();
+  }
+
+  @Test
   void aForcedCropGrowsNoChorus() {
     kit.mutate("rift", "herbalism");
     kit.learn("rift", "herbalism", Recipe.CONVERGENCE, 3);

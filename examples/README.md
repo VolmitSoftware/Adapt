@@ -24,7 +24,7 @@ Build the API into the local Maven repository first, then each example:
 | `StoneSkin` | A passive armor bonus through the attribute service |
 | `Prospect` | An active ability with a cooldown and HUD status |
 | `CoreSample` | A block-break effect with a config, a preference and a requirement on `adapt:pickaxe/gem_polish` |
-| `GeodeLens` | A custom item and the shaped recipe that unlocks with the adaptation |
+| `GeodeLens` | A custom item, its look (`assets/example/looks/geode_lens.json` and `textures/item/geode_lens.png`), and the shaped recipe that unlocks with the adaptation |
 | `Aftershock` | An adaptation registered under the built-in Pickaxes skill |
 | `GeologyKit` | The six mutation blocks |
 | `FieldNotes` | A player section declared through the registrar, kept in the save while the addon is gone |

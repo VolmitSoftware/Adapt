@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -183,9 +184,7 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
       a.addStat("trag.damage", damage);
       cooldowns.mark(p.uuid());
       damageReceived.award(a.player(), getConfig().damageReceivedXpMultiplier * damage);
-      if (getConfig().showParticles) {
-        fx(p.location().add(0, 1.0, 0), FxPriority.AMBIENT).particle(Particles.SOUL, 2, 0, 0, 0, 0.2, 0.03);
-      }
+      fx(p.location().add(0, 1.0, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p).particle(Particles.SOUL, 2, 0, 0, 0, 0.2, 0.03);
       if (p.health() - e.finalDamage() > 0 && p.health() - e.finalDamage() <= 8) {
         lowHealth.award(a.player(), getConfig().lowHealthSurvivalXP);
         playSecondWind(p);
@@ -223,18 +222,14 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
 
   private void playSecondWind(PlayerRef p) {
     ParticleData.DustTransition trans = new ParticleData.DustTransition(new Rgb(120, 0, 0), new Rgb(0, 190, 200), 1.2F);
-    timeline(p)
+    timeline(p, FxKind.AESTHETIC, p)
         .duration(8)
         .priority(FxPriority.COMBAT)
         .cullRadius(32)
         .frame((fx, tick, progress) -> {
-          if (getConfig().showParticles) {
-            fx.ring(Particles.DUST_COLOR_TRANSITION, 1.4 - (1.0 * progress), 12, 1.0, trans);
-          }
+          fx.ring(Particles.DUST_COLOR_TRANSITION, 1.4 - (1.0 * progress), 12, 1.0, trans);
           if (tick == 0) {
-            if (getConfig().showParticles) {
-              fx.particle(Particles.DAMAGE_INDICATOR, 2, 0, 0.5, 0, 0.2, 0.02);
-            }
+            fx.particle(Particles.DAMAGE_INDICATOR, 2, 0, 0.5, 0, 0.2, 0.02);
             fx.chord(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5F, 0.8F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);
           }
         })
@@ -242,16 +237,14 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
   }
 
   private void playDeathDrain(PlayerRef p) {
-    timeline(p)
+    timeline(p, FxKind.AESTHETIC, p)
         .duration(20)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)
         .frame((fx, tick, progress) -> {
           double radius = 2.5 * (1.0 - progress);
-          if (getConfig().showParticles) {
-            fx.dome(Particles.ASH, radius, 15);
-            fx.particle(Particles.SCULK_SOUL, 2, 0, 0.3, 0, radius * 0.5, 0.02);
-          }
+          fx.dome(Particles.ASH, radius, 15);
+          fx.particle(Particles.SCULK_SOUL, 2, 0, 0.3, 0, radius * 0.5, 0.02);
           if (tick == 0) {
             fx.sound(Sounds.ENTITY_BLAZE_DEATH, 1.0F, 1.0F);
           } else if (tick == 10) {

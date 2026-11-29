@@ -30,6 +30,11 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.ChestMenu;
+import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.MenuButton;
+import art.arcane.adapt.platform.menu.MenuLayout;
+import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -95,6 +100,30 @@ class HunterDepthRuntimeTest {
     assertThat(player.foodLevel()).isEqualTo(19);
     assertThat(compass.read(player.inventory().mainHand()).orElseThrow().kinds).containsExactly("minecraft:cow");
     assertThat(player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Cow").contains("10"));
+  }
+
+  @Test
+  void theKindMenuIsAThemedListWithTheTrackedKindLitAndValued() {
+    mutate();
+    TrackersCompass compass = compass(learn(ApexPredator.class, 1));
+    TrackersCompass.Data data = new TrackersCompass.Data();
+    data.killed.addAll(List.of("minecraft:cow", "minecraft:pig"));
+    data.kinds.add("minecraft:pig");
+
+    ChestMenu menu = compass.menu(data);
+
+    assertThat(menu.theme()).isEqualTo(Id.adapt("hunter"));
+    assertThat(menu.layout()).isEqualTo(MenuLayout.LIST);
+    assertThat(menu.rows()).isEqualTo(1);
+    MenuButton cow = menu.button(0);
+    MenuButton pig = menu.button(1);
+    assertThat(cow.meta().role()).isEqualTo(MenuRole.ENTRY);
+    assertThat(cow.icon().glint()).isFalse();
+    assertThat(cow.meta().value()).isEmpty();
+    assertThat(pig.icon().glint()).isTrue();
+    assertThat(pig.meta().value()).isEqualTo("Tracking");
+    assertThat(pig.meta().actions()).containsEntry(ClickKind.LEFT, "Track");
+    assertThat(menu.button(2)).isNull();
   }
 
   @Test

@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -121,15 +122,15 @@ public class TamingSharedPain extends SimpleAdaptation<TamingSharedPain.Config> 
     return Math.max(1.0, getConfig().radiusBase + (getLevelPercent(level) * getConfig().radiusFactor));
   }
 
-  static void redirectFx(Adaptation<?> owner, Loc ownerChest) {
-    Fx.now(owner, ownerChest, FxPriority.COMBAT)
+  static void redirectFx(Adaptation<?> owner, PlayerRef p, Loc ownerChest) {
+    Fx.now(owner, ownerChest, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.DAMAGE_INDICATOR, 3, 0, 0, 0, 0.15D, 0)
         .dustBurst(Rgb.of(0xF2C14E), 2, 0.3D, 1.0F)
         .chord(Sounds.BLOCK_AMETHYST_CLUSTER_HIT, 0.55F, 0.8F, Sounds.BLOCK_CONDUIT_ACTIVATE, 0.3F, 1.5F);
   }
 
-  static void petPainFx(Adaptation<?> owner, Loc petChest, Loc ownerChest) {
-    Fx.now(owner, petChest, FxPriority.COMBAT)
+  static void petPainFx(Adaptation<?> owner, PlayerRef p, Loc petChest, Loc ownerChest) {
+    Fx.now(owner, petChest, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .line(Particles.CRIT, ownerChest.x(), ownerChest.y(), ownerChest.z(), 6)
         .sound(Sounds.ENTITY_WOLF_WHINE, 0.4F, 1.35F);
   }

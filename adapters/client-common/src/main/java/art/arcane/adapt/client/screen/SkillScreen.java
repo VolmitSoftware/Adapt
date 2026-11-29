@@ -112,7 +112,7 @@ public final class SkillScreen extends AdaptScreen {
         skillId = route.skillId();
         identity = new Identity(new InfoMark("info:" + route.skillId(), ScreenText.EARNING_XP.text(), this::openGuide));
         notice = new Label("notice", "").setWrap(true);
-        hint = new Label("hint", "").setWrap(true).setColor(Palette.MUTED);
+        hint = new Label("hint", "").setWrap(true).setColor(Palette.muted());
         mutateRow = new MutateRow(new Button(MUTATE, ScreenText.MUTATE.text(), Button.Style.PRIMARY, () -> {
             if (router.state().has(ClientProtocol.MUTATE_SPREAD)) {
                 router.open(new Route.Mutate(route.skillId()));
@@ -353,7 +353,7 @@ public final class SkillScreen extends AdaptScreen {
             return new Shown(card.adaptation(), words, card.statusText(), card::statusColor);
         }
         if (tile instanceof KeptTile kept && kept.adaptation() != null) {
-            return new Shown(kept.adaptation(), kept.state(), kept.next(), (UiTheme theme) -> kept.affordable() ? Palette.GOOD : theme.textMuted());
+            return new Shown(kept.adaptation(), kept.state(), kept.next(), (UiTheme theme) -> kept.affordable() ? Palette.good() : theme.textMuted());
         }
         return null;
     }
@@ -427,7 +427,7 @@ public final class SkillScreen extends AdaptScreen {
         skillDescription = LegacyText.strip(skill.description());
         identity.info().setVisible(router().state().xpGuide(skillId) != null || !LegacyText.isBlank(skillDescription));
         notice.setText(skill.enabled() ? ScreenText.NO_ACCESS.text() : ScreenText.DISABLED.text());
-        notice.setColor(Palette.LOCK);
+        notice.setColor(Palette.lock());
         hint.setText(skill.enabled() ? ScreenText.NO_ACCESS_HINT.text() : "");
         hint.setVisible(!open && skill.enabled());
         long knowledge = LearnRules.knowledge(player, skillId);
@@ -472,7 +472,7 @@ public final class SkillScreen extends AdaptScreen {
 
     private static int parentAccent(CatalogIndex catalog, String parentId) {
         SkillView parent = catalog.skill(parentId);
-        return parent == null ? Palette.MUTED : Palette.accent(parent.color());
+        return parent == null ? Palette.muted() : Palette.accent(parent.color());
     }
 
     /** Opens the skill's description and how it earns XP under the (i) beside its name. */
@@ -524,7 +524,7 @@ public final class SkillScreen extends AdaptScreen {
         }
         if (groups.isEmpty()) {
             notice.setText(ScreenText.NO_ADAPTATIONS.text());
-            notice.setColor(Palette.MUTED);
+            notice.setColor(Palette.muted());
             notice.setVisible(true);
         }
         boolean listed = pointed instanceof KeptTile && keptGroup.children().contains(pointed);
@@ -557,7 +557,7 @@ public final class SkillScreen extends AdaptScreen {
 
     private int ownerAccent(CatalogIndex catalog, String adaptationId) {
         SkillView owner = catalog.skill(owner(adaptationId));
-        return owner == null ? Palette.MUTED : Palette.accent(owner.color());
+        return owner == null ? Palette.muted() : Palette.accent(owner.color());
     }
 
     /** The skill a mutation's adaptation comes from: the parent an upgrade's id names, else the mutated skill. */
@@ -679,7 +679,7 @@ public final class SkillScreen extends AdaptScreen {
 
         private UnmutateRow(SpreadSeal.Hold hold) {
             super("unmutate");
-            tag = add(new Tag("tag:debug", ScreenText.DEBUG_TAG.text(), Palette.LOCK));
+            tag = add(new Tag("tag:debug", ScreenText.DEBUG_TAG.text(), Palette.lock()));
             tag.setTooltip(new Tooltip(ScreenText.DEBUG.text(), List.of("§7" + ScreenText.DEBUG_TIP.text())));
             this.hold = add(hold);
         }

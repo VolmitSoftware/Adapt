@@ -1,5 +1,6 @@
 package art.arcane.adapt.pack.bake;
 
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.engine.asset.AssetCatalog;
 import art.arcane.adapt.pack.TestCatalogs;
 import org.junit.jupiter.api.Test;
@@ -46,7 +47,7 @@ class PackBakeTest {
         };
         PackBake.Result first = PackBake.build(BakeRequest.of(TWO_KITS).withCache(cache));
         PackBake.Result second = PackBake.build(BakeRequest.of(TWO_KITS).withCache(cache));
-        assertEquals(2, baked.get());
+        assertEquals(2 * PageTone.values().length, baked.get());
         assertArrayEquals(first.zip(), second.zip());
     }
 

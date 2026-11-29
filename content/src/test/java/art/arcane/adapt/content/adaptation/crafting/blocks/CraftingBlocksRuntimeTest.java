@@ -205,6 +205,19 @@ class CraftingBlocksRuntimeTest {
   }
 
   @Test
+  void aHeldItemThatTakesNoDurabilityPassesTheRepairToTheMostDamagedArmor() {
+    kit.mutate("swords", "crafting");
+    kit.learn("swords", "crafting", Recipe.ATTUNEMENT, 1);
+    player.setEquipment(EquipmentSlot.HEAD, FakeItem.tool("iron_helmet", 165).withDamage(10));
+
+    kit.hit(player, MutationKit.zombie(platform.world(), 2.5D, 61D, 0.5D), 1D, false);
+    player.holding(new FakeItem(Id.minecraft("blaze_powder"), 4));
+    tickEngine();
+
+    assertThat(player.equipment(EquipmentSlot.HEAD).damage()).isEqualTo(4);
+  }
+
+  @Test
   void graftGivesTheHeldToolOneMoreEfficiencyLevelForAWhile() {
     player.holding(FakeItem.tool("iron_pickaxe", 250).enchant("efficiency", 2));
     kit.mutate("herbalism", "crafting");

@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -154,10 +155,10 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
 
   private void hardParry(PlayerRef defender) {
     Loc chest = defender.location().add(0, 1.0D, 0);
-    fx(chest, FxPriority.COMBAT)
+    fx(chest, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
         .burst(Particles.END_ROD, 2, 0.05D)
         .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.9F, Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.6F);
-    timeline(chest)
+    timeline(chest, FxKind.AESTHETIC, defender)
         .duration(3)
         .priority(FxPriority.COMBAT)
         .cullRadius(24.0D)
@@ -168,7 +169,7 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
   private void softenPuff(PlayerRef defender) {
     Vec3 look = defender.eyeLocation().direction();
     Loc shield = defender.eyeLocation().add(look.x() * 0.5D, look.y() * 0.5D, look.z() * 0.5D);
-    fx(shield, FxPriority.COMBAT)
+    fx(shield, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
         .particle(Particles.CLOUD, 5, 0, 0, 0, 0.1D, 0.02D)
         .sound(Sounds.ITEM_SHIELD_BLOCK, 0.75F, 0.75F);
   }
@@ -184,7 +185,7 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
     Vec3 v = e.velocity();
     double horizontal = Math.sqrt((v.x() * v.x()) + (v.z() * v.z()));
     if (braceImpactFx(horizontal, getKnockbackReduction(level))) {
-      fx(p.location(), FxPriority.COMBAT)
+      fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .ring(Particles.blockCrack(AdaptApi.platform().host().items().blockState(IRON_BLOCK)), 0.6D, 4, 0.1D)
           .sound(Sounds.ENTITY_IRON_GOLEM_STEP, 0.4F, 0.9F);
     }

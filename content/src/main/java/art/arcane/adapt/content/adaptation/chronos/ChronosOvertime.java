@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -198,7 +199,7 @@ public class ChronosOvertime extends SimpleAdaptation<ChronosOvertime.Config> {
     stretch.reapply(p, halved);
 
     addStat(p, "chronos.overtime.seconds-shortened", (duration - shortened) / 20D);
-    fx(p.location(), FxPriority.TRANSITION)
+    fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.WAX_OFF, 4, 0, 0.9D, 0, 0.3D, 0.02D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 0.8F);
   }
@@ -231,7 +232,7 @@ public class ChronosOvertime extends SimpleAdaptation<ChronosOvertime.Config> {
   /** The shimmer of a stretched effect; {@code large} adds the ring for big extensions. */
   public static void stretchFx(Adaptation<?> owner, PlayerRef p, boolean large) {
     Loc body = p.location();
-    FxEmitter shimmer = Fx.now(owner, body, FxPriority.TRANSITION)
+    FxEmitter shimmer = Fx.now(owner, body, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.WAX_ON, 5, 0, 0.6D, 0, 0.25D, 0.03D)
         .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, 1.6F, Sounds.BLOCK_BREWING_STAND_BREW, 0.3F, 1.3F);
     if (large) {

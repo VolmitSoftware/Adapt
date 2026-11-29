@@ -1,6 +1,6 @@
+import base64
 import contextlib
 import fcntl
-import functools
 import hashlib
 import json
 import os
@@ -18,14 +18,16 @@ from typing import Iterator, TextIO
 ROOT: Path = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / 'bukkit' / 'src' / 'test' / 'client'))
 import choreography
+import footage_client
 import run as clientqa
 
-MC_VERSION: str = '26.2'
+CLIENT_VERSION: str = '26.2'
+SERVER_VERSION: str = '26.3'
 IRIS_WORLD: str = 'adapt_demo'
 WORLD_PENDING: str = 'ADAPT_QA DEMO WORLD PENDING'
 LOCATE_PENDING: str = 'ADAPT_QA DEMO LOCATE PENDING'
 IRIS_PACK: str = 'overworld'
-IRIS_PACK_SOURCE: Path = ROOT.parent.parent / 'IrisDimensions' / IRIS_PACK
+IRIS_PACK_SOURCE: Path = clientqa.CHECKOUT.parent.parent / 'IrisDimensions' / IRIS_PACK
 IRIS_PACK_ENV: str = 'ADAPT_DEMO_IRIS_PACK'
 SEED: int = 78264193
 LOCATE_GRIDS: dict[str, tuple[int, int]] = {choreography.OVERWORLD: (6144, 256), choreography.NETHER: (1536, 64)}
@@ -40,20 +42,18 @@ TPS_TIMEOUT: float = 180.0
 TPS_LINE: re.Pattern[str] = re.compile(r'TPS from last ([^:]*):(.*)')
 TPS_VALUE: re.Pattern[str] = re.compile(r'\d+(?:[.,]\d+)?')
 COLOR_CODES: re.Pattern[str] = re.compile(r'\u00a7[0-9a-fk-orx]|\x1b\[[0-9;]*m', re.IGNORECASE)
-ACTOR: str = clientqa.PLAYER
-CLIENT_NAME: str = 'AdaptDemoStudio'
-CLIENT_TITLE: str = 'Adapt Demo Studio'
 OPPONENT: str = 'AQAOpponent'
-OPPONENT_NAME: str = 'AdaptDemoOpponent'
-OPPONENT_TITLE: str = 'Adapt Demo Opponent'
-LAUNCHER_LOGS: tuple[str, ...] = ('launcher.log', 'opponent-launcher.log')
 LOCKS: Path = ROOT / 'build' / 'demo'
-LANE_SKIPS: frozenset[str] = frozenset({'.minecraft/flashback/replays', '.minecraft/flashback/temp', '.minecraft/logs', '.minecraft/saves',
-                                        '.minecraft/crash-reports'})
+VIA_FOLDER: Path = LOCKS / 'via'
+VIA_PLUGINS: tuple[str, ...] = ('ViaVersion.jar', 'ViaBackwards.jar')
+STUDIO_ACTOR_REPLY: str = 'ADAPT_QA DEMO STUDIO_ACTOR '
+FOOTAGE_MARKER: str = '.adapt-footage'
 PORT_ATTEMPTS: int = 64
 BRIDGE_JAR: str = 'adapt-client-qa.jar'
 ADAPT_JAR: str = 'Adapt.jar'
 FIXTURE_JAR: str = 'AdaptGameplayFixture.jar'
+ADAPT_MOD: str = 'AdaptMod.jar'
+GRADLE_LOCK_ENV: str = 'ADAPT_DEMO_GRADLE_LOCK'
 NOTIFY_KEYS: tuple[str, ...] = ('actionbarNotifyXp', 'actionbarNotifyLevel', 'actionbarNotifyMasterLevel')
 DISCOVERY_SKILL: str = 'discovery'
 SKILL_SWITCH: str = 'enabled'
@@ -63,6 +63,10 @@ WORLD_TIMEOUT: float = 600.0
 CLIENT_TIMEOUT: float = 180.0
 SKIN_TIMEOUT: float = 30.0
 SKIN_POLL: float = 0.5
+SKIN_FOLDER: str = 'skin'
+SKIN_STAGE: str = 'studio-skin.json'
+SKIN_REPLY: str = 'ADAPT_QA DEMO SKIN '
+FIXTURE_DATA: str = 'AdaptGameplayFixture'
 WINDOW_FIT_TIMEOUT: float = 5.0
 WINDOW_FIT_POLL: float = 0.05
 CURSOR_NORMAL: int = 212993
@@ -74,23 +78,11 @@ WARM_UP_TICKS: int = 400
 PRISM_LOG: Path = clientqa.PRISM / 'logs' / 'PrismLauncher-0.log'
 LAUNCH_WATCH: float = 15.0
 RESCAN_WAIT: float = 30.0
-IRIS_LIBS: Path = ROOT.parent / 'Iris' / 'build' / 'libs'
+IRIS_LIBS: Path = clientqa.CHECKOUT.parent / 'Iris' / 'build' / 'libs'
 IRIS_LIBS_ENV: str = 'ADAPT_DEMO_IRIS_LIBS'
 IRIS_DENIALS: tuple[str, ...] = ('denied', 'locked', 'cannot', 'restart', 'could not find', 'already exists', 'exception raised')
 
 
-def install_skin_profile(plugins: Path) -> None:
-    source: str = os.environ.get('ADAPT_DEMO_SKIN_PROFILE', '')
-    if not source:
-        return
-    profile: Path = Path(source).expanduser()
-    document: dict = json.loads(profile.read_text())
-    properties: list[dict] = document.get('properties', [])
-    if not any(property.get('name') == 'textures' and property.get('value') and property.get('signature') for property in properties):
-        raise RuntimeError('ADAPT_DEMO_SKIN_PROFILE requires signed textures')
-    destination: Path = plugins / 'AdaptGameplayFixture' / 'skin-profile.json'
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(profile, destination)
 
 
 class BridgeTimeout(RuntimeError):
@@ -298,9 +290,13 @@ def store_site(cache: Path, key: str, site: tuple[int, int, str]) -> None:
         staging.replace(cache)
 
 
+def set_property(properties: Path, key: str, value: str) -> None:
+    lines: list[str] = [line for line in properties.read_text(encoding='utf-8').splitlines() if line.split('=', 1)[0] != key]
+    properties.write_text('\n'.join(lines + [key + '=' + value]) + '\n', encoding='utf-8')
+
+
 def seed_server(properties: Path, seed: int) -> None:
-    lines: list[str] = [line for line in properties.read_text(encoding='utf-8').splitlines() if line.split('=', 1)[0] != 'level-seed']
-    properties.write_text('\n'.join(lines + ['level-seed=' + str(seed)]) + '\n', encoding='utf-8')
+    set_property(properties, 'level-seed', str(seed))
 
 
 def parse_tps(reply: str) -> float | None:
@@ -331,10 +327,9 @@ def log_since(log: Path, offset: int) -> str:
         return handle.read().decode('utf-8', errors='replace')
 
 
-def launch_prism(command: list[str], instance: str, accepted: str, sink: TextIO, log: Path, watch: float = LAUNCH_WATCH,
-                 poll: float = 0.25) -> subprocess.Popen:
+def launch_prism(command: list[str], instance: str, accepted: str, log: Path, watch: float = LAUNCH_WATCH, poll: float = 0.25) -> subprocess.Popen:
     offset: int = log.stat().st_size if log.is_file() else 0
-    process: subprocess.Popen = subprocess.Popen(command, stdout=sink, stderr=subprocess.STDOUT, start_new_session=True)
+    process: subprocess.Popen = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     rejection: str = '"' + instance + '" resolves to nothing'
     deadline: float = time.monotonic() + watch
     while time.monotonic() < deadline:
@@ -342,7 +337,7 @@ def launch_prism(command: list[str], instance: str, accepted: str, sink: TextIO,
         if rejection in text:
             await_rescan(log, offset, instance, poll)
             print('[PRISM] running launcher rejected ' + instance + ' before rescanning; launching again', flush=True)
-            return subprocess.Popen(command, stdout=sink, stderr=subprocess.STDOUT, start_new_session=True)
+            return subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         if accepted in text:
             return process
         time.sleep(poll)
@@ -356,51 +351,82 @@ def await_rescan(log: Path, offset: int, instance: str, poll: float) -> None:
         time.sleep(poll)
 
 
-def prism_running() -> bool:
-    listing: str = subprocess.run(['ps', '-axo', 'comm='], capture_output=True, text=True, check=True).stdout
-    return any(line.strip() == str(clientqa.LAUNCHER) for line in listing.splitlines())
+def gradle_command(*tasks: str, wrapper: str = './gradlew') -> list[str]:
+    """A Gradle call under the shared Gradle lock, offline and without a daemon, plus ADAPT_DEMO_GRADLE_ARGS."""
+    lock: Path = Path(os.environ.get(GRADLE_LOCK_ENV) or LOCKS / 'gradle.lock')
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    return ['lockf', '-k', str(lock), wrapper, '--no-daemon', '--offline', *tasks, *clientqa.gradle_arguments()]
 
 
-def await_instance_reload(log: Path, offset: int, instance: Path, *, removed: bool) -> None:
-    deadline: float = time.monotonic() + RESCAN_WAIT
-    previous: str = ''
-    stable_since: float = time.monotonic()
-    while time.monotonic() < deadline:
-        text: str = log_since(log, offset)
-        if text != previous:
-            previous = text
-            stable_since = time.monotonic()
-        if removed:
-            scan: str = text.rsplit('Discovering instances in "' + str(instance.parent) + '"', 1)[-1]
-            if scan != text and 'Found instance ID "' + instance.name + '"' not in scan and time.monotonic() - stable_since >= 0.5:
-                return
-        elif any('Loaded instance ' in line and 'from "' + str(instance) + '"' in line for line in text.splitlines()):
-            return
-        time.sleep(0.1)
-    phase: str = 'removal' if removed else 'reload'
-    raise RuntimeError('Prism did not confirm ' + instance.name + ' ' + phase)
+def adapt_mod() -> Path:
+    """The Adapt Fabric mod for the footage client's Minecraft version."""
+    jars: list[Path] = sorted((ROOT / 'adapters' / 'fabric' / 'build' / CLIENT_VERSION / 'libs').glob('Adapt v*.jar'), key=lambda path: path.stat().st_mtime)
+    if not jars:
+        raise RuntimeError('No Adapt Fabric ' + CLIENT_VERSION + ' jar; build adapters/fabric with -PminecraftVersion=' + CLIENT_VERSION)
+    return jars[-1]
 
 
-def reload_prism_instance(instance: Path, log: Path = PRISM_LOG) -> None:
-    if not re.fullmatch(r'AdaptDemo(?:Studio|Opponent)(?:-[1-9][0-9]*)?', instance.name):
-        raise RuntimeError('Cannot reload an unowned Prism instance: ' + instance.name)
-    if clientqa.client_processes(instance):
-        raise RuntimeError(instance.name + ' is running; cannot reload its settings')
-    if not prism_running():
-        return
-    config: bytes = (instance / 'instance.cfg').read_bytes()
-    staging: Path = instance.parent.parent / ('.' + instance.name + '-reload-' + secrets.token_hex(6))
-    offset: int = log.stat().st_size if log.is_file() else 0
-    instance.rename(staging)
+def via_jars(folder: Path = VIA_FOLDER) -> list[Path]:
+    """ViaVersion and ViaBackwards, so the 26.2 footage client can join the 26.3 server."""
+    jars: list[Path] = [folder / name for name in VIA_PLUGINS]
+    missing: list[str] = [jar.name for jar in jars if not jar.is_file()]
+    if missing:
+        raise RuntimeError('Missing ' + ', '.join(missing) + ' in ' + str(folder) + '; copy a local ViaVersion and ViaBackwards build there')
+    return jars
+
+
+def authenticate(server: Path) -> None:
+    """Online mode, so the server checks the footage account and every viewer sees its real name and skin; the marker file
+    tells the gameplay fixture that this loopback stage is online on purpose."""
+    set_property(server / 'server.properties', 'online-mode', 'true')
+    (server / FOOTAGE_MARKER).write_text('footage stage\n', encoding='utf-8')
+
+
+def go_offline(server: Path) -> None:
+    """Offline mode for an opponent stage, so AQAOpponent can join; the fixture accepts an offline loopback stage
+    without the footage marker, and the owner's skin comes from the staged skin file instead of the session."""
+    set_property(server / 'server.properties', 'online-mode', 'false')
+    (server / FOOTAGE_MARKER).unlink(missing_ok=True)
+
+
+def skin_cache() -> Path:
+    return LOCKS / SKIN_FOLDER
+
+
+def cached_skin(actor: str) -> Path:
+    """The owner's signed skin an online stage exported: the actor's file once the actor is known, else the only file."""
+    folder: Path = skin_cache()
+    hint: str = '; run one online footage batch first so the studio can export it'
+    if actor:
+        path: Path = folder / (actor + '.json')
+        if not path.is_file():
+            raise RuntimeError('No cached skin for ' + actor + ' at ' + str(path) + hint)
+        return path
+    found: list[Path] = sorted(folder.glob('*.json')) if folder.is_dir() else []
+    if not found:
+        raise RuntimeError('No cached skin in ' + str(folder) + hint)
+    if len(found) > 1:
+        raise RuntimeError('Several cached skins in ' + str(folder) + ' (' + ', '.join(path.stem for path in found)
+                           + '); keep only the footage account\'s')
+    return found[0]
+
+
+def texture_hash(url: str) -> str:
+    return url.rstrip('/').rsplit('/', 1)[-1]
+
+
+def skin_hash(skin: Path) -> str:
+    """The texture hash of a cached skin: the last path segment of the SKIN url inside its signed textures value."""
     try:
-        await_instance_reload(log, offset, instance, removed=True)
-    finally:
-        try:
-            (staging / 'instance.cfg').write_bytes(config)
-        finally:
-            offset = log.stat().st_size if log.is_file() else 0
-            staging.rename(instance)
-    await_instance_reload(log, offset, instance, removed=False)
+        document: object = json.loads(skin.read_text(encoding='utf-8'))
+        properties: object = document.get('properties') if isinstance(document, dict) else None
+        for entry in properties if isinstance(properties, list) else []:
+            if isinstance(entry, dict) and entry.get('name') == 'textures' and isinstance(entry.get('value'), str):
+                payload: dict = json.loads(base64.b64decode(entry['value'], validate=True))
+                return texture_hash(str(payload['textures']['SKIN']['url']))
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise RuntimeError('The cached skin ' + str(skin) + ' is unreadable; export it again from an online stage') from None
+    raise RuntimeError('The cached skin ' + str(skin) + ' has no textures property')
 
 
 def build_environment() -> dict[str, str]:
@@ -409,42 +435,8 @@ def build_environment() -> dict[str, str]:
     return environment
 
 
-def lane_folder(lane: int, base: str = CLIENT_NAME) -> str:
-    return base if lane == 1 else base + '-' + str(lane)
-
-
-def lane_title(lane: int, base: str = CLIENT_TITLE) -> str:
-    return base if lane == 1 else base + ' ' + str(lane)
-
-
 def lane_lock(lane: int) -> Path:
     return LOCKS / ('lane-' + str(lane) + '.lock')
-
-
-def clone_lane(base: Path, target: Path, title: str) -> bool:
-    if target.exists():
-        return False
-    if not (base / 'instance.cfg').is_file():
-        raise RuntimeError(str(base) + ' has no instance.cfg; run lane 1 once before cloning it to ' + target.name)
-    staging: Path = target.with_name('.' + target.name + '.copy')
-    shutil.rmtree(staging, ignore_errors=True)
-    copy: Path = staging / target.name
-    shutil.copytree(base, copy, symlinks=True, ignore=functools.partial(lane_skips, base))
-    retitle(copy / 'instance.cfg', title)
-    copy.rename(target)
-    staging.rmdir()
-    return True
-
-
-def lane_skips(base: Path, folder: str, names: list[str]) -> set[str]:
-    prefix: str = Path(folder).relative_to(base).as_posix()
-    return {name for name in names if (name if prefix == '.' else prefix + '/' + name) in LANE_SKIPS}
-
-
-def retitle(config: Path, title: str) -> None:
-    lines: list[str] = [line for line in config.read_text(errors='replace').splitlines() if line.split('=', 1)[0].strip() != 'uuid']
-    config.write_text('\n'.join(lines) + '\n')
-    clientqa.set_instance_keys(config, {'name': title})
 
 
 def claim(path: Path, label: str) -> TextIO:
@@ -582,6 +574,21 @@ def await_skin(bridge: DemoBridge, deadline: float, poll: float = SKIN_POLL) -> 
         time.sleep(poll)
 
 
+def await_player_skin(bridge: DemoBridge, expected: str, deadline: float, poll: float = SKIN_POLL) -> bool:
+    """Waits until the account skin has loaded and the client's own player wears the texture `expected`."""
+    while True:
+        try:
+            state: dict = bridge.state()
+            url: object = state.get('playerSkinUrl')
+            if state.get('skinLoaded') and isinstance(url, str) and texture_hash(url) == expected:
+                return True
+        except (OSError, BridgeTimeout):
+            pass
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(poll)
+
+
 def quit_client(port: int, token: str, instance: Path, label: str) -> list[str]:
     try:
         return clientqa.shutdown_client(clientqa.Bridge(port, token), instance)
@@ -600,38 +607,39 @@ def process_alive(pid: int) -> bool:
 
 
 class Studio:
-    def __init__(self, output: Path, skip_build: bool, lane: int = 1) -> None:
+    def __init__(self, output: Path, skip_build: bool, lane: int = 1, keep_client: bool = False) -> None:
         suffix: str = str(int(time.time())) + '-' + secrets.token_hex(3)
         self.output: Path = output
         self.jars: Path = output / 'jars'
         self.skip_build: bool = skip_build
         self.lane: int = lane
-        self.client_name: str = lane_folder(lane)
-        self.client_title: str = lane_title(lane)
+        self.keep_client: bool = keep_client
         self.suffix: str = suffix
-        self.server_name: str = 'adapt-demo-' + suffix
-        self.instance: Path = clientqa.PRISM / 'instances' / self.client_name
+        self.server_name: str = 'adapt-footage-' + str(lane) + '-' + suffix
+        self.instance: Path = footage_client.INSTANCES / footage_client.lane_name(lane)
+        self.client_name: str = self.instance.name
         self.ports: list[int] = []
-        self.game: Path = self.instance / '.minecraft'
+        self.game: Path = self.instance / 'minecraft'
         self.server: Path | None = None
         self.token: str = secrets.token_hex(24)
         self.bridge_port: int = 0
         self.rcon: DemoRcon | None = None
         self.bridge: DemoBridge | None = None
+        self.watchdog: footage_client.Watchdog | None = None
         self.connected_at: float = 0.0
         self.origin: tuple[float, float, float] = (0.0, 0.0, 0.0)
         self.biome: str = ''
-        self.actor: str = ACTOR
+        self.actor: str = ''
         self.opponent: str = OPPONENT
-        self.opponent_name: str = lane_folder(lane, OPPONENT_NAME)
-        self.opponent_title: str = lane_title(lane, OPPONENT_TITLE)
-        self.opponent_instance: Path = clientqa.PRISM / 'instances' / self.opponent_name
+        self.opponent_bridge: DemoBridge | None = None
+        self.opponent_instance: Path = footage_client.INSTANCES / footage_client.opponent_name(lane)
         self.opponent_token: str = secrets.token_hex(24)
         self.opponent_port: int = 0
-        self.opponent_bridge: DemoBridge | None = None
+        self.launched_opponent: bool = False
+        self.offline: bool = False
+        self.skin: Path | None = None
         self.created_server: bool = False
         self.launched_client: bool = False
-        self.launched_opponent: bool = False
         self.required_plugins: tuple[str, ...] = ()
         self.models_restored: bool = False
 
@@ -639,6 +647,8 @@ class Studio:
         if any(plugin != 'Gloss' for plugin in plugins):
             raise ValueError('The demo studio supports only Gloss as a required plugin')
         self.required_plugins = plugins
+        self.offline = opponent
+        self.skin = cached_skin(self.actor) if opponent else None
         self.output.mkdir(parents=True, exist_ok=True)
         mods: list[Path] = self.prepare_jars()
         self.start_server(skill)
@@ -646,9 +656,13 @@ class Studio:
         self.warm_items(skill)
         self.launch_client(mods)
         if opponent:
+            self.verify_skin()
             self.launch_opponent(mods)
+            self.warm_up()
+            return
         self.warm_up()
         self.await_skin()
+        self.export_skin()
 
     def start_replay(self) -> None:
         self.output.mkdir(parents=True, exist_ok=True)
@@ -658,37 +672,51 @@ class Studio:
     def prepare_jars(self, *, client_only: bool = False) -> list[Path]:
         with build_lock():
             if not self.skip_build and not client_only:
-                self.build(['./gradlew', 'build', 'prepareGameplay'], 'build.log')
+                self.build(gradle_command('prepareGameplay'), ROOT, 'build.log')
+            if not self.skip_build:
+                self.build(gradle_command('-p', '.', '-PminecraftVersion=' + CLIENT_VERSION, 'shadowJar', wrapper='../../gradlew'), ROOT / 'adapters' / 'fabric',
+                           'mod-build.log')
             mods: list[Path] = clientqa.ensure_mods(ROOT)
-            self.build(['bash', str(ROOT / 'bukkit' / 'src' / 'test' / 'client' / 'build.sh')], 'client-build.log')
+            self.build(['bash', str(ROOT / 'bukkit' / 'src' / 'test' / 'client' / 'build.sh')], ROOT, 'client-build.log')
             self.jars.mkdir(parents=True, exist_ok=True)
             jars: list[Path] = [ROOT / 'build' / 'client-qa' / BRIDGE_JAR] if client_only else built_jars()
             for jar in jars:
                 shutil.copy2(jar, self.jars / jar.name)
-            if not client_only and 'Gloss' in self.required_plugins:
-                candidates: list[Path] = [path for path in (ROOT.parent / 'Gloss' / 'build' / 'libs').glob('Gloss v*.jar')
-                                          if path.is_file() and path.stat().st_size > 0]
-                if not candidates:
-                    raise RuntimeError('Gloss is required for this sheet; run ./gradlew shadowJar in ../Gloss before recording')
-                shutil.copy2(max(candidates, key=lambda path: path.stat().st_mtime_ns), self.jars / 'Gloss.jar')
+            shutil.copy2(adapt_mod(), self.jars / ADAPT_MOD)
+            if not client_only:
+                self.stage_gloss()
         return mods
 
-    def build(self, command: list[str], log_name: str) -> None:
-        if command[0] == './gradlew':
-            command = command + clientqa.gradle_arguments()
+    def stage_gloss(self) -> None:
+        if 'Gloss' not in self.required_plugins:
+            return
+        candidates: list[Path] = [path for path in (clientqa.CHECKOUT.parent / 'Gloss' / 'build' / 'libs').glob('Gloss v*.jar')
+                                  if path.is_file() and path.stat().st_size > 0]
+        if not candidates:
+            raise RuntimeError('Gloss is required for this sheet; run ./gradlew shadowJar in ../Gloss before recording')
+        self.jars.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(max(candidates, key=lambda path: path.stat().st_mtime_ns), self.jars / 'Gloss.jar')
+
+    def build(self, command: list[str], folder: Path, log_name: str) -> None:
         with (self.output / log_name).open('w') as log:
-            subprocess.run(command, cwd=ROOT, env=build_environment(), stdout=log, stderr=subprocess.STDOUT, check=True)
+            subprocess.run(command, cwd=folder, env=build_environment(), stdout=log, stderr=subprocess.STDOUT, check=True)
 
     def start_server(self, skill: str) -> None:
-        mux('server', 'create', self.server_name, '--type', 'paper', '--mc', MC_VERSION, '--isolated')
+        mux('server', 'create', self.server_name, '--type', 'paper', '--mc', SERVER_VERSION, '--isolated')
         self.created_server = True
         mux('instance', 'port', self.server_name, str(self.claim_port()))
         mux('gameplay', 'prepare', self.server_name)
         self.server = Path(mux('instance', 'path', self.server_name))
         clientqa.configure_server(self.server, self.jars / ADAPT_JAR)
         seed_server(self.server / 'server.properties', SEED)
+        if self.offline:
+            go_offline(self.server)
+            self.stage_skin()
+        else:
+            authenticate(self.server)
         plugins: Path = self.server / 'plugins'
-        install_skin_profile(plugins)
+        for jar in via_jars():
+            shutil.copy2(jar, plugins / jar.name)
         for plugin in self.required_plugins:
             shutil.copy2(self.jars / (plugin + '.jar'), plugins / (plugin + '.jar'))
         shutil.copy2(self.jars / FIXTURE_JAR, plugins / FIXTURE_JAR)
@@ -698,7 +726,12 @@ class Studio:
         clientqa.wait_server(self.server)
         self.restart_server(skill)
         self.rcon = DemoRcon(self.server)
-        print('[READY] Isolated Paper 26.2 server ' + self.server_name, flush=True)
+        print('[READY] Isolated Paper ' + SERVER_VERSION + ' server ' + self.server_name, flush=True)
+
+    def stage_skin(self) -> None:
+        target: Path = self.server / 'plugins' / FIXTURE_DATA / SKIN_STAGE
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(self.skin, target)
 
     def restart_server(self, skill: str) -> None:
         pid: int | None = runtime_state(mux('runtime', 'status', self.server_name))[1]
@@ -714,7 +747,7 @@ class Studio:
         self.models_restored = cache is not None and restore_models(adapt, cache)
         switch_off(adapt / 'adapt.toml', NOTIFY_KEYS)
         if skill != DISCOVERY_SKILL and 'Gloss' not in self.required_plugins:
-            switch_off(adapt / 'skills' / (DISCOVERY_SKILL + '.toml'), (SKILL_SWITCH,))
+            switch_off(adapt / 'skills' / 'adapt' / (DISCOVERY_SKILL + '.toml'), (SKILL_SWITCH,))
         self.start_runtime()
         clientqa.wait_server(self.server)
 
@@ -747,7 +780,7 @@ class Studio:
             raise RuntimeError('Iris refused world creation: ' + reply.strip())
 
     def plate_site(self, world: str) -> tuple[int, int, str]:
-        version: str | None = pack_version(iris_pack()) if world == choreography.OVERWORLD else MC_VERSION
+        version: str | None = pack_version(iris_pack()) if world == choreography.OVERWORLD else SERVER_VERSION
         key: str | None = None if version is None else site_key(world, SEED, version)
         cache: Path = LOCKS / SITE_CACHE
         cached: tuple[int, int, str] | None = None if key is None else cached_site(cache, key)
@@ -770,18 +803,136 @@ class Studio:
     def launch_client(self, mods: list[Path], *, replay_only: bool = False) -> None:
         if clientqa.client_processes(self.instance):
             raise RuntimeError(self.client_name + ' is already running; close it before recording')
-        if self.lane > 1 and clone_lane(self.instance.with_name(CLIENT_NAME), self.instance, self.client_title):
-            print('[PRISM] cloned ' + CLIENT_NAME + ' to ' + str(self.instance), flush=True)
         self.bridge_port = self.claim_port()
         self.bridge = DemoBridge(self.bridge_port, self.token)
+        footage_client.create(self.lane, footage_client.Setup(self.bridge_port, self.token, self.output, mods, self.jars / BRIDGE_JAR, self.jars / ADAPT_MOD))
+        print('[PRISM] copied ' + footage_client.SOURCE + ' to ' + str(self.instance), flush=True)
         self.launched_client = True
-        self.open_client(self.instance, self.client_title, self.bridge_port, self.token, self.actor, mods, LAUNCHER_LOGS[0], replay_only=replay_only)
-        if replay_only:
+        self.watchdog = footage_client.Watchdog(self.instance)
+        self.watchdog.start()
+        command: list[str] = footage_client.launch_command(self.instance, None if replay_only else '127.0.0.1:' + self.server_port())
+        with file_lock('prism-start.lock'):
+            launch_prism(command, self.instance.name, self.token, PRISM_LOG)
             await_bridge(self.bridge, self.client_name)
-        else:
+        if not replay_only:
             await_connected(self.bridge, self.client_name)
+            self.actor = self.studio_actor()
         self.connected_at = time.monotonic()
         self.fit_window(self.bridge)
+
+    def launch_opponent(self, mods: list[Path]) -> None:
+        """Starts the opponent copy offline as AQAOpponent on the same stage, under the lane's watchdog, and parks it."""
+        if clientqa.client_processes(self.opponent_instance):
+            raise RuntimeError(self.opponent_instance.name + ' is already running; close it before recording')
+        self.opponent_port = self.claim_port()
+        bridge: DemoBridge = DemoBridge(self.opponent_port, self.opponent_token)
+        footage_client.create(self.lane, footage_client.Setup(self.opponent_port, self.opponent_token, self.output / 'opponent', mods,
+                                                              self.jars / BRIDGE_JAR, self.jars / ADAPT_MOD), opponent=True)
+        print('[PRISM] copied ' + footage_client.SOURCE + ' to ' + str(self.opponent_instance), flush=True)
+        self.launched_opponent = True
+        self.watchdog.watch(self.opponent_instance)
+        command: list[str] = footage_client.launch_command(self.opponent_instance, '127.0.0.1:' + self.server_port(), self.opponent)
+        launch_prism(command, self.opponent_instance.name, self.opponent_token, PRISM_LOG)
+        await_connected(bridge, self.opponent_instance.name)
+        self.join_opponent(bridge)
+
+    def join_opponent(self, bridge: DemoBridge) -> None:
+        player: str = str(bridge.state().get('player') or '')
+        if player != self.opponent:
+            raise RuntimeError('The opponent client joined as ' + repr(player) + '; it must join offline as ' + self.opponent)
+        self.fit_window(bridge)
+        self.rcon.command('adaptqa demo park ' + self.opponent)
+        self.opponent_bridge = bridge
+        print('[OPPONENT] ' + player, flush=True)
+
+    def reconnect_opponent(self) -> None:
+        bridge: DemoBridge = DemoBridge(self.opponent_port, self.opponent_token)
+        bridge.command('connect', address='127.0.0.1:' + self.server_port())
+        await_connected(bridge, self.opponent_instance.name)
+        self.join_opponent(bridge)
+
+    def verify_skin(self) -> None:
+        """Refuses the stage unless the actor is the owner of the staged skin and the client's own player wears it."""
+        owner: str = self.skin.stem
+        if self.actor != owner:
+            raise RuntimeError('The staged skin belongs to ' + owner + ', but the footage client joined as ' + self.actor + '; not recording')
+        if not await_player_skin(self.bridge, skin_hash(self.skin), self.connected_at + SKIN_TIMEOUT):
+            raise RuntimeError(self.actor + ' does not wear the staged skin ' + format(SKIN_TIMEOUT, 'g')
+                               + ' s after joining; not recording with another skin')
+        print('[SKIN] ' + self.actor + ' wears the staged skin', flush=True)
+
+    def export_skin(self) -> None:
+        """Caches the actor's signed skin from this online stage for later offline opponent stages."""
+        target: Path = skin_cache() / (self.actor + '.json')
+        partial: Path = target.with_name(target.name + '.' + str(os.getpid()) + '.part')
+        try:
+            reply: str = self.rcon.command('adaptqa demo skin-export ' + self.actor + ' ' + self.actor)
+            if SKIN_REPLY not in reply:
+                raise RuntimeError('unexpected reply')
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(Path(reply.split(SKIN_REPLY, 1)[1].strip()), partial)
+            os.replace(partial, target)
+        except (RuntimeError, OSError) as failure:
+            print('[SKIN] warning: could not cache the skin of ' + self.actor + ': ' + str(failure), flush=True)
+            return
+        finally:
+            partial.unlink(missing_ok=True)
+        print('[SKIN] cached the signed skin of ' + self.actor + ' at ' + str(target), flush=True)
+
+    def check_focus(self) -> None:
+        """Raises when the lane held the owner's front for more than a second; the caller stops the lane."""
+        if self.watchdog is not None and (self.watchdog.violation or self.watchdog.killed):
+            raise RuntimeError('Focus: ' + (self.watchdog.violation or 'a client became a foreground app and was killed'))
+
+    def reconnect(self) -> None:
+        """Joins the client to the current stage again, after a replay export or a restage left it at the title screen."""
+        self.bridge.command('connect', address='127.0.0.1:' + self.server_port())
+        await_connected(self.bridge, self.client_name)
+        self.connected_at = time.monotonic()
+        self.actor = self.studio_actor()
+        self.fit_window(self.bridge)
+
+    def close_screens(self) -> None:
+        """Closes any open screen before the client disconnects (replay export, restage, quit): the Adapt client closes
+        a native panel from the network thread on disconnect, which aborts a macOS client (see the handoff's defects)."""
+        if self.bridge is not None:
+            self.bridge.command('dismiss')
+
+    def restage(self, skill: str, world: str = choreography.OVERWORLD, plugins: tuple[str, ...] = (), opponent: bool = False) -> None:
+        """Replaces the burner server for the next batch and rejoins with the same clients, so Prism never starts again.
+        A lane keeps the stage kind it started with: online, or offline with the opponent."""
+        if any(plugin != 'Gloss' for plugin in plugins):
+            raise ValueError('The demo studio supports only Gloss as a required plugin')
+        if opponent != self.offline:
+            raise ValueError('This lane started ' + ('an offline opponent stage' if self.offline else 'an online stage') + ' and keeps it')
+        self.close_screens()
+        if self.rcon is not None:
+            self.rcon.close()
+            self.rcon = None
+        for error in self.remove_server():
+            print('[RESTAGE] ' + error, flush=True)
+        self.suffix = str(int(time.time())) + '-' + secrets.token_hex(3)
+        self.server_name = 'adapt-footage-' + str(self.lane) + '-' + self.suffix
+        self.required_plugins = plugins
+        self.stage_gloss()
+        self.start_server(skill)
+        self.prepare_world(world)
+        self.warm_items(skill)
+        self.reconnect()
+        if opponent:
+            self.verify_skin()
+            self.reconnect_opponent()
+        self.warm_up()
+
+    def studio_actor(self) -> str:
+        player: str = str(self.bridge.state().get('player') or '')
+        if not player or player.startswith('AQA'):
+            raise RuntimeError('The footage client joined as ' + repr(player) + '; it must join with the owner account')
+        claimed: str = self.rcon.command('adaptqa demo studio-actor').split(STUDIO_ACTOR_REPLY, 1)[-1].strip().split('\n', 1)[0].strip()
+        if claimed != player:
+            raise RuntimeError('The fixture took ' + repr(claimed) + ' as the studio actor, but the client joined as ' + repr(player))
+        print('[ACTOR] ' + player, flush=True)
+        return player
 
     def fit_window(self, bridge: DemoBridge) -> None:
         bridge.command('fit-window', width=clientqa.WINDOW_WIDTH, height=clientqa.WINDOW_HEIGHT)
@@ -805,37 +956,9 @@ class Studio:
                 return
             time.sleep(min(WINDOW_FIT_POLL, remaining))
 
-    def launch_opponent(self, mods: list[Path]) -> None:
-        if clientqa.client_processes(self.opponent_instance):
-            raise RuntimeError(self.opponent_name + ' is already running; close it before recording')
-        base: Path = self.opponent_instance.with_name(OPPONENT_NAME)
-        if clone_lane(self.opponent_instance.with_name(CLIENT_NAME), base, OPPONENT_TITLE):
-            print('[PRISM] cloned ' + CLIENT_NAME + ' to ' + str(base), flush=True)
-        if self.lane > 1 and clone_lane(base, self.opponent_instance, self.opponent_title):
-            print('[PRISM] cloned ' + OPPONENT_NAME + ' to ' + str(self.opponent_instance), flush=True)
-        self.opponent_port = self.claim_port()
-        bridge: DemoBridge = DemoBridge(self.opponent_port, self.opponent_token)
-        self.launched_opponent = True
-        self.open_client(self.opponent_instance, self.opponent_title, self.opponent_port, self.opponent_token, self.opponent, mods, LAUNCHER_LOGS[1])
-        await_connected(bridge, self.opponent_name)
-        self.fit_window(bridge)
-        self.opponent_bridge = bridge
-
-    def open_client(self, instance: Path, title: str, port: int, token: str, player: str, mods: list[Path], launcher_log: str, *, replay_only: bool = False) -> None:
-        created: bool = clientqa.prepare_instance(instance, title, port, token, self.output, mods, self.jars / BRIDGE_JAR)
-        reload_prism_instance(instance)
-        print('[PRISM] ' + ('created ' if created else 'refreshed ') + str(instance), flush=True)
-        command: list[str] = [str(clientqa.LAUNCHER), '--launch', instance.name, '--offline', player]
-        if not replay_only:
-            command.extend(['--server', '127.0.0.1:' + self.server_port()])
-        with (self.output / launcher_log).open('w') as sink:
-            launch_prism(command, instance.name, token, sink, PRISM_LOG)
-
     def warm_up(self) -> None:
         self.rcon.command('adaptqa demo set ' + WARM_UP_SET)
         self.rcon.command('adaptqa demo actor ' + self.actor)
-        if self.opponent_bridge is not None:
-            self.rcon.command('adaptqa demo actor ' + self.opponent + ' opponent')
         target: int = int(self.bridge.state()['ticks']) + WARM_UP_TICKS
         while int(self.bridge.state()['ticks']) < target:
             time.sleep(0.25)
@@ -881,10 +1004,19 @@ class Studio:
             self.rcon.close()
             self.rcon = None
         if self.launched_client:
+            try:
+                self.close_screens()
+            except (RuntimeError, OSError):
+                pass
             errors.extend(quit_client(self.bridge_port, self.token, self.instance, 'Client'))
         if self.launched_opponent:
             errors.extend('Opponent: ' + error for error in quit_client(self.opponent_port, self.opponent_token, self.opponent_instance, 'Client'))
             self.opponent_bridge = None
+        if self.watchdog is not None:
+            self.watchdog.stop()
+            print('[FOCUS] gave the front back ' + str(self.watchdog.restored) + ' times, longest ' + format(self.watchdog.longest, '.2f') + ' s; killed ' + str(len(self.watchdog.killed)) + ' foreground clients',
+                  flush=True)
+            self.watchdog = None
         if self.created_server:
             errors.extend(self.remove_server())
         if self.launched_client:
@@ -892,21 +1024,31 @@ class Studio:
             errors.extend(self.collect_client_log(self.game, 'client'))
         if self.launched_opponent:
             self.launched_opponent = False
-            errors.extend(self.collect_client_log(self.opponent_instance / '.minecraft', 'opponent'))
+            errors.extend(self.collect_client_log(self.opponent_instance / 'minecraft', 'opponent'))
+        for instance, label in ((self.instance, 'Client'), (self.opponent_instance, 'Opponent')):
+            if instance.exists() and not self.keep_client:
+                try:
+                    footage_client.delete(instance)
+                except (OSError, RuntimeError) as failure:
+                    errors.append(label + ' copy cleanup: ' + repr(failure))
         errors.extend(self.release_ports())
-        self.redact_launcher_logs()
         return errors
 
     def remove_server(self) -> list[str]:
         self.created_server = False
+        errors: list[str] = []
         try:
             mux('runtime', 'stop', self.server_name, '--graceful')
-            if self.server is not None and (self.server / 'logs' / 'latest.log').is_file():
-                self.log_path('server').parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(self.server / 'logs' / 'latest.log', self.log_path('server'))
-        except Exception as failure:
-            return ['Server cleanup: ' + repr(failure)] + self.remember_models()
-        errors: list[str] = self.remember_models()
+        except (RuntimeError, subprocess.TimeoutExpired) as failure:
+            errors.append('Graceful stop failed, forcing: ' + repr(failure))
+            try:
+                mux('runtime', 'stop', self.server_name, '--force')
+            except (RuntimeError, subprocess.TimeoutExpired) as forced:
+                return errors + ['Server cleanup: ' + repr(forced)] + self.remember_models()
+        if self.server is not None and (self.server / 'logs' / 'latest.log').is_file():
+            self.log_path('server').parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(self.server / 'logs' / 'latest.log', self.log_path('server'))
+        errors.extend(self.remember_models())
         try:
             mux('instance', 'delete', self.server_name)
         except Exception as failure:
@@ -939,13 +1081,9 @@ class Studio:
             if (game / 'logs' / 'latest.log').is_file():
                 self.log_path(kind).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(game / 'logs' / 'latest.log', self.log_path(kind))
+            for crash in [*(game / 'crash-reports').glob('*.txt'), *game.glob('hs_err_pid*.log'), *game.parent.glob('hs_err_pid*.log')]:
+                self.log_path(kind).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(crash, self.log_path(kind).with_name(self.suffix + '-' + kind + '-' + crash.name))
         except OSError as failure:
             return [kind.capitalize() + ' log: ' + repr(failure)]
         return []
-
-    def redact_launcher_logs(self) -> None:
-        for name in LAUNCHER_LOGS:
-            launcher_log: Path = self.output / name
-            if launcher_log.is_file():
-                text: str = launcher_log.read_text(errors='replace')
-                launcher_log.write_text(text.replace(self.token, '[REDACTED]').replace(self.opponent_token, '[REDACTED]'))

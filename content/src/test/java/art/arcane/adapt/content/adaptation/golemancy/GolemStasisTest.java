@@ -256,7 +256,7 @@ class GolemStasisTest extends AdaptTestBase {
     InOrder order = inOrder(registry, inventory, player);
     order.verify(registry).pack(packable.handle);
     order.verify(registry).deliverPacked(player, packable.packing.packed(), dormantStack);
-    verify(learned).packFx(packable.packing.at(), GolemBody.IRON);
+    verify(learned).packFx(any(), eq(packable.packing.at()), eq(GolemBody.IRON));
     drops.verifyNoInteractions();
   }
 
@@ -264,7 +264,7 @@ class GolemStasisTest extends AdaptTestBase {
   void theDormantGolemIsHandedOverBeforeAnyPackEffectsRun() {
     Packable packable = packable();
     GolemStasis learned = learned(2);
-    doThrow(new IllegalStateException("effects failed")).when(learned).packFx(any(), any());
+    doThrow(new IllegalStateException("effects failed")).when(learned).packFx(any(), any(), any());
 
     learned.pack(player, packable.handle);
 
@@ -392,8 +392,8 @@ class GolemStasisTest extends AdaptTestBase {
     order.verify(awakening.golem).setHealth(40D);
     order.verify(inventory).setHand(Hand.MAIN_HAND, EMPTY);
     order.verify(player).saveData();
-    verify(awakening.adaptation).rise(awakening.golem, GolemBody.IRON);
-    verify(awakening.adaptation).awakenFx(awakening.golem);
+    verify(awakening.adaptation).rise(any(), eq(awakening.golem), eq(GolemBody.IRON));
+    verify(awakening.adaptation).awakenFx(any(), eq(awakening.golem));
     ArgumentCaptor<Loc> spot = ArgumentCaptor.forClass(Loc.class);
     verify(registry).awaken(eq(player), spot.capture(), any(), any());
     assertThat(spot.getValue().x()).isEqualTo(4.5D);
@@ -550,7 +550,7 @@ class GolemStasisTest extends AdaptTestBase {
 
     verify(inventory, never()).setHand(any(Hand.class), any());
     verify(player, never()).saveData();
-    verify(awakening.adaptation, never()).rise(any(), any());
+    verify(awakening.adaptation, never()).rise(any(), any(), any());
   }
 
   @Test
@@ -666,11 +666,11 @@ class GolemStasisTest extends AdaptTestBase {
   private GolemStasis learned(int level) {
     GolemStasis learned = spy(adaptation);
     lenient().doReturn(level).when(learned).getActiveLevel(player);
-    lenient().doNothing().when(learned).packFx(any(), any());
-    lenient().doNothing().when(learned).awakenFx(any());
+    lenient().doNothing().when(learned).packFx(any(), any(), any());
+    lenient().doNothing().when(learned).awakenFx(any(), any());
     lenient().doNothing().when(learned).crumbleFx(any());
-    lenient().doNothing().when(learned).rise(any(), any());
-    lenient().doReturn(null).when(learned).channelFx(any());
+    lenient().doNothing().when(learned).rise(any(), any(), any());
+    lenient().doReturn(null).when(learned).channelFx(any(), any());
     return learned;
   }
 

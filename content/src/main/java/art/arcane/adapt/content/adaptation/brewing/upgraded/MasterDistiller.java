@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.MutationCue;
@@ -119,7 +120,7 @@ public class MasterDistiller extends SkillUpgrade<MasterDistiller.Config> {
       return;
     }
     AdaptApi.players().find(owner).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.master-distiller.potions-extended", extended));
-    fx(block.location().add(0.5D, 0.6D, 0.5D), FxPriority.TRANSITION)
+    fx(block.location().add(0.5D, 0.6D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .dustRing(AMBER, 0.6D, 12, 1.0F)
         .particle(Particles.DRAGON_BREATH, 8, 0, 0.2D, 0, 0.3D, 0.01D);
     if (player != null) {

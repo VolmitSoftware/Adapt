@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -108,13 +109,13 @@ public class ExcavationSoftFall extends SimpleAdaptation<ExcavationSoftFall.Conf
       Loc at = p.location();
       int puff = (int) Math.min(20.0D, 4.0D + prevented);
       float pitch = (float) Math.max(0.5D, 0.9D - (prevented * 0.02D));
-      fx(at, FxPriority.TRANSITION)
+      fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .particle(Particles.CLOUD, puff, 0, 0.1D, 0, 0.3D, 0.02D)
           .particle(Particles.blockCrack(groundData), Math.min(12, 3 + (int) prevented), 0, 0.1D, 0, 0.3D, 0.05D)
           .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.6f, pitch, Sounds.BLOCK_SAND_BREAK, 0.4f, 0.8f);
 
       if (fullNegate) {
-        cushionRing(this, at);
+        cushionRing(this, at, p);
       }
 
       addStat(p, "excavation.soft-fall.damage-prevented", prevented);
@@ -123,8 +124,8 @@ public class ExcavationSoftFall extends SimpleAdaptation<ExcavationSoftFall.Conf
   }
 
   /** The ring of dust and the soft thud of a fully cushioned landing. */
-  public static void cushionRing(Adaptation<?> owner, Loc center) {
-    FxTimeline.at(owner, center)
+  public static void cushionRing(Adaptation<?> owner, Loc center, PlayerRef cause) {
+    FxTimeline.at(owner, center, FxKind.AESTHETIC, cause)
         .duration(4)
         .priority(FxPriority.TRANSITION)
         .cullRadius(20)

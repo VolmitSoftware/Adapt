@@ -667,7 +667,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
       }
       if (Boolean.TRUE.equals(success) && failure == null) {
         AdaptApi.scheduler().runEntity(p, () -> {
-          RiftGate.arrivalFx(this, origin, p.location());
+          RiftGate.arrivalFx(this, p, origin, p.location());
           addStat(p, "rift.teleports", 1);
           addStat(p, "rift.pocket-realm.anchor-trips", 1);
           cue(p, MutationCue.BOON);

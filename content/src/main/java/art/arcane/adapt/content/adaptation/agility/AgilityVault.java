@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -257,7 +258,7 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
       disarm(p);
     }
 
-    fx(origin.add(0D, 0.2D, 0D), FxPriority.GAMEPLAY)
+    fx(origin.add(0D, 0.2D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .particle(Particles.blockCrack(fence.state()), 5, 0D, 0.1D, 0D, 0.25D, 0.05D)
         .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.7F, 1.2F, Sounds.ENTITY_PHANTOM_FLAP, 0.4F, 1.5F);
 

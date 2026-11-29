@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -129,7 +130,7 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
     Loc center = target.location();
     int targetFxLimit = getTargetFxLimit();
     applyImpact(target, playerOrigin, fallbackDirection, getKnockback(level), getUpwardKnockback(level),
-        getStunTicks(level), getStunAmplifier(level), targetFxLimit > 0);
+        getStunTicks(level), getStunAmplifier(level), targetFxLimit > 0, p);
 
     e.setDamage(e.damage() + getBaseDamage(level));
     int cooldownTicks = getCooldownTicks(level);
@@ -210,7 +211,7 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
     }
 
     applyImpact(target, batch.playerOrigin, batch.fallbackDirection, batch.knockback,
-        batch.upwardKnockback, batch.stunTicks, batch.stunAmplifier, batch.claimTargetFx());
+        batch.upwardKnockback, batch.stunTicks, batch.stunAmplifier, batch.claimTargetFx(), batch.player);
     batch.complete();
   }
 
@@ -244,7 +245,7 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
   }
 
   private void bashShockwave(PlayerRef p, double radius, boolean hype) {
-    FxEmitter burst = fx(p, FxPriority.GAMEPLAY)
+    FxEmitter burst = fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
         .particle(Particles.SWEEP_ATTACK, 1, 0, 1.0D, 0, 0, 0)
         .particle(Particles.CLOUD, 18, 0, 0.3D, 0, 0.35D, 0.06D);
     if (hype) {
@@ -255,7 +256,7 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
     }
 
     double maxRadius = Math.max(0.5D, radius);
-    timeline(p.location())
+    timeline(p.location(), FxKind.FUNCTIONAL, p)
         .duration(5)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(Math.max(16.0D, maxRadius * 3.0D))
@@ -270,11 +271,11 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
 
   private void applyImpact(LivingRef target, Loc playerOrigin, Vec3 fallbackDirection,
                            double knockback, double upwardKnockback, int stunTicks, int stunAmplifier,
-                           boolean visual) {
+                           boolean visual, PlayerRef cause) {
     BlockingBash.impact(target, playerOrigin, fallbackDirection, knockback, upwardKnockback, stunTicks, stunAmplifier);
 
     if (visual) {
-      fx(target.location().add(0, 1.0D, 0), FxPriority.COMBAT)
+      fx(target.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
           .burst(Particles.CRIT, 3, 0.2D);
     }
   }

@@ -1,0 +1,295 @@
+{
+  "adapt:unarmed/upgrade/titan_fists": {
+    "set": "unarmed-lane",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill unarmed 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} unarmed brewing",
+      "adaptqa demo learn {actor} adapt:unarmed/upgrade/titan_fists 5"
+    ],
+    "pre": [
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run attribute @s minecraft:movement_speed base set 0"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.0,
+          -6.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 24
+      },
+      {
+        "verb": "wait",
+        "ticks": 18
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 60
+      }
+    ],
+    "expect": {
+      "visual": "A sprinting punch hits the zombie hard and shoves it away with a burst."
+    },
+    "maxTicks": 170,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "unarmed.titan-fists.hits"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the bare-fist punch lands as a Titan Fists hit"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "unarmed.titan-fists.sprint-punches"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the sprinting punch breaks through as a sprint punch"
+      }
+    ]
+  },
+  "adapt:unarmed/upgrade/unbroken_combo": {
+    "set": "unarmed-dummy",
+    "level": 1,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill unarmed 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} unarmed brewing",
+      "adaptqa demo learn {actor} adapt:unarmed/upgrade/unbroken_combo 1"
+    ],
+    "pre": [
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 500",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {NoAI:1b,Health:500.0f}"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.0
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      }
+    ],
+    "expect": {
+      "visual": "Six punches build the combo, then a sneaking punch spends it in one finishing blow."
+    },
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "unarmed.unbroken-combo.combo-hits"
+        ],
+        "op": "delta>=",
+        "value": 6,
+        "text": "six punches build the combo to its full stacks"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "unarmed.unbroken-combo.finishers"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the sneaking punch at full stacks lands as a finisher"
+      }
+    ]
+  },
+  "adapt:unarmed/upgrade/seismic_throw": {
+    "set": "unarmed-throw",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill unarmed 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} unarmed brewing",
+      "adaptqa demo learn {actor} adapt:unarmed/upgrade/seismic_throw 5"
+    ],
+    "camera": {
+      "x": 9.5,
+      "y": 3.5,
+      "z": 2.0,
+      "yaw": 90,
+      "pitch": 12
+    },
+    "pre": [
+      "execute at {actor} run summon minecraft:zombie ~ ~ ~4 {NoAI:1b,Silent:1b}",
+      "execute at {actor} run summon minecraft:zombie ~2.5 ~ ~5 {NoAI:1b,Silent:1b}",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..14] run attribute @s minecraft:movement_speed base set 0"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.0
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 14
+      },
+      {
+        "verb": "look",
+        "yaw": 0,
+        "pitch": -8
+      },
+      {
+        "verb": "wait",
+        "ticks": 110
+      }
+    ],
+    "expect": {
+      "visual": "The grabbed zombie is hurled over the player and lands with a shockwave that shakes the zombies there."
+    },
+    "maxTicks": 260,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "unarmed.seismic-throw.throws"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the sneak grab hurls the zombie"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "unarmed.seismic-throw.mobs-shaken"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the landing shockwave shakes the zombies around it"
+      }
+    ]
+  }
+}

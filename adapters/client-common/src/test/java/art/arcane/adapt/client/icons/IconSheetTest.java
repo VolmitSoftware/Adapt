@@ -47,7 +47,7 @@ class IconSheetTest {
     void screenReportsCountsToTheProbe() {
         List<IconSheet.Entry> entries = IconSheet.entries(PreviewSamples.catalog());
         UiSpriteCache sprites = new UiSpriteCache(FakeResources.of(entries.get(0).icon().spriteId(), FakeResources.png(16, 16)));
-        IconSheetScreen screen = new IconSheetScreen(entries, true, UiTheme.DEFAULT, new UiMotion(() -> 0L, true));
+        IconSheetScreen screen = new IconSheetScreen(entries, true, UiTheme.LIGHT, new UiMotion(() -> 0L, true));
         KitDraw draw = new KitDraw(427, 4000, 2.0).withSprites(sprites);
         FakeHost host = new FakeHost(427, 4000);
         host.open(screen);

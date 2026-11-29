@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The rules every control shares: text position, state shapes, focus ring, hit areas and focus order. */
 class ControlFamilyTest {
-    private static final UiTheme THEME = UiTheme.DEFAULT;
+    private static final UiTheme THEME = UiTheme.LIGHT;
     private static final UiRect BOX = new UiRect(20, 30, 90, 14);
 
     private final ManualClock clock = new ManualClock();

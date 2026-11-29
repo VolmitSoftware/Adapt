@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -174,7 +175,7 @@ public class NetherBlazeLeech extends SimpleAdaptation<NetherBlazeLeech.Config> 
 
   static void feedFx(Adaptation<?> owner, PlayerRef p, boolean defensive) {
     float pitch = defensive ? 1.4F : 1.7F;
-    FxEmitter emit = Fx.now(owner, p.location(), FxPriority.COMBAT)
+    FxEmitter emit = Fx.now(owner, p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .helix(Particles.FLAME, 0.5D, 1.9D, 8, 0D)
         .helix(Particles.SOUL, 0.5D, 1.9D, 4, Math.PI)
         .particle(Particles.HAPPY_VILLAGER, 3, 0D, 1.0D, 0D, 0.3D, 0.0D)

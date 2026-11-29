@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -179,7 +180,7 @@ public final class ForestKeeper extends Signature<ForestKeeper.Config> {
     }
     block.setState(state.with(STAGE, "1"), true);
     XpProvenance.recordBonemeal(block);
-    fx(block.center(), FxPriority.GAMEPLAY).particle(Particles.HAPPY_VILLAGER, 4, 0.3D, 0.3D, 0.3D, 0D, 0D);
+    fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).particle(Particles.HAPPY_VILLAGER, 4, 0.3D, 0.3D, 0.3D, 0D, 0D);
     return true;
   }
 

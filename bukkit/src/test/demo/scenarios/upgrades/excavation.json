@@ -1,0 +1,342 @@
+{
+  "adapt:excavation/upgrade/landshaper": {
+    "set": "excavation-bank",
+    "level": 3,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill excavation 30 player={actor}",
+      "adapt claim-skill ranged 30 player={actor}",
+      "adaptqa demo mutate {actor} excavation ranged",
+      "adaptqa demo learn {actor} adapt:excavation/upgrade/landshaper 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
+      "enchant {actor} minecraft:efficiency 5"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180.0,
+        "pitch": -13.0,
+        "ticks": 1
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 14
+      },
+      {
+        "verb": "look",
+        "yaw": 180.0,
+        "pitch": -6.6,
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 14
+      },
+      {
+        "verb": "look",
+        "yaw": 180.0,
+        "pitch": -4.4,
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 14
+      },
+      {
+        "verb": "wait",
+        "ticks": 20
+      }
+    ],
+    "expect": {
+      "visual": "One shovel dig clears the whole plane of clay around the block, not just the block hit."
+    },
+    "maxTicks": 260,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "excavation.landshaper.blocks-carved"
+        ],
+        "op": "delta>=",
+        "value": 4,
+        "text": "one shovel dig carves the surrounding plane of clay"
+      }
+    ]
+  },
+  "adapt:excavation/upgrade/gravekeeper": {
+    "set": "excavation-mudflat",
+    "level": 3,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill excavation 30 player={actor}",
+      "adapt claim-skill ranged 30 player={actor}",
+      "adaptqa demo mutate {actor} excavation ranged",
+      "adaptqa demo learn {actor} adapt:excavation/upgrade/gravekeeper 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
+      "enchant {actor} minecraft:efficiency 5"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 135.0,
+        "pitch": 2.4,
+        "ticks": 1
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 153.4,
+        "pitch": 3.1,
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 180.0,
+        "pitch": 3.4,
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": -153.4,
+        "pitch": 3.1,
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": -135.0,
+        "pitch": 2.4,
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": -135.0,
+        "pitch": -17.3,
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": -153.4,
+        "pitch": -21.5,
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 180.0,
+        "pitch": -23.7,
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 153.4,
+        "pitch": -21.5,
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 135.0,
+        "pitch": -17.3,
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      }
+    ],
+    "expect": {
+      "visual": "Digging the mud turns up finds and bonus mud blocks that pop out of the ground."
+    },
+    "maxTicks": 304,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "excavation.gravekeeper.finds"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "digging mud turns up a treasure, bone or bonus mud find"
+      }
+    ]
+  },
+  "adapt:excavation/upgrade/deep_sight": {
+    "set": "excavation-outcrop",
+    "level": 3,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill excavation 30 player={actor}",
+      "adapt claim-skill ranged 30 player={actor}",
+      "adaptqa demo mutate {actor} excavation ranged",
+      "adaptqa demo learn {actor} adapt:excavation/upgrade/deep_sight 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
+      "enchant {actor} minecraft:efficiency 5"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          2.5,
+          -2.0
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.5,
+          2.5,
+          -2.0
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 110
+      }
+    ],
+    "expect": {
+      "visual": "Digging the topsoil outlines the buried diamond ore through the ground."
+    },
+    "maxTicks": 230,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "excavation.deep-sight.ores-revealed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "digging the outcrop outlines the buried diamond ore"
+      }
+    ]
+  }
+}

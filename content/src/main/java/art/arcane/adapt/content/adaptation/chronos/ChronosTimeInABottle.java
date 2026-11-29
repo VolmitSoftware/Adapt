@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -166,9 +167,9 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
     bottle.tick();
   }
 
-  public static void blockUseFx(Adaptation<?> owner, BlockRef clicked, Loc at) {
+  public static void blockUseFx(Adaptation<?> owner, BlockRef clicked, Loc at, PlayerRef cause) {
     if (clicked.furnace().isPresent()) {
-      Fx.now(owner, at, FxPriority.TRANSITION)
+      Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
           .particle(Particles.FLAME, 6, 0, 0.2D, 0, 0.2D, 0.01D)
           .particle(Particles.SMOKE, 4, 0, 0.3D, 0, 0.15D, 0.02D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.4F);
@@ -176,7 +177,7 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
     }
 
     if (clicked.brewingStand().isPresent()) {
-      Fx.now(owner, at, FxPriority.TRANSITION)
+      Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
           .particle(Particles.WITCH, 6, 0, 0.3D, 0, 0.2D, 0.02D)
           .particle(Particles.ENCHANT, 8, 0, 0.3D, 0, 0.25D, 0.03D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F);
@@ -184,30 +185,30 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
     }
 
     if (clicked.campfire().isPresent()) {
-      Fx.now(owner, at, FxPriority.TRANSITION)
+      Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
           .particle(Particles.FLAME, 8, 0, 0.2D, 0, 0.25D, 0.02D)
           .particle(Particles.SMOKE, 3, 0, 0.4D, 0, 0.1D, 0.02D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.3F);
       return;
     }
 
-    Fx.now(owner, at, FxPriority.TRANSITION)
+    Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
         .particle(Particles.VILLAGER_HAPPY, 10, 0, 0.3D, 0, 0.3D, 0.01D)
         .particle(Particles.COMPOSTER, 6, 0, 0.3D, 0, 0.2D, 0.02D)
         .column(Particles.END_ROD, 4, 1.0D);
   }
 
   public static void bottleEmptyFx(Adaptation<?> owner, Loc at) {
-    Fx.now(owner, at, FxPriority.TRANSITION)
+    Fx.now(owner, at, FxPriority.TRANSITION, FxKind.FUNCTIONAL, null)
         .burst(Particles.SMOKE, 3, 0.2D)
         .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.3F, 0.7F);
   }
 
-  public static void treeFlourishFx(Adaptation<?> owner, Loc base) {
+  public static void treeFlourishFx(Adaptation<?> owner, Loc base, PlayerRef cause) {
     Loc at = base.add(0.5, 0, 0.5);
-    Fx.now(owner, at, FxPriority.TRANSITION)
+    Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
         .chord(Sounds.BLOCK_AZALEA_LEAVES_PLACE, 0.7F, 0.8F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.4F);
-    FxTimeline.at(owner, at)
+    FxTimeline.at(owner, at, FxKind.AESTHETIC, cause)
         .duration(6)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)
@@ -219,15 +220,15 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
         .start();
   }
 
-  public static void entityUseFx(Adaptation<?> owner, Loc at) {
-    Fx.now(owner, at, FxPriority.TRANSITION)
+  public static void entityUseFx(Adaptation<?> owner, Loc at, PlayerRef cause) {
+    Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
         .particle(Particles.WAX_ON, 6, 0, 0.4D, 0, 0.3D, 0.02D)
         .particle(Particles.HEART, 2, 0, 0.5D, 0, 0.2D, 0.0D)
         .particle(Particles.ENCHANT, 8, 0, 0.4D, 0, 0.25D, 0.03D);
   }
 
   public static void bottleFullFx(Adaptation<?> owner, PlayerRef player) {
-    Fx.now(owner, player.location(), FxPriority.AMBIENT)
+    Fx.now(owner, player.location(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null)
         .particle(Particles.WAX_ON, 1, 0, 1.0D, 0, 0.1D, 0.0D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.9F);
   }

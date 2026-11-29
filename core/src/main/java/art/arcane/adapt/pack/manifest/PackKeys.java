@@ -12,6 +12,8 @@ import art.arcane.adapt.platform.value.Id;
  */
 public final class PackKeys {
   private static final String PAGE = "page/";
+  /** The prefix of every dark book variant's key and path: a layout, an item, a paint glyph, a tooltip style. */
+  public static final String DARK = "dark/";
   private static final String TOAST = "adapt_ui/toast/";
 
   private PackKeys() {
@@ -33,6 +35,17 @@ public final class PackKeys {
       return leaf % 2 == 0 ? mutation.lead() : mutation.partner();
     }
     return IconSprites.contentId(key);
+  }
+
+  /** The key of {@code key}'s dark variant: a page layout, an art item or a paint glyph. */
+  public static String dark(String key) {
+    return DARK + key;
+  }
+
+  /** The key of the dark variant of {@code kit}'s tooltip style: {@code ns:dark/path}. */
+  public static String darkKit(String kit) {
+    int colon = kit.indexOf(':');
+    return kit.substring(0, colon + 1) + DARK + kit.substring(colon + 1);
   }
 
   /** The font and model path, in {@code skill}'s namespace, of its page layout {@code layout}. */

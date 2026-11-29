@@ -1,0 +1,37 @@
+{
+  "set": "arena",
+  "level": 0,
+  "grants": ["adapt mutation-reset player={actor}", "adapt clear knowledge player={actor}", "adapt claim-skill axes 0 player={actor}", "adapt claim-skill axes 30 player={actor}", "adapt claim-skill swords 0 player={actor}", "adapt claim-skill swords 30 player={actor}", "adaptqa demo mutate {actor} axes swords", "adapt claim-skill axes 0 player={actor}", "adapt claim-skill axes 30 player={actor}"],
+  "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
+  "expect": {"visual": "On the Bladed Reaver page the Timberfall upgrade is opened and learned at level I, and the knowledge chip drops by its cost."},
+  "maxTicks": 700,
+  "beats": [
+    {"verb": "wait", "ticks": 15},
+    {"verb": "keybind", "name": "key.adapt.open_skills"},
+    {"verb": "waitUi", "screen": "adapt-skills", "timeout": 60},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "point", "widget": "skill:adapt:axes", "ticks": 12},
+    {"verb": "wait", "ticks": 8},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "waitUi", "screen": "adapt-skill", "timeout": 60},
+    {"verb": "wait", "ticks": 25},
+    {"verb": "point", "widget": "adaptation:adapt:axes/upgrade/timberfall", "ticks": 12},
+    {"verb": "wait", "ticks": 30},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "waitUi", "screen": "adapt-adaptation", "timeout": 60},
+    {"verb": "wait", "ticks": 30},
+    {"verb": "point", "widget": "stat:cost", "ticks": 10},
+    {"verb": "wait", "ticks": 30},
+    {"verb": "point", "widget": "learn", "ticks": 10},
+    {"verb": "wait", "ticks": 25},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "waitUi", "widget": "unlearn", "timeout": 60},
+    {"verb": "wait", "ticks": 35},
+    {"verb": "point", "widget": "stat:knowledge", "ticks": 10},
+    {"verb": "wait", "ticks": 50}
+  ],
+  "assert": [
+    {"probe": "ui", "widget": "unlearn", "text": "the Unlearn button only exists once Timberfall is learned"},
+    {"probe": "ui", "path": ["state", "level"], "op": "after==", "value": "1", "text": "the Timberfall page shows level 1"}
+  ]
+}

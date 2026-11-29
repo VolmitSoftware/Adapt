@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -103,7 +104,7 @@ public class SeaborneFishersFantasy extends SimpleAdaptation<SeaborneFishersFant
 
         float pitch = (float) Math.min(2.0D, 1.2D + (0.08D * level));
         float chimePitch = (float) Math.min(2.0D, 1.5D + (0.05D * level));
-        fx(p.location().add(0D, 0.5D, 0D), FxPriority.TRANSITION)
+        fx(p.location().add(0D, 0.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
             .particle(Particles.SPLASH, 6, 0D, 0.3D, 0D, 0.25D, 0.05D)
             .particle(Particles.GLOW, 4, 0D, 0.4D, 0D, 0.3D, 0D)
             .dustBurst(3, 0.3D, 0.9F)

@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.ui.kit;
 
 import art.arcane.adapt.client.protocol.ToastKind;
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.ui.PngLuma;
 import art.arcane.adapt.client.ui.UiDraw;
 import art.arcane.adapt.client.ui.UiSprites;
@@ -221,7 +222,8 @@ public final class UiIcons {
                 if (layer.tint() == IconSprites.NO_TINT) {
                     draw.blit(texture, x, y, size, size);
                 } else {
-                    draw.blit(texture, x, y, size, size, 0, 0, texture.width(), texture.height(), 0xFF000000 | layer.tint());
+                    draw.blit(texture, x, y, size, size, 0, 0, texture.width(), texture.height(),
+                            ToneRule.legible(0xFF000000 | layer.tint()));
                 }
             }
             return;

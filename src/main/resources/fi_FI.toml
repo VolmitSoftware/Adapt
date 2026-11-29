@@ -4475,7 +4475,11 @@ channels_clear = "Tyhjennä kanavat"
 back = "Takaisin"
 take = "Ota napsauttamalla"
 more_carried = "+{count} lisää"
-stats = "Tilastot"
+cores = "Ytimet"
+runes = "Riimut"
+carried = "Kannetut esineet"
+equipment = "Varusteet"
+carried_count = "Kantaa: {count}"
 kills = "Tappoja: {value}"
 damage = "Aiheutettu vahinko: {value}"
 tasks = "Suoritettuja tehtäviä: {value}"
@@ -4629,6 +4633,7 @@ refused_aspect = "{aspect}-riimut eivät sovi Luuristikkoon"
 duplicate = "Luuristikossasi on jo {aspect}-riimu"
 no_slot = "Luuristikossasi ei ole vapaata paikkaa"
 time_left = "{seconds} s jäljellä"
+no_expiry = "Ei vanhene"
 
 [adapt.golemancy.guardian_core]
 name = "Vartijaydin"
@@ -4927,6 +4932,8 @@ area = "{axis}-alue: {min} – {max}"
 area_lore = "Vasen napsautus: kasvata, oikea napsautus: pienennä"
 area_cap = "Suurin säde: {radius}"
 area_shift = "Shift-napsautus: muuta {step} kerrallaan"
+area_heading = "Alue"
+filter_heading = "Suodatin"
 priority = "Prioriteetti: {priority}"
 redstone = "Punakivi: {mode}"
 redstone_ignore = "Ohitetaan"
@@ -5825,7 +5832,7 @@ lore = ["Vedä pino napsauttamalla lohkoa oikealla", "Rakennuspinon automaattine
 
 [adapt.rift.ender_taglock]
 name = "Ender-merkintälukko"
-item_name = "Merkintälukittu enderhelmi"
+item_name = "Ender-merkintälukko"
 target = "Kohde: {target}"
 throw = "Heitä oikealla napsautuksella"
 description = "Napsauta olentoja hiipien vasemmalla enderhelmi kädessä sitoaksesi ne, ja heitä sitten merkitty helmi siirtääksesi vain kyseisen kohteen. Heittäjää ei koskaan teleportata."
@@ -6316,9 +6323,15 @@ contents = "Sisältää {experience} kokemusta ({skill})"
 use = "Napsauta hiiren oikealla painikkeella saadaksesi tämän kokemuksen"
 
 [adapt.snippets.effects]
-enabled = "Adapt-kykyjen tehosteet näkyvät nyt sinulle."
-disabled = "Adapt-kykyjen tehosteet ovat nyt piilossa sinulta."
+enabled = "Kykyjesi esteettiset tehosteet ovat päällä."
+disabled = "Kykyjesi esteettiset tehosteet ovat pois päältä."
+locked = "Palvelin määrää esteettiset tehosteet kaikille."
 invalid_state = "Virheellinen tila. Käytä enabled=true, enabled=false tai jätä pois vaihtaaksesi tilaa."
+
+[adapt.snippets.theme]
+dark = "Adapt-kirja on nyt tummalla paperilla."
+light = "Adapt-kirja on nyt vaalealla paperilla."
+locked = "Palvelin määrää paperin kaikille."
 
 [adapt.snippets.xp]
 inspired = "Inspiroitunut! Uuden toiminnan bonus"
@@ -6690,15 +6703,15 @@ lore = ["kaikesta sinulle luetusta vahingosta palautuu terveydeksi", "enimmäist
 
 [adapt.tragoul.skeletal_servant]
 name = "Luustopalvelija"
-description = "Hiivi ja napsauta oikealla luut kädessä herättääksesi väliaikaisia luurankopalvelijoita, yksi elävä palvelija tasoa kohden! Palvelijat syntyvät tason mukaan skaalautuvilla satunnaisilla varusteilla, perivät muut Tragoul-etusi ja metsästävät merkitsemääsi kohdetta: mitä tahansa iskit tai mikä tahansa viimeksi iski sinua. Kutsuminen enimmäismäärässä kierrättää vanhimman palvelijasi. Kuluttaa luita kutsuttaessa, korkeammilla tasoilla vähemmän."
-lore1 = "Hiivi + napsauta oikealla luut kädessä kutsuaksesi palvelijan"
+description = "Kyykisty ja napsauta oikealla luut kädessä herättääksesi luurankopalvelijoita, yksi elävä palvelija tasoa kohden! Jokainen saa varustepaikkansa roolin: miekan ja kilven Vartija, joka pysyy lähelläsi, Jousimies, joka pitää etäisyyttä, tai kirveellä iskevä Berserkki, joka lyö kovaa ja jahtaa kauas. Kyykisty ja napsauta palvelijaa oikealla luu kädessä vaihtaaksesi sen paikan seuraavaan rooliin. Palvelijat kestävät enintään 2 minuuttia, eivätkä tasosta 3 alkaen katoa koskaan; yli 2 minuutin elinaika muuttuu vahingoksi. Ne perivät muut Tragoul-etusi ja jahtaavat merkkiäsi: mitä lyöt tai mikä viimeksi löi sinua. Kutsuminen rajalla korvaa vanhimman palvelijasi. Kuluttaa luita kutsuttaessa, korkeammilla tasoilla vähemmän."
+lore1 = "Kyykisty + oikea napsautus luilla kutsuaksesi; palvelijaan vaihtaa sen roolin"
 lore2 = "Palvelijan elinaika"
 lore3 = "Kulutetut luut kutsua kohden"
 lore4 = "Kutsun jäähyaika"
 lore5 = "Eläviä palvelijoita enintään"
-lore6 = "Palvelijoiden varusteet paranevat tasosi mukaan, ne perivät Tragoul-etusi ja metsästävät mitä tahansa iskit tai mikä tahansa iskee sinua"
+lore6 = "Palvelijan vahinko yli 2 minuutin elinajasta"
 lore7 = "Enimmäisterveyttä menetetään elävää palvelijaa kohden"
-lore = ["Hiivi + napsauta oikealla luut kädessä kutsuaksesi palvelijan", "Palvelijan elinaika", "Kulutetut luut kutsua kohden", "Kutsun jäähyaika", "Eläviä palvelijoita enintään", "Palvelijoiden varusteet paranevat tasosi mukaan, ne perivät Tragoul-etusi ja metsästävät mitä tahansa iskit tai mikä tahansa iskee sinua", "Enimmäisterveyttä menetetään elävää palvelijaa kohden"]
+lore = ["Kyykisty + oikea napsautus luilla kutsuaksesi; palvelijaan vaihtaa sen roolin", "Palvelijan elinaika", "Kulutetut luut kutsua kohden", "Kutsun jäähyaika", "Eläviä palvelijoita enintään", "Palvelijan vahinko yli 2 minuutin elinajasta", "Enimmäisterveyttä menetetään elävää palvelijaa kohden"]
 
 [adapt.tragoul.marrow_armor]
 name = "Ydinpanssari"
@@ -6900,7 +6913,9 @@ sound_to_play = "Toistettava ääni"
 strength_of_the_boost = "Lisäävä XP-kerroin väliltä -0.99–999"
 summon_a_particle_at_your_location_for_testing = "Luo partikkeli sijaintiisi testausta varten!"
 target_player_defaults_to_you = "Kohdepelaaja, oletuksena sinä"
-toggle_adapt_effect_visibility_for_yourself = "Vaihda Adapt-tehosteiden näkyvyys itsellesi"
+toggle_aesthetic_effects = "Kytke kykyjesi esteettiset tehosteet päälle tai pois"
+theme = "Näytä Adapt-kirja vaalealla tai tummalla paperilla"
+theme_tone = "light tai dark, jätä pois vaihtaaksesi"
 toggle_debug_mode_reveals_every_skill_and_adaptation_and_makes_learning_free_and_uncapped = "Vaihda vianetsintätila: paljastaa kaikki taidot ja mukautukset ja tekee oppimisesta ilmaista ja rajatonta"
 toggle_verbose_mode = "Vaihda yksityiskohtainen tila"
 top_results_to_print = "Tulostettavien kärkitulosten määrä"
@@ -7953,6 +7968,10 @@ off = "Pois"
 on = "Päällä"
 quarter = "Neljännes ansaitusta rajasta"
 skill_enabled = "Taidon mukautukset käytössä"
+aesthetic_effects = "Esteettiset tehosteet"
+dark_mode = "Tumma tila"
+light = "Vaalea"
+dark = "Tumma"
 
 [adapt.ranged.preferences]
 all = "Kaikki sallitut"
@@ -8286,6 +8305,14 @@ stance = "Palvelijan käytös"
 targets = "Kelpaavat kohdetyypit"
 undead = "Vain epäkuolleet"
 warm = "Punaisesta keltaiseen"
+slot_1 = "Palvelija 1"
+slot_2 = "Palvelija 2"
+slot_3 = "Palvelija 3"
+slot_4 = "Palvelija 4"
+slot_5 = "Palvelija 5"
+guard = "Vartija"
+bowman = "Jousimies"
+berserker = "Berserkki"
 
 [adapt.unarmed.preferences]
 airborne_only = "Vaadi taputus ilmassa"
@@ -8576,7 +8603,11 @@ description = ["Millisekunnit, joiden ajan taitotaso- ja mestaritasoilmoitukset 
 
 [adapt.config.fields.core.progressionSoundsEnabled]
 label = "Etenemisäänet käytössä"
-description = ["Toistaa taitotason ja mestaritason etenemisen aiheuttamat äänet.", "Vaikutus: Poista tämä käytöstä mykistääksesi etenemisäänet mykistämättä mukautusten pelin ääniä; effects.soundsEnabled ja pelaajan efektiasetus pysyvät lisäehtoina kaikkialla."]
+description = ["Toistaa taitotason ja mestaritason etenemisen sekä mukautusten oppimisen aiheuttamat äänet.", "Vaikutus: Poista tämä käytöstä mykistääksesi etenemisäänet mykistämättä mukautusten pelin ääniä; pelaajan esteettisten tehosteiden asetus mykistää ne myös kyseiseltä pelaajalta."]
+
+[adapt.config.fields.core.progressionParticlesEnabled]
+label = "Etenemispartikkelit käytössä"
+description = ["Piirtää taitojen tasonnousujen ja mukautusten oppimisen partikkelit.", "Vaikutus: Poista tämä käytöstä, jotta tasonnousut ja oppiminen pysyvät ilman partikkeleita; purske on joka tapauksessa pieni, ja pelaajan esteettisten tehosteiden asetus piilottaa myös sen."]
 
 [adapt.config.fields.core.unlearnAllButton]
 label = "Unohda kaikki -painike"
@@ -8614,17 +8645,49 @@ description = ["Taidon rekisterinimi kyseisen taidon mukautusten rekisterinimiin
 label = "Näytä passiiviset taidot"
 description = ["Näyttää taitosivulla harmaana taidot, joita pelaaja ei ole aloittanut, sekä mutaatioon yhdistettyjen taitojen paikat.", "Vaikutus: False piilottaa ne asiakkaan omalta sivulta ja taitojen GUI:sta, ja jäljelle jäävät taidot siirtyvät yhteen samassa järjestyksessä."]
 
+[adapt.config.fields.core.gui.darkModePreference]
+label = "Tumman tilan asetus"
+description = ["Pelaajan tumman tilan asetuksen oletusarvo ja sallitut valinnat: LIGHT tai DARK.", "Vaikutus: DARK piirtää kirjan tummalle paperille asiakasmodin näkymissä ja HUD:ssa sekä resurssipaketin sivuilla ja kulma-HUD:ssa. Arkkuvalikot säilyttävät asiakkaan ulkoasun. Kun playerEditable on false, jokainen pelaaja pidetään defaultValue-arvossa."]
+
+[adapt.config.fields.core.gui.darkModePreference.playerEditable]
+label = "Pelaajan muokattavissa"
+description = ["Sallii pelaajien valita avatun sallitun arvon.", "Vaikutus: Arvo false pakottaa palvelimen oletuksen poistamatta pelaajien tallennettuja valintoja."]
+
+[adapt.config.fields.core.gui.darkModePreference.defaultValue]
+label = "Oletusarvo"
+description = ["Asetuksen oletusarvo rekisteröidyllä isokirjaimisella nimellään.", "Vaikutus: Käytetään, kun asetus on lukittu tai tallennettu valinta ei ole käytettävissä; tasovaatimukset pätevät silti."]
+
+[adapt.config.fields.core.gui.darkModePreference.allowedValues]
+label = "Sallitut arvot"
+description = ["Palvelimen sallimat asetuksen arvot.", "Vaikutus: Vain lueteltuja arvoja voi valita; oletusarvon on oltava mukana."]
+
 [adapt.config.fields.core.effects]
 label = "Efektit"
 description = ["Säätää asetusta efektit osiossa core.effects."]
 
-[adapt.config.fields.core.effects.particlesEnabled]
-label = "Partikkelit käytössä"
-description = ["Säätää asetusta partikkelit käytössä osiossa core.effects.particlesEnabled."]
+[adapt.config.fields.core.effects.aestheticParticles]
+label = "Esteettiset partikkelit"
+description = ["Piirtää taitojen ja mukautusten esteettiset partikkelit: vanat, kimallukset, aurat ja juhlapurskeet.", "Vaikutus: Arvo false piilottaa ne kaikilta. Toiminnalliset partikkelit, kuten pingit, kantamamerkit ja ennakkovaroitukset, näkyvät aina. Uudelleenladattavissa lennosta."]
 
-[adapt.config.fields.core.effects.soundsEnabled]
-label = "Äänet käytössä"
-description = ["Säätää asetusta äänet käytössä osiossa core.effects.soundsEnabled."]
+[adapt.config.fields.core.effects.aestheticSounds]
+label = "Esteettiset äänet"
+description = ["Toistaa taitojen ja mukautusten esteettiset äänet sekä valikoiden napsautusäänet.", "Vaikutus: Arvo false mykistää ne kaikilta. Toiminnalliset äänet, kuten varoitukset ja valmiusmerkit, kuuluvat aina. Uudelleenladattavissa lennosta."]
+
+[adapt.config.fields.core.effects.aestheticPreference]
+label = "Esteettisten tehosteiden asetus"
+description = ["Pelaajan esteettisten tehosteiden asetuksen oletusarvo ja sallitut vaihtoehdot.", "Vaikutus: Kun asetus on pois päältä, pelaajan omien taitojen ja mukautusten esteettisiä partikkeleita ja ääniä tasonnousut mukaan lukien ei lähetetä kenellekään. Kun playerEditable on false, jokainen pelaaja pidetään arvossa defaultValue."]
+
+[adapt.config.fields.core.effects.aestheticPreference.playerEditable]
+label = "Pelaajan muokattavissa"
+description = ["Sallii pelaajien valita avatun sallitun arvon.", "Vaikutus: Arvo false pakottaa palvelimen oletuksen poistamatta pelaajien tallennettuja valintoja."]
+
+[adapt.config.fields.core.effects.aestheticPreference.defaultValue]
+label = "Oletusarvo"
+description = ["Asetuksen oletusarvo rekisteröidyllä isokirjaimisella nimellään.", "Vaikutus: Käytetään, kun asetus on lukittu tai tallennettu valinta ei ole käytettävissä; tasovaatimukset pätevät silti."]
+
+[adapt.config.fields.core.effects.aestheticPreference.allowedValues]
+label = "Sallitut arvot"
+description = ["Palvelimen sallimat asetuksen arvot.", "Vaikutus: Vain lueteltuja arvoja voi valita; oletusarvon on oltava mukana."]
 
 [adapt.config.fields.core.effects.adaptationParticleOverrides]
 label = "Mukautusten partikkeliohitukset"
@@ -32462,10 +32525,6 @@ description = ["Korvaa vanhimman elävän palvelijan, kun kutsutaan katon olless
 label = "Pelaajauhan aikaikkuna (ms)"
 description = ["Aikaikkuna millisekunteina, jonka aikana olio, johon omistaja viimeksi osui tai joka osui omistajaan, pysyy lauman ensisijaisena kohteena.", "Vaikutus: Suuremmat arvot pitävät palvelijat metsästämässä merkittyä kohdetta pidempään viimeisen taistelutapahtuman jälkeen."]
 
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.gearChancePerPiece]
-label = "Varustetodennäköisyys kappaletta kohden"
-description = ["Todennäköisyys, että vastakutsutulle palvelijalle puetaan kukin panssarin osa.", "Vaikutus: Suuremmat arvot tuottavat raskaammin panssaroituja palvelijoita."]
-
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceBase]
 label = "Lumoustodennäköisyyden perusarvo"
 description = ["Perustodennäköisyys, että puettu osa saa lumouksen keskitason varusteissa.", "Vaikutus: Suuremmat arvot lumoavat palvelijoiden varusteita useammin ennen tasoskaalausta."]
@@ -32473,10 +32532,6 @@ description = ["Perustodennäköisyys, että puettu osa saa lumouksen keskitason
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceFactor]
 label = "Lumoustodennäköisyyden kerroin"
 description = ["Enimmäistasolla saatava lisälumoustodennäköisyys.", "Vaikutus: Suuremmat arvot saavat korkean tason palvelijat syntymään lumotuissa varusteissa useammin."]
-
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowChance]
-label = "Jousen todennäköisyys"
-description = ["Todennäköisyys, että palvelija syntyy jousen kanssa miekan sijaan.", "Vaikutus: Suuremmat arvot tuottavat enemmän kaukotaistelupalvelijoita."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthBonusPerLevel]
 label = "Terveysbonus tasoa kohden"
@@ -32525,6 +32580,78 @@ description = ["Palvelijan elinikään lisättävä osuus Golemantia-taidon taso
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.golemancyDurationBonusMax]
 label = "Golemantia-kestobonuksen enimmäisarvo"
 description = ["Suurin palvelijan lisäelinikä, jonka Golemantia-taidon tasot voivat lisätä, osuutena. 0.5 on 50% pidempi.", "Vaikutus: Suuremmat arvot nostavat eliniän ylärajaa korkean tason golemanteille."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.lifetimeCeilingTicks]
+label = "Elinajan yläraja tikeissä"
+description = ["Palvelijan pisin elinaika tikeissä; 2400 on 2 minuuttia. Tämän ylittävää elinaikaa ei lisätä aikana, vaan se muuttuu palvelijan lisävahingoksi.", "Vaikutus: Suuremmat arvot pitävät ajastetut palvelijat pidempään hengissä ennen kuin lisäaika muuttuu vahingoksi."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.permanentAtLevel]
+label = "Pysyvä tasosta"
+description = ["Mukautuksen taso, josta alkaen kutsutut palvelijat eivät katoa; 0 pitää kaikki palvelijat ajastettuina.", "Vaikutus: Pienemmät arvot tekevät palvelijoista pysyviä aiemmin."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.damageBonusPerExtraTenSeconds]
+label = "Vahinkobonus 10 lisäsekuntia kohden"
+description = ["Palvelijan lisävahinko jokaista ylärajan ylittävää 10 sekuntia kohden, osuutena. 0.015 on 1,5 % lisää vahinkoa 10 sekuntia kohden.", "Vaikutus: Suuremmat arvot saavat tasot ja ylärajan ylittävän Golemancy-elinajan iskemään kovempaa."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardHealthMultiplier]
+label = "Vartija: terveyskerroin"
+description = ["Vartijan enimmäisterveys tavallisen palvelijan kerrannaisena.", "Vaikutus: Suuremmat arvot tekevät miekka- ja kilpivartijoista vaikeampia tappaa."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardDamageMultiplier]
+label = "Vartija: vahinkokerroin"
+description = ["Vartijan lähitaisteluvahinko tavallisen palvelijan kerrannaisena.", "Vaikutus: Suuremmat arvot saavat vartijat lyömään kovempaa."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardArmorChance]
+label = "Vartija: panssarin todennäköisyys"
+description = ["Todennäköisyys, että uuden vartijan jokaisessa panssaripaikassa on osa, 0-1.", "Vaikutus: Suuremmat arvot panssaroivat vartijat raskaammin."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardFrontBlockFraction]
+label = "Vartija: etutorjunnan osuus"
+description = ["Osuus edestä 60 asteen sisältä tulevasta iskusta, jonka vartijan kilpi pysäyttää, 0-1.", "Vaikutus: Suuremmat arvot saavat vartijat kestämään kohtaamiaan hyökkäyksiä."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardLeashRadius]
+label = "Vartija: talutussäde"
+description = ["Kuinka monen kuution päähän omistajastaan vartija saa ajautua ennen kuin se hylkää kohteensa ja palaa; 0 antaa vartijoiden vaeltaa.", "Vaikutus: Pienemmät arvot pitävät vartijat lähempänä omistajaansa."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanHealthMultiplier]
+label = "Jousimies: terveyskerroin"
+description = ["Jousimiehen enimmäisterveys tavallisen palvelijan kerrannaisena.", "Vaikutus: Suuremmat arvot tekevät jousimiehistä vaikeampia tappaa."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArrowDamageMultiplier]
+label = "Jousimies: nuolivahingon kerroin"
+description = ["Jousimiehen nuolivahinko tavallisen jousipalvelijan kerrannaisena.", "Vaikutus: Suuremmat arvot saavat jousimiehet ampumaan kovempaa."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArmorChance]
+label = "Jousimies: panssarin todennäköisyys"
+description = ["Todennäköisyys, että uuden jousimiehen jokaisessa panssaripaikassa on osa, 0-1.", "Vaikutus: Suuremmat arvot panssaroivat jousimiehet raskaammin."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanRetreatDistance]
+label = "Jousimies: perääntymisetäisyys"
+description = ["Kuutiot, joiden sisällä jousimies perääntyy kohteestaan; 0 pitää jousimiehet paikallaan.", "Vaikutus: Suuremmat arvot saavat jousimiehet pitämään enemmän etäisyyttä."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerHealthMultiplier]
+label = "Berserkki: terveyskerroin"
+description = ["Berserkin enimmäisterveys tavallisen palvelijan kerrannaisena.", "Vaikutus: Suuremmat arvot tekevät berserkeistä vaikeampia tappaa."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerDamageMultiplier]
+label = "Berserkki: vahinkokerroin"
+description = ["Berserkin lähitaisteluvahinko tavallisen palvelijan kerrannaisena, kirveen oman suuremman vahingon lisäksi.", "Vaikutus: Suuremmat arvot saavat berserkit lyömään kovempaa."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerArmorChance]
+label = "Berserkki: panssarin todennäköisyys"
+description = ["Todennäköisyys, että uuden berserkin jokaisessa panssaripaikassa on osa, 0-1.", "Vaikutus: Suuremmat arvot panssaroivat berserkit raskaammin."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerSpeedMultiplier]
+label = "Berserkki: nopeuskerroin"
+description = ["Berserkin liikkumisnopeus tavallisen luurangon kerrannaisena.", "Vaikutus: Suuremmat arvot saavat berserkit lähestymään nopeammin."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerChaseMultiplier]
+label = "Berserkki: jahtauskerroin"
+description = ["Berserkin hakusäde ja seurantaetäisyys tavallisen palvelijan kerrannaisena, haku yhä enintään 24 kuutiota.", "Vaikutus: Suuremmat arvot saavat berserkit jahtaamaan kohteita kauemmas."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerFollowUpFraction]
+label = "Berserkki: jatkoiskun osuus"
+description = ["Osuus osuneesta berserkin iskusta, joka iskee uudelleen puolen lyönnin päästä, 0-1; 0 poistaa toisen iskun.", "Vaikutus: Suuremmat arvot nostavat berserkkien vahinkoa sekunnissa."]
 
 [adapt.config.fields.adaptations.tragoul.soul_siphon.playerPreferences]
 label = "Pelaaja-asetukset"
@@ -35521,6 +35648,8 @@ untrackable = "Ei voi jäljittää"
 hungry = "Liian nälkäinen"
 empty = "Ei vielä jäljitettävää"
 menu = "Jäljitetyt lajit"
+tracked = "Jäljitetään"
+track = "Jäljitä"
 
 [adapt.upgrade.tragoul.crimson_tide]
 name = "Purppuravuoksi"
@@ -35657,6 +35786,7 @@ waystones_full = "Kaikki {max} polkukiveä on asetettu"
 remove = "Poista"
 harvests_here = "Sadot saapuvat tänne"
 harvests_ender = "Sadot menevät Ääriarkkuusi"
+here_short = "Tässä"
 
 [adapt.tool.rift.eye]
 name = "Repeämäsilmä"
@@ -35897,10 +36027,13 @@ name = "Riimukirja"
 
 [adapt.tool.crafting.artisans_ledger]
 name = "Käsityöläisen kirja"
-filled = "{pages} sivua täytetty"
 empty = "Tyhjä sivu"
 missing = "Puuttuu: {items}"
 unknown = "Ei reseptiä, jonka voit valmistaa"
+
+[adapt.tool.crafting.artisans_ledger.filled]
+one = "{pages} sivu täytetty"
+other = "{pages} sivua täytetty"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "Arkaaninen käsi"
@@ -36024,6 +36157,9 @@ waypoints_full = "Reittipisteet täynnä ({max})"
 pins_full = "Kiinnitykset täynnä ({max})"
 make_waystone = "Tee polkukivi"
 remove_waystone = "Poista polkukivi"
+section_waypoints = "Reittipisteet"
+section_structures = "Rakennelmat"
+section_biomes = "Biomit"
 
 [adapt.upgrade.taming.alpha]
 name = "Alfa"
@@ -36064,6 +36200,8 @@ role_guard_owner = "Vartioi sinua"
 role_guard_spot = "Vartioi tätä paikkaa"
 role_fetch = "Nouto"
 cannot_build = "Et voi rakentaa tähän"
+pets = "Lemmikit"
+next_order = "Seuraava käsky"
 
 [adapt.upgrade.golemancy.grand_overseer]
 name = "Suurvalvoja"
@@ -36352,7 +36490,7 @@ settings = "Asetukset"
 reset = "Nollaa"
 tools = "Työkalut"
 mutate = "Mutatoi"
-unmutate = "Erota"
+unmutate = "Peru mutaatio"
 skill_switch = "Taidon mukautukset käytössä"
 on = "Päällä"
 off = "Pois"
@@ -36372,7 +36510,7 @@ gained = "Saatu"
 lost = "Menetetty"
 confirm_learn = "Vahvista oppiminen"
 confirm_reset = "Vahvista nollaus"
-confirm_split = "Vahvista erotus"
+confirm_unmutate = "Vahvista mutaation peruminen"
 confirm_mutate = "Vahvista mutaatio"
 get_book = "Hae kirjavalikot"
 

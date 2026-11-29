@@ -128,7 +128,7 @@ public final class SeaborneTridents {
 
     trident.setVelocity(toPlayer.normalize().multiply(recall.speed(level)));
     if ((ticksLived & 3) == 0) {
-      recall.returning(tridentLocation);
+      recall.returning(p, tridentLocation);
     }
     scheduleNextRecall(trident, p, level, ticksLived);
   }
@@ -188,7 +188,7 @@ public final class SeaborneTridents {
 
     int graceTicks(int level);
 
-    void returning(Loc tridentLocation);
+    void returning(PlayerRef thrower, Loc tridentLocation);
   }
 
   /** {@code trident} is null for a melee hit. */

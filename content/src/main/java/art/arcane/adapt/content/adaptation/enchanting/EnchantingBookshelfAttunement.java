@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -81,7 +82,7 @@ public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBo
     }
 
     int count = Math.min(24, 6 + (getVirtualPower(getLevel(p)) * 2));
-    fx(e.table().location().add(0.5D, 1.0D, 0.5D), FxPriority.TRANSITION)
+    fx(e.table().location().add(0.5D, 1.0D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .dome(Particles.ENCHANT, 1.4D, count)
         .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.5F, 1.3F);
   }
@@ -99,7 +100,7 @@ public class EnchantingBookshelfAttunement extends SimpleAdaptation<EnchantingBo
       addStat(p, "enchanting.bookshelf-attunement.enchants-boosted", 1);
       if (shimmerCooldown.isReady(p.uuid(), 1000L)) {
         shimmerCooldown.mark(p.uuid());
-        fx(e.table().location().add(0.5D, 1.0D, 0.5D), FxPriority.AMBIENT)
+        fx(e.table().location().add(0.5D, 1.0D, 0.5D), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
             .particle(Particles.ENCHANT, 6, 0, 0, 0, 0.4D, 0.05D)
             .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.5F);
       }

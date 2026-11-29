@@ -1,0 +1,294 @@
+{
+ "adapt:pickaxe/upgrade/motherlode": {
+  "set": "pickaxe-vein",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -2.0
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 18
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "expect": {
+   "visual": "One break of a diamond ore takes the whole 11-ore vein with it."
+  },
+  "maxTicks": 200,
+  "level": 5,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} pickaxe brewing",
+   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5"
+  ],
+  "assert": [
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "pickaxe.motherlode.ores-mined"
+    ],
+    "op": "delta>=",
+    "value": 8,
+    "text": "one break mines at least eight ores of the vein"
+   }
+  ]
+ },
+ "adapt:pickaxe/upgrade/earthshaker": {
+  "set": "pickaxe-tunnel",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 55
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "expect": {
+   "visual": "Each stone break opens a 3 by 3 face and the tunnel advances."
+  },
+  "maxTicks": 200,
+  "level": 5,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} pickaxe brewing",
+   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5"
+  ],
+  "assert": [
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "pickaxe.earthshaker.blocks-bored"
+    ],
+    "op": "delta>=",
+    "value": 4,
+    "text": "each break bores the blocks around it"
+   }
+  ]
+ },
+ "adapt:pickaxe/upgrade/eternal_pick": {
+  "set": "pickaxe-floor",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:damage=200]"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     0.0,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.0,
+     -0.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.0,
+     -0.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.0,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.0,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     0.0,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     0.0,
+     -2.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.0,
+     -2.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.0,
+     -2.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "expect": {
+   "visual": "The damaged pickaxe repairs as the floor stones break."
+  },
+  "maxTicks": 398,
+  "level": 5,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} pickaxe brewing",
+   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5"
+  ],
+  "assert": [
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "pickaxe.eternal-pick.durability-restored"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "mined blocks restore durability to the damaged pickaxe"
+   }
+  ]
+ }
+}

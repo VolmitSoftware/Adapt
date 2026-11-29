@@ -3,6 +3,7 @@ package art.arcane.adapt.bukkit.platform;
 import art.arcane.adapt.Adapt;
 import art.arcane.adapt.bukkit.event.BukkitEventBridge;
 import art.arcane.adapt.bukkit.event.RegionRespawns;
+import art.arcane.adapt.bukkit.platform.entity.BukkitPlayerRef;
 import art.arcane.adapt.bukkit.platform.schedule.BukkitScheduler;
 import art.arcane.adapt.bukkit.platform.schedule.JSchedulerBackend;
 import art.arcane.adapt.api.internal.HostPlatform;
@@ -19,7 +20,10 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityRemoveEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
@@ -205,6 +209,29 @@ public final class BukkitPlatform {
       if (current == null || !current.runGlobal(() -> BukkitRefs.forget(id), 1L)) {
         BukkitRefs.forget(id);
       }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void on(PlayerMoveEvent event) {
+      if (!event.isCancelled()) {
+        playerRef(event.getPlayer()).recordMove(event.getFrom(), event.getTo());
+      }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void on(PlayerTeleportEvent event) {
+      if (!event.isCancelled()) {
+        playerRef(event.getPlayer()).clearMovement();
+      }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void on(PlayerChangedWorldEvent event) {
+      playerRef(event.getPlayer()).clearMovement();
+    }
+
+    private static BukkitPlayerRef playerRef(Player player) {
+      return (BukkitPlayerRef) BukkitRefs.player(player);
     }
   }
 

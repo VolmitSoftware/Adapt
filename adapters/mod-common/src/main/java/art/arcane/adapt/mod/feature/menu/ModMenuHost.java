@@ -9,12 +9,19 @@ import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.menu.StorageView;
+import art.arcane.adapt.platform.world.BlockRef;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -60,6 +67,22 @@ public final class ModMenuHost implements HostMenus {
         }
         storages.put(viewer.uuid(), view);
         return view;
+    }
+
+    @Override
+    public ChestWindow chestWindow(BlockRef block) {
+        ServerLevel level = ModRefs.world(block.world());
+        BlockPos pos = ModRefs.pos(block.pos());
+        BlockEntity entity = level.getBlockEntity(pos);
+        if (!(entity instanceof ChestBlockEntity) && !(entity instanceof BarrelBlockEntity)) {
+            return null;
+        }
+        MenuProvider provider = level.getBlockState(pos).getMenuProvider(level, pos);
+        if (provider == null) {
+            return null;
+        }
+        int rows = entity instanceof ChestBlockEntity && block.containerHalves().size() > 1 ? ChestMenu.MAX_ROWS : 3;
+        return new ChestWindow(rows, provider.getDisplayName().getString());
     }
 
     @Override

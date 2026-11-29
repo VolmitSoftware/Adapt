@@ -192,7 +192,10 @@ final class Pagination {
         return page.used() + gap + entry.height + keep + footRoom <= height;
     }
 
-    /** Shares the last leaf's blocks between its two pages, the left page taking the odd one. */
+    /**
+     * Shares the last leaf's blocks between its two pages, the left page taking the odd one, and never ending the left
+     * page on a heading.
+     */
     private static void balance(List<Page> pages) {
         int last = (pages.size() - 1) / 2 * 2;
         Page left = pages.get(last);
@@ -206,6 +209,12 @@ final class Pagination {
             return;
         }
         int keep = (all.size() + 1) / 2;
+        while (keep > 1 && leads(all.get(keep - 1))) {
+            keep--;
+        }
+        if (leads(all.get(keep - 1))) {
+            keep = Math.min(all.size(), keep + 1);
+        }
         left.items.clear();
         right.items.clear();
         left.items.addAll(all.subList(0, keep));
@@ -219,6 +228,11 @@ final class Pagination {
         if (last + 1 >= pages.size()) {
             pages.add(right);
         }
+    }
+
+    /** Whether {@code entry} introduces what follows it, so a page never ends on it. */
+    private static boolean leads(Entry entry) {
+        return entry.block.kind() == AdaptScreen.Kind.HEADING || entry.block.kind() == AdaptScreen.Kind.RULE;
     }
 
     /** Shares the height {@code page} has left between its running text a line at a time, until each has all it needs. */

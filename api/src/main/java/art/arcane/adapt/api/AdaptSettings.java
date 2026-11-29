@@ -1,5 +1,6 @@
 package art.arcane.adapt.api;
 
+import art.arcane.adapt.api.item.ArmorRules;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -23,6 +24,9 @@ public interface AdaptSettings {
 
   /** Whether level-up and learn cues play their sounds. */
   boolean progressionSounds();
+
+  /** Whether level-up and learn cues draw their particles. */
+  boolean progressionParticles();
 
   /** Whether the admin excluded the block from every growth effect. */
   boolean isGrowthBlacklisted(Id block);
@@ -63,4 +67,8 @@ public interface AdaptSettings {
   /** Whether Adapt remembers crops grown with bone meal, so they pay no harvest XP. */
   @ApiStatus.Experimental
   boolean bonemealTracking();
+
+  /** The operator's extra and excluded armor items from the main config, as {@link art.arcane.adapt.api.item.Armor} reads them. */
+  @ApiStatus.Experimental
+  ArmorRules armorRules();
 }

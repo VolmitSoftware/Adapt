@@ -3,6 +3,7 @@ package art.arcane.adapt.content.golem.plinth;
 import art.arcane.adapt.AdaptEnvironment;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.text.Text;
@@ -1272,12 +1273,12 @@ class PlinthServiceTest extends AdaptTestBase {
     }
 
     @Override
-    public FxEmitter fx(Loc at, FxPriority priority) {
+    public FxEmitter fx(Loc at, FxPriority priority, FxKind kind, PlayerRef cause) {
       throw new UnsupportedOperationException("effects go through the platform");
     }
 
     @Override
-    public FxTimeline timeline(Loc at) {
+    public FxTimeline timeline(Loc at, FxKind kind, PlayerRef cause) {
       throw new UnsupportedOperationException("effects go through the platform");
     }
 

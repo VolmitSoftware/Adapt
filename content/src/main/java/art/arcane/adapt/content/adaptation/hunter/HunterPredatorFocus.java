@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -106,7 +107,7 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
 
     if (stacks >= cap && target instanceof LivingRef victim) {
       Loc center = victim.location().add(0, victim.height() * 0.5D, 0);
-      fx(center, FxPriority.COMBAT)
+      fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .dustBurst(FOCUS_RED, 8, 0.3D, 1.2F)
           .particle(Particles.CRIT, 5, 0, 0.25D, 0, 0.3D, 0.0D)
           .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.6F, 1.5F, Sounds.BLOCK_NOTE_BLOCK_PLING, 0.4F, 1.9F);

@@ -146,7 +146,7 @@ public final class SeasonTurn extends Signature<SeasonTurn.Config> {
     block.setState(state.with("age", Integer.toString(state.age() + 1)), true);
     XpProvenance.recordBonemeal(block);
     BlockStateRef grown = block.state();
-    HerbalismGrowthAura.growFx(this, block, grown.age() >= grown.maxAge());
+    HerbalismGrowthAura.growFx(this, player, block, grown.age() >= grown.maxAge());
   }
 
   private record Day(UUID world, long day) {

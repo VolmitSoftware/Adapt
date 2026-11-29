@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.architect.blocks;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -34,7 +35,7 @@ import art.arcane.adapt.platform.world.WorldRef;
 public class ArchitectFightStrike extends StrikeBlock<ArchitectFightStrike.Config> {
   private static final int HEIGHT = 2;
   private final ArchitectTemporaryBlocks wall = new ArchitectTemporaryBlocks(this, "architect-wall", (BlockRef block) ->
-      fx(block.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL)
+      fx(block.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL, FxKind.AESTHETIC, null)
           .burst(Particles.ASH, 4, 0.2D)
           .sound(Sounds.BLOCK_DEEPSLATE_BREAK, 0.6f, 1.0f));
 

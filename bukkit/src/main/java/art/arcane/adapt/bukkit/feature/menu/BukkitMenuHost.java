@@ -10,9 +10,16 @@ import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.menu.StorageView;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.util.common.compat.PaperApi;
 import art.arcane.volmlib.util.inventorygui.Window;
+import org.bukkit.Nameable;
+import org.bukkit.block.Barrel;
+import org.bukkit.block.BlockState;
+import org.bukkit.block.Chest;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
@@ -25,6 +32,9 @@ import java.util.function.Consumer;
 
 /** Adapt chest menus rendered through VolmLib inventorygui windows, like the plugin's own GUIs. */
 public final class BukkitMenuHost implements HostMenus {
+  /** Vanilla's English title of a double chest; Bukkit names its inventory type only. */
+  private static final String LARGE_CHEST = "Large Chest";
+
   private final JavaPlugin plugin;
   private final Map<UUID, Session> sessions = new ConcurrentHashMap<>();
   private final AtomicBoolean storageListening = new AtomicBoolean();
@@ -60,6 +70,21 @@ public final class BukkitMenuHost implements HostMenus {
     Player player = BukkitRefs.player(viewer);
     BukkitStorageView view = new BukkitStorageView(viewer, title, size, onClose);
     return player.openInventory(view.getInventory()) == null ? null : view;
+  }
+
+  @Override
+  public ChestWindow chestWindow(BlockRef block) {
+    BlockState state = BukkitRefs.block(block).getState();
+    if (!(state instanceof Chest) && !(state instanceof Barrel)) {
+      return null;
+    }
+    Inventory inventory = ((InventoryHolder) state).getInventory();
+    int rows = inventory.getSize() / ChestMenu.COLUMNS;
+    String name = ((Nameable) state).getCustomName();
+    if (name == null) {
+      name = rows == ChestMenu.MAX_ROWS ? LARGE_CHEST : inventory.getType().getDefaultTitle();
+    }
+    return new ChestWindow(rows, name);
   }
 
   @Override

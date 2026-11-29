@@ -24,6 +24,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -278,7 +279,7 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
         if (MobOrigin.paysKillReward(p, victim)) {
           kill.award(p, victim.location(), getConfig().sneakKillXP);
         }
-        fx(victim.location().add(0, 0.5D, 0), FxPriority.COMBAT)
+        fx(victim.location().add(0, 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
             .burst(Particles.SMOKE, 6, 0.2D)
             .burst(Particles.CRIT, 2, 0.15D)
             .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.5F, 0.7F, Sounds.PARTICLE_SOUL_ESCAPE, 0.4F, 1.3F);

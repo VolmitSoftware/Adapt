@@ -56,7 +56,7 @@ public class TamingFightStrike extends StrikeBlock<TamingFightStrike.Config> {
       if (pet instanceof MobRef mob) {
         mob.setTarget(target);
       }
-      TamingGuardianInstinct.leapFx(this, pet, chest);
+      TamingGuardianInstinct.leapFx(this, player, pet, chest);
     });
     return scheduled ? Outcome.INSTANT : Outcome.MISSED;
   }

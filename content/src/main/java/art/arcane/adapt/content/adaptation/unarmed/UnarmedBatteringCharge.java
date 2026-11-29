@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -266,15 +267,15 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
   }
 
   private void playImpact(PlayerRef p, EntityRef target, int level) {
-    fx(p.location(), FxPriority.COMBAT)
+    fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .chord(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.0F, 0.95F, Sounds.ENTITY_IRON_GOLEM_ATTACK, 0.5F, 0.8F);
     Loc impact = target.location().add(0, 0.7D, 0);
-    fx(impact, FxPriority.COMBAT)
+    fx(impact, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.EXPLOSION, 1, 0, 0, 0, 0.06D, 0.02D)
         .particle(Particles.CLOUD, 14, 0, 0, 0, 0.25D, 0.05D)
         .sound(Sounds.ENTITY_ZOGLIN_ATTACK, 0.5F, 0.8F);
     double maxRadius = 1.5D + (level * 0.4D);
-    timeline(target.location())
+    timeline(target.location(), FxKind.AESTHETIC, p)
         .duration(5)
         .priority(FxPriority.TRANSITION)
         .frame((fx, tick, progress) -> fx.dustRing(0.2D + (maxRadius * progress), 20, 1.0F))
@@ -282,7 +283,7 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
   }
 
   private void playPrimeTelegraph(PlayerRef p) {
-    timeline(p)
+    timeline(p, FxKind.FUNCTIONAL, p)
         .duration(6)
         .priority(FxPriority.TRANSITION)
         .frame((fx, tick, progress) -> {
@@ -297,7 +298,7 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
   }
 
   private void playChargeExpiry(PlayerRef p) {
-    fx(p.location().add(0, 0.2D, 0), FxPriority.TRANSITION)
+    fx(p.location().add(0, 0.2D, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .particle(Particles.SMOKE, 3, 0, 0, 0, 0.1D, 0.01D)
         .sound(Sounds.BLOCK_NOTE_BLOCK_BASEDRUM, 0.3F, 0.85F);
   }
@@ -332,7 +333,7 @@ public class UnarmedBatteringCharge extends SimpleAdaptation<UnarmedBatteringCha
       long interval = Math.max(50L, getConfig().primedTrailIntervalMillis);
       if (trailCooldown.isReady(id, interval)) {
         trailCooldown.mark(id);
-        fx(player.location().add(0, 0.2D, 0), FxPriority.TRAIL).dustBurst(TRAIL_COLOR, 2, 0.2D, 0.8F);
+        fx(player.location().add(0, 0.2D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, player).dustBurst(TRAIL_COLOR, 2, 0.2D, 0.8F);
       }
       if (!wasPrimed) {
         playPrimeTelegraph(player);

@@ -55,8 +55,8 @@ public final class MutateScreen extends AdaptScreen {
     private final SpreadParts.TokenRow leadLoses = new SpreadParts.TokenRow("loses:lead");
     private final SpreadParts.TokenRow partnerGains = new SpreadParts.TokenRow("gains:partner");
     private final SpreadParts.TokenRow partnerLoses = new SpreadParts.TokenRow("loses:partner");
-    private final Label leadSurplus = new Label("surplus:lead", "").setWrap(true).setColor(Palette.LOCK);
-    private final Label partnerSurplus = new Label("surplus:partner", "").setWrap(true).setColor(Palette.LOCK);
+    private final Label leadSurplus = new Label("surplus:lead", "").setWrap(true).setColor(Palette.lock());
+    private final Label partnerSurplus = new Label("surplus:partner", "").setWrap(true).setColor(Palette.lock());
     private final SpreadParts.CandidateGrid candidates;
     private final SpreadBanner banner = new SpreadBanner("banner");
     private final SpreadSwap swap = new SpreadSwap("swap", this::swap);
@@ -371,7 +371,7 @@ public final class MutateScreen extends AdaptScreen {
         if (side == null) {
             return;
         }
-        gains.setLabel(words.gains(), Palette.MUTED);
+        gains.setLabel(words.gains(), Palette.muted());
         if (!paired) {
             gains.add(side.upgrades(), SpreadToken.Look.GAIN);
         }
@@ -379,7 +379,7 @@ public final class MutateScreen extends AdaptScreen {
         if (!paired) {
             gains.add(tools, SpreadToken.Look.TOOL);
         }
-        loses.setLabel(words.loses(), Palette.LOCK);
+        loses.setLabel(words.loses(), Palette.lock());
         loses.add(side.lost(), SpreadToken.Look.LOST);
     }
 

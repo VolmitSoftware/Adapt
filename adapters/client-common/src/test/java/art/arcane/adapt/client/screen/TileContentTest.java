@@ -93,7 +93,7 @@ class TileContentTest {
         AdaptationTile learned = agility.tile("agility-wall-jump");
         agility.reveal(learned);
         fixture.render();
-        String filled = hex(UiContrast.darkenFor(theme.accent(), theme.textInverse(), UiContrast.TEXT));
+        String filled = hex(UiContrast.against(theme.accent(), theme.textInverse(), UiContrast.TEXT));
         List<String> fills = inside("fill", learned.bounds());
         List<String> pips = fills.stream().filter((String fill) -> fill.endsWith(" " + filled) && pip(fill) && !hollow(fill, fills)).toList();
         assertEquals(2, pips.size(), "two learned levels fill two pips: " + pips + " in " + learned.bounds());
@@ -157,13 +157,13 @@ class TileContentTest {
         assertTrue(inside("blit", box).stream().noneMatch((String blit) -> blit.contains("gui/mark/")), "the knowledge is led by a texture");
         List<String> fills = inside("fill", box);
         for (String fill : fills) {
-            assertFalse(fill.endsWith(" " + hex(Palette.GOOD)), "a green dot: " + fill);
+            assertFalse(fill.endsWith(" " + hex(Palette.good())), "a green dot: " + fill);
         }
         assertTrue(agility.learnable() > 0);
         String accent = hex(Palette.accent(agility.skill().color()));
         assertTrue(fills.contains(left + "," + line + "," + (left + 2) + "," + (line + 1) + " " + accent),
                 "a skill with something to learn has its book in the skill's ink: " + fills);
-        assertEquals(Palette.accent(agility.skill().color()), agility.secondColor(UiTheme.DEFAULT));
+        assertEquals(Palette.accent(agility.skill().color()), agility.secondColor(UiTheme.LIGHT));
 
         PlayerView player = fixture.state.player();
         List<SkillLineView> lines = new ArrayList<>();
@@ -175,12 +175,12 @@ class TileContentTest {
         fixture.render();
         SkillTile stealth = (SkillTile) fixture.find("skill:stealth");
         assertEquals(0, stealth.learnable());
-        assertEquals(UiTheme.DEFAULT.textMuted(), stealth.secondColor(UiTheme.DEFAULT), "knowledge that buys nothing yet is muted");
+        assertEquals(UiTheme.LIGHT.textMuted(), stealth.secondColor(UiTheme.LIGHT), "knowledge that buys nothing yet is muted");
         UiRect quiet = stealth.bounds();
         int quietLeft = quiet.x() + Card.TEXT_LEFT;
         int quietTop = quiet.y() + Card.LOWER_LINE;
         assertTrue(inside("fill", quiet).contains((quietLeft + 1) + "," + quietTop + "," + (quietLeft + 7) + ","
-                + (quietTop + 1) + " " + hex(UiTheme.DEFAULT.textMuted())), "and its book is closed");
+                + (quietTop + 1) + " " + hex(UiTheme.LIGHT.textMuted())), "and its book is closed");
 
         SkillTile hunter = (SkillTile) fixture.find("skill:hunter");
         assertEquals(2, inside("text", hunter.bounds()).size(), "a skill with no knowledge has no line for it");

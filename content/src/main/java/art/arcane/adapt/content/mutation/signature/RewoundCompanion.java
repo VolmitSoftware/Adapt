@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.text.Format;
@@ -105,7 +106,7 @@ public final class RewoundCompanion extends Signature<RewoundCompanion.Config> {
     rewoundAt.values().removeIf((Long at) -> now - at >= petCooldownMillis(1));
     marks.remove(pet.uuid());
     pet.setHealth(Math.max(1D, Math.min(pet.maxHealth(), back.health())));
-    fx(pet.location().add(0D, 0.6D, 0D), FxPriority.COMBAT).particle(Particles.REVERSE_PORTAL, 24, 0.3D, 0.5D, 0.3D, 0.05D, 0D);
+    fx(pet.location().add(0D, 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).particle(Particles.REVERSE_PORTAL, 24, 0.3D, 0.5D, 0.3D, 0.05D, 0D);
     if (back.at().sameWorld(pet.location()) && back.at().distanceSquared(pet.location()) > 0.25D) {
       pet.teleport(back.at(), TeleportCause.PLUGIN);
     }

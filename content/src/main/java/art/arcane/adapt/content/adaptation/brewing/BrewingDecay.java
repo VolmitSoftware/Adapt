@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -80,7 +81,7 @@ public class BrewingDecay extends SimpleAdaptation<BrewingDecay.Config> {
     }
     AdaptApi.players().find(e.brewerId()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.decay.potions-brewed", e.brewedPotions()));
     Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
-    fx(loc, FxPriority.TRANSITION)
+    fx(loc, FxPriority.TRANSITION, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
         .particle(Particles.SMOKE, 8, 0, 0.3D, 0, 0.2D, 0.03D)
         .dustBurst(new Rgb(0x2E, 0x14, 0x14), 6, 0.3D, 1.2F)
         .particle(Particles.ASH, 3, 0, 0.4D, 0, 0.3D, 0.01D)

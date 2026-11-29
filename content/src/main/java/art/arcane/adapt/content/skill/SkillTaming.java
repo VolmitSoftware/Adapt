@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -241,7 +242,7 @@ public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
     shouldReturnForPlayer(p, e, () -> {
       addStat(p, "taming.tamed", 1);
       tame.award(p, e.entity().location(), getConfig().tameSuccessXP);
-      timeline(e.entity())
+      timeline(e.entity(), FxKind.AESTHETIC, p)
           .duration(8)
           .priority(FxPriority.TRANSITION)
           .cullRadius(24)
@@ -279,7 +280,7 @@ public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
             petKill.award(p, victim.location(), petKillXp(getConfig().petKillXP, getConfig().petKillMaxHealthXpMultiplier,
                 victim.maxHealth()));
           }
-          fx(victim.location(), FxPriority.COMBAT)
+          fx(victim.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
               .burst(Particles.CRIT, 4, 0.25D)
               .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 1.4F);
         });

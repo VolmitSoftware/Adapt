@@ -19,6 +19,6 @@ public final class AgilityDodge {
       p.setVelocity(p.velocity().add(side));
     }
 
-    AgilityCatReflexes.sidestepFx(owner, projectile);
+    AgilityCatReflexes.sidestepFx(owner, p, projectile);
   }
 }

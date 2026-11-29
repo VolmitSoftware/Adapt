@@ -30,6 +30,7 @@ import art.arcane.adapt.api.content.RunsWithoutLearnedAdaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -222,7 +223,7 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
 
     if (j != null && j - 0.25 >= getMaxJumps(level)) {
       if (latch.release(p)) {
-        fx(p.location(), FxPriority.TRANSITION)
+        fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
             .burst(Particles.SMOKE, 4, 0.15D)
             .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.5F, 0.4F);
       }
@@ -238,7 +239,7 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
     BlockRef stickBlock = latch.findWall(p);
     if (p.isFlying() || !isSneaking(id, p)) {
       if (latch.release(p)) {
-        sfx(p.location(), Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1F, 0.439F);
+        sfx(p.location(), Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1F, 0.439F, FxKind.AESTHETIC, p);
       }
       return;
     }
@@ -377,19 +378,19 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
   public enum Control { HOLD, TAP }
 
 
-  static void latchFx(Adaptation<?> owner, Loc contact, BlockRef wall) {
-    Fx.now(owner, contact, FxPriority.COMBAT)
+  static void latchFx(Adaptation<?> owner, PlayerRef p, Loc contact, BlockRef wall) {
+    Fx.now(owner, contact, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.blockCrack(wall.state()), 8, 0, 0.2D, 0, 0.25D, 0.05D)
         .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1F, 0.89F, Sounds.ITEM_ARMOR_EQUIP_CHAIN, 1F, 1.39F, Sounds.BLOCK_LADDER_STEP, 0.4F, 0.8F);
   }
 
   static void clingFx(Adaptation<?> owner, PlayerRef p, BlockRef wall) {
-    Fx.now(owner, p.location(), FxPriority.TRAIL)
+    Fx.now(owner, p.location(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
         .particle(Particles.blockCrack(wall.state()), 1, 0, 0, 0, 0.05D, 0.05D);
   }
 
-  static void kickFx(Adaptation<?> owner, Loc location, BlockRef wall, double awayX, double awayZ, int cloudCount, float pitch) {
-    Fx.now(owner, location, FxPriority.GAMEPLAY)
+  static void kickFx(Adaptation<?> owner, PlayerRef p, Loc location, BlockRef wall, double awayX, double awayZ, int cloudCount, float pitch) {
+    Fx.now(owner, location, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .trail(Particles.CLOUD, awayX, 0.2D, awayZ, 0.8D, cloudCount)
         .particle(Particles.blockCrack(wall.state()), 3, 0, 0.3D, 0, 0.15D, 0.05D)
         .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.9F, pitch);

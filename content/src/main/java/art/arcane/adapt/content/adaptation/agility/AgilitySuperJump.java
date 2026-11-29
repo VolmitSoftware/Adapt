@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -236,7 +237,7 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
 
 
   static void crouchFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.location(), FxPriority.GAMEPLAY)
+    Fx.now(owner, p.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
         .ring(Particles.CLOUD, 0.5D, 6, 0.05D)
         .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 0.35F);
   }
@@ -245,7 +246,7 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
     float topPitch = (float) Math.min(2.0D, 1.4D + apexHeight);
     double shockRadius = Math.max(0.6D, apexHeight * 1.5D);
     Loc at = p.location();
-    Fx.now(owner, at, FxPriority.GAMEPLAY)
+    Fx.now(owner, at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .column(Particles.CLOUD, 8, 1.2D)
         .ring(Particles.blockCrack(at.world().blockAt(at).relative(BlockFace.DOWN).state()), shockRadius, 10, 0.05D)
         .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.25F, 0.7F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.25F, topPitch, Sounds.ENTITY_ILLUSIONER_CAST_SPELL, 0.3F, 0.7F);

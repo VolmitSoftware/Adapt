@@ -32,11 +32,13 @@ public final class PanelSessions implements PanelFrameHandler {
   private final ViewerExecutor executor;
   private final Map<UUID, Session> sessions = new ConcurrentHashMap<>();
   private final AtomicInteger ids = new AtomicInteger();
+  private final SkinnedChests skins;
 
-  PanelSessions(MenuHost delegate, PanelLink link, ViewerExecutor executor) {
+  PanelSessions(MenuHost delegate, PanelLink link, ViewerExecutor executor, SkinnedChests skins) {
     this.delegate = Objects.requireNonNull(delegate, "delegate");
     this.link = Objects.requireNonNull(link, "link");
     this.executor = Objects.requireNonNull(executor, "executor");
+    this.skins = Objects.requireNonNull(skins, "skins");
   }
 
   boolean capable(PlayerRef viewer) {
@@ -147,6 +149,11 @@ public final class PanelSessions implements PanelFrameHandler {
   }
 
   @Override
+  public void skinInput(UUID viewer, ClientFrame.SkinInput input) {
+    skins.input(viewer, input);
+  }
+
+  @Override
   public void quit(UUID viewer) {
     Session session = sessions.get(viewer);
     if (session != null && session.chest == null) {
@@ -204,8 +211,14 @@ public final class PanelSessions implements PanelFrameHandler {
       this.menu = menu;
     }
 
+    /** The panel of {@code content}, dressed when the viewer's client draws themes. */
+    private PanelView view(int revision, ChestMenu content) {
+      PanelView plain = PanelViews.view(id, revision, content);
+      return link.themed(owner) ? plain.withDress(PanelViews.dress(content)) : plain;
+    }
+
     private boolean show() {
-      shown = PanelViews.view(id, 0, menu);
+      shown = view(0, menu);
       return link.send(owner, new ServerFrame.PanelOpen(shown));
     }
 
@@ -270,7 +283,7 @@ public final class PanelSessions implements PanelFrameHandler {
         chest.update(chestMenu(next));
         return;
       }
-      PanelView content = PanelViews.view(id, shown.revision(), next);
+      PanelView content = view(shown.revision(), next);
       if (content.equals(shown)) {
         return;
       }

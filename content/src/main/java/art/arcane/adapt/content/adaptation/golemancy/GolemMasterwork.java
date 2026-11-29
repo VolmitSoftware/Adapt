@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -45,6 +46,7 @@ import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.plinth.InfusionRecipe;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
@@ -174,11 +176,11 @@ public class GolemMasterwork extends SimpleAdaptation<GolemMasterwork.Config> {
     if (handle.isRetired() || handle.isDormant() || !golem.isValid() || !handle.state().masterwork()) {
       return;
     }
-    auraFx(golem);
+    auraFx(AdaptApi.platform().host().player(handle.owner()), golem);
   }
 
-  void auraFx(MobRef golem) {
-    fx(golem, FxPriority.AMBIENT).dustRing(AURA_COLOR, AURA_RADIUS, AURA_POINTS, AURA_SIZE);
+  void auraFx(PlayerRef owner, MobRef golem) {
+    fx(golem, FxPriority.AMBIENT, FxKind.AESTHETIC, owner).dustRing(AURA_COLOR, AURA_RADIUS, AURA_POINTS, AURA_SIZE);
   }
 
   static GolemMastery.Perks perks(Config config, int level) {

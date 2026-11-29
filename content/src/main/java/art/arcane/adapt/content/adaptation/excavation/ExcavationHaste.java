@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -110,14 +111,14 @@ public class ExcavationHaste extends SimpleAdaptation<ExcavationHaste.Config> {
     return Math.max(40, Math.min(20 * 30, getConfig().hasteDurationTicks));
   }
 
-  static void onsetFx(Adaptation<?> owner, Loc eye) {
-    Fx.now(owner, eye, FxPriority.AMBIENT)
+  static void onsetFx(Adaptation<?> owner, Loc eye, PlayerRef cause) {
+    Fx.now(owner, eye, FxPriority.AMBIENT, FxKind.AESTHETIC, cause)
         .helix(Particles.ENCHANT, 0.5D, 1.4D, 6, 0)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.6f);
   }
 
-  static void tierUpFx(Adaptation<?> owner, Loc center) {
-    Fx.now(owner, center, FxPriority.TRANSITION)
+  static void tierUpFx(Adaptation<?> owner, Loc center, PlayerRef cause) {
+    Fx.now(owner, center, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
         .ring(Particles.WAX_ON, 0.6D, 8, 0.2D)
         .chord(Sounds.BLOCK_NOTE_BLOCK_BELL, 0.4f, 1.2f, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.4f, 1.5f);
   }

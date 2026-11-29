@@ -35,7 +35,7 @@ public class KineticsFightStrike extends StrikeBlock<KineticsFightStrike.Config>
     Vec3 velocity = target.velocity();
     target.setVelocity(new Vec3(velocity.x() * KEPT_SIDEWAYS,
         use.scaled(getConfig().launchAtFirstLevel, getConfig().launchAtTopLevel), velocity.z() * KEPT_SIDEWAYS));
-    KineticsWindburst.impactFx(this, target.location());
+    KineticsWindburst.impactFx(this, player, target.location());
     return Outcome.INSTANT;
   }
 

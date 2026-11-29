@@ -23,6 +23,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -98,7 +99,7 @@ public class AxeDropToInventory extends SimpleAdaptation<AxeDropToInventory.Conf
     double dx = to.x() - from.x();
     double dy = to.y() - from.y();
     double dz = to.z() - from.z();
-    timeline(from)
+    timeline(from, FxKind.AESTHETIC, p)
         .duration(5)
         .priority(FxPriority.TRAIL)
         .cullRadius(16)
@@ -110,7 +111,7 @@ public class AxeDropToInventory extends SimpleAdaptation<AxeDropToInventory.Conf
         })
         .start();
     if (caught.overflow()) {
-      fx(to, FxPriority.TRANSITION)
+      fx(to, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .burst(Particles.SMOKE, 3, 0.2D)
           .sound(Sounds.BLOCK_DISPENSER_FAIL, 0.4F, 0.8F);
     }

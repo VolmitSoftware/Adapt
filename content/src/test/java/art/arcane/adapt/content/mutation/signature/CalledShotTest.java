@@ -99,17 +99,27 @@ class CalledShotTest {
   }
 
   @Test
-  void onlyNaturalCreaturesGlow() {
+  void namedCreaturesNeverGlow() {
     kit.mutate("hunter", "ranged");
     kit.learn("hunter", "ranged", Recipe.CONVERGENCE, 3);
-    PairMob bred = PairMob.animal(platform, COW, 0.5D, 20.5D);
-    MobOrigin.record(bred, CreatureSpawnEvent.Reason.BREEDING);
     PairMob named = PairMob.animal(platform, COW, 0.5D, 22.5D);
     named.setCustomName("Bessie", true);
 
     mark("hunter", "ranged");
 
     verify(viewers, never()).setGlow(eq(player), any(), any(GlowColor.class));
+  }
+
+  @Test
+  void aSummonedCreatureGlowsAndLocksLikeAWildOne() {
+    kit.mutate("hunter", "ranged");
+    kit.learn("hunter", "ranged", Recipe.CONVERGENCE, 3);
+    PairMob summoned = PairMob.animal(platform, COW, 0.5D, 20.5D);
+    MobOrigin.record(summoned, CreatureSpawnEvent.Reason.COMMAND);
+
+    mark("hunter", "ranged");
+
+    verify(viewers).setGlow(player, summoned, GlowColor.GOLD);
   }
 
   @Test

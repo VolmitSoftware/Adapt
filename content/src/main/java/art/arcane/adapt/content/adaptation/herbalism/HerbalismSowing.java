@@ -90,7 +90,7 @@ public final class HerbalismSowing {
 
     if (p.gameMode() == GameMode.CREATIVE) {
       int planted = plantTargets(p, targets, request.cropType());
-      emitPlantingFx(targets.subList(0, planted));
+      emitPlantingFx(p, targets.subList(0, planted));
       return planted;
     }
 
@@ -128,7 +128,7 @@ public final class HerbalismSowing {
       return 0;
     }
 
-    emitPlantingFx(targets);
+    emitPlantingFx(p, targets);
     return planted;
   }
 
@@ -218,10 +218,10 @@ public final class HerbalismSowing {
     }
   }
 
-  private void emitPlantingFx(List<BlockRef> targets) {
+  private void emitPlantingFx(PlayerRef p, List<BlockRef> targets) {
     int count = Math.min(12, targets.size());
     for (int index = 0; index < count; index++) {
-      HerbalismSeedSower.plantFx(owner, targets.get(index));
+      HerbalismSeedSower.plantFx(owner, p, targets.get(index));
     }
   }
 

@@ -5,6 +5,7 @@ import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.surface.PackSupport;
 import art.arcane.adapt.pack.surface.PackSurface;
 import art.arcane.adapt.pack.surface.PackWindows;
+import art.arcane.adapt.pack.surface.TitleRun;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
@@ -22,6 +23,9 @@ public final class FakePackWindows implements PackWindows {
   public final List<Window> opened = new ArrayList<>();
   public final Map<UUID, Window> open = new HashMap<>();
   public PackSupport support = PackSupport.FULL;
+  /** Titles sent to the viewer's open container window, in order. */
+  public final List<List<TitleRun>> retitled = new ArrayList<>();
+  public boolean canRetitle = true;
 
   @Override
   public PackSession open(PlayerRef viewer, ChestMenu menu, PackSurface surface) {
@@ -38,6 +42,26 @@ public final class FakePackWindows implements PackWindows {
       previous.finish();
     }
     return window;
+  }
+
+  @Override
+  public boolean retitle(PlayerRef viewer, List<TitleRun> title) {
+    if (canRetitle) {
+      retitled.add(List.copyOf(title));
+    }
+    return canRetitle;
+  }
+
+  /** The text of the last title sent to an open container window, or null. */
+  public String retitledText() {
+    if (retitled.isEmpty()) {
+      return null;
+    }
+    StringBuilder out = new StringBuilder();
+    for (TitleRun run : retitled.getLast()) {
+      out.append(run.text());
+    }
+    return out.toString();
   }
 
   @Override

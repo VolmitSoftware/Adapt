@@ -9,6 +9,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.preference.PreferencePolicy;
 import art.arcane.adapt.api.preference.PreferenceToggleGroup;
 import art.arcane.adapt.engine.player.PlayerApi;
+import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -68,7 +69,7 @@ final class PreferenceGuiSupport {
 
   static void feedback(Adaptation<?> adaptation, PlayerRef viewer, Id sound, float pitch) {
     AdaptPlayer player = AdaptCore.get().getAdaptServer().getPlayer(viewer);
-    if (player == null || !player.getData().isEffectsEnabled() || !adaptation.areSoundsEnabled()) {
+    if (player == null || !AestheticEffects.isOn(player.getData()) || !adaptation.areSoundsEnabled()) {
       return;
     }
     SoundPlayer.of(viewer).play(viewer.location(), sound, 0.3F, pitch);

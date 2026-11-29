@@ -71,7 +71,7 @@ public final class UnarmedCombo {
       return;
     }
 
-    UnarmedComboChain.brokenFx(owner, p.location().add(0, 1, 0));
+    UnarmedComboChain.brokenFx(owner, p, p.location().add(0, 1, 0));
   }
 
   public static final class State {

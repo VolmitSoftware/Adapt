@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -95,7 +96,7 @@ public class UnarmedGlassCannon extends SimpleAdaptation<UnarmedGlassCannon.Conf
     double fist = UnarmedStrike.fist(e, p);
     int level = attack.level();
     double flatBonus = level * getConfig().perLevelBonusMultiplier;
-    double glass = hit(this, e.entity(), fist, getArmorValue(p),
+    double glass = hit(this, p, e.entity(), fist, getArmorValue(p),
         getConfig().maxDamageFactor + (level * getConfig().maxDamagePerLevelMultiplier), flatBonus);
     e.setDamage(e.damage() + glass - fist);
   }
@@ -111,10 +112,10 @@ public class UnarmedGlassCannon extends SimpleAdaptation<UnarmedGlassCannon.Conf
         && !ItemKinds.isTool(p.inventory().offHand())
         && getArmorValue(p) == 0) {
       addStat(p, "unarmed.glass-cannon.naked-kills", 1);
-      fx(victim, FxPriority.COMBAT)
+      fx(victim, FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .particle(glassCrack(), 10, 0, 1.0D, 0, 0.35D, 0.05D)
           .chord(Sounds.BLOCK_GLASS_BREAK, 0.9F, 0.9F, Sounds.ENTITY_ITEM_BREAK, 0.5F, 1.6F);
-      timeline(victim.location())
+      timeline(victim.location(), FxKind.AESTHETIC, p)
           .duration(5)
           .priority(FxPriority.TRANSITION)
           .frame((fx, tick, progress) -> fx.dustRing(SHATTER_COLOR, 0.3D + (1.7D * progress), 16, 1.0F))
@@ -128,14 +129,14 @@ public class UnarmedGlassCannon extends SimpleAdaptation<UnarmedGlassCannon.Conf
    * by the armor fraction; both add {@code flatBonus} and never drop below the fist. What it adds over the fist is Glass
    * Cannon's share of the {@link UnarmedStrike} pool. Plays the matching hit effect.
    */
-  public static double hit(Adaptation<?> owner, EntityRef target, double damage, double armor, double nakedFactor,
+  public static double hit(Adaptation<?> owner, PlayerRef cause, EntityRef target, double damage, double armor, double nakedFactor,
                            double flatBonus) {
     if (armor == 0) {
-      Fx.now(owner, target, FxPriority.COMBAT)
+      Fx.now(owner, target, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
           .particle(glassCrack(), 14, 0, 1.0D, 0, 0.3D, 0.05D)
           .chord(Sounds.BLOCK_GLASS_BREAK, 0.8F, 1.2F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 1.5F);
     } else {
-      Fx.now(owner, target, FxPriority.COMBAT)
+      Fx.now(owner, target, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
           .particle(Particles.CRIT, 2, 0, 1.0D, 0, 0.15D, 0.0D);
     }
     return damage(damage, armor, nakedFactor, flatBonus);

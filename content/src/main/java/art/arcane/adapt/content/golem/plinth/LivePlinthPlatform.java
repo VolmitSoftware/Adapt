@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.golem.plinth;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -211,19 +212,19 @@ final class LivePlinthPlatform implements PlinthPlatform {
   }
 
   @Override
-  public void effect(PlinthEffect effect, Loc at) {
+  public void effect(PlinthEffect effect, Loc at, PlayerRef cause) {
     PlinthHost active = host.get();
     if (active == null) {
       return;
     }
     switch (effect) {
-      case LOADED -> active.fx(at, FxPriority.GAMEPLAY)
+      case LOADED -> active.fx(at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause)
           .burst(Particles.END_ROD, 6, 0.2D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.6F, 1.5F);
-      case RETRIEVED -> active.fx(at, FxPriority.GAMEPLAY)
+      case RETRIEVED -> active.fx(at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause)
           .burst(Particles.END_ROD, 4, 0.2D)
           .sound(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.2F);
-      case STARTED -> active.fx(at, FxPriority.TRANSITION)
+      case STARTED -> active.fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
           .ring(Particles.END_ROD, 2D, 16, 0.6D)
           .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.6F, 1.4F);
     }
@@ -240,8 +241,8 @@ final class LivePlinthPlatform implements PlinthPlatform {
   }
 
   @Override
-  public void collide(Loc center, InfusionTint tint) {
-    visuals.collide(center, tint);
+  public void collide(Loc center, InfusionTint tint, PlayerRef cause) {
+    visuals.collide(center, tint, cause);
   }
 
   @Override

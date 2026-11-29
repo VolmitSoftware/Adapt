@@ -218,7 +218,7 @@ class HarvestNodeBehaviorTest extends AdaptTestBase {
     assertThat(field.age(0, 64, 0)).isZero();
     assertThat(carriedCounts()).containsExactlyInAnyOrderEntriesOf(Map.of("WHEAT", 1, "WHEAT_SEEDS", 1));
     assertThat(xp).containsExactly(0.4D);
-    feedback.verify(() -> HarvestFeedback.play(eq(core), any(Loc.class), eq(HarvestFeedback.Kind.HARVEST)));
+    feedback.verify(() -> HarvestFeedback.play(eq(core), any(), any(Loc.class), eq(HarvestFeedback.Kind.HARVEST)));
   }
 
   @Test
@@ -265,7 +265,7 @@ class HarvestNodeBehaviorTest extends AdaptTestBase {
     assertThat(field.type(1, 64, 0)).isEqualTo(Id.minecraft("cave_vines_plant"));
     assertThat(field.data(1, 64, 0).property("berries")).isEqualTo("false");
     assertThat(carriedCounts()).containsExactlyInAnyOrderEntriesOf(Map.of("SWEET_BERRIES", 3, "GLOW_BERRIES", 1));
-    feedback.verify(() -> HarvestFeedback.play(eq(core), any(Loc.class), eq(HarvestFeedback.Kind.HARVEST)), never());
+    feedback.verify(() -> HarvestFeedback.play(eq(core), any(), any(Loc.class), eq(HarvestFeedback.Kind.HARVEST)), never());
   }
 
   @Test

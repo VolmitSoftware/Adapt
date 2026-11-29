@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -93,7 +94,7 @@ public class UnarmedWorkStrike extends StrikeBlock<UnarmedWorkStrike.Config> {
     sitting.remove(id);
     meditations.mark(id, getConfig().cooldownMillis);
     player.addEffect(EffectInstance.of(ABSORPTION, primed.ticks(), primed.amplifier()));
-    fx(player.location().add(0D, 1.1D, 0D), FxPriority.TRANSITION)
+    fx(player.location().add(0D, 1.1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .column(Particles.END_ROD, 4, 1.0D)
         .particle(Particles.ENCHANT, 8, 0D, 0D, 0D, 0.5D, 0.05D);
   }

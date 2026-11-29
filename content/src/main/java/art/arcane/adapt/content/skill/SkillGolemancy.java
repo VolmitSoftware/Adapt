@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -591,7 +592,7 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
       return;
     }
     build.award(builder, at, granted, GolemBuildAttribution.bodyKey(reason));
-    fx(at, FxPriority.AMBIENT)
+    fx(at, FxPriority.AMBIENT, FxKind.AESTHETIC, builder)
         .column(Particles.END_ROD, 5, 1.2D)
         .particle(Particles.VILLAGER_HAPPY, 4, 0D, 0.8D, 0D, 0.3D, 0D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.8F);
@@ -617,11 +618,11 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     }
     Loc at = golem.location();
     shouldReturnForPlayer(player, () -> repair.award(player, at, xp));
-    repairFx(at);
+    repairFx(at, player);
   }
 
-  void repairFx(Loc at) {
-    fx(at.add(0D, 1.5D, 0D), FxPriority.AMBIENT)
+  void repairFx(Loc at, PlayerRef cause) {
+    fx(at.add(0D, 1.5D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, cause)
         .burst(Particles.VILLAGER_HAPPY, 5, 0.6D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.5F);
   }
@@ -915,13 +916,13 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     }
 
     @Override
-    public FxEmitter fx(Loc at, FxPriority priority) {
-      return SkillGolemancy.this.fx(at, priority);
+    public FxEmitter fx(Loc at, FxPriority priority, FxKind kind, PlayerRef cause) {
+      return SkillGolemancy.this.fx(at, priority, kind, cause);
     }
 
     @Override
-    public FxTimeline timeline(Loc at) {
-      return SkillGolemancy.this.timeline(at);
+    public FxTimeline timeline(Loc at, FxKind kind, PlayerRef cause) {
+      return SkillGolemancy.this.timeline(at, kind, cause);
     }
 
     @Override

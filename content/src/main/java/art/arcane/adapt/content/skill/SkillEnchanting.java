@@ -24,6 +24,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -194,7 +195,7 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
     Loc tableLocation = e.table().location().add(0.5D, 0.9D, 0.5D);
     if (e.expLevelCost() >= 30) {
       adaptPlayer.addStat("enchanting.high.level", 1);
-      celebrateHighEnchant(tableLocation);
+      celebrateHighEnchant(p, tableLocation);
     }
     adaptPlayer.addStat("enchanting.total.levels", e.expLevelCost());
 
@@ -203,13 +204,13 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
     }
     cooldowns.mark(p.uuid());
     enchant.award(p, getConfig().enchantPowerXPMultiplier * power);
-    fx(tableLocation, FxPriority.AMBIENT)
+    fx(tableLocation, FxPriority.AMBIENT, FxKind.AESTHETIC, p)
         .particle(Particles.ENCHANT, Math.min(20, 6 + (power * 2)), 0, 0, 0, 0.5D, 0.05D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.2F);
   }
 
-  private void celebrateHighEnchant(Loc location) {
-    timeline(location)
+  private void celebrateHighEnchant(PlayerRef cause, Loc location) {
+    timeline(location, FxKind.AESTHETIC, cause)
         .duration(10)
         .priority(FxPriority.TRANSITION)
         .cullRadius(20.0D)

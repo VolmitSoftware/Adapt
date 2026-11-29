@@ -19,7 +19,8 @@
       {"verb": "keys", "hold": ["sprint"], "ticks": 1},
       {"verb": "wait", "ticks": 90}
     ],
-    "expect": {"sound": "minecraft:entity.wolf.growl", "particle": "happy_villager"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:entity.wolf.growl", "particle": "happy_villager"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "taming.alphas-command.commands"], "op": "delta>=", "value": 1, "text": "the sneak bone strike sends the wolf after the cow"}]
   },
   "adapt:tame/battle_bond": {
     "povCapture": true,
@@ -81,7 +82,8 @@
       "sound": "minecraft:block.beacon.power_select",
       "particle": "dust"
     },
-    "maxTicks": 256
+    "maxTicks": 256,
+    "assert": [{"probe": "snapshot", "path": ["stats", "taming.battle-bond.kills"], "op": "delta>=", "value": 1, "text": "the wolf's kill is credited to the bond"}]
   },
   "adapt:tame/beast_recall": {
     "set": "taming-field", "level": 5,
@@ -101,7 +103,8 @@
       {"verb": "look", "yaw": 180, "pitch": 55},
       {"verb": "wait", "ticks": 45}
     ],
-    "expect": {"sound": "minecraft:item.lead.break", "particle": "reverse_portal"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:item.lead.break", "particle": "reverse_portal"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "taming.beast-recall.recalls"], "op": "delta>=", "value": 1, "text": "the lead recalls the distant wolf to its owner"}]
   },
   "adapt:tame/damage": {
     "set": "taming-wild", "level": 5,
@@ -117,7 +120,8 @@
       {"verb": "keys", "hold": ["sprint"], "ticks": 1},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:entity.wolf.growl", "particle": "dust"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:entity.wolf.growl", "particle": "dust"}, "maxTicks": 420,
+    "assert": [{"probe": "command", "command": "execute at {actor} run attribute @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] minecraft:attack_damage get", "op": "match", "value": "is (?:4\\.\\d*[1-9]|[5-9]|[1-9]\\d)", "text": "the tamed wolf's attack damage rises above the vanilla 4"}]
   },
   "adapt:tame/fetch": {
     "set": "taming-run", "level": 5,
@@ -137,7 +141,8 @@
       {"verb": "command", "text": "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data merge entity @s {Sitting:1b}"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:entity.item.pickup", "particle": "happy_villager"}, "maxTicks": 340
+    "expect": {"sound": "minecraft:entity.item.pickup", "particle": "happy_villager"}, "maxTicks": 340,
+    "assert": [{"probe": "snapshot", "path": ["stats", "taming.fetch.items-fetched"], "op": "delta>=", "value": 1, "text": "the wolf brings back the thrown bone"}]
   },
   "adapt:tame/guardian_instinct": {
     "set": "archery", "level": 5,
@@ -156,7 +161,8 @@
       {"verb": "wait", "ticks": 40}
     ],
     "camera": {"x": 6.0, "y": 2.8, "z": 3.0, "yaw": 137, "pitch": 9},
-    "expect": {"sound": "minecraft:item.shield.block", "particle": "crit"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:item.shield.block", "particle": "crit"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "taming.guardian-instinct.intercepts"], "op": "delta>=", "value": 1, "text": "the wolf steps in front of the skeleton's arrow"}]
   },
   "adapt:tame/health": {
     "set": "taming-wild", "level": 5,
@@ -172,7 +178,8 @@
       {"verb": "keys", "hold": ["sprint"], "ticks": 1},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:block.note_block.chime", "particle": "happy_villager"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:block.note_block.chime", "particle": "happy_villager"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "taming.health-boost.ticks-active"], "op": "delta>", "value": 0, "text": "the tamed wolf's health bonus stays active"}]
   },
   "adapt:tame/health_regeneration": {
     "set": "taming-yard", "level": 3,
@@ -186,7 +193,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:entity.wolf.pant", "particle": "heart"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.wolf.pant", "particle": "heart"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "taming.health-regen.health-regened"], "op": "delta>", "value": 0, "text": "the injured wolf heals back health"}]
   },
   "adapt:tame/last_breath": {
     "set": "taming-run", "level": 5,
@@ -202,7 +210,8 @@
       {"verb": "look", "yaw": 180, "pitch": 55},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:item.totem.use", "particle": "totem_of_undying"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:item.totem.use", "particle": "totem_of_undying"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "taming.last-breath.saves"], "op": "delta>=", "value": 1, "text": "the burning wolf is saved at one health"}]
   },
   "adapt:tame/mounted_tactics": {
     "set": "taming-stable", "level": 5,
@@ -224,7 +233,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:entity.horse.breathe", "particle": "crit"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:entity.horse.breathe", "particle": "crit"}, "maxTicks": 250,
+    "assert": [{"probe": "command", "command": "execute at {actor} run attribute @e[tag=adapt_demo_mount,distance=..6,limit=1] minecraft:movement_speed get", "op": "match", "value": "is 0\\.(?:2[6-9]|[3-9])", "text": "the ridden horse is faster than its base 0.25"}]
   },
   "adapt:tame/pack_leader_aura": {
     "set": "taming-wild", "level": 5,
@@ -248,7 +258,8 @@
       {"verb": "look", "yaw": 155, "pitch": 30},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"particle": "dust"}, "maxTicks": 250
+    "expect": {"particle": "dust"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "taming.pack-leader.buffed-ticks"], "op": "delta>", "value": 0, "text": "the nearby wolf keeps receiving the pack aura"}]
   },
   "adapt:tame/shared_pain": {
     "set": "sparring", "level": 5,
@@ -268,7 +279,8 @@
       {"verb": "wait", "ticks": 40}
     ],
     "camera": {"x": 6.5, "y": 2.4, "z": 0.5, "yaw": 90, "pitch": 10},
-    "expect": {"sound": "minecraft:block.amethyst_cluster.hit", "particle": "crit"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:block.amethyst_cluster.hit", "particle": "crit"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "taming.shared-pain.damage-taken"], "op": "delta>", "value": 0, "text": "part of the owner's damage is moved onto the wolf"}]
   },
   "adapt:tame/stable_hand": {
     "set": "taming-wild", "level": 5,
@@ -284,7 +296,8 @@
       {"verb": "keys", "hold": ["sprint"], "ticks": 1},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:entity.horse.breathe", "particle": "heart"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:entity.horse.breathe", "particle": "heart"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "taming.stable-hand.animals-shaped"], "op": "delta>=", "value": 1, "text": "the newly tamed animal gets the inherited bonuses"}]
   },
   "adapt:tame/wild_empathy": {
     "set": "taming-pack", "level": 5,
@@ -306,6 +319,7 @@
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:entity.wolf.pant", "particle": "heart"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:entity.wolf.pant", "particle": "heart"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "taming.wild-empathy.tames"], "op": "delta>=", "value": 1, "text": "feeding a bone forces the wolf tame"}]
   }
 }

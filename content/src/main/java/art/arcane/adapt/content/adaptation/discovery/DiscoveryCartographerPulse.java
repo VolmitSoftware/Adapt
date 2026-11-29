@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -126,7 +127,7 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
 
     long cooldownMillis = getCooldownMillis(level);
     if (!cooldowns.isReady(p.uuid(), cooldownMillis)) {
-      fx(p.location(), FxPriority.TRANSITION)
+      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F);
       return;
@@ -134,7 +135,7 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
 
     int hungerCost = Math.max(0, getConfig().hungerCost);
     if (hungerCost > 0 && p.foodLevel() < hungerCost) {
-      fx(p.location(), FxPriority.TRANSITION)
+      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F);
       return;
@@ -143,7 +144,7 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     Loc target = locateNearestStructure(p, p.world(), p.location(), getSearchRange(level));
     cooldowns.mark(p.uuid(), cooldownMillis);
     if (target == null) {
-      fx(p.location(), FxPriority.TRANSITION)
+      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.5F);
       p.sendMessage(TextFormat.GRAY + Text.key("adapt.discovery.cartographer_pulse.not_found").withMarkup("range", Format.f(getSearchRange(level))).resolve());
@@ -156,7 +157,7 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
       p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
     }
 
-    timeline(p)
+    timeline(p, FxKind.AESTHETIC, p)
         .duration(20)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(24)

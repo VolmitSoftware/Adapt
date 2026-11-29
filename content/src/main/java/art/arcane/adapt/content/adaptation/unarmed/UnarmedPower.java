@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -168,7 +169,7 @@ public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
     reconcileWith(p, mainHand, offHand);
     xp(p, 0.321 * factor * e.damage(), "unarmed-hit");
     if (factor >= 0.5) {
-      fx(e.entity(), FxPriority.COMBAT)
+      fx(e.entity(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .particle(Particles.CRIT, 3, 0, 1.0D, 0, 0.1D, 0.0D)
           .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.35F, (float) (0.9D + (factor * 0.3D)));
     }
@@ -184,7 +185,7 @@ public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
         && !ItemKinds.isTool(p.inventory().mainHand())
         && !ItemKinds.isTool(p.inventory().offHand())) {
       addStat(p, "unarmed.power.unarmed-kills", 1);
-      fx(victim, FxPriority.COMBAT)
+      fx(victim, FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .particle(Particles.SOUL, 5, 0, 0.4D, 0, 0.2D, 0.03D)
           .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.4F, 1.3F);
     }

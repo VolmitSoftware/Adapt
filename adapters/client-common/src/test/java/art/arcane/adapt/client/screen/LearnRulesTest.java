@@ -59,7 +59,7 @@ class LearnRulesTest {
     void aHeldAdaptationLevelsUpWithoutPowerEvenWhenNoneIsFree() {
         PlayerHeader header = player.header();
         PlayerView full = new PlayerView(new PlayerHeader(header.masterLevel(), header.masterProgress(), header.powerMax(),
-            header.powerMax(), header.wisdom(), header.effectsEnabled()), player.skills(), player.adaptationLevels(),
+            header.powerMax(), header.wisdom()), player.skills(), player.adaptationLevels(),
             player.preferences(), player.access());
         LearnRules.LearnCheck check = LearnRules.learn(catalog, full, adaptation("agility-wall-jump"), 3);
         assertEquals(0, check.powerCost());
@@ -94,7 +94,7 @@ class LearnRulesTest {
 
     @Test
     void requirementsAreCheckedFirstAndNamed() {
-        PlayerView broke = new PlayerView(new PlayerHeader(1, 0.0D, 8, 8, 0L, true),
+        PlayerView broke = new PlayerView(new PlayerHeader(1, 0.0D, 8, 8, 0L),
                 List.of(new SkillLineView("rift", 0.0D, 1, 0.0D, 10.0D, 0L)), Map.of(), List.of(), PreviewSamples.access());
         LearnRules.LearnCheck check = LearnRules.learn(catalog, broke, adaptation("rift-blink"), 1);
         assertEquals(LearnRules.LearnBlock.REQUIREMENTS, check.block());
@@ -150,7 +150,7 @@ class LearnRulesTest {
                 List.of(), List.of());
         SkillView skill = new SkillView("big", "Big", "", IconRef.item("minecraft:stone"), 0, true, List.of(), List.of(),
                 List.of(huge));
-        CatalogIndex index = new CatalogIndex(new CatalogView(1L, "en_us", List.of(skill)), Map.of());
+        CatalogIndex index = new CatalogIndex(new CatalogView(1L, "en_us", List.of(skill), List.of()), Map.of());
         assertEquals(Integer.MAX_VALUE, LearnRules.learn(index, player, huge, 2).knowledgeCost());
     }
 }

@@ -1,0 +1,313 @@
+{
+  "adapt:chronos/upgrade/second_chance": {
+    "set": "arena",
+    "level": 3,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill chronos 30 player={actor}",
+      "adapt claim-skill seaborne 30 player={actor}",
+      "adaptqa demo mutate {actor} chronos seaborne",
+      "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3"
+    ],
+    "camera": {
+      "x": 10.5,
+      "y": 3.0,
+      "z": -2.5,
+      "yaw": 90,
+      "pitch": 10
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 15
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 28
+      },
+      {
+        "verb": "wait",
+        "ticks": 8
+      },
+      {
+        "verb": "hit",
+        "amount": 8
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "swapHands"
+      },
+      {
+        "verb": "wait",
+        "ticks": 50
+      }
+    ],
+    "expect": {
+      "visual": "The actor walks away, takes a hit, then sneak-swaps and is pulled back to where it started."
+    },
+    "maxTicks": 180,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.second-chance.rewinds"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "sneak and swap hands spends the rewind"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.second-chance.damage-deferred"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "part of the 8-damage hit is owed later"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "z"
+        ],
+        "op": "delta>=",
+        "value": -0.5,
+        "text": "the actor is pulled back to the spot it walked away from"
+      }
+    ]
+  },
+  "adapt:chronos/upgrade/time_lord": {
+    "set": "arena",
+    "level": 3,
+    "povCapture": true,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill chronos 30 player={actor}",
+      "adapt claim-skill seaborne 30 player={actor}",
+      "adaptqa demo mutate {actor} chronos seaborne",
+      "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:long_swiftness\"}]"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 40
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "use"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      },
+      {
+        "verb": "click",
+        "key": "inventory"
+      },
+      {
+        "verb": "wait",
+        "ticks": 55
+      },
+      {
+        "verb": "window",
+        "action": "close"
+      },
+      {
+        "verb": "wait",
+        "ticks": 15
+      }
+    ],
+    "expect": {
+      "visual": "A drunk Potion of Swiftness gains extra minutes on the effect timer."
+    },
+    "maxTicks": 240,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.time-lord.seconds-extended"
+        ],
+        "op": "delta>=",
+        "value": 100,
+        "text": "the drunk swiftness gets its time extension"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "after==",
+        "value": "minecraft:speed",
+        "text": "the actor holds the swiftness effect"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "duration"
+        ],
+        "op": "after>=",
+        "value": 15000,
+        "text": "swiftness outlasts the vanilla 9600 ticks by far"
+      }
+    ]
+  },
+  "adapt:chronos/upgrade/frozen_moment": {
+    "set": "sparring",
+    "level": 3,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill chronos 30 player={actor}",
+      "adapt claim-skill seaborne 30 player={actor}",
+      "adaptqa demo mutate {actor} chronos seaborne",
+      "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3"
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -1.5,
+          0.0,
+          -2.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      },
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.5
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 50
+      }
+    ],
+    "expect": {
+      "visual": "A thrown amethyst shard opens a stasis field around the zombie and a sword hit inside it roots the target."
+    },
+    "maxTicks": 180,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.frozen-moment.fields"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the sneak-thrown shard opens a stasis field where it lands"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.frozen-moment.roots"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the sword hit inside the field roots the zombie"
+      },
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:amethyst_shard 0",
+        "op": "match",
+        "value": "Found 1 matching item",
+        "text": "the throw consumes one of the two shards"
+      }
+    ]
+  }
+}

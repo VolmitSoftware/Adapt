@@ -32,6 +32,8 @@ public final class FrameLimits {
   public static final int MAX_PANEL_ROWS = 6;
   public static final int MAX_TILE_ACTIONS = 16;
   public static final int MAX_BREADCRUMB = 16;
+  /** Panels, labels or fields one skin may hold; every cell of a six-row chest. */
+  public static final int MAX_SKIN_PARTS = 54;
   public static final int MAX_HUD_SLOTS = 3;
   public static final int MAX_ITEMS = 4096;
   public static final int MAX_ITEM_PAYLOAD_BYTES = 65536;

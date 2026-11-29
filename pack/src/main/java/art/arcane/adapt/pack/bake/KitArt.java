@@ -1,5 +1,7 @@
 package art.arcane.adapt.pack.bake;
 
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.pack.raster.Raster;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -10,7 +12,8 @@ import java.nio.charset.StandardCharsets;
  * Art drawn from a kit's palette, so every kit, a third-party one included, gets it: a 16x16 tooltip frame (nine-slice,
  * border 5) in the shape of the tome's tooltip piece, and the four toast corner brackets laid over a skill's icon. Roles:
  * outline {@code 1} (else {@code k}), main {@code B} (else {@code 3}), accent {@code A} (else {@code q}, else gold), light
- * {@code 4} (else the page colour).
+ * {@code 4} (else the page colour). The tooltip's paper follows the current {@link PageTone}: on dark paper the page
+ * colour by {@link ToneRule#dark(int)} and the light role from the kit's {@code dark} block, else by the same rule.
  */
 public final class KitArt {
     public static final int SIZE = 16;
@@ -24,18 +27,24 @@ public final class KitArt {
     private final int main;
     private final int accent;
     private final int light;
+    private final int darkLight;
 
-    private KitArt(int dark, int main, int accent, int light) {
+    private KitArt(int dark, int main, int accent, int light, int darkLight) {
         this.dark = dark;
         this.main = main;
         this.accent = accent;
         this.light = light;
+        this.darkLight = darkLight;
     }
 
     /** The roles of the kit whose JSON is {@code kitJson}. */
     public static KitArt of(byte[] kitJson) {
-        JsonObject palette = JsonParser.parseString(new String(kitJson, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("palette");
-        return new KitArt(role(palette, PAGE, "1", "k"), role(palette, PAGE, "B", "3"), role(palette, GOLD, "A", "q"), role(palette, PAGE, "4"));
+        JsonObject kit = JsonParser.parseString(new String(kitJson, StandardCharsets.UTF_8)).getAsJsonObject();
+        JsonObject palette = kit.getAsJsonObject("palette");
+        int light = role(palette, PAGE, "4");
+        JsonObject darkBlock = kit.has("dark") && kit.get("dark").isJsonObject() ? kit.getAsJsonObject("dark") : new JsonObject();
+        return new KitArt(role(palette, PAGE, "1", "k"), role(palette, PAGE, "B", "3"), role(palette, GOLD, "A", "q"), light,
+                role(darkBlock, ToneRule.dark(light), "4"));
     }
 
     private static int role(JsonObject palette, int fallback, String... names) {
@@ -50,8 +59,10 @@ public final class KitArt {
     /** The tooltip frame over {@code shape} (the tome's 16x16 tooltip piece): outline, main, then two page tints inward. */
     public Raster tooltip(Raster shape) {
         Raster tip = new Raster(SIZE, SIZE);
-        int inner = mix(PAGE, light, 0.45);
-        int paper = mix(PAGE, light, 0.18);
+        int page = ToneRule.toned(PAGE);
+        int wash = PageTone.dark() ? darkLight : light;
+        int inner = mix(page, wash, 0.45);
+        int paper = mix(page, wash, 0.18);
         for (int y = 0; y < SIZE; y++) {
             for (int x = 0; x < SIZE; x++) {
                 if ((shape.get(x, y) >>> 24) == 0) {

@@ -192,6 +192,19 @@ class RunedReforgeTest {
     assertThat(craft(recipe).isCancelled()).isFalse();
   }
 
+  @Test
+  void eitherLeadCraftsItsOwnBookWhenTheTableMatchesTheOtherLeadsRecipe() {
+    RunedReforge other = signature("enchanting", "crafting");
+    Id matched = other.getRecipes().getFirst().key();
+    RunedReforge own = learn("crafting", "enchanting", 1);
+    platform.scheduler().advance(200);
+
+    CraftItemEvent crafted = craft(matched);
+
+    assertThat(crafted.isCancelled()).isFalse();
+    assertThat(own.book().is(crafted.currentItem())).isTrue();
+  }
+
   private CraftItemEvent craft(Id recipe) {
     return adapt.post(new CraftItemEvent(player, InventoryKind.WORKBENCH, 0, 0, ClickKind.LEFT,
         InventoryAction.PICKUP_ALL, -1, FakeItem.of("book"), FakeItem.empty(), recipe,

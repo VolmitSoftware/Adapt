@@ -195,7 +195,7 @@ final class InputNodeBehavior implements NodeBehavior {
       return GolemActResult.FAILED;
     }
     golem.visit(block);
-    SorterFeedback.play(core, center(block), SorterFeedback.Kind.TAKE);
+    SorterFeedback.play(core, golem.owner(), center(block), SorterFeedback.Kind.TAKE);
     return GolemActResult.DONE;
   }
 
@@ -327,7 +327,7 @@ final class InputNodeBehavior implements NodeBehavior {
       return GolemActResult.FAILED;
     }
     golem.visit(block);
-    SorterFeedback.play(core, center(block), SorterFeedback.Kind.DROP);
+    SorterFeedback.play(core, golem.owner(), center(block), SorterFeedback.Kind.DROP);
     return GolemActResult.DONE;
   }
 
@@ -337,7 +337,7 @@ final class InputNodeBehavior implements NodeBehavior {
     }
     golem.workXp(stacks * core.config().workXpPerStack);
     golem.visit(block);
-    SorterFeedback.play(core, center(block), SorterFeedback.Kind.DROP);
+    SorterFeedback.play(core, golem.owner(), center(block), SorterFeedback.Kind.DROP);
     return GolemActResult.DONE;
   }
 

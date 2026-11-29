@@ -47,7 +47,8 @@
       "particle": "portal"
     },
     "maxTicks": 353,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "rift.access.remote-opens"], "op": "delta>=", "value": 1, "text": "the bound pearl opens the distant chest remotely"}]
   },
   "adapt:rift/blink": {
     "set": "arena",
@@ -73,7 +74,9 @@
       "sound": "minecraft:entity.enderman.teleport",
       "particle": "reverse_portal"
     },
-    "maxTicks": 200
+    "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "rift.blink.blinks"], "op": "delta>=", "value": 1, "text": "the double jump blinks once"},
+               {"probe": "snapshot", "path": ["stats", "rift.blink.distance-blinked"], "op": "delta>=", "value": 4, "text": "the blink carries the player several blocks"}]
   },
   "adapt:rift/conduit": {
     "set": "adapt:rift/conduit",
@@ -118,7 +121,9 @@
       "particle": "reverse_portal"
     },
     "maxTicks": 400,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "rift.conduit.links-formed"], "op": "delta>=", "value": 1, "text": "the pearl links the two chests"},
+               {"probe": "snapshot", "path": ["stats", "rift.conduit.items-flowed"], "op": "delta>=", "value": 1, "text": "closing the source chest flows its diamonds to the partner"}]
   },
   "adapt:rift/descent": {
     "set": "arena",
@@ -145,7 +150,8 @@
       "particle": "dragon_breath"
     },
     "maxTicks": 250,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "rift.descent.levitation-cancelled"], "op": "delta>=", "value": 1, "text": "sneaking cancels the levitation"}]
   },
   "adapt:rift/ender_taglock": {
     "set": "rift-taglock",
@@ -172,7 +178,9 @@
       "sound": "minecraft:entity.ender_eye.launch",
       "particle": "reverse_portal"
     },
-    "maxTicks": 262
+    "maxTicks": 262,
+    "assert": [{"probe": "snapshot", "path": ["stats", "rift.ender-taglock.entities-tagged"], "op": "delta>=", "value": 1, "text": "the sneaking pearl strike tags the cow"},
+               {"probe": "snapshot", "path": ["stats", "rift.ender-taglock.taglocked-teleports"], "op": "delta>=", "value": 1, "text": "the thrown pearl teleports the tagged cow"}]
   },
   "adapt:rift/enderchest": {
     "povCapture": true,
@@ -202,7 +210,8 @@
       "sound": "minecraft:block.ender_chest.open",
       "particle": "reverse_portal"
     },
-    "maxTicks": 249
+    "maxTicks": 249,
+    "assert": [{"probe": "snapshot", "path": ["stats", "rift.enderchest.opens"], "op": "delta>=", "value": 1, "text": "swinging the ender chest opens the player's ender chest"}]
   },
   "adapt:rift/gate": {
     "set": "adapt:rift/gate",
@@ -252,7 +261,9 @@
       "particle": "reverse_portal"
     },
     "maxTicks": 336,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "rift.gate.teleports"], "op": "delta>=", "value": 1, "text": "the gate channel returns the player"},
+               {"probe": "snapshot", "path": ["stats", "rift.gate.total-distance"], "op": "delta>=", "value": 3, "text": "the return covers the walked distance"}]
   },
   "adapt:rift/inflated_pocket_dimension": {
     "set": "rift-pocket",
@@ -277,7 +288,8 @@
       "particle": "portal"
     },
     "maxTicks": 212,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "rift.inflated-pocket.items-pulled"], "op": "delta>=", "value": 1, "text": "the empty hand pulls stone bricks from the ender chest"}]
   },
   "adapt:rift/pearl_rebound": {
     "set": "rift-rebound",
@@ -301,7 +313,8 @@
       "sound": "minecraft:block.slime_block.hit",
       "particle": "reverse_portal"
     },
-    "maxTicks": 224
+    "maxTicks": 224,
+    "assert": [{"probe": "snapshot", "path": ["stats", "rift.pearl-rebound.rebounds"], "op": "delta>=", "value": 1, "text": "the pearl rebounds off the wall"}]
   },
   "adapt:rift/resist": {
     "set": "ledge",
@@ -324,7 +337,8 @@
       "particle": "witch"
     },
     "maxTicks": 212,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "rift.resist.activations"], "op": "delta>=", "value": 1, "text": "throwing the pearl triggers resistance"}]
   },
   "adapt:rift/visage": {
     "set": "stealth-veil",
@@ -348,7 +362,8 @@
       "sound": "minecraft:entity.enderman.ambient",
       "particle": "smoke"
     },
-    "maxTicks": 274
+    "maxTicks": 274,
+    "assert": [{"probe": "snapshot", "path": ["stats", "rift.visage.stares-survived"], "op": "delta>=", "value": 1, "text": "the Enderman's stare is calmed while a pearl is carried"}]
   },
   "adapt:rift/void_magnet": {
     "set": "arena",
@@ -378,7 +393,9 @@
       "sound": "minecraft:block.beacon.power_select",
       "particle": "end_rod"
     },
-    "maxTicks": 250
+    "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "rift.void-magnet.items-pulled"], "op": "delta>=", "value": 1, "text": "sneaking pulls distant drops"},
+               {"probe": "snapshot", "path": ["rift", "enderChest", "DIAMOND"], "op": "delta>=", "value": 1, "text": "the pulled diamonds land in the ender chest"}]
   },
   "adapt:rift/void_skin": {
     "set": "rift-escape",
@@ -409,6 +426,7 @@
       "particle": "reverse_portal"
     },
     "maxTicks": 200,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "rift.void-skin.escapes"], "op": "delta>=", "value": 1, "text": "the lethal hit spends a pearl and teleports the player to safety"}]
   }
 }

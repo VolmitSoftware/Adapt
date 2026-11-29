@@ -275,6 +275,22 @@ class MutationEngineTest {
   }
 
   @Test
+  void aMutationResetEndsThePairsCooldowns() {
+    boot(null);
+    kit.mutate("agility", "hunter");
+    kit.learn("agility", "hunter", Recipe.BARTER, 1);
+    player.setSneaking(true);
+    assertThat(gesture(BarterGesture.SNEAK_SWAP)).isTrue();
+
+    SkillMutations.unmutateAll(profile.getData(), "Reset");
+    kit.mutate("agility", "hunter");
+    kit.learn("agility", "hunter", Recipe.BARTER, 1);
+
+    assertThat(gesture(BarterGesture.SNEAK_SWAP)).isTrue();
+    assertThat(boon("agility").uses).hasSize(2);
+  }
+
+  @Test
   void passiveRecipesOnlyRunStrikesAFuelPaidForAndTriggeredRecipesRunNoBoon() {
     platform = TestPlatform.builder(data).build();
     adapt = TestAdapt.start(platform, new BuiltinAddon());

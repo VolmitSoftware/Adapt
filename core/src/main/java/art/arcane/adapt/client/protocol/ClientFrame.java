@@ -62,6 +62,13 @@ public sealed interface ClientFrame {
     }
   }
 
+  /** Text typed into a skinned chest's field; {@code slot} is the field's button. */
+  record SkinInput(int skinId, int slot, String text) implements ClientFrame {
+    public SkinInput {
+      Objects.requireNonNull(text, "text");
+    }
+  }
+
   record PanelClosed(int sessionId) implements ClientFrame {
   }
 

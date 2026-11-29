@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -108,7 +109,7 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
 
     int currentDamage = press.damageBefore();
     int newDamage = press.damageAfter();
-    timeline(p)
+    timeline(p, FxKind.AESTHETIC, p)
         .duration(8)
         .priority(FxPriority.TRANSITION)
         .cullRadius(16)
@@ -121,7 +122,7 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
         })
         .onComplete(() -> {
           if (newDamage <= 0) {
-            fx(p.location(), FxPriority.TRANSITION)
+            fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
                 .particle(Particles.TOTEM, 8, 0, 0, 0, 0.15, 0.1)
                 .dustRing(new Rgb(0, 255, 255), 0.6D, 12, 1.1F)
                 .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.65F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.9F);

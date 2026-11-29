@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -204,7 +205,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
       if (!wasDrawing) {
         Loc eye = p.eyeLocation();
         Loc tip = eye.add(eye.direction().multiply(0.6));
-        fx(tip, FxPriority.TRANSITION)
+        fx(tip, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
             .particle(Particles.ENCHANT, 4, 0, 0, 0, 0.05D, 0.01D)
             .dustRing(new Rgb(120, 225, 255), 0.4D, 12, 0.6F)
             .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.35F, 1.4F);
@@ -249,7 +250,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
       }
       stopAimingSession(p);
       Loc eye = p.eyeLocation();
-      fx(eye.add(eye.direction().multiply(0.6)), FxPriority.TRANSITION)
+      fx(eye.add(eye.direction().multiply(0.6)), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .dustBurst(new Rgb(120, 225, 255), 3, 0.1D, 0.6F)
           .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.3F, 0.8F);
     }
@@ -273,7 +274,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
           && p.uuid().equals(projectile.shooterId())
           && isAimedShot(projectile)) {
         addStat(p, "ranged.trajectory-sight.kills-while-aiming", 1);
-        fx(e.entity().location(), FxPriority.COMBAT)
+        fx(e.entity().location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
             .burst(Particles.CRIT, 6, 0.3D)
             .chord(Sounds.ENTITY_ARROW_HIT, 0.7F, 1.6F, Sounds.BLOCK_NOTE_BLOCK_BELL, 0.5F, 2.0F);
       }
@@ -670,17 +671,13 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
 
         current = Loc.of(world, entityHit.position());
 
-        if (areParticlesEnabled()) {
-          ink.impact(eye, current, stepDirection, new Rgb(255, 90, 90), minDistanceSq);
-        }
+        ink.impact(eye, current, stepDirection, new Rgb(255, 90, 90), minDistanceSq);
         break;
       }
 
       if (hit != null) {
         current = Loc.of(world, hit.position());
-        if (areParticlesEnabled()) {
-          ink.impact(eye, current, stepDirection, new Rgb(255, 236, 128), minDistanceSq);
-        }
+        ink.impact(eye, current, stepDirection, new Rgb(255, 236, 128), minDistanceSq);
 
         RicochetPreview ricochet = shot.ricochetPreview();
         if (canRicochet(ricochet, ricochets, velocity)) {
@@ -700,7 +697,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
           current = current.add(RangedRicochetBolt.direction(hitFace).normalize().multiply(ricochet.spawnOffsetFromSurface()))
               .add(reflectedDir.multiply(ricochet.spawnOffsetAlongDirection()));
           ricochets++;
-          if (areParticlesEnabled() && preferenceEnabled(p, RangedPreferences.IMPACT)) {
+          if (preferenceEnabled(p, RangedPreferences.IMPACT)) {
             if (eye.distanceSquared(current) >= minDistanceSq) {
               float bounceSize = ink.size(eye.distance(current), 1.15D);
               ink.dust(current, new Rgb(170, 200, 255), bounceSize, Math.max(1, getConfig().impactParticleCount), 0.02D);
@@ -713,15 +710,13 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
       }
 
       current = current.add(step);
-      if (areParticlesEnabled()) {
-        dotCarry = ink.dotted(eye, from, current, trailColor, minDistanceSq, spacing, dotCarry);
-      }
+      dotCarry = ink.dotted(eye, from, current, trailColor, minDistanceSq, spacing, dotCarry);
 
       velocity = velocity.multiply(shot.profile().dragFactor());
       velocity = velocity.withY(velocity.y() - shot.profile().gravityStep());
     }
 
-    if (areParticlesEnabled() && preferenceEnabled(p, RangedPreferences.IMPACT) && eye.distanceSquared(current) >= minDistanceSq) {
+    if (preferenceEnabled(p, RangedPreferences.IMPACT) && eye.distanceSquared(current) >= minDistanceSq) {
       float tipSize = ink.size(eye.distance(current), 1.2D);
       ink.dust(current, new Rgb(255, 236, 128), tipSize, 1, 0.0D);
     }
@@ -746,10 +741,6 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
   }
 
   private void renderSeekingTrajectory(PlayerRef p, int segments, Vec3 initialVelocity, SeekingTargetSnapshot target) {
-    if (!areParticlesEnabled()) {
-      return;
-    }
-
     RangedHeartseeker heartseeker = getHeartseekerAdaptation();
     if (heartseeker == null) {
       return;
@@ -976,7 +967,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
           p,
           GlowColor.GOLD
       )) {
-        fx(target, FxPriority.TRANSITION)
+        fx(target, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
             .burst(Particles.CRIT, 3, 0.15D)
             .sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.3F, 2.0F);
       } else {

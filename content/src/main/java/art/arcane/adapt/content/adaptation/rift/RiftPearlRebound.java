@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -181,8 +182,8 @@ public class RiftPearlRebound extends SimpleAdaptation<RiftPearlRebound.Config> 
     return damage * (1D - safeReduction);
   }
 
-  public static void bounceFx(Adaptation<?> owner, Loc spawnAt) {
-    Fx.now(owner, spawnAt, FxPriority.TRAIL)
+  public static void bounceFx(Adaptation<?> owner, PlayerRef p, Loc spawnAt) {
+    Fx.now(owner, spawnAt, FxPriority.TRAIL, FxKind.AESTHETIC, p)
         .burst(Particles.SMOKE, 4, 0.15)
         .particle(Particles.REVERSE_PORTAL, 6, 0, 0.2, 0, 0.25, 0.03)
         .chord(Sounds.BLOCK_SLIME_BLOCK_HIT, 0.7f, 1.4f, Sounds.ENTITY_ENDER_EYE_LAUNCH, 0.4f, 1.6f);

@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -180,7 +181,7 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
         addStat(player, "herbalism.spore-bloom.blocks-spread", pulseChanged);
         xp(player, pulseChanged * getConfig().xpPerMushroomPlaced);
         BlockRef emitAt = frontier != null ? frontier : center;
-        fx(emitAt.location().add(0.5, 1.0, 0.5), FxPriority.TRANSITION)
+        fx(emitAt.location().add(0.5, 1.0, 0.5), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
             .particle(Particles.SPORE_BLOSSOM_AIR, 4, 0, 0, 0, 0.4D, 0.02D)
             .particle(Particles.CRIMSON_SPORE, 2, 0, 0, 0, 0.4D, 0.01D)
             .chord(Sounds.BLOCK_FUNGUS_PLACE, 0.45F, 0.75F, Sounds.ENTITY_ENDERMAN_AMBIENT, 0.22F, 0.45F + (ThreadLocalRandom.current().nextFloat() * 0.45F));
@@ -188,7 +189,7 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
 
       if (cursor[0] >= path.size()) {
         if (totalChanged[0] > 0) {
-          fx(center.location().add(0.5, 1.0, 0.5), FxPriority.TRANSITION)
+          fx(center.location().add(0.5, 1.0, 0.5), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
               .dome(Particles.SPORE_BLOSSOM_AIR, getBloomRadius(level), 24)
               .chord(Sounds.ENTITY_ENDERMAN_AMBIENT, 0.3F, 0.7F, Sounds.BLOCK_FUNGUS_PLACE, 0.35F, 0.9F);
         }
@@ -378,14 +379,14 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
     Loc failAt = center.location().add(0.5, 0.75, 0.5);
     long cooldownMillis = getCooldownMillis(level);
     if (!bloomCooldown.isReady(player.uuid(), cooldownMillis)) {
-      fx(failAt, FxPriority.TRANSITION)
+      fx(failAt, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
           .burst(Particles.SMOKE, 2, 0.2D)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.75F);
       return;
     }
 
     if (player.foodLevel() < getFoodCost(level)) {
-      fx(failAt, FxPriority.TRANSITION)
+      fx(failAt, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
           .particle(Particles.CRIMSON_SPORE, 3, 0, 0.2D, 0, 0.2D, 0.01D)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.9F);
       return;
@@ -430,7 +431,7 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
 
     return payItemCost(player, "spore", AdaptApi.platform().host().items().create(catalyst), cost, () -> {
       if (!player.inventory().contains(catalyst, cost)) {
-        fx(failAt, FxPriority.TRANSITION)
+        fx(failAt, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
             .particle(Particles.CRIMSON_SPORE, 3, 0, 0.2D, 0, 0.2D, 0.01D)
             .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F);
         return false;
@@ -458,7 +459,7 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
       }
       player.setFoodLevel(Math.max(0, player.foodLevel() - charge.foodCost()));
       bloomCooldown.mark(player.uuid(), charge.cooldownMillis());
-      fx(charge.activation(), FxPriority.TRANSITION)
+      fx(charge.activation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
           .burst(Particles.SPORE_BLOSSOM_AIR, 20, 0.35D)
           .sound(Sounds.ENTITY_ENDERMAN_AMBIENT, 0.45F, 0.55F);
       FxPresets.chargeRing(this, charge.activation(), 6);

@@ -11,6 +11,7 @@ import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
@@ -69,6 +70,18 @@ public final class ServerCanvases implements Canvases {
     }
     guard.active(true);
     return new Window(created[0]);
+  }
+
+  @Override
+  public boolean retitleOpen(Player viewer, String titleJson) {
+    ServerPlayer player = ((CraftPlayer) viewer).getHandle();
+    AbstractContainerMenu menu = player.containerMenu;
+    if (menu == player.inventoryMenu) {
+      return false;
+    }
+    player.connection.send(new ClientboundOpenScreenPacket(menu.containerId, menu.getType(), CanvasText.component(player, titleJson)));
+    menu.sendAllDataToRemote();
+    return true;
   }
 
   static ItemStack stack(ServerPlayer player, CanvasItem item) {

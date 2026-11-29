@@ -1,5 +1,7 @@
 package art.arcane.adapt.pack.screen;
 
+import art.arcane.adapt.client.skin.SkinPlan;
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.engine.asset.AssetCatalog;
 import art.arcane.adapt.pack.PackResources;
 import art.arcane.adapt.pack.TestCatalogs;
@@ -7,16 +9,21 @@ import art.arcane.adapt.pack.bake.BakeRequest;
 import art.arcane.adapt.pack.bake.KitBake;
 import art.arcane.adapt.pack.bake.PackBake;
 import art.arcane.adapt.pack.bake.PackManifest;
+import art.arcane.adapt.pack.bake.PackWriter;
 import art.arcane.adapt.pack.layout.PackArt;
 import art.arcane.adapt.pack.layout.PackLayoutReader;
 import art.arcane.adapt.pack.layout.ScreenLayout;
+import art.arcane.adapt.pack.layout.SkinArt;
+import art.arcane.adapt.pack.manifest.PackKeys;
 import art.arcane.adapt.pack.manifest.PackManifestReader;
 import art.arcane.adapt.pack.menu.LedgerSkin;
+import art.arcane.adapt.pack.menu.SkinPage;
 import art.arcane.adapt.pack.raster.Raster;
 import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.surface.PackSupport;
 import art.arcane.adapt.pack.surface.PackSurface;
 import art.arcane.adapt.pack.surface.SlotLook;
+import art.arcane.adapt.pack.surface.TitleRun;
 import art.arcane.adapt.pack.text.PackFontMetrics;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.MenuButton;
@@ -48,6 +55,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -170,6 +178,21 @@ class PackArtCoverageTest {
     assertEquals(List.of(), problems);
   }
 
+  /** A viewer on dark paper reads the dark page and paint; one on light paper never does. */
+  @Test
+  void aViewerOnDarkPaperGetsTheDarkPageAndPaint() {
+    Map<String, List<String>> fonts = new TreeMap<>();
+    for (Screen screen : screens(built.resources())) {
+      fonts.put(screen.name(), screen.surface().title().stream().map(TitleRun::font).distinct().toList());
+    }
+    for (String name : List.of("skills", "skill-herbalism", "skill-chronos", "skill-stealth", "adaptation-levels", "mutate")) {
+      assertTrue(fonts.get(name + "-dark").stream().anyMatch((String font) -> font.contains("/dark/")), name + " dark page");
+      assertTrue(fonts.get(name + "-dark").contains(PackWriter.DARK_PAINT_FONT), name + " dark paint");
+      assertTrue(fonts.get(name).stream().noneMatch((String font) -> font.contains("/dark/") || font.equals(PackWriter.DARK_PAINT_FONT)),
+          name + " light");
+    }
+  }
+
   /**
    * At auto GUI scale a client guarantees only a 320x240 screen with the window centred: every screen, at every sampled
    * tick, draws nothing outside it (container y -9 to 230 and x -72 to 247 for the six-row window) and leaves no pixel of
@@ -242,7 +265,7 @@ class PackArtCoverageTest {
       }
     }
     System.out.print(extents);
-    assertEquals(24 * 6, results.stream().mapToInt((KitBake.Result result) -> result.pages().size()).sum());
+    assertEquals(PageTone.values().length * 24 * 6, results.stream().mapToInt((KitBake.Result result) -> result.pages().size()).sum());
     assertEquals(List.of(), problems);
   }
 
@@ -322,6 +345,11 @@ class PackArtCoverageTest {
         missing.add("icon " + icon);
       }
     }
+    for (SkinArt.Piece piece : SkinArt.pieces(SkinPlan.FALLBACK_KIT, ghosts())) {
+      if (!paint.contains(piece.key()) || !paint.contains(PackKeys.dark(piece.key()))) {
+        missing.add("skin paint " + piece.key());
+      }
+    }
     if (!paint.contains(PackArt.ribbonHead(PackArt.TOME))) {
       missing.add("ribbon of " + PackArt.TOME);
     }
@@ -335,6 +363,47 @@ class PackArtCoverageTest {
     }
     assertEquals(List.of(), missing);
     assertNotEquals(0, manifest.kits().size());
+  }
+
+  /** Skinned pages draw only from the paint fonts, the dark one alone on dark paper. */
+  @Test
+  void skinnedPagesDrawTheirToneOfPaint() {
+    for (Screen screen : screens(built.resources())) {
+      if (!screen.name().startsWith("skin-")) {
+        continue;
+      }
+      List<String> fonts = screen.surface().title().stream().map(TitleRun::font).distinct().toList();
+      boolean dark = screen.name().endsWith("-dark");
+      assertTrue(fonts.contains(dark ? PackWriter.DARK_PAINT_FONT : PackWriter.PAINT_FONT), screen.name() + " " + fonts);
+      assertTrue(!fonts.contains(dark ? PackWriter.PAINT_FONT : PackWriter.DARK_PAINT_FONT), screen.name() + " " + fonts);
+    }
+  }
+
+  /** The nine-slice borders the bake uses are the ones every kit's {@code page.json} and {@code panel.json} declare. */
+  @Test
+  void skinBordersMatchTheirArt() throws IOException {
+    Path skins = TestCatalogs.builtinRoot().resolve("assets/adapt/textures/gui/skin");
+    List<String> problems = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(skins)) {
+      for (Path file : files.filter((Path path) -> path.toString().endsWith(".json")).sorted().toList()) {
+        int border = JsonParser.parseString(Files.readString(file)).getAsJsonObject().get("border").getAsInt();
+        int expected = file.getFileName().toString().equals("page.json") ? SkinArt.PAGE_BORDER : SkinArt.PANEL_BORDER;
+        if (border != expected) {
+          problems.add(skins.relativize(file) + ": border " + border + ", baked with " + expected);
+        }
+      }
+    }
+    assertEquals(List.of(), problems);
+  }
+
+  /** The ghost outlines the built-in art ships. */
+  private static List<String> ghosts() {
+    try (Stream<Path> files = Files.list(TestCatalogs.builtinRoot().resolve("assets/adapt/textures/gui/skin/ghost"))) {
+      return files.map((Path path) -> path.getFileName().toString()).filter((String name) -> name.endsWith(".png"))
+          .map((String name) -> name.substring(0, name.length() - 4)).sorted().toList();
+    } catch (IOException failure) {
+      throw new UncheckedIOException(failure);
+    }
   }
 
   @Test
@@ -357,7 +426,7 @@ class PackArtCoverageTest {
     List<String> names = new ArrayList<>();
     screens(built.resources()).forEach((Screen screen) -> names.add(screen.name()));
     assertTrue(names.containsAll(List.of("skills", "skill-hunter", "skill-mutated", "adaptation-levels", "adaptation-recipes",
-        "adaptation-settings", "mutate", "mutate-armed", "ledger-6", "skills-top", "skill-hunter-top", "mutate-armed-top")), names.toString());
+        "adaptation-settings", "mutate", "mutate-armed", "ledger-6", "skin-golem", "skin-golem-dark", "skin-golem-carried", "skin-node", "skin-node-dark", "skills-top", "skill-hunter-top", "mutate-armed-top")), names.toString());
   }
 
   /** Every sample screen, laid out over the player slots and again on the top rows only. */
@@ -378,6 +447,10 @@ class PackArtCoverageTest {
       }
       shot(screens, resources, support, ScreenSamples.everyKit(), "skill-stealth" + suffix, null,
           (ScreenSamples samples) -> samples.screens.openSkill(samples.viewer, ScreenSamples.skill("stealth")));
+      for (String kit : List.of("herbalism", "chronos", "stealth")) {
+        shot(screens, resources, support, ScreenSamples.everyKit(), "adaptation-" + kit + suffix, null,
+            (ScreenSamples samples) -> samples.screens.openAdaptation(samples.viewer, ScreenSamples.kitAdaptation(kit)));
+      }
       shot(screens, resources, support, "skill-mutated" + suffix, null,
           (ScreenSamples samples) -> samples.screens.openSkill(samples.viewer, ScreenSamples.MUTATED));
       shot(screens, resources, support, "skill-mutated-leaf2" + suffix, null, (ScreenSamples samples) -> {
@@ -425,9 +498,27 @@ class PackArtCoverageTest {
       shot(screens, resources, support, "skill-mutated-tooltip" + suffix, PackSlot.top(9),
           (ScreenSamples samples) -> samples.screens.openSkill(samples.viewer, ScreenSamples.MUTATED));
     }
+    for (PackSupport support : List.of(PackSupport.FULL, PackSupport.NONE)) {
+      for (PageTone tone : PageTone.values()) {
+        for (Map.Entry<String, ChestMenu> sample : PanelSamples.all().entrySet()) {
+          try (PageTone.Scope scope = PageTone.open(tone)) {
+            PackPage page = PackPanelPage.render(resources, sample.getValue(), 0, support.lowerSlots(), 0, null, (int leaf) -> { }).page();
+            String name = sample.getKey() + (support.lowerSlots() ? "" : "-top") + (tone == PageTone.DARK ? "-dark" : "");
+            screens.add(new Screen(name, page.menu(), page.surface(), null, 0L));
+          }
+        }
+      }
+    }
     for (int rows = 1; rows <= PackArt.LEDGER_ROWS; rows++) {
       LedgerSkin.Skinned skinned = LedgerSkin.skin(ledger(rows), resources, null, (MenuSession session) -> { });
       screens.add(new Screen("ledger-" + rows, skinned.menu(), skinned.surface(), null, 0L));
+    }
+    for (PageTone tone : PageTone.values()) {
+      String suffix = tone == PageTone.DARK ? "-dark" : "";
+      for (Map.Entry<String, ChestMenu> fixture : SkinFixtures.all().entrySet()) {
+        LedgerSkin.Skinned skinned = PageTone.call(tone, () -> SkinPage.skin(fixture.getValue(), resources, null, (MenuSession session) -> { }));
+        screens.add(new Screen("skin-" + fixture.getKey() + suffix, skinned.menu(), skinned.surface(), null, 0L));
+      }
     }
     return screens;
   }
@@ -437,15 +528,20 @@ class PackArtCoverageTest {
     shot(screens, resources, support, new ScreenSamples(), name, hover, open);
   }
 
+  /** The screen {@code open} shows, once for a viewer on light paper and once, named {@code -dark}, on dark paper. */
   private static void shot(List<Screen> screens, PackResources resources, PackSupport support, ScreenSamples samples, String name,
                            PackSlot hover, Consumer<ScreenSamples> open) {
-    samples.windows.support = support;
-    samples.screens(resources);
-    open.accept(samples);
-    if (samples.windows.menu == null) {
-      throw new IllegalStateException(name + " opened nothing");
+    for (PageTone tone : PageTone.values()) {
+      ScreenSamples viewer = samples.on(tone);
+      viewer.windows.support = support;
+      viewer.screens(resources);
+      open.accept(viewer);
+      String shown = tone == PageTone.DARK ? name + "-dark" : name;
+      if (viewer.windows.menu == null) {
+        throw new IllegalStateException(shown + " opened nothing");
+      }
+      screens.add(new Screen(shown, viewer.windows.menu, viewer.windows.surface, hover, 0L));
     }
-    screens.add(new Screen(name, samples.windows.menu, samples.windows.surface, hover, 0L));
   }
 
   /** The window slots (chest 0 to 53, then player 54 on) whose item has a name, so it shows a tooltip; one per line. */

@@ -21,7 +21,8 @@
       {"verb": "keys", "hold": ["use"], "ticks": 120},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:item.brush.brushing.sand.complete", "particle": "enchant"}, "maxTicks": 560
+    "expect": {"sound": "minecraft:item.brush.brushing.sand.complete", "particle": "enchant"}, "maxTicks": 560,
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.archaeologist.bonus-finds"], "op": "delta>=", "value": 1, "text": "a completed brush yields a bonus find"}]
   },
   "adapt:discovery/better_mending": {
     "set": "arena", "level": 6,
@@ -38,7 +39,9 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:entity.experience_orb.pickup", "particle": "enchant"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.experience_orb.pickup", "particle": "enchant"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.better-mending.durability-restored"], "op": "delta>", "value": 0, "text": "the sneak swing repairs the Mending tool"},
+               {"probe": "snapshot", "path": ["knowledge", "level"], "op": "delta<", "value": 0, "text": "the repair spends experience levels"}]
   },
   "adapt:discovery/cartographer_pulse": {
     "set": "discovery-structure-approach",
@@ -46,7 +49,7 @@
     "povCapture": true,
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:compass",
-      "adaptqa demo preference {actor} discovery-cartographer-pulse structures SETTLEMENTS"
+      "adaptqa demo preference {actor} adapt:discovery/cartographer_pulse structures SETTLEMENTS"
     ],
     "beats": [
       {
@@ -94,7 +97,9 @@
         "verb": "wait",
         "ticks": 200
       }
-    ]
+    ],
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.cartographer-pulse.pulses"], "op": "delta>=", "value": 1, "text": "the compass use fires a structure pulse"},
+               {"probe": "snapshot", "path": ["discovery", "food"], "op": "delta<", "value": 0, "text": "the pulse pays its hunger cost"}]
   },
   "adapt:discovery/field_notes": {
     "set": "discovery-pasture",
@@ -153,7 +158,8 @@
       "sound": "minecraft:ui.toast.challenge_complete",
       "particle": "totem_of_undying"
     },
-    "maxTicks": 200
+    "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.field-notes.species"], "op": "delta>=", "value": 1, "text": "killing a new species banks a field note"}]
   },
   "adapt:discovery/insight": {
     "plugins": [
@@ -226,7 +232,8 @@
     "expect": {
       "visual": "Aiming at the cow and pig adds hovering Insight species and Speed details to their Gloss overlays; details switch with the inspected target and clear when looking away."
     },
-    "maxTicks": 360
+    "maxTicks": 360,
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.insight.entities-inspected"], "op": "delta>=", "value": 1, "text": "looking at a mob inspects it"}]
   },
   "adapt:discovery/keen_eye": {
     "set": "discovery-cache",
@@ -278,7 +285,8 @@
     "expect": {
       "visual": "Three chests and a spawner ahead of the actor light up with glowing outlines while it faces them, fade after it turns away, and light up again when it turns back."
     },
-    "maxTicks": 330
+    "maxTicks": 330,
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.keen-eye.glimmers"], "op": "delta>=", "value": 1, "text": "a chest in view gets a glimmer"}]
   },
   "adapt:discovery/polymath": {
     "set": "sparring",
@@ -362,7 +370,8 @@
     "expect": {
       "visual": "Without Polymath and With Polymath captions identify two equal-damage charged sword hits. The Demo comparison sidebar displays rounded, measured sword-skill XP earned by each real hit; the learned pass earns over 50 percent more XP with qualifying skills at level 5. No bonus XP is directly granted by the fixture."
     },
-    "maxTicks": 800
+    "maxTicks": 800,
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.polymath.boosts"], "op": "delta>=", "value": 1, "text": "leveled skills apply a global XP boost"}]
   },
   "adapt:discovery/relic_appraiser": {
     "set": "arena",
@@ -440,14 +449,15 @@
       "sound": "minecraft:block.amethyst_block.chime",
       "particle": "wax_on"
     },
-    "maxTicks": 220
+    "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.relic-appraiser.appraised"], "op": "delta>=", "value": 2, "text": "right-clicking relics appraises them"}]
   },
   "adapt:discovery/sixth_sense": {
     "set": "discovery-structure-approach",
     "level": 5,
     "povCapture": true,
     "pre": [
-      "adaptqa demo preference {actor} discovery-sixth-sense structures SETTLEMENTS"
+      "adaptqa demo preference {actor} adapt:discovery/sixth_sense structures SETTLEMENTS"
     ],
     "prelude": [
       {
@@ -458,7 +468,7 @@
     "beats": [
       {
         "verb": "command",
-        "text": "adaptqa demo preference {actor} discovery-sixth-sense structures SETTLEMENTS"
+        "text": "adaptqa demo preference {actor} adapt:discovery/sixth_sense structures SETTLEMENTS"
       },
       {
         "verb": "wait",
@@ -490,7 +500,8 @@
     "expect": {
       "visual": "The structure HUD names a nearby generated settlement, shows direction and distance, and changes its distance and experience compass bar as the player moves."
     },
-    "maxTicks": 350
+    "maxTicks": 350,
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.sixth-sense.senses"], "op": "delta>=", "value": 1, "text": "a nearby structure is sensed"}]
   },
   "adapt:discovery/trailblazer": {
     "set": "discovery-frontier",
@@ -530,7 +541,8 @@
       "sound": "minecraft:entity.player.levelup",
       "particle": "dust"
     },
-    "maxTicks": 250
+    "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.trailblazer.discoveries"], "op": "delta>=", "value": 1, "text": "walking into new ground counts a first visit"}]
   },
   "adapt:discovery/unity": {
     "set": "arena", "level": 7,
@@ -544,7 +556,8 @@
       {"verb": "command", "text": "execute at {actor} run summon minecraft:experience_orb ~1.5 ~0.5 ~-4 {Value:7s}"},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.chime", "particle": "wax_on"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:block.amethyst_block.chime", "particle": "wax_on"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.unity.orbs-distributed"], "op": "delta>=", "value": 1, "text": "an XP orb is spread across skills"}]
   },
   "adapt:discovery/villager_att": {
     "povCapture": true,
@@ -635,7 +648,9 @@
       "sound": "minecraft:entity.villager.celebrate",
       "particle": "wax_on"
     },
-    "maxTicks": 387
+    "maxTicks": 387,
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.villager-att.improved-trades"], "op": "delta>=", "value": 1, "text": "the trade is improved"},
+               {"probe": "snapshot", "path": ["knowledge", "level"], "op": "delta<", "value": 0, "text": "the hero session costs a level"}]
   },
   "adapt:discovery/world_armor": {
     "set": "discovery-vault", "level": 3,
@@ -647,7 +662,8 @@
       {"verb": "wait", "ticks": 260}
     ],
     "expect": {"sound": "minecraft:block.stone.place", "particle": "dust"}, "maxTicks": 400,
-    "camera": {"x": 0.5, "y": 5.5, "z": 7.5, "yaw": 180, "pitch": 20}
+    "camera": {"x": 0.5, "y": 5.5, "z": 7.5, "yaw": 180, "pitch": 20},
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.armor.ticks-with-bonus"], "op": "delta>", "value": 0, "text": "the vault depth grants armor for a while"}]
   },
   "adapt:discovery/xp_resist": {
     "set": "sparring", "level": 5,
@@ -661,6 +677,8 @@
       {"verb": "hit", "amount": 14},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:entity.iron_golem.repair", "particle": "electric_spark"}, "maxTicks": 150
+    "expect": {"sound": "minecraft:entity.iron_golem.repair", "particle": "electric_spark"}, "maxTicks": 150,
+    "assert": [{"probe": "snapshot", "path": ["stats", "discovery.xp-resist.saves"], "op": "delta>=", "value": 1, "text": "a critical hit is reduced"},
+               {"probe": "snapshot", "path": ["knowledge", "level"], "op": "delta<", "value": 0, "text": "the reduction spends experience levels"}]
   }
 }

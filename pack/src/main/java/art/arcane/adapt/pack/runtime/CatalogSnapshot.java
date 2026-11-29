@@ -7,9 +7,12 @@ import art.arcane.adapt.engine.asset.AssetSubscription;
 import art.arcane.adapt.engine.asset.InstalledBundle;
 import art.arcane.adapt.engine.asset.SkillLook;
 import art.arcane.adapt.engine.asset.ThemeAssets;
+import art.arcane.adapt.engine.item.look.ItemLook;
 import art.arcane.adapt.pack.bake.PackBake;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.util.common.misc.ItemLooks;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,9 +32,10 @@ public final class CatalogSnapshot implements AssetCatalog {
     private final Map<Id, SkillLook> looks;
     private final Map<Id, byte[]> emblems;
     private final Map<Id, byte[]> trims;
+    private final List<ItemLook> itemLooks;
 
     private CatalogSnapshot(long revision, List<InstalledBundle> bundles, Map<Id, ThemeAssets> themes, Map<Id, byte[]> sprites,
-                            Map<Id, SkillLook> looks, Map<Id, byte[]> emblems, Map<Id, byte[]> trims) {
+                            Map<Id, SkillLook> looks, Map<Id, byte[]> emblems, Map<Id, byte[]> trims, List<ItemLook> itemLooks) {
         this.revision = revision;
         this.bundles = bundles;
         this.themes = themes;
@@ -39,6 +43,7 @@ public final class CatalogSnapshot implements AssetCatalog {
         this.looks = looks;
         this.emblems = emblems;
         this.trims = trims;
+        this.itemLooks = itemLooks;
     }
 
     public static CatalogSnapshot of(AssetCatalog source) {
@@ -63,7 +68,13 @@ public final class CatalogSnapshot implements AssetCatalog {
                 }
             }
         }
-        return new CatalogSnapshot(revision, bundles, themes, sprites, looks, emblems, trims);
+        List<ItemLook> itemLooks = List.copyOf(source.itemLooks());
+        List<ItemLook> drawn = new ArrayList<>(ItemLooks.LOOKS);
+        drawn.addAll(itemLooks);
+        for (ItemLook look : drawn) {
+            source.sprite(look.art()).ifPresent((byte[] png) -> sprites.put(look.art(), png));
+        }
+        return new CatalogSnapshot(revision, bundles, themes, sprites, looks, emblems, trims, itemLooks);
     }
 
     @Override
@@ -107,6 +118,11 @@ public final class CatalogSnapshot implements AssetCatalog {
     @Override
     public List<Id> themes() {
         return List.copyOf(themes.keySet());
+    }
+
+    @Override
+    public List<ItemLook> itemLooks() {
+        return itemLooks;
     }
 
     @Override

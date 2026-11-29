@@ -4475,7 +4475,11 @@ channels_clear = "チャンネルをクリア"
 back = "戻る"
 take = "クリックで取り出す"
 more_carried = "他{count}件"
-stats = "統計"
+cores = "コア"
+runes = "ルーン"
+carried = "運搬中のアイテム"
+equipment = "装備"
+carried_count = "運搬中: {count}"
 kills = "撃破数：{value}"
 damage = "与えたダメージ：{value}"
 tasks = "完了したタスク：{value}"
@@ -4629,6 +4633,7 @@ refused_aspect = "{aspect}のルーンは骨の格子に合いません"
 duplicate = "骨の格子にはすでに{aspect}のルーンがあります"
 no_slot = "骨の格子に空きスロットがありません"
 time_left = "残り{seconds}秒"
+no_expiry = "期限なし"
 
 [adapt.golemancy.guardian_core]
 name = "守護者のコア"
@@ -4927,6 +4932,8 @@ area = "{axis}範囲：{min}～{max}"
 area_lore = "左クリックで広げ、右クリックで狭めます"
 area_cap = "最大半径：{radius}"
 area_shift = "Shiftクリックで{step}ずつ変更します"
+area_heading = "範囲"
+filter_heading = "フィルター"
 priority = "優先度：{priority}"
 redstone = "レッドストーン：{mode}"
 redstone_ignore = "無視"
@@ -5825,7 +5832,7 @@ lore = ["ブロックを右クリックしてスタックを引き出す", "建�
 
 [adapt.rift.ender_taglock]
 name = "エンダー・タグロック"
-item_name = "タグロックされたエンダーパール"
+item_name = "エンダータグロック"
 target = "ターゲット: {target}"
 throw = "右クリックして投げる"
 description = "エンダーパールを持ってエンティティをスニーク左クリックして結び付け、印付きパールを投げるとその標的だけを移動させます。投げた本人はテレポートしません。"
@@ -6316,9 +6323,15 @@ contents = "{skill}の経験値{experience}を含む"
 use = "右クリックでこの経験値を得る"
 
 [adapt.snippets.effects]
-enabled = "Adaptのアビリティ効果が表示されるようになりました。"
-disabled = "Adaptのアビリティ効果が非表示になりました。"
+enabled = "自分のアビリティの装飾エフェクトはオンです。"
+disabled = "自分のアビリティの装飾エフェクトはオフです。"
+locked = "装飾エフェクトはサーバーが全員分を設定しています。"
 invalid_state = "無効な状態です。enabled=true か enabled=false を指定するか、省略して切り替えてください。"
+
+[adapt.snippets.theme]
+dark = "Adaptの本は暗い紙で表示されます。"
+light = "Adaptの本は明るい紙で表示されます。"
+locked = "紙の色はサーバーが全員に設定しています。"
 
 [adapt.snippets.xp]
 inspired = "ひらめき！新しい活動のボーナス"
@@ -6690,15 +6703,15 @@ lore = ["由来ダメージ全体から体力へ戻す割合", "毎秒回復す�
 
 [adapt.tragoul.skeletal_servant]
 name = "骸骨の従者"
-description = "骨を持ってスニーク右クリックすると、一時的な骸骨の従者を召喚します。レベルごとに生存できる従者が一体増えます。従者はレベルに応じたランダム装備を持ち、ほかのTragoul能力を受け継ぎ、自分が攻撃した相手または最後に自分を攻撃した相手を狙います。上限時の召喚では最古の従者を入れ替えます。召喚時に骨を消費し、高レベルほど必要数が減ります。"
-lore1 = "骨を持ってスニーク + 右クリックで従者を召喚"
+description = "スニークしながら骨を持って右クリックすると骸骨の従者を呼び起こせます。レベルごとに1体まで同時に存在できます！各従者は装備スロットの役割になります。そばを離れない剣と盾のガード、距離を保つ弓兵、強く打ち遠くまで追う斧のバーサーカーです。骨を持ってスニークしながら従者を右クリックすると、そのスロットが次の役割に切り替わります。従者は最大2分持続し、レベル3からは消滅しません。2分を超える持続時間は代わりにダメージになります。他のTragoul特性を受け継ぎ、あなたが攻撃した相手や最後にあなたを攻撃した相手を狙います。上限で召喚すると最も古い従者が入れ替わります。召喚時に骨を消費し、高レベルほど少なくなります。"
+lore1 = "スニーク+骨で右クリックで召喚、従者に使うと役割を切り替え"
 lore2 = "従者の寿命"
 lore3 = "召喚ごとの骨消費数"
 lore4 = "召喚クールダウン"
 lore5 = "生存できる従者の最大数"
-lore6 = "従者はレベルに応じて装備し、Tragoul能力を継承し、自分が攻撃した相手または自分を攻撃した相手を狙う"
+lore6 = "2分を超える持続時間による従者のダメージ"
 lore7 = "生存中の従者ごとに失う最大体力"
-lore = ["骨を持ってスニーク + 右クリックで従者を召喚", "従者の寿命", "召喚ごとの骨消費数", "召喚クールダウン", "生存できる従者の最大数", "従者はレベルに応じて装備し、Tragoul能力を継承し、自分が攻撃した相手または自分を攻撃した相手を狙う", "生存中の従者ごとに失う最大体力"]
+lore = ["スニーク+骨で右クリックで召喚、従者に使うと役割を切り替え", "従者の寿命", "召喚ごとの骨消費数", "召喚クールダウン", "生存できる従者の最大数", "2分を超える持続時間による従者のダメージ", "生存中の従者ごとに失う最大体力"]
 
 [adapt.tragoul.marrow_armor]
 name = "骨髄の鎧"
@@ -6900,7 +6913,9 @@ sound_to_play = "再生する音"
 strength_of_the_boost = "-0.99から999までの加算XP倍率"
 summon_a_particle_at_your_location_for_testing = "テスト用に現在地にパーティクルを出現させます！"
 target_player_defaults_to_you = "対象プレイヤー、省略時は自分"
-toggle_adapt_effect_visibility_for_yourself = "自分に対するAdapt効果の表示を切り替える"
+toggle_aesthetic_effects = "自分のアビリティの装飾エフェクトをオン/オフする"
+theme = "Adaptの本を明るい紙か暗い紙で表示する"
+theme_tone = "light または dark、省略すると切り替え"
 toggle_debug_mode_reveals_every_skill_and_adaptation_and_makes_learning_free_and_uncapped = "デバッグモードを切り替える：すべてのスキルと適応を表示し、学習を無料かつ上限なしにする"
 toggle_verbose_mode = "詳細モードを切り替える"
 top_results_to_print = "出力する上位の結果数"
@@ -7953,6 +7968,10 @@ off = "オフ"
 on = "オン"
 quarter = "習得した上限の4分の1"
 skill_enabled = "スキルの適応を有効化"
+aesthetic_effects = "装飾エフェクト"
+dark_mode = "ダークモード"
+light = "ライト"
+dark = "ダーク"
 
 [adapt.ranged.preferences]
 all = "許可されたすべて"
@@ -8286,6 +8305,14 @@ stance = "従者の行動"
 targets = "対象となる種類"
 undead = "アンデッドのみ"
 warm = "赤から黄"
+slot_1 = "従者 1"
+slot_2 = "従者 2"
+slot_3 = "従者 3"
+slot_4 = "従者 4"
+slot_5 = "従者 5"
+guard = "ガード"
+bowman = "弓兵"
+berserker = "バーサーカー"
 
 [adapt.unarmed.preferences]
 airborne_only = "空中での拍手が必要"
@@ -8576,7 +8603,11 @@ description = ["スキルレベルとマスターレベルの通知がアクシ�
 
 [adapt.config.fields.core.progressionSoundsEnabled]
 label = "進行の効果音を有効化"
-description = ["スキルレベルとマスターレベルの進行による効果音を再生する。", "効果: 無効にすると、適応能力のゲームプレイ音は消さずに進行の効果音だけを消す。effects.soundsEnabledとプレイヤーのエフェクト設定も追加の全体条件として残る。"]
+description = ["スキルレベルとマスターレベルの進行、および適応能力の習得による効果音を再生する。", "効果: 無効にすると、適応能力のゲームプレイ音は消さずに進行の効果音だけを消す。プレイヤーの装飾エフェクト設定でも、そのプレイヤーに対してミュートされる。"]
+
+[adapt.config.fields.core.progressionParticlesEnabled]
+label = "進行のパーティクルを有効化"
+description = ["スキルのレベルアップと適応能力の習得時のパーティクルを描画する。", "効果: 無効にすると、レベルアップと習得時にパーティクルが出なくなる。バーストはもともと小さく、プレイヤーの装飾エフェクト設定でも非表示になる。"]
 
 [adapt.config.fields.core.unlearnAllButton]
 label = "すべて習得解除ボタン"
@@ -8614,17 +8645,49 @@ description = ["スキルの登録名と、そのスキルの適応能力の登�
 label = "非アクティブなスキルを表示"
 description = ["プレイヤーがまだ始めていないスキルと、変異に統合されたスキルの枠を、スキルページにグレー表示する。", "効果: false にすると、クライアントのネイティブページとスキルGUIで非表示になり、残りのスキルは同じ順番のまま詰めて表示される。"]
 
+[adapt.config.fields.core.gui.darkModePreference]
+label = "ダークモード設定"
+description = ["プレイヤーのダークモード設定の既定値と許可される選択肢: LIGHT または DARK。", "効果: DARK にすると、クライアントModの画面とHUD、リソースパックのページと隅のHUDで本が暗い紙で描かれます。チェストメニューはクライアントの見た目のままです。playerEditable が false の場合、全プレイヤーが defaultValue に固定されます。"]
+
+[adapt.config.fields.core.gui.darkModePreference.playerEditable]
+label = "プレイヤーによる変更"
+description = ["解放済みで許可された値をプレイヤーが選べるようにする。", "効果: false にすると、保存済みのプレイヤーの選択を削除せずにサーバーの既定値を強制する。"]
+
+[adapt.config.fields.core.gui.darkModePreference.defaultValue]
+label = "既定値"
+description = ["登録済みの大文字の名前で指定する、設定の既定値。", "効果: ロック時や保存済みの選択が使えない場合に適用される。レベル要件は引き続き適用される。"]
+
+[adapt.config.fields.core.gui.darkModePreference.allowedValues]
+label = "許可される値"
+description = ["サーバーが許可する設定値。", "効果: 列挙された値のみ選択できる。既定値を含める必要がある。"]
+
 [adapt.config.fields.core.effects]
 label = "エフェクト"
 description = ["「core.effects」セクションの「エフェクト」を制御する。"]
 
-[adapt.config.fields.core.effects.particlesEnabled]
-label = "パーティクルを有効化"
-description = ["「core.effects.particlesEnabled」セクションの「パーティクルを有効化」を制御する。"]
+[adapt.config.fields.core.effects.aestheticParticles]
+label = "装飾パーティクル"
+description = ["スキルと適応能力の装飾パーティクル（軌跡、きらめき、オーラ、お祝いのバースト）を描画する。", "効果: false にすると全員に対して非表示になる。ピン、範囲マーカー、予兆表示などの機能的なパーティクルは常に表示される。ホットリロードに対応。"]
 
-[adapt.config.fields.core.effects.soundsEnabled]
-label = "効果音を有効化"
-description = ["「core.effects.soundsEnabled」セクションの「効果音を有効化」を制御する。"]
+[adapt.config.fields.core.effects.aestheticSounds]
+label = "装飾効果音"
+description = ["スキルと適応能力の装飾効果音と、メニューのクリック音を再生する。", "効果: false にすると全員に対してミュートされる。警告や準備完了の合図などの機能的な効果音は常に再生される。ホットリロードに対応。"]
+
+[adapt.config.fields.core.effects.aestheticPreference]
+label = "装飾エフェクト設定"
+description = ["プレイヤーの装飾エフェクト設定の既定値と、許可される選択肢。", "効果: 設定がオフの場合、そのプレイヤー自身のスキルと適応能力の装飾パーティクルと効果音は、レベルアップも含めて誰にも送信されない。playerEditable が false の場合、全プレイヤーが defaultValue に固定される。"]
+
+[adapt.config.fields.core.effects.aestheticPreference.playerEditable]
+label = "プレイヤーによる変更"
+description = ["解放済みで許可された値をプレイヤーが選べるようにする。", "効果: false にすると、保存済みのプレイヤーの選択を削除せずにサーバーの既定値を強制する。"]
+
+[adapt.config.fields.core.effects.aestheticPreference.defaultValue]
+label = "既定値"
+description = ["登録済みの大文字の名前で指定する、設定の既定値。", "効果: ロック時や保存済みの選択が使えない場合に適用される。レベル要件は引き続き適用される。"]
+
+[adapt.config.fields.core.effects.aestheticPreference.allowedValues]
+label = "許可される値"
+description = ["サーバーが許可する設定値。", "効果: 列挙された値のみ選択できる。既定値を含める必要がある。"]
 
 [adapt.config.fields.core.effects.adaptationParticleOverrides]
 label = "適応能力のパーティクル上書き"
@@ -32462,10 +32525,6 @@ description = ["上限に達しているときに召喚すると、最も古い�
 label = "プレイヤー脅威の期間（ミリ秒）"
 description = ["持ち主が最後に攻撃した、または攻撃を受けたエンティティが群れの優先の標的であり続ける時間（ミリ秒）。", "効果: 値を大きくすると、最後の戦闘のあとも従者が目印を付けた標的を長く狙い続ける。"]
 
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.gearChancePerPiece]
-label = "部位ごとの装備確率"
-description = ["召喚したばかりの従者に、防具の各部位が装備される確率。", "効果: 値を大きくすると、より重装備の従者が生まれる。"]
-
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceBase]
 label = "エンチャント確率（基本）"
 description = ["中程度の装備のティアで、装備した部位にエンチャントが付く基本の確率。", "効果: 値を大きくすると、レベル補正の前に従者の装備がより頻繁にエンチャントされる。"]
@@ -32473,10 +32532,6 @@ description = ["中程度の装備のティアで、装備した部位にエン�
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceFactor]
 label = "エンチャント確率（係数）"
 description = ["最大レベルで付与される追加のエンチャントの確率。", "効果: 値を大きくすると、高レベルの従者がより頻繁にエンチャントされた装備で現れる。"]
-
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowChance]
-label = "弓の確率"
-description = ["従者が剣の代わりに弓を持って現れる確率。", "効果: 値を大きくすると、遠距離攻撃の従者が増える。"]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthBonusPerLevel]
 label = "レベルごとの体力ボーナス"
@@ -32525,6 +32580,78 @@ description = ["ゴーレム術スキルのレベルごとに従者の存続時�
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.golemancyDurationBonusMax]
 label = "ゴーレム術の持続時間ボーナスの最大値"
 description = ["ゴーレム術スキルのレベルで追加できる従者の存続時間の最大値（割合）。0.5で50%長くなる。", "効果: 値を大きくすると、高レベルのゴーレム術師の存続時間の上限が上がる。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.lifetimeCeilingTicks]
+label = "持続時間の上限（tick）"
+description = ["従者が持続する最長時間（tick）。2400で2分。これを超えて与えられた持続時間は時間として加算されず、従者の追加ダメージになります。", "効果: 値を大きくすると、時間制の従者は追加の持続時間がダメージに変わるまで長く持続します。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.permanentAtLevel]
+label = "永続になるレベル"
+description = ["召喚した従者が消滅しなくなる適応レベル。0ですべての従者を時間制のままにします。", "効果: 値を小さくすると、従者がより早く永続になります。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.damageBonusPerExtraTenSeconds]
+label = "追加10秒ごとのダメージボーナス"
+description = ["上限を超える持続時間10秒ごとの従者の追加ダメージ（割合）。0.015で10秒ごとに1.5%増加。", "効果: 値を大きくすると、上限を超えるレベルやGolemancyの持続時間による攻撃が強くなります。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardHealthMultiplier]
+label = "ガード: 体力倍率"
+description = ["通常の従者に対するガードの最大体力の倍率。", "効果: 値を大きくすると、剣と盾のガードが倒されにくくなります。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardDamageMultiplier]
+label = "ガード: ダメージ倍率"
+description = ["通常の従者に対するガードの近接ダメージの倍率。", "効果: 値を大きくすると、ガードの攻撃が強くなります。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardArmorChance]
+label = "ガード: 防具の確率"
+description = ["新しいガードの各防具スロットに防具が付く確率（0-1）。", "効果: 値を大きくすると、ガードの防具が重くなります。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardFrontBlockFraction]
+label = "ガード: 正面ブロック割合"
+description = ["ガードの正面60度以内からの攻撃を盾が防ぐ割合（0-1）。", "効果: 値を大きくすると、ガードは向き合った攻撃に強くなります。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardLeashRadius]
+label = "ガード: 引き綱の半径"
+description = ["ガードが標的を捨てて戻るまでに主人から離れられるブロック数。0で自由に動き回ります。", "効果: 値を小さくすると、ガードが主人の近くに留まります。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanHealthMultiplier]
+label = "弓兵: 体力倍率"
+description = ["通常の従者に対する弓兵の最大体力の倍率。", "効果: 値を大きくすると、弓兵が倒されにくくなります。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArrowDamageMultiplier]
+label = "弓兵: 矢のダメージ倍率"
+description = ["通常の弓の従者に対する弓兵の矢のダメージの倍率。", "効果: 値を大きくすると、弓兵の射撃が強くなります。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArmorChance]
+label = "弓兵: 防具の確率"
+description = ["新しい弓兵の各防具スロットに防具が付く確率（0-1）。", "効果: 値を大きくすると、弓兵の防具が重くなります。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanRetreatDistance]
+label = "弓兵: 後退距離"
+description = ["弓兵が標的から後退するブロック距離。0でその場に留まります。", "効果: 値を大きくすると、弓兵がより距離を保ちます。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerHealthMultiplier]
+label = "バーサーカー: 体力倍率"
+description = ["通常の従者に対するバーサーカーの最大体力の倍率。", "効果: 値を大きくすると、バーサーカーが倒されにくくなります。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerDamageMultiplier]
+label = "バーサーカー: ダメージ倍率"
+description = ["通常の従者に対するバーサーカーの近接ダメージの倍率。斧自体の高いダメージに上乗せされます。", "効果: 値を大きくすると、バーサーカーの攻撃が強くなります。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerArmorChance]
+label = "バーサーカー: 防具の確率"
+description = ["新しいバーサーカーの各防具スロットに防具が付く確率（0-1）。", "効果: 値を大きくすると、バーサーカーの防具が重くなります。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerSpeedMultiplier]
+label = "バーサーカー: 速度倍率"
+description = ["通常のスケルトンに対するバーサーカーの移動速度の倍率。", "効果: 値を大きくすると、バーサーカーがより速く接近します。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerChaseMultiplier]
+label = "バーサーカー: 追跡倍率"
+description = ["通常の従者に対するバーサーカーの探索半径と追跡範囲の倍率。探索は引き続き24ブロックまで。", "効果: 値を大きくすると、バーサーカーが標的をより遠くまで追います。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerFollowUpFraction]
+label = "バーサーカー: 追撃割合"
+description = ["バーサーカーの命中した攻撃のうち、半振り後にもう一度当たる割合（0-1）。0で追撃を無効にします。", "効果: 値を大きくすると、バーサーカーの秒間ダメージが上がります。"]
 
 [adapt.config.fields.adaptations.tragoul.soul_siphon.playerPreferences]
 label = "プレイヤー設定"
@@ -35521,6 +35648,8 @@ untrackable = "追跡できない"
 hungry = "空腹すぎる"
 empty = "まだ追跡していない"
 menu = "追跡する種類"
+tracked = "追跡中"
+track = "追跡"
 
 [adapt.upgrade.tragoul.crimson_tide]
 name = "真紅の潮"
@@ -35657,6 +35786,7 @@ waystones_full = "{max} 個のウェイストーンをすべて設定済みで�
 remove = "削除"
 harvests_here = "収穫はここに届く"
 harvests_ender = "収穫はエンダーチェストへ"
+here_short = "ここ"
 
 [adapt.tool.rift.eye]
 name = "リフトアイ"
@@ -35897,10 +36027,13 @@ name = "ルーンの本"
 
 [adapt.tool.crafting.artisans_ledger]
 name = "職人の台帳"
-filled = "{pages} ページ記入済み"
 empty = "空のページ"
 missing = "不足: {items}"
 unknown = "作れるレシピがありません"
+
+[adapt.tool.crafting.artisans_ledger.filled]
+one = "{pages} ページ記入済み"
+other = "{pages} ページ記入済み"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "秘術の手"
@@ -36024,6 +36157,9 @@ waypoints_full = "ウェイポイントが上限です ({max})"
 pins_full = "ピンが上限です ({max})"
 make_waystone = "ウェイストーンにする"
 remove_waystone = "ウェイストーンを削除"
+section_waypoints = "ウェイポイント"
+section_structures = "構造物"
+section_biomes = "バイオーム"
 
 [adapt.upgrade.taming.alpha]
 name = "アルファ"
@@ -36064,6 +36200,8 @@ role_guard_owner = "あなたを守る"
 role_guard_spot = "この場所を守る"
 role_fetch = "回収"
 cannot_build = "ここには建築できない"
+pets = "ペット"
+next_order = "次の命令"
 
 [adapt.upgrade.golemancy.grand_overseer]
 name = "大監督者"
@@ -36352,7 +36490,7 @@ settings = "設定"
 reset = "リセット"
 tools = "ツール"
 mutate = "変異"
-unmutate = "分離"
+unmutate = "変異を解除"
 skill_switch = "スキルの適応を有効化"
 on = "オン"
 off = "オフ"
@@ -36372,7 +36510,7 @@ gained = "獲得"
 lost = "喪失"
 confirm_learn = "習得を確認"
 confirm_reset = "リセットを確認"
-confirm_split = "分離を確認"
+confirm_unmutate = "変異の解除を確定"
 confirm_mutate = "変異を確認"
 get_book = "本のメニューを使う"
 

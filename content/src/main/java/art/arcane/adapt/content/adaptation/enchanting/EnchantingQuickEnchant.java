@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -132,7 +133,7 @@ public class EnchantingQuickEnchant extends SimpleAdaptation<EnchantingQuickEnch
 
       if (merge.power() > getTotalLevelCount(level)) {
         HudStatus.show(p, TextFormat.RED + Text.key("adapt.enchanting.quick_enchant.limit").withMarkup("power", String.valueOf(getTotalLevelCount(level))).resolve());
-        fx(p.eyeLocation(), FxPriority.TRANSITION)
+        fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
             .burst(Particles.SMOKE, 6, 0.2D)
             .particle(Particles.CRIT, 2, 0, 0.2D, 0, 0.15D, 0.02D)
             .chord(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 1.7F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F);
@@ -146,7 +147,7 @@ public class EnchantingQuickEnchant extends SimpleAdaptation<EnchantingQuickEnch
         e.setCurrentItem(item);
         addStat(p, "enchanting.quick-enchant.books-applied", 1);
         EnchantingBooks.showAdded(p, addEnchants);
-        timeline(p)
+        timeline(p, FxKind.AESTHETIC, p)
             .duration(8)
             .priority(FxPriority.TRANSITION)
             .cullRadius(16.0D)
@@ -163,7 +164,7 @@ public class EnchantingQuickEnchant extends SimpleAdaptation<EnchantingQuickEnch
         xp(p, 320 * addEnchants.values().stream().mapToInt((i) -> i).sum(), "quick-apply");
 
         if (EnchantingBooks.settleCursor(e, book, merge.leftover())) {
-          fx(p.eyeLocation(), FxPriority.TRANSITION)
+          fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
               .particle(Particles.CRIT, 4, 0, 0, 0, 0.2D, 0.05D)
               .particle(Particles.END_ROD, 2, 0, 0.3D, 0, 0.1D, 0.02D)
               .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.8F, 1.4F);

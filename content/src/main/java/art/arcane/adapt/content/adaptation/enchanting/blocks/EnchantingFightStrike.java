@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.enchanting.blocks;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -52,7 +53,7 @@ public class EnchantingFightStrike extends StrikeBlock<EnchantingFightStrike.Con
     target.addEffect(EffectInstance.of(GLOWING, ticks, 0));
     bonuses.put(player.uuid(), new Bonus(System.currentTimeMillis() + getConfig().durationMillis,
         use.scaled(getConfig().xpMultiplierAtFirstLevel, getConfig().xpMultiplierAtTopLevel)));
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT)
+    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .particle(Particles.ENCHANT, 12, 0D, 0D, 0D, 0.5D, 0.4D);
     return Outcome.lasting(target, ticks);
   }

@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.theme;
 
+import art.arcane.adapt.client.screen.AdaptScreen;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -104,5 +105,24 @@ class BandLinesTest {
         }
         assertEquals(ThemeFixtures.SKILLS.size() * (ThemeFixtures.SKILLS.size() - 1), pairs);
         assertTrue(off.isEmpty(), "off the shared lines (foot " + footLine + ", top " + topLine + "): " + off);
+    }
+
+    /** Every top band, plain or on either half of a mutated spread, stays within the room the screen keeps above the book. */
+    @Test
+    void everyTopFitsTheRoomAboveTheBook() {
+        BookGeometry geometry = DressingRulesTest.book(0, 640, 360);
+        int ceiling = geometry.book().y0() - AdaptScreen.TOP_ROOM;
+        List<String> over = new ArrayList<>();
+        for (String lead : ThemeFixtures.SKILLS) {
+            for (String partner : ThemeFixtures.SKILLS) {
+                PageTheme theme = ThemeFixtures.theme(lead, partner.equals(lead) ? null : partner);
+                for (BandStage stage : BandStage.of(geometry, theme)) {
+                    if (stage.top() && stage.groundY() < ceiling) {
+                        over.add(lead + " x " + partner + " " + stage.kit().skill() + " at " + stage.groundY());
+                    }
+                }
+            }
+        }
+        assertTrue(over.isEmpty(), "tops above " + ceiling + ": " + over);
     }
 }

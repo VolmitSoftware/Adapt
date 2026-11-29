@@ -16,6 +16,8 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.bukkit.plugin.Plugin;
 
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.util.HexFormat;
 import java.util.Objects;
 import java.util.UUID;
@@ -75,6 +77,13 @@ public final class BukkitPackLink implements PackLink, Listener {
   public void disconnect(UUID playerId, String message) {
     String reason = BukkitText.legacy(message);
     withPlayer(playerId, (Player player) -> player.kickPlayer(reason));
+  }
+
+  @Override
+  public InetAddress address(UUID playerId) {
+    Player player = plugin.getServer().getPlayer(playerId);
+    InetSocketAddress address = player == null ? null : player.getAddress();
+    return address == null ? null : address.getAddress();
   }
 
   @Override

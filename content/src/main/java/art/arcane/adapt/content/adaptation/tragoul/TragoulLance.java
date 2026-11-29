@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -142,18 +143,18 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
     v.addLore(TextFormat.YELLOW + Text.key("adapt.tragoul.lance.max").withMarkup("level", String.valueOf(level)).resolve());
   }
 
-  static void launchFx(Adaptation<?> owner, Loc origin) {
-    Fx.now(owner, origin.add(0, 1.0, 0), FxPriority.COMBAT)
+  static void launchFx(Adaptation<?> owner, Loc origin, PlayerRef cause) {
+    Fx.now(owner, origin.add(0, 1.0, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .burst(Particles.SCULK_SOUL, 6, 0.3)
         .chord(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.6F, 1.3F, Sounds.ENTITY_WITHER_SHOOT, 0.3F, 1.8F);
   }
 
-  static void travelFx(Adaptation<?> owner, Loc origin, Loc target, int delayTicks) {
+  static void travelFx(Adaptation<?> owner, Loc origin, Loc target, int delayTicks, PlayerRef cause) {
     Loc start = origin.add(0, 1.0, 0);
     double dx = target.x() - start.x();
     double dy = (target.y() + 1.0) - start.y();
     double dz = target.z() - start.z();
-    FxTimeline.at(owner, start)
+    FxTimeline.at(owner, start, FxKind.AESTHETIC, cause)
         .duration(Math.max(4, delayTicks))
         .priority(FxPriority.TRAIL)
         .cullRadius(32)
@@ -165,8 +166,8 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
         .start();
   }
 
-  static void hitFx(Adaptation<?> owner, LivingRef target, float pitch) {
-    Fx.now(owner, target, FxPriority.COMBAT)
+  static void hitFx(Adaptation<?> owner, LivingRef target, float pitch, PlayerRef cause) {
+    Fx.now(owner, target, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .burst(Particles.CRIT, 8, 0.4)
         .dustBurst(LANCE_MAROON, 6, 0.4, 1.0F)
         .chord(Sounds.ITEM_TRIDENT_HIT, 0.7F, pitch, Sounds.ENTITY_ARROW_HIT, 0.4F, 0.7F);

@@ -99,7 +99,7 @@ class ScreenReadabilityTest {
 
     @Test
     void levelPipNumeralsKeepTextContrastForEverySkillColour() {
-        UiTheme base = UiTheme.DEFAULT;
+        UiTheme base = UiTheme.LIGHT;
         int panel = base.backdrop();
         List<LevelTrack.LevelState> states = List.of(
                 new LevelTrack.LevelState(LevelTrack.Pip.LEARNED, false),
@@ -119,7 +119,7 @@ class ScreenReadabilityTest {
 
     @Test
     void unfilledTracksAndPipsStandOutFromTheTileAndPanel() {
-        UiTheme theme = UiTheme.DEFAULT;
+        UiTheme theme = UiTheme.LIGHT;
         int tile = UiContrast.over(theme.tile(), theme.backdrop());
         int rail = ProgressBar.rail(theme);
         assertTrue(UiContrast.ratio(UiContrast.over(rail, tile), tile) >= UiContrast.GRAPHIC, "rail on a tile");

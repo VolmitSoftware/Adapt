@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.text.Format;
@@ -114,7 +115,7 @@ public final class RunedReforge extends Signature<RunedReforge.Config> {
     }
     inventory.setOffHand(nextGear);
     inventory.setMainHand(nextBook == null ? AdaptApi.platform().host().items().empty() : nextBook);
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION)
+    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .burst(Particles.ENCHANT, 16, 0.4D)
         .burst(Particles.CRIT, 6, 0.3D);
     return Outcome.INSTANT;

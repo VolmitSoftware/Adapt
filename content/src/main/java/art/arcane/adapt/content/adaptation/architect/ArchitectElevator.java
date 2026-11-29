@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -180,7 +181,7 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
   }
 
   public ItemRef getElevatorItem() {
-    ItemRef elevatorItem = ItemArt.modelled(NOTE_BLOCK, "architect", "elevator", "item");
+    ItemRef elevatorItem = ItemArt.modelledWithLook("architect-elevator", NOTE_BLOCK, "architect", "elevator", "item");
     elevatorItem.data().set(ELEVATOR_ITEM_KEY, (byte) 0);
     elevatorItem.setDisplayName(Text.key("adapt.items.elevator_block.name").resolve());
     elevatorItem.setLore(List.of(Text.key("adapt.items.elevator_block.usage1").resolve(),
@@ -420,7 +421,7 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
   }
 
   private void teleportPlayer(PlayerRef p, Loc l, int distance) {
-    fx(p.location(), FxPriority.TRANSITION)
+    fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .column(Particles.PORTAL, 12, 2.0D)
         .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.0f);
 
@@ -452,14 +453,14 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
 
       awardUsageBaselineXp(p, getLevel(p));
       Loc arrival = p.location();
-      fx(arrival, FxPriority.TRANSITION)
+      fx(arrival, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .helix(Particles.PORTAL, 0.8D, 2.5D, 16, 0)
           .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.2f,
               Sounds.BLOCK_BEACON_POWER_SELECT, 0.3f, 1.5f);
       addStat(p, "architect.elevator.trips", 1);
       if (distance >= 50 && grantOnce(p, "challenge_architect_elevator_penthouse")) {
         FxPresets.learnCelebration(this, p);
-        fx(arrival, FxPriority.TRANSITION)
+        fx(arrival, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
             .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.5f, 1.0f);
       }
     });

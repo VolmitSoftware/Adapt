@@ -9,6 +9,7 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -157,8 +158,8 @@ public class KineticsMoonJump extends SimpleAdaptation<KineticsMoonJump.Config> 
     return floatWindowTicks(getConfig().floatWindowTicksBase, getConfig().floatWindowTicksFactor, getLevelPercent(level));
   }
 
-  public static void hopFx(Adaptation<?> owner, Loc at) {
-    Fx.now(owner, at, FxPriority.GAMEPLAY)
+  public static void hopFx(Adaptation<?> owner, PlayerRef p, Loc at) {
+    Fx.now(owner, at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .ring(Particles.CLOUD, 0.6D, 8, 0.05D)
         .sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 0.7F);
   }

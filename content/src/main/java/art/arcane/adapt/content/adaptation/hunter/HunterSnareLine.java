@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -54,6 +55,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import java.util.List;
 import java.util.Map;
+import org.jetbrains.annotations.Nullable;
 
 public class HunterSnareLine extends SimpleAdaptation<HunterSnareLine.Config> {
   public static final Id ID = Id.adapt("hunter/snare_line");
@@ -125,29 +127,29 @@ public class HunterSnareLine extends SimpleAdaptation<HunterSnareLine.Config> {
   }
 
   static void snareLimitFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.eyeLocation(), FxPriority.GAMEPLAY).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F);
+    Fx.now(owner, p.eyeLocation(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F);
   }
 
   static void snarePlacedFx(Adaptation<?> owner, Loc location, double radius) {
-    Fx.now(owner, location, FxPriority.GAMEPLAY)
+    Fx.now(owner, location, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null)
         .dustRing(SNARE_GREEN, radius, 14, 1.0F)
         .particle(Particles.VILLAGER_HAPPY, 6, 0, 0.2D, 0, 0.3D, 0.05D)
         .chord(Sounds.BLOCK_TRIPWIRE_ATTACH, 0.7F, 1.1F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.5F, 1.3F);
   }
 
   static void snareArmedFx(Adaptation<?> owner, Loc location, double radius) {
-    Fx.now(owner, location, FxPriority.AMBIENT).dustRing(SNARE_GREEN, radius, 10, 0.8F);
+    Fx.now(owner, location, FxPriority.AMBIENT, FxKind.FUNCTIONAL, null).dustRing(SNARE_GREEN, radius, 10, 0.8F);
   }
 
   static void snaredFx(Adaptation<?> owner, LivingRef monster) {
-    Fx.now(owner, monster.location().add(0, monster.height() * 0.4D, 0), FxPriority.COMBAT)
+    Fx.now(owner, monster.location().add(0, monster.height() * 0.4D, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, null)
         .particle(Particles.CRIT, 6, 0, 0.3D, 0, 0.3D, 0.0D)
         .dustBurst(SNARE_GREEN, 6, 0.3D, 1.0F)
         .chord(Sounds.BLOCK_TRIPWIRE_CLICK_ON, 0.8F, 0.8F, Sounds.ITEM_LEAD_TIED, 0.6F, 0.9F);
   }
 
-  static void snareBrokenFx(Adaptation<?> owner, Loc location) {
-    Fx.now(owner, location, FxPriority.TRANSITION)
+  static void snareBrokenFx(Adaptation<?> owner, @Nullable PlayerRef cause, Loc location) {
+    Fx.now(owner, location, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
         .particle(Particles.SMOKE, 6, 0, 0.2D, 0, 0.25D, 0.02D)
         .sound(Sounds.BLOCK_TRIPWIRE_DETACH, 0.6F, 0.9F);
   }

@@ -1,5 +1,6 @@
 package art.arcane.adapt.platform.menu;
 
+import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Collections;
@@ -12,7 +13,7 @@ import java.util.function.Consumer;
 /**
  * Immutable chest menu: title, 1 to 6 rows of 9 slots, buttons by slot and an optional close
  * callback. Rendered by {@link MenuHost}; Bukkit renders it through inventorygui-style chest windows,
- * modded through a vanilla chest container. {@code layout}, {@code paging} and {@code breadcrumb} only describe the
+ * modded through a vanilla chest container. {@code layout}, {@code paging}, {@code breadcrumb} and {@code theme} only describe the
  * menu to clients that draw it natively; chests ignore them.
  */
 @ApiStatus.AvailableSince("1.0.0")
@@ -30,6 +31,8 @@ public final class ChestMenu {
   private final MenuLayout layout;
   private final MenuPaging paging;
   private final List<String> breadcrumb;
+  private final Id theme;
+  private final MenuSkin skin;
 
   private ChestMenu(Builder builder) {
     this.title = builder.title;
@@ -40,6 +43,8 @@ public final class ChestMenu {
     this.layout = builder.layout;
     this.paging = builder.paging;
     this.breadcrumb = builder.breadcrumb;
+    this.theme = builder.theme;
+    this.skin = builder.skin;
   }
 
   /** Starts a menu with the window title and 1 to {@value #MAX_ROWS} rows. */
@@ -112,6 +117,19 @@ public final class ChestMenu {
     return breadcrumb;
   }
 
+  /** The skill whose page theme dresses the menu on clients that draw it, or null for Adapt's plain book. */
+  public Id theme() {
+    return theme;
+  }
+
+  /**
+   * The themed layout clients draw over the chest, or null for none. A skinned menu always opens as a real chest, so
+   * clients that draw native panels draw the skin over the container instead.
+   */
+  public MenuSkin skin() {
+    return skin;
+  }
+
   /** A builder holding everything in this menu, for building a changed copy. */
   public Builder toBuilder() {
     Builder builder = new Builder(title, rows);
@@ -121,6 +139,8 @@ public final class ChestMenu {
     builder.layout = layout;
     builder.paging = paging;
     builder.breadcrumb = breadcrumb;
+    builder.theme = theme;
+    builder.skin = skin;
     return builder;
   }
 
@@ -134,6 +154,8 @@ public final class ChestMenu {
     private MenuLayout layout;
     private MenuPaging paging;
     private List<String> breadcrumb = List.of();
+    private Id theme;
+    private MenuSkin skin;
 
     private Builder(String title, int rows) {
       this.title = Objects.requireNonNull(title, "title");
@@ -198,6 +220,18 @@ public final class ChestMenu {
     /** Sets the names of the parent menus, outermost first; null clears them. */
     public Builder breadcrumb(List<String> crumbs) {
       this.breadcrumb = crumbs == null ? List.of() : List.copyOf(crumbs);
+      return this;
+    }
+
+    /** Sets the skill whose theme dresses the menu; see {@link ChestMenu#theme()}. */
+    public Builder theme(Id skill) {
+      this.theme = skill;
+      return this;
+    }
+
+    /** Sets the themed layout; see {@link ChestMenu#skin()}. Null clears it. */
+    public Builder skin(MenuSkin newSkin) {
+      this.skin = newSkin;
       return this;
     }
 

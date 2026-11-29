@@ -30,6 +30,7 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.RunsWithoutLearnedAdaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -134,7 +135,7 @@ public class SeaborneTurtlesMiningSpeed extends SimpleAdaptation<SeaborneTurtles
         return;
       }
       breakPulse.mark(p.uuid());
-      fx(at, FxPriority.AMBIENT)
+      fx(at, FxPriority.AMBIENT, FxKind.AESTHETIC, p)
           .particle(Particles.BUBBLE, 4, 0, 0, 0, 0.05D, 0.02D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.2F, 1.7F);
     });
@@ -211,7 +212,7 @@ public class SeaborneTurtlesMiningSpeed extends SimpleAdaptation<SeaborneTurtles
     updateFatigueCounter(player, id);
 
     if (submerged.put(id, true) == null) {
-      fx(player.location().add(0D, 1.0D, 0D), FxPriority.TRANSITION)
+      fx(player.location().add(0D, 1.0D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
           .ring(Particles.CRIT, 0.5D, 6, 0.0D)
           .particle(Particles.BUBBLE, 6, 0D, 0.2D, 0D, 0.35D, 0.02D)
           .dustBurst(3, 0.3D, 0.9F)
@@ -239,7 +240,7 @@ public class SeaborneTurtlesMiningSpeed extends SimpleAdaptation<SeaborneTurtles
     AdaptAttributeService.get().applyTimed(player, getId().toString(), FATIGUE_ATTRIBUTE_SLOT, Attributes.SUBMERGED_MINING_SPEED,
         bonus, AttributeOperation.ADD_VALUE, durationTicks);
     if (fatigueCountered.put(id, true) == null) {
-      fx(player.location().add(0D, 1.0D, 0D), FxPriority.AMBIENT)
+      fx(player.location().add(0D, 1.0D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
           .particle(Particles.CRIT, 4, 0D, 0.3D, 0D, 0.3D, 0.05D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, 1.6F);
     }

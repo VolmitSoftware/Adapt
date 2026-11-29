@@ -1,0 +1,127 @@
+{
+  "trigger": {
+    "set": "arena",
+    "target": "none",
+    "pre": [
+      "item replace entity {actor} weapon.offhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:water_breathing\"}]"
+    ],
+    "prelude": [],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0,
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "use"
+        ],
+        "ticks": 36
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      }
+    ],
+    "note": "The potion rests in the offhand so a partner Strike that needs a sword or pickaxe in the main hand can hold it; the use key drinks the offhand potion when the main hand has no use."
+  },
+  "strike_fight": {
+    "pre": [
+      "item replace entity {actor} weapon.offhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:water_breathing\"}]"
+    ],
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.mutated.splashes"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "a quarter of the potion splashes on the mob"
+      }
+    ]
+  },
+  "strike_work": {
+    "pre": [
+      "item replace entity {actor} weapon.offhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:water_breathing\"}]"
+    ],
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "brewing.mutated.sips"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "a quarter of the potion is sipped"
+      }
+    ]
+  },
+  "boon": {
+    "pre": [
+      "data modify storage adapt:demo brewing_effect set value 0b",
+      "execute at {actor} run setblock ~ ~-2 ~2 minecraft:repeating_command_block{auto:1b,Command:\"execute if entity @a[name={actor},nbt={active_effects:[{}]}] run data modify storage adapt:demo brewing_effect set value 1b\"}"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "data get storage adapt:demo brewing_effect",
+        "op": "match",
+        "value": "contents: 1b",
+        "text": "the Brewing boon grants a potion effect"
+      }
+    ]
+  },
+  "fuel": {
+    "pre": [
+      "item replace entity {actor} weapon.offhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:water_breathing\"}]"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute unless items entity {actor} weapon.offhand minecraft:potion[minecraft:potion_contents={potion:\"minecraft:water_breathing\"}] run attribute {actor} minecraft:max_health get",
+        "op": "match",
+        "value": "of attribute .* is [0-9]",
+        "text": "the Brewing fuel opens the offhand potion"
+      }
+    ]
+  },
+  "state": {
+    "pre": [
+      "item replace entity {actor} hotbar.6 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:water_breathing\"}]"
+    ],
+    "beats": [
+      {
+        "verb": "slot",
+        "index": 6
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "use"
+        ],
+        "ticks": 36
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      }
+    ]
+  }
+}

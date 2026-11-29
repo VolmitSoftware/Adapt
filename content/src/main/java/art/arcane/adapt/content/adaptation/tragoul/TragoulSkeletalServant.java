@@ -33,6 +33,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -43,6 +44,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.service.ServiceRegistration;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Markup;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudGlyph;
@@ -75,7 +77,9 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
@@ -87,7 +91,9 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -98,6 +104,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Predicate;
 
 public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServant.Config> implements ServantPack {
   public static final Id ID = Id.adapt("tragoul/skeletal_servant");
@@ -152,7 +159,20 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       {Id.minecraft("iron_sword"), Id.minecraft("iron_sword")},
       {Id.minecraft("iron_sword"), Id.minecraft("diamond_sword")}
   };
+  private static final Id[][] AXES = {
+      {Id.minecraft("wooden_axe"), Id.minecraft("stone_axe")},
+      {Id.minecraft("stone_axe"), Id.minecraft("iron_axe")},
+      {Id.minecraft("iron_axe"), Id.minecraft("diamond_axe")}
+  };
   private static final Id[] BOW_POOL = {Id.minecraft("bow")};
+  private static final Id[] SHIELD_POOL = {Id.minecraft("shield")};
+  private static final String PERMANENT = "∞";
+  private static final long REROLL_GESTURE_MILLIS = 250L;
+  private static final int FOLLOW_UP_DELAY_TICKS = 11;
+  private static final String ROLE_HEALTH = "role-health";
+  private static final String ROLE_ATTACK = "role-attack";
+  private static final String ROLE_SPEED = "role-speed";
+  private static final String ROLE_REACH = "role-reach";
 
   private static final Rgb SERVANT_BONE = new Rgb(230, 225, 205);
   private final Map<UUID, CopyOnWriteArrayList<MobRef>> servants = new ConcurrentHashMap<>();
@@ -171,6 +191,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   private final Map<UUID, Threat> threats = new ConcurrentHashMap<>();
   private final Map<UUID, Long> servantThornsCooldowns = new ConcurrentHashMap<>();
   private final Map<UUID, Long> servantCurseCooldowns = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> rerolls = new ConcurrentHashMap<>();
   private volatile PerkRefs perkRefs;
   private final ServiceRegistration minionKind = Minions.register(MINION_KIND);
 
@@ -232,24 +253,40 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     threats.remove(id);
     latestTargetRequests.remove(id);
     CopyOnWriteArrayList<MobRef> pack = servants.get(id);
-    if (pack != null) {
-      for (MobRef servant : pack) { AdaptApi.scheduler().runEntity(servant, () -> servant.setTarget(null)); }
+    if (pack == null) {
+      return;
+    }
+    int level = getActiveLevel(owner);
+    for (MobRef servant : pack) {
+      ServantRecord record = records.get(servant.uuid());
+      ServantRole role = record == null ? null : preference(owner, TragoulPreferences.slot(record.slot()));
+      AdaptApi.scheduler().runEntity(servant, () -> {
+        servant.setTarget(null);
+        if (role != null && role != record.role() && servant.isValid() && !servant.isDead()) {
+          rearm(servant, record, role, level);
+        }
+      });
     }
   }
 
   @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
-    return List.of(CommonPreferences.ENABLED, TragoulPreferences.REPLACE, TragoulPreferences.STANCE, TragoulPreferences.BONES);
+    return List.of(CommonPreferences.ENABLED, TragoulPreferences.REPLACE, TragoulPreferences.STANCE, TragoulPreferences.BONES,
+        TragoulPreferences.SLOT_ONE, TragoulPreferences.SLOT_TWO, TragoulPreferences.SLOT_THREE, TragoulPreferences.SLOT_FOUR,
+        TragoulPreferences.SLOT_FIVE);
   }
 
   @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GREEN + Text.key("adapt.tragoul.skeletal_servant.lore1").resolve());
     statLore(v, getServantCap(level), 5);
-    statLore(v, Format.duration(getDurationTicks(level) * 50D, 1), 2);
+    ServantLifetime lifetime = lifetime(level, getDurationTicks(level));
+    statLore(v, lifetime.permanent() ? PERMANENT : Format.duration(lifetime.ticks() * 50D, 1), 2);
+    if (lifetime.damageBonus() > 0D) {
+      statLore(v, Format.pc(lifetime.damageBonus(), 0), 6);
+    }
     statLore(v, TextFormat.YELLOW, "* ", getBoneCost(level), 3);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration((double) getCooldownMillis(level), 1), 4);
-    v.addLore(TextFormat.GRAY + Text.key("adapt.tragoul.skeletal_servant.lore6").resolve());
     if (getConfig().healthCostEnabled && getConfig().healthCostPerMinion > 0) {
       statLore(v, TextFormat.RED, "* ", Format.f(getConfig().healthCostPerMinion, 1), 7);
     }
@@ -271,6 +308,21 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   public long expiresAt(MobRef servant) {
     ServantRecord record = records.get(servant.uuid());
     return record == null ? 0L : record.expiresAt();
+  }
+
+  /** The role the servant fights as; null for a servant this pack no longer tracks. */
+  @Nullable ServantRole role(MobRef servant) {
+    ServantRecord record = records.get(servant.uuid());
+    return record == null ? null : record.role();
+  }
+
+  /**
+   * True right after the player changed a servant's role by sneak-right-clicking it with a bone. The same click also
+   * arrives as a use of the bone, which must not summon.
+   */
+  public boolean rerolledJustNow(PlayerRef player) {
+    Long at = rerolls.get(player.uuid());
+    return at != null && System.currentTimeMillis() - at < REROLL_GESTURE_MILLIS;
   }
 
   @Override
@@ -343,7 +395,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
 
     withAdaptedPlayer(p, () -> {
-      if (!allowsSummonInteraction(e)) {
+      if (!allowsSummonInteraction(e) || rerolledJustNow(p)) {
         return;
       }
       int level = getActiveLevel(p);
@@ -354,7 +406,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       UUID id = p.uuid();
       stances.put(id, preference(p, TragoulPreferences.STANCE));
       if (!cooldowns.isReady(id, getCooldownMillis(level))) {
-        sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.8F);
+        sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.8F, FxKind.FUNCTIONAL, p);
         return;
       }
 
@@ -364,21 +416,21 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       int room = cap - ServantFrame.legion(id);
       if (room <= 0 || (list.size() >= room
           && (!getConfig().replaceOldestAtCap || !preferenceEnabled(p, TragoulPreferences.REPLACE)))) {
-        sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 1.2F);
+        sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 1.2F, FxKind.FUNCTIONAL, p);
         return;
       }
 
       int boneCost = getBoneCost(level);
       if (p.gameMode() != GameMode.CREATIVE) {
         if (!p.inventory().containsAtLeast(bone(1), preference(p, TragoulPreferences.BONES).required(boneCost))) {
-          sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.6F);
+          sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.6F, FxKind.FUNCTIONAL, p);
           return;
         }
         if (!payItemCost(p, "summon", bone(1), boneCost, () -> {
           p.inventory().removeSimilar(bone(1), boneCost);
           return true;
         })) {
-          sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.6F);
+          sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 0.6F, FxKind.FUNCTIONAL, p);
           return;
         }
       }
@@ -402,7 +454,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
 
       cooldowns.mark(id, getCooldownMillis(level));
       packCaps.put(id, cap);
-      if (raise(p, p.location(), level, getDurationTicks(level, golemancyLevel)) == null) {
+      if (raise(p, p.location(), level, lifetime(level, getDurationTicks(level, golemancyLevel))) == null) {
         return;
       }
       addStat(p, "tragoul.skeletal-servant.servants-summoned", 1);
@@ -429,12 +481,20 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
 
   /**
    * Raises one servant for {@code owner} at {@code at}, armed and as strong as this adaptation at {@code level}, for
-   * {@code durationTicks}. It joins the owner's pack and counts toward it, follows their stance and drops nothing when
-   * it dies. Null when nothing rose. Call on the owner's thread.
+   * {@code durationTicks}, at most this adaptation's lifetime ceiling; time past the ceiling becomes extra damage. It
+   * joins the owner's pack and counts toward it, takes the role of the loadout slot it fills, follows their stance and
+   * drops nothing when it dies. Null when nothing rose. Call on the owner's thread.
    */
   public @Nullable MobRef raise(PlayerRef owner, Loc at, int level, int durationTicks) {
+    return raise(owner, at, level, ServantLifetime.of(durationTicks, false, getConfig().lifetimeCeilingTicks,
+        getConfig().damageBonusPerExtraTenSeconds));
+  }
+
+  private @Nullable MobRef raise(PlayerRef owner, Loc at, int level, ServantLifetime lifetime) {
     UUID id = owner.uuid();
     stances.put(id, preference(owner, TragoulPreferences.STANCE));
+    int slot = ServantRoles.freeSlot(occupiedSlots(id));
+    ServantRole role = preference(owner, TragoulPreferences.slot(slot));
     ThreadLocalRandom random = ThreadLocalRandom.current();
     EntityRef spawned = at.world().spawn(SKELETON, at, (EntityRef created) -> {
       Integrations.excludeFromStacking(created);
@@ -443,21 +503,21 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       if (created instanceof MobRef s) {
         s.setRemoveWhenFarAway(false);
         s.setBurnsInDaylight(false);
-        equipServant(s, level, random);
+        equipServant(s, level, role, random);
       }
     });
     if (!(spawned instanceof MobRef servant)) {
       return null;
     }
     long now = System.currentTimeMillis();
-    applyServantAttributes(servant, level);
-    track(owner, servant, now + (durationTicks * 50L), durationTicks);
+    applyServantAttributes(servant, level, role);
+    track(owner, servant, slot, role, lifetime, now);
     ServantFrame.frame().ifPresent(frame -> frame.summoned(owner, servant));
     LivingRef priorityTarget = resolvePriorityTargetOwned(id, owner, now);
     if (priorityTarget != null) {
       servant.setTarget(priorityTarget);
     }
-    playSummonRitual(servant.location());
+    playSummonRitual(servant.location(), owner);
     return servant;
   }
 
@@ -478,11 +538,12 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     servant.remove();
   }
 
-  void track(PlayerRef owner, MobRef servant, long expiresAt, int durationTicks) {
+  void track(PlayerRef owner, MobRef servant, int slot, ServantRole role, ServantLifetime lifetime, long now) {
     UUID ownerId = owner.uuid();
     UUID servantId = servant.uuid();
+    long expiresAt = lifetime.expiresAt(now);
     servants.computeIfAbsent(ownerId, key -> new CopyOnWriteArrayList<>()).add(servant);
-    records.put(servantId, new ServantRecord(expiresAt));
+    records.put(servantId, new ServantRecord(expiresAt, slot, role, lifetime.damageBonus()));
     servantOwners.put(servantId, ownerId);
     servantOwnersByEntity.put(servant, ownerId);
     servantIdsByEntity.put(servant, servantId);
@@ -490,7 +551,24 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     Minions.burden(owner, servant);
     scheduleServantPulse(servant, ownerId, expiresAt);
     showPack(ownerId);
-    AdaptApi.scheduler().runEntity(servant, () -> removeServantOwned(ownerId, servant, true), durationTicks);
+    if (!lifetime.permanent()) {
+      AdaptApi.scheduler().runEntity(servant, () -> removeServantOwned(ownerId, servant, true), lifetime.ticks());
+    }
+  }
+
+  private List<Integer> occupiedSlots(UUID ownerId) {
+    CopyOnWriteArrayList<MobRef> pack = servants.get(ownerId);
+    if (pack == null) {
+      return List.of();
+    }
+    List<Integer> slots = new ArrayList<>(pack.size());
+    for (MobRef servant : pack) {
+      ServantRecord record = records.get(servant.uuid());
+      if (record != null) {
+        slots.add(record.slot());
+      }
+    }
+    return slots;
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -561,6 +639,49 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     if (victim.uuid().equals(ownerId) || (!isPriorityTarget(ownerId, victim) && !isCommandedTarget(servant.servant(), victim))) {
       e.setCancelled(true);
     }
+  }
+
+  /** Scales what servants deal by their role and lifetime bonus, and lets a guard's shield take hits from the front. */
+  @Handle(priority = EventPriority.HIGH)
+  public void onRoleDamage(EntityDamageByEntityEvent e) {
+    if (TragoulReactiveDamage.isActive()) {
+      return;
+    }
+    ServantDamager servant = resolveServantDamager(e.damager());
+    if (servant != null) {
+      ServantRecord record = records.get(servant.servant().uuid());
+      if (record != null) {
+        double multiplier = outgoingMultiplier(record.role(), record.damageBonus(), e.damager() instanceof ProjectileRef,
+            getConfig());
+        if (multiplier != 1D) {
+          e.setDamage(e.damage() * multiplier);
+        }
+      }
+    }
+
+    MobRef guard = asSkeleton(e.entity());
+    ServantRecord guarded = guard == null ? null : records.get(guard.uuid());
+    if (guarded == null || guarded.role() != ServantRole.GUARD) {
+      return;
+    }
+    double blocked = ServantRoles.profile(ServantRole.GUARD, getConfig()).frontBlockFraction();
+    if (blocked > 0D && ServantRoles.inFront(guard.location(), e.damager().location())) {
+      e.setDamage(e.damage() * (1D - blocked));
+      shieldBlockFx(guard.location());
+    }
+  }
+
+  void shieldBlockFx(Loc at) {
+    fx(at.add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, null).sound(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.0F);
+  }
+
+  /** What a servant's hit is multiplied by: its lifetime bonus, and for a bowman's arrow, the bowman's arrow multiplier. */
+  static double outgoingMultiplier(ServantRole role, double lifetimeBonus, boolean projectile, Config config) {
+    double multiplier = 1D + Math.max(0D, lifetimeBonus);
+    if (projectile && role == ServantRole.BOWMAN) {
+      multiplier *= Math.max(0D, ServantRoles.profile(ServantRole.BOWMAN, config).arrowMultiplier());
+    }
+    return multiplier;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -670,11 +791,58 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     dismissPack(e.player().uuid());
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerChangedWorldEvent e) {
+    dismissPack(e.player().uuid());
+  }
+
+  /** Sneak-right-clicking one of your servants with a bone moves its loadout slot to the next role and rearms it. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(PlayerInteractEntityEvent e) {
+    PlayerRef p = e.player();
+    if (!p.isSneaking() || e.hand() != Hand.MAIN_HAND || !(e.clicked() instanceof MobRef servant)
+        || !BONE.equals(p.inventory().mainHand().type()) || !p.uuid().equals(servantOwnersByEntity.get(servant))) {
+      return;
+    }
+    ServantRecord record = records.get(servant.uuid());
+    if (record == null) {
+      return;
+    }
+    withAdaptedPlayer(p, () -> {
+      PlayerProfile profile = getPlayer(p);
+      if (getActiveLevel(p) <= 0 || profile == null) {
+        return;
+      }
+      rerolls.put(p.uuid(), System.currentTimeMillis());
+      PlayerPreference<ServantRole> slot = TragoulPreferences.slot(record.slot());
+      ServantRole chosen = nextRole(preference(p, slot), (ServantRole candidate) -> profile.preferences().set(getId(), slot, candidate));
+      if (chosen == null) {
+        sfx(p.location(), Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.8F, 1.0F, FxKind.FUNCTIONAL, p);
+        return;
+      }
+      sfx(servant.location(), Sounds.ITEM_ARMOR_EQUIP_CHAIN, 0.8F, 1.0F, FxKind.FUNCTIONAL, p);
+      p.sendActionBar(Text.renderFor(p.uuid(), () -> TextFormat.GRAY + Markup.escape(Text.key("adapt.tragoul.preferences.slot_"
+          + (TragoulPreferences.SLOTS.indexOf(slot) + 1)).resolve()) + ": " + TextFormat.WHITE
+          + Markup.escape(Text.key("adapt.tragoul.preferences." + chosen.name().toLowerCase(Locale.ROOT)).resolve())));
+    });
+  }
+
+  /** The first role after {@code current} that {@code choose} accepts, or null when it accepts none. */
+  static @Nullable ServantRole nextRole(ServantRole current, Predicate<ServantRole> choose) {
+    for (ServantRole candidate = current.next(); candidate != current; candidate = candidate.next()) {
+      if (choose.test(candidate)) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
   private void dismissPack(UUID id) {
     threats.remove(id);
     latestTargetRequests.remove(id);
     activeTargetRequests.remove(id);
     servantCurseCooldowns.remove(id);
+    rerolls.remove(id);
     CopyOnWriteArrayList<MobRef> list = servants.remove(id);
     showPack(id);
     if (list == null) {
@@ -838,7 +1006,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
         dispatched++;
       }
     }
-    fx(owner.location(), FxPriority.COMBAT).sound(Sounds.ENTITY_SKELETON_AMBIENT, 0.7F, 0.5F);
+    fx(owner.location(), FxPriority.COMBAT, FxKind.AESTHETIC, owner).sound(Sounds.ENTITY_SKELETON_AMBIENT, 0.7F, 0.5F);
   }
 
   private void handleServantHit(EntityDamageByEntityEvent e, MobRef servant, UUID ownerId) {
@@ -949,15 +1117,18 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
     Loc location = servant.location().add(0, 1.0D, 0);
     if (effect.thornsApplied()) {
-      fx(location, FxPriority.TRAIL).particle(Particles.CRIT, 2, 0, 0, 0, 0.15D, 0.02D);
+      fx(location, FxPriority.TRAIL, FxKind.AESTHETIC, effect.owner()).particle(Particles.CRIT, 2, 0, 0, 0, 0.15D, 0.02D);
     }
     if (effect.frailtyApplied()) {
-      fx(location, FxPriority.TRAIL).particle(Particles.WARPED_SPORE, 2, 0, 0, 0, 0.15D, 0.02D);
+      fx(location, FxPriority.TRAIL, FxKind.AESTHETIC, effect.owner()).particle(Particles.WARPED_SPORE, 2, 0, 0, 0, 0.15D, 0.02D);
     }
   }
 
   private void handleServantDealtDamage(EntityDamageByEntityEvent event, ServantDamager servant, LivingRef victim) {
     ServantFrame.frame().ifPresent(frame -> frame.struck(servant.servant(), victim));
+    if (!(event.damager() instanceof ProjectileRef) && !TragoulReactiveDamage.isActive()) {
+      scheduleFollowUp(servant.servant(), victim, event.damage());
+    }
     PlayerRef owner = AdaptApi.platform().host().player(servant.ownerId());
     if (owner == null) {
       return;
@@ -970,6 +1141,33 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
         AdaptApi.scheduler().runEntity(owner, () -> prepareOffensePerksOwned(owner, servant.servant(), snapshot, finalDamage));
       }
     });
+  }
+
+  /**
+   * A berserker strikes again half a vanilla swing after a landed hit, for a share of it. Mobs swing on a fixed cadence
+   * the platform gives no hook for, so the faster attack rate comes as this second blow. It only lands while the
+   * berserker still targets the victim, and passes the same damage rules as any servant hit.
+   */
+  private void scheduleFollowUp(MobRef servant, LivingRef victim, double landed) {
+    ServantRecord record = records.get(servant.uuid());
+    if (record == null || record.role() != ServantRole.BERSERKER) {
+      return;
+    }
+    double amount = landed * ServantRoles.profile(ServantRole.BERSERKER, getConfig()).followUpFraction();
+    if (!(amount > 0D)) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(servant, () -> {
+      if (!servant.isValid() || servant.isDead() || !records.containsKey(servant.uuid()) || !victim.equals(servant.target())) {
+        return;
+      }
+      servant.swingHand(Hand.MAIN_HAND);
+      AdaptApi.scheduler().runEntity(victim, () -> {
+        if (victim.isValid() && !victim.isDead()) {
+          TragoulReactiveDamage.apply(() -> victim.damage(amount, servant));
+        }
+      });
+    }, FOLLOW_UP_DELAY_TICKS);
   }
 
   private void prepareOffensePerksOwned(PlayerRef owner, MobRef servant, TargetSnapshot victim,
@@ -1021,11 +1219,11 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       double newHealth = Math.min(maxHealth, currentHealth + effect.heal());
       if (newHealth > currentHealth) {
         servant.setHealth(newHealth);
-        fx(servant.location().add(0, 1.2D, 0), FxPriority.TRAIL).particle(Particles.SOUL, 4, 0, 0, 0, 0.2D, 0.02D);
+        fx(servant.location().add(0, 1.2D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, AdaptApi.platform().host().player(effect.ownerId())).particle(Particles.SOUL, 4, 0, 0, 0, 0.2D, 0.02D);
       }
     }
     if (effect.plague()) {
-      fx(servant.location().add(0, 1.0D, 0), FxPriority.TRAIL).particle(Particles.SPORE_BLOSSOM_AIR, 2, 0, 0, 0, 0.15D, 0.02D);
+      fx(servant.location().add(0, 1.0D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, AdaptApi.platform().host().player(effect.ownerId())).particle(Particles.SPORE_BLOSSOM_AIR, 2, 0, 0, 0, 0.15D, 0.02D);
     }
   }
 
@@ -1067,7 +1265,9 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     ServantRecord record = records.get(servantId);
     ServantOrder order = record == null ? ServantOrder.FREE : record.order();
     if (order.isFree()) {
-      retargetOwned(servant, servantId, ownerId);
+      if (record == null || !roleStepOwned(servant, record, ownerId)) {
+        retargetOwned(servant, servantId, ownerId);
+      }
       return;
     }
     LivingRef commanded = order.target();
@@ -1099,6 +1299,37 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       case STAND -> {
       }
     }
+  }
+
+  /**
+   * What a free servant's role does on its pulse before it looks for a target: a guard that strayed past its leash drops
+   * its target and walks back to its owner, and a bowman steps away from a target that closed in. True when the pulse
+   * ends there.
+   */
+  private boolean roleStepOwned(MobRef servant, ServantRecord record, UUID ownerId) {
+    Loc here = servant.location();
+    switch (record.role()) {
+      case GUARD -> {
+        Loc ownerAt = sightOwner(record, ownerId);
+        if (ServantRoles.strayed(distanceSquared(here, ownerAt), getConfig().guardLeashRadius)) {
+          servant.setTarget(null);
+          servant.pathTo(ownerAt, ServantPulse.PATH_SPEED);
+          return true;
+        }
+      }
+      case BOWMAN -> {
+        LivingRef target = servant.target();
+        if (target != null && target.isValid() && AdaptApi.scheduler().owns(target)) {
+          Loc threat = target.location();
+          if (ServantRoles.crowded(distanceSquared(here, threat), getConfig().bowmanRetreatDistance)) {
+            servant.pathTo(ServantRoles.retreatFrom(here, threat), ServantPulse.PATH_SPEED);
+          }
+        }
+      }
+      case BERSERKER -> {
+      }
+    }
+    return false;
   }
 
   private Loc sightOwner(ServantRecord record, UUID ownerId) {
@@ -1158,7 +1389,9 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       return;
     }
 
-    double range = getTargetSearchRadius();
+    ServantRecord record = records.get(servantId);
+    double reach = record == null ? 1D : ServantRoles.profile(record.role(), getConfig()).reachMultiplier();
+    double range = Math.min(HARD_MAX_TARGET_SEARCH_RADIUS, getTargetSearchRadius() * reach);
     int desiredCandidate = Math.floorMod(servantId.hashCode() + (int) (now / 500L), MAX_LOCAL_TARGET_CANDIDATES);
     LivingRef first = null;
     LivingRef candidate = null;
@@ -1266,7 +1499,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       servant.setTarget(snapshot.entity());
     }
     if (showFx) {
-      fx(servant.location().add(0, 1.0D, 0), FxPriority.COMBAT).particle(Particles.SCULK_SOUL, 3, 0, 0, 0, 0.2D, 0.02D);
+      fx(servant.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, threat.owner()).particle(Particles.SCULK_SOUL, 3, 0, 0, 0, 0.2D, 0.02D);
     }
     return true;
   }
@@ -1340,7 +1573,9 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   }
 
   void crumbleFx(MobRef servant) {
-    fx(servant.location().add(0, 1.0D, 0), FxPriority.TRANSITION)
+    UUID servantOwnerId = getServantOwnerId(servant);
+    PlayerRef cause = servantOwnerId == null ? null : AdaptApi.platform().host().player(servantOwnerId);
+    fx(servant.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
         .particle(Particles.SOUL, 4, 0, 0.4D, 0, 0.3D, 0.03D)
         .dustBurst(SERVANT_BONE, 4, 0.3D, 1.0F)
         .chord(Sounds.ENTITY_SKELETON_DEATH, 0.7F, 1.3F, Sounds.BLOCK_BONE_BLOCK_BREAK, 0.4F, 0.9F);
@@ -1382,8 +1617,8 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     HudStatus.charges(ownerId, this, count, Math.max(count, packCaps.getOrDefault(ownerId, count)));
   }
 
-  private void playSummonRitual(Loc spawn) {
-    timeline(spawn)
+  void playSummonRitual(Loc spawn, PlayerRef cause) {
+    timeline(spawn, FxKind.AESTHETIC, cause)
         .duration(12)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(32)
@@ -1434,15 +1669,48 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
         && System.currentTimeMillis() - threat.stamp() < getThreatWindowMillis();
   }
 
-  private void applyServantAttributes(MobRef servant, int level) {
+  private void applyServantAttributes(MobRef servant, int level, ServantRole role) {
     AdaptAttributeService attributes = AdaptAttributeService.get();
     attributes.apply(servant, getId().toString(), "health", Attributes.MAX_HEALTH,
         servantAttributeBonus(level, getConfig().healthBonusPerLevel), AttributeOperation.ADD_VALUE);
     attributes.apply(servant, getId().toString(), "attack", Attributes.ATTACK_DAMAGE,
         servantAttributeBonus(level, getConfig().attackBonusPerLevel), AttributeOperation.ADD_VALUE);
+    applyRoleAttributes(servant, role);
     double maxHealth = servant.attributeValue(Attributes.MAX_HEALTH);
     if (!Double.isNaN(maxHealth)) {
       servant.setHealth(maxHealth);
+    }
+  }
+
+  /** Puts the role's shift on top of the plain servant's attributes, replacing a previous role's. */
+  void applyRoleAttributes(MobRef servant, ServantRole role) {
+    ServantRoles.Profile profile = ServantRoles.profile(role, getConfig());
+    AdaptAttributeService attributes = AdaptAttributeService.get();
+    String name = getId().toString();
+    attributes.apply(servant, name, ROLE_HEALTH, Attributes.MAX_HEALTH, roleShift(profile.healthMultiplier()), AttributeOperation.ADD_MULTIPLIED_TOTAL);
+    attributes.apply(servant, name, ROLE_ATTACK, Attributes.ATTACK_DAMAGE, roleShift(profile.meleeMultiplier()), AttributeOperation.ADD_MULTIPLIED_TOTAL);
+    attributes.apply(servant, name, ROLE_SPEED, Attributes.MOVEMENT_SPEED, roleShift(profile.speedMultiplier()), AttributeOperation.ADD_MULTIPLIED_TOTAL);
+    attributes.apply(servant, name, ROLE_REACH, Attributes.FOLLOW_RANGE, roleShift(profile.reachMultiplier()), AttributeOperation.ADD_MULTIPLIED_TOTAL);
+  }
+
+  /** The multiply-total modifier that turns an attribute into {@code multiplier} times itself. */
+  static double roleShift(double multiplier) {
+    return Double.isFinite(multiplier) ? Math.max(0D, multiplier) - 1D : 0D;
+  }
+
+  /**
+   * Gives a living servant a new role: its hands and role shift change, its armor stays, and it keeps the same share of
+   * its health. Call on the servant's thread.
+   */
+  void rearm(MobRef servant, ServantRecord record, ServantRole role, int level) {
+    double before = servant.attributeValue(Attributes.MAX_HEALTH);
+    double share = Double.isNaN(before) || before <= 0D ? 1D : Math.min(1D, servant.health() / before);
+    record.role(role);
+    armHands(servant, Math.max(1, level), role, ThreadLocalRandom.current());
+    applyRoleAttributes(servant, role);
+    double after = servant.attributeValue(Attributes.MAX_HEALTH);
+    if (!Double.isNaN(after) && after > 0D) {
+      servant.setHealth(Math.max(0.5D, after * share));
     }
   }
 
@@ -1450,10 +1718,10 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     return level * bonusPerLevel;
   }
 
-  private void equipServant(MobRef servant, int level, ThreadLocalRandom random) {
+  private void equipServant(MobRef servant, int level, ServantRole role, ThreadLocalRandom random) {
     int tier = getGearTier(level);
-    double pieceChance = getConfig().gearChancePerPiece;
-    double enchantChance = tier == 0 ? 0 : Math.max(0, getConfig().enchantChanceBase + (getLevelPercent(level) * getConfig().enchantChanceFactor));
+    double pieceChance = ServantRoles.profile(role, getConfig()).armorChance();
+    double enchantChance = enchantChance(level, tier);
     if (random.nextDouble() < pieceChance) {
       servant.setEquipment(EquipmentSlot.HEAD, rollPiece(random, HELMETS[tier], enchantChance, PROTECTION));
     }
@@ -1467,10 +1735,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       servant.setEquipment(EquipmentSlot.FEET, rollPiece(random, BOOTS[tier], enchantChance, PROTECTION));
     }
 
-    ItemRef weapon = random.nextDouble() < getConfig().bowChance
-        ? rollPiece(random, BOW_POOL, enchantChance, POWER)
-        : rollPiece(random, SWORDS[tier], enchantChance, SHARPNESS);
-    servant.setEquipment(EquipmentSlot.MAIN_HAND, weapon);
+    armHands(servant, level, role, random);
 
     servant.setEquipmentDropChance(EquipmentSlot.HEAD, 0f);
     servant.setEquipmentDropChance(EquipmentSlot.CHEST, 0f);
@@ -1478,6 +1743,30 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     servant.setEquipmentDropChance(EquipmentSlot.FEET, 0f);
     servant.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 0f);
     servant.setEquipmentDropChance(EquipmentSlot.OFF_HAND, 0f);
+  }
+
+  /** A sword and shield for a guard, a bow for a bowman, an axe for a berserker; a skeleton picks its attack from them. */
+  private void armHands(MobRef servant, int level, ServantRole role, ThreadLocalRandom random) {
+    int tier = getGearTier(level);
+    double enchantChance = enchantChance(level, tier);
+    switch (role) {
+      case GUARD -> {
+        servant.setEquipment(EquipmentSlot.MAIN_HAND, rollPiece(random, SWORDS[tier], enchantChance, SHARPNESS));
+        servant.setEquipment(EquipmentSlot.OFF_HAND, rollPiece(random, SHIELD_POOL, 0D, SHARPNESS));
+      }
+      case BOWMAN -> {
+        servant.setEquipment(EquipmentSlot.MAIN_HAND, rollPiece(random, BOW_POOL, enchantChance, POWER));
+        servant.setEquipment(EquipmentSlot.OFF_HAND, null);
+      }
+      case BERSERKER -> {
+        servant.setEquipment(EquipmentSlot.MAIN_HAND, rollPiece(random, AXES[tier], enchantChance, SHARPNESS));
+        servant.setEquipment(EquipmentSlot.OFF_HAND, null);
+      }
+    }
+  }
+
+  private double enchantChance(int level, int tier) {
+    return tier == 0 ? 0 : Math.max(0, getConfig().enchantChanceBase + (getLevelPercent(level) * getConfig().enchantChanceFactor));
   }
 
   private ItemRef rollPiece(ThreadLocalRandom random, Id[] pool, double enchantChance, Id enchantment) {
@@ -1638,7 +1927,14 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     return Math.max(1, (int) Math.round(getConfig().boneCostBase - (getLevelPercent(level) * getConfig().boneCostReduction)));
   }
 
-  private int getDurationTicks(int level) {
+  /** The lifetime a summon at {@code level} grants for {@code grantedTicks}: capped, traded for damage, or permanent. */
+  ServantLifetime lifetime(int level, int grantedTicks) {
+    Config config = getConfig();
+    boolean permanent = config.permanentAtLevel > 0 && level >= config.permanentAtLevel;
+    return ServantLifetime.of(grantedTicks, permanent, config.lifetimeCeilingTicks, config.damageBonusPerExtraTenSeconds);
+  }
+
+  int getDurationTicks(int level) {
     return Math.max(100, (int) Math.round(getConfig().durationTicksBase + (getLevelPercent(level) * getConfig().durationTicksFactor)));
   }
 
@@ -1669,6 +1965,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     long now = System.currentTimeMillis();
     servantCurseCooldowns.entrySet().removeIf(entry -> entry.getValue() <= now);
     servantThornsCooldowns.entrySet().removeIf(entry -> entry.getValue() <= now);
+    rerolls.entrySet().removeIf(entry -> now - entry.getValue() >= REROLL_GESTURE_MILLIS);
     long window = getThreatWindowMillis();
     threats.entrySet().removeIf(entry -> now - entry.getValue().stamp() > window);
   }
@@ -1767,18 +2064,41 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
                           TragoulPlagueBearer plague) {
   }
 
-  private static final class ServantRecord {
+  static final class ServantRecord {
     private final long expiresAt;
+    private final int slot;
+    private final double damageBonus;
     private final AtomicReference<ServantOrder> order = new AtomicReference<>(ServantOrder.FREE);
     private final AtomicBoolean lookPending = new AtomicBoolean();
+    private volatile ServantRole role;
     private volatile Loc sighting;
 
-    private ServantRecord(long expiresAt) {
+    private ServantRecord(long expiresAt, int slot, ServantRole role, double damageBonus) {
       this.expiresAt = expiresAt;
+      this.slot = slot;
+      this.role = role;
+      this.damageBonus = damageBonus;
     }
 
     private long expiresAt() {
       return expiresAt;
+    }
+
+    /** The loadout slot, counted from 0, whose role this servant takes. */
+    int slot() {
+      return slot;
+    }
+
+    ServantRole role() {
+      return role;
+    }
+
+    private void role(ServantRole next) {
+      role = next;
+    }
+
+    private double damageBonus() {
+      return damageBonus;
     }
 
     private ServantOrder order() {
@@ -1824,16 +2144,22 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
   }
 
-  @ConfigDescription("Sneak right-click with bones to raise a pack of temporary skeletal servants that gear up with your level, inherit your Tragoul perks, and hunt whatever you strike or whoever strikes you.")
+  @ConfigDescription("Sneak right-click with bones to raise a pack of skeletal servants, each a guard, bowman or berserker by your loadout, that gear up with your level, inherit your Tragoul perks, and hunt whatever you strike or whoever strikes you.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Bones consumed per summon before level scaling.", impact = "Higher values make summoning more expensive at low levels.")
     double boneCostBase = 8;
     @ConfigDoc(value = "Bone cost reduction granted at max level.", impact = "Higher values make summoning cheaper as the player levels.")
     double boneCostReduction = 5;
     @ConfigDoc(value = "Servant lifetime in ticks before level scaling.", impact = "Higher values keep each servant alive longer.")
-    double durationTicksBase = 400;
+    double durationTicksBase = 0;
     @ConfigDoc(value = "Additional servant lifetime ticks granted at max level.", impact = "Higher values increase the level-scaled lifetime growth.")
-    double durationTicksFactor = 800;
+    double durationTicksFactor = 4000;
+    @ConfigDoc(value = "Longest a servant lasts in ticks; 2400 is 2 minutes. Lifetime granted past this is not added as time but becomes extra servant damage.", impact = "Higher values let timed servants last longer before extra lifetime turns into damage.")
+    int lifetimeCeilingTicks = 2400;
+    @ConfigDoc(value = "Adaptation level from which summoned servants never expire; 0 keeps every servant timed.", impact = "Lower values make servants permanent sooner.")
+    int permanentAtLevel = 3;
+    @ConfigDoc(value = "Extra servant damage per 10 seconds of lifetime granted past the ceiling, as a fraction. 0.015 is 1.5% more damage per 10 seconds.", impact = "Higher values make levels and Golemancy lifetime past the ceiling hit harder.")
+    double damageBonusPerExtraTenSeconds = 0.015;
     @ConfigDoc(value = "Summon cooldown in milliseconds before level scaling.", impact = "Higher values slow how often a servant can be summoned.")
     double cooldownMillisBase = 10000;
     @ConfigDoc(value = "Cooldown reduction in milliseconds granted at max level.", impact = "Higher values let high levels summon more often.")
@@ -1844,14 +2170,40 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     boolean replaceOldestAtCap = true;
     @ConfigDoc(value = "Window in milliseconds during which the entity the owner last hit or was hit by stays the pack's priority target.", impact = "Higher values keep servants hunting the marked target for longer after the last combat event.")
     long playerThreatWindowMillis = 5000;
-    @ConfigDoc(value = "Chance for each armor piece to be equipped on a freshly summoned servant.", impact = "Higher values produce more heavily armored servants.")
-    double gearChancePerPiece = 0.55;
     @ConfigDoc(value = "Base chance for an equipped piece to receive an enchantment at mid gear tiers.", impact = "Higher values enchant servant gear more often before level scaling.")
     double enchantChanceBase = 0.0;
     @ConfigDoc(value = "Additional enchant chance granted at max level.", impact = "Higher values make high-level servants spawn with enchanted gear more often.")
     double enchantChanceFactor = 0.45;
-    @ConfigDoc(value = "Chance a servant spawns with a bow instead of a sword.", impact = "Higher values produce more ranged servants.")
-    double bowChance = 0.3;
+    @ConfigDoc(value = "Guard max health as a multiple of a plain servant's.", impact = "Higher values make sword-and-shield guards harder to kill.")
+    double guardHealthMultiplier = 1.2;
+    @ConfigDoc(value = "Guard melee damage as a multiple of a plain servant's.", impact = "Higher values make guards hit harder.")
+    double guardDamageMultiplier = 0.75;
+    @ConfigDoc(value = "Chance for each armor slot of a new guard to hold a piece, 0-1.", impact = "Higher values armor guards more heavily.")
+    double guardArmorChance = 0.8;
+    @ConfigDoc(value = "Share of a hit from within 60 degrees of where a guard faces that its shield stops, 0-1.", impact = "Higher values make guards shrug off attacks they face.")
+    double guardFrontBlockFraction = 0.4;
+    @ConfigDoc(value = "Blocks a guard may stray from its owner before it drops its target and walks back; 0 lets guards roam.", impact = "Lower values keep guards closer to their owner.")
+    double guardLeashRadius = 8;
+    @ConfigDoc(value = "Bowman max health as a multiple of a plain servant's.", impact = "Higher values make bowmen harder to kill.")
+    double bowmanHealthMultiplier = 0.75;
+    @ConfigDoc(value = "Bowman arrow damage as a multiple of a plain servant archer's.", impact = "Higher values make bowmen shoot harder.")
+    double bowmanArrowDamageMultiplier = 1.25;
+    @ConfigDoc(value = "Chance for each armor slot of a new bowman to hold a piece, 0-1.", impact = "Higher values armor bowmen more heavily.")
+    double bowmanArmorChance = 0.35;
+    @ConfigDoc(value = "Blocks inside which a bowman steps back from its target; 0 lets bowmen stand their ground.", impact = "Higher values make bowmen keep more distance.")
+    double bowmanRetreatDistance = 5;
+    @ConfigDoc(value = "Berserker max health as a multiple of a plain servant's.", impact = "Higher values make berserkers harder to kill.")
+    double berserkerHealthMultiplier = 0.8;
+    @ConfigDoc(value = "Berserker melee damage as a multiple of a plain servant's, on top of the axe's own higher damage.", impact = "Higher values make berserkers hit harder.")
+    double berserkerDamageMultiplier = 1.0;
+    @ConfigDoc(value = "Chance for each armor slot of a new berserker to hold a piece, 0-1.", impact = "Higher values armor berserkers more heavily.")
+    double berserkerArmorChance = 0.3;
+    @ConfigDoc(value = "Berserker movement speed as a multiple of a plain skeleton's.", impact = "Higher values let berserkers close in faster.")
+    double berserkerSpeedMultiplier = 1.15;
+    @ConfigDoc(value = "Berserker target search radius and follow range as a multiple of a plain servant's, still capped at 24 blocks of search.", impact = "Higher values let berserkers chase targets further.")
+    double berserkerChaseMultiplier = 1.5;
+    @ConfigDoc(value = "Share of a landed berserker hit struck again half a swing later, 0-1; 0 turns the second blow off.", impact = "Higher values raise berserker damage per second.")
+    double berserkerFollowUpFraction = 0.35;
     @ConfigDoc(value = "Bonus max health granted to servants per adaptation level.", impact = "Higher values make servants tankier as the owner levels.")
     double healthBonusPerLevel = 3.0;
     @ConfigDoc(value = "Bonus attack damage granted to servants per adaptation level.", impact = "Higher values make servants hit harder as the owner levels.")

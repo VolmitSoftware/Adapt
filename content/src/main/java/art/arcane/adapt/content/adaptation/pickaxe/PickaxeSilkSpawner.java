@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -131,13 +132,13 @@ public class PickaxeSilkSpawner extends SimpleAdaptation<PickaxeSilkSpawner.Conf
       if (plan.item().isValid()) {
         plan.item().remove();
       }
-      fx(plan.center(), FxPriority.TRANSITION)
+      fx(plan.center(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, plan.player())
           .particle(Particles.SMOKE, 6, 0, 0.3, 0, 0.2, 0.02)
           .chord(Sounds.BLOCK_FIRE_EXTINGUISH, 0.6f, 0.6f, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5f, 0.5f);
       return;
     }
 
-    timeline(plan.center())
+    timeline(plan.center(), FxKind.AESTHETIC, plan.player())
         .duration(18)
         .priority(FxPriority.TRANSITION)
         .cullRadius(32)
@@ -157,7 +158,7 @@ public class PickaxeSilkSpawner extends SimpleAdaptation<PickaxeSilkSpawner.Conf
         })
         .start();
     addStat(plan.player(), "pickaxe.silk-spawner.spawners-collected", 1);
-    fx(plan.dropLocation(), FxPriority.TRANSITION)
+    fx(plan.dropLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, plan.player())
         .column(Particles.END_ROD, 8, 1.0D)
         .sound(Sounds.ENTITY_ITEM_PICKUP, 0.6f, 0.7f);
   }

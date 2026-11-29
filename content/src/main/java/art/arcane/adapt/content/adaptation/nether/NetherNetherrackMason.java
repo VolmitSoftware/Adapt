@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -164,7 +165,7 @@ public class NetherNetherrackMason extends SimpleAdaptation<NetherNetherrackMaso
         }
       });
       xp(p, getConfig().xpOnBonusDrop);
-      fx(dropAt, FxPriority.GAMEPLAY)
+      fx(dropAt, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
           .burst(Particles.LAVA, 3, 0.25D)
           .particle(Particles.CRIT, 4, 0D, 0.1D, 0D, 0.2D, 0.1D)
           .sound(Sounds.BLOCK_NETHERRACK_BREAK, 0.6F, 1.3F);

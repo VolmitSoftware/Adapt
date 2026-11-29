@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -143,11 +144,11 @@ public class TragoulCorpseExplosion extends SimpleAdaptation<TragoulCorpseExplos
     return Math.min(getConfig().maxDamage, damage);
   }
 
-  static void novaFx(Adaptation<?> owner, Loc center, double radius, boolean servant) {
+  static void novaFx(Adaptation<?> owner, Loc center, double radius, boolean servant, PlayerRef cause) {
     Rgb tint = servant ? NOVA_BONE : NOVA_CRIMSON;
     double inner = radius * 0.3;
     int ringPoints = (int) Math.max(12, Math.min(28, radius * 6));
-    FxTimeline.at(owner, center)
+    FxTimeline.at(owner, center, FxKind.FUNCTIONAL, cause)
         .duration(3)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(radius + 8)
@@ -163,8 +164,8 @@ public class TragoulCorpseExplosion extends SimpleAdaptation<TragoulCorpseExplos
         .start();
   }
 
-  static void novaHitFx(Adaptation<?> owner, LivingRef enemy) {
-    Fx.now(owner, enemy.location().add(0, 1.0D, 0), FxPriority.COMBAT)
+  static void novaHitFx(Adaptation<?> owner, LivingRef enemy, PlayerRef cause) {
+    Fx.now(owner, enemy.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .particle(Particles.DAMAGE_INDICATOR, 2, 0, 0, 0, 0.2D, 0.02D);
   }
 

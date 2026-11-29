@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -119,13 +120,13 @@ public class ExcavationDropToInventory extends SimpleAdaptation<ExcavationDropTo
     }
 
     if (caught > 0) {
-      fx(p.location(), FxPriority.AMBIENT)
+      fx(p.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
           .particle(Particles.ENCHANT, 4, 0, 1.0D, 0, 0.3D, 0.05D)
           .chord(Sounds.ENTITY_ITEM_PICKUP, 0.5f, 1.4f, Sounds.BLOCK_CALCITE_HIT, 0.3f, 1.6f);
     }
 
     if (overflow) {
-      fx(p.location(), FxPriority.TRANSITION)
+      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .particle(Particles.SMOKE, 2, 0, 1.0D, 0, 0.1D, 0.01D)
           .sound(Sounds.BLOCK_DISPENSER_FAIL, 0.4f, 1.0f);
     }

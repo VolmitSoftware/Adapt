@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -158,7 +159,7 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
 
       addStat(p, "nether.crimson-feast.fungi-eaten", 1);
       xp(p, getConfig().xpPerFungus);
-      fx(p.eyeLocation(), FxPriority.GAMEPLAY)
+      fx(p.eyeLocation(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
           .particle(Particles.HAPPY_VILLAGER, 5, 0.2D, 0.1D, 0.2D, 0.1D, 0.0D)
           .particle(Particles.CRIMSON_SPORE, 6, 0.3D, 0.2D, 0.3D, 0.1D, 0.0D)
           .sound(Sounds.ENTITY_GENERIC_EAT, 0.6F, 1.1F);
@@ -189,7 +190,7 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
     }
 
     p.addEffect(EffectInstance.of(FIRE_RESISTANCE, getResistTicks(level), 0).withParticles(false));
-    fx(p.location(), FxPriority.TRANSITION)
+    fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.FLAME, 3, 0.2D, 0.1D, 0.2D, 0.05D, 0.0D)
         .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.25F, 1.2F);
   }

@@ -3,6 +3,7 @@ package art.arcane.adapt.client.hud;
 import art.arcane.adapt.client.protocol.ToastKind;
 import art.arcane.adapt.client.theme.PageTheme;
 import art.arcane.adapt.client.theme.ThemeKit;
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.ui.kit.UiContrast;
 import art.arcane.adapt.client.ui.kit.UiRamp;
 import art.arcane.adapt.client.ui.kit.UiTome;
@@ -48,7 +49,7 @@ final class ToastLook {
         this.leftAccent = leftAccent;
         this.rightAccent = rightAccent;
         this.title = title;
-        this.body = HudPaint.INK_MUTED;
+        this.body = HudPaint.inkMuted();
         this.token = token;
         this.gilt = kind == ToastKind.SIGNATURE;
         this.sheen = kind == ToastKind.LEVEL_UP || kind == ToastKind.CHALLENGE;
@@ -62,37 +63,37 @@ final class ToastLook {
             case SIGNATURE, CHALLENGE -> UiTome.Token.MAXED;
             case KNOWLEDGE, DISCOVERY, GENERIC -> UiTome.Token.PLAIN;
         };
-        int paper = kind == ToastKind.CHALLENGE ? CHALLENGE_PAPER : HudPaint.PAPER;
-        int title = kind == ToastKind.CHALLENGE ? CHALLENGE_TITLE : kind == ToastKind.SIGNATURE ? UiRamp.GOLD[0] : HudPaint.INK;
+        int paper = kind == ToastKind.CHALLENGE ? ToneRule.toned(CHALLENGE_PAPER) : HudPaint.paper();
+        int title = kind == ToastKind.CHALLENGE ? ToneRule.toned(CHALLENGE_TITLE) : kind == ToastKind.SIGNATURE ? UiRamp.gold(0) : HudPaint.ink();
         if (theme == null) {
-            int edge = kind == ToastKind.SIGNATURE ? UiRamp.GOLD[0] : HudPaint.PAPER_EDGE;
-            int accent = kind == ToastKind.SIGNATURE ? UiRamp.GOLD[1] : HudPaint.INK_MUTED;
-            return new ToastLook(paper, edge, PLAIN_STUD, PLAIN_STUD, UiRamp.PAGE[2], accent, accent, title, token, kind);
+            int edge = kind == ToastKind.SIGNATURE ? UiRamp.gold(0) : HudPaint.paperEdge();
+            int accent = kind == ToastKind.SIGNATURE ? UiRamp.gold(1) : HudPaint.inkMuted();
+            return new ToastLook(paper, edge, PLAIN_STUD, PLAIN_STUD, UiRamp.page(2), accent, accent, title, token, kind);
         }
         ThemeKit lead = theme.lead();
         ThemeKit partner = theme.mutated() ? theme.partner() : lead;
         if (kind != ToastKind.CHALLENGE) {
-            paper = washed(HudPaint.mix(lead.color('4'), partner.color('4'), 0.5));
+            paper = washed(HudPaint.mix(lead.wash(), partner.wash(), 0.5));
         }
-        int edge = kind == ToastKind.SIGNATURE ? UiRamp.GOLD[0] : lead.color('k');
-        int leftAccent = kind == ToastKind.SIGNATURE ? UiRamp.GOLD[1] : accent(lead, paper);
-        int rightAccent = kind == ToastKind.SIGNATURE ? UiRamp.GOLD[1] : accent(partner, paper);
+        int edge = kind == ToastKind.SIGNATURE ? UiRamp.gold(0) : lead.color('k');
+        int leftAccent = kind == ToastKind.SIGNATURE ? UiRamp.gold(1) : accent(lead, paper);
+        int rightAccent = kind == ToastKind.SIGNATURE ? UiRamp.gold(1) : accent(partner, paper);
         return new ToastLook(paper, edge, stud(lead), stud(partner), lead.color('w'), leftAccent, rightAccent, title, token, kind);
     }
 
     /** Parchment moved toward {@code page} as far as {@link #WASH}, but no further than body ink still reads on it. */
     static int washed(int page) {
         for (double wash = WASH; wash > 0.0; wash -= WASH_STEP) {
-            int paper = HudPaint.mix(HudPaint.PAPER, HudPaint.opaque(page) & 0xFFFFFF | HudPaint.PAPER & 0xFF000000, wash);
-            if (UiContrast.ratio(HudPaint.INK_MUTED, HudPaint.opaque(paper)) >= UiContrast.TEXT) {
+            int paper = HudPaint.mix(HudPaint.paper(), HudPaint.opaque(page) & 0xFFFFFF | HudPaint.paper() & 0xFF000000, wash);
+            if (UiContrast.ratio(HudPaint.inkMuted(), HudPaint.opaque(paper)) >= UiContrast.TEXT) {
                 return paper;
             }
         }
-        return HudPaint.PAPER;
+        return HudPaint.paper();
     }
 
     private static int accent(ThemeKit kit, int paper) {
-        return UiContrast.darkenFor(HudPaint.opaque(kit.color('p')), HudPaint.opaque(paper), UiContrast.GRAPHIC);
+        return UiContrast.against(HudPaint.opaque(kit.color('p')), HudPaint.opaque(paper), UiContrast.GRAPHIC);
     }
 
     private static int[] stud(ThemeKit kit) {

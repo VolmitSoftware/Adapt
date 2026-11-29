@@ -1,8 +1,12 @@
 package art.arcane.adapt.pack.screen;
 
+import art.arcane.adapt.client.theme.SkillInk;
 import art.arcane.adapt.client.protocol.Route;
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.PlayerView;
+import art.arcane.adapt.client.view.PreferenceOwner;
+import art.arcane.adapt.client.view.PreferenceView;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.client.view.XpGuideView;
@@ -12,7 +16,6 @@ import art.arcane.adapt.pack.layout.Card;
 import art.arcane.adapt.pack.layout.PackArt;
 import art.arcane.adapt.pack.layout.TextSpec;
 import art.arcane.adapt.pack.text.LegacyText;
-import art.arcane.adapt.pack.text.PackInk;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuClick;
@@ -65,7 +68,7 @@ final class PackSkillsScreen {
       Seat shown = skills.get(index);
       seat(frame, page, seats.get(seat), shown.skill(), shown.started());
       nameSpecs.add(seats.get(seat).text("name"));
-      names.add(PackLabels.coloured(shown.started() ? PackInk.of(shown.skill().color()) : PackLabels.MUTED, shown.skill().name()));
+      names.add(PackLabels.coloured(shown.started() ? SkillInk.of(shown.skill().color()) : PackLabels.MUTED, shown.skill().name()));
     }
     page.names(nameSpecs, names);
     String search = state.search.isEmpty() ? AdaptLanguage.text(GuiMessages.PACK_SEARCH) : state.search;
@@ -88,8 +91,53 @@ final class PackSkillsScreen {
     if (skills.isEmpty()) {
       page.text("empty", AdaptLanguage.text(state.search.isEmpty() ? GuiMessages.NO_SKILLS_AVAILABLE : GuiMessages.PACK_NO_MATCHES));
     }
+    for (PreferenceView preference : catalog.catalog().preferences()) {
+      if (preference.id().equals(PlayerView.DARK_MODE.preferenceId())) {
+        darkMode(page, frame, preference);
+      } else {
+        playerSwitch(page, frame, preference);
+      }
+    }
     page.foot(null, current, pages, (int target) -> screens.page(viewer, target), List.of());
     return page.build();
+  }
+
+  /** A player-wide on/off preference in the foot's switch slot; read-only while the server sets it. */
+  private static void playerSwitch(PageBuilder page, PackFrame frame, PreferenceView preference) {
+    PlayerRef viewer = frame.viewer();
+    boolean on = PackSkillScreen.ON.equals(CatalogIndex.preference(frame.player(), PreferenceOwner.PLAYER, "", preference));
+    List<String> lore = new ArrayList<>();
+    lore.add(PackLabels.GREY + AdaptLanguage.text(on ? GuiMessages.PACK_ON : GuiMessages.PACK_OFF));
+    if (!preference.playerEditable()) {
+      lore.add(PackLabels.GREY + AdaptLanguage.text(GuiMessages.PREFERENCE_SERVER_CONTROLLED));
+    }
+    page.control(page.layout().slot("switch"), PageBuilder.named(LegacyText.plain(preference.label()), lore),
+        (MenuClick click) -> {
+          if (preference.playerEditable()) {
+            frame.screens().preference(viewer, PreferenceOwner.PLAYER, "", preference.id(),
+                on ? PackSkillScreen.OFF : PackSkillScreen.ON);
+          }
+        },
+        on ? PackArt.CHECK_ON : PackArt.CHECK);
+  }
+
+  /** The dark mode switch in the foot's theme slot: the moon on a button, pressed while the page is dark. */
+  private static void darkMode(PageBuilder page, PackFrame frame, PreferenceView preference) {
+    PlayerRef viewer = frame.viewer();
+    boolean dark = frame.player().tone() == PageTone.DARK;
+    List<String> lore = new ArrayList<>();
+    lore.add(PackLabels.GREY + AdaptLanguage.text(dark ? GuiMessages.PACK_ON : GuiMessages.PACK_OFF));
+    if (!preference.playerEditable()) {
+      lore.add(PackLabels.GREY + AdaptLanguage.text(GuiMessages.PREFERENCE_SERVER_CONTROLLED));
+    }
+    page.control(page.layout().slot("theme"), PageBuilder.named(LegacyText.plain(preference.label()), lore),
+        (MenuClick click) -> {
+          if (preference.playerEditable()) {
+            frame.screens().preference(viewer, PreferenceOwner.PLAYER, "", preference.id(),
+                (dark ? PageTone.LIGHT : PageTone.DARK).name());
+          }
+        },
+        dark ? PackArt.DARK_MODE_ON : PackArt.DARK_MODE);
   }
 
   private static void seat(PackFrame frame, PageBuilder page, Card card, SkillView skill, boolean on) {
@@ -97,12 +145,12 @@ final class PackSkillsScreen {
     PlayerRef viewer = frame.viewer();
     SkillLineView line = CatalogIndex.line(frame.player(), skill.id());
     int level = line == null ? 0 : line.level();
-    MenuIcon icon = PageBuilder.icon(skill.icon(), PackLabels.coloured(PackInk.of(skill.color()), skill.name()), lore(frame, skill, line));
+    MenuIcon icon = PageBuilder.icon(skill.icon(), PackLabels.coloured(SkillInk.of(skill.color()), skill.name()), lore(frame, skill, line));
     page.group(card.cells(), icon, (MenuClick click) -> screens.route(viewer, new Route.Skill(skill.id())),
         page.resources().icon(skill.icon(), KIT, !on));
     page.text(card.text("level"), PackLabels.coloured(on ? PackLabels.INK : PackLabels.FAINT,
         AdaptLanguage.text(GuiMessages.PACK_LV, trusted("level", level))));
-    page.bar(card.bar(PackArt.XP), on && line != null ? line.progress() : 0D, PackInk.of(skill.color()));
+    page.bar(card.bar(PackArt.XP), on && line != null ? line.progress() : 0D, SkillInk.of(skill.color()));
   }
 
   private static List<Seat> matching(List<Seat> seats, String search) {

@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -91,7 +92,7 @@ public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
   }
 
   private void shredFx(LivingRef target) {
-    fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT)
+    fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, null)
         .dustRing(SUNDER_ORANGE, 0.7D, 10, 1.0F)
         .particle(Particles.CRIT, 6, 0D, 0D, 0D, 0.25D, 0.05D)
         .sound(Sounds.ITEM_SHIELD_BREAK, 0.5F, 1.2F);

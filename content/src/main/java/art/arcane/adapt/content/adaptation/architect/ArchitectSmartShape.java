@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -149,14 +150,14 @@ public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Co
         }
       }
       if (options <= 0) {
-        fx(target.location().add(0.5, 0.5, 0.5), FxPriority.TRANSITION)
+        fx(target.location().add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
             .sound(Sounds.BLOCK_WOODEN_BUTTON_CLICK_OFF, 0.25f, 0.9f);
         return;
       }
 
       target.setState(rotation.state(), true);
       e.setCancelled(true);
-      fx(target.location().add(0.5, 0.5, 0.5), FxPriority.GAMEPLAY)
+      fx(target.location().add(0.5, 0.5, 0.5), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
           .ring(Particles.CRIT, 0.55D, 8, 0.3D)
           .chord(Sounds.ITEM_AXE_STRIP, 0.45f, 1.8f, Sounds.BLOCK_WOODEN_BUTTON_CLICK_ON, 0.4f, 1.6f);
       xp(p, Math.max(getConfig().minXpPerRotate, options * getConfig().xpPerOrientationOption));

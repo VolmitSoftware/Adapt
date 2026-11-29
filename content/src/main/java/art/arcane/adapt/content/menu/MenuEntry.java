@@ -35,6 +35,9 @@ public final class MenuEntry {
   private @Nullable MenuHint hint;
   private @Nullable MenuRole role;
   private String value = "";
+  private String section = "";
+  private @Nullable Double progress;
+  private @Nullable String label;
 
   private MenuEntry(Id material, @Nullable ItemRef item) {
     this.material = material;
@@ -90,6 +93,24 @@ public final class MenuEntry {
     return this;
   }
 
+  /** The name native and book pages show instead of the chest name, for chest names that carry chest-only markers. */
+  public MenuEntry nativeName(@Nullable String text) {
+    this.label = text;
+    return this;
+  }
+
+  /** The heading native lists group this entry under; entries sharing a heading sit together in slot order. */
+  public MenuEntry section(@Nullable String text) {
+    this.section = text == null ? "" : text;
+    return this;
+  }
+
+  /** A bar under the entry on native clients, filled {@code fraction} (0 to 1); null for none. */
+  public MenuEntry progress(@Nullable Double fraction) {
+    this.progress = fraction;
+    return this;
+  }
+
   public MenuEntry on(ClickKind kind, MenuAction action) {
     actions.put(kind, action);
     return this;
@@ -139,10 +160,10 @@ public final class MenuEntry {
     for (ClickKind kind : actions.keySet()) {
       labels.put(kind, actionLabels.getOrDefault(kind, ""));
     }
-    if (role == null && value.isEmpty() && labels.isEmpty()) {
+    if (role == null && value.isEmpty() && section.isEmpty() && progress == null && labels.isEmpty() && label == null) {
       return MenuMeta.NONE;
     }
-    return MenuMeta.role(role).withValue(value).withActions(labels);
+    return MenuMeta.role(role).withLabel(label).withValue(value).withSection(section).withProgress(progress).withActions(labels);
   }
 
   private void wrap(String line) {

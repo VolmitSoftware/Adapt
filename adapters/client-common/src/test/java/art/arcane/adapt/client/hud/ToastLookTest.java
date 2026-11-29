@@ -57,8 +57,8 @@ class ToastLookTest {
     @Test
     void aToastWithoutASkillWearsTheBooksLeather() {
         ToastLook look = ToastLook.of(ToastKind.KNOWLEDGE, null);
-        assertEquals(HudPaint.PAPER, look.paper);
-        assertEquals(HudPaint.PAPER_EDGE, look.edge);
+        assertEquals(HudPaint.paper(), look.paper);
+        assertEquals(HudPaint.paperEdge(), look.edge);
         assertSame(look.leftStud, look.rightStud);
         assertEquals(UiTome.Token.PLAIN, look.token);
         assertFalse(look.gilt || look.sheen || look.divider);
@@ -74,9 +74,9 @@ class ToastLookTest {
             assertArrayEquals(stud(theme.lead()), look.leftStud, skill);
             assertArrayEquals(stud(theme.lead()), look.rightStud, skill);
             assertEquals(look.leftAccent, look.rightAccent, skill);
-            assertEquals(HudPaint.PAPER >>> 24, look.paper >>> 24, skill);
-            assertTrue(UiContrast.ratio(HudPaint.INK_MUTED, HudPaint.opaque(look.paper)) >= UiContrast.TEXT, skill);
-            assertTrue(UiContrast.ratio(HudPaint.INK, HudPaint.opaque(look.paper)) >= UiContrast.TEXT, skill);
+            assertEquals(HudPaint.paper() >>> 24, look.paper >>> 24, skill);
+            assertTrue(UiContrast.ratio(HudPaint.inkMuted(), HudPaint.opaque(look.paper)) >= UiContrast.TEXT, skill);
+            assertTrue(UiContrast.ratio(HudPaint.ink(), HudPaint.opaque(look.paper)) >= UiContrast.TEXT, skill);
             assertTrue(UiContrast.ratio(look.leftAccent, HudPaint.opaque(look.paper)) >= UiContrast.GRAPHIC, skill);
             assertEquals(UiTome.Token.LEARNED, look.token);
         }
@@ -114,7 +114,7 @@ class ToastLookTest {
         assertEquals(ToastLook.CHALLENGE_TITLE, challenge.title);
         ToastLook knowledge = ToastLook.of(ToastKind.KNOWLEDGE, theme);
         assertEquals(UiTome.Token.PLAIN, knowledge.token);
-        assertEquals(HudPaint.INK, knowledge.title);
+        assertEquals(HudPaint.ink(), knowledge.title);
         assertTrue(UiContrast.ratio(UiRamp.GOLD[0], HudPaint.opaque(signature.paper)) >= UiContrast.TEXT);
     }
 
@@ -140,7 +140,7 @@ class ToastLookTest {
         assertEquals(3, shown.size());
         assertNotNull(shown.get(0).look);
         assertEquals(theme("agility").lead().color('k'), shown.get(0).look.edge);
-        assertEquals(HudPaint.PAPER_EDGE, shown.get(1).look.edge);
+        assertEquals(HudPaint.paperEdge(), shown.get(1).look.edge);
         assertEquals("ranged", shown.get(2).lookTheme.lead().skill());
         assertEquals("stealth", shown.get(2).lookTheme.partner().skill());
         assertArrayEquals(stud(theme("stealth").lead()), shown.get(2).look.rightStud);

@@ -125,6 +125,28 @@ class PackHostTest {
   }
 
   @Test
+  void aLoopbackBindWithoutPublicUrlAdvertisesAPrivateAddress() throws Exception {
+    host = PackHost.serve("127.0.0.1", 0, "", clock::get);
+
+    assertThat(host.advertisesPrivateAddress()).isTrue();
+    assertThat(host.advertised()).isEqualTo("http://127.0.0.1:" + host.port());
+  }
+
+  @Test
+  void aPublicUrlIsNeverTreatedAsPrivate() throws Exception {
+    host = PackHost.serve("127.0.0.1", 0, "http://192.168.1.5:8164", clock::get);
+
+    assertThat(host.advertisesPrivateAddress()).isFalse();
+  }
+
+  @Test
+  void anExternalHostIsNeverTreatedAsPrivate() {
+    host = PackHost.external("http://10.0.0.2/adapt-{sha1}.zip");
+
+    assertThat(host.advertisesPrivateAddress()).isFalse();
+  }
+
+  @Test
   void stopFreesThePort() throws Exception {
     host = PackHost.serve("127.0.0.1", 0, "", clock::get);
     String url = host.publish(TestPacks.pack("a"));

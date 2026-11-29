@@ -1,0 +1,199 @@
+{
+  "adapt:herbalism/upgrade/harvest_moon": {
+    "set": "herbalism-wheat",
+    "level": 3,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill herbalism 30 player={actor}",
+      "adapt claim-skill unarmed 30 player={actor}",
+      "adaptqa demo mutate {actor} herbalism unarmed",
+      "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.5,
+          -1.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 80
+      }
+    ],
+    "expect": {
+      "visual": "One hoe click harvests and replants the whole wheat field."
+    },
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "herbalism.harvest-moon.crops-harvested"
+        ],
+        "op": "delta>=",
+        "value": 20,
+        "text": "one hoe click sweeps the whole field of ripe wheat"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "herbalism.harvest-moon.bonus-yields"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the sweep drops a lucky extra among the harvested crops"
+      }
+    ]
+  },
+  "adapt:herbalism/upgrade/wildgrowth": {
+    "set": "herbalism-farmland",
+    "level": 3,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill herbalism 30 player={actor}",
+      "adapt claim-skill unarmed 30 player={actor}",
+      "adaptqa demo mutate {actor} herbalism unarmed",
+      "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3"
+    ],
+    "pre": [
+      "execute at {actor} run gamerule random_tick_speed 0"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 30
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "command",
+        "text": "item replace entity {actor} weapon.mainhand with minecraft:wheat_seeds 64"
+      },
+      {
+        "verb": "wait",
+        "ticks": 180
+      }
+    ],
+    "expect": {
+      "visual": "Seeds from the hotbar plant themselves on the empty farmland and the crops ripen."
+    },
+    "maxTicks": 260,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "herbalism.wildgrowth.seeds-planted"
+        ],
+        "op": "delta>=",
+        "value": 5,
+        "text": "the held seeds plant themselves on the empty farmland around the player"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "herbalism.wildgrowth.blocks-grown"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the aura ripens the crops that were just planted"
+      }
+    ]
+  },
+  "adapt:herbalism/upgrade/iron_stomach": {
+    "set": "arena",
+    "level": 3,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill herbalism 30 player={actor}",
+      "adapt claim-skill unarmed 30 player={actor}",
+      "adaptqa demo mutate {actor} herbalism unarmed",
+      "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:apple 4"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 20
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "command",
+        "text": "damage {actor} 6 minecraft:fall"
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "use"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      }
+    ],
+    "expect": {
+      "visual": "A fall costs food before health, then an apple fills the hunger bar twice over."
+    },
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "herbalism.iron-stomach.damage-absorbed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "fall damage, which Hungry Shield alone does not cover, is paid from hunger"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "herbalism.iron-stomach.bonus-food"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the apple adds its food value again"
+      }
+    ]
+  }
+}

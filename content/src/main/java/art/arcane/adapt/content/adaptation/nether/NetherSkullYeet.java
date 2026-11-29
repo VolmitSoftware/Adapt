@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -153,7 +154,7 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
 
         boolean longBomb = isLongBomb(p.location(), dead.location(), 40D);
         Loc at = dead.location().add(0D, 0.5D, 0D);
-        FxEmitter emit = fx(at, FxPriority.COMBAT)
+        FxEmitter emit = fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, p)
             .particle(Particles.SMOKE, 8, 0D, 0D, 0D, 0.4D, 0.02D)
             .ring(Particles.SOUL, longBomb ? 2.5D : 1.5D, longBomb ? 20 : 12, 0.2D)
             .sound(Sounds.ENTITY_WITHER_HURT, 0.6F, 1.1F);
@@ -178,19 +179,19 @@ public class NetherSkullYeet extends SimpleAdaptation<NetherSkullYeet.Config> {
 
 
   static void tossDeniedFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.eyeLocation(), FxPriority.TRANSITION)
+    Fx.now(owner, p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .particle(Particles.SMOKE, 3, 0D, 0D, 0D, 0.1D, 0.0D)
         .sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.6F, 0.8F);
   }
 
-  static void tossFx(Adaptation<?> owner, Loc spawn, Vec3 dir, EntityRef skull) {
-    Fx.now(owner, spawn, FxPriority.GAMEPLAY)
+  static void tossFx(Adaptation<?> owner, PlayerRef p, Loc spawn, Vec3 dir, EntityRef skull) {
+    Fx.now(owner, spawn, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .trail(Particles.FLAME, dir.x(), dir.y(), dir.z(), 1.4D, 6)
         .trail(Particles.SMOKE, dir.x(), dir.y(), dir.z(), 1.1D, 6)
         .particle(Particles.SOUL, 4, 0D, 0D, 0D, 0.1D, 0.02D)
         .chord(Sounds.ENTITY_WITHER_SHOOT, 1.0F, 1.0F, Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.4F, 1.3F);
     if (skull != null) {
-      FxTimeline.follow(owner, skull)
+      FxTimeline.follow(owner, skull, FxKind.AESTHETIC, p)
           .duration(60)
           .priority(FxPriority.TRAIL)
           .cullRadius(48)

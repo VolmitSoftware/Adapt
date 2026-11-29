@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.crafting.upgraded;
 
 import art.arcane.adapt.api.internal.HostMenus;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.engine.platform.EngineRecipeView;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.api.mutation.MutationTool;
@@ -23,6 +24,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuClick;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.recipe.RecipeChoice;
@@ -108,8 +110,46 @@ class ArtisansLedgerTest {
 
     open();
 
-    assertThat(menus.menu.size()).isEqualTo(9);
+    assertThat(menus.menu.size()).isEqualTo(18);
     assertThat(menus.menu.buttons()).hasSize(8);
+    assertThat(menus.menu.skin().kit()).isEqualTo("crafting");
+    assertThat(menus.menu.skin().labels()).singleElement().satisfies((MenuSkin.Label label) -> assertThat(label.row()).isEqualTo(1));
+  }
+
+  @Test
+  void theFilledCountReadsSingularForOnePage() {
+    assertThat(Text.key("adapt.tool.crafting.artisans_ledger.filled").with("pages", 1).resolve()).isEqualTo("1 page filled");
+    assertThat(Text.key("adapt.tool.crafting.artisans_ledger.filled").with("pages", 2).resolve()).isEqualTo("2 pages filled");
+  }
+
+  @Test
+  void storingAPageNeitherTakesNorCopiesTheCursorItem() {
+    mutate(1);
+    open();
+    FakeItem held = new FakeItem(STICK, 3);
+    player.inventory().setCursor(held);
+
+    click(0, ClickKind.LEFT);
+    click(0, ClickKind.SHIFT_LEFT);
+
+    assertThat(player.inventory().cursor().type()).isEqualTo(STICK);
+    assertThat(player.inventory().cursor().amount()).isEqualTo(3);
+    assertThat(count(STICK)).isZero();
+    assertThat(menus.menu.button(0).icon().amount()).isEqualTo(1);
+  }
+
+  @Test
+  void pagesAreSocketsUntilFilledThenShowWhetherTheyCanCraft() {
+    mutate(1);
+    player.inventory().setItem(5, new FakeItem(PLANKS, 3));
+    store(0, STICK);
+    player.inventory().setItem(5, FakeItem.empty());
+    open();
+
+    MenuSkin skin = menus.menu.skin();
+    assertThat(skin.cell(0, menus.menu.button(0)).tone()).isEqualTo(MenuSkin.Tone.WARNING);
+    assertThat(skin.cell(2, menus.menu.button(2)).role()).isEqualTo(MenuSkin.Role.SOCKET);
+    assertThat(menus.menu.freePlayerInventory()).isTrue();
   }
 
   @Test

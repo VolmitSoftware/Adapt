@@ -66,19 +66,19 @@ public class Gravekeeper extends SkillUpgrade<Gravekeeper.Config> {
     if (ExcavationFinds.isTreasureBlock(type) && random.nextDouble() < getTreasureChance(level)) {
       ExcavationLoot.Roll roll = treasure.roll(getConfig().treasureTable, random);
       if (roll != null) {
-        ExcavationFinds.unearthTreasure(this, center, roll);
+        ExcavationFinds.unearthTreasure(this, p, center, roll);
         finds++;
       }
     }
     if (ExcavationFinds.isGraveSoil(type) && random.nextDouble() < getBoneChance(level)) {
       ExcavationLoot.Roll roll = bones.roll(getConfig().boneTable, random);
       if (roll != null) {
-        ExcavationFinds.unearthBones(this, center, roll);
+        ExcavationFinds.unearthBones(this, p, center, roll);
         finds++;
       }
     }
     if (ExcavationFinds.isMudlarkBlock(type) && random.nextDouble() < getBonusChance(level)) {
-      ExcavationFinds.dropMudlarkBonus(this, center, ExcavationFinds.mudlarkBonus(type));
+      ExcavationFinds.dropMudlarkBonus(this, p, center, ExcavationFinds.mudlarkBonus(type));
       finds++;
     }
 

@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.nether;
 
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.adaptation.PlayerStateRegistry;
@@ -215,7 +216,7 @@ class NetherWitherResistFeedbackTest extends AdaptTestBase {
             doAnswer(invocation -> {
                 feedbackCount++;
                 return emitter;
-            }).when(runtime).fx(any(Loc.class), any(FxPriority.class));
+            }).when(runtime).fx(any(Loc.class), any(FxPriority.class), any(FxKind.class), any());
         }
 
         private void onEntityDamage(EntityDamageEvent event) {

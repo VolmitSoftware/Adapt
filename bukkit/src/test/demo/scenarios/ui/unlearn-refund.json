@@ -1,0 +1,40 @@
+{
+  "set": "arena",
+  "level": 0,
+  "grants": ["adapt mutation-reset player={actor}", "adapt clear knowledge player={actor}", "adapt claim-skill axes 0 player={actor}", "adapt claim-skill axes 30 player={actor}", "adaptqa demo learn {actor} adapt:axe/bark_hide 3"],
+  "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
+  "expect": {"visual": "On the Bark Hide page the refund chip shows what an unlearn gives back, two unlearns take the adaptation from level III to I, and the knowledge chip rises with each refund."},
+  "maxTicks": 700,
+  "beats": [
+    {"verb": "wait", "ticks": 15},
+    {"verb": "keybind", "name": "key.adapt.open_skills"},
+    {"verb": "waitUi", "screen": "adapt-skills", "timeout": 60},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "point", "widget": "skill:adapt:axes", "ticks": 12},
+    {"verb": "wait", "ticks": 8},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "waitUi", "screen": "adapt-skill", "timeout": 60},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "point", "widget": "adaptation:adapt:axe/bark_hide", "ticks": 12},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "waitUi", "screen": "adapt-adaptation", "timeout": 60},
+    {"verb": "wait", "ticks": 30},
+    {"verb": "point", "widget": "stat:refund", "ticks": 10},
+    {"verb": "wait", "ticks": 30},
+    {"verb": "point", "widget": "unlearn", "ticks": 10},
+    {"verb": "wait", "ticks": 25},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "wait", "ticks": 45},
+    {"verb": "point", "widget": "stat:knowledge", "ticks": 10},
+    {"verb": "wait", "ticks": 25},
+    {"verb": "point", "widget": "unlearn", "ticks": 10},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "wait", "ticks": 60}
+  ],
+  "assert": [
+    {"probe": "snapshot", "path": ["learned", "adapt:axe/bark_hide"], "op": "after==", "value": 1, "text": "two unlearns leave Bark Hide at level I"},
+    {"probe": "ui", "path": ["state", "level"], "op": "after==", "value": "1", "text": "the adaptation page shows level 1"}
+  ]
+}

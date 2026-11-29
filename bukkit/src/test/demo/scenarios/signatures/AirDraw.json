@@ -1,0 +1,60 @@
+{
+  "set": "arena",
+  "level": 3,
+  "pre": [
+    "item replace entity {actor} weapon.mainhand with minecraft:bow",
+    "give {actor} minecraft:arrow 16"
+  ],
+  "prelude": [
+    {
+      "verb": "lookAt",
+      "offset": [
+        0.5,
+        0.0,
+        -6.0
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 20
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "command",
+      "text": "execute at {actor} run tp {actor} ~ ~14 ~"
+    },
+    {
+      "verb": "wait",
+      "ticks": 3
+    },
+    {
+      "verb": "press",
+      "hold": [
+        "use"
+      ],
+      "ticks": 16
+    },
+    {
+      "verb": "wait",
+      "ticks": 90
+    }
+  ],
+  "expect": {
+    "visual": "Drawing a bow while dropping from height, the player hangs in the air and looses a half-drawn arrow that flies fully drawn and crits."
+  },
+  "maxTicks": 260,
+  "assert": [
+    {
+      "probe": "command",
+      "command": "execute at {actor} if entity @e[type=minecraft:arrow,distance=..80,nbt={crit:1b}]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the arrow loosed from a three-quarter draw in the air is a crit arrow, which only a full draw gives without the signature"
+    }
+  ]
+}

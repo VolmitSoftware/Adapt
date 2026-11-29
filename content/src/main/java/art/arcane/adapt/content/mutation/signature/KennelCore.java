@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -157,8 +158,8 @@ public final class KennelCore extends Signature<KennelCore.Config> {
         if (animal.health() < animal.maxHealth()) {
           double amount = heal(level);
           AdaptApi.scheduler().runEntity(animal, () -> {
-            TameRegeneration.heal(this, animal, amount);
-            fx(animal.location().add(0, animal.height(), 0), FxPriority.GAMEPLAY).burst(Particles.HEART, 2, 0.3D);
+            TameRegeneration.heal(this, owner, animal, amount);
+            fx(animal.location().add(0, animal.height(), 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner).burst(Particles.HEART, 2, 0.3D);
           });
           left--;
         }

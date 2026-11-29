@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.taming;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 
 /** Heals a pet up to its maximum health with the regeneration hearts. */
 public final class TameRegeneration {
@@ -10,7 +11,7 @@ public final class TameRegeneration {
   }
 
   /** Heals {@code pet} by up to {@code requestedHealing} on its own thread and returns the health restored. */
-  public static double heal(Adaptation<?> owner, LivingRef pet, double requestedHealing) {
+  public static double heal(Adaptation<?> owner, PlayerRef cause, LivingRef pet, double requestedHealing) {
     double currentHealth = pet.health();
     double maxHealth = pet.hasAttribute(Attributes.MAX_HEALTH) ? pet.attributeValue(Attributes.MAX_HEALTH) : currentHealth;
     double actualHealing = actualHealing(currentHealth, maxHealth, requestedHealing);
@@ -19,7 +20,7 @@ public final class TameRegeneration {
     }
 
     pet.setHealth(currentHealth + actualHealing);
-    TamingHealthRegeneration.regenerationFx(owner, pet, actualHealing);
+    TamingHealthRegeneration.regenerationFx(owner, cause, pet, actualHealing);
     return actualHealing;
   }
 

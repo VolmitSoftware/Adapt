@@ -10,6 +10,8 @@ import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.engine.mutation.upgrade.Lending;
+import art.arcane.adapt.engine.preference.AestheticEffects;
+import art.arcane.adapt.engine.preference.DarkMode;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillMenus;
@@ -76,6 +78,9 @@ public final class PlayerViews {
         }
       }
     }
+    preferences.add(new PreferenceValue(new PreferenceKey(PreferenceOwner.PLAYER, "", AestheticEffects.PREFERENCE.id()),
+        AestheticEffects.resolve(data).name()));
+    preferences.add(new PreferenceValue(new PreferenceKey(PreferenceOwner.PLAYER, "", DarkMode.ID), DarkMode.SETTING.resolve(data).name()));
     preferences.sort(Comparator.comparing(PreferenceValue::key));
     PlayerRef ref = player.getPlayer();
     PlayerAccess access = ref == null ? PlayerAccess.NONE
@@ -92,7 +97,7 @@ public final class PlayerViews {
   }
 
   /**
-   * A cheap stamp of the stored numbers a view is built from: master xp, wisdom, effects, region power bonus, and each
+   * A cheap stamp of the stored numbers a view is built from: master xp, wisdom, region power bonus, and each
    * skill line's xp, knowledge and paid adaptation levels. Equal data gives an equal stamp. Preferences, permissions
    * and config are not covered.
    */
@@ -100,7 +105,6 @@ public final class PlayerViews {
     long stamp = Double.doubleToLongBits(data.getMasterXp());
     stamp = 31L * stamp + data.getWisdom();
     stamp = 31L * stamp + data.getRegionPowerBonus();
-    stamp = 31L * stamp + (data.isEffectsEnabled() ? 1L : 0L);
     for (Map.Entry<String, PlayerSkillLine> entry : data.getSkillLines().entrySet()) {
       PlayerSkillLine line = entry.getValue();
       if (line == null) {
@@ -156,8 +160,7 @@ public final class PlayerViews {
   private static PlayerHeader header(PlayerData data) {
     double exact = XP.getLevelForXp(data.getMasterXp());
     double progress = Math.min(1D, Math.max(0D, exact - Math.floor(exact)));
-    return new PlayerHeader(data.getLevel(), progress, data.getUsedPower(), data.getMaxPower(), data.getWisdom(),
-        data.isEffectsEnabled());
+    return new PlayerHeader(data.getLevel(), progress, data.getUsedPower(), data.getMaxPower(), data.getWisdom());
   }
 
   private static int paidLevel(PlayerSkillLine line, String adaptationId) {

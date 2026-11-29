@@ -1,0 +1,244 @@
+{
+  "adapt:seaborne/upgrade/leviathan": {
+    "set": "seaborne-swim",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill seaborne 30 player={actor}",
+      "adapt claim-skill pickaxe 30 player={actor}",
+      "adaptqa demo mutate {actor} seaborne pickaxe",
+      "adaptqa demo learn {actor} adapt:seaborne/upgrade/leviathan 5"
+    ],
+    "pre": [
+      "execute at {actor} run tp {actor} ~ ~3 ~2"
+    ],
+    "prelude": [
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 60
+      },
+      {
+        "verb": "wait",
+        "ticks": 70
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      }
+    ],
+    "expect": {
+      "visual": "The swimmer glides through the pool faster than normal and regenerates while wet."
+    },
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "data get entity {actor} active_effects",
+        "op": "match",
+        "value": "minecraft:regeneration",
+        "text": "swimming wet grants Regeneration from the upgrade"
+      },
+      {
+        "probe": "command",
+        "command": "attribute {actor} minecraft:water_movement_efficiency get",
+        "op": "match",
+        "value": " is (0\\.[4-9]|[1-9])",
+        "text": "the swim boost raises water movement efficiency"
+      }
+    ]
+  },
+  "adapt:seaborne/upgrade/maelstrom": {
+    "set": "seaborne-swim",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill seaborne 30 player={actor}",
+      "adapt claim-skill pickaxe 30 player={actor}",
+      "adaptqa demo mutate {actor} seaborne pickaxe",
+      "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 5"
+    ],
+    "pre": [
+      "execute at {actor} run tp {actor} ~ ~3 ~2",
+      "give {actor} minecraft:trident 1"
+    ],
+    "prelude": [
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 24
+      },
+      {
+        "verb": "wait",
+        "ticks": 16
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint",
+          "sneak"
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "off": [
+          "sneak"
+        ],
+        "ticks": 20
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 50
+      }
+    ],
+    "expect": {
+      "visual": "A sneak jet and a trident swing each shove the swimmer forward through the water."
+    },
+    "maxTicks": 180,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "seaborne.maelstrom.jets"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the swimming sneak fires a jet from the shared charge pool"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "seaborne.maelstrom.surges"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the trident swing in water fires a surge"
+      }
+    ]
+  },
+  "adapt:seaborne/upgrade/deep_fortune": {
+    "set": "seaborne-pool",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill seaborne 30 player={actor}",
+      "adapt claim-skill pickaxe 30 player={actor}",
+      "adaptqa demo mutate {actor} seaborne pickaxe",
+      "adaptqa demo learn {actor} adapt:seaborne/upgrade/deep_fortune 5"
+    ],
+    "pre": [
+      "give {actor} minecraft:fishing_rod 1"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 35
+      }
+    ],
+    "beats": [
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 60
+      },
+      {
+        "verb": "wait",
+        "ticks": 200
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 20
+      }
+    ],
+    "expect": {
+      "visual": "The angler casts into the pool with the upgrade's luck active."
+    },
+    "maxTicks": 300,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "attribute {actor} minecraft:luck get",
+        "op": "match",
+        "value": " is [1-9]",
+        "text": "the upgrade adds luck to every catch roll"
+      }
+    ]
+  }
+}

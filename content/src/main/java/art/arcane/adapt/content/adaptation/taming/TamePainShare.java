@@ -41,14 +41,14 @@ public final class TamePainShare {
     }
     double[] shares = damageShares(requestedTransfer, capacities);
     Loc ownerChest = player.location().add(0, 1, 0);
-    double transferred = applyShares(pets, shares, ownerChest);
+    double transferred = applyShares(player, pets, shares, ownerChest);
     if (transferred <= MINIMUM_TRANSFER) {
       return transferred;
     }
 
     if (redirectFx.isReady(ownerId, 500L)) {
       redirectFx.mark(ownerId);
-      TamingSharedPain.redirectFx(owner, ownerChest);
+      TamingSharedPain.redirectFx(owner, player, ownerChest);
     }
     return transferred;
   }
@@ -139,7 +139,7 @@ public final class TamePainShare {
     return pets;
   }
 
-  private double applyShares(List<PetTarget> pets, double[] shares, Loc ownerChest) {
+  private double applyShares(PlayerRef player, List<PetTarget> pets, double[] shares, Loc ownerChest) {
     double transferred = 0;
     for (int i = 0; i < pets.size(); i++) {
       double share = shares[i];
@@ -161,7 +161,7 @@ public final class TamePainShare {
       if (redirectFx.isReady(petId, 500L)) {
         redirectFx.mark(petId);
         Loc petChest = pet.location().add(0, 1, 0);
-        TamingSharedPain.petPainFx(owner, petChest, ownerChest);
+        TamingSharedPain.petPainFx(owner, player, petChest, ownerChest);
       }
     }
     return transferred;

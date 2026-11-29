@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -150,7 +151,7 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
 
     e.drops().add(book);
     addStat(killer, "enchanting.arcane-siphon.books-siphoned", 1);
-    siphonFx(victim.location().add(0, 1.0D, 0));
+    siphonFx(killer, victim.location().add(0, 1.0D, 0));
   }
 
   static boolean isEligibleVictim(boolean playerVictim, int activeLevel, int maxLevel) {
@@ -199,8 +200,8 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
     return book;
   }
 
-  private void siphonFx(Loc location) {
-    fx(location, FxPriority.COMBAT)
+  private void siphonFx(PlayerRef killer, Loc location) {
+    fx(location, FxPriority.COMBAT, FxKind.AESTHETIC, killer)
         .helix(Particles.ENCHANT, 0.6D, 1.4D, 4, 0)
         .particle(Particles.CRIT, 4, 0, 0.4D, 0, 0.3D, 0.05D)
         .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.3F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.5F);

@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -137,7 +138,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     ConcurrentLinkedDeque<BlockKey> deque = order.computeIfAbsent(id, unused -> new ConcurrentLinkedDeque<>());
     deque.addLast(block);
     placed.put(block, new DemolitionMark(id, System.currentTimeMillis(), placedItem));
-    fx(e.block().location().add(0.5, 0.5, 0.5), FxPriority.AMBIENT)
+    fx(e.block().location().add(0.5, 0.5, 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
         .burst(Particles.CRIT, 2, 0.1D);
     int cap = trackingCap((int) (getConfig().maxTrackedPerPlayer * Mutations.strength(this, p)));
     while (deque.size() > cap) {
@@ -177,7 +178,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     }
 
     e.setInstaBreak(true);
-    fx(e.block().location().add(0.5, 0.5, 0.5), FxPriority.COMBAT)
+    fx(e.block().location().add(0.5, 0.5, 0.5), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.5f, 0.7f);
   }
 
@@ -212,7 +213,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     e.setExperience(0);
     restitute(p, e.block().location().add(0.5, 0.5, 0.5), restitution);
 
-    fx(e.block().location().add(0.5, 0.5, 0.5), FxPriority.COMBAT)
+    fx(e.block().location().add(0.5, 0.5, 0.5), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .ring(Particles.SCRAPE, 0.8D, 16, 0.2D)
         .dustBurst(new Rgb(255, 120, 40), 6, 0.4D, 1.0F)
         .chord(Sounds.BLOCK_STONE_BREAK, 0.6f, 1.0f, Sounds.BLOCK_ANVIL_LAND, 0.15f, 1.6f);

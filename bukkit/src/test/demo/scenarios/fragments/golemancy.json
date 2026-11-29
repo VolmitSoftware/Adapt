@@ -1,0 +1,282 @@
+{
+  "trigger": {
+    "set": "taming-field",
+    "target": "none",
+    "pre": [
+      "adapt claim-adaptation adapt:golem/animus_binding 5 force=true player={actor}",
+      "adapt claim-adaptation adapt:golem/node_weaving 5 force=true player={actor}",
+      "adapt claim-adaptation adapt:golem/harvester_core 5 force=true player={actor}",
+      "execute at {actor} run gamerule show_advancement_messages false",
+      "adaptqa demo give {actor} 6 node/deposit 2",
+      "adaptqa demo give {actor} 7 node/harvest 3",
+      "execute at {actor} run summon minecraft:snow_golem ~0 ~0 ~-2.5 {Tags:[\"gh\"],Rotation:[0.0f,0.0f],NoAI:1b}",
+      "execute at {actor} run fill ~-2 ~-1 ~-7 ~2 ~-1 ~-5 minecraft:farmland",
+      "execute at {actor} run fill ~-2 ~ ~-7 ~2 ~ ~-5 minecraft:wheat[age=7]",
+      "execute at {actor} run setblock ~-3 ~ ~-2 minecraft:chest",
+      "execute at {actor} run summon minecraft:marker ~-3 ~ ~-2 {Tags:[\"dchest\"]}",
+      "adaptqa demo bind {actor} gh harvester"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 6
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 26
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 128.7,
+        "pitch": 13.5,
+        "ticks": 6
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "slot",
+        "index": 7
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 26
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": -166.0,
+        "pitch": 16.5,
+        "ticks": 6
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run data merge entity @e[type=minecraft:snow_golem,tag=gh,limit=1,sort=nearest] {NoAI:0b}"
+      },
+      {
+        "verb": "wait",
+        "ticks": 120
+      }
+    ],
+    "note": "Unverified: a harvester golem bound by demo bind, Deposit and Harvest nodes placed in the prelude with the sheet's aim values; the trigger fires when the golem finishes its first task (about 6 s, over the 6 s guideline)."
+  },
+  "strike_fight": {
+    "pre": [
+      "adapt claim-adaptation adapt:golem/animus_binding 5 force=true player={actor}",
+      "execute at {actor} run summon minecraft:iron_golem ~7 ~ ~-1 {Tags:[\"gf\"],Rotation:[0.0f,0.0f],PlayerCreated:1b}",
+      "adaptqa demo bind {actor} gf guardian"
+    ],
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "golemancy.golem.damage"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "the commanded golem damages the target"
+      }
+    ],
+    "note": "An awake iron golem 7 blocks east may also aggro the mob by itself, so the stat does not isolate the strike."
+  },
+  "strike_work": {
+    "pre": [
+      "adapt claim-adaptation adapt:golem/animus_binding 5 force=true player={actor}",
+      "execute at {actor} run fill ~-4 ~-1 ~-2 ~-3 ~-1 ~-1 minecraft:farmland",
+      "execute at {actor} run fill ~-4 ~ ~-2 ~-3 ~ ~-1 minecraft:wheat[age=7]",
+      "execute at {actor} run summon minecraft:snow_golem ~-2 ~ ~-1.5 {Tags:[\"gw\"],Rotation:[0.0f,0.0f],NoAI:1b}",
+      "adaptqa demo bind {actor} gw harvester"
+    ],
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "golemancy.mutated.jobs"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "the golem repeats the job on the next mature wheat"
+      }
+    ]
+  },
+  "boon": {
+    "pre": [
+      "adapt claim-adaptation adapt:golem/animus_binding 5 force=true player={actor}",
+      "execute at {actor} run summon minecraft:snow_golem ~-5 ~ ~-4 {Tags:[\"gb\",\"adapt-qa-golemancy-golem\"],Rotation:[0.0f,0.0f],NoAI:1b}",
+      "adaptqa demo bind {actor} gb blank"
+    ],
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "golemancy",
+          "golem",
+          "bound"
+        ],
+        "op": "after==",
+        "value": true,
+        "text": "a bound golem stands within 32 blocks, the condition the haste boon needs"
+      }
+    ],
+    "note": "The golem work speed multiplier has no probe; the assert proves only the boon's precondition. Barter and Convergence also assert the cooldown stamp."
+  },
+  "fuel": {
+    "pre": [
+      "item replace entity {actor} hotbar.5 with minecraft:iron_nugget 5"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:iron_nugget 0",
+        "op": "match",
+        "value": "Found 4 matching",
+        "text": "the Barter takes 1 of the 5 iron nuggets"
+      }
+    ]
+  },
+  "state": {
+    "pre": [
+      "adapt claim-adaptation adapt:golem/animus_binding 5 force=true player={actor}",
+      "adapt claim-adaptation adapt:golem/node_weaving 5 force=true player={actor}",
+      "adapt claim-adaptation adapt:golem/harvester_core 5 force=true player={actor}",
+      "execute at {actor} run gamerule show_advancement_messages false",
+      "adaptqa demo give {actor} 6 node/deposit 2",
+      "adaptqa demo give {actor} 7 node/harvest 3",
+      "execute at {actor} run summon minecraft:snow_golem ~0 ~0 ~-2.5 {Tags:[\"gh\"],Rotation:[0.0f,0.0f],NoAI:1b}",
+      "execute at {actor} run fill ~-2 ~-1 ~-7 ~2 ~-1 ~-5 minecraft:farmland",
+      "execute at {actor} run fill ~-2 ~ ~-7 ~2 ~ ~-5 minecraft:wheat[age=7]",
+      "execute at {actor} run setblock ~-3 ~ ~-2 minecraft:chest",
+      "execute at {actor} run summon minecraft:marker ~-3 ~ ~-2 {Tags:[\"dchest\"]}",
+      "adaptqa demo bind {actor} gh harvester"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 6
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 26
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 128.7,
+        "pitch": 13.5,
+        "ticks": 6
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "slot",
+        "index": 7
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 26
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": -166.0,
+        "pitch": 16.5,
+        "ticks": 6
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "command",
+        "text": "execute at {actor} run data merge entity @e[type=minecraft:snow_golem,tag=gh,limit=1,sort=nearest] {NoAI:0b}"
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      }
+    ],
+    "note": "Unverified: needs the golem working (MOVING, WORKING or DELIVERING) within 16 blocks while the trigger or boon check runs."
+  }
+}

@@ -19,7 +19,7 @@ class PaletteTest {
 
     @Test
     void skillInksKeepTextContrastOnEveryPaperANameSitsOn() {
-        UiTheme theme = UiTheme.DEFAULT;
+        UiTheme theme = UiTheme.LIGHT;
         int[] papers = {theme.backdrop(), UiContrast.over(theme.tile(), theme.backdrop()), UiContrast.over(UiTome.HOVER, theme.backdrop()),
                 theme.tooltip(), theme.surfaceHover(), theme.surface()};
         for (int[] colours : new int[][] {CHAT, ODD}) {
@@ -61,9 +61,9 @@ class PaletteTest {
 
     @Test
     void stateInksAndTracksReadOnPaper() {
-        UiTheme theme = UiTheme.DEFAULT;
-        for (int ink : new int[] {Palette.GOOD, Palette.BAD, Palette.LOCK, Palette.MUTED}) {
-            assertTrue(UiContrast.ratio(ink, Palette.PAPER) >= UiContrast.TEXT, Integer.toHexString(ink) + " on paper");
+        UiTheme theme = UiTheme.LIGHT;
+        for (int ink : new int[] {Palette.good(), Palette.bad(), Palette.lock(), Palette.muted()}) {
+            assertTrue(UiContrast.ratio(ink, Palette.paper()) >= UiContrast.TEXT, Integer.toHexString(ink) + " on paper");
         }
         int hovered = UiContrast.over(UiTome.HOVER, theme.backdrop());
         assertTrue(UiContrast.ratio(UiContrast.over(ProgressBar.rail(theme), hovered), hovered) >= UiContrast.GRAPHIC);

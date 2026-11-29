@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.blocking.blocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -47,7 +48,7 @@ public class BlockingFightStrike extends StrikeBlock<BlockingFightStrike.Config>
       if (target instanceof PlayerRef blocker) {
         blocker.setCooldown(BlockingShields.SHIELD, Math.max(blocker.cooldownTicks(BlockingShields.SHIELD), ticks));
       }
-      fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT)
+      fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
           .particle(Particles.CRIT, 6, 0D, 0D, 0D, 0.3D, 0.05D);
     });
     return scheduled ? Outcome.lasting(target, ticks) : Outcome.MISSED;

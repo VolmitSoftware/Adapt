@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -117,9 +118,9 @@ public class UnarmedSecondWind extends SimpleAdaptation<UnarmedSecondWind.Config
   }
 
   private void playBloom(PlayerRef p) {
-    fx(p.location().add(0, 1.6D, 0), FxPriority.TRANSITION)
+    fx(p.location().add(0, 1.6D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, 1.7F, Sounds.ENTITY_GENERIC_EAT, 0.4F, 1.2F);
-    timeline(p)
+    timeline(p, FxKind.AESTHETIC, p)
         .duration(5)
         .priority(FxPriority.TRANSITION)
         .frame((fx, tick, progress) -> {

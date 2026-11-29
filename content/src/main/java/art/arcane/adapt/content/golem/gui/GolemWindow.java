@@ -7,8 +7,10 @@ import art.arcane.adapt.platform.menu.MenuHost;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuPaging;
 import art.arcane.adapt.platform.menu.MenuSession;
+import art.arcane.adapt.platform.menu.MenuSkin;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -22,6 +24,8 @@ import java.util.function.Consumer;
  */
 public final class GolemWindow {
   private static final int CENTER = GolemLayout.WIDTH / 2;
+  /** The theme kit every Golemancy skin borrows. */
+  public static final String KIT = "golemancy";
 
   private final PlayerRef viewer;
   private final Map<Integer, GolemElement> elements = new HashMap<>();
@@ -34,6 +38,9 @@ public final class GolemWindow {
   private MenuPaging paging;
   private List<String> breadcrumb = List.of();
   private Consumer<GolemWindow> onClosed;
+  private String skinId;
+  private final Map<String, MenuSkin.Panel> panels = new LinkedHashMap<>();
+  private final Map<String, MenuSkin.Label> labels = new LinkedHashMap<>();
   private MenuSession session;
   private ChestMenu rendered;
 
@@ -101,6 +108,39 @@ public final class GolemWindow {
     return this;
   }
 
+  /** Draws the window as the Golemancy skin {@code id} for clients that can; see {@link ChestMenu#skin()}. */
+  public GolemWindow setSkin(String id) {
+    this.skinId = id;
+    return this;
+  }
+
+  /**
+   * Frames positions {@code from}..{@code to} of rows {@code row}..{@code row + height - 1} as a group, replacing the panel
+   * of the same {@code key}. Takes effect on the next render.
+   */
+  public GolemWindow addPanel(String key, int from, int to, int row, int height, String heading) {
+    panels.put(key, new MenuSkin.Panel(from + CENTER, row, to - from + 1, height, heading, MenuSkin.Tone.PLAIN));
+    return this;
+  }
+
+  public GolemWindow removePanel(String key) {
+    panels.remove(key);
+    return this;
+  }
+
+  /**
+   * Puts text over positions {@code from}..{@code to} of {@code row}, replacing the label of the same {@code key}; null
+   * text removes it. Takes effect on the next render.
+   */
+  public GolemWindow setLabel(String key, int from, int to, int row, String text, MenuSkin.Tone tone, MenuSkin.Align align) {
+    if (text == null) {
+      labels.remove(key);
+    } else {
+      labels.put(key, new MenuSkin.Label(from + CENTER, row, to - from + 1, text, tone, align));
+    }
+    return this;
+  }
+
   public GolemWindow setElement(int position, int row, GolemElement element) {
     int key = key(position, row);
     if (key < 0) {
@@ -148,9 +188,36 @@ public final class GolemWindow {
       }
     }
     builder.freePlayerInventory(freePlayerInventory);
-    builder.layout(layout).paging(paging).breadcrumb(breadcrumb);
+    builder.layout(layout).paging(paging).breadcrumb(breadcrumb).skin(skin());
     builder.onClose((MenuSession closed) -> closed(closed));
     return builder.build();
+  }
+
+  private MenuSkin skin() {
+    if (skinId == null) {
+      return null;
+    }
+    MenuSkin.Builder skin = MenuSkin.builder(skinId, KIT);
+    for (MenuSkin.Panel panel : panels.values()) {
+      skin.panel(panel);
+    }
+    for (MenuSkin.Label label : labels.values()) {
+      skin.label(label.column(), label.row(), label.width(), label.text(), label.tone(), label.align());
+    }
+    for (Map.Entry<Integer, GolemElement> entry : elements.entrySet()) {
+      int slot = entry.getKey();
+      if (slot / GolemLayout.WIDTH >= viewportHeight) {
+        continue;
+      }
+      GolemElement element = entry.getValue();
+      if (element.getCell() != null) {
+        skin.cell(slot, element.getCell());
+      }
+      if (element.getFieldWidth() > 0) {
+        skin.field(slot % GolemLayout.WIDTH, slot / GolemLayout.WIDTH, element.getFieldWidth());
+      }
+    }
+    return skin.build();
   }
 
   public GolemWindow open() {

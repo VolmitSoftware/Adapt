@@ -8021,19 +8021,23 @@
         "EntityDamageByEntityEvent",
         "EntityDeathEvent",
         "EntityTargetEvent",
+        "PlayerChangedWorldEvent",
         "PlayerDeathEvent",
+        "PlayerInteractEntityEvent",
         "PlayerInteractEvent",
         "PlayerQuitEvent",
         "tick"
       ],
-      "expectation": "Sneak right-click with bones to raise a pack of temporary skeletal servants that gear up with your level, inherit your Tragoul perks, and hunt whatever you strike or whoever strikes you.",
+      "expectation": "Sneak right-click with bones to raise a pack of skeletal servants, each a guard, bowman or berserker by your loadout, that gear up with your level, inherit your Tragoul perks, and hunt whatever you strike or whoever strikes you.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/tragoul/TragoulSkeletalServant.java",
       "sounds": [
         "BLOCK_BONE_BLOCK_BREAK",
         "BLOCK_BONE_BLOCK_PLACE",
         "BLOCK_CONDUIT_DEACTIVATE",
         "ENTITY_SKELETON_AMBIENT",
-        "ENTITY_SKELETON_DEATH"
+        "ENTITY_SKELETON_DEATH",
+        "ITEM_ARMOR_EQUIP_CHAIN",
+        "ITEM_SHIELD_BLOCK"
       ],
       "particles": [
         "CRIT",

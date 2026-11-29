@@ -30,6 +30,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -278,7 +279,7 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
     }
     fxCooldown.mark(p.uuid());
     Loc loc = p.location().add(0, 1.0D, 0);
-    fx(loc, FxPriority.TRANSITION)
+    fx(loc, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.VILLAGER_HAPPY, 12, 0, 0, 0, 0.4D, 0)
         .dustHelix(LUCK_GOLD, 0.6D, 1.4D, 8, 0, 1.0F)
         .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.3F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.9F);

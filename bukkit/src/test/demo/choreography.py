@@ -6,8 +6,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+import assertions
+
 VERBS: frozenset[str] = frozenset({'look', 'lookAt', 'keys', 'press', 'tap', 'click', 'wait', 'waitFor', 'command', 'hit', 'slot', 'window',
-                                   'anvilName'})
+                                   'anvilName', 'mark', 'keybind', 'chat', 'point', 'mouse', 'hold', 'drag', 'screenKey', 'scroll', 'waitUi'})
 KEYS: frozenset[str] = frozenset({'forward', 'back', 'left', 'right', 'jump', 'sneak', 'sprint', 'attack', 'use', 'swapHands', 'drop', 'inventory'})
 CLICK_KEYS: tuple[str, ...] = ('attack', 'use', 'swapHands', 'drop', 'inventory')
 MIN_LEASE_TICKS: int = 1
@@ -16,6 +18,8 @@ HOTBAR_SLOTS: int = 9
 WINDOW_ACTIONS: tuple[str, ...] = ('list', 'click', 'shift', 'drop', 'hover', 'button', 'recipe', 'close')
 WINDOW_SLOT_ACTIONS: frozenset[str] = frozenset({'click', 'shift', 'drop', 'hover'})
 WINDOW_BUTTONS: tuple[int, ...] = (0, 1)
+MOUSE_ACTIONS: tuple[str, ...] = ('down', 'up', 'click')
+WIDGET_KEYS: tuple[str, ...] = ('widget', 'widgetPrefix', 'label')
 MAX_ANVIL_NAME: int = 50
 OPPONENT: str = 'opponent'
 OPPONENT_VERBS: frozenset[str] = frozenset({'look', 'lookAt', 'keys', 'press', 'tap', 'click', 'slot', 'window', 'anvilName'})
@@ -28,7 +32,7 @@ WORLDS: tuple[str, ...] = (OVERWORLD, NETHER)
 SHOWCASE_FIELD: str = 'showcase'
 ANGLES: tuple[str, ...] = ('pov', 'observer')
 STILL_NAME: re.Pattern[str] = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
-ALLOW_REASONS: tuple[str, ...] = ('bind-ritual', 'frozen-gui')
+ALLOW_REASONS: tuple[str, ...] = ('bind-ritual', 'frozen-gui', 'golem-errand')
 ADAPTATION_HEADING_END: re.Pattern[str] = re.compile(r'\(`([^`]+)`\)$')
 
 
@@ -80,6 +84,9 @@ class Entry:
     showcase: Showcase | None = None
     stills: tuple[Still, ...] = ()
     allow_close: tuple[AllowClose, ...] = ()
+    assertions: tuple[dict, ...] = ()
+    grants: tuple[str, ...] = ()
+    claim: bool = True
 
 
 @dataclass(frozen=True)
@@ -126,6 +133,14 @@ def allow_close_bodies(identifier: str, body: dict) -> list[dict]:
     return raw
 
 
+def assertion_bodies(identifier: str, body: dict) -> list[dict]:
+    raw: object = body.get('assert', [])
+    if not isinstance(raw, list) or not all(isinstance(item, dict) and isinstance(item.get('text'), str) and isinstance(item.get('probe'), str)
+                                            for item in raw):
+        raise ValueError(identifier + ': assert must be a list of {"probe": <probe>, "text": <what it proves>, ...} objects')
+    return raw
+
+
 def number(value: object) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
@@ -164,6 +179,9 @@ def build_entry(identifier: str, body: dict, skills: Callable[[], dict[str, str]
         showcase=showcase,
         stills=tuple(Still(angle=item['angle'], at=float(item['at']), name=item['name']) for item in still_bodies(identifier, body)),
         allow_close=tuple(AllowClose(start=float(item['from']), end=float(item['to']), reason=item['reason']) for item in allow_close_bodies(identifier, body)),
+        assertions=tuple(assertion_bodies(identifier, body)),
+        grants=tuple(str(command) for command in body.get('grants', [])),
+        claim=body.get('claim') is not False,
     )
 
 
@@ -181,10 +199,6 @@ def load_skill(root: Path, skill: str) -> Sheet:
         body: dict = {key: value for key, value in item.items() if key not in ('id', 'title', 'heading')}
         entries[identifier] = build_entry(identifier, body, skills, Showcase(title=str(item.get('title', '')), heading=str(item.get('heading', ''))))
     return Sheet(world=world if isinstance(world, str) else json.dumps(world), entries=entries)
-
-
-def showcase_entries(entries: dict[str, Entry]) -> list[Entry]:
-    return [entry for entry in entries.values() if entry.showcase is not None]
 
 
 def validate(entries: dict[str, Entry], matrix_ids: set[str], catalog: frozenset[str] = frozenset()) -> list[str]:
@@ -218,6 +232,8 @@ def validate(entries: dict[str, Entry], matrix_ids: set[str], catalog: frozenset
             problems.extend(identifier + ': prelude ' + str(index) + ' ' + problem for problem in beat_problems(beat, entry.opponent))
         for index, beat in enumerate(entry.beats):
             problems.extend(identifier + ': beat ' + str(index) + ' ' + problem for problem in beat_problems(beat, entry.opponent))
+        for index, assertion in enumerate(entry.assertions):
+            problems.extend(identifier + ': assert ' + str(index) + ' ' + problem for problem in assertions.problems(assertion))
     return problems
 
 
@@ -334,7 +350,82 @@ def beat_problems(beat: dict, opponent: bool = False) -> list[str]:
         problems.extend(window_problems(beat))
     if verb == 'anvilName' and not anvil_name(beat.get('text')):
         problems.append('anvilName text must be a string of 1 to ' + str(MAX_ANVIL_NAME) + ' characters')
+    problems.extend(ui_beat_problems(verb, beat))
     return problems
+
+
+def ui_beat_problems(verb: str, beat: dict) -> list[str]:
+    problems: list[str] = []
+    if verb in ('mark', 'keybind') and not non_empty(beat.get('name')):
+        problems.append(verb + ' needs a name')
+    if verb == 'chat' and not non_empty(beat.get('text')):
+        problems.append('chat needs text')
+    if verb == 'point':
+        problems.extend('point ' + problem for problem in target_problems(beat))
+        problems.extend(ticks_problems('point', beat))
+    if verb == 'mouse':
+        if str(beat.get('action', 'click')) not in MOUSE_ACTIONS:
+            problems.append('mouse action must be ' + ', '.join(MOUSE_ACTIONS[:-1]) + ' or ' + MOUSE_ACTIONS[-1])
+        problems.extend(button_problems('mouse', beat))
+    if verb == 'hold':
+        if not lease_ticks(beat.get('ticks')):
+            problems.append('hold ticks must be an integer between ' + str(MIN_LEASE_TICKS) + ' and ' + str(MAX_LEASE_TICKS))
+        problems.extend(button_problems('hold', beat))
+    if verb == 'screenKey' and not non_empty(beat.get('key')):
+        problems.append('screenKey needs a key')
+    if verb == 'scroll' and not number(beat.get('amount')):
+        problems.append('scroll amount must be a number')
+    if verb == 'waitUi':
+        if 'screen' not in beat and not any(key in beat for key in WIDGET_KEYS):
+            problems.append('waitUi needs a screen, widget, widgetPrefix or label')
+        if 'timeout' in beat and not (integer(beat['timeout']) and beat['timeout'] >= 1):
+            problems.append('waitUi timeout must be an integer of at least 1')
+    if verb == 'drag':
+        problems.extend(drag_problems(beat))
+    return problems
+
+
+def drag_problems(beat: dict) -> list[str]:
+    problems: list[str] = []
+    for end in ('from', 'to'):
+        spec: object = beat.get(end)
+        if end == 'to' and 'toOffset' in beat:
+            if spec is not None:
+                problems.append('drag takes either to or toOffset, not both')
+            offset: object = beat['toOffset']
+            if not (isinstance(offset, list) and len(offset) == 2 and all(number(item) for item in offset)):
+                problems.append('drag toOffset must be [dx, dy]')
+        elif not isinstance(spec, dict):
+            problems.append('drag needs ' + end + (' or toOffset' if end == 'to' else '') + ' as an object')
+        else:
+            problems.extend('drag ' + end + ' ' + problem for problem in target_problems(spec))
+    problems.extend(ticks_problems('drag', beat))
+    problems.extend(button_problems('drag', beat))
+    return problems
+
+
+def target_problems(spec: dict) -> list[str]:
+    if 'x' in spec or 'y' in spec:
+        return [] if number(spec.get('x')) and number(spec.get('y')) else ['needs numeric x and y']
+    if any(non_empty(spec.get(key)) for key in WIDGET_KEYS):
+        return []
+    return ['needs x and y or one of widget, widgetPrefix, label']
+
+
+def ticks_problems(verb: str, beat: dict) -> list[str]:
+    if 'ticks' in beat and not lease_ticks(beat['ticks']):
+        return [verb + ' ticks must be an integer between ' + str(MIN_LEASE_TICKS) + ' and ' + str(MAX_LEASE_TICKS)]
+    return []
+
+
+def button_problems(verb: str, beat: dict) -> list[str]:
+    if 'button' in beat and not (integer(beat['button']) and beat['button'] in WINDOW_BUTTONS):
+        return [verb + ' button must be 0 or 1']
+    return []
+
+
+def non_empty(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
 
 
 def role_problems(verb: str, role: object, opponent: bool) -> list[str]:

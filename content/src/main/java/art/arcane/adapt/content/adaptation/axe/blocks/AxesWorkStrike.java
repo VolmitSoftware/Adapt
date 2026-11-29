@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.axe.blocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -136,7 +137,7 @@ public class AxesWorkStrike extends StrikeBlock<AxesWorkStrike.Config> {
     }
     if (felled > 0) {
       addStat(player, "axes.mutated.logs-felled", felled);
-      fx(origin.center(), FxPriority.GAMEPLAY)
+      fx(origin.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
           .particle(Particles.CRIT, Math.min(10, felled + 4), 0D, 0D, 0D, 0.4D, 0.05D);
     }
   }

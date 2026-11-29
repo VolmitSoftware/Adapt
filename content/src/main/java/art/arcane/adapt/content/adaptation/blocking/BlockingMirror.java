@@ -143,7 +143,7 @@ public final class BlockingMirror {
       projectile.setVelocity(reflection.velocity());
       projectile.data().set(REFLECTED_KEY, (byte) 1);
       projectile.data().set(damageFactorKey, reflection.damageFactor());
-      BlockingMirrorBlock.reflectTrail(owner, projectile);
+      BlockingMirrorBlock.reflectTrail(owner, projectile, defender);
       boolean scheduled = AdaptApi.scheduler().runEntity(defender, () ->
           commitReflection(defender, reflection));
       if (!scheduled) {

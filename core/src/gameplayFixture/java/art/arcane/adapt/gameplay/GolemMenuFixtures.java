@@ -21,7 +21,7 @@ import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodePlacementVerdict;
 import art.arcane.adapt.content.golem.node.NodeService;
-import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.engine.tick.TickedObject;
 import art.arcane.adapt.content.adaptation.golemancy.GolemSorterCore;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -106,6 +106,8 @@ public final class GolemMenuFixtures {
         if (player.inventory().mainHand().isEmpty()) {
             player.inventory().setItem(player.inventory().heldSlot(), GolemItems.crook());
         }
+        // Nodes are revealed (hitbox included) only to armed viewers; a crook set straight into the hand fires no event.
+        GolemancyRuntime.reveal().orElseThrow().requestUpdate(player);
         List<NodeKey> placed = new ArrayList<>();
         GolemHandle golem = null;
         try {
@@ -160,13 +162,16 @@ public final class GolemMenuFixtures {
         }
     }
 
-    /** The node menus take the prompt and area selector the golemancy skill registered, so typed tags and area edits work. */
+    /**
+     * The node menus take the prompt and area selector the golemancy skill registered, so typed tags and area edits work.
+     * The engine registers a skill's companions on its runtime host, not on the public skill instance.
+     */
     private static <T> T companion(Class<T> type) {
-        Skill<?> skill = Fixtures.skill("golemancy");
+        ComponentHost host = ComponentHost.of(Fixtures.skill("golemancy"));
         try {
             Field field = TickedObject.class.getDeclaredField("companionListeners");
             field.setAccessible(true);
-            for (Object listener : (List<?>) field.get(skill)) {
+            for (Object listener : (List<?>) field.get(host)) {
                 if (type.isInstance(listener)) {
                     return type.cast(listener);
                 }

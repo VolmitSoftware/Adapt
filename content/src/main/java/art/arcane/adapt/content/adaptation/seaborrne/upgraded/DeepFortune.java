@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.seaborrne.upgraded;
 
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.world.BuildPayment;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -61,7 +62,7 @@ public class DeepFortune extends SkillUpgrade<DeepFortune.Config> {
   private final Cooldowns scanCooldowns = cooldowns();
   private final SeaborneShimmer shimmer = new SeaborneShimmer(this,
       (PlayerRef player) -> submerged(player) && isPlayerEnabled(player), (PlayerRef player) -> GLOW,
-      (PlayerRef player) -> fx(player, FxPriority.AMBIENT).particle(Particles.GLOW, 6, 0D, 1.0D, 0D, 0.6D, 0D));
+      (PlayerRef player) -> fx(player, FxPriority.AMBIENT, FxKind.AESTHETIC, player).particle(Particles.GLOW, 6, 0D, 1.0D, 0D, 0.6D, 0D));
 
   public DeepFortune() {
     super(ID);
@@ -139,7 +140,7 @@ public class DeepFortune extends SkillUpgrade<DeepFortune.Config> {
       SeaborneCatches.award(player, SeaborneCatches.rewardXp(level, getConfig().vanillaXpAtLevelOne,
           getConfig().vanillaXpPerLevel, getConfig().maximumVanillaXp));
       addStat(player, "seaborne.deep-fortune.bonus-catches", 1);
-      fx(player.location().add(0D, 0.5D, 0D), FxPriority.TRANSITION).particle(Particles.SPLASH, 8, 0D, 0.3D, 0D, 0.3D, 0.05D);
+      fx(player.location().add(0D, 0.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).particle(Particles.SPLASH, 8, 0D, 0.3D, 0D, 0.3D, 0.05D);
       cue(player, MutationCue.WORK);
     });
   }
@@ -151,7 +152,7 @@ public class DeepFortune extends SkillUpgrade<DeepFortune.Config> {
     }
     int level = getActiveLevel(player);
     if (level > 0) {
-      SeaborneSeaLife.rally(this, victim, getAssistRange(level), getConfig().dolphinChargeStrength);
+      SeaborneSeaLife.rally(this, player, victim, getAssistRange(level), getConfig().dolphinChargeStrength);
     }
   }
 
@@ -192,7 +193,7 @@ public class DeepFortune extends SkillUpgrade<DeepFortune.Config> {
     BuildPayment.give(player, List.of(SeaborneDeepSalvager.rollTreasure(ThreadLocalRandom.current(), getSalvageLuck(level))));
     addStat(player, "seaborne.deep-fortune.salvages", 1);
     xpOnDiscovery(player, getConfig().salvageXp);
-    fx(hook, FxPriority.GAMEPLAY).ring(Particles.GLOW, 0.6D, 12, 0.3D).particle(Particles.BUBBLE, 10, 0D, 0.3D, 0D, 0.4D, 0.05D);
+    fx(hook, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).ring(Particles.GLOW, 0.6D, 12, 0.3D).particle(Particles.BUBBLE, 10, 0D, 0.3D, 0D, 0.4D, 0.05D);
     cue(player, MutationCue.WORK);
   }
 

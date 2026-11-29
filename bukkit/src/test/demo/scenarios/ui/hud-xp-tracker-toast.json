@@ -1,0 +1,23 @@
+{
+  "set": "arena",
+  "level": 0,
+  "grants": ["adapt mutation-reset player={actor}", "adapt clear all player={actor}", "adapt claim-skill hunter 30 player={actor}"],
+  "prelude": [{"verb": "look", "yaw": 180, "pitch": 5}],
+  "expect": {"visual": "Unlock toasts slide in at the top of the HUD: the Hunter skill toast, then Hunter's Regen, Vanishing Stalker, Jump Boost and Strength as each adaptation is learned."},
+  "maxTicks": 500,
+  "beats": [
+    {"verb": "wait", "ticks": 40},
+    {"verb": "command", "text": "adaptqa demo learn {actor} adapt:hunter/regen 1"},
+    {"verb": "wait", "ticks": 90},
+    {"verb": "command", "text": "adaptqa demo learn {actor} adapt:hunter/invis 1"},
+    {"verb": "wait", "ticks": 80},
+    {"verb": "command", "text": "adaptqa demo learn {actor} adapt:hunter/jumpboost 1"},
+    {"verb": "wait", "ticks": 60},
+    {"verb": "command", "text": "adaptqa demo learn {actor} adapt:hunter/strength 1"},
+    {"verb": "wait", "ticks": 80}
+  ],
+  "assert": [
+    {"probe": "snapshot", "path": ["learned", "adapt:hunter/regen"], "op": "after==", "value": 1, "text": "Hunter's Regen is learned"},
+    {"probe": "snapshot", "path": ["learned", "adapt:hunter/strength"], "op": "after==", "value": 1, "text": "Hunter's Strength is learned last"}
+  ]
+}

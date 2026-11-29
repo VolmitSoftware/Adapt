@@ -5,7 +5,9 @@
     "beats": [
       {"verb": "wait", "ticks": 180}
     ],
-    "expect": {"sound": "minecraft:entity.bee.pollinate", "particle": "happy_villager"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:entity.bee.pollinate", "particle": "happy_villager"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.bee-shepherd.bees-attracted"], "op": "delta>=", "value": 1, "text": "the held flower draws nearby bees to the player"},
+               {"probe": "snapshot", "path": ["xp", "herbalism"], "op": "delta>", "value": 0, "text": "the bee-driven crop growth pays herbalism experience"}]
   },
   "adapt:herbalism/cobweb": {
     "set": "herbalism-workbench",
@@ -151,7 +153,8 @@
       "particle": "end_rod"
     },
     "maxTicks": 459,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.cobweb.cobwebs-crafted"], "op": "delta>=", "value": 1, "text": "nine string craft into a cobweb"}]
   },
   "adapt:herbalism/compost_cascade": {
     "set": "herbalism-compost", "level": 6,
@@ -163,7 +166,8 @@
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:block.composter.fill", "particle": "spore_blossom_air"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:block.composter.fill", "particle": "spore_blossom_air"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.compost-cascade.items-composted"], "op": "delta>=", "value": 8, "text": "one sneak use on the composter consumes the nearby dropped seeds"}]
   },
   "adapt:herbalism/drop_to_inventory": {
     "set": "herbalism-wheat", "level": 1,
@@ -210,7 +214,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 36}
     ],
-    "expect": {"sound": "minecraft:block.note_block.chime", "particle": "happy_villager"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:block.note_block.chime", "particle": "happy_villager"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.drop-to-inv.items-caught"], "op": "delta>=", "value": 4, "text": "harvested wheat drops go straight into the inventory"}]
   },
   "adapt:herbalism/growth_aura": {
     "set": "herbalism-seedlings", "level": 7,
@@ -219,7 +224,8 @@
     "beats": [
       {"verb": "wait", "ticks": 200}
     ],
-    "expect": {"sound": "minecraft:item.crop.plant", "particle": "happy_villager"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:item.crop.plant", "particle": "happy_villager"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.growth-aura.blocks-grown"], "op": "delta>=", "value": 3, "text": "the aura ripens seedlings around the player"}]
   },
   "adapt:herbalism/hippo": {
     "set": "arena", "level": 7,
@@ -230,7 +236,8 @@
       {"verb": "keys", "hold": ["use"], "ticks": 40},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:block.pointed_dripstone.land", "particle": "composter"}, "maxTicks": 150
+    "expect": {"sound": "minecraft:block.pointed_dripstone.land", "particle": "composter"}, "maxTicks": 150,
+    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.hungry-hippo.bonus-saturation"], "op": "delta>=", "value": 3, "text": "eating an apple restores bonus saturation"}]
   },
   "adapt:herbalism/hungry_shield": {
     "set": "sparring", "level": 5,
@@ -242,7 +249,8 @@
       {"verb": "wait", "ticks": 140}
     ],
     "expect": {"sound": "minecraft:item.shield.block", "particle": "dust"}, "maxTicks": 240,
-    "camera": {"x": 5.0, "y": 1.0, "z": -1.5, "yaw": -92.9, "pitch": 10.2, "follow": true}
+    "camera": {"x": 5.0, "y": 1.0, "z": -1.5, "yaw": -92.9, "pitch": 10.2, "follow": true},
+    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.hungry-shield.damage-absorbed"], "op": "delta>=", "value": 1, "text": "the zombie hit is paid for with food instead of health"}]
   },
   "adapt:herbalism/luck": {
     "set": "herbalism-meadow", "level": 7,
@@ -288,7 +296,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 36}
     ],
-    "expect": {"sound": "minecraft:entity.experience_orb.pickup", "particle": "wax_on"}, "maxTicks": 354
+    "expect": {"sound": "minecraft:entity.experience_orb.pickup", "particle": "wax_on"}, "maxTicks": 354,
+    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.luck.lucky-drops"], "op": "delta>=", "value": 1, "text": "breaking flowers drops a lucky food item"}]
   },
   "adapt:herbalism/mushroom_blocks": {
     "set": "herbalism-workbench",
@@ -404,7 +413,8 @@
       "particle": "end_rod"
     },
     "maxTicks": 414,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.mushroom-blocks.crafted"], "op": "delta>=", "value": 1, "text": "mushrooms craft into a mushroom block"}]
   },
   "adapt:herbalism/myconid": {
     "set": "herbalism-workbench",
@@ -526,7 +536,8 @@
       "particle": "end_rod"
     },
     "maxTicks": 423,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.myconid.mycelium-crafted"], "op": "delta>=", "value": 1, "text": "dirt and both mushrooms craft into mycelium"}]
   },
   "adapt:herbalism/replant": {
     "set": "herbalism-wheat", "level": 3,
@@ -537,7 +548,8 @@
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:item.shovel.flatten", "particle": "composter"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:item.shovel.flatten", "particle": "composter"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.replant.crops-replanted"], "op": "delta>=", "value": 1, "text": "harvesting wheat with the hoe replants the crop"}]
   },
   "adapt:herbalism/rooted_footing": {
     "set": "herbalism-ledge", "level": 1,
@@ -548,7 +560,9 @@
       {"verb": "wait", "ticks": 50}
     ],
     "expect": {"sound": "minecraft:block.grass.break", "particle": "dust"}, "maxTicks": 150,
-    "camera": {"x": 10.0, "y": 4.8, "z": -0.5, "yaw": 90, "pitch": 0}
+    "camera": {"x": 10.0, "y": 4.8, "z": -0.5, "yaw": 90, "pitch": 0},
+    "assert": [{"probe": "snapshot", "path": ["food"], "op": "delta<", "value": 0, "text": "the fall onto farmland is paid for with food"},
+               {"probe": "snapshot", "path": ["stats", "herbalism.rooted-footing.farmland-saved"], "op": "delta>=", "value": 1, "text": "the landing does not trample the farmland"}]
   },
   "adapt:herbalism/seed_sower": {
     "set": "herbalism-farmland", "level": 5,
@@ -564,7 +578,8 @@
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:item.crop.plant", "particle": "dust"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:item.crop.plant", "particle": "dust"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.seed-sower.seeds-planted"], "op": "delta>=", "value": 3, "text": "one seed use plants several crops"}]
   },
   "adapt:herbalism/spore_bloom": {
     "set": "herbalism-mycelium", "level": 5,
@@ -576,7 +591,8 @@
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:block.fungus.place", "particle": "spore_blossom_air"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:block.fungus.place", "particle": "spore_blossom_air"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.spore-bloom.blocks-spread"], "op": "delta>=", "value": 3, "text": "the placed mushroom spreads mycelium over the surrounding dirt"}]
   },
   "adapt:herbalism/terralid": {
     "set": "herbalism-workbench",
@@ -710,6 +726,7 @@
       "particle": "end_rod"
     },
     "maxTicks": 441,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.terralid.grass-crafted"], "op": "delta>=", "value": 1, "text": "seeds and dirt craft into a grass block"}]
   }
 }

@@ -27,6 +27,12 @@ public enum AssetKind {
   GUI_TEXTURE,
   /** A resource pack model, JSON. */
   MODEL,
+  /**
+   * An item look, {@code looks/<path>.json}: a vanilla material drawn as the texture {@code textures/item/<path>.png}
+   * on stacks marked with {@link art.arcane.adapt.api.item.ItemArt#applyLook(art.arcane.adapt.platform.item.ItemRef,
+   * art.arcane.adapt.platform.value.Id)}.
+   */
+  ITEM_LOOK,
   /** Any other file; copied into the resource pack untouched. */
   OTHER
 }

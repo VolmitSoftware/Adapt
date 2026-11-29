@@ -214,7 +214,7 @@ final class FakePlinthPlatform implements PlinthPlatform {
   }
 
   @Override
-  public void effect(PlinthEffect effect, Loc at) {
+  public void effect(PlinthEffect effect, Loc at, PlayerRef cause) {
     events.add("effect " + effect.name());
   }
 
@@ -229,7 +229,7 @@ final class FakePlinthPlatform implements PlinthPlatform {
   }
 
   @Override
-  public void collide(Loc center, InfusionTint tint) {
+  public void collide(Loc center, InfusionTint tint, PlayerRef cause) {
     events.add("collide");
   }
 

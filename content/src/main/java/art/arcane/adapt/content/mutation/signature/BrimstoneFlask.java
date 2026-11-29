@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.text.Format;
@@ -102,7 +103,7 @@ public final class BrimstoneFlask extends Signature<BrimstoneFlask.Config> {
     if (rings.get(ring.thrower().uuid()) != ring) {
       return;
     }
-    fx(ring.center().add(0D, 0.1D, 0D), FxPriority.COMBAT)
+    fx(ring.center().add(0D, 0.1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, ring.thrower())
         .ring(Particles.SOUL_FIRE_FLAME, ring.radius(), 20, 0D)
         .burst(Particles.SOUL, 2, ring.radius() * 0.5D);
     int touched = 0;

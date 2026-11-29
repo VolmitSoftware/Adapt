@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -94,7 +95,7 @@ public class HunterAdrenaline extends SimpleAdaptation<HunterAdrenaline.Config> 
       return;
     }
 
-    FxEmitter flare = fx(p.eyeLocation().add(0, -0.4D, 0), FxPriority.COMBAT)
+    FxEmitter flare = fx(p.eyeLocation().add(0, -0.4D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .dustBurst(LOW_HEALTH_RED, 7, 0.25D, 1.1F)
         .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.6F, 0.7F);
     if (hpp < 0.2D) {
@@ -106,14 +107,14 @@ public class HunterAdrenaline extends SimpleAdaptation<HunterAdrenaline.Config> 
     }
 
     Loc victimCenter = victim.location().add(0, victim.height() * 0.5D, 0);
-    fx(victimCenter, FxPriority.COMBAT).burst(Particles.CRIT, 3, 0.2D);
+    fx(victimCenter, FxPriority.COMBAT, FxKind.AESTHETIC, p).burst(Particles.CRIT, 3, 0.2D);
 
     if (victim.health() - e.finalDamage() > 0) {
       return;
     }
 
     addStat(p, "hunter.adrenaline.low-health-kills", 1);
-    timeline(victimCenter)
+    timeline(victimCenter, FxKind.AESTHETIC, p)
         .duration(4)
         .priority(FxPriority.COMBAT)
         .cullRadius(32)

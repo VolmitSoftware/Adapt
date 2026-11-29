@@ -4475,7 +4475,11 @@ channels_clear = "Kanalen wissen"
 back = "Terug"
 take = "Klik om te pakken"
 more_carried = "+{count} meer"
-stats = "Statistieken"
+cores = "Kernen"
+runes = "Runen"
+carried = "Gedragen voorwerpen"
+equipment = "Uitrusting"
+carried_count = "Draagt: {count}"
 kills = "Gedood: {value}"
 damage = "Toegebrachte schade: {value}"
 tasks = "Voltooide taken: {value}"
@@ -4629,6 +4633,7 @@ refused_aspect = "{aspect}-runen passen niet in een Botrooster"
 duplicate = "Je Botrooster heeft al een {aspect}-rune"
 no_slot = "Je Botrooster heeft geen vrij slot"
 time_left = "nog {seconds} s"
+no_expiry = "Verloopt niet"
 
 [adapt.golemancy.guardian_core]
 name = "Beschermer-kern"
@@ -4927,6 +4932,8 @@ area = "{axis}-gebied: {min} tot {max}"
 area_lore = "Klik met links om te vergroten, met rechts om te verkleinen"
 area_cap = "Grootste straal: {radius}"
 area_shift = "Shift-klik om met {step} te wijzigen"
+area_heading = "Gebied"
+filter_heading = "Filter"
 priority = "Prioriteit: {priority}"
 redstone = "Redstone: {mode}"
 redstone_ignore = "Genegeerd"
@@ -5825,7 +5832,7 @@ lore = ["Rechtsklik op blok om stapel te pakken", "Automatisch bijvullen uit end
 
 [adapt.rift.ender_taglock]
 name = "Ender Taglock"
-item_name = "Enderparel met taglock"
+item_name = "Ender-taglock"
 target = "Doel: {target}"
 throw = "Rechtermuisknop om te gooien"
 description = "Klik sluipend met links met een enderparel op entiteiten om ze te koppelen, en gooi de gemarkeerde parel om alleen dat doelwit te verplaatsen. De werper wordt nooit geteleporteerd."
@@ -6316,9 +6323,15 @@ contents = "Bevat {experience} {skill} Ervaring"
 use = "Rechtsklik om deze ervaring op te doen"
 
 [adapt.snippets.effects]
-enabled = "Effecten van Adapt-vaardigheden zijn nu zichtbaar voor je."
-disabled = "Effecten van Adapt-vaardigheden zijn nu voor je verborgen."
+enabled = "Esthetische effecten van je vaardigheden staan aan."
+disabled = "Esthetische effecten van je vaardigheden staan uit."
+locked = "De server stelt esthetische effecten voor iedereen in."
 invalid_state = "Ongeldige status. Gebruik enabled=true of enabled=false, of laat het weg om te wisselen."
+
+[adapt.snippets.theme]
+dark = "Het Adapt-boek staat op donker papier."
+light = "Het Adapt-boek staat op licht papier."
+locked = "De server bepaalt het papier voor iedereen."
 
 [adapt.snippets.xp]
 inspired = "Geïnspireerd! Bonus voor nieuwe activiteit"
@@ -6690,15 +6703,15 @@ lore = ["van alle toegeschreven schade teruggegeven als gezondheid", "max. gezon
 
 [adapt.tragoul.skeletal_servant]
 name = "Skeletdienaar"
-description = "Sluip en klik met rechts met botten om tijdelijke skeletdienaren op te wekken, één levende dienaar per niveau! Dienaren verschijnen met willekeurige uitrusting die meeschaalt met je niveau, erven je andere Tragoul-voordelen en jagen op je doelwit: wat jij raakt, of wat jou het laatst raakte. Oproepen bij de limiet recyclet je oudste dienaar. Verbruikt botten bij het oproepen, minder op hogere niveaus."
-lore1 = "Sluip + rechtsklik met botten in je hand om een dienaar op te roepen"
+description = "Sluip en klik rechts met botten om skeletdienaren op te wekken, één levende dienaar per niveau! Elk neemt de rol van zijn uitrustingsplek aan: een Wacht met zwaard en schild die bij je blijft, een Boogschutter die afstand houdt, of een Berserker met bijl die hard slaat en ver achtervolgt. Sluip en klik rechts op een dienaar met een bot om zijn plek naar de volgende rol te zetten. Dienaren houden het tot 2 minuten vol en verlopen vanaf niveau 3 nooit; levensduur boven 2 minuten wordt in plaats daarvan schade. Ze erven je andere Tragoul-voordelen en jagen op je doelwit: wat jij raakt, of wat jou als laatste raakte. Oproepen bij de limiet vervangt je oudste dienaar. Verbruikt botten bij het oproepen, minder op hogere niveaus."
+lore1 = "Sluipen + rechtsklik met botten om op te roepen; op een dienaar wisselt het zijn rol"
 lore2 = "Levensduur dienaar"
 lore3 = "Botten verbruikt per oproep"
 lore4 = "Afkoeltijd oproepen"
 lore5 = "Max. levende dienaren"
-lore6 = "Dienaren krijgen betere uitrusting met je niveau, erven je Tragoul-voordelen en jagen op wat jij raakt of wat jou raakt"
+lore6 = "Dienaarschade uit levensduur boven 2 minuten"
 lore7 = "Max. gezondheid verloren per levende dienaar"
-lore = ["Sluip + rechtsklik met botten in je hand om een dienaar op te roepen", "Levensduur dienaar", "Botten verbruikt per oproep", "Afkoeltijd oproepen", "Max. levende dienaren", "Dienaren krijgen betere uitrusting met je niveau, erven je Tragoul-voordelen en jagen op wat jij raakt of wat jou raakt", "Max. gezondheid verloren per levende dienaar"]
+lore = ["Sluipen + rechtsklik met botten om op te roepen; op een dienaar wisselt het zijn rol", "Levensduur dienaar", "Botten verbruikt per oproep", "Afkoeltijd oproepen", "Max. levende dienaren", "Dienaarschade uit levensduur boven 2 minuten", "Max. gezondheid verloren per levende dienaar"]
 
 [adapt.tragoul.marrow_armor]
 name = "Mergpantser"
@@ -6900,7 +6913,9 @@ sound_to_play = "Geluid om af te spelen"
 strength_of_the_boost = "Optellende XP-vermenigvuldiger van -0.99 tot 999"
 summon_a_particle_at_your_location_for_testing = "Roep een deeltje op op je locatie om te testen!"
 target_player_defaults_to_you = "Doelspeler, standaard jijzelf"
-toggle_adapt_effect_visibility_for_yourself = "Zichtbaarheid van Adapt-effecten voor jezelf in- of uitschakelen"
+toggle_aesthetic_effects = "Esthetische effecten van je vaardigheden in- of uitschakelen"
+theme = "Toon het Adapt-boek op licht of donker papier"
+theme_tone = "light of dark, weglaten om te wisselen"
 toggle_debug_mode_reveals_every_skill_and_adaptation_and_makes_learning_free_and_uncapped = "Debugmodus aan/uit: onthult alle vaardigheden en aanpassingen en maakt leren gratis en onbeperkt"
 toggle_verbose_mode = "Uitgebreide modus aan/uit"
 top_results_to_print = "Topresultaten om af te drukken"
@@ -7953,6 +7968,10 @@ off = "Uit"
 on = "Aan"
 quarter = "Kwart van de verdiende limiet"
 skill_enabled = "Vaardigheidsaanpassingen ingeschakeld"
+aesthetic_effects = "Esthetische effecten"
+dark_mode = "Donkere modus"
+light = "Licht"
+dark = "Donker"
 
 [adapt.ranged.preferences]
 all = "Alles wat is toegestaan"
@@ -8286,6 +8305,14 @@ stance = "Gedrag van dienaren"
 targets = "Geschikte doelsoorten"
 undead = "Alleen ondoden"
 warm = "Rood naar geel"
+slot_1 = "Dienaar 1"
+slot_2 = "Dienaar 2"
+slot_3 = "Dienaar 3"
+slot_4 = "Dienaar 4"
+slot_5 = "Dienaar 5"
+guard = "Wacht"
+bowman = "Boogschutter"
+berserker = "Berserker"
 
 [adapt.unarmed.preferences]
 airborne_only = "Klap in de lucht vereist"
@@ -8576,7 +8603,11 @@ description = ["Milliseconden dat meldingen over vaardigheids- en meesterniveau 
 
 [adapt.config.fields.core.progressionSoundsEnabled]
 label = "Progressiegeluiden ingeschakeld"
-description = ["Speelt geluiden af die worden veroorzaakt door progressie in vaardigheids- en meesterniveau.", "Effect: Schakel dit uit om progressiegeluiden te dempen zonder de gameplaygeluiden van aanpassingen te dempen; effects.soundsEnabled en de effectvoorkeur van de speler blijven extra globale schakelaars."]
+description = ["Speelt geluiden af die worden veroorzaakt door progressie in vaardigheids- en meesterniveau en door het leren van aanpassingen.", "Effect: Schakel dit uit om progressiegeluiden te dempen zonder de gameplaygeluiden van aanpassingen te dempen; de voorkeur voor esthetische effecten van de speler dempt ze ook voor die speler."]
+
+[adapt.config.fields.core.progressionParticlesEnabled]
+label = "Progressiedeeltjes ingeschakeld"
+description = ["Tekent de deeltjes van level-ups van vaardigheden en van het leren van aanpassingen.", "Effect: Schakel dit uit om level-ups en leren vrij van deeltjes te houden; de uitbarsting is hoe dan ook klein, en de voorkeur voor esthetische effecten van de speler verbergt hem ook."]
 
 [adapt.config.fields.core.unlearnAllButton]
 label = "Knop Alles afleren"
@@ -8614,17 +8645,49 @@ description = ["Registernaam van een vaardigheid naar de geordende registernamen
 label = "Inactieve vaardigheden tonen"
 description = ["Toont vaardigheden die een speler nog niet is begonnen, en de plekken van vaardigheden die in een mutatie zijn samengevoegd, grijs op de vaardighedenpagina.", "Effect: Bij false worden ze verborgen op de eigen clientpagina en in de vaardigheden-GUI, en schuiven de overige vaardigheden in dezelfde volgorde aan."]
 
+[adapt.config.fields.core.gui.darkModePreference]
+label = "Voorkeur donkere modus"
+description = ["Standaardwaarde en toegestane keuzes van de donkere-modusvoorkeur van de speler: LIGHT of DARK.", "Effect: DARK tekent het boek op donker papier in de schermen en HUD van de clientmod en op de pagina's en de hoek-HUD van het resourcepack. Kistmenu's houden het uiterlijk van de client. Met playerEditable false blijft elke speler op defaultValue."]
+
+[adapt.config.fields.core.gui.darkModePreference.playerEditable]
+label = "Door speler aanpasbaar"
+description = ["Laat spelers een ontgrendelde toegestane waarde kiezen.", "Effect: Bij false wordt de serverstandaard afgedwongen zonder opgeslagen spelerkeuzes te verwijderen."]
+
+[adapt.config.fields.core.gui.darkModePreference.defaultValue]
+label = "Standaardwaarde"
+description = ["Standaardwaarde van de voorkeur, met de geregistreerde naam in hoofdletters.", "Effect: Geldt wanneer de voorkeur vergrendeld is of een opgeslagen keuze niet beschikbaar is; niveauvereisten blijven gelden."]
+
+[adapt.config.fields.core.gui.darkModePreference.allowedValues]
+label = "Toegestane waarden"
+description = ["Voorkeurswaarden die de server toestaat.", "Effect: Alleen vermelde waarden kunnen worden gekozen; de standaardwaarde moet erbij staan."]
+
 [adapt.config.fields.core.effects]
 label = "Effecten"
 description = ["Regelt Effecten in de sectie core.effects."]
 
-[adapt.config.fields.core.effects.particlesEnabled]
-label = "Deeltjes ingeschakeld"
-description = ["Regelt of deeltjes zijn ingeschakeld in de sectie core.effects.particlesEnabled."]
+[adapt.config.fields.core.effects.aestheticParticles]
+label = "Esthetische deeltjes"
+description = ["Tekent de esthetische deeltjes van vaardigheden en aanpassingen: sporen, glinsteringen, aura's en feestelijke uitbarstingen.", "Effect: Bij false worden ze voor iedereen verborgen. Functionele deeltjes zoals pings, bereikmarkeringen en waarschuwingssignalen worden altijd getoond. Live herlaadbaar."]
 
-[adapt.config.fields.core.effects.soundsEnabled]
-label = "Geluiden ingeschakeld"
-description = ["Regelt of geluiden zijn ingeschakeld in de sectie core.effects.soundsEnabled."]
+[adapt.config.fields.core.effects.aestheticSounds]
+label = "Esthetische geluiden"
+description = ["Speelt de esthetische geluiden van vaardigheden en aanpassingen af, en klikgeluiden in menu's.", "Effect: Bij false worden ze voor iedereen gedempt. Functionele geluiden zoals waarschuwingen en gereed-signalen klinken altijd. Live herlaadbaar."]
+
+[adapt.config.fields.core.effects.aestheticPreference]
+label = "Voorkeur voor esthetische effecten"
+description = ["Standaardwaarde en toegestane keuzes van de voorkeur voor esthetische effecten van de speler.", "Effect: Met de voorkeur uit worden de esthetische deeltjes en geluiden van de eigen vaardigheden en aanpassingen van die speler, inclusief level-ups, naar niemand verzonden. Met playerEditable op false blijft elke speler op defaultValue."]
+
+[adapt.config.fields.core.effects.aestheticPreference.playerEditable]
+label = "Door speler aanpasbaar"
+description = ["Laat spelers een ontgrendelde toegestane waarde kiezen.", "Effect: Bij false wordt de serverstandaard afgedwongen zonder opgeslagen spelerkeuzes te verwijderen."]
+
+[adapt.config.fields.core.effects.aestheticPreference.defaultValue]
+label = "Standaardwaarde"
+description = ["Standaardwaarde van de voorkeur, met de geregistreerde naam in hoofdletters.", "Effect: Geldt wanneer de voorkeur vergrendeld is of een opgeslagen keuze niet beschikbaar is; niveauvereisten blijven gelden."]
+
+[adapt.config.fields.core.effects.aestheticPreference.allowedValues]
+label = "Toegestane waarden"
+description = ["Voorkeurswaarden die de server toestaat.", "Effect: Alleen vermelde waarden kunnen worden gekozen; de standaardwaarde moet erbij staan."]
 
 [adapt.config.fields.core.effects.adaptationParticleOverrides]
 label = "Deeltjesoverschrijvingen per aanpassing"
@@ -32462,10 +32525,6 @@ description = ["Vervangt de oudste levende dienaar bij het oproepen op de limiet
 label = "Dreigingsvenster speler in millis"
 description = ["Venster in milliseconden waarin de entiteit die de eigenaar het laatst raakte of waardoor die werd geraakt het prioriteitsdoel van de groep blijft.", "Effect: Hogere waarden laten dienaren het gemarkeerde doel langer opjagen na de laatste gevechtsgebeurtenis."]
 
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.gearChancePerPiece]
-label = "Uitrustingskans per stuk"
-description = ["Kans dat elk pantserstuk op een net opgeroepen dienaar wordt uitgerust.", "Effect: Hogere waarden geven zwaarder gepantserde dienaren."]
-
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceBase]
 label = "Basiskans betovering"
 description = ["Basiskans dat een uitgerust stuk op middelhoge uitrustingsrangen een betovering krijgt.", "Effect: Hogere waarden betoveren de uitrusting van dienaren vóór niveauschaling vaker."]
@@ -32473,10 +32532,6 @@ description = ["Basiskans dat een uitgerust stuk op middelhoge uitrustingsrangen
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceFactor]
 label = "Factor betoveringskans"
 description = ["Extra betoveringskans die op het maximale niveau wordt toegekend.", "Effect: Hogere waarden laten dienaren van hoog niveau vaker met betoverde uitrusting verschijnen."]
-
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowChance]
-label = "Boogkans"
-description = ["Kans dat een dienaar met een boog in plaats van een zwaard verschijnt.", "Effect: Hogere waarden geven meer dienaren op afstand."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthBonusPerLevel]
 label = "Gezondheidsbonus per niveau"
@@ -32525,6 +32580,78 @@ description = ["Deel dat per niveau van de vaardigheid Golemantie aan de levensd
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.golemancyDurationBonusMax]
 label = "Max. duurbonus Golemantie"
 description = ["Hoogste extra levensduur van dienaren die niveaus van de vaardigheid Golemantie kunnen toevoegen, als deel. 0.5 is 50% langer.", "Effect: Hogere waarden verhogen de levensduurlimiet voor golemanten van hoog niveau."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.lifetimeCeilingTicks]
+label = "Levensduurplafond in ticks"
+description = ["Langste levensduur van een dienaar in ticks; 2400 is 2 minuten. Levensduur daarboven wordt niet als tijd opgeteld maar wordt extra dienaarschade.", "Effect: Hogere waarden laten getimede dienaren langer leven voordat extra levensduur schade wordt."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.permanentAtLevel]
+label = "Permanent vanaf niveau"
+description = ["Aanpassingsniveau vanaf waar opgeroepen dienaren nooit verlopen; 0 houdt elke dienaar getimed.", "Effect: Lagere waarden maken dienaren eerder permanent."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.damageBonusPerExtraTenSeconds]
+label = "Schadebonus per extra 10 seconden"
+description = ["Extra dienaarschade per 10 seconden levensduur boven het plafond, als fractie. 0.015 is 1,5% meer schade per 10 seconden.", "Effect: Hogere waarden laten niveaus en Golemancy-levensduur boven het plafond harder raken."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardHealthMultiplier]
+label = "Wacht: gezondheidsfactor"
+description = ["Maximale gezondheid van een Wacht als veelvoud van die van een gewone dienaar.", "Effect: Hogere waarden maken wachten met zwaard en schild moeilijker te doden."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardDamageMultiplier]
+label = "Wacht: schadefactor"
+description = ["Melee-schade van een Wacht als veelvoud van die van een gewone dienaar.", "Effect: Hogere waarden laten wachten harder slaan."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardArmorChance]
+label = "Wacht: pantserkans"
+description = ["Kans dat elke pantserplek van een nieuwe Wacht een stuk draagt, 0-1.", "Effect: Hogere waarden pantseren wachten zwaarder."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardFrontBlockFraction]
+label = "Wacht: frontaal blokdeel"
+description = ["Deel van een treffer van binnen 60 graden vóór een Wacht dat zijn schild tegenhoudt, 0-1.", "Effect: Hogere waarden laten wachten aanvallen waar ze naar kijken beter verdragen."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardLeashRadius]
+label = "Wacht: lijnstraal"
+description = ["Blokken die een Wacht van zijn eigenaar mag afdwalen voordat hij zijn doelwit loslaat en terugloopt; 0 laat wachten vrij rondlopen.", "Effect: Lagere waarden houden wachten dichter bij hun eigenaar."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanHealthMultiplier]
+label = "Boogschutter: gezondheidsfactor"
+description = ["Maximale gezondheid van een Boogschutter als veelvoud van die van een gewone dienaar.", "Effect: Hogere waarden maken boogschutters moeilijker te doden."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArrowDamageMultiplier]
+label = "Boogschutter: pijlschadefactor"
+description = ["Pijlschade van een Boogschutter als veelvoud van die van een gewone boogdienaar.", "Effect: Hogere waarden laten boogschutters harder schieten."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArmorChance]
+label = "Boogschutter: pantserkans"
+description = ["Kans dat elke pantserplek van een nieuwe Boogschutter een stuk draagt, 0-1.", "Effect: Hogere waarden pantseren boogschutters zwaarder."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanRetreatDistance]
+label = "Boogschutter: terugtrekafstand"
+description = ["Blokken waarbinnen een Boogschutter terugwijkt voor zijn doelwit; 0 laat boogschutters stand houden.", "Effect: Hogere waarden laten boogschutters meer afstand houden."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerHealthMultiplier]
+label = "Berserker: gezondheidsfactor"
+description = ["Maximale gezondheid van een Berserker als veelvoud van die van een gewone dienaar.", "Effect: Hogere waarden maken berserkers moeilijker te doden."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerDamageMultiplier]
+label = "Berserker: schadefactor"
+description = ["Melee-schade van een Berserker als veelvoud van die van een gewone dienaar, bovenop de hogere schade van de bijl zelf.", "Effect: Hogere waarden laten berserkers harder slaan."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerArmorChance]
+label = "Berserker: pantserkans"
+description = ["Kans dat elke pantserplek van een nieuwe Berserker een stuk draagt, 0-1.", "Effect: Hogere waarden pantseren berserkers zwaarder."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerSpeedMultiplier]
+label = "Berserker: snelheidsfactor"
+description = ["Bewegingssnelheid van een Berserker als veelvoud van die van een gewoon skelet.", "Effect: Hogere waarden laten berserkers sneller naderen."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerChaseMultiplier]
+label = "Berserker: achtervolgingsfactor"
+description = ["Zoekstraal en volgbereik van een Berserker als veelvoud van die van een gewone dienaar, zoeken blijft beperkt tot 24 blokken.", "Effect: Hogere waarden laten berserkers doelwitten verder achtervolgen."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerFollowUpFraction]
+label = "Berserker: vervolgslagdeel"
+description = ["Deel van een rake Berserker-slag dat een halve zwaai later opnieuw raakt, 0-1; 0 zet de tweede slag uit.", "Effect: Hogere waarden verhogen de schade per seconde van berserkers."]
 
 [adapt.config.fields.adaptations.tragoul.soul_siphon.playerPreferences]
 label = "Spelervoorkeuren"
@@ -35521,6 +35648,8 @@ untrackable = "Kan dit niet volgen"
 hungry = "Te hongerig"
 empty = "Nog niets gevolgd"
 menu = "Gevolgde soorten"
+tracked = "Gevolgd"
+track = "Volgen"
 
 [adapt.upgrade.tragoul.crimson_tide]
 name = "Karmozijnen Vloed"
@@ -35657,6 +35786,7 @@ waystones_full = "Alle {max} wegstenen zijn gezet"
 remove = "Verwijderen"
 harvests_here = "Oogsten komen hier aan"
 harvests_ender = "Oogsten gaan naar je enderkist"
+here_short = "Hier"
 
 [adapt.tool.rift.eye]
 name = "Riftoog"
@@ -35897,10 +36027,13 @@ name = "Runenboek"
 
 [adapt.tool.crafting.artisans_ledger]
 name = "Grootboek van de ambachtsman"
-filled = "{pages} pagina's gevuld"
 empty = "Lege pagina"
 missing = "Ontbreekt: {items}"
 unknown = "Geen recept dat je kunt maken"
+
+[adapt.tool.crafting.artisans_ledger.filled]
+one = "{pages} pagina gevuld"
+other = "{pages} pagina's gevuld"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "Mystieke Hand"
@@ -36024,6 +36157,9 @@ waypoints_full = "Routepunten vol ({max})"
 pins_full = "Spelden vol ({max})"
 make_waystone = "Wegsteen maken"
 remove_waystone = "Wegsteen verwijderen"
+section_waypoints = "Routepunten"
+section_structures = "Structuren"
+section_biomes = "Biomen"
 
 [adapt.upgrade.taming.alpha]
 name = "Alfa"
@@ -36064,6 +36200,8 @@ role_guard_owner = "Jou bewaken"
 role_guard_spot = "Deze plek bewaken"
 role_fetch = "Apporteren"
 cannot_build = "Je kunt hier niet bouwen"
+pets = "Huisdieren"
+next_order = "Volgend bevel"
 
 [adapt.upgrade.golemancy.grand_overseer]
 name = "Groot Opziener"
@@ -36352,7 +36490,7 @@ settings = "Instellingen"
 reset = "Herstellen"
 tools = "Gereedschap"
 mutate = "Muteren"
-unmutate = "Splitsen"
+unmutate = "Mutatie ongedaan maken"
 skill_switch = "Aanpassingen van vaardigheid ingeschakeld"
 on = "Aan"
 off = "Uit"
@@ -36372,7 +36510,7 @@ gained = "Gekregen"
 lost = "Verloren"
 confirm_learn = "Leren bevestigen"
 confirm_reset = "Herstellen bevestigen"
-confirm_split = "Splitsen bevestigen"
+confirm_unmutate = "Ongedaan maken bevestigen"
 confirm_mutate = "Muteren bevestigen"
 get_book = "Boekmenu's krijgen"
 

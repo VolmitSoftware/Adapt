@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.golem.plinth;
 
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -48,14 +49,14 @@ class InfusionVisualsTest {
   void setUp() {
     WorldRef world = mock(WorldRef.class);
     anchor = CENTER.center(world);
-    lenient().when(host.fx(any(Loc.class), any(FxPriority.class))).thenAnswer(call -> {
+    lenient().when(host.fx(any(Loc.class), any(FxPriority.class), any(FxKind.class), any())).thenAnswer(call -> {
       FxEmitter emitter = mock(FxEmitter.class, RETURNS_SELF);
       lenient().when(emitter.viewerCount()).thenReturn(1);
       emitters.add(emitter);
       priorities.add(call.getArgument(1));
       return emitter;
     });
-    lenient().when(host.timeline(any(Loc.class))).thenAnswer(call -> {
+    lenient().when(host.timeline(any(Loc.class), any(FxKind.class), any())).thenAnswer(call -> {
       FxTimeline timeline = mock(FxTimeline.class, RETURNS_SELF);
       timelines.add(timeline);
       return timeline;
@@ -180,7 +181,7 @@ class InfusionVisualsTest {
 
   @Test
   void theCollisionFlashesBurstsAndRingsOutAcrossThePlinth() {
-    visuals.collide(anchor, InfusionTint.of(GolemRuneType.EMBER));
+    visuals.collide(anchor, InfusionTint.of(GolemRuneType.EMBER), null);
 
     Frame burst = frame(emitters.getFirst());
     assertThat(burst.particles()).isBetween(40, InfusionVortex.BURST_CAP);
@@ -194,7 +195,7 @@ class InfusionVisualsTest {
     double previous = 0D;
     for (int tick = 0; tick < duration; tick++) {
       emitters.clear();
-      FxEmitter fx = host.fx(anchor, FxPriority.TRANSITION);
+      FxEmitter fx = host.fx(anchor, FxPriority.TRANSITION, FxKind.AESTHETIC, null);
       timelineFrame(ring).render(fx, tick, duration <= 1 ? 1D : (double) tick / (duration - 1));
       List<Invocation> rings = calls(fx, "ring");
       assertThat(rings).as("frame %d", tick).hasSize(1);
@@ -226,7 +227,7 @@ class InfusionVisualsTest {
     double previous = radius;
     boolean lowSound = false;
     for (int tick = 0; tick < duration; tick++) {
-      FxEmitter fx = host.fx(anchor, FxPriority.TRANSITION);
+      FxEmitter fx = host.fx(anchor, FxPriority.TRANSITION, FxKind.AESTHETIC, null);
       timelineFrame(fizzle).render(fx, tick, duration <= 1 ? 1D : (double) tick / (duration - 1));
       Frame frame = frame(fx);
       assertThat(frame.particles()).as("frame %d is no burst", tick).isLessThanOrEqualTo(InfusionVortex.ARMS * InfusionVortex.STREAM_CAP);
@@ -249,7 +250,7 @@ class InfusionVisualsTest {
 
   @Test
   void aFrameWithoutViewersEmitsNothing() {
-    lenient().when(host.fx(any(Loc.class), any(FxPriority.class))).thenAnswer(call -> {
+    lenient().when(host.fx(any(Loc.class), any(FxPriority.class), any(FxKind.class), any())).thenAnswer(call -> {
       FxEmitter emitter = mock(FxEmitter.class, RETURNS_SELF);
       emitters.add(emitter);
       return emitter;

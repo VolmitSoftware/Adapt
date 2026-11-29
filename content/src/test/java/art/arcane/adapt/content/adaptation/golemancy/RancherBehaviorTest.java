@@ -368,7 +368,7 @@ class RancherBehaviorTest extends AdaptTestBase {
     verify(animalOps).setInLove(target, RancherRules.LOVE_TICKS);
     verify(golem).workXp(config.workXpPerPair / 2D);
     verify(rancher).markFed(target.uuid(), NOW, false);
-    feedback.verify(() -> RancherFeedback.play(eq(rancher), any(Loc.class), eq(RancherFeedback.Kind.BREED)));
+    feedback.verify(() -> RancherFeedback.play(eq(rancher), any(), any(Loc.class), eq(RancherFeedback.Kind.BREED)));
   }
 
   @Test
@@ -493,7 +493,7 @@ class RancherBehaviorTest extends AdaptTestBase {
     verify(animalOps).setSheared(sheep, true);
     assertThat(count(cargo, Id.minecraft("red_wool"))).isEqualTo(2);
     verify(golem).workXp(config.workXpPerShear);
-    feedback.verify(() -> RancherFeedback.play(eq(rancher), any(Loc.class), eq(RancherFeedback.Kind.SHEAR)));
+    feedback.verify(() -> RancherFeedback.play(eq(rancher), any(), any(Loc.class), eq(RancherFeedback.Kind.SHEAR)));
   }
 
   @Test
@@ -524,7 +524,7 @@ class RancherBehaviorTest extends AdaptTestBase {
     assertThat(chest[2]).isNull();
     assertThat(count(cargo, Id.minecraft("milk_bucket"))).isEqualTo(1);
     verify(golem).workXp(config.workXpPerMilk);
-    feedback.verify(() -> RancherFeedback.play(eq(rancher), any(Loc.class), eq(RancherFeedback.Kind.MILK)));
+    feedback.verify(() -> RancherFeedback.play(eq(rancher), any(), any(Loc.class), eq(RancherFeedback.Kind.MILK)));
 
     assertThat(behavior.act(golem(1), task("milk", cow))).isEqualTo(GolemActResult.FAILED);
     level = 2;
@@ -541,7 +541,7 @@ class RancherBehaviorTest extends AdaptTestBase {
     assertThat(behavior.act(golem(1), task("milk", mooshroom))).isEqualTo(GolemActResult.DONE);
     assertThat(count(cargo, Id.minecraft("mushroom_stew"))).isEqualTo(1);
     assertThat(chest[5].amount()).isEqualTo(1);
-    feedback.verify(() -> RancherFeedback.play(eq(rancher), any(Loc.class), eq(RancherFeedback.Kind.STEW)));
+    feedback.verify(() -> RancherFeedback.play(eq(rancher), any(), any(Loc.class), eq(RancherFeedback.Kind.STEW)));
 
     when(animalOps.hasStewEffect(mooshroom)).thenReturn(true);
     assertThat(behavior.act(golem(1), task("milk", mooshroom))).isEqualTo(GolemActResult.DONE);
@@ -572,7 +572,7 @@ class RancherBehaviorTest extends AdaptTestBase {
     verify(death).setDroppedExp(0);
     assertThat(count(cargo, Id.minecraft("beef"))).isEqualTo(2);
     verify(golem).workXp(config.workXpPerCull);
-    feedback.verify(() -> RancherFeedback.play(eq(rancher), any(Loc.class), eq(RancherFeedback.Kind.CULL)));
+    feedback.verify(() -> RancherFeedback.play(eq(rancher), any(), any(Loc.class), eq(RancherFeedback.Kind.CULL)));
   }
 
   @Test

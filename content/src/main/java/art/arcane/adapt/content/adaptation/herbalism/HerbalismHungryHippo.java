@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -141,7 +142,7 @@ public class HerbalismHungryHippo extends SimpleAdaptation<HerbalismHungryHippo.
     double radius = Math.min(2.5D, 0.9D + (level * 0.18D));
     int ringPoints = Math.min(16, 8 + (level * 2));
     Rgb ringColor = bigMeal ? new Rgb(255, 205, 70) : new Rgb(120, 220, 90);
-    FxEmitter emitter = Fx.now(owner, p.location().add(0, 0.25, 0), FxPriority.TRANSITION)
+    FxEmitter emitter = Fx.now(owner, p.location().add(0, 0.25, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .dustRing(ringColor, radius * 0.5D, 12, 1.0F)
         .ring(Particles.VILLAGER_HAPPY, radius, ringPoints, 0.9D)
         .particle(Particles.COMPOSTER, 3, 0, 0.4D, 0, 0.25D, 0.03D)

@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -103,7 +104,7 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
     e.setDamage(e.damage() + (UnarmedStrike.fist(e, p) * getDamage(factor)));
     Loc impact = e.entity().location().add(0, 1.0D, 0);
     Vec3 look = p.location().direction();
-    fx(impact, FxPriority.COMBAT)
+    fx(impact, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.CRIT, 12, 0, 0, 0, 0.2D, 0.1D)
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
         .trail(Particles.CRIT, look.x(), look.y(), look.z(), 1.2D, 6)
@@ -112,7 +113,7 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
     addStat(p, "unarmed.sucker-punch.sucker-punches", 1);
     if (e.damage() > 5) {
       xp(p, 0.42 * e.damage(), "bonus-damage");
-      timeline(e.entity().location().add(0, 1.0D, 0))
+      timeline(e.entity().location().add(0, 1.0D, 0), FxKind.AESTHETIC, p)
           .duration(4)
           .priority(FxPriority.COMBAT)
           .frame((fx, tick, progress) -> fx.ring(Particles.ELECTRIC_SPARK, 1.2D - (0.9D * progress), 10, 0))
@@ -132,11 +133,11 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
       if (victim.maxHealth() <= last.finalDamage()) {
         addStat(p, "unarmed.sucker-punch.one-punch-kills", 1);
         Loc ko = victim.location().add(0, 1.0D, 0);
-        fx(ko, FxPriority.COMBAT)
+        fx(ko, FxPriority.COMBAT, FxKind.AESTHETIC, p)
             .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
             .burst(Particles.CRIT, 24, 0.4D)
             .chord(Sounds.ITEM_TOTEM_USE, 0.5F, 1.9F, Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 1.6F, Sounds.BLOCK_ANVIL_LAND, 0.35F, 1.8F);
-        timeline(victim.location())
+        timeline(victim.location(), FxKind.AESTHETIC, p)
             .duration(6)
             .priority(FxPriority.TRANSITION)
             .frame((fx, tick, progress) -> fx.dustRing(KNOCKOUT_COLOR, 2.5D * progress, 24, 1.1F))

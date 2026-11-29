@@ -4,6 +4,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -76,8 +77,8 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
     }
 
     @Override
-    public void launchFx(Loc spawn, Vec3 direction, ProjectileRef axe, int flightTicks) {
-      timeline(axe)
+    public void launchFx(PlayerRef owner, Loc spawn, Vec3 direction, ProjectileRef axe, int flightTicks) {
+      timeline(axe, FxKind.AESTHETIC, owner)
           .duration(flightTicks)
           .priority(FxPriority.TRAIL)
           .cullRadius(40)
@@ -86,18 +87,18 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
     }
 
     @Override
-    public void breakFx(Loc impact) {
-      fx(impact, FxPriority.TRANSITION).burst(Particles.SMOKE, 6, 0.25D);
+    public void breakFx(PlayerRef owner, Loc impact) {
+      fx(impact, FxPriority.TRANSITION, FxKind.AESTHETIC, owner).burst(Particles.SMOKE, 6, 0.25D);
     }
 
     @Override
-    public void hitFx(LivingRef target) {
-      fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT).burst(Particles.CRIT, 8, 0.35D);
+    public void hitFx(PlayerRef owner, LivingRef target) {
+      fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.CRIT, 8, 0.35D);
     }
 
     @Override
     public void returnFx(PlayerRef owner) {
-      fx(owner.eyeLocation(), FxPriority.TRANSITION).burst(Particles.ENCHANT, 8, 0.3D);
+      fx(owner.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, owner).burst(Particles.ENCHANT, 8, 0.3D);
     }
 
     @Override
@@ -203,7 +204,7 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
 
     double damage = getSmashDamage(level);
     double radius = getSmashRadius(level);
-    fx(impact, FxPriority.GAMEPLAY)
+    fx(impact, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, owner)
         .ring(Particles.POOF, radius, (int) Math.min(32D, Math.max(10D, radius * 4D)), 0.2D)
         .burst(Particles.EXPLOSION, 1, 0D);
     smasher.smash(owner, impact, radius, damage, damage * getConfig().smashEdgeDamageRatio,

@@ -76,7 +76,7 @@ public final class AgilityWallLatch {
       Loc contact = len < 1.0E-4D
           ? location.add(0, 0.3D, 0)
           : location.add((dx / len) * 0.35D, 0.3D, (dz / len) * 0.35D);
-      AgilityWallJump.latchFx(owner, contact, wall);
+      AgilityWallJump.latchFx(owner, p, contact, wall);
     }
 
     Vec3 velocity = p.velocity();
@@ -111,7 +111,7 @@ public final class AgilityWallLatch {
     Loc location = p.location();
     double awayX = location.x() - (wall.x() + 0.5D);
     double awayZ = location.z() - (wall.z() + 0.5D);
-    AgilityWallJump.kickFx(owner, location, wall, awayX, awayZ, cloudCount, pitch);
+    AgilityWallJump.kickFx(owner, p, location, wall, awayX, awayZ, cloudCount, pitch);
   }
 
   static void clearLatchedFallDistance(PlayerRef p) {

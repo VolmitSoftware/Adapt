@@ -60,7 +60,7 @@ public class AgilityBoon extends BoonBlock<AgilityBoon.Config> {
     }
     e.setCancelled(true);
     player.setFallDistance(0F);
-    AgilityRollLanding.rollFx(this, player.location(), ROLL_DUST);
+    AgilityRollLanding.rollFx(this, player, player.location(), ROLL_DUST);
   }
 
   @ConfigDescription("Jump boost and a safe landing for 4 s.")

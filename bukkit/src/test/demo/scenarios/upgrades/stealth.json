@@ -1,0 +1,254 @@
+{
+  "adapt:stealth/upgrade/umbral_form": {
+    "set": "arena",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill stealth 30 player={actor}",
+      "adapt claim-skill pickaxe 30 player={actor}",
+      "adaptqa demo mutate {actor} stealth pickaxe",
+      "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 5"
+    ],
+    "pre": [],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 150
+      },
+      {
+        "verb": "wait",
+        "ticks": 60
+      },
+      {
+        "verb": "command",
+        "text": "damage {actor} 4 minecraft:mob_attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      }
+    ],
+    "expect": {
+      "visual": "The sneaking actor turns invisible, then a hit breaks the armor layer with an ink ring."
+    },
+    "maxTicks": 240,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "stealth.umbral-form.layers-broken"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the unseen sneak builds a shadow armor layer that the next hit breaks"
+      }
+    ]
+  },
+  "adapt:stealth/upgrade/death_mark": {
+    "set": "stealth-backstab",
+    "level": 4,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill stealth 30 player={actor}",
+      "adapt claim-skill pickaxe 30 player={actor}",
+      "adaptqa demo mutate {actor} stealth pickaxe",
+      "adaptqa demo learn {actor} adapt:stealth/upgrade/death_mark 4"
+    ],
+    "pre": [
+      "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..12,limit=1,sort=nearest] {NoAI:1b,Rotation:[180.0f,0.0f]}"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 15
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 200
+      },
+      {
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak",
+          "forward"
+        ],
+        "ticks": 60
+      },
+      {
+        "verb": "wait",
+        "ticks": 24
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "off": [
+          "forward"
+        ],
+        "ticks": 100
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.9,
+          -3.5
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      }
+    ],
+    "expect": {
+      "visual": "One unseen bare-handed strike kills the cow outright."
+    },
+    "maxTicks": 276,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "stealth.death-mark.executions"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the unseen strike is counted as a Death Mark execution"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} unless entity @e[type=minecraft:cow,distance=..12] run data get entity {actor} Health",
+        "op": "match",
+        "value": "following entity data",
+        "text": "the cow is gone after a single fist hit"
+      }
+    ]
+  },
+  "adapt:stealth/upgrade/phantom_decoy": {
+    "set": "stealth-lure",
+    "level": 3,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill stealth 30 player={actor}",
+      "adapt claim-skill pickaxe 30 player={actor}",
+      "adaptqa demo mutate {actor} stealth pickaxe",
+      "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3"
+    ],
+    "pre": [
+      "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] {NoAI:1b}",
+      "item replace entity {actor} weapon.mainhand with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 5
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] {NoAI:0b}"
+      },
+      {
+        "verb": "wait",
+        "ticks": 55
+      },
+      {
+        "verb": "tap",
+        "key": "sneak",
+        "ticks": 2
+      },
+      {
+        "verb": "tap",
+        "key": "sneak",
+        "ticks": 2
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "back",
+          "right"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "wait",
+        "ticks": 100
+      }
+    ],
+    "expect": {
+      "visual": "A double sneak leaves a decoy that draws the zombie away from the actor."
+    },
+    "maxTicks": 300,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "stealth.phantom-decoy.decoys"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the double sneak spends a smoke pellet to leave a decoy"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "stealth.phantom-decoy.mobs-distracted"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the zombie turns on the decoy instead of the actor"
+      }
+    ]
+  }
+}

@@ -26,6 +26,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -297,7 +298,7 @@ public class TamingHealthBoost extends SimpleAdaptation<TamingHealthBoost.Config
   }
 
   private void showBoost(LivingRef j) {
-    fx(j, FxPriority.TRANSITION)
+    fx(j, FxPriority.TRANSITION, FxKind.AESTHETIC, null)
         .ring(Particles.VILLAGER_HAPPY, 0.5D, 6, 0.3D)
         .column(Particles.HEART, 4, 1.2D)
         .chord(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.5F, Sounds.ENTITY_WOLF_PANT, 0.5F, 1.4F);

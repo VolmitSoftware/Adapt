@@ -6,6 +6,7 @@ import art.arcane.adapt.content.golem.ChannelMask;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemColossus;
 import art.arcane.adapt.content.golem.GolemCoreType;
+import art.arcane.adapt.content.golem.GolemEquipmentSlot;
 import art.arcane.adapt.content.golem.GolemMastery;
 import art.arcane.adapt.content.golem.GolemMode;
 import art.arcane.adapt.content.golem.GolemRegistry;
@@ -14,6 +15,7 @@ import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.content.golem.GolemRuneLayout;
 import art.arcane.adapt.content.golem.GolemRuneType;
 import art.arcane.adapt.platform.value.DyeColor;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.ArrayList;
@@ -298,6 +300,36 @@ public final class GolemGuiActions {
       case GREEN -> Text.key("adapt.golemancy.channel.green");
       case RED -> Text.key("adapt.golemancy.channel.red");
       case BLACK -> Text.key("adapt.golemancy.channel.black");
+    };
+  }
+
+  /** A golem's state at a glance: resting while dormant, a warning under a quarter health, working while it reports work. */
+  public static MenuSkin.Tone stateTone(GolemView.Vitals vitals) {
+    if (vitals.dormant()) {
+      return MenuSkin.Tone.IDLE;
+    }
+    if (vitals.maxHealth() > 0 && vitals.health() * 4L <= vitals.maxHealth()) {
+      return MenuSkin.Tone.WARNING;
+    }
+    return vitals.workStatus().isEmpty() ? MenuSkin.Tone.IDLE : MenuSkin.Tone.ACTIVE;
+  }
+
+  /** The word under the golem's name: dormant, what it is doing, or its mode. */
+  public static String stateText(GolemView.Vitals vitals, GolemMode mode) {
+    if (vitals.dormant()) {
+      return Text.key("adapt.golemancy.gui.dormant").resolve();
+    }
+    return vitals.workStatus().isEmpty() ? mode.displayName().resolve() : vitals.workStatus();
+  }
+
+  /** The outline an empty equipment socket shows. */
+  public static String equipmentGhost(GolemEquipmentSlot slot) {
+    return switch (slot) {
+      case HELMET -> "head";
+      case CHESTPLATE -> "chest";
+      case LEGGINGS -> "legs";
+      case BOOTS -> "feet";
+      case MAIN_HAND, OFF_HAND -> "hand";
     };
   }
 

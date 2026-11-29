@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -256,7 +257,7 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
 
     if (auraHint.isReady(id, 8000L)) {
       auraHint.mark(id);
-      fx(p.location(), FxPriority.AMBIENT)
+      fx(p.location(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, p)
           .dustRing(LIME, getRadius(level), 20, 1.0F)
           .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.4F, 1.1F);
     }
@@ -356,7 +357,7 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
     XpProvenance.recordBonemeal(block);
     if (sample.showParticles && grownAge >= currentAfterCharge.maxAge()
         && sample.pulse.emittedParticles.getAndIncrement() < 6) {
-      fx(block.location().add(0.5, 1.0, 0.5), FxPriority.AMBIENT)
+      fx(block.location().add(0.5, 1.0, 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
           .particle(Particles.HAPPY_VILLAGER, 2, 0, 0, 0, 0.1D, 0.01D)
           .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.01D);
     }
@@ -433,7 +434,7 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
       return;
     }
 
-    fx(p.location().add(0, 1, 0), FxPriority.AMBIENT)
+    fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
         .ring(Particles.HAPPY_VILLAGER, 0.9D, 8, 0.2D)
         .particle(Particles.COMPOSTER, 2, 0, 0.3D, 0, 0.2D, 0.02D)
         .chord(Sounds.ENTITY_BEE_POLLINATE, 0.85F, 1.25F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.25F, 1.6F);
@@ -457,7 +458,7 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
         continue;
       }
       MobRef bee = (MobRef) entity;
-      if (!offerBeePull(new BeePull(bee, target, getBeePullStrength(level), count < 4))) {
+      if (!offerBeePull(new BeePull(p, bee, target, getBeePullStrength(level), count < 4))) {
         break;
       }
       if (seen.put(bee.uuid(), now + BEE_STAT_TTL_MILLIS) == null) {
@@ -531,7 +532,7 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
       return;
     }
     if (pull.showTrail) {
-      fx(pull.bee.location(), FxPriority.TRAIL)
+      fx(pull.bee.location(), FxPriority.TRAIL, FxKind.AESTHETIC, pull.player)
           .trail(Particles.HAPPY_VILLAGER, toward.x(), toward.y(), toward.z(), Math.min(3.0D, toward.length()), 3);
     }
     toward = toward.normalize().multiply(pull.strength);
@@ -632,12 +633,14 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
   }
 
   private static final class BeePull {
+    private final PlayerRef player;
     private final MobRef bee;
     private final Vec3 target;
     private final double strength;
     private final boolean showTrail;
 
-    private BeePull(MobRef bee, Vec3 target, double strength, boolean showTrail) {
+    private BeePull(PlayerRef player, MobRef bee, Vec3 target, double strength, boolean showTrail) {
+      this.player = player;
       this.bee = bee;
       this.target = target;
       this.strength = strength;

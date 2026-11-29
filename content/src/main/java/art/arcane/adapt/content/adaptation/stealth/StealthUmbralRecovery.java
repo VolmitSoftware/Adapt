@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -123,7 +124,7 @@ public class StealthUmbralRecovery extends SimpleAdaptation<StealthUmbralRecover
 
     addStat(p, "stealth.umbral-recovery.recoveries", 1);
     xp(p, getConfig().xpOnRecovery);
-    fx(p.eyeLocation(), FxPriority.TRAIL)
+    fx(p.eyeLocation(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
         .burst(Particles.SMOKE, 4, 0.2D)
         .particle(Particles.VILLAGER_HAPPY, extended ? 3 : 1, 0, 0.2D, 0, 0.1D, 0)
         .sound(Sounds.ENTITY_GENERIC_EAT, 0.35F, 1.4F);

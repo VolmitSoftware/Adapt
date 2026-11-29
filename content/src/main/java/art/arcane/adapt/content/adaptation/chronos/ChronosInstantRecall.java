@@ -24,6 +24,7 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -868,7 +869,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
       // their own cooldown group, so the whole material can carry the sweep.
       ItemCooldowns.pushMaterial(p, CLOCK, cooldown - now);
       if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
-        ChronosSoundFX.playClockReject(p);
+        ChronosSoundFX.playClockReject(this, p);
       }
       return;
     }
@@ -878,7 +879,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     Snapshot anchor = findSnapshot(p, rewindMillis);
     if (anchor == null) {
       if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
-        ChronosSoundFX.playClockReject(p);
+        ChronosSoundFX.playClockReject(this, p);
       }
       return;
     }
@@ -888,7 +889,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     List<Snapshot> animationPath = buildAnimationPath(path, animationTicks);
     if (animationPath.isEmpty()) {
       if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
-        ChronosSoundFX.playClockReject(p);
+        ChronosSoundFX.playClockReject(this, p);
       }
       return;
     }
@@ -947,7 +948,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
 
     FxPresets.chargeRing(this, p.location(), 3);
     if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
-      ChronosSoundFX.playRewindStart(p);
+      ChronosSoundFX.playRewindStart(this, p);
     }
 
     final boolean initialClientCamera = allowClientCamera;
@@ -992,7 +993,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
       if (getConfig().showRewindTraceParticles && lastLoc[0].world() != null && lastLoc[0].sameWorld(destination)) {
         Loc traceFrom = lastLoc[0].add(0, 1, 0);
         Loc traceTo = destination.add(0, 1, 0);
-        fx(traceFrom, FxPriority.TRAIL)
+        fx(traceFrom, FxPriority.TRAIL, FxKind.AESTHETIC, p)
             .line(Particles.REVERSE_PORTAL, traceTo.x(), traceTo.y(), traceTo.z(), Math.max(4, getConfig().rewindTracePoints))
             .particle(Particles.END_ROD, 1, traceTo.x() - traceFrom.x(), traceTo.y() - traceFrom.y(), traceTo.z() - traceFrom.z(), 0, 0);
       }
@@ -1025,7 +1026,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
       }
 
       if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
-        ChronosSoundFX.playRewindStep(p, progress);
+        ChronosSoundFX.playRewindStep(this, p, progress);
       }
 
       lastLoc[0] = destination;
@@ -1131,11 +1132,11 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     applyRecallHealthCost(p);
 
     Loc bloomAt = p.location().add(0, 1, 0);
-    fx(bloomAt, FxPriority.TRANSITION)
+    fx(bloomAt, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
         .particle(Particles.TOTEM, 26, 0, 0, 0, 0.3D, 0.02D);
     ParticleSpec clockCrack = Particles.itemCrack(AdaptApi.platform().host().items().create(CLOCK));
-    timeline(p)
+    timeline(p, FxKind.AESTHETIC, p)
         .duration(3)
         .priority(FxPriority.TRANSITION)
         .cullRadius(32)
@@ -1146,7 +1147,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
         })
         .start();
     if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
-      ChronosSoundFX.playRewindFinish(p);
+      ChronosSoundFX.playRewindFinish(this, p);
     }
 
     addStat(p, "chronos.instant-recall.recalls", 1);
@@ -1327,7 +1328,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
       if (cooldown <= now && cooldownReadyNotify.remove(id) != null) {
         AdaptApi.scheduler().runEntity(p, () -> {
           if (p.isOnline() && (getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
-            ChronosSoundFX.playCooldownReady(p);
+            ChronosSoundFX.playCooldownReady(this, p);
           }
         });
       }

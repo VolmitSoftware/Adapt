@@ -8,7 +8,7 @@
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:mace",
-      "adapt claim-adaptation discovery:discovery-insight 5 force=true player={actor}"
+      "adapt claim-adaptation adapt:discovery/insight 5 force=true player={actor}"
     ],
     "prelude": [
       {
@@ -124,7 +124,19 @@
     "expect": {
       "visual": "The actual cow overlay starts at ARM 20 and toughness 8. A falling mace smash changes those values to ARM 14 and toughness 4, then they recover after the temporary shred expires."
     },
-    "maxTicks": 365
+    "maxTicks": 365,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "kinetics.smash.shreds"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the falling mace smash shreds the cow's armor"
+      }
+    ]
   },
   "adapt:kinetics/charge_lance": {
     "set": "kinetics-charge-comparison",
@@ -193,7 +205,7 @@
       },
       {
         "verb": "command",
-        "text": "adapt claim-adaptation kinetics:kinetics-charge-lance 5 force=true player={actor}"
+        "text": "adapt claim-adaptation adapt:kinetics/charge_lance 5 force=true player={actor}"
       },
       {
         "verb": "lookAt",
@@ -236,72 +248,78 @@
     "expect": {
       "visual": "Two real running iron-spear jabs hit the stationary high-health cow. The first is unlearned; the second has level-five Charge Lance. Gloss shows the actual health and damage, with the second running hit removing more health."
     },
-    "maxTicks": 360
+    "maxTicks": 360,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "kinetics.lance.charges"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the running spear jab after learning counts a lance charge"
+      }
+    ]
   },
   "adapt:kinetics/dead_zone": {
     "set": "kinetics-deadzone", "level": 3,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:wooden_spear",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
-    ],
+    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:wooden_spear", "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0", "scoreboard objectives add kdz dummy", "scoreboard players reset {actor} kdz"],
     "prelude": [{"verb": "lookAt", "offset": [0.5, 1.2, -1.5]}],
     "beats": [
       {"verb": "wait", "ticks": 10},
       {"verb": "hit", "amount": 2},
       {"verb": "wait", "ticks": 12},
+      {"verb": "command", "text": "execute at {actor} store result score {actor} kdz if entity @e[type=minecraft:zombie,distance=2.0..9]"},
       {"verb": "lookAt", "offset": [0.5, 1.0, -2.7]},
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:item.shield.block", "particle": "dust"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:item.shield.block", "particle": "dust"}, "maxTicks": 160,
+    "assert": [{"probe": "command", "command": "scoreboard players get {actor} kdz", "op": "match", "value": "has 1 \\[", "text": "the point-blank zombie hit shoves the attacker out past two blocks"}]
   },
   "adapt:kinetics/heavy_frame": {
-    "set": "sparring", "level": 5,
-    "camera": {"x": 6.0, "y": 2.2, "z": -1.0, "yaw": 90, "pitch": 8},
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:mace",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
-    ],
+    "set": "sparring", "level": 5, "camera": {"x": 6.0, "y": 2.2, "z": -1.0, "yaw": 90, "pitch": 8},
+    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:mace", "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0", "scoreboard objectives add khf dummy", "scoreboard players reset {actor} khf"],
     "prelude": [{"verb": "wait", "ticks": 100}, {"verb": "look", "yaw": 180, "pitch": 40}],
     "beats": [
       {"verb": "wait", "ticks": 10},
       {"verb": "press", "hold": ["sneak"], "ticks": 70},
       {"verb": "wait", "ticks": 15},
+      {"verb": "command", "text": "execute store result score {actor} khf run attribute {actor} minecraft:knockback_resistance get 100"},
       {"verb": "look", "yaw": 180, "pitch": 8},
       {"verb": "wait", "ticks": 5},
       {"verb": "hit", "amount": 2},
       {"verb": "wait", "ticks": 70}
     ],
-    "expect": {"sound": "minecraft:block.chain.place", "particle": "cloud"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:block.chain.place", "particle": "cloud"}, "maxTicks": 200,
+    "assert": [{"probe": "command", "command": "scoreboard players get {actor} khf", "op": "match", "value": "has [1-9]\\d* \\[", "text": "sneaking with the mace plants the stance and gives knockback resistance"}]
   },
   "adapt:kinetics/impale_pin": {
     "set": "kinetics-spear", "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:wooden_spear",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..8] run attribute @s minecraft:movement_speed base set 0"
-    ],
+    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:wooden_spear", "execute at {actor} as @e[type=minecraft:cow,distance=..8] run attribute @s minecraft:movement_speed base set 0", "scoreboard objectives add kip dummy", "scoreboard players reset {actor} kip"],
     "prelude": [{"verb": "lookAt", "offset": [0.5, 0.8, -3.5]}],
     "beats": [
       {"verb": "wait", "ticks": 10},
       {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 50}
+      {"verb": "wait", "ticks": 5},
+      {"verb": "command", "text": "execute at {actor} store result score {actor} kip if entity @e[type=minecraft:cow,distance=..8,nbt={active_effects:[{id:\"minecraft:slowness\",amplifier:2b}]}]"},
+      {"verb": "wait", "ticks": 45}
     ],
-    "expect": {"sound": "minecraft:block.chain.place", "particle": "dust"}, "maxTicks": 140
+    "expect": {"sound": "minecraft:block.chain.place", "particle": "dust"}, "maxTicks": 140,
+    "assert": [{"probe": "command", "command": "scoreboard players get {actor} kip", "op": "match", "value": "has 1 \\[", "text": "the sweet-range spear hit pins the cow with Slowness III"}]
   },
   "adapt:kinetics/lunge_conductor": {
     "set": "kinetics-spear", "level": 3,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:wooden_spear",
-      "enchant {actor} minecraft:lunge 1",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..8] run attribute @s minecraft:movement_speed base set 0"
-    ],
+    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:wooden_spear", "enchant {actor} minecraft:lunge 1", "execute at {actor} as @e[type=minecraft:cow,distance=..8] run attribute @s minecraft:movement_speed base set 0"],
     "prelude": [{"verb": "lookAt", "offset": [0.5, 0.8, -3.5]}],
     "beats": [
       {"verb": "wait", "ticks": 10},
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:item.trident.riptide_1", "particle": "cloud"}, "maxTicks": 140
+    "expect": {"sound": "minecraft:item.trident.riptide_1", "particle": "cloud"}, "maxTicks": 140,
+    "assert": [{"probe": "snapshot", "path": ["location", "z"], "op": "delta<", "value": -1.0, "text": "the boosted lunge carries the actor forward across the plate"}]
   },
   "adapt:kinetics/mass_shift": {
     "povCapture": true,
@@ -353,6 +371,10 @@
         "ticks": 12
       },
       {
+        "verb": "command",
+        "text": "execute store result score {actor} kms1 run attribute {actor} minecraft:scale get 100"
+      },
+      {
         "verb": "look",
         "yaw": 180,
         "pitch": 0,
@@ -392,6 +414,10 @@
         "ticks": 12
       },
       {
+        "verb": "command",
+        "text": "execute store result score {actor} kms2 run attribute {actor} minecraft:scale get 100"
+      },
+      {
         "verb": "look",
         "yaw": 180,
         "pitch": 0,
@@ -425,7 +451,29 @@
       "sound": "minecraft:entity.iron_golem.repair",
       "particle": "cloud"
     },
-    "maxTicks": 304
+    "maxTicks": 304,
+    "pre": [
+      "scoreboard objectives add kms1 dummy",
+      "scoreboard players reset {actor} kms1",
+      "scoreboard objectives add kms2 dummy",
+      "scoreboard players reset {actor} kms2"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "scoreboard players get {actor} kms1",
+        "op": "match",
+        "value": "has (10[1-9]|1[1-9]\\d|[2-9]\\d\\d|\\d{4,}) \\[",
+        "text": "looking up and swapping while sneaking grows the actor past normal scale"
+      },
+      {
+        "probe": "command",
+        "command": "scoreboard players get {actor} kms2",
+        "op": "match",
+        "value": "has ([1-9]|[1-9]\\d) \\[",
+        "text": "looking down and swapping while sneaking shrinks the actor below normal scale"
+      }
+    ]
   },
   "adapt:kinetics/meteor_cadence": {
     "set": "kinetics-tower", "level": 5,
@@ -437,12 +485,12 @@
       {"verb": "press", "hold": ["sneak"], "ticks": 60},
       {"verb": "wait", "ticks": 70}
     ],
-    "expect": {"visual": "The actor walks off the tower with a mace, sneaks a moment into the fall and plummets to the ground far faster than a normal fall."},
-    "maxTicks": 180
+    "expect": {"visual": "The actor walks off the tower with a mace, sneaks a moment into the fall and plummets to the ground far faster than a normal fall."}, "maxTicks": 180,
+    "assert": [{"probe": "snapshot", "path": ["stats", "kinetics.meteor.dives"], "op": "delta>=", "value": 1, "text": "the sneak into the fall starts a meteor dive"}]
   },
   "adapt:kinetics/moon_jump": {
-    "set": "arena", "level": 5,
-    "camera": {"x": 11.5, "y": 4.0, "z": 0.5, "yaw": 90, "pitch": -10},
+    "set": "arena", "level": 5, "camera": {"x": 11.5, "y": 4.0, "z": 0.5, "yaw": 90, "pitch": -10},
+    "pre": ["scoreboard objectives add kmj dummy", "scoreboard players reset {actor} kmj"],
     "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
     "beats": [
       {"verb": "wait", "ticks": 5},
@@ -451,17 +499,17 @@
       {"verb": "press", "hold": ["sneak"], "ticks": 40},
       {"verb": "wait", "ticks": 10},
       {"verb": "press", "hold": ["sneak", "jump"], "ticks": 4},
-      {"verb": "wait", "ticks": 60}
+      {"verb": "wait", "ticks": 2},
+      {"verb": "command", "text": "execute store result score {actor} kmj run attribute {actor} minecraft:gravity get 1000"},
+      {"verb": "wait", "ticks": 58}
     ],
-    "expect": {"sound": "minecraft:entity.rabbit.jump", "particle": "cloud"}, "maxTicks": 220
+    "expect": {"sound": "minecraft:entity.rabbit.jump", "particle": "cloud"}, "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["kinetics", "attributes", "jump_strength"], "op": "after>=", "value": 0.43, "text": "base jump strength rises above the vanilla 0.42"},
+               {"probe": "command", "command": "scoreboard players get {actor} kmj", "op": "match", "value": "has ([1-7]\\d|[1-9]) \\[", "text": "the sneak hop cuts gravity below the vanilla 0.08 while floating"}]
   },
   "adapt:kinetics/mounted_shock": {
     "set": "kinetics-rails", "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:wooden_spear",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..20] run attribute @s minecraft:movement_speed base set 0",
-      "execute at {actor} run ride {actor} mount @e[type=minecraft:minecart,sort=nearest,limit=1]"
-    ],
+    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:wooden_spear", "execute at {actor} as @e[type=minecraft:cow,distance=..20] run attribute @s minecraft:movement_speed base set 0", "execute at {actor} run ride {actor} mount @e[type=minecraft:minecart,sort=nearest,limit=1]"],
     "prelude": [{"verb": "look", "yaw": 155, "pitch": 12}],
     "beats": [
       {"verb": "wait", "ticks": 5},
@@ -479,7 +527,8 @@
       {"verb": "tap", "key": "sneak", "ticks": 3},
       {"verb": "wait", "ticks": 34}
     ],
-    "expect": {"sound": "minecraft:entity.horse.gallop", "particle": "sweep_attack"}, "maxTicks": 180
+    "expect": {"sound": "minecraft:entity.horse.gallop", "particle": "sweep_attack"}, "maxTicks": 180,
+    "assert": [{"probe": "snapshot", "path": ["stats", "kinetics.mounted.charges"], "op": "delta>=", "value": 1, "text": "the spear strike from the moving minecart counts a mounted charge"}]
   },
   "adapt:kinetics/phalanx_reach": {
     "set": "kinetics-reach-comparison",
@@ -490,7 +539,11 @@
       "item replace entity {actor} weapon.mainhand with minecraft:wooden_spear",
       "item replace entity {actor} weapon.offhand with minecraft:air",
       "execute at {actor} run setblock ~ ~-1 ~ minecraft:gold_block",
-      "execute at {actor} as @e[type=minecraft:villager,distance=..12] run data merge entity @s {NoAI:1b,VillagerData:{profession:\"minecraft:farmer\",level:2,type:\"minecraft:plains\"},Offers:{Recipes:[{buy:{id:\"minecraft:emerald\",count:1},sell:{id:\"minecraft:bread\",count:6},maxUses:100,xp:0,rewardExp:0b,priceMultiplier:0.0f}]}}"
+      "execute at {actor} as @e[type=minecraft:villager,distance=..12] run data merge entity @s {NoAI:1b,VillagerData:{profession:\"minecraft:farmer\",level:2,type:\"minecraft:plains\"},Offers:{Recipes:[{buy:{id:\"minecraft:emerald\",count:1},sell:{id:\"minecraft:bread\",count:6},maxUses:100,xp:0,rewardExp:0b,priceMultiplier:0.0f}]}}",
+      "scoreboard objectives add kpr1 dummy",
+      "scoreboard players reset {actor} kpr1",
+      "scoreboard objectives add kpr2 dummy",
+      "scoreboard players reset {actor} kpr2"
     ],
     "prelude": [
       {
@@ -521,11 +574,15 @@
       },
       {
         "verb": "command",
-        "text": "adapt claim-adaptation kinetics:kinetics-phalanx-reach 5 force=true player={actor}"
+        "text": "adapt claim-adaptation adapt:kinetics/phalanx_reach 5 force=true player={actor}"
       },
       {
         "verb": "wait",
         "ticks": 60
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score {actor} kpr1 run attribute {actor} minecraft:entity_interaction_range get 100"
       },
       {
         "verb": "click",
@@ -561,6 +618,10 @@
         "ticks": 12
       },
       {
+        "verb": "command",
+        "text": "execute store result score {actor} kpr2 run attribute {actor} minecraft:entity_interaction_range get 100"
+      },
+      {
         "verb": "click",
         "key": "use"
       },
@@ -572,7 +633,23 @@
     "expect": {
       "visual": "Standing on the same gold marker beyond ordinary entity-interaction reach, the first attempt cannot open a villager trade menu. With level-five Phalanx Reach and a spear held, the menu opens from that same position. After closing the menu and switching away from the spear, a second equally distant villager remains out of reach."
     },
-    "maxTicks": 380
+    "maxTicks": 380,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "scoreboard players get {actor} kpr1",
+        "op": "match",
+        "value": "has (30[1-9]|3[1-9]\\d|[4-9]\\d\\d|\\d{4,}) \\[",
+        "text": "holding the spear extends entity interaction range past the vanilla 3.0"
+      },
+      {
+        "probe": "command",
+        "command": "scoreboard players get {actor} kpr2",
+        "op": "match",
+        "value": "has 300 \\[",
+        "text": "switching off the spear returns the range to vanilla 3.0"
+      }
+    ]
   },
   "adapt:kinetics/quake_guard": {
     "set": "kinetics-brace-inspection",
@@ -584,14 +661,18 @@
     ],
     "pre": [
       "adapt clear adaptations player={actor}",
-      "adapt claim-adaptation discovery:discovery-insight 5 force=true player={actor}",
+      "adapt claim-adaptation adapt:discovery/insight 5 force=true player={actor}",
       "adapt clear adaptations player={opponent}",
-      "adapt claim-adaptation kinetics:kinetics-quake-guard 5 force=true player={opponent}",
+      "adapt claim-adaptation adapt:kinetics/quake_guard 5 force=true player={opponent}",
       "item replace entity {opponent} weapon.mainhand with minecraft:mace",
       "execute at {actor} run tag @e[type=minecraft:cow,distance=..24] add adapt-qa-kinetic-demo-target",
       "execute at {actor} as @e[type=minecraft:cow,distance=..24] run attribute @s minecraft:max_health base set 200",
       "execute at {actor} as @e[type=minecraft:cow,distance=..24] run attribute @s minecraft:knockback_resistance base set 1",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..24] run data merge entity @s {NoAI:1b,Health:200.0f}"
+      "execute at {actor} as @e[type=minecraft:cow,distance=..24] run data merge entity @s {NoAI:1b,Health:200.0f}",
+      "scoreboard objectives add kqg dummy",
+      "scoreboard players reset {actor} kqg",
+      "scoreboard objectives add kqt dummy",
+      "scoreboard players reset {actor} kqt"
     ],
     "prelude": [
       {
@@ -685,14 +766,55 @@
         "ticks": 8
       },
       {
+        "verb": "command",
+        "text": "execute store result score {actor} kqt run attribute {opponent} minecraft:knockback_resistance get 100"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players operation {actor} kqg > {actor} kqt"
+      },
+      {
         "verb": "wait",
-        "ticks": 130
+        "ticks": 40
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score {actor} kqt run attribute {opponent} minecraft:knockback_resistance get 100"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players operation {actor} kqg > {actor} kqt"
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score {actor} kqt run attribute {opponent} minecraft:knockback_resistance get 100"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players operation {actor} kqg > {actor} kqt"
+      },
+      {
+        "verb": "wait",
+        "ticks": 50
       }
     ],
     "expect": {
       "visual": "The inspecting player sees the other player make a real falling mace smash. Insight shows that player gaining toughness 6 and knockback resistance 0.8 after the smash, then returning to the baseline after the brace expires."
     },
-    "maxTicks": 290
+    "maxTicks": 290,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "scoreboard players get {actor} kqg",
+        "op": "match",
+        "value": "has [1-9]\\d* \\[",
+        "text": "the smashing player gains knockback resistance from the brace"
+      }
+    ]
   },
   "adapt:kinetics/rebound_anvil": {
     "set": "kinetics-rebound",
@@ -750,7 +872,19 @@
     "expect": {
       "visual": "The actor strikes the cow on its raised perch while falling, drops past it, then rebounds from the grass below without jumping."
     },
-    "maxTicks": 200
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "kinetics.rebound.windows"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the smash opens a rebound window"
+      }
+    ]
   },
   "adapt:kinetics/rubber_soul": {
     "set": "kinetics-slime", "level": 5,
@@ -760,7 +894,8 @@
       {"verb": "press", "hold": ["forward"], "ticks": 6},
       {"verb": "wait", "ticks": 100}
     ],
-    "expect": {"sound": "minecraft:block.slime_block.fall", "particle": "item_slime"}, "maxTicks": 180
+    "expect": {"sound": "minecraft:block.slime_block.fall", "particle": "item_slime"}, "maxTicks": 180,
+    "assert": [{"probe": "snapshot", "path": ["kinetics", "attributes", "bounciness"], "op": "after>=", "value": 0.1, "text": "standing bounciness is applied to the actor"}]
   },
   "adapt:kinetics/soft_catch": {
     "set": "kinetics-sponge", "level": 5,
@@ -770,7 +905,8 @@
       {"verb": "press", "hold": ["forward"], "ticks": 6},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:block.wool.fall", "particle": "cloud"}, "maxTicks": 140
+    "expect": {"sound": "minecraft:block.wool.fall", "particle": "cloud"}, "maxTicks": 140,
+    "assert": [{"probe": "snapshot", "path": ["health"], "op": "delta>=", "value": -2, "text": "the seven-block fall onto sponge costs under two health, where vanilla takes four"}]
   },
   "adapt:kinetics/surface_skate": {
     "set": "kinetics-skate-comparison",
@@ -778,7 +914,21 @@
     "povCapture": true,
     "pre": [
       "adapt clear adaptations player={actor}",
-      "execute at {actor} run setblock ~ ~-1 ~ minecraft:gold_block"
+      "execute at {actor} run setblock ~ ~-1 ~ minecraft:gold_block",
+      "scoreboard objectives add ka1 dummy",
+      "scoreboard players reset {actor} ka1",
+      "scoreboard objectives add ka2 dummy",
+      "scoreboard players reset {actor} ka2",
+      "scoreboard objectives add kz1 dummy",
+      "scoreboard players reset {actor} kz1",
+      "scoreboard objectives add kz2 dummy",
+      "scoreboard players reset {actor} kz2",
+      "scoreboard objectives add kd1 dummy",
+      "scoreboard players reset {actor} kd1",
+      "scoreboard objectives add kd2 dummy",
+      "scoreboard players reset {actor} kd2",
+      "scoreboard objectives add ksk dummy",
+      "scoreboard players reset {actor} ksk"
     ],
     "prelude": [
       {
@@ -805,8 +955,16 @@
         "ticks": 35
       },
       {
+        "verb": "command",
+        "text": "execute store result score {actor} ka1 run data get entity {actor} Pos[2] 100"
+      },
+      {
         "verb": "wait",
         "ticks": 30
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score {actor} kz1 run data get entity {actor} Pos[2] 100"
       },
       {
         "verb": "command",
@@ -814,11 +972,11 @@
       },
       {
         "verb": "command",
-        "text": "adapt claim-adaptation kinetics:kinetics-surface-skate 5 force=true player={actor}"
+        "text": "adapt claim-adaptation adapt:kinetics/surface_skate 5 force=true player={actor}"
       },
       {
         "verb": "command",
-        "text": "adaptqa demo preference {actor} kinetics-surface-skate control ARMED"
+        "text": "adaptqa demo preference {actor} adapt:kinetics/surface_skate control ARMED"
       },
       {
         "verb": "wait",
@@ -833,8 +991,40 @@
         "ticks": 35
       },
       {
+        "verb": "command",
+        "text": "execute store result score {actor} ka2 run data get entity {actor} Pos[2] 100"
+      },
+      {
         "verb": "wait",
         "ticks": 30
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score {actor} kz2 run data get entity {actor} Pos[2] 100"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players operation {actor} kd1 = {actor} ka1"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players operation {actor} kd1 -= {actor} kz1"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players add {actor} kd1 100"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players operation {actor} kd2 = {actor} ka2"
+      },
+      {
+        "verb": "command",
+        "text": "scoreboard players operation {actor} kd2 -= {actor} kz2"
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score {actor} ksk run execute if score {actor} kd2 > {actor} kd1"
       },
       {
         "verb": "command",
@@ -875,10 +1065,20 @@
     "expect": {
       "visual": "The gold, red, and lime blocks mark actual resting positions along the stone runway. The unlearned and level-five runs use equal-duration sprint inputs. With the supported Always, sneak to brake control, the learned player retains ground momentum after forward input ends. The final grounded crouch restores normal friction, and the player settles to a stop."
     },
-    "maxTicks": 410
+    "maxTicks": 410,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "scoreboard players get {actor} ksk",
+        "op": "match",
+        "value": "has 1 \\[",
+        "text": "the learned run slides at least a block farther than the unlearned run with equal input"
+      }
+    ]
   },
   "adapt:kinetics/terminal_toggle": {
     "set": "kinetics-spire", "level": 3,
+    "pre": ["scoreboard objectives add kth1 dummy", "scoreboard players reset {actor} kth1", "scoreboard objectives add kth2 dummy", "scoreboard players reset {actor} kth2"],
     "prelude": [{"verb": "look", "yaw": 180, "pitch": 35}],
     "beats": [
       {"verb": "wait", "ticks": 10},
@@ -888,20 +1088,19 @@
       {"verb": "wait", "ticks": 2},
       {"verb": "press", "hold": ["sneak"], "ticks": 1},
       {"verb": "wait", "ticks": 20},
+      {"verb": "command", "text": "execute store result score {actor} kth1 run attribute {actor} minecraft:gravity get 1000"},
       {"verb": "press", "hold": ["sneak"], "ticks": 1},
-      {"verb": "wait", "ticks": 40}
+      {"verb": "wait", "ticks": 3},
+      {"verb": "command", "text": "execute store result score {actor} kth2 run attribute {actor} minecraft:gravity get 1000"},
+      {"verb": "wait", "ticks": 37}
     ],
-    "expect": {"visual": "The actor steps off the 50-block spire, sneaks twice into the hang and falls at a steady capped pace past the bricks, then sneaks once more and dives, accelerating hard into the ground."},
-    "maxTicks": 200
+    "expect": {"visual": "The actor steps off the 50-block spire, sneaks twice into the hang and falls at a steady capped pace past the bricks, then sneaks once more and dives, accelerating hard into the ground."}, "maxTicks": 200,
+    "assert": [{"probe": "command", "command": "scoreboard players get {actor} kth1", "op": "match", "value": "has (?!80 )\\d+ \\[", "text": "the first sneak mode changes gravity away from the vanilla 0.08"},
+               {"probe": "command", "command": "scoreboard players get {actor} kth2", "op": "match", "value": "has (?!80 )\\d+ \\[", "text": "the next sneak mode keeps gravity changed in flight"}]
   },
   "adapt:kinetics/windburst": {
     "set": "kinetics-smash", "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:mace",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..12] run attribute @s minecraft:max_health base set 200",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..12] run data merge entity @s {Health:200.0f}",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..12] run attribute @s minecraft:movement_speed base set 0"
-    ],
+    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:mace", "execute at {actor} as @e[type=minecraft:cow,distance=..12] run attribute @s minecraft:max_health base set 200", "execute at {actor} as @e[type=minecraft:cow,distance=..12] run data merge entity @s {Health:200.0f}", "execute at {actor} as @e[type=minecraft:cow,distance=..12] run attribute @s minecraft:movement_speed base set 0"],
     "prelude": [{"verb": "look", "yaw": 180, "pitch": 50}],
     "beats": [
       {"verb": "press", "hold": ["forward"], "ticks": 6},
@@ -915,6 +1114,7 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:entity.wind_charge.wind_burst", "particle": "gust"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:entity.wind_charge.wind_burst", "particle": "gust"}, "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "kinetics.windburst.bursts"], "op": "delta>=", "value": 1, "text": "the mace smash releases a windburst"}]
   }
 }

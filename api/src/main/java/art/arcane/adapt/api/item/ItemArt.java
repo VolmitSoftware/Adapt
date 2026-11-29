@@ -23,6 +23,14 @@ public final class ItemArt {
   }
 
   /**
+   * Like {@link #modelled}, and marked with the client mod's look {@code look} unless the server's models file gives
+   * {@code path} its own model. Needs a running core.
+   */
+  public static ItemRef modelledWithLook(String look, Id fallback, String... path) {
+    return Engine.bridge().items().modelledWithLook(look, fallback, List.of(path));
+  }
+
+  /**
    * A number that changes whenever the server reloads its models file, for caching what {@link #modelled} returns.
    * Needs a running core.
    */
@@ -36,5 +44,14 @@ public final class ItemArt {
    */
   public static void applyLook(ItemRef item, String key) {
     Engine.bridge().items().applyLook(item, key);
+  }
+
+  /**
+   * Marks {@code item} with the look {@code look}: one of Adapt's, or one an addon ships as {@code looks/<path>.json}
+   * in its asset bundle (see {@link art.arcane.adapt.api.asset.AssetBundle}). Clients with the mod or the server's pack
+   * draw the look's texture; a client with neither draws the plain item. An unknown look leaves the item alone.
+   */
+  public static void applyLook(ItemRef item, Id look) {
+    Engine.bridge().items().applyLook(item, look);
   }
 }

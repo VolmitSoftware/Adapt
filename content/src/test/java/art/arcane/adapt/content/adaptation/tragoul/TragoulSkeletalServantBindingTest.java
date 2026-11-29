@@ -49,8 +49,7 @@ import static org.mockito.Mockito.when;
 class TragoulSkeletalServantBindingTest extends EngineTestBase {
   private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000005a1");
   private static final DataKey<String> SERVANT_KEY = DataKey.adapt("tragoul_servant_owner", DataCodecs.STRING);
-  private static final long LIFETIME_MILLIS = 60_000L;
-  private static final int LIFETIME_TICKS = 1_200;
+  private static final ServantLifetime TIMED = new ServantLifetime(1_200, false, 0D);
 
   private final List<Runnable> timers = new ArrayList<>();
   private final List<Runnable> immediate = new ArrayList<>();
@@ -87,7 +86,7 @@ class TragoulSkeletalServantBindingTest extends EngineTestBase {
   @Test
   void aSurrenderedServantLeavesTimedTrackingFreesItsCapSlotAndDropsItsSummonCost() {
     MobRef servant = servant(OWNER);
-    adaptation.track(owner, servant, System.currentTimeMillis() + LIFETIME_MILLIS, LIFETIME_TICKS);
+    adaptation.track(owner, servant, 0, ServantRole.GUARD, TIMED, System.currentTimeMillis());
     assertThat(adaptation.servants(OWNER)).containsExactly(servant);
     assertThat(adaptation.expiresAt(servant)).isPositive();
     assertThat(burden.activeCount(OWNER)).isEqualTo(1);
@@ -106,8 +105,8 @@ class TragoulSkeletalServantBindingTest extends EngineTestBase {
   void aSurrenderedServantOutlivesItsTimerWhileATrackedOneCrumblesWhenItsTimeRunsOut() {
     MobRef kept = servant(OWNER);
     MobRef expiring = servant(OWNER);
-    adaptation.track(owner, kept, System.currentTimeMillis() + LIFETIME_MILLIS, LIFETIME_TICKS);
-    adaptation.track(owner, expiring, System.currentTimeMillis() + LIFETIME_MILLIS, LIFETIME_TICKS);
+    adaptation.track(owner, kept, 0, ServantRole.GUARD, TIMED, System.currentTimeMillis());
+    adaptation.track(owner, expiring, 0, ServantRole.GUARD, TIMED, System.currentTimeMillis());
     adaptation.surrender(kept);
 
     for (Runnable timer : List.copyOf(timers)) {
@@ -122,8 +121,8 @@ class TragoulSkeletalServantBindingTest extends EngineTestBase {
   void anOwnersLogoutDismissesTrackedServantsButNotASurrenderedOne() {
     MobRef kept = servant(OWNER);
     MobRef tracked = servant(OWNER);
-    adaptation.track(owner, kept, System.currentTimeMillis() + LIFETIME_MILLIS, LIFETIME_TICKS);
-    adaptation.track(owner, tracked, System.currentTimeMillis() + LIFETIME_MILLIS, LIFETIME_TICKS);
+    adaptation.track(owner, kept, 0, ServantRole.GUARD, TIMED, System.currentTimeMillis());
+    adaptation.track(owner, tracked, 0, ServantRole.GUARD, TIMED, System.currentTimeMillis());
     adaptation.surrender(kept);
 
     adaptation.on(new PlayerQuitEvent(owner));
@@ -145,7 +144,7 @@ class TragoulSkeletalServantBindingTest extends EngineTestBase {
   @Test
   void unlearningDismissesTheLivePackAndRevokesBoundServants() {
     MobRef servant = servant(OWNER);
-    adaptation.track(owner, servant, System.currentTimeMillis() + LIFETIME_MILLIS, LIFETIME_TICKS);
+    adaptation.track(owner, servant, 0, ServantRole.GUARD, TIMED, System.currentTimeMillis());
     GolemRegistry golems = mock(GolemRegistry.class);
     try (MockedStatic<GolemancyRuntime> runtime = mockStatic(GolemancyRuntime.class)) {
       runtime.when(GolemancyRuntime::registry).thenReturn(Optional.of(golems));
@@ -165,7 +164,7 @@ class TragoulSkeletalServantBindingTest extends EngineTestBase {
   @Test
   void loweringALearnedServantLevelKeepsThePackAndBoundServants() {
     MobRef servant = servant(OWNER);
-    adaptation.track(owner, servant, System.currentTimeMillis() + LIFETIME_MILLIS, LIFETIME_TICKS);
+    adaptation.track(owner, servant, 0, ServantRole.GUARD, TIMED, System.currentTimeMillis());
     try (MockedStatic<GolemancyRuntime> runtime = mockStatic(GolemancyRuntime.class)) {
       adaptation.onLevelChanged(owner, 1);
       runtime.verifyNoInteractions();

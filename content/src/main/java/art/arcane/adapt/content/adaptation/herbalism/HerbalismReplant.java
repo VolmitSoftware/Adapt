@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -191,27 +192,27 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
         }
       }
 
-      fx(target.center(), FxPriority.TRANSITION)
+      fx(target.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .dustRing(LIME, footprint, Math.min(28, (int) Math.round(footprint * 8)), 1.0F)
           .chord(Sounds.ITEM_SHOVEL_FLATTEN, 1F, 0.66F, Sounds.BLOCK_BAMBOO_SAPLING_BREAK, 1F, 0.66F);
     }
   }
 
   /** The puff on a harvested crop; {@code planted} adds the planting sound. */
-  public static void harvestFx(Adaptation<?> owner, BlockRef b, boolean planted) {
-    Fx.now(owner, b.location().add(0.5, 0.6, 0.5), FxPriority.TRANSITION)
+  public static void harvestFx(Adaptation<?> owner, PlayerRef cause, BlockRef b, boolean planted) {
+    Fx.now(owner, b.location().add(0.5, 0.6, 0.5), FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
         .dustRing(LIME, 0.4D, 8, 0.8F)
         .particle(Particles.HAPPY_VILLAGER, 3, 0, 0, 0, 0.15D, 0.02D)
         .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.02D);
 
     if (planted) {
-      Fx.now(owner, b.center(), FxPriority.TRANSITION)
+      Fx.now(owner, b.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
           .sound(Sounds.ITEM_CROP_PLANT, 1F, 0.7F);
     }
   }
 
   public static void pocketFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.eyeLocation().add(0, -0.4, 0), FxPriority.TRANSITION)
+    Fx.now(owner, p.eyeLocation().add(0, -0.4, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .chord(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.5F, 1.6F, Sounds.BLOCK_CALCITE_HIT, 0.3F, 1.2F);
   }
 

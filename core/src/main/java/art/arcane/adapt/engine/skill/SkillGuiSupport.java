@@ -186,7 +186,7 @@ final class SkillGuiSupport {
     MenuSounds.play(player, MenuSounds.Action.OPEN);
     GuiWindow window = new GuiWindow(player);
     GuiFrame.apply(window, "skill/" + SkillHost.lineKey(skill), 1);
-    window.setLayout(MenuLayout.LIST);
+    window.setLayout(MenuLayout.FORM).setTheme(SkillCards.theme(skill));
     List<Adaptation<?>> shown = new ArrayList<>();
     for (List<Adaptation<?>> group : SkillMenus.adaptationRows(skill, player)) {
       shown.addAll(group);

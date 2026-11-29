@@ -30,6 +30,7 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -44,11 +45,11 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityBreedEvent;
 import art.arcane.adapt.platform.event.entity.EntityTameEvent;
-import art.arcane.adapt.platform.fx.SoundCategory;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
 import java.util.UUID;
+import org.jetbrains.annotations.Nullable;
 
 public class TamingStableHand extends SimpleAdaptation<TamingStableHand.Config> {
   public static final Id ID = Id.adapt("tame/stable_hand");
@@ -183,17 +184,17 @@ public class TamingStableHand extends SimpleAdaptation<TamingStableHand.Config> 
       return;
     }
 
-    shapedFx(this, animal);
-
     PlayerRef owner = AdaptApi.platform().host().player(ownerId);
+    shapedFx(this, owner, animal);
+
     if (owner != null) {
       AdaptApi.scheduler().runEntity(owner, () -> creditShaped(owner));
     }
   }
 
   /** The rings, hearts and breath of an animal taking a stable-hand bias. */
-  public static void shapedFx(Adaptation<?> owner, LivingRef animal) {
-    Fx.now(owner, animal, FxPriority.TRANSITION)
+  public static void shapedFx(Adaptation<?> owner, @Nullable PlayerRef p, LivingRef animal) {
+    Fx.now(owner, animal, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .ring(Particles.VILLAGER_HAPPY, 0.6D, 8, 0.3D)
         .column(Particles.HEART, 3, 1.0D)
         .sound(Sounds.ENTITY_HORSE_BREATHE, 0.4F, 1.2F);
@@ -218,14 +219,10 @@ public class TamingStableHand extends SimpleAdaptation<TamingStableHand.Config> 
   }
 
   private void playConfirmation(PlayerRef owner) {
-    if (!areSoundsEnabled()) {
-      return;
-    }
-
     for (ConfirmationDing ding : CONFIRMATION_DINGS) {
       Runnable playback = () -> {
         if (owner.isOnline()) {
-          owner.playSound(owner.location(), Sounds.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.MASTER, 0.65F, ding.pitch());
+          fx(owner, FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner).only(owner).sound(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.65F, ding.pitch());
         }
       };
       if (ding.delayTicks() == 0) {

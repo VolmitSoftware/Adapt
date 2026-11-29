@@ -19,6 +19,9 @@
 package art.arcane.adapt.content.adaptation.sword.effects;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -46,8 +49,8 @@ public final class DamagingBleedEffect {
     this.source = context.source();
   }
 
-  public void start(Id material, int iterations, int periodTicks) {
-    bleed(target, material, iterations, periodTicks, () -> AdaptApi.scheduler().runEntity(target, this::applyDamage));
+  public void start(ContentComponent owner, Id material, int iterations, int periodTicks) {
+    bleed(owner, source, target, material, iterations, periodTicks, () -> AdaptApi.scheduler().runEntity(target, this::applyDamage));
   }
 
   void applyDamage() {
@@ -55,35 +58,39 @@ public final class DamagingBleedEffect {
   }
 
   /** Bleed visual without damage. */
-  public static void startVisual(EntityRef target, Id material, int iterations, int periodTicks) {
-    bleed(target, material, iterations, periodTicks, null);
+  public static void startVisual(ContentComponent owner, PlayerRef cause, EntityRef target, Id material, int iterations,
+                                 int periodTicks) {
+    bleed(owner, cause, target, material, iterations, periodTicks, null);
   }
 
-  private static void bleed(EntityRef target, Id material, int iterations, int periodTicks, Runnable pulse) {
+  private static void bleed(ContentComponent owner, PlayerRef cause, EntityRef target, Id material, int iterations,
+                            int periodTicks, Runnable pulse) {
     if (iterations < 1) {
       return;
     }
     BlockStateRef state = AdaptApi.platform().host().items().blockState(material);
-    schedule(target, state, Math.max(1, periodTicks), iterations, pulse, 1);
+    schedule(owner, cause, target, state, Math.max(1, periodTicks), iterations, pulse, 1);
   }
 
-  private static void schedule(EntityRef target, BlockStateRef state, int periodTicks, int remaining, Runnable pulse,
-                               int delayTicks) {
+  private static void schedule(ContentComponent owner, PlayerRef cause, EntityRef target, BlockStateRef state,
+                               int periodTicks, int remaining, Runnable pulse, int delayTicks) {
     AdaptApi.scheduler().runEntity(target, () -> {
       if (!target.isValid() || target.isDead()) {
         return;
       }
-      run(target, state, pulse);
+      run(owner, cause, target, state, pulse);
       if (remaining > 1) {
-        schedule(target, state, periodTicks, remaining - 1, pulse, periodTicks);
+        schedule(owner, cause, target, state, periodTicks, remaining - 1, pulse, periodTicks);
       }
     }, delayTicks);
   }
 
-  private static void run(EntityRef target, BlockStateRef state, Runnable pulse) {
-    Loc origin = target instanceof LivingRef living ? living.eyeLocation() : target.location();
-    Loc at = origin.add(0, ThreadLocalRandom.current().nextFloat() * HEIGHT, 0);
-    AdaptApi.platform().fx().blockBreakEffect(at.world(), at.blockPos(), state);
+  private static void run(ContentComponent owner, PlayerRef cause, EntityRef target, BlockStateRef state, Runnable pulse) {
+    if (Fx.particlesAllowed(owner, FxKind.AESTHETIC, cause)) {
+      Loc origin = target instanceof LivingRef living ? living.eyeLocation() : target.location();
+      Loc at = origin.add(0, ThreadLocalRandom.current().nextFloat() * HEIGHT, 0);
+      AdaptApi.platform().fx().blockBreakEffect(at.world(), at.blockPos(), state);
+    }
     if (pulse != null) {
       pulse.run();
     }

@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -190,7 +191,7 @@ public class HunterStrength extends SimpleAdaptation<HunterStrength.Config> {
     }
     fxCooldown.mark(p.uuid());
     Loc loc = p.eyeLocation();
-    fx(loc, FxPriority.TRANSITION)
+    fx(loc, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .dustBurst(RAGE_RED, 10, 0.4D, 1.3F)
         .particle(Particles.FLAME, 4, 0, 0, 0, 0.2D, 0.02D)
         .chord(Sounds.ENTITY_ZOGLIN_ATTACK, 0.4F, 1.4F, Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.5F, 0.8F);

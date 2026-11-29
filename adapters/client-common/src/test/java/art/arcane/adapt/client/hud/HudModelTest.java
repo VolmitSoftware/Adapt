@@ -54,7 +54,7 @@ class HudModelTest {
     private void catalog() {
         model.catalog(new CatalogView(1L, "en_us", List.of(
                 new SkillView("agility", "Agility", "", IconRef.item("minecraft:feather"), 0x00FF00, true,
-                        List.of(), List.of(), List.of()))));
+                        List.of(), List.of(), List.of())), List.of()));
     }
 
     @Test
@@ -79,7 +79,7 @@ class HudModelTest {
         model.status(status("adapt:status:a", clock.epoch, 0L, 0));
         model.publish(notice("adapt:notice", 10, 1000L, "hi"));
         model.toast(new ServerFrame.Toast(ToastKind.GENERIC, IconRef.item("minecraft:stone"), "t", "b", ""));
-        model.player(new PlayerView(new PlayerHeader(1, 0.5, 1, 2, 3, true), List.of(), Map.of(), List.of(), PlayerAccess.NONE));
+        model.player(new PlayerView(new PlayerHeader(1, 0.5, 1, 2, 3), List.of(), Map.of(), List.of(), PlayerAccess.NONE));
         assertTrue(model.active());
 
         model.reset();
@@ -360,7 +360,7 @@ class HudModelTest {
 
     @Test
     void playerViewFillsSkillsAndMarksLevelUps() {
-        model.player(new PlayerView(new PlayerHeader(7, 0.3, 4, 10, 25, true), List.of(
+        model.player(new PlayerView(new PlayerHeader(7, 0.3, 4, 10, 25), List.of(
                 new SkillLineView("a", 10, 2, 0.1, 5, 3),
                 new SkillLineView("b", 900, 9, 0.5, 5, 4),
                 new SkillLineView("c", 50, 5, 0.9, 5, 0)), Map.of(), List.of(), PlayerAccess.NONE));
@@ -368,7 +368,7 @@ class HudModelTest {
         assertEquals(9, model.skillState("b").level());
         assertEquals(Long.MIN_VALUE, model.skillState("b").levelUpAt());
         int revision = model.revision();
-        model.player(new PlayerView(new PlayerHeader(7, 0.3, 4, 10, 25, true), List.of(
+        model.player(new PlayerView(new PlayerHeader(7, 0.3, 4, 10, 25), List.of(
                 new SkillLineView("b", 1000, 10, 0.0, 5, 4)), Map.of(), List.of(), PlayerAccess.NONE));
         assertNotEquals(revision, model.revision());
         assertEquals(clock.millis, model.skillState("b").levelUpAt());

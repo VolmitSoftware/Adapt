@@ -5,8 +5,11 @@ public final class ClientProtocol {
   public static final String NAMESPACE = "adapt";
   public static final String PATH = "ui";
   public static final String CHANNEL = NAMESPACE + ":" + PATH;
-  /** The one wire version this codec speaks; version 3 sends enums by name. */
-  public static final int VERSION = 3;
+  /**
+   * The one wire version this codec speaks; version 3 sends enums by name, version 4 carries the player-wide
+   * preferences in the catalog and their values under {@code PreferenceOwner.PLAYER}.
+   */
+  public static final int VERSION = 4;
 
   public static final int SCREENS = 1;
   public static final int PANEL = 1 << 1;
@@ -59,8 +62,18 @@ public final class ClientProtocol {
    * ({@link ClientFrame.AssetRequest}) and the server sends each one ({@link ServerFrame.Asset}).
    */
   public static final int ASSETS = 1 << 18;
+  /**
+   * Skinned chests ({@link ServerFrame.SkinOpen}, {@link ServerFrame.SkinUpdate}, {@link ClientFrame.SkinInput}): the
+   * client draws a menu's {@code MenuSkin} over the real container it opens next.
+   */
+  public static final int SKINS = 1 << 19;
+  /**
+   * Panel frames carry a {@link PanelDress}: the skill whose theme dresses the menu and the bars of its entries
+   * ({@link FrameCodec#S2C_PANEL_OPEN_DRESSED}, {@link FrameCodec#S2C_PANEL_UPDATE_DRESSED}). Needs {@link #PANEL}.
+   */
+  public static final int THEMED_PANEL = 1 << 20;
   public static final int ALL = SCREENS | PANEL | HUD | TOASTS | ITEMS | INSIGHT | JUMPS | MUTATE | KEPT | TOOLS | MUTATE_SPREAD
-      | XP_GUIDE | SPENDING | UNMUTATE | SKILL_TOASTS | GROUP_LABELS | SHORT_NAMES | RECIPES | ASSETS;
+      | XP_GUIDE | SPENDING | UNMUTATE | SKILL_TOASTS | GROUP_LABELS | SHORT_NAMES | RECIPES | ASSETS | SKINS | THEMED_PANEL;
 
   private ClientProtocol() {
   }

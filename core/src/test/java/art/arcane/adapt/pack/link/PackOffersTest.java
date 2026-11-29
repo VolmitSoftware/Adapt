@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -41,7 +43,7 @@ class PackOffersTest {
   @Test
   void joinOffersOnlyAfterTheHandshakeWindow() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
 
     offers.joined(player);
     assertThat(link.sent).isEmpty();
@@ -58,13 +60,13 @@ class PackOffersTest {
   @Test
   void aPlayerWithTheAdaptClientIsNeverOfferedNorNudged() {
     PackOffers offers = offers(PackOffers.Policy.OFF);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
 
     offers.joined(player);
     players.mod.add(player);
     runDelayed();
     offers.opened(player);
-    offers.published(second, URL);
+    offers.published(second, URL, PackOffers.Reach.EVERYONE);
 
     assertThat(link.sent).isEmpty();
     assertThat(players.told).isEmpty();
@@ -76,7 +78,7 @@ class PackOffersTest {
   @Test
   void aClientThatNegotiatesLateLosesThePack() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
 
@@ -90,7 +92,7 @@ class PackOffersTest {
   @Test
   void bedrockPlayersAreSkipped() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     players.bedrock.add(player);
 
     offers.joined(player);
@@ -105,12 +107,12 @@ class PackOffersTest {
   @Test
   void aDeclineLastsOnlyForTheConnection() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
 
     offers.status(player, first.id(), PackState.DECLINED);
-    offers.published(second, URL);
+    offers.published(second, URL, PackOffers.Reach.EVERYONE);
     assertThat(link.sent).containsExactly("offer " + first.id());
 
     offers.quit(player);
@@ -123,7 +125,7 @@ class PackOffersTest {
   @Test
   void aDeclineIsAnsweredWithTheStepsOncePerConnection() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
 
@@ -138,7 +140,7 @@ class PackOffersTest {
   @Test
   void anOfferAfterTheClientDeclinedOnThisConnectionIsReportedAsDeclinedUntilARejoin() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
     offers.status(player, first.id(), PackState.DECLINED);
@@ -157,7 +159,7 @@ class PackOffersTest {
   void theWindowWaitsUntilThePlayerDataIsLoaded() {
     players.ready = false;
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
 
     runDelayed();
@@ -175,7 +177,7 @@ class PackOffersTest {
   void aRequiredPackIsOfferedAtJoinUnderEveryPolicyAndMarkedRequired() {
     players.required = true;
     PackOffers offers = offers(PackOffers.Policy.OFF);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
 
@@ -186,7 +188,7 @@ class PackOffersTest {
   void decliningARequiredPackDisconnects() {
     players.required = true;
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
 
@@ -200,7 +202,7 @@ class PackOffersTest {
     players.required = true;
     players.optional.add(player);
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
     offers.status(player, first.id(), PackState.DECLINED);
@@ -213,7 +215,7 @@ class PackOffersTest {
   void aFailedDownloadOfARequiredPackDisconnectsNobody() {
     players.required = true;
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
 
@@ -227,7 +229,7 @@ class PackOffersTest {
   @Test
   void aPlayerWithoutTheRequirementGetsAnOptionalPack() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
     offers.status(player, first.id(), PackState.DECLINED);
@@ -239,7 +241,7 @@ class PackOffersTest {
   @Test
   void aPlayerNotOfferedAtJoinIsInvitedOnce() {
     PackOffers offers = offers(PackOffers.Policy.OFF);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
 
@@ -251,7 +253,7 @@ class PackOffersTest {
   @Test
   void openingAMenuNudgesAgainAtMostEveryInterval() {
     PackOffers offers = offers(PackOffers.Policy.OFF);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
 
@@ -268,7 +270,7 @@ class PackOffersTest {
   @Test
   void aMenuNudgeAfterADeclineGivesTheSteps() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
     offers.status(player, first.id(), PackState.DECLINED);
@@ -282,7 +284,7 @@ class PackOffersTest {
   @Test
   void noNudgeWhileThePackLoadsOrOnceItLoaded() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
 
@@ -299,7 +301,7 @@ class PackOffersTest {
   @Test
   void anUnansweredOfferIsNudgedOnMenuOpen() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
 
@@ -312,7 +314,7 @@ class PackOffersTest {
   void withReofferOffADeclinedPackWaitsForANewHashOrARequest() {
     players.reoffer = false;
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
     offers.status(player, first.id(), PackState.DECLINED);
@@ -323,14 +325,14 @@ class PackOffersTest {
     assertThat(link.sent).containsExactly("offer " + first.id());
     assertThat(players.told).containsExactly("steps", "invite");
 
-    offers.published(second, URL);
+    offers.published(second, URL, PackOffers.Reach.EVERYONE);
     assertThat(link.sent).containsExactly("offer " + first.id(), "offer " + second.id());
   }
 
   @Test
   void askingForgetsTheStoredDecline() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
     offers.status(player, first.id(), PackState.DECLINED);
@@ -348,7 +350,7 @@ class PackOffersTest {
       AdaptConfig.Pack pack = AdaptConfig.get().getPack();
       PackOffers offers = new PackOffers(link, viewers, players, PackOffers.Switches.CONFIG, this::delay, () -> now,
           pack.offerPolicy(), WINDOW);
-      offers.published(first, URL);
+      offers.published(first, URL, PackOffers.Reach.EVERYONE);
       offers.joined(player);
       runDelayed();
       offers.opened(player);
@@ -378,7 +380,7 @@ class PackOffersTest {
     try {
       PackOffers offers = new PackOffers(link, viewers, players, PackOffers.Switches.CONFIG, this::delay, () -> now,
           AdaptConfig.get().getPack().offerPolicy(), WINDOW);
-      offers.published(first, URL);
+      offers.published(first, URL, PackOffers.Reach.EVERYONE);
       offers.joined(player);
       runDelayed();
       List<MenuSounds.Action> heard = new ArrayList<>();
@@ -398,7 +400,7 @@ class PackOffersTest {
   void theDeclineStepsFollowTheJoinNudgeSwitch() {
     players.joinNudge = false;
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
     offers.status(player, first.id(), PackState.DECLINED);
@@ -409,7 +411,7 @@ class PackOffersTest {
   @Test
   void aBuiltPackNothingHostsIsReportedAsUnhosted() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, null);
+    offers.published(first, null, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
     offers.opened(player);
@@ -418,7 +420,7 @@ class PackOffersTest {
     assertThat(link.sent).isEmpty();
     assertThat(players.told).isEmpty();
 
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
 
     assertThat(link.sent).containsExactly("offer " + first.id());
   }
@@ -426,7 +428,7 @@ class PackOffersTest {
   @Test
   void aDeclinedPlayerWhoAsksGetsThePackAgain() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
     offers.status(player, first.id(), PackState.DECLINED);
@@ -441,12 +443,12 @@ class PackOffersTest {
   @Test
   void aNewHashReplacesTheOldPackOnEveryClient() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
     offers.status(player, first.id(), PackState.LOADED);
 
-    offers.published(second, "http://pack.test/second.zip");
+    offers.published(second, "http://pack.test/second.zip", PackOffers.Reach.EVERYONE);
 
     assertThat(link.sent).containsExactly("offer " + first.id(), "remove " + first.id(), "offer " + second.id());
     assertThat(viewers.packId(player)).contains(second.id());
@@ -456,13 +458,13 @@ class PackOffersTest {
   @Test
   void theSamePackAtANewAddressIsOfferedAgainOnce() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
     offers.status(player, first.id(), PackState.DOWNLOAD_FAILED);
 
-    offers.published(first, "http://host.test/abc.zip");
-    offers.published(first, "http://host.test/abc.zip");
+    offers.published(first, "http://host.test/abc.zip", PackOffers.Reach.EVERYONE);
+    offers.published(first, "http://host.test/abc.zip", PackOffers.Reach.EVERYONE);
 
     assertThat(link.sent).containsExactly("offer " + first.id(), "remove " + first.id(), "offer " + first.id());
     assertThat(link.offers.getLast().url()).isEqualTo("http://host.test/abc.zip");
@@ -472,11 +474,11 @@ class PackOffersTest {
   @Test
   void republishingTheSameArtifactSendsNothing() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
 
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
 
     assertThat(link.sent).containsExactly("offer " + first.id());
   }
@@ -490,7 +492,7 @@ class PackOffersTest {
     assertThat(link.sent).isEmpty();
     assertThat(offers.requested(player)).isEqualTo(PackOffers.Result.NO_PACK);
 
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
 
     assertThat(link.sent).containsExactly("offer " + first.id());
   }
@@ -498,12 +500,12 @@ class PackOffersTest {
   @Test
   void withdrawingTheArtifactRemovesItFromClients() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
     offers.status(player, first.id(), PackState.LOADED);
 
-    offers.published(null, null);
+    offers.published(null, null, PackOffers.Reach.EVERYONE);
 
     assertThat(link.sent).containsExactly("offer " + first.id(), "remove " + first.id());
     assertThat(viewers.loaded(player)).isFalse();
@@ -513,7 +515,7 @@ class PackOffersTest {
   void firstOpenWaitsForAMenu() {
     players.joinNudge = false;
     PackOffers offers = offers(PackOffers.Policy.FIRST_OPEN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
     assertThat(link.sent).isEmpty();
@@ -527,7 +529,7 @@ class PackOffersTest {
   @Test
   void firstOpenBeforeTheWindowOffersWhenItPasses() {
     PackOffers offers = offers(PackOffers.Policy.FIRST_OPEN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
 
     offers.opened(player);
@@ -540,7 +542,7 @@ class PackOffersTest {
   @Test
   void offPolicyOffersOnlyOnRequest() {
     PackOffers offers = offers(PackOffers.Policy.OFF);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
     offers.opened(player);
@@ -554,7 +556,7 @@ class PackOffersTest {
   void anUnavailableLinkOffersNothing() {
     link.available = false;
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     runDelayed();
 
@@ -566,7 +568,7 @@ class PackOffersTest {
   @Test
   void aWindowFromAnEarlierSessionDoesNotOffer() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
     offers.joined(player);
     offers.quit(player);
 
@@ -578,7 +580,7 @@ class PackOffersTest {
   @Test
   void playersPresentAtStartAreOfferedAtOnce() {
     PackOffers offers = offers(PackOffers.Policy.JOIN);
-    offers.published(first, URL);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
 
     offers.present(player);
 
@@ -637,6 +639,77 @@ class PackOffersTest {
 
   private void delay(UUID playerId, long millis, Runnable task) {
     delayed.add(new Delayed(millis, task));
+  }
+
+  @Test
+  void aPrivateAddressPackIsNotOfferedToAPlayerConnectingFromAPublicAddress() throws UnknownHostException {
+    link.addresses.put(player, InetAddress.getByName("203.0.113.9"));
+    PackOffers offers = offers(PackOffers.Policy.JOIN);
+    offers.published(first, URL, PackOffers.Reach.PRIVATE_NETWORKS);
+
+    offers.joined(player);
+    runDelayed();
+    offers.opened(player);
+
+    assertThat(link.sent).isEmpty();
+    assertThat(players.told).isEmpty();
+    assertThat(viewers.state(player)).isEmpty();
+    assertThat(offers.standing(player)).isEqualTo(PackOffers.Standing.NONE);
+    assertThat(offers.requested(player)).isEqualTo(PackOffers.Result.UNHOSTED);
+    assertThat(link.sent).isEmpty();
+  }
+
+  @Test
+  void aPrivateAddressPackIsOfferedToLanAndLoopbackPlayers() throws UnknownHostException {
+    UUID loopback = UUID.randomUUID();
+    link.addresses.put(player, InetAddress.getByName("192.168.1.20"));
+    link.addresses.put(loopback, InetAddress.getByName("127.0.0.1"));
+    PackOffers offers = offers(PackOffers.Policy.JOIN);
+    offers.published(first, URL, PackOffers.Reach.PRIVATE_NETWORKS);
+
+    offers.joined(player);
+    offers.joined(loopback);
+    runDelayed();
+
+    assertThat(link.sent).containsExactly("offer " + first.id(), "offer " + first.id());
+  }
+
+  @Test
+  void aPrivateAddressPackIsNotOfferedWhenThePlayerAddressIsUnknown() {
+    PackOffers offers = offers(PackOffers.Policy.JOIN);
+    offers.published(first, URL, PackOffers.Reach.PRIVATE_NETWORKS);
+
+    offers.joined(player);
+    runDelayed();
+
+    assertThat(link.sent).isEmpty();
+    assertThat(players.told).isEmpty();
+  }
+
+  @Test
+  void aPackForEveryoneIsOfferedToAPlayerConnectingFromAPublicAddress() throws UnknownHostException {
+    link.addresses.put(player, InetAddress.getByName("203.0.113.9"));
+    PackOffers offers = offers(PackOffers.Policy.JOIN);
+    offers.published(first, URL, PackOffers.Reach.EVERYONE);
+
+    offers.joined(player);
+    runDelayed();
+
+    assertThat(link.sent).containsExactly("offer " + first.id());
+  }
+
+  @Test
+  void movingThePackToAPrivateAddressWithdrawsItFromPublicPlayers() throws UnknownHostException {
+    link.addresses.put(player, InetAddress.getByName("203.0.113.9"));
+    PackOffers offers = offers(PackOffers.Policy.JOIN);
+    offers.published(first, "https://github.test/adapt.zip", PackOffers.Reach.EVERYONE);
+    offers.joined(player);
+    runDelayed();
+
+    offers.published(first, URL, PackOffers.Reach.PRIVATE_NETWORKS);
+
+    assertThat(link.sent).containsExactly("offer " + first.id(), "remove " + first.id());
+    assertThat(viewers.state(player)).isEmpty();
   }
 
   private void runDelayed() {
@@ -739,6 +812,7 @@ class PackOffersTest {
 
   private static final class RecordingLink implements PackLink {
     private final List<String> sent = new ArrayList<>();
+    private final Map<UUID, InetAddress> addresses = new HashMap<>();
     private final List<PackOffer> offers = new ArrayList<>();
     private boolean available = true;
 
@@ -761,6 +835,11 @@ class PackOffersTest {
     @Override
     public void disconnect(UUID playerId, String message) {
       sent.add("disconnect");
+    }
+
+    @Override
+    public InetAddress address(UUID playerId) {
+      return addresses.get(playerId);
     }
 
     @Override

@@ -9,16 +9,17 @@ import art.arcane.adapt.client.panel.PanelScreens;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.PanelView;
 import art.arcane.adapt.client.protocol.Route;
+import art.arcane.adapt.client.skin.SkinBinding;
+import art.arcane.adapt.client.skin.SkinScreens;
 import art.arcane.adapt.client.state.ClientActions;
 import art.arcane.adapt.client.theme.PageThemes;
 import art.arcane.adapt.client.ui.kit.UiMotion;
-import art.arcane.adapt.client.ui.kit.UiTheme;
 import art.arcane.adapt.platform.menu.ClickKind;
 
 /**
  * Turns the native UI on for a running client: designed pages for the server's routes and feedback (on the HUD when no
- * page is open), native panels for
- * every other server menu, and the "Open skills" key. With these sinks installed the client offers SCREENS and PANEL
+ * page is open), dressed menus as themed pages, native panels for every other server menu, server skins over vanilla
+ * chests, and the "Open skills" key. With these sinks installed the client offers SCREENS, PANEL, THEMED_PANEL and SKINS
  * in its {@code Hello}.
  */
 public final class ClientScreens {
@@ -28,10 +29,12 @@ public final class ClientScreens {
     public static ScreenRouter install(AdaptClient client) {
         ClientNet net = client.net();
         ScreenText.install(client.host());
-        ScreenRouter router = new ScreenRouter(client.host(), net.state(), net.actions(), UiTheme.DEFAULT, UiMotion.system(),
+        ScreenRouter router = new ScreenRouter(client.host(), net.state(), net.actions(), UiMotion.system(),
                 new PageThemes(() -> net.config().ui(), net.config()::save), client.hud()::feedback);
-        PanelScreens panels = new PanelScreens(client.host(), panelActions(net.actions()));
-        net.install(net.sinks().withPanels(panelSink(panels)).withRoutes(router).withFeedback(router));
+        PanelScreens panels = new PanelScreens(client.host(), panelActions(net.actions()), UiMotion.system(), router);
+        SkinBinding skins = new SkinBinding(System::currentTimeMillis);
+        SkinScreens.install(skins, net.actions());
+        net.install(net.sinks().withPanels(panelSink(panels)).withRoutes(router).withFeedback(router).withSkins(skins));
         client.bindKey(AdaptKey.OPEN_SKILLS, () -> openSkills(net));
         return router;
     }

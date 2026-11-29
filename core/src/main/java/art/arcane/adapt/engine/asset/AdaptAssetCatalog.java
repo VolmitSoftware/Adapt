@@ -6,12 +6,16 @@ import art.arcane.adapt.api.asset.AssetKind;
 import art.arcane.adapt.client.protocol.FrameLimits;
 import art.arcane.adapt.client.theme.ThemeKit;
 import art.arcane.adapt.client.view.IconSprites;
+import art.arcane.adapt.engine.item.look.ItemLook;
+import art.arcane.adapt.engine.item.look.ItemLookFile;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.util.common.misc.ItemLooks;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -62,8 +66,8 @@ public final class AdaptAssetCatalog implements AssetCatalog, AssetInstaller {
   }
 
   private record Snapshot(long revision, List<Stored> bundles, Map<Id, byte[]> sprites, Map<Id, ThemeAssets> themes,
-                          Map<String, StoredFile> files) {
-    static final Snapshot EMPTY = new Snapshot(0L, List.of(), Map.of(), Map.of(), Map.of());
+                          Map<String, StoredFile> files, List<ItemLook> looks) {
+    static final Snapshot EMPTY = new Snapshot(0L, List.of(), Map.of(), Map.of(), Map.of(), List.of());
   }
 
   private record Listener(AssetListener listener) {
@@ -263,6 +267,14 @@ public final class AdaptAssetCatalog implements AssetCatalog, AssetInstaller {
       case THEME_ATLAS -> {
         return PngImages.size(bytes) == null ? "it is not a PNG" : null;
       }
+      case ITEM_LOOK -> {
+        try {
+          ItemLookFile.parse(Id.of(namespace, "look"), bytes);
+          return null;
+        } catch (IllegalArgumentException broken) {
+          return broken.getMessage();
+        }
+      }
       case THEME_KIT -> {
         try {
           ThemeKit.parse(namespace, new String(bytes, StandardCharsets.UTF_8));
@@ -322,8 +334,46 @@ public final class AdaptAssetCatalog implements AssetCatalog, AssetInstaller {
     }
     long revision = snapshot.revision() + 1;
     snapshot = new Snapshot(revision, List.copyOf(bundles), Map.copyOf(sprites), Map.copyOf(themes),
-        Collections.unmodifiableMap(files));
+        Collections.unmodifiableMap(files), looks(bundles, sprites));
     return revision;
+  }
+
+  /**
+   * Every addon bundle's item looks whose texture is a 16x16 PNG of the same bundle and whose number no look before it
+   * has; the others are reported and left out.
+   */
+  private List<ItemLook> looks(List<Stored> bundles, Map<Id, byte[]> sprites) {
+    Set<Integer> taken = new HashSet<>();
+    for (ItemLook look : ItemLooks.LOOKS) {
+      taken.add(look.number());
+    }
+    List<ItemLook> looks = new ArrayList<>();
+    for (Stored stored : bundles) {
+      if (Id.ADAPT.equals(stored.bundle().namespace())) {
+        continue;
+      }
+      for (StoredFile file : stored.files()) {
+        if (file.entry().kind() != AssetKind.ITEM_LOOK) {
+          continue;
+        }
+        ItemLook look = ItemLookFile.parse(file.entry().id(), file.bytes());
+        byte[] texture = sprites.get(look.art());
+        int[] size = texture == null ? null : PngImages.size(texture);
+        if (size == null || size[0] != ICON_SIZE || size[1] != ICON_SIZE) {
+          skip(stored.bundle().namespace(), file.entry(), "its texture textures/" + look.art().path() + ".png is missing or not 16x16");
+        } else if (!taken.add(look.number())) {
+          skip(stored.bundle().namespace(), file.entry(), "its number " + look.number() + " is another look's; rename it");
+        } else {
+          looks.add(look);
+        }
+      }
+    }
+    return List.copyOf(looks);
+  }
+
+  @Override
+  public List<ItemLook> itemLooks() {
+    return snapshot.looks();
   }
 
   private void notify(long revision) {

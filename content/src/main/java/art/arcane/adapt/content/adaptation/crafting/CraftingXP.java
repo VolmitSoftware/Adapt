@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -116,7 +117,7 @@ public class CraftingXP extends SimpleAdaptation<CraftingXP.Config> {
     xpCooldown.mark(player.uuid());
     player.world().spawnExperience(player.location().position(), reward);
     addStat(player, "crafting.xp.items-crafted", transaction.committedItems());
-    xpShimmer(player.location().add(0, 1, 0), level);
+    xpShimmer(player, player.location().add(0, 1, 0), level);
   }
 
   static int rewardXp(int level, int atLevelOne, int perAdditionalLevel, int maximum) {
@@ -124,9 +125,9 @@ public class CraftingXP extends SimpleAdaptation<CraftingXP.Config> {
     return (int) Math.min(Math.max(0, maximum), reward);
   }
 
-  private void xpShimmer(Loc center, int level) {
+  private void xpShimmer(PlayerRef player, Loc center, int level) {
     float pickupPitch = (float) Math.min(2.0D, 0.8D + (level * 0.05D));
-    FxEmitter fx = fx(center, FxPriority.AMBIENT)
+    FxEmitter fx = fx(center, FxPriority.AMBIENT, FxKind.AESTHETIC, player)
         .particle(Particles.ENCHANT, Math.min(14, 6 + level), 0, 0.2D, 0, 0.4D, 0.4D)
         .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, pickupPitch, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.3F);
     if (level >= 5) {

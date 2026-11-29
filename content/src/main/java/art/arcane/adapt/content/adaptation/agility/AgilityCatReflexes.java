@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -117,8 +118,8 @@ public class AgilityCatReflexes extends SimpleAdaptation<AgilityCatReflexes.Conf
   }
 
 
-  static void sidestepFx(Adaptation<?> owner, ProjectileRef projectile) {
-    Fx.now(owner, projectile.location(), FxPriority.COMBAT)
+  static void sidestepFx(Adaptation<?> owner, PlayerRef p, ProjectileRef projectile) {
+    Fx.now(owner, projectile.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .burst(Particles.CRIT, 6, 0.2D)
         .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.7F, Sounds.ENTITY_ARROW_HIT_PLAYER, 0.3F, 1.9F);
   }

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.engine.addon.GolemData;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.AdaptApi;
@@ -73,6 +74,7 @@ class BoneLatticeEditorTest extends AdaptTestBase {
       call.<Runnable>getArgument(1).run();
       return true;
     });
+    GolemData.declare();
     lenient().when(owner.section(GolemRoster.section())).thenReturn(roster);
     lenient().when(player.inventory()).thenReturn(inventory);
     lenient().when(player.location()).thenReturn(new Loc(world, 0D, 64D, 0D));

@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.item.ShapedRecipeParser;
 import art.arcane.adapt.content.golem.GolemRoster;
 import art.arcane.adapt.api.AdaptApi;
@@ -347,7 +348,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     if (target.body() == GolemBody.BONE && !GolemState.has(golem) && !ServantFrame.surrender(golem)) {
       refundTithe(owner, assessment.tithe());
       returnCore(ritual);
-      fizzle(golem);
+      fizzle(ritual.target().owner(), golem);
       warn(owner, Text.key("adapt.golemancy.binding.interrupted"));
       return;
     }
@@ -358,7 +359,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
       if (!GolemState.has(golem)) {
         refundTithe(owner, assessment.tithe());
         returnCore(ritual);
-        fizzle(golem);
+        fizzle(ritual.target().owner(), golem);
         if (target.body() == GolemBody.BONE) {
           ServantFrame.crumble(golem);
         }
@@ -370,7 +371,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
       handle = registry.get().handle(golem);
     }
     ritual.takeCore();
-    boundFx(golem, target.body());
+    boundFx(ritual.target().owner(), golem, target.body());
     notify(owner, Text.key("adapt.golemancy.binding.bound").withMarkup("body", String.valueOf(target.body().displayName().resolve())));
     Mutations.landed(this, owner);
     handle.ifPresent(bound -> GolemancyRuntime.bindListener().bound(owner, bound));
@@ -547,7 +548,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
   private FxTimeline ritualTimeline(BindingTarget target, int ticks) {
     ParticleSpec bodyParticle = bodyParticle(target.body());
     double height = target.golem().height();
-    return timeline(target.golem())
+    return timeline(target.golem(), FxKind.AESTHETIC, target.owner())
         .duration(ticks)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24D)
@@ -563,7 +564,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
 
   private void fail(BindingRitual ritual) {
     if (unwind(ritual)) {
-      fizzle(ritual.target().golem());
+      fizzle(ritual.target().owner(), ritual.target().golem());
     }
   }
 
@@ -576,16 +577,16 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     return golem.isValid();
   }
 
-  void boundFx(MobRef golem, GolemBody body) {
-    fx(golem, FxPriority.TRANSITION)
+  void boundFx(PlayerRef owner, MobRef golem, GolemBody body) {
+    fx(golem, FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
         .burst(Particles.END_ROD, 24, 0.5D)
         .burst(bodyParticle(body), 12, 0.4D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.8F, 1.2F)
         .sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.5F, 1.6F);
   }
 
-  void fizzle(MobRef golem) {
-    fx(golem, FxPriority.AMBIENT)
+  void fizzle(PlayerRef owner, MobRef golem) {
+    fx(golem, FxPriority.AMBIENT, FxKind.FUNCTIONAL, owner)
         .burst(Particles.SMOKE, 10, 0.4D)
         .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.4F, 1.6F);
   }

@@ -1,6 +1,7 @@
 package art.arcane.adapt.gameplay.mod;
 
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.gameplay.ArmorDetectionFixture;
 import art.arcane.adapt.gameplay.FixtureSender;
 import art.arcane.adapt.gameplay.GameplayFixture;
 import art.arcane.adapt.gameplay.ToolDetectionFixture;
@@ -34,6 +35,10 @@ public final class ModFixtureCommand {
         dispatcher.register(Commands.literal("toolqa")
                 .then(Commands.argument(ARGUMENTS, StringArgumentType.greedyString())
                         .executes((CommandContext<CommandSourceStack> context) -> runTools(context.getSource(),
+                                StringArgumentType.getString(context, ARGUMENTS)))));
+        dispatcher.register(Commands.literal("armorqa")
+                .then(Commands.argument(ARGUMENTS, StringArgumentType.greedyString())
+                        .executes((CommandContext<CommandSourceStack> context) -> runArmor(context.getSource(),
                                 StringArgumentType.getString(context, ARGUMENTS)))));
         dispatcher.register(Commands.literal("xpqa")
                 .executes((CommandContext<CommandSourceStack> context) -> runXp(context.getSource(), ""))
@@ -95,6 +100,17 @@ public final class ModFixtureCommand {
             return 0;
         }
         ToolDetectionFixture.execute(sender, active.platform(), text.trim().split(" +"));
+        return 1;
+    }
+
+    private int runArmor(CommandSourceStack source, String text) {
+        FixtureSender sender = sender(source);
+        GameplayFixture active = active(source.getServer());
+        if (active == null) {
+            sender.send("ADAPT_QA ERROR " + failure);
+            return 0;
+        }
+        ArmorDetectionFixture.execute(sender, active.platform(), text.trim().split(" +"));
         return 1;
     }
 

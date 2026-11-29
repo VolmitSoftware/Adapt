@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.golemancy;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
@@ -23,7 +24,7 @@ final class SorterFeedback {
   private SorterFeedback() {
   }
 
-  static void play(Adaptation<?> source, Loc at, Kind kind) {
+  static void play(Adaptation<?> source, PlayerRef owner, Loc at, Kind kind) {
     Id sound = switch (kind) {
       case TAKE, DROP -> Sounds.ENTITY_COPPER_GOLEM_ITEM_DROP;
       case HAND -> Sounds.ENTITY_ITEM_PICKUP;
@@ -33,7 +34,7 @@ final class SorterFeedback {
       case DROP -> DROP_PITCH;
       case HAND -> HAND_PITCH;
     };
-    Fx.now(source, at, FxPriority.AMBIENT).sound(sound, VOLUME, pitch);
+    Fx.now(source, at, FxPriority.AMBIENT, FxKind.AESTHETIC, owner).sound(sound, VOLUME, pitch);
   }
 
   static void requested(PlayerRef player, ItemRef item, int amount) {
@@ -41,7 +42,7 @@ final class SorterFeedback {
   }
 
   static void delivered(Adaptation<?> source, PlayerRef player, ItemRef item, int amount) {
-    play(source, player.location(), Kind.HAND);
+    play(source, player, player.location(), Kind.HAND);
     notify(player, Text.key("adapt.golemancy.sorter_core.fetch_delivered"), item, amount);
   }
 

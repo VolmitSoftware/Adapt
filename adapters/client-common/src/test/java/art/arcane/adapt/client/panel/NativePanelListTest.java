@@ -80,7 +80,7 @@ class NativePanelListTest {
     }
 
     private NativePanelScreen open(PanelView view) {
-        NativePanelScreen screen = new NativePanelScreen(view, actions, UiTheme.DEFAULT, clock.motion());
+        NativePanelScreen screen = new NativePanelScreen(view, actions, UiTheme.LIGHT, clock.motion());
         host.open(screen);
         clock.advance(KitScreen.OPEN_MILLIS);
         screen.render(draw, 0, 0, 0.0F);

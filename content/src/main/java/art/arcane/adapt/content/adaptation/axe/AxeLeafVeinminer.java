@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -145,7 +146,7 @@ public class AxeLeafVeinminer extends SimpleAdaptation<AxeLeafVeinminer.Config> 
       return;
     }
 
-    fx(player.eyeLocation(), FxPriority.TRAIL)
+    fx(player.eyeLocation(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
         .line(Particles.VILLAGER_HAPPY, origin.x() + 0.5D, origin.y() + 0.5D, origin.z() + 0.5D, 5)
         .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 1.2F);
     List<BlockRef> brokenBlocks = AxeFelling.breakAll(this, player, origin, blockType, targets);
@@ -167,7 +168,7 @@ public class AxeLeafVeinminer extends SimpleAdaptation<AxeLeafVeinminer.Config> 
       }
       Loc center = new Loc(origin.world(), (sumX / leavesBroken) + 0.5D, (sumY / leavesBroken) + 0.5D, (sumZ / leavesBroken) + 0.5D);
       double extent = Math.min(3.0D, 1.0D + (radius * 0.35D));
-      timeline(center)
+      timeline(center, FxKind.AESTHETIC, player)
           .duration(8)
           .priority(FxPriority.TRANSITION)
           .cullRadius(24)
@@ -182,7 +183,7 @@ public class AxeLeafVeinminer extends SimpleAdaptation<AxeLeafVeinminer.Config> 
           })
           .start();
       if (leavesBroken >= 40) {
-        fx(center, FxPriority.AMBIENT)
+        fx(center, FxPriority.AMBIENT, FxKind.AESTHETIC, player)
             .burst(Particles.VILLAGER_HAPPY, 6, 0.4D)
             .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.5F);
       }

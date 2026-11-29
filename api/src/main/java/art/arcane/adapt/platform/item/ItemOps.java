@@ -1,9 +1,11 @@
 package art.arcane.adapt.platform.item;
 
+import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Random;
@@ -62,6 +64,21 @@ public interface ItemOps {
    */
   @ApiStatus.Experimental
   Set<ToolKind> toolActions(ItemRef item);
+
+  /**
+   * The head, chest, legs or feet slot the item's own equipment rule wears the stack in: the equippable component on
+   * Minecraft 1.21.2 and later, before that an equippable item or the mod loader's equipment slot hook. Null for stacks
+   * worn elsewhere or not at all. Elytra, carved pumpkins and heads answer too; they are not armor.
+   */
+  @ApiStatus.Experimental
+  @Nullable EquipmentSlot armorSlot(ItemRef item);
+
+  /**
+   * Flat armor and armor toughness the stack's attribute modifiers add while it is worn in {@code slot}: its item type's
+   * defaults, or the stack's own modifiers when it has them, with the mod loader's item hooks applied.
+   */
+  @ApiStatus.Experimental
+  ArmorStats armorStats(ItemRef item, EquipmentSlot slot);
 
   /** A spawner item that places a spawner of {@code spawnedType}; a plain spawner when it is null. */
   ItemRef spawner(Id spawnedType);

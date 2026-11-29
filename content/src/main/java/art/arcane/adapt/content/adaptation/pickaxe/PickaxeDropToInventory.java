@@ -23,6 +23,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -111,13 +112,13 @@ public class PickaxeDropToInventory extends SimpleAdaptation<PickaxeDropToInvent
     }
     if (caught > 0) {
       Loc target = p.location().add(0, 1.1D, 0);
-      fx(e.block().center(), FxPriority.TRAIL)
+      fx(e.block().center(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
           .line(Particles.WAX_ON, target.x(), target.y(), target.z(), 8)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25f, 1.6f);
       addStat(p, "pickaxe.drop-to-inv.items-caught", caught);
     }
     if (overflow) {
-      fx(p.location(), FxPriority.TRANSITION)
+      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .particle(Particles.SMOKE, 2, 0, 0.1, 0, 0.05, 0.01)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4f, 0.6f);
     }

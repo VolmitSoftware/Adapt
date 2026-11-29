@@ -199,11 +199,11 @@ public final class HiddenOreBridge implements Listener {
 
   private static boolean particlesEnabled() {
     AdaptConfig.Effects effects = AdaptConfig.get().getEffects();
-    return effects == null || effects.isParticlesEnabled();
+    return effects == null || effects.isAestheticParticles();
   }
 
   private static boolean soundsEnabled() {
     AdaptConfig.Effects effects = AdaptConfig.get().getEffects();
-    return effects == null || effects.isSoundsEnabled();
+    return effects == null || effects.isAestheticSounds();
   }
 }

@@ -78,7 +78,7 @@ tasks.named('test', Test) {
     systemProperty('java.awt.headless', 'true')
     systemProperty('adapt.pack.assets', builtinAssets.absolutePath)
     systemProperty('adapt.pack.references', rootProject.file('adapters/client-common/src/test/resources/theme-reference').absolutePath)
-    for (String key : ['evidence', 'captures']) {
+    for (String key : ['evidence', 'captures', 'font', 'vanilla']) {
         String value = providers.gradleProperty('pack' + key.capitalize()).orNull
         if (value != null) {
             systemProperty('adapt.pack.' + key, value)
@@ -111,10 +111,20 @@ tasks.register('languageIndex', JavaExec) {
     args([file('src/main/resources/art/arcane/adapt/pack/design/languages.json').absolutePath] + (indexes == null ? [] : indexes.split(',').toList()))
 }
 
+tasks.register('vanillaItems', JavaExec) {
+    group = 'build'
+    description = 'Writes the vanilla item art item looks fall back to from client jars: -PlegacyJars=<1.20.1 jar>,<1.21.1 jar> -PmodernJars=<26.1.2 jar>,<26.2 jar>,<26.3 jar>'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass.set('art.arcane.adapt.pack.bake.VanillaItemIndex')
+    List<String> legacyJars = (providers.gradleProperty('legacyJars').orNull ?: '').tokenize(',')
+    List<String> modernJars = (providers.gradleProperty('modernJars').orNull ?: '').tokenize(',')
+    args([rootProject.file('core/src/main/resources/art/arcane/adapt/engine/item/look/vanilla-items.json').absolutePath] + legacyJars + ['--'] + modernJars)
+}
+
 // The pack zips operators drop into plugins/Adapt/pack or config/adapt/pack, one per pack family, in pack/build/packs.
 tasks.register('bakeZip', JavaExec) {
     group = 'build'
-    description = 'Bakes the drop-in pack zip from the built-in content and art into pack/build/packs and prints its SHA-1.'
+    description = 'Bakes the drop-in pack zip from the built-in content and art into pack/build/packs, with its SHA-1 beside it.'
     classpath = sourceSets.test.runtimeClasspath
     mainClass.set('art.arcane.adapt.pack.runtime.PackZips')
     maxHeapSize = '2g'
@@ -125,5 +135,11 @@ tasks.register('bakeZip', JavaExec) {
     // The Bukkit build declares the Adapt version; every project is configured before this runs.
     doFirst {
         args(builtinAssets.absolutePath, out.absolutePath, project(':bukkit').version.toString())
+    }
+    // The zip's SHA-1 beside it, which mod builds take as -PpackSha1File for their stock hash.
+    doLast {
+        File zip = new File(out, "Adapt Pack v${project(':bukkit').version}.zip")
+        new File(out, "Adapt Pack v${project(':bukkit').version}.sha1").text =
+            java.security.MessageDigest.getInstance('SHA-1').digest(zip.bytes).encodeHex().toString() + '\n'
     }
 }

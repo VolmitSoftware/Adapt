@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.RunsWithoutLearnedAdaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -246,7 +247,7 @@ public class AgilityLadderSlide extends SimpleAdaptation<AgilityLadderSlide.Conf
       slideGrace.clear(p.uuid());
       e.setCancelled(true);
       p.setFallDistance(0);
-      fx(p.location(), FxPriority.TRANSITION)
+      fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .burst(Particles.CLOUD, 4, 0.12D)
           .sound(Sounds.BLOCK_LADDER_STEP, 0.35F, 1.1F);
     });
@@ -511,10 +512,10 @@ public class AgilityLadderSlide extends SimpleAdaptation<AgilityLadderSlide.Conf
 
     session.mode = to;
     switch (to) {
-      case CLIMB -> fx(p.location().add(0D, 1.0D, 0D), FxPriority.TRANSITION)
+      case CLIMB -> fx(p.location().add(0D, 1.0D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .burst(Particles.CRIT, 2, 0.05D)
           .sound(Sounds.ENTITY_PHANTOM_FLAP, 0.22F, 1.2F);
-      case SLIDE -> fx(p.location(), FxPriority.TRANSITION)
+      case SLIDE -> fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .burst(Particles.CLOUD, 3, 0.08D)
           .sound(Sounds.BLOCK_LADDER_STEP, 0.3F, 0.7F);
       case NONE -> {
@@ -528,7 +529,7 @@ public class AgilityLadderSlide extends SimpleAdaptation<AgilityLadderSlide.Conf
     }
 
     double offsetY = sliding ? 0.2D : -0.2D;
-    fx(p.location(), FxPriority.TRAIL).particle(Particles.CLOUD, 1, 0D, offsetY, 0D, 0.05D, 0.02D);
+    fx(p.location(), FxPriority.TRAIL, FxKind.AESTHETIC, p).particle(Particles.CLOUD, 1, 0D, offsetY, 0D, 0.05D, 0.02D);
   }
 
   private BlockRef activeClimbable(Loc location) {

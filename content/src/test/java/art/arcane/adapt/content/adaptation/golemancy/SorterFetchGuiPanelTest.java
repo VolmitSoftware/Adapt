@@ -10,6 +10,7 @@ import art.arcane.adapt.client.protocol.PanelView;
 import art.arcane.adapt.client.protocol.TileRole;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
@@ -104,5 +105,35 @@ class SorterFetchGuiPanelTest extends AdaptTestBase {
     Method render = SorterFetchGui.class.getDeclaredMethod("render", PlayerRef.class, NodeKey.class, List.class, int.class, int.class);
     render.setAccessible(true);
     render.invoke(gui, player, KEY, listing, page, amount);
+  }
+
+  @Test
+  void theFetchSkinDrawsEntriesAsButtonsAndMarksTheChosenAmount() throws ReflectiveOperationException {
+    render(List.of(new SorterSurvey.Available(new FakeItem(Id.minecraft("cobblestone"), 1), 10)), 0, 16);
+    GolemWindow window = windows.constructed().getFirst();
+
+    assertThat(MenuReplay.skin(window).id()).isEqualTo(SorterFetchGui.SKIN);
+    assertThat(MenuReplay.cell(window, -4, 0)).isEqualTo(MenuSkin.Cell.of(MenuSkin.Role.BUTTON));
+    int footer = MenuReplay.menu(window).rows() - 1;
+    List<MenuSkin.Cell> amounts = new ArrayList<>();
+    for (int position = -2; position <= 2; position++) {
+      amounts.add(MenuReplay.cell(window, position, footer));
+    }
+    MenuSkin.Cell plain = MenuSkin.Cell.of(MenuSkin.Role.BUTTON);
+    assertThat(amounts).containsExactly(plain, plain, plain.withTone(MenuSkin.Tone.ACTIVE), plain, plain);
+  }
+
+  @Test
+  void anEmptyNetworkLabelsTheFirstRowInSkinnedViews() throws ReflectiveOperationException {
+    render(List.of(), 0, 64);
+    GolemWindow window = windows.constructed().getFirst();
+
+    MenuSkin skin = MenuReplay.skin(window);
+    assertThat(MenuReplay.cell(window, 0, 0)).isEqualTo(MenuSkin.Cell.of(MenuSkin.Role.NONE));
+    assertThat(skin.labels()).singleElement().satisfies(label -> {
+      assertThat(label.row()).isZero();
+      assertThat(label.width()).isEqualTo(9);
+      assertThat(label.text()).isEqualTo(Text.key("adapt.golemancy.sorter_core.fetch_empty").resolve());
+    });
   }
 }

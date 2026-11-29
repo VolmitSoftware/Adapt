@@ -7,7 +7,7 @@ public interface UiServices {
     UiServices DETACHED = new UiServices() {
         @Override
         public UiTheme theme() {
-            return UiTheme.DEFAULT;
+            return UiTheme.current();
         }
 
         @Override

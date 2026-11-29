@@ -1,5 +1,5 @@
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Protocol
 
 import choreography
@@ -31,6 +31,7 @@ class BeatContext:
     events_since: Callable[[int], list[dict]]
     opponent: str = ''
     opponent_bridge: BridgeClient | None = None
+    marks: dict[str, int] = field(default_factory=dict)
 
 
 def look_angles(eye: tuple[float, float, float], target: tuple[float, float, float]) -> tuple[float, float]:
@@ -76,6 +77,28 @@ def run_steps(steps: list[dict], ctx: BeatContext) -> None:
             window(beat, bridge, ctx.wait_ticks)
         elif verb == 'anvilName':
             bridge.command('anvil-name', text=str(beat['text']))
+        elif verb == 'mark':
+            ctx.marks[str(beat.get('name', 'marker'))] = int(bridge.state()['ticks'])
+        elif verb == 'keybind':
+            bridge.command('keybind', name=str(beat['name']))
+        elif verb == 'chat':
+            bridge.command('chat', command=str(beat['text']))
+        elif verb == 'point':
+            point(beat, bridge, ctx.wait_ticks)
+        elif verb == 'mouse':
+            bridge.command('mouse', action=str(beat.get('action', 'click')), button=int(beat.get('button', 0)))
+        elif verb == 'hold':
+            bridge.command('mouse', action='down', button=int(beat.get('button', 0)))
+            ctx.wait_ticks(int(beat['ticks']))
+            bridge.command('mouse', action='up', button=int(beat.get('button', 0)))
+        elif verb == 'drag':
+            drag(beat, bridge, ctx.wait_ticks)
+        elif verb == 'screenKey':
+            bridge.command('screen-key', key=str(beat['key']), action=str(beat.get('action', 'tap')))
+        elif verb == 'scroll':
+            bridge.command('scroll', amount=float(beat['amount']))
+        elif verb == 'waitUi':
+            wait_ui(beat, bridge, ctx.wait_ticks)
         else:
             raise ValueError('Unknown beat verb ' + verb)
 
@@ -222,3 +245,66 @@ def matches(event: dict, sound: str | None, particle: str | None) -> bool:
     if sound is not None and evidence.named(event, 'sound', sound):
         return True
     return particle is not None and evidence.named(event, 'particle', particle)
+
+
+def ui_tree(bridge: BridgeClient) -> dict:
+    tree: object = bridge.command('ui').get('ui')
+    return tree if isinstance(tree, dict) else {'screen': None}
+
+
+def find_widget(tree: dict, beat: dict) -> dict | None:
+    """The first visible widget whose id equals `widget`, or whose id starts with `widgetPrefix`, or whose label equals `label`."""
+    for widget in tree.get('widgets', []):
+        identifier: str = str(widget.get('id', ''))
+        if ('widget' in beat and identifier == beat['widget']) or ('widgetPrefix' in beat and identifier.startswith(str(beat['widgetPrefix']))) \
+                or ('label' in beat and widget.get('label') == beat['label']):
+            return widget
+    return None
+
+
+def target_position(spec: dict, bridge: BridgeClient) -> tuple[float, float]:
+    if 'x' in spec:
+        return float(spec['x']), float(spec['y'])
+    widget: dict | None = find_widget(ui_tree(bridge), spec)
+    if widget is None:
+        raise RuntimeError('No widget matches ' + str({key: spec[key] for key in ('widget', 'widgetPrefix', 'label') if key in spec}))
+    return float(widget['x']) + float(widget['w']) / 2, float(widget['y']) + float(widget['h']) / 2
+
+
+def point(beat: dict, bridge: BridgeClient, wait_ticks: Callable[[int], None]) -> None:
+    """Eases the drawn cursor to a widget's centre (or to `x`, `y` in GUI units) on the open screen."""
+    ticks: int = int(beat.get('ticks', 8))
+    x, y = target_position(beat, bridge)
+    bridge.command('cursor', x=x, y=y, ticks=ticks)
+    wait_ticks(ticks + 1)
+
+
+def drag(beat: dict, bridge: BridgeClient, wait_ticks: Callable[[int], None]) -> None:
+    """Points at `from`, holds `button`, eases the cursor to `to` (or `from` plus `toOffset`) over `ticks`, then releases."""
+    ticks: int = int(beat.get('ticks', 12))
+    button: int = int(beat.get('button', 0))
+    start_x, start_y = target_position(beat['from'], bridge)
+    if 'toOffset' in beat:
+        end_x: float = start_x + float(beat['toOffset'][0])
+        end_y: float = start_y + float(beat['toOffset'][1])
+    else:
+        end_x, end_y = target_position(beat['to'], bridge)
+    bridge.command('cursor', x=start_x, y=start_y, ticks=8)
+    wait_ticks(9)
+    bridge.command('mouse', action='down', button=button)
+    bridge.command('cursor', x=end_x, y=end_y, ticks=ticks)
+    wait_ticks(ticks + 1)
+    bridge.command('mouse', action='up', button=button)
+
+
+def wait_ui(beat: dict, bridge: BridgeClient, wait_ticks: Callable[[int], None]) -> None:
+    """Waits until the Adapt UI probe shows the named screen, or a widget matching the beat, for up to `timeout` ticks."""
+    timeout: int = int(beat.get('timeout', 100))
+    for _ in range(timeout):
+        tree: dict = ui_tree(bridge)
+        screen_ok: bool = 'screen' not in beat or tree.get('screen') == beat['screen']
+        widget_ok: bool = not any(key in beat for key in ('widget', 'widgetPrefix', 'label')) or find_widget(tree, beat) is not None
+        if screen_ok and widget_ok:
+            return
+        wait_ticks(1)
+    raise BeatTimeout('UI did not show ' + str({key: value for key, value in beat.items() if key != 'verb'}) + ' within ' + str(timeout) + ' ticks')

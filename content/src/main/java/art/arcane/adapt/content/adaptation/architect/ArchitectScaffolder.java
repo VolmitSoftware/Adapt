@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -165,7 +166,7 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
     ArchitectDemolition.BlockKey key = ArchitectDemolition.BlockKey.of(block);
     mine.add(key);
     scaffolds.put(key, new ScaffoldMark(id, type, placedItem));
-    fx(block.location().add(0.5, 0.5, 0.5), FxPriority.TRANSITION)
+    fx(block.location().add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .burst(Particles.CLOUD, 8, 0.25D)
         .burst(Particles.CRIT, 2, 0.15D)
         .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.6f, 1.6f);
@@ -187,7 +188,7 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
     if (!scaffolds.containsKey(ArchitectDemolition.BlockKey.of(block))) {
       return;
     }
-    fx(block.location().add(0.5, 0.5, 0.5), FxPriority.AMBIENT)
+    fx(block.location().add(0.5, 0.5, 0.5), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null)
         .burst(Particles.ASH, 3, 0.2D)
         .sound(Sounds.BLOCK_SAND_STEP, 0.3f, 1.4f);
   }
@@ -228,14 +229,14 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
 
     List<ItemRef> refunds = collectRestitution(block, mark.placed());
     block.setType(AIR, true);
-    fx(block.location().add(0.5, 0.5, 0.5), FxPriority.TRANSITION)
+    PlayerRef owner = AdaptApi.platform().host().player(mark.owner());
+    fx(block.location().add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
         .burst(Particles.REVERSE_PORTAL, 6, 0.2D)
         .sound(Sounds.BLOCK_DEEPSLATE_BREAK, 0.6f, 1.4f);
 
-    PlayerRef owner = AdaptApi.platform().host().player(mark.owner());
     if (owner != null && owner.isOnline()) {
       restitute(owner, block.location(), refunds, () -> {
-        fx(owner.location().add(0, 1, 0), FxPriority.AMBIENT)
+        fx(owner.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, owner)
             .column(Particles.END_ROD, 4, 1.0D)
             .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.3f, 1.6f);
       });
@@ -329,7 +330,7 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
     }
 
     denyCd.mark(id);
-    fx(p.location().add(0, 1, 0), FxPriority.TRANSITION)
+    fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .burst(Particles.SMOKE, 3, 0.15D)
         .sound(Sounds.BLOCK_DISPENSER_FAIL, 0.4f, 0.8f);
   }

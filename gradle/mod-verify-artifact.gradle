@@ -65,7 +65,9 @@ TaskProvider<Task> verification = tasks.register('verifyArtifact') {
                 'net/minecraft/', 'com/mojang/', 'net/minecraftforge/', 'net/neoforged/', 'net/fabricmc/']
             Set<String> classes = new HashSet<>()
             Pattern clientReference = Pattern.compile('art/arcane/adapt/client/[A-Za-z0-9_/$]+')
-            Pattern serverShared = Pattern.compile('art/arcane/adapt/client/(?:protocol/|view/|link/|server/|theme/(?:ThemeKit|ThemeSprite|DressMove|DressSlot|DressSprite|BandScene)\\b|ui/UiTexture\\b)')
+            Pattern serverShared = Pattern.compile('art/arcane/adapt/client/(?:protocol/|view/|link/|server/|theme/(?:ThemeKit|ThemeSprite|DressMove|DressSlot|DressSprite|BandScene|PageTone|ToneRule|SkillInk)\\b|ui/UiTexture\\b|skin/SkinPlan\\b)')
+            // The pack bake draws book pages on the server with the client's theme composer, compiled from the Minecraft-free sources pack/build.gradle lists.
+            Pattern composer = Pattern.compile('art/arcane/adapt/client/(?:theme/|ui/Ui|ui/PngLuma\\b|ui/kit/|qa/UiProbe\\b|config/UiSettings\\b|hud/HudPaint\\b)')
             List<String> minecraftGson = ['com/mojang/serialization/JsonOps', 'net/minecraft/util/GsonHelper']
             archive.entries().each { JarEntry entry ->
                 if (!entry.name.endsWith('.class')) {
@@ -85,13 +87,17 @@ TaskProvider<Task> verification = tasks.register('verifyArtifact') {
                         String constants = new String(bytecode, StandardCharsets.ISO_8859_1)
                         require(dormantBukkitReferences.contains(classPath) || !constants.contains('org/bukkit/'), "Bukkit reference in ${entry.name}")
                         // A dedicated server must never load client code: only client packages may name it. The protocol, view, link and server packages are shared with the server, as is the theme kit model.
-                        if (!classPath.contains('/client/')) {
+                        // The pack bake may also name the composer, and the composer may name only itself and the shared classes, never Minecraft.
+                        boolean composerClass = composer.matcher(classPath).lookingAt()
+                        if (!classPath.contains('/client/') || composerClass) {
+                            boolean composerAllowed = composerClass || classPath.startsWith('art/arcane/adapt/pack/')
                             Matcher references = clientReference.matcher(constants)
                             while (references.find()) {
                                 String reference = references.group()
-                                require(serverShared.matcher(reference).lookingAt(), "${entry.name} references client code ${reference}")
+                                require(serverShared.matcher(reference).lookingAt() || (composerAllowed && composer.matcher(reference).lookingAt()), "${entry.name} references client code ${reference}")
                             }
                         }
+                        require(!composerClass || !(constants.contains('net/minecraft/') || constants.contains('com/mojang/')), "${entry.name} runs in the server's pack bake but references Minecraft")
                         // Minecraft's JSON codecs work on its own Gson types, and the bundled relocated Gson is a different set of classes.
                         require(!constants.contains('art/arcane/adapt/shadow/gson/') || !minecraftGson.any { String type -> constants.contains(type) },
                             "${entry.name} hands relocated Gson to Minecraft")

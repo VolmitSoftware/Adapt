@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.nether.blocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -85,7 +86,7 @@ public class NetherWorkStrike extends StrikeBlock<NetherWorkStrike.Config> {
     int kept = held == null || held.expired() ? 0 : held.blocks();
     long expiresAt = System.currentTimeMillis() + getConfig().primeMillis;
     charges.put(player.uuid(), new Charges(Math.max(kept, blocks), expiresAt));
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION)
+    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .particle(Particles.FLAME, 8, 0D, 0D, 0D, 0.3D, 0.02D)
         .sound(Sounds.ITEM_FIRECHARGE_USE, 0.4F, 1.3F);
     return Outcome.INSTANT;
@@ -123,7 +124,7 @@ public class NetherWorkStrike extends StrikeBlock<NetherWorkStrike.Config> {
       charges.put(player.uuid(), new Charges(left.blocks() - 1, left.expiresAt()));
     }
     addStat(player, "nether.mutated.blocks-smelted", 1);
-    fx(e.block().location().add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION)
+    fx(e.block().location().add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .particle(Particles.FLAME, 6, 0D, 0.1D, 0D, 0.16D, 0.02D)
         .sound(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.6F, 1.1F);
   }

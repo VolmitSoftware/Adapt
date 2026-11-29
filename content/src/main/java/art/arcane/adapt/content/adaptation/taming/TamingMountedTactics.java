@@ -30,6 +30,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -264,7 +265,7 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
     boolean sprinting = sprintingOverride == null ? p.isSprinting() : sprintingOverride;
     Boolean sprintingBefore = wasSprinting.put(id, sprinting);
     if (sprinting && (sprintingBefore == null || !sprintingBefore)) {
-      fx(vehicle.location(), FxPriority.TRAIL)
+      fx(vehicle.location(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
           .particle(Particles.POOF, 3, 0, 0.1D, 0, 0.15D, 0.02D)
           .dustBurst(Rgb.of(0x9A7B4F), 4, 0.25D, 1.0F)
           .sound(Sounds.ENTITY_HORSE_GALLOP, 0.4F, 1.1F);
@@ -292,7 +293,7 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
         AdaptApi.platform().host().animals().setShivering(strider, false);
         if (emberCd.isReady(id, 1000)) {
           emberCd.mark(id);
-          fx(strider, FxPriority.AMBIENT)
+          fx(strider, FxPriority.AMBIENT, FxKind.AESTHETIC, p)
               .particle(Particles.FLAME, 2, 0, 0.3D, 0, 0.1D, 0.01D)
               .particle(Particles.SCRAPE, 1, 0, 0.4D, 0, 0.1D, 0);
         }
@@ -398,7 +399,7 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
         if (hitCd.isReady(attacker.uuid(), 200)) {
           hitCd.mark(attacker.uuid());
           int count = Math.min(9, 4 + level);
-          fx(e.entity().location().add(0, 0.8D, 0), FxPriority.COMBAT)
+          fx(e.entity().location().add(0, 0.8D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
               .burst(Particles.CRIT, count, 0.35D)
               .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
               .chord(Sounds.ENTITY_HORSE_BREATHE, 0.4F, 0.9F, Sounds.ITEM_TRIDENT_RETURN, 0.35F, 1.3F);
@@ -415,7 +416,7 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
         if (face.lengthSquared() > 1.0E-6D) {
           front = front.add(face.normalize().multiply(0.6D));
         }
-        fx(front, FxPriority.COMBAT)
+        fx(front, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
             .dustBurst(Rgb.of(0x8FA3B0), 4, 0.35D, 1.0F)
             .sound(Sounds.ITEM_SHIELD_BLOCK, 0.3F, 1.4F);
       }

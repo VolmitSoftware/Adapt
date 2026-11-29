@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.fx.BossBarColor;
 import art.arcane.adapt.platform.fx.BossBarRef;
@@ -25,6 +26,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.MenuHost;
 import art.arcane.adapt.platform.menu.MenuSession;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.permission.PermissionDefault;
 import art.arcane.adapt.platform.permission.PermissionHost;
@@ -55,6 +57,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
 
 /**
  * The forwarding views behind {@link HostPlatform#consumer()}. Each implements only the consumer interface, so a cast
@@ -437,6 +440,16 @@ final class ConsumerViews {
     @Override
     public StorageView openStorage(PlayerRef viewer, String title, int size, Consumer<StorageView> onClose) {
       return menus.openStorage(viewer, title, size, onClose);
+    }
+
+    @Override
+    public StorageView openStorage(PlayerRef viewer, String title, int size, MenuSkin skin, Consumer<StorageView> onClose) {
+      return menus.openStorage(viewer, title, size, skin, onClose);
+    }
+
+    @Override
+    public InventoryRef openContainer(PlayerRef viewer, BlockRef block, IntFunction<MenuSkin> skin) {
+      return menus.openContainer(viewer, block, skin);
     }
 
     @Override

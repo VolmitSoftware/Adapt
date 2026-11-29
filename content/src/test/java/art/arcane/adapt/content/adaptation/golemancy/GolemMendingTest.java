@@ -57,6 +57,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.offset;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -222,7 +223,7 @@ class GolemMendingTest extends AdaptTestBase {
     assertThat(health.get()).isCloseTo(9.8D, offset(1e-9));
     assertThat(click.isCancelled()).isTrue();
     verify(ingots).setAmount(2);
-    verify(learned).mendFx(golem, MendingRules.Remedy.COPPER_INGOT);
+    verify(learned).mendFx(any(), eq(golem), eq(MendingRules.Remedy.COPPER_INGOT));
     assertThat(repairs).singleElement().satisfies(healed -> assertThat(healed).isCloseTo(4.8D, offset(1e-9)));
   }
 
@@ -273,7 +274,7 @@ class GolemMendingTest extends AdaptTestBase {
 
     assertThat(health.get()).isEqualTo(MAX_HEALTH);
     verify(ingots, never()).setAmount(anyInt());
-    verify(learned, never()).mendFx(any(), any());
+    verify(learned, never()).mendFx(any(), any(), any());
     assertThat(repairs).isEmpty();
     assertThat(click.isCancelled()).isTrue();
   }
@@ -427,7 +428,7 @@ class GolemMendingTest extends AdaptTestBase {
     order.verify(player).saveData();
     verify(rebuild.handle).restoreFullHealth();
     verify(rebuild.adaptation, never()).applyRebornBoon(any(), any());
-    verify(rebuild.adaptation).rebornFx(rebuild.golem);
+    verify(rebuild.adaptation).rebornFx(any(), eq(rebuild.golem));
   }
 
   @Test
@@ -566,8 +567,8 @@ class GolemMendingTest extends AdaptTestBase {
     lenient().doReturn(level).when(learned).getActiveLevel(player);
     lenient().doReturn(true).when(learned).canInteract(any(PlayerRef.class), any(Loc.class));
     lenient().doReturn(true).when(learned).canBlockPlace(any(PlayerRef.class), any(Loc.class));
-    lenient().doNothing().when(learned).mendFx(any(), any());
-    lenient().doNothing().when(learned).rebornFx(any());
+    lenient().doNothing().when(learned).mendFx(any(), any(), any());
+    lenient().doNothing().when(learned).rebornFx(any(), any());
     lenient().doNothing().when(learned).crumbleFx(any());
     return learned;
   }

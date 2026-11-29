@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -155,7 +156,7 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
     }
 
     Loc center = impact.center();
-    AdaptApi.scheduler().runAt(center, () -> showImpactFx(center, impact.hitEntity()));
+    AdaptApi.scheduler().runAt(center, () -> showImpactFx(p, center, impact.hitEntity()));
 
     long durationTicks = Math.max(1L, (long) level * 20L);
     long expiresAt = System.currentTimeMillis() + (durationTicks * 50L);
@@ -164,7 +165,7 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
       webs.place(p, placement, expiresAt, () -> creditTrap(p, impact.hitEntity(), trapCredited));
     }
 
-    AdaptApi.scheduler().runAt(center, () -> fx(center, FxPriority.TRANSITION)
+    AdaptApi.scheduler().runAt(center, () -> fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .burst(Particles.SMOKE, 6, 0.3D)
         .sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.7F, 1.0F),
         RangedWebs.delayTicksUntil(expiresAt, System.currentTimeMillis()));
@@ -186,14 +187,14 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
         : new WebImpact(world, location.blockX(), location.blockY() + 1, location.blockZ(), hitEntity);
   }
 
-  private void showImpactFx(Loc center, boolean hitEntity) {
+  private void showImpactFx(PlayerRef cause, Loc center, boolean hitEntity) {
     FxPresets.chargeRing(this, center, 8);
-    fx(center, FxPriority.GAMEPLAY)
+    fx(center, FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause)
         .burst(Particles.WHITE_ASH, 12, 0.4D)
         .burst(Particles.CLOUD, 6, 0.3D)
         .chord(Sounds.BLOCK_WOOL_PLACE, 0.9F, 0.7F, Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.7F, 0.9F);
     if (hitEntity) {
-      fx(center, FxPriority.COMBAT)
+      fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
           .particle(Particles.CRIT, 6, 0, 0.5D, 0, 0.3D, 0.0D)
           .particle(Particles.ENCHANT, 8, 0, 0.6D, 0, 0.35D, 0.0D)
           .sound(Sounds.BLOCK_WOOL_PLACE, 0.5F, 1.3F);

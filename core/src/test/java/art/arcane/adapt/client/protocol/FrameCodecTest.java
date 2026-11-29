@@ -1,7 +1,13 @@
 package art.arcane.adapt.client.protocol;
 
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.IconRef;
+import art.arcane.adapt.client.view.PlayerView;
+import art.arcane.adapt.client.view.PreferenceChoiceView;
+import art.arcane.adapt.client.view.PreferenceOwner;
+import art.arcane.adapt.client.view.PreferenceValue;
+import art.arcane.adapt.client.view.PreferenceView;
 import art.arcane.adapt.client.view.SkillView;
 import org.junit.jupiter.api.Test;
 
@@ -29,6 +35,29 @@ class FrameCodecTest {
       byte[] encoded = FrameCodec.encodeClient(sample.getValue());
       assertThat(FrameCodec.decodeClient(encoded)).as(sample.getKey()).isEqualTo(sample.getValue());
     }
+  }
+
+  @Test
+  void theDarkModePreferenceAndAPlayersToneSurviveARoundTripOnTheVersionFourWire() throws ClientProtocolException {
+    CatalogView sample = FrameSamples.catalog();
+    PreferenceView darkMode = new PreferenceView(PlayerView.DARK_MODE.preferenceId(), "Dark mode", "LIGHT", List.of(
+        new PreferenceChoiceView("LIGHT", "Light", IconRef.item("minecraft:white_stained_glass_pane"), 1),
+        new PreferenceChoiceView("DARK", "Dark", IconRef.item("minecraft:black_stained_glass_pane"), 1)), true);
+    List<PreferenceView> preferences = new ArrayList<>(sample.preferences());
+    preferences.add(darkMode);
+    ServerFrame catalog = new ServerFrame.Catalog(new CatalogView(sample.revision(), sample.locale(), sample.skills(), preferences));
+    PlayerView base = FrameSamples.player();
+    List<PreferenceValue> values = new ArrayList<>(base.preferences());
+    values.add(new PreferenceValue(PlayerView.DARK_MODE, "DARK"));
+    ServerFrame player = new ServerFrame.Player(new PlayerView(base.header(), base.skills(), base.adaptationLevels(), values, base.access()));
+    ClientFrame choose = new ClientFrame.SetPreference(PreferenceOwner.PLAYER, "", PlayerView.DARK_MODE.preferenceId(), "LIGHT");
+
+    assertThat(FrameCodec.decodeServer(FrameCodec.encodeServer(catalog))).isEqualTo(catalog);
+    ServerFrame decoded = FrameCodec.decodeServer(FrameCodec.encodeServer(player));
+    assertThat(decoded).isEqualTo(player);
+    assertThat(((ServerFrame.Player) decoded).player().tone()).isEqualTo(PageTone.DARK);
+    assertThat(FrameCodec.decodeClient(FrameCodec.encodeClient(choose))).isEqualTo(choose);
+    assertThat(ClientProtocol.VERSION).isEqualTo(4);
   }
 
   @Test
@@ -133,7 +162,7 @@ class FrameCodecTest {
 
     assertThatThrownBy(() -> FrameCodec.decodeClient(inbound)).isInstanceOf(ClientProtocolException.class)
         .hasMessageContaining("exceeds");
-    assertThatThrownBy(() -> FrameCodec.encodeServer(new ServerFrame.Catalog(new CatalogView(1L, "en_US", skills))))
+    assertThatThrownBy(() -> FrameCodec.encodeServer(new ServerFrame.Catalog(new CatalogView(1L, "en_US", skills, List.of()))))
         .isInstanceOf(ClientProtocolException.class).hasMessageContaining("exceeds");
   }
 

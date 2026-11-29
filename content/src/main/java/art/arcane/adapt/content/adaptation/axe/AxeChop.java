@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -132,7 +133,7 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
     if (ItemKinds.isLog(b.type())) {
       e.setCancelled(true);
       Loc chopLoc = target.location().add(0.5D, 1.0D, 0.5D);
-      timeline(chopLoc)
+      timeline(chopLoc, FxKind.AESTHETIC, p)
           .duration(4)
           .priority(FxPriority.GAMEPLAY)
           .cullRadius(24)
@@ -157,7 +158,7 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
         int felledLogs = logsChopped;
         int steps = Math.min(8, Math.max(3, felledLogs));
         Loc base = target.location().add(0.5D, 0.0D, 0.5D);
-        timeline(base)
+        timeline(base, FxKind.AESTHETIC, p)
             .duration(steps)
             .priority(FxPriority.TRANSITION)
             .cullRadius(24)
@@ -169,7 +170,7 @@ public class AxeChop extends SimpleAdaptation<AxeChop.Config> {
             })
             .start();
         if (logsChopped >= getConfig().maxLevel && grantOnce(p, "challenge_axe_chop_one_swing")) {
-          fx(p.location().add(0.0D, 1.0D, 0.0D), FxPriority.TRANSITION)
+          fx(p.location().add(0.0D, 1.0D, 0.0D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
               .column(Particles.TOTEM, 20, 2.0D)
               .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.0F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F);
         }

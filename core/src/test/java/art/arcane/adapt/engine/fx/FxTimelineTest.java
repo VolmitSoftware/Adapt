@@ -2,6 +2,7 @@ package art.arcane.adapt.engine.fx;
 
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
@@ -35,7 +36,7 @@ class FxTimelineTest {
     Skill<?> skill = skill();
     EntityRef entity = mock(EntityRef.class);
 
-    FxTimeline timeline = FxTimeline.follow(skill, entity);
+    FxTimeline timeline = FxTimeline.follow(skill, entity, FxKind.AESTHETIC, null);
 
     assertThat(timeline).isNotNull();
     verifyNoInteractions(entity);
@@ -52,7 +53,7 @@ class FxTimelineTest {
     clearInvocations(entity);
     AtomicInteger frames = new AtomicInteger();
     AtomicReference<Runnable> ownerTask = new AtomicReference<>();
-    FxTimeline timeline = FxTimeline.follow(skill, entity)
+    FxTimeline timeline = FxTimeline.follow(skill, entity, FxKind.AESTHETIC, null)
         .duration(1)
         .frame((fx, tick, progress) -> frames.incrementAndGet());
 
@@ -84,7 +85,7 @@ class FxTimelineTest {
     Loc location = new Loc(world, 8.0D, 64.0D, 8.0D);
     AtomicInteger frames = new AtomicInteger();
     AtomicReference<Runnable> ownerTask = new AtomicReference<>();
-    FxTimeline timeline = FxTimeline.at(skill, location)
+    FxTimeline timeline = FxTimeline.at(skill, location, FxKind.AESTHETIC, null)
         .duration(1)
         .frame((fx, tick, progress) -> frames.incrementAndGet());
 
@@ -114,7 +115,7 @@ class FxTimelineTest {
     when(entity.isDead()).thenReturn(false);
     when(entity.location()).thenReturn(new Loc(world, 0.0D, 64.0D, 0.0D));
     AtomicReference<Runnable> ownerTask = new AtomicReference<>();
-    FxTimeline timeline = FxTimeline.follow(skill, entity)
+    FxTimeline timeline = FxTimeline.follow(skill, entity, FxKind.AESTHETIC, null)
         .duration(4)
         .frame((fx, tick, progress) -> {
           throw new IllegalStateException("frame failed");
@@ -139,7 +140,7 @@ class FxTimelineTest {
   void anEntityAnchorThatLeftTheWorldEndsTheTimelineWithoutAnError() {
     Skill<?> skill = skill();
     EntityRef entity = mock(EntityRef.class);
-    FxTimeline timeline = FxTimeline.follow(skill, entity).duration(4);
+    FxTimeline timeline = FxTimeline.follow(skill, entity, FxKind.AESTHETIC, null).duration(4);
 
     try (MockedStatic<Tasks> scheduling = SchedulerForwarding.mockTasks();
          MockedStatic<AdaptLog> log = mockStatic(AdaptLog.class)) {
@@ -157,7 +158,7 @@ class FxTimelineTest {
     Skill<?> skill = skill();
     EntityRef entity = mock(EntityRef.class);
     AtomicReference<Runnable> retired = new AtomicReference<>();
-    FxTimeline timeline = FxTimeline.follow(skill, entity).duration(4);
+    FxTimeline timeline = FxTimeline.follow(skill, entity, FxKind.AESTHETIC, null).duration(4);
 
     try (MockedStatic<Tasks> scheduling = SchedulerForwarding.mockTasks();
          MockedStatic<AdaptLog> log = mockStatic(AdaptLog.class)) {

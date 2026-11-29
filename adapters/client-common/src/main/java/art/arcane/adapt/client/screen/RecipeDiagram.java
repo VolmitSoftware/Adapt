@@ -41,8 +41,6 @@ final class RecipeDiagram extends UiGroup {
     private static final int FLAME = 8;
     private static final String[] FLAME_ROWS = {"...#....", "...##...", "..###...", "..####..", ".#####..", ".######.", "##*####.", "#**##*##"};
     private static final int FADE = 0xA0;
-    private static final int DOTS = UiRamp.alpha(UiRamp.INK[1], 0x70);
-
     private RecipeView recipe;
     private boolean locked;
     private final List<Slot> inputs = new ArrayList<>();
@@ -243,8 +241,8 @@ final class RecipeDiagram extends UiGroup {
     }
 
     private static void flame(UiDraw draw, int x, int y, boolean locked) {
-        int outer = locked ? UiRamp.alpha(UiRamp.WINE[3], 0x60) : UiRamp.WINE[3];
-        int inner = locked ? UiRamp.alpha(UiRamp.GOLD[3], 0x60) : UiRamp.GOLD[3];
+        int outer = locked ? UiRamp.alpha(UiRamp.wine(3), 0x60) : UiRamp.wine(3);
+        int inner = locked ? UiRamp.alpha(UiRamp.gold(3), 0x60) : UiRamp.gold(3);
         for (int row = 0; row < FLAME_ROWS.length; row++) {
             String line = FLAME_ROWS[row];
             for (int column = 0; column < line.length(); column++) {
@@ -373,17 +371,17 @@ final class RecipeDiagram extends UiGroup {
                 UiTheme theme = frame.theme();
                 String numeral = ScreenText.roman(badge);
                 KeptTile.badge(draw, box.right() - 1 - KeptTile.badgeWidth(draw, numeral), box.y() + 1, numeral, theme.backdrop(),
-                        theme.surfaceBorder(), Palette.LOCK);
+                        theme.surfaceBorder(), Palette.lock());
             }
         }
     }
 
     private static void sunken(UiDraw draw, UiTheme theme, int x, int y) {
         draw.fill(x, y, x + SLOT, y + SLOT, theme.tile());
-        draw.fill(x, y, x + SLOT, y + 1, UiRamp.alpha(UiRamp.INK[1], 0x50));
-        draw.fill(x, y + 1, x + 1, y + SLOT, UiRamp.alpha(UiRamp.INK[1], 0x50));
-        draw.fill(x + 1, y + SLOT - 1, x + SLOT, y + SLOT, UiRamp.alpha(UiRamp.PAGE[0], 0xC0));
-        draw.fill(x + SLOT - 1, y + 1, x + SLOT, y + SLOT - 1, UiRamp.alpha(UiRamp.PAGE[0], 0xC0));
+        draw.fill(x, y, x + SLOT, y + 1, UiRamp.alpha(UiRamp.ink(1), 0x50));
+        draw.fill(x, y + 1, x + 1, y + SLOT, UiRamp.alpha(UiRamp.ink(1), 0x50));
+        draw.fill(x + 1, y + SLOT - 1, x + SLOT, y + SLOT, UiRamp.alpha(UiRamp.page(0), 0xC0));
+        draw.fill(x + SLOT - 1, y + 1, x + SLOT, y + SLOT - 1, UiRamp.alpha(UiRamp.page(0), 0xC0));
     }
 
     private static void veil(UiDraw draw, UiTheme theme, int x, int y) {
@@ -421,14 +419,18 @@ final class RecipeDiagram extends UiGroup {
         sunken(draw, theme, x, y);
         int far = SLOT - 3;
         for (int step = 1; step <= far; step += 2) {
-            draw.fill(x + step, y + 1, x + step + 1, y + 2, DOTS);
-            draw.fill(x + step, y + far, x + step + 1, y + far + 1, DOTS);
-            draw.fill(x + 1, y + step, x + 2, y + step + 1, DOTS);
-            draw.fill(x + far, y + step, x + far + 1, y + step + 1, DOTS);
+            draw.fill(x + step, y + 1, x + step + 1, y + 2, dots());
+            draw.fill(x + step, y + far, x + step + 1, y + far + 1, dots());
+            draw.fill(x + 1, y + step, x + 2, y + step + 1, dots());
+            draw.fill(x + far, y + step, x + far + 1, y + step + 1, dots());
         }
         UiIcons.paint(draw, emptyBottle(item), x + INSET, y + INSET, UiIcons.SIZE, false);
         if (faded) {
             veil(draw, theme, x, y);
         }
+    }
+
+    private static int dots() {
+        return UiRamp.alpha(UiRamp.ink(1), 0x70);
     }
 }

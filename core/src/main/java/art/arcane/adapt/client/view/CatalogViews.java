@@ -12,6 +12,8 @@ import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.AdaptConfig;
+import art.arcane.adapt.engine.preference.AestheticEffects;
+import art.arcane.adapt.engine.preference.DarkMode;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -39,7 +41,10 @@ public final class CatalogViews {
     long revision = registry.getCatalogRevision();
     String locale = AdaptLanguage.locale(viewer);
     List<SkillView> skills = LanguageAudience.call(viewer, () -> skills(registry, mutations, keptApart));
-    return new CatalogView(revision, locale, skills);
+    List<PreferenceView> preferences = LanguageAudience.call(viewer, () -> List.of(
+        personalPreference("", AestheticEffects.PREFERENCE, AestheticEffects.policy(), AestheticEffects.editable()),
+        personalPreference("", DarkMode.PREFERENCE, DarkMode.SETTING.policy(), DarkMode.SETTING.editable())));
+    return new CatalogView(revision, locale, skills, preferences);
   }
 
   /**
@@ -155,6 +160,12 @@ public final class CatalogViews {
 
   private static <E extends Enum<E>> PreferenceView preference(String owner, PlayerPreference<E> preference,
                                                                PreferencePolicy policy, boolean editable) {
+    return personalPreference(owner, preference, policy, editable && AdaptConfig.get().isPlayerSettingsEnabled());
+  }
+
+  /** A preference that stays editable while player settings are off, such as the aesthetic effects one. */
+  private static <E extends Enum<E>> PreferenceView personalPreference(String owner, PlayerPreference<E> preference,
+                                                                       PreferencePolicy policy, boolean editable) {
     List<PreferenceChoiceView> choices = new ArrayList<>();
     for (PlayerPreference.Choice<E> choice : preference.choices()) {
       String value = choice.value().name();
@@ -170,7 +181,7 @@ public final class CatalogViews {
         PlayerPreferences.shown(PlayerPreferences.label(owner, preference)),
         (serverDefault == null ? preference.defaultValue() : serverDefault).name(),
         choices,
-        editable && policy.playerEditable && AdaptConfig.get().isPlayerSettingsEnabled()
+        editable && policy.playerEditable
     );
   }
 

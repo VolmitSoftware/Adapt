@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -120,12 +121,12 @@ public class TamingBeastRecall extends SimpleAdaptation<TamingBeastRecall.Config
     return Math.max(40, (int) Math.round(getConfig().cooldownTicksBase - (getLevelPercent(level) * getConfig().cooldownTicksFactor)));
   }
 
-  static void recallFx(Adaptation<?> owner, Loc from, Loc safe) {
-    Fx.now(owner, from, FxPriority.TRANSITION)
+  static void recallFx(Adaptation<?> owner, PlayerRef p, Loc from, Loc safe) {
+    Fx.now(owner, from, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .burst(Particles.REVERSE_PORTAL, 12, 0.3D)
         .particle(Particles.POOF, 1, 0, 0.2D, 0, 0.1D, 0.02D)
         .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.45F, Sounds.ITEM_TRIDENT_RETURN, 0.4F, 1.6F);
-    Fx.now(owner, safe, FxPriority.TRANSITION)
+    Fx.now(owner, safe, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .dome(Particles.PORTAL, 0.6D, 8)
         .particle(Particles.VILLAGER_HAPPY, 4, 0, 0.5D, 0, 0.4D, 0)
         .chord(Sounds.ITEM_LEAD_BREAK, 0.6F, 1.2F, Sounds.ENTITY_WOLF_PANT, 0.6F, 1.3F);

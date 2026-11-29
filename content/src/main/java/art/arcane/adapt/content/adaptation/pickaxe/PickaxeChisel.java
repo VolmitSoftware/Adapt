@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -160,7 +161,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
       Vec3 hit = AdaptApi.scheduler().isRegionized() ? null : rayHit(p, 8);
       Loc c = hit != null ? Loc.of(p.world(), hit) : target.center();
 
-      fx(c, FxPriority.GAMEPLAY)
+      fx(c, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
           .particle(Particles.CRIT, 6, 0, 0, 0, 0.08, 0.1)
           .particle(Particles.ELECTRIC_SPARK, 4, 0, 0, 0, 0.06, 0.05)
           .chord(Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 1.4f, Sounds.BLOCK_METAL_HIT, 1.25f, 1.7f, Sounds.BLOCK_STONE_HIT, 0.6f, 1.9f);
@@ -171,10 +172,10 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
       damageHand(p, getDamagePerBlock(getLevelPercent(p)));
 
       if (ThreadLocalRandom.current().nextDouble() < getDropChance(getLevelPercent(p))) {
-        fx(c, FxPriority.GAMEPLAY)
+        fx(c, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
             .particle(Particles.itemCrack(is), 14, 0, 0, 0, 0.08, 0.1)
             .chord(Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 0.787f, Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.55f, 1.89f);
-        timeline(c)
+        timeline(c, FxKind.AESTHETIC, p)
             .duration(6)
             .priority(FxPriority.TRANSITION)
             .frame((fxE, tick, progress) -> {
@@ -187,14 +188,14 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
         target.world().dropItemNaturally(c.position().subtract(p.location().direction().multiply(0.1)), is);
         addStat(p, "pickaxe.chisel.extra-ores", 1);
       } else {
-        fx(c, FxPriority.TRANSITION)
+        fx(c, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
             .particle(Particles.itemCrack(is), 3, 0, 0, 0, 0.02, 0.1)
             .particle(Particles.blockCrack(b), 9, 0, 0, 0, 0.1, 0.0)
             .particle(Particles.SMOKE, 2, 0, 0.1, 0, 0.05, 0.01);
       }
 
       if (ThreadLocalRandom.current().nextDouble() < getBreakChance(getLevelPercent(p))) {
-        fx(c, FxPriority.COMBAT)
+        fx(c, FxPriority.COMBAT, FxKind.AESTHETIC, p)
             .particle(Particles.blockCrack(b), 18, 0, 0, 0, 0.12, 0.05)
             .ring(Particles.CRIT, 0.7D, 12, 0.1D)
             .chord(Sounds.BLOCK_BASALT_BREAK, 1.25f, 0.4f, Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 0.887f);

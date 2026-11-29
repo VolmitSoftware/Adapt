@@ -363,7 +363,7 @@ public class GolemOverseer extends SimpleAdaptation<GolemOverseer.Config> {
   }
 
   private void pulse(EntityRef golem) {
-    OverseerFeedback.pulse(this, golem);
+    OverseerFeedback.pulse(this, null, golem);
   }
 
   private void confirm(PlayerRef player, GolemSignal signal, DyeColor channel) {

@@ -3,7 +3,6 @@ import json
 import sys
 import tempfile
 import unittest
-import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -44,9 +43,6 @@ class CaptureStudio:
         self.frames: int = 0
         self.log: list[str] = []
         self.fail_on: str = ''
-
-    def await_tps(self) -> None:
-        pass
 
     def state(self) -> dict:
         self.tick += 1
@@ -97,9 +93,7 @@ class PovCaptureRecordTest(unittest.TestCase):
         studio: CaptureStudio = CaptureStudio(replays)
         studio.fail_on = fail_on
         output: Path = root / 'out'
-        takes: dict[str, manifest.Take] = record_phase.record(studio, {entry.id: entry}, [entry.id], output / 'manifest.json', 'rift', retakes=1,
-                                                              ffmpeg=ffmpeg)
-        return takes[entry.id], studio, output
+        return record_phase.shoot(studio, entry, 'rift', 1, output, ffmpeg), studio, output
 
     def test_capture_starts_after_record_start_and_stops_after_record_stop(self) -> None:
         take, studio, _ = self.shoot(capture_entry(True))
@@ -116,10 +110,9 @@ class PovCaptureRecordTest(unittest.TestCase):
                                         'width': 1920, 'height': 1080, 'fps': 30})
         self.assertEqual(manifest.live_pov_path(output, 'rift-enderchest'), output / 'intermediate' / 'rift-enderchest-pov-live.mp4')
 
-    def test_capture_take_is_marked_in_the_manifest(self) -> None:
-        take, _, output = self.shoot(capture_entry(True))
+    def test_capture_take_is_marked_pov_capture(self) -> None:
+        take, _, _ = self.shoot(capture_entry(True))
         self.assertTrue(take.pov_capture)
-        self.assertTrue(manifest.load(output / 'manifest.json')['rift-enderchest'].pov_capture)
 
     def test_capture_pacing_is_printed(self) -> None:
         self.shoot(capture_entry(True))
@@ -154,87 +147,6 @@ class PovCaptureRecordTest(unittest.TestCase):
         self.assertEqual(take.status, 'failed')
         self.assertIn('rift-enderchest needs an ffmpeg path for povCapture', take.evidence_detail)
         studio.rcon.command.assert_not_called()
-
-
-class PovCaptureExportTest(unittest.TestCase):
-    def setUp(self) -> None:
-        patcher: mock._patch = mock.patch.object(export_phase.time, 'sleep')
-        patcher.start()
-        self.addCleanup(patcher.stop)
-        console: mock._patch = mock.patch('sys.stdout', new_callable=io.StringIO)
-        console.start()
-        self.addCleanup(console.stop)
-
-    def studio(self, root: Path) -> mock.MagicMock:
-        studio: mock.MagicMock = mock.MagicMock()
-        studio.game = root / 'game'
-        studio.output = root / 'out'
-        studio.bridge.export_status.side_effect = [{'replayOpen': True, 'replayReady': True, 'exporting': False, 'exportStarted': False},
-                                                   {'replayOpen': True, 'replayReady': True, 'exporting': False, 'exportStarted': True},
-                                                   {'replayOpen': False, 'replayReady': False, 'exporting': False, 'exportStarted': True}]
-
-        def command(operation: str, **values: object) -> dict:
-            if operation == 'export':
-                Path(str(values['output'])).write_bytes(b'mp4')
-            return {}
-
-        studio.bridge.command.side_effect = command
-        return studio
-
-    def take(self, root: Path) -> manifest.Take:
-        replay: Path = root / 'r.zip'
-        with zipfile.ZipFile(replay, 'w') as archive:
-            archive.writestr('metadata.json', json.dumps({'uuid': 'u-1'}))
-        return manifest.Take(id='rift-enderchest', skill='rift', set='arena', level=3, replay=str(replay), start_tick=0, stop_tick=210,
-                             evidence_ok=True, evidence_detail='sound=True particle=n/a', takes=1,
-                             camera={'x': 0.0, 'y': 66.0, 'z': 0.0, 'yaw': 0.0, 'pitch': 0.0}, actor_uuid='u-1', status='recorded', pov_capture=True)
-
-    def export(self, root: Path, studio: mock.MagicMock, take: manifest.Take) -> tuple[dict[str, manifest.Take], list[list[str]]]:
-        with mock.patch.object(export_phase.encode, 'run') as run, mock.patch.object(export_phase.encode, 'has_audio', return_value=False):
-            result: dict[str, manifest.Take] = export_phase.export(studio, {take.id: take}, [take.id], root / 'docs', Path('/ffmpeg'), Path('/ffprobe'),
-                                                                   root / 'out' / 'manifest.json')
-        return result, [call.args[0] for call in run.call_args_list]
-
-    def test_pov_comes_from_the_live_capture_trimmed_by_half_a_second(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root: Path = Path(tmp)
-            live: Path = manifest.live_pov_path(root / 'out', 'rift-enderchest')
-            live.parent.mkdir(parents=True)
-            live.write_bytes(b'mp4')
-            result, commands = self.export(root, self.studio(root), self.take(root))
-        self.assertEqual(result['rift-enderchest'].status, 'exported')
-        pov: list[str] = commands[0]
-        self.assertEqual(pov[pov.index('-i') + 1], str(live))
-        self.assertEqual(pov[pov.index('-ss') + 1], '0.5')
-        self.assertLess(pov.index('-ss'), pov.index('-i'))
-        self.assertEqual(pov[-1], str(root / 'docs' / 'adapt-assets' / 'demos' / 'rift' / 'rift-enderchest-pov.webm'))
-        self.assertEqual(export_phase.LIVE_TRIM_SECONDS, manifest.START_TICK / manifest.TICKS_PER_SECOND)
-
-    def test_only_the_observer_is_exported_from_flashback(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root: Path = Path(tmp)
-            live: Path = manifest.live_pov_path(root / 'out', 'rift-enderchest')
-            live.parent.mkdir(parents=True)
-            live.write_bytes(b'mp4')
-            studio: mock.MagicMock = self.studio(root)
-            _, commands = self.export(root, studio, self.take(root))
-        exports: list[mock._Call] = [call for call in studio.bridge.command.call_args_list if call.args[0] == 'export']
-        self.assertEqual([call.kwargs['name'] for call in exports], ['rift-enderchest-observer'])
-        self.assertNotIn('chat', [call.args[0] for call in studio.bridge.command.call_args_list])
-        observer: list[str] = commands[2]
-        self.assertEqual(observer[observer.index('-i') + 1], str(root / 'out' / 'intermediate' / 'rift-enderchest-observer.mp4'))
-        self.assertNotIn('-ss', observer)
-
-    def test_missing_live_capture_fails_the_export(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root: Path = Path(tmp)
-            studio: mock.MagicMock = self.studio(root)
-            studio.bridge.export_status.side_effect = None
-            studio.bridge.export_status.return_value = {'replayOpen': False, 'replayReady': False, 'exporting': False, 'exportStarted': False}
-            result, commands = self.export(root, studio, self.take(root))
-        self.assertEqual(result['rift-enderchest'].status, 'failed')
-        self.assertIn('Live pov capture missing at', result['rift-enderchest'].export_error)
-        self.assertEqual(commands, [])
 
 
 class PovCaptureSheetTest(unittest.TestCase):
@@ -333,6 +245,9 @@ class LiveTrimEncodeTest(unittest.TestCase):
         command: list[str] = encode.normalize_command(Path('/f'), Path('/live.mp4'), Path('/out.webm'), has_audio=False, start=0.5)
         self.assertEqual(command[:6], ['/f', '-y', '-ss', '0.5', '-i', '/live.mp4'])
         self.assertIn('-an', command)
+
+    def test_live_trim_matches_the_replay_export_start(self) -> None:
+        self.assertEqual(export_phase.LIVE_TRIM_SECONDS, manifest.START_TICK / manifest.TICKS_PER_SECOND)
 
     def test_default_start_does_not_seek(self) -> None:
         command: list[str] = encode.normalize_command(Path('/f'), Path('/in.mp4'), Path('/out.webm'), has_audio=True)

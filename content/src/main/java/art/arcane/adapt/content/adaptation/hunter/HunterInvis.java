@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -183,7 +184,7 @@ public class HunterInvis extends SimpleAdaptation<HunterInvis.Config> {
     }
     fxCooldown.mark(p.uuid());
     Loc loc = p.location().add(0, 1.0D, 0);
-    fx(loc, FxPriority.TRANSITION)
+    fx(loc, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .dome(Particles.SMOKE, 1.2D, 16)
         .ring(Particles.PORTAL, 1.0D, 12, 0.2D)
         .chord(Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.7F, 1.0F, Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.3F, 1.4F);

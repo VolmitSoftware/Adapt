@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -96,7 +97,7 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
             Vec3 velocity = p.location().direction().normalize().multiply(getSpeed(getLevelPercent(p)));
             p.setVelocity(p.velocity().subtract(velocity));
             addStat(p, "ranged.lunge-shot.lunges", 1);
-            fx(p.location().add(0, 1, 0), FxPriority.TRAIL)
+            fx(p.location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, p)
                 .trail(Particles.CLOUD, velocity.x(), velocity.y(), velocity.z(), 1.5D, 8)
                 .dustRing(new Rgb(200, 200, 210), 0.6D, 10, 1.0F)
                 .chord(Sounds.ITEM_ARMOR_EQUIP_TURTLE, 1F, 0.75F, Sounds.ITEM_CROSSBOW_SHOOT, 1F, 1.95F)

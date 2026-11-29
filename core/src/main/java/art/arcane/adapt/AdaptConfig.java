@@ -21,6 +21,9 @@ package art.arcane.adapt;
 import java.util.Locale;
 
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.preference.PreferencePolicy;
+import art.arcane.adapt.engine.preference.AestheticEffects;
+import art.arcane.adapt.engine.preference.DarkMode;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.value.MaterialValue;
 import art.arcane.adapt.engine.xp.Curves;
@@ -127,8 +130,10 @@ public class AdaptConfig {
   private boolean actionbarNotifyMasterLevel = true;
   @ConfigDoc(value = "Milliseconds skill-level and master-level notifications remain visible on the action bar.", impact = "Clamped to 100-60000 milliseconds and hot-reloadable. This does not change the XP ticker duration.")
   private long actionbarLevelDurationMillis = 2_500L;
-  @ConfigDoc(value = "Plays sounds caused by skill-level and master-level progression.", impact = "Disable this to mute progression sounds without muting adaptation gameplay sounds; effects.soundsEnabled and the player's effects preference remain additional global gates.")
+  @ConfigDoc(value = "Plays sounds caused by skill-level and master-level progression and adaptation learning.", impact = "Disable this to mute progression sounds without muting adaptation gameplay sounds; the player's aesthetic effects preference also mutes them for that player.")
   private boolean progressionSoundsEnabled = true;
+  @ConfigDoc(value = "Draws the particles of skill level-ups and adaptation learning.", impact = "Disable this to keep level-ups and learning free of particles; the burst is small either way, and the player's aesthetic effects preference also hides it.")
+  private boolean progressionParticlesEnabled = true;
   private boolean unlearnAllButton = false;
   @ConfigDoc(value = "Lists every enabled skill in the skills GUI even when a player has no progress in it.", impact = "Display only; use permissions and progression requirements are still enforced.")
   private boolean guiShowAllSkills = false;
@@ -147,6 +152,7 @@ public class AdaptConfig {
   private PermissionXpMultipliers permissionXpMultipliers = new PermissionXpMultipliers();
   private Pack pack = new Pack();
   private Addons addons = new Addons();
+  private Armor armor = new Armor();
   private Map<String, List<String>> adaptationUsageConflicts = defaultAdaptationUsageConflicts();
   private Map<String, Map<String, Boolean>> protectionOverrides = Map.of(
       "adaptation-name", Map.of(
@@ -377,6 +383,10 @@ public class AdaptConfig {
     mutations.normalize();
     pack = pack == null ? new Pack() : pack;
     pack.normalize();
+    effects = effects == null ? new Effects() : effects;
+    effects.aestheticPreference = AestheticEffects.normalize(effects.aestheticPreference);
+    gui = gui == null ? new Gui() : gui;
+    gui.darkModePreference = DarkMode.normalize(gui.darkModePreference);
     blacklistedGrowables = blacklistedGrowables == null ? List.of() : blacklistedGrowables;
     blacklistedGrowableBlocks = growthBlacklist(blacklistedGrowables, AdaptEnvironment.configBinding()::blockName, AdaptEnvironment::warn);
   }
@@ -509,7 +519,7 @@ public class AdaptConfig {
 
   @Getter
   public static class Pack {
-    @ConfigDoc(value = "Offers players without the Adapt client mod a resource pack that turns Adapt menus into book pages.", impact = "Unless required is on, players who decline or cannot load it keep the chest menus. Applies on restart.")
+    @ConfigDoc(value = "Offers players without the Adapt client mod a resource pack that turns Adapt menus into book pages.", impact = "Unless required is on, players who decline or cannot load it keep the chest menus. Fabric, Forge and NeoForge servers for Minecraft 1.20.1 and 1.21.1 never offer it, since those clients cannot load it. Applies on restart.")
     private boolean enabled = true;
     @ConfigDoc(value = "When the pack is offered: join, first-open or off.", impact = "join offers it on every join once the client mod handshake window has passed, first-open when the player first opens an Adapt menu on each join, off only through /adapt pack offer. A player the pack is required for is offered it at join under every value. Applies on restart.")
     private String offer = "join";
@@ -529,19 +539,19 @@ public class AdaptConfig {
     private boolean strongPrompt = true;
     @ConfigDoc(value = "Sends the pack as required: the client prompts even with server packs disabled for this server, and declining disconnects the player.", impact = "Players with the Adapt client mod are never sent the pack; players with adapt.pack.optional get it as optional. With nothing to host the pack nobody is required to load it. Applies on config reload for later offers.")
     private boolean required = false;
-    @ConfigDoc(value = "Plays vanilla click and page sounds to the player using pack book menus.", impact = "effects.soundsEnabled and the player's effects preference also mute them. Applies on config reload.")
+    @ConfigDoc(value = "Plays vanilla click and page sounds to the player using pack book menus.", impact = "effects.aestheticSounds and the player's aesthetic effects preference also mute them. Applies on config reload.")
     private boolean uiSounds = true;
     @ConfigDoc(value = "Where players using the pack see skill xp, ability cooldowns and statuses: corner, hotbar or off.", impact = "corner draws parchment rows in the top left of the screen through the pack's text shader, as the client mod does; hotbar draws one line of icons and bars above the hotbar, for players whose other packs replace the text shader; off shows them the plain text everyone else sees. Notices stay above the hotbar. Applies on config reload.")
     private String hud = "corner";
     @ConfigDoc(value = "Milliseconds after joining that Adapt waits for the Adapt client mod before offering the pack.", impact = "Players whose client mod answers in this window are never offered the pack. Clamped to 0-60000. Applies on restart.")
     private long handshakeWindowMillis = 3_000L;
-    @ConfigDoc(value = "Serves the pack from a built-in HTTP listener on its own port.", impact = "The port must be reachable by players. Ignored while externalUrl is set; opened only when releaseUrl is blank, the pack differs from the released one, or a player could not download it from there. Applies on restart.")
+    @ConfigDoc(value = "Serves the pack from a built-in HTTP listener on its own port.", impact = "The port must be reachable by players. While publicUrl is blank and the address the listener hands out is private (LAN or loopback), only players connecting from a private network are offered the pack; set publicUrl or externalUrl for everyone else. Ignored while externalUrl is set; opened only when releaseUrl is blank, the pack differs from the released one, or a player could not download it from there. Applies on restart.")
     private boolean serve = true;
     @ConfigDoc(value = "Address the pack listener binds.", impact = "0.0.0.0 listens on every interface. Applies on restart.")
     private String bind = "0.0.0.0";
     @ConfigDoc(value = "TCP port of the pack listener.", impact = "0 picks a free port at start. Applies on restart.")
     private int port = 8164;
-    @ConfigDoc(value = "Base address players download the served pack from, such as http://play.example.com:8164.", impact = "Blank uses the bind address, or this machine's address when binding 0.0.0.0. Applies on restart.")
+    @ConfigDoc(value = "Base address players download the served pack from, such as http://play.example.com:8164.", impact = "Blank uses the bind address, or this machine's address when binding 0.0.0.0. When that address is private (LAN or loopback), players connecting from the internet are not offered the pack. Applies on restart.")
     private String publicUrl = "";
     @ConfigDoc(value = "Address of a pack you host yourself; {sha1} is replaced with the pack hash.", impact = "When set, the built-in listener stays closed and players download from this address. Applies on restart.")
     private String externalUrl = "";
@@ -644,6 +654,8 @@ public class AdaptConfig {
     private Map<String, List<String>> adaptationOrder = new KMap<>();
     @ConfigDoc(value = "Shows skills a player has not started, and the seats of skills merged into a mutation, greyed out on the skills page.", impact = "False hides them on the native client page and in the skills GUI, and the remaining skills close up in the same order.")
     private boolean showInactiveSkills = true;
+    @ConfigDoc(value = "Default and permitted choices of the player's dark mode preference: LIGHT or DARK.", impact = "DARK draws the book on dark paper in the client mod's screens and HUD and in the resource pack's pages and corner HUD. Chest menus keep the client's look. playerEditable false holds every player at defaultValue.")
+    private PreferencePolicy darkModePreference = DarkMode.SETTING.defaultPolicy();
   }
 
   @Getter
@@ -756,8 +768,12 @@ public class AdaptConfig {
 
   @Getter
   public static class Effects {
-    private boolean particlesEnabled = true;
-    private boolean soundsEnabled = true;
+    @ConfigDoc(value = "Draws the aesthetic particles of skills and adaptations: trails, sparkles, auras and celebration bursts.", impact = "False hides them for everyone. Functional particles such as pings, range markers and telegraphs always show. Hot-reloadable.")
+    private boolean aestheticParticles = true;
+    @ConfigDoc(value = "Plays the aesthetic sounds of skills and adaptations, and menu click sounds.", impact = "False mutes them for everyone. Functional sounds such as warnings and ready cues always play. Hot-reloadable.")
+    private boolean aestheticSounds = true;
+    @ConfigDoc(value = "Default and permitted choices of the player's aesthetic effects preference.", impact = "With the preference off, the aesthetic particles and sounds of that player's own skills and adaptations, level-ups included, are not sent to anyone. playerEditable false holds every player at defaultValue.")
+    private PreferencePolicy aestheticPreference = AestheticEffects.defaultPolicy();
     private Map<String, Boolean> adaptationParticleOverrides = Map.of(
         "adaptation-name", true
     );
@@ -784,4 +800,11 @@ public class AdaptConfig {
     }
   }
 
+  @Getter
+  public static class Armor {
+    @ConfigDoc(value = "Items that count as armor besides the ones Adapt finds by tag, equipment slot and armor value: item ids such as examplemod:robe_top, or #tags such as #forge:armors/hazmat.", impact = "Listed items count as armor for Corpse Lance, Masterwork, Deconstruction, golem armor slots and Multi-Armor. Glass Cannon goes by the armor points worn items add, so a listed item without armor points leaves it naked. Unknown items and empty tags are logged once. Hot-reloadable.")
+    private List<String> extraArmor = List.of();
+    @ConfigDoc(value = "Items that never count as armor, by id or #tag, even when a tag or their armor value says so.", impact = "Wins over extraArmor; their armor points are ignored too. Unknown items and empty tags are logged once. Hot-reloadable.")
+    private List<String> excludedArmor = List.of();
+  }
 }

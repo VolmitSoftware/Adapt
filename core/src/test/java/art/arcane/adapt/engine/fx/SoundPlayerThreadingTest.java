@@ -37,7 +37,7 @@ class SoundPlayerThreadingTest {
     AtomicReference<Runnable> ownerTask = new AtomicReference<>();
     when(player.uuid()).thenReturn(UUID.randomUUID());
     when(config.getEffects()).thenReturn(effects);
-    when(effects.isSoundsEnabled()).thenReturn(true);
+    when(effects.isAestheticSounds()).thenReturn(true);
     FxViewers.reset();
 
     try (MockedStatic<AdaptConfig> configured = mockStatic(AdaptConfig.class);

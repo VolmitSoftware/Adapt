@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -36,6 +37,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.item.Armor;
 import art.arcane.adapt.api.item.MaxDurability;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.RegistryKind;
@@ -206,7 +208,7 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     }
 
     boolean tool = isTool(result.type());
-    boolean armor = isArmor(result.type());
+    boolean armor = Armor.is(result);
     if (!tool && !armor) {
       return;
     }
@@ -343,7 +345,7 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
   public ItemRef reforge(PlayerRef player, ItemRef gear, ReforgeLock lock, DoubleSupplier random) {
     int level = getActiveLevel(player);
     boolean tool = isTool(gear.type());
-    if (level <= 0 || (!tool && !isArmor(gear.type())) || items().maxDurability(gear.type()) <= 0
+    if (level <= 0 || (!tool && !Armor.is(gear)) || items().maxDurability(gear.type()) <= 0
         || (flags(gear) & CONVERTED_FLAG) != 0) {
       return null;
     }
@@ -447,7 +449,7 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
    * gear with durability, or already has a Masterwork bonus.
    */
   public @Nullable ItemRef apply(ItemRef gear, Bonus bonus) {
-    if (gear == null || gear.isEmpty() || bonus(gear) != null || (!isTool(gear.type()) && !isArmor(gear.type()))
+    if (gear == null || gear.isEmpty() || bonus(gear) != null || (!isTool(gear.type()) && !Armor.is(gear))
         || items().maxDurability(gear.type()) <= 0) {
       return null;
     }
@@ -558,7 +560,7 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
 
   private void playForgeEffect(PlayerRef p, boolean gotAttribute, boolean gotEnchant) {
     float chimePitch = gotAttribute ? 1.9F : gotEnchant ? 1.65F : 1.4F;
-    fx(p.location().add(0, 1, 0), FxPriority.TRANSITION)
+    fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .burst(Particles.CRIT, 8, 0.2D)
         .particle(Particles.ENCHANT, 10, 0, 0.3D, 0, 0.4D, 0.4D)
         .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.3F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, chimePitch);
@@ -568,12 +570,6 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     String name = type.path().toUpperCase(Locale.ROOT);
     return name.endsWith("_PICKAXE") || name.endsWith("_AXE") || name.endsWith("_SHOVEL")
         || name.endsWith("_HOE") || name.endsWith("_SWORD");
-  }
-
-  public static boolean isArmor(Id type) {
-    String name = type.path().toUpperCase(Locale.ROOT);
-    return name.endsWith("_HELMET") || name.endsWith("_CHESTPLATE")
-        || name.endsWith("_LEGGINGS") || name.endsWith("_BOOTS");
   }
 
   private static ItemOps items() {

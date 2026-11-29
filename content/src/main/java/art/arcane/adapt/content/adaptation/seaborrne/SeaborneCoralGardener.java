@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -152,7 +153,7 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
       if (coral && preferenceEnabled(p, PRESERVATION)) {
         trackCoral(location, level);
         addStat(p, "seaborne.coral-gardener.coral-placed", 1);
-        fx(location.add(0.5D, 0.6D, 0.5D), FxPriority.AMBIENT)
+        fx(location.add(0.5D, 0.6D, 0.5D), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
             .particle(Particles.HAPPY_VILLAGER, 4, 0D, 0.2D, 0D, 0.35D, 0D)
             .sound(Sounds.BLOCK_CORAL_BLOCK_PLACE, 0.5F, 1.3F);
       }
@@ -230,7 +231,7 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
       if (!growCoral(p, target, coral, level)) {
         return;
       }
-      fx(clicked.location().add(0.5D, 1.0D, 0.5D), FxPriority.GAMEPLAY)
+      fx(clicked.location().add(0.5D, 1.0D, 0.5D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
           .particle(Particles.HAPPY_VILLAGER, 8, 0D, 0.4D, 0D, 0.5D, 0D)
           .particle(Particles.BUBBLE, 6, 0D, 0.3D, 0D, 0.4D, 0.02D)
           .chord(Sounds.BLOCK_CORAL_BLOCK_PLACE, 0.6F, 1.2F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.6F);
@@ -262,7 +263,7 @@ public class SeaborneCoralGardener extends SimpleAdaptation<SeaborneCoralGardene
     }
 
     trackCoral(target.location(), level);
-    fx(target.location().add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION)
+    fx(target.location().add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .ring(Particles.HAPPY_VILLAGER, 0.5D, 8, 0.2D)
         .sound(Sounds.BLOCK_CORAL_BLOCK_BREAK, 0.4F, 1.8F);
     AdaptApi.scheduler().runEntity(p, () -> {

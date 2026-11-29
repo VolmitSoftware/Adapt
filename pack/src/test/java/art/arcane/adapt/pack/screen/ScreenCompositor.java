@@ -282,7 +282,10 @@ final class ScreenCompositor {
     }
   }
 
-  /** A menu's own item: its vanilla item or block texture when the client jar is given and has one, else a grey square. */
+  /**
+   * A menu's own item: its vanilla item texture, its first animation frame, or its block's side or top texture when the
+   * client jar is given and has one, else a grey square.
+   */
   private void standIn(Raster canvas, int x, int y, Id type) {
     Raster art = vanilla(type);
     if (art == null) {
@@ -301,11 +304,14 @@ final class ScreenCompositor {
     }
     Raster found = null;
     try (ZipFile jar = new ZipFile(VANILLA)) {
+      search:
       for (String folder : List.of("item", "block")) {
-        ZipEntry entry = jar.getEntry("assets/" + type.namespace() + "/textures/" + folder + "/" + type.path() + ".png");
-        if (entry != null) {
-          found = Raster.decode(jar.getInputStream(entry).readAllBytes());
-          break;
+        for (String suffix : List.of("", "_00", "_side", "_top")) {
+          ZipEntry entry = jar.getEntry("assets/" + type.namespace() + "/textures/" + folder + "/" + type.path() + suffix + ".png");
+          if (entry != null) {
+            found = Raster.decode(jar.getInputStream(entry).readAllBytes());
+            break search;
+          }
         }
       }
     } catch (IOException failure) {

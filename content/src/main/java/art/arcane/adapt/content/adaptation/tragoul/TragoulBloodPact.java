@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -156,7 +157,7 @@ public class TragoulBloodPact extends SimpleAdaptation<TragoulBloodPact.Config> 
           if (p.hasEffect(ABSORPTION) || p.hasEffect(RESISTANCE)) {
             addStat(p, "tragoul.blood-pact.empowered-kills", 1);
             if (lowHealthProcs.getOrDefault(p.uuid(), false) && grantOnce(p, "challenge_tragoul_pact_all_in")) {
-              fx(p.location().add(0, 1.0, 0), FxPriority.TRANSITION)
+              fx(p.location().add(0, 1.0, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
                   .burst(Particles.TOTEM, 12, 0.4)
                   .sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5F, 1.5F);
             }
@@ -201,7 +202,7 @@ public class TragoulBloodPact extends SimpleAdaptation<TragoulBloodPact.Config> 
       return;
     }
     AdaptAttributeService.get().applyTimed(p, getId().toString(), "speed", Attributes.MOVEMENT_SPEED, speedBonus(amplifier), AttributeOperation.ADD_MULTIPLIED_TOTAL, durationTicks);
-    fx(p, FxPriority.TRAIL)
+    fx(p, FxPriority.TRAIL, FxKind.AESTHETIC, p)
         .dustBurst(PACT_CRIMSON, 4, 0.3, 1.0F)
         .sound(Sounds.PARTICLE_SOUL_ESCAPE, 0.3F, 1.5F);
   }
@@ -233,7 +234,7 @@ public class TragoulBloodPact extends SimpleAdaptation<TragoulBloodPact.Config> 
   }
 
   private void playPactProc(PlayerRef p) {
-    timeline(p)
+    timeline(p, FxKind.AESTHETIC, p)
         .duration(10)
         .priority(FxPriority.TRANSITION)
         .cullRadius(32)

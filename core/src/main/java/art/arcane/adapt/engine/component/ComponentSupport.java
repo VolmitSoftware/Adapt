@@ -22,6 +22,7 @@ import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.Armor;
 import art.arcane.adapt.engine.data.WorldDataPort;
 import art.arcane.adapt.engine.potion.AdaptPotionRegistry;
 import art.arcane.adapt.engine.value.MaterialValue;
@@ -58,6 +59,8 @@ public final class ComponentSupport {
 
   private static final int PLAYER_STORAGE_SLOTS = 36;
 
+  private static final List<EquipmentSlot> ARMOR_SLOTS = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST,
+      EquipmentSlot.LEGS, EquipmentSlot.FEET);
   private static final Set<DamageCause> NON_ADAPTABLE_DAMAGE_CAUSES = Set.of(
       DamageCause.VOID,
       DamageCause.LAVA,
@@ -75,12 +78,12 @@ public final class ComponentSupport {
 
   public static boolean areParticlesEnabled() {
     AdaptConfig.Effects effects = AdaptConfig.get().getEffects();
-    return effects == null || effects.isParticlesEnabled();
+    return effects == null || effects.isAestheticParticles();
   }
 
   public static boolean areSoundsEnabled() {
     AdaptConfig.Effects effects = AdaptConfig.get().getEffects();
-    return effects == null || effects.isSoundsEnabled();
+    return effects == null || effects.isAestheticSounds();
   }
 
   public static void wisdom(PlayerRef p, long w) {
@@ -96,66 +99,21 @@ public final class ComponentSupport {
     }
   }
 
+  /**
+   * The share of a hit the player's worn armor would stop: 4% per armor point their four worn stacks add, capped at
+   * 80% (20 points), the vanilla armor curve without toughness. Stacks a cosmetic plugin covers add nothing.
+   */
   public static double getArmorValue(PlayerRef player) {
     PlayerInventoryRef inventory = player.inventory();
-    ItemRef helmet = inventory.armor(EquipmentSlot.HEAD);
-    ItemRef chestplate = inventory.armor(EquipmentSlot.CHEST);
     ComponentPort port = componentPort();
-    double helmetValue = present(helmet) && port.cosmeticCovers(player, EquipmentSlot.HEAD)
-        ? 0D
-        : helmetArmor(helmet);
-    double chestplateValue = present(chestplate) && port.cosmeticCovers(player, EquipmentSlot.CHEST)
-        ? 0D
-        : chestplateArmor(chestplate);
-    return helmetValue + chestplateValue + leggingsArmor(inventory.armor(EquipmentSlot.LEGS))
-        + bootsArmor(inventory.armor(EquipmentSlot.FEET));
-  }
-
-  private static boolean present(ItemRef item) {
-    return item != null && !item.isEmpty() && !item.type().isAir();
-  }
-
-  private static String armorType(ItemRef item) {
-    return present(item) && item.type().isMinecraft() ? item.type().path() : "";
-  }
-
-  private static double helmetArmor(ItemRef item) {
-    return switch (armorType(item)) {
-      case "leather_helmet" -> 0.04D;
-      case "golden_helmet", "turtle_helmet", "chainmail_helmet", "iron_helmet" -> 0.08D;
-      case "diamond_helmet", "netherite_helmet" -> 0.12D;
-      default -> 0D;
-    };
-  }
-
-  private static double chestplateArmor(ItemRef item) {
-    return switch (armorType(item)) {
-      case "leather_chestplate" -> 0.12D;
-      case "golden_chestplate", "chainmail_chestplate" -> 0.20D;
-      case "iron_chestplate" -> 0.24D;
-      case "diamond_chestplate", "netherite_chestplate" -> 0.32D;
-      default -> 0D;
-    };
-  }
-
-  private static double leggingsArmor(ItemRef item) {
-    return switch (armorType(item)) {
-      case "leather_leggings" -> 0.08D;
-      case "golden_leggings" -> 0.12D;
-      case "chainmail_leggings" -> 0.16D;
-      case "iron_leggings" -> 0.20D;
-      case "diamond_leggings", "netherite_leggings" -> 0.24D;
-      default -> 0D;
-    };
-  }
-
-  private static double bootsArmor(ItemRef item) {
-    return switch (armorType(item)) {
-      case "leather_boots", "golden_boots", "chainmail_boots" -> 0.04D;
-      case "iron_boots" -> 0.08D;
-      case "diamond_boots", "netherite_boots" -> 0.12D;
-      default -> 0D;
-    };
+    double points = 0D;
+    for (EquipmentSlot slot : ARMOR_SLOTS) {
+      ItemRef item = inventory.armor(slot);
+      if (item != null && !item.isEmpty() && !port.cosmeticCovers(player, slot)) {
+        points += Armor.points(item, slot);
+      }
+    }
+    return Math.min(points, 20D) * 0.04D;
   }
 
   public static boolean isAdaptableDamageCause(EntityDamageEvent event) {

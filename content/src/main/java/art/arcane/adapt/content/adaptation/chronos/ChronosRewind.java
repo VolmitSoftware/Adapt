@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -151,10 +152,10 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
         now + Math.max(1000L, getConfig().snapshotWindowMillis)));
 
     if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
-      ChronosSoundFX.playRewindStart(p);
+      ChronosSoundFX.playRewindStart(this, p);
     }
 
-    fx(p.location(), FxPriority.TRANSITION)
+    fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .column(Particles.END_ROD, 4, 1.4D)
         .ring(Particles.REVERSE_PORTAL, 0.5D, 8, 0.6D)
         .sound(Sounds.BLOCK_AMETHYST_CLUSTER_PLACE, 0.5F, 1.6F);
@@ -162,9 +163,9 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
 
   private void reject(PlayerRef p) {
     if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
-      ChronosSoundFX.playClockReject(p);
+      ChronosSoundFX.playClockReject(this, p);
     }
-    fx(p.location().add(0, 1.2, 0), FxPriority.TRANSITION).burst(Particles.SMOKE, 3, 0.15D);
+    fx(p.location().add(0, 1.2, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p).burst(Particles.SMOKE, 3, 0.15D);
   }
 
   private void performRewind(PlayerRef p, RewindSnapshot snapshot) {
@@ -282,7 +283,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
       int hungerCost,
       int level
   ) {
-    departFx(this, departure, destination);
+    departFx(this, p, departure, destination);
 
     if (p.health() < snapshot.health()) {
       double maxHealth = p.hasAttribute(Attributes.MAX_HEALTH) ? p.attributeValue(Attributes.MAX_HEALTH) : 20D;
@@ -300,7 +301,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     arriveFx(this, p);
 
     if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
-      ChronosSoundFX.playRewindFinish(p);
+      ChronosSoundFX.playRewindFinish(this, p);
     }
 
     addStat(p, "chronos.rewind.rewinds", 1);
@@ -308,15 +309,15 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   }
 
   /** The portal burst where the player left and the trail home. */
-  public static void departFx(Adaptation<?> owner, Loc departure, Loc destination) {
+  public static void departFx(Adaptation<?> owner, PlayerRef cause, Loc departure, Loc destination) {
     Loc departFx = departure.add(0, 1, 0);
-    Fx.now(owner, departFx, FxPriority.TRANSITION)
+    Fx.now(owner, departFx, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
         .particle(Particles.REVERSE_PORTAL, 18, 0, 0, 0, 0.35D, 0.04D)
         .particle(Particles.PORTAL, 28, 0, 0, 0, 0.45D, 0.6D)
         .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7F, 0.65F);
 
     if (departure.sameWorld(destination)) {
-      Fx.now(owner, departFx, FxPriority.TRAIL)
+      Fx.now(owner, departFx, FxPriority.TRAIL, FxKind.AESTHETIC, cause)
           .line(Particles.PORTAL, destination.x(), destination.y() + 1, destination.z(), 10);
     }
   }
@@ -325,7 +326,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   public static void arriveFx(Adaptation<?> owner, PlayerRef p) {
     p.setFallDistance(0);
     p.addEffect(EffectInstance.of(Id.minecraft("darkness"), 35, 0).withAmbient(true).withParticles(false).withIcon(false));
-    Fx.now(owner, p.location().add(0, 1, 0), FxPriority.TRANSITION)
+    Fx.now(owner, p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.END_ROD, 10, 0, 0, 0, 0.3D, 0.02D)
         .particle(Particles.REVERSE_PORTAL, 22, 0, 0, 0, 0.4D, 0.05D)
         .particle(Particles.PORTAL, 28, 0, 0, 0, 0.45D, 0.6D)
@@ -363,7 +364,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
       if (cooldowns.getOrDefault(id, 0L) <= now && cooldownReadyNotify.remove(id) != null) {
         AdaptApi.scheduler().runEntity(p, () -> {
           if (p.isOnline() && (getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
-            ChronosSoundFX.playCooldownReady(p);
+            ChronosSoundFX.playCooldownReady(this, p);
           }
         });
       }

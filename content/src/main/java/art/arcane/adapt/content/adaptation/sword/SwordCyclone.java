@@ -71,7 +71,7 @@ public final class SwordCyclone {
     Loc center = primaryTarget.location();
     applyBleed(strike, primaryTarget, strike.targetFxLimit() > 0);
     if (strike.targetFxLimit() > 0) {
-      crimsonSpark(primaryTarget);
+      crimsonSpark(p, primaryTarget);
     }
 
     List<LivingRef> candidates = collectCandidates(p, primaryTarget, center, strike.radius(), strike.candidateLimit(),
@@ -150,7 +150,7 @@ public final class SwordCyclone {
     boolean visual = batch.claimTargetFx();
     applyBleed(batch.strike, target, visual);
     if (visual) {
-      crimsonSpark(target);
+      crimsonSpark(batch.player, target);
     }
     batch.complete();
   }
@@ -179,18 +179,18 @@ public final class SwordCyclone {
   private void finish(Strike strike, Loc center, List<LivingRef> hits, Finish finish) {
     double maxRadius = strike.radius();
     int ringPoints = Math.min(24, 10 + (strike.level() * 2));
-    SwordsCrimsonCyclone.ringFx(owner, center, maxRadius, ringPoints);
+    SwordsCrimsonCyclone.ringFx(owner, strike.player(), center, maxRadius, ringPoints);
     finish.finish(strike.player(), hits);
   }
 
-  private void crimsonSpark(LivingRef target) {
-    SwordsCrimsonCyclone.sparkFx(owner, target);
+  private void crimsonSpark(PlayerRef cause, LivingRef target) {
+    SwordsCrimsonCyclone.sparkFx(owner, cause, target);
   }
 
-  private static void applyBleed(Strike strike, LivingRef target, boolean visual) {
+  private void applyBleed(Strike strike, LivingRef target, boolean visual) {
     DamagingBleedEffect.DamageContext context = new DamagingBleedEffect.DamageContext(
         strike.bleedDamagePerProc(), target, strike.player());
-    new DamagingBleedEffect(context).start(visual && strike.showBleedParticles() ? CRIMSON_ROOTS : VOID_AIR,
+    new DamagingBleedEffect(context).start(owner, visual && strike.showBleedParticles() ? CRIMSON_ROOTS : VOID_AIR,
         Math.max(4, (int) Math.ceil(strike.bleedTicks() / 5D)), 5);
   }
 

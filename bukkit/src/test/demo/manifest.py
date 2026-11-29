@@ -22,26 +22,23 @@ class Take:
     camera: dict
     actor_uuid: str
     status: str
-    export_error: str = ''
     visual: str = ''
     pov_capture: bool = False
-    stills: list[dict] = field(default_factory=list)
     min_golem_distance: float | None = None
     min_golem_time: float | None = None
-    crf: dict = field(default_factory=dict)
-    published_files: dict[str, str] = field(default_factory=dict)
+    assertion_ok: bool | None = None
+    assertion_lines: list[str] = field(default_factory=list)
+    marks: dict[str, int] = field(default_factory=dict)
+    capture_fps: float = 0.0
 
 
-def clip_seconds(take: Take) -> float:
-    return max(0, take.stop_tick - take.start_tick - START_TICK) / TICKS_PER_SECOND
+def file_stem(identifier: str) -> str:
+    """A take id as one file name: namespaced ids such as adapt:agility/air_dash keep no colon or slash."""
+    return identifier.replace(':', '_').replace('/', '_')
 
 
 def live_pov_path(output: Path, identifier: str) -> Path:
-    return output / 'intermediate' / (identifier + '-pov-live.mp4')
-
-
-def still_path(output: Path, identifier: str, name: str) -> Path:
-    return output / 'stills' / (identifier + '-' + name + '.png')
+    return output / 'intermediate' / (file_stem(identifier) + '-pov-live.mp4')
 
 
 def load(path: Path) -> dict[str, Take]:

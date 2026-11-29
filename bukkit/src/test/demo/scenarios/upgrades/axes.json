@@ -1,0 +1,237 @@
+{
+  "adapt:axes/upgrade/timberfall": {
+    "set": "axes-tree",
+    "level": 3,
+    "camera": {
+      "x": 7.3,
+      "y": 3.4,
+      "z": -3.3,
+      "yaw": 75,
+      "pitch": 3
+    },
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill axes 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} axes brewing",
+      "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+      "attribute {actor} minecraft:block_break_speed base set 64",
+      "execute at {actor} run kill @e[type=minecraft:chicken,distance=..64]",
+      "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
+      "clear {actor} minecraft:oak_log"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.5,
+          -3.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 80
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 50
+      }
+    ],
+    "maxTicks": 200,
+    "expect": {
+      "visual": "One sneaking axe break on the base log fells the whole trunk and the canopy, and the drops go straight to the inventory."
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "axes.timberfall.logs-felled"
+        ],
+        "op": "delta>=",
+        "value": 5,
+        "text": "one break fells all five trunk logs"
+      },
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:oak_log 0",
+        "op": "match",
+        "value": "Found ([5-9]|[1-9][0-9]) matching",
+        "text": "the felled logs went straight into the inventory"
+      }
+    ]
+  },
+  "adapt:axes/upgrade/sundering_cleave": {
+    "set": "axes-cleave",
+    "level": 3,
+    "camera": {
+      "x": 4.8,
+      "y": 3.3,
+      "z": 3.3,
+      "yaw": 135,
+      "pitch": 22
+    },
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill axes 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} axes brewing",
+      "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.0,
+          -1.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      }
+    ],
+    "maxTicks": 150,
+    "expect": {
+      "visual": "One axe hit on the middle zombie strikes both flanking zombies and shreds the armor of all three."
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "axes.sundering-cleave.targets-hit"
+        ],
+        "op": "delta>=",
+        "value": 2,
+        "text": "one swing strikes both flanking zombies in the arc"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "axes.sundering-cleave.stacks-applied"
+        ],
+        "op": "delta>=",
+        "value": 3,
+        "text": "the struck zombie and both arc targets each take a shred stack"
+      }
+    ]
+  },
+  "adapt:axes/upgrade/worldsplitter": {
+    "set": "archery",
+    "level": 3,
+    "camera": {
+      "x": 8.5,
+      "y": 2.6,
+      "z": -6.0,
+      "yaw": 90,
+      "pitch": 7
+    },
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill axes 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} axes brewing",
+      "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+      "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b}",
+      "execute at {actor} run summon minecraft:cow ~-2 ~ ~-12 {NoAI:1b,PersistenceRequired:1b}",
+      "execute at {actor} run summon minecraft:cow ~3 ~ ~-13 {NoAI:1b,PersistenceRequired:1b}"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          2.0,
+          -12.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 100
+      }
+    ],
+    "maxTicks": 220,
+    "expect": {
+      "visual": "The axe is thrown twelve blocks, smashes the ground among the mobs, and flies back to the thrower."
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "axes.worldsplitter.thrown"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the air swing throws the axe"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "axes.worldsplitter.hits"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the thrown axe hits the skeleton twelve blocks away"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "axes.worldsplitter.mobs-hit"
+        ],
+        "op": "delta>=",
+        "value": 2,
+        "text": "the landing smash hits the skeleton and the cows around the impact"
+      }
+    ]
+  }
+}

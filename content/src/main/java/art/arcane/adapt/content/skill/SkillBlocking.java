@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -250,7 +251,7 @@ public class SkillBlocking extends SimpleSkill<SkillBlocking.Config> {
     Loc eye = p.eyeLocation();
     Vec3 look = eye.direction();
     Loc front = eye.add(look.x() * 0.6D, look.y() * 0.6D, look.z() * 0.6D);
-    FxEmitter emitter = fx(front, FxPriority.COMBAT)
+    FxEmitter emitter = fx(front, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.blockCrack(AdaptApi.platform().host().items().blockState(IRON_BLOCK)), heavy ? 8 : 6, 0, 0, 0, 0.2D, 0.02D)
         .burst(Particles.CRIT, heavy ? 8 : 4, heavy ? 0.35D : 0.2D);
     if (heavy) {

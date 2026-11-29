@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -253,19 +254,19 @@ public class ChronosPocketWatch extends SimpleAdaptation<ChronosPocketWatch.Conf
   private void emitPulseFx(PlayerRef player, boolean activate, boolean deplete, int pulseIndex, float driftPitch) {
     Loc feet = player.location();
     if (activate) {
-      fx(feet, FxPriority.TRANSITION)
+      fx(feet, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
           .burst(Particles.CLOUD, 6, 0.2D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.2F);
       return;
     }
     if (deplete) {
-      fx(feet, FxPriority.TRANSITION)
+      fx(feet, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
           .burst(Particles.SMOKE, 3, 0.2D)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.3F, 0.7F);
       return;
     }
 
-    FxEmitter drift = fx(feet, FxPriority.TRAIL)
+    FxEmitter drift = fx(feet, FxPriority.TRAIL, FxKind.AESTHETIC, player)
         .particle(Particles.CLOUD, 2, 0, 0.1D, 0, 0.1D, 0.01D);
     if ((pulseIndex & 3) == 0) {
       drift.particle(Particles.END_ROD, 1, 0, 0.2D, 0, 0.05D, 0.02D);

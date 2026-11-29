@@ -11,7 +11,7 @@ import java.util.Random;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class PlayerViewPatchTest {
-  private static final PlayerHeader HEADER = new PlayerHeader(10, 0.5D, 3, 10, 0L, true);
+  private static final PlayerHeader HEADER = new PlayerHeader(10, 0.5D, 3, 10, 0L);
   private static final List<String> SKILLS = List.of("rift", "agility", "taming", "herbalism", "nether");
   private static final List<String> ADAPTATIONS = List.of("adapt:rift/blink", "adapt:rift/gate", "adapt:agility/wall_jump",
       "taming-health", "adapt:herbalism/hungry_shield", "adapt:nether/skull_toss");
@@ -27,7 +27,7 @@ class PlayerViewPatchTest {
         new PreferenceValue(key(PreferenceOwner.ADAPTATION, "adapt:rift/blink", "landing"), "SERVER"),
         new PreferenceValue(key(PreferenceOwner.ADAPTATION, "adapt:rift/gate", "enabled"), "ON")
     )), PlayerAccess.NONE);
-    PlayerView after = new PlayerView(new PlayerHeader(11, 0.1D, 2, 12, 5L, false), List.of(
+    PlayerView after = new PlayerView(new PlayerHeader(11, 0.1D, 2, 12, 5L), List.of(
         new SkillLineView("rift", 75D, 3, 0.0D, 60D, 5L),
         new SkillLineView("agility", 10D, 1, 0.2D, 30D, 0L),
         new SkillLineView("taming", 1D, 1, 0.01D, 99D, 0L)
@@ -78,7 +78,7 @@ class PlayerViewPatchTest {
 
   private static PlayerView randomView(Random random, int minimumSkills) {
     PlayerHeader header = random.nextInt(3) == 0 ? HEADER
-        : new PlayerHeader(random.nextInt(5), random.nextInt(4) / 4D, random.nextInt(5), 10, random.nextInt(3), true);
+        : new PlayerHeader(random.nextInt(5), random.nextInt(4) / 4D, random.nextInt(5), 10, random.nextInt(3));
     int skillCount = minimumSkills + random.nextInt(SKILLS.size() - minimumSkills + 1);
     List<SkillLineView> skills = new ArrayList<>();
     for (int index = 0; index < skillCount; index++) {

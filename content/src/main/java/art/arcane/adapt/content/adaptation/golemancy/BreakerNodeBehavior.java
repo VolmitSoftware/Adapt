@@ -138,7 +138,7 @@ final class BreakerNodeBehavior implements NodeBehavior {
       }
       golem.carry(item).ifPresent(left -> block.world().dropItemNaturally(at.position(), left));
     }
-    BreakerFeedback.play(core, at, broken);
+    BreakerFeedback.play(core, golem.owner(), at, broken);
   }
 
   private List<ItemRef> drops(GolemContext golem, BlockRef block, BlockStateRef broken, ItemRef tool) {

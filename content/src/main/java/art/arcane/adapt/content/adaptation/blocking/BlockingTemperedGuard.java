@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -118,7 +119,7 @@ public class BlockingTemperedGuard extends SimpleAdaptation<BlockingTemperedGuar
   }
 
   public static void temperGlint(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.location().add(0, 1.2D, 0), FxPriority.AMBIENT)
+    Fx.now(owner, p.location().add(0, 1.2D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
         .particle(Particles.WAX_ON, 3, 0, 0.2D, 0, 0.15D, 0.02D)
         .particle(Particles.ENCHANT, 2, 0, 0.3D, 0, 0.1D, 0.05D)
         .sound(Sounds.BLOCK_ANVIL_LAND, 0.25F, 1.8F);

@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.MutationCue;
@@ -111,7 +112,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
     }
 
     locks.put(player.uuid(), new Lock(player, target, now + getConfig().lockMillis));
-    fx(target, FxPriority.TRANSITION).dustRing(LOCK_RED, 0.7D, 14, 1.0F);
+    fx(target, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).dustRing(LOCK_RED, 0.7D, 14, 1.0F);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -223,7 +224,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
     }
 
     AdaptApi.scheduler().runEntity(arrow, arrow::remove, 1);
-    fx(from, FxPriority.COMBAT)
+    fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, owner)
         .line(Particles.ELECTRIC_SPARK, aim.x(), aim.y(), aim.z(), 8)
         .dustRing(new Rgb(180, 210, 255), 0.5D, 12, 1.0F);
   }
@@ -260,7 +261,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
     }
     LivingRef target = HeartseekerGuidance.lockCandidate(owner, getLockRange(level));
     if (target != null && canStrike(owner, target) && volley.add(target)) {
-      fx(target, FxPriority.TRANSITION).dustRing(LOCK_RED, 0.7D, 14, 1.0F);
+      fx(target, FxPriority.TRANSITION, FxKind.FUNCTIONAL, owner).dustRing(LOCK_RED, 0.7D, 14, 1.0F);
       cue(owner, MutationCue.BOON);
     }
   }
@@ -323,7 +324,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
     ItemRef active = player.activeItem();
     TrajectoryInk.Style style = inkStyle();
     if (style == null || !player.isOnline() || !player.isHandRaised() || active == null || !active.type().equals(BOW)
-        || !lock.target().isValid() || !areParticlesEnabled()
+        || !lock.target().isValid()
         || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(lock.target()))) {
       return;
     }

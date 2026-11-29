@@ -8,6 +8,7 @@ import art.arcane.adapt.api.content.DeathSave;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.LingeringSound;
@@ -76,7 +77,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
 
     @Override
     public void paid(PlayerRef player, double damage, boolean cleared) {
-      fx(player.location().add(0D, 1D, 0D), FxPriority.TRAIL).particle(Particles.SOUL, cleared ? 6 : 2, 0D, 0.1D, 0D, 0.2D, 0.02D);
+      fx(player.location().add(0D, 1D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.SOUL, cleared ? 6 : 2, 0D, 0.1D, 0D, 0.2D, 0.02D);
     }
   });
 
@@ -199,7 +200,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
     if (snapshot == null || pendingRewinds.containsKey(p.uuid())
         || !ChronosHourglassGuard.DEATH_SAVE.activate(p, now, cooldownMillis)) {
       if (clockSounds(p)) {
-        ChronosSoundFX.playClockReject(p);
+        ChronosSoundFX.playClockReject(this, p);
       }
       return;
     }
@@ -292,10 +293,10 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
     if (borrowed != null) {
       borrowed.cancelDebt(p);
     }
-    ChronosRewind.departFx(this, departure, destination);
+    ChronosRewind.departFx(this, p, departure, destination);
     ChronosRewind.arriveFx(this, p);
     if (clockSounds(p)) {
-      ChronosSoundFX.playRewindFinish(p);
+      ChronosSoundFX.playRewindFinish(this, p);
     }
     history.reset(p, p.location());
     addStat(p, "chronos.second-chance.rewinds", 1);

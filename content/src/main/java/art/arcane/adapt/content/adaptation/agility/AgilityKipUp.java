@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -222,7 +223,7 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
 
 
   static void recoveryFx(Adaptation<?> owner, PlayerRef p, Vec3 direction) {
-    Fx.now(owner, p.location(), FxPriority.GAMEPLAY)
+    Fx.now(owner, p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .trail(Particles.CLOUD, direction.x(), 0.1D, direction.z(), 0.8D, 5)
         .ring(Particles.CRIT, 0.7D, 8, 0.1D)
         .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.6F, 1.3F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.6F, 1.0F);

@@ -24,6 +24,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BarterGesture;
@@ -230,7 +231,7 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
                 + (getConfig().splashMultiplier * customEffectPower)
                 + (getConfig().splashMultiplier * upgradeBonus));
         Rgb tint = potion.color();
-        fx(p.location().add(0.0D, 1.0D, 0.0D), FxPriority.AMBIENT)
+        fx(p.location().add(0.0D, 1.0D, 0.0D), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
             .dustBurst(tint, 5, 0.3D, 1.0F)
             .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.3F, 1.4F);
       });
@@ -257,7 +258,7 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
           Loc loc = e.potion().location();
           splash.award(a.player(), loc, getConfig().splashXP + (getConfig().splashMultiplier * effectPower));
           Rgb tint = potion.color();
-          timeline(loc)
+          timeline(loc, FxKind.AESTHETIC, a.player())
               .duration(4)
               .priority(FxPriority.TRANSITION)
               .cullRadius(24.0D)

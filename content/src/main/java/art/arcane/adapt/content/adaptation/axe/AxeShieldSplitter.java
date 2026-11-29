@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -95,7 +96,7 @@ public class AxeShieldSplitter extends SimpleAdaptation<AxeShieldSplitter.Config
       }
     }
 
-    fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT)
+    fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .burst(Particles.CRIT, 8, 0.3D)
         .chord(Sounds.ITEM_SHIELD_BREAK, 0.8F, 0.9F, Sounds.ITEM_AXE_STRIP, 0.5F, 0.7F);
 

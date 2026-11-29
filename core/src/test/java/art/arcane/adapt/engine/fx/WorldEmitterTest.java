@@ -95,17 +95,15 @@ class WorldEmitterTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"true,true,1", "false,true,1", "true,false,0"})
-  void audienceFiltersKeepParticlesOnOnlyTheChosenOwnerThread(boolean only, boolean firstEnabled, int expected) {
+  @CsvSource({"true,1", "false,1"})
+  void audienceFiltersKeepParticlesOnOnlyTheChosenOwnerThread(boolean only, int expected) {
     AdaptServer server = mock(AdaptServer.class);
     WorldRef world = world();
     PlayerRef first = player();
     PlayerRef second = player();
     AdaptPlayer firstRuntime = mock(AdaptPlayer.class);
     AdaptPlayer secondRuntime = mock(AdaptPlayer.class);
-    PlayerData firstData = new PlayerData();
-    firstData.setEffectsEnabled(firstEnabled);
-    when(firstRuntime.getData()).thenReturn(firstData);
+    when(firstRuntime.getData()).thenReturn(new PlayerData());
     when(secondRuntime.getData()).thenReturn(new PlayerData());
     when(firstRuntime.getPlayer()).thenReturn(first);
     when(secondRuntime.getPlayer()).thenReturn(second);
@@ -136,16 +134,12 @@ class WorldEmitterTest {
 
   @ParameterizedTest
   @CsvSource({
-      "0.4,12,true,1", "0.5,16,true,1", "0.4,16.01,true,0", "0.4,12,false,0",
-      "2,32,true,1", "2,32.01,true,0", "4,48,true,1", "4,48.01,true,0"
+      "0.4,12,1", "0.5,16,1", "0.4,16.01,0", "2,32,1", "2,32.01,0", "4,48,1", "4,48.01,0"
   })
-  void soundDispatchUsesNativeQuietRangeAndRetainsOptOutAndLoudCap(
-      float volume, double distance, boolean enabled, int expected
-  ) {
+  void soundDispatchUsesNativeQuietRangeAndLoudCap(float volume, double distance, int expected) {
     AdaptServer server = mock(AdaptServer.class);
     AdaptPlayer adaptPlayer = mock(AdaptPlayer.class);
     PlayerData data = new PlayerData();
-    data.setEffectsEnabled(enabled);
     PlayerRef player = player();
     WorldRef world = world();
     TestCores.setField(core, "adaptServer", server);

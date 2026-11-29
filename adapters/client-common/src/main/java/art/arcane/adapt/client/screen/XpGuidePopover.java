@@ -44,7 +44,7 @@ final class XpGuidePopover {
             if (guide.mutated()) {
                 SkillView source = section.skillId().isEmpty() || catalog == null ? null : catalog.skill(section.skillId());
                 lines.add(new Label("guide.title:" + index, section.title())
-                        .setColor(source == null ? Palette.LOCK : Palette.accent(source.color())));
+                        .setColor(source == null ? Palette.lock() : Palette.accent(source.color())));
             }
             int line = 0;
             for (String text : section.lines()) {

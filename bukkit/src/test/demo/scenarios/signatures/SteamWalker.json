@@ -1,0 +1,75 @@
+{
+  "set": "arena",
+  "level": 3,
+  "pre": [
+    "execute at {actor} run fill ~-1 ~-1 ~-2 ~1 ~-1 ~-1 minecraft:water",
+    "execute at {actor} run fill ~-3 ~-1 ~-7 ~3 ~-1 ~-4 minecraft:lava"
+  ],
+  "prelude": [
+    {
+      "verb": "look",
+      "yaw": 180,
+      "pitch": 20,
+      "ticks": 6
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 10
+    },
+    {
+      "verb": "keys",
+      "hold": [
+        "forward"
+      ],
+      "ticks": 36
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "keys",
+      "hold": [
+        "forward"
+      ],
+      "ticks": 60
+    },
+    {
+      "verb": "wait",
+      "ticks": 30
+    }
+  ],
+  "expect": {
+    "visual": "A wet step onto lava cools it into obsidian under the player, who crosses the lava field unburnt."
+  },
+  "maxTicks": 400,
+  "assert": [
+    {
+      "probe": "fired",
+      "adaptation": "{adaptation}",
+      "op": "changed",
+      "text": "the wet step onto lava fires Steam Walker"
+    },
+    {
+      "probe": "snapshot",
+      "path": [
+        "location",
+        "z"
+      ],
+      "op": "delta<",
+      "value": -8,
+      "text": "the player walks across the lava field"
+    },
+    {
+      "probe": "snapshot",
+      "path": [
+        "health"
+      ],
+      "op": "after>=",
+      "value": 18,
+      "text": "the player takes no lava damage"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -94,7 +95,7 @@ public final class WitherBlood extends Signature<WitherBlood.Config> {
     if (withered <= 0 && stored <= 0D) {
       return Outcome.MISSED;
     }
-    fx(kill.at().add(0D, 0.5D, 0D), FxPriority.COMBAT)
+    fx(kill.at().add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
         .ring(Particles.SMOKE, radius(level), 18, 0.2D)
         .burst(Particles.SOUL, 8, 0.5D)
         .sound(Sounds.ENTITY_WITHER_SHOOT, 0.5F, 1.4F);

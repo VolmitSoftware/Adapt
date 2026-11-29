@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -109,7 +110,7 @@ public class HerbalismRootedFooting extends SimpleAdaptation<HerbalismRootedFoot
       addStat(p, "herbalism.rooted-footing.farmland-saved", 1);
       if (trampleFx.isReady(p.uuid(), 500L)) {
         trampleFx.mark(p.uuid());
-        fx(e.clickedBlock().location().add(0.5, 1.0, 0.5), FxPriority.AMBIENT)
+        fx(e.clickedBlock().location().add(0.5, 1.0, 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
             .particle(Particles.COMPOSTER, 2, 0, 0, 0, 0.2D, 0.01D)
             .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.3F, 1.2F);
       }
@@ -147,7 +148,7 @@ public class HerbalismRootedFooting extends SimpleAdaptation<HerbalismRootedFoot
 
     int count = (int) Math.max(4, Math.min(12, Math.ceil(absorbed)));
     double ringRadius = Math.min(2.2D, 0.9D + (absorbed * 0.12D));
-    FxEmitter landing = fx(p.location(), FxPriority.COMBAT)
+    FxEmitter landing = fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .dustRing(new Rgb(120, 180, 90), ringRadius, 16, 1.0F)
         .dome(Particles.COMPOSTER, ringRadius, count)
         .chord(Sounds.BLOCK_GRASS_BREAK, 0.6F, 0.8F, Sounds.BLOCK_ROOTED_DIRT_PLACE, 0.5F, 1.1F);

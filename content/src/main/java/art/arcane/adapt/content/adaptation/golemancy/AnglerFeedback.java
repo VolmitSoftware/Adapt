@@ -2,9 +2,11 @@ package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
@@ -19,7 +21,7 @@ final class AnglerFeedback {
   private AnglerFeedback() {
   }
 
-  static void play(Adaptation<?> source, Loc at, Kind kind) {
+  static void play(Adaptation<?> source, PlayerRef owner, Loc at, Kind kind) {
     Id sound = switch (kind) {
       case CAST -> Sounds.ENTITY_FISHING_BOBBER_THROW;
       case CATCH -> Sounds.ENTITY_FISHING_BOBBER_SPLASH;
@@ -28,7 +30,7 @@ final class AnglerFeedback {
       case CAST -> CAST_PARTICLES;
       case CATCH -> CATCH_PARTICLES;
     };
-    Fx.now(source, at, FxPriority.AMBIENT)
+    Fx.now(source, at, FxPriority.AMBIENT, FxKind.AESTHETIC, owner)
         .sound(sound, VOLUME, PITCH)
         .particle(Particles.SPLASH, particles, 0D, 0D, 0D, SPREAD, SPEED);
   }

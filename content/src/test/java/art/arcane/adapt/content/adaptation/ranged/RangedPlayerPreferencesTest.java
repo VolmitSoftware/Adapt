@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
@@ -173,8 +174,8 @@ class RangedPlayerPreferencesTest extends AdaptTestBase {
       draw = spy(original);
       AdaptationHost runtime = RuntimeSpy.install(original, draw);
       FxEmitter emitter = mock(FxEmitter.class, RETURNS_SELF);
-      doReturn(emitter).when(runtime).fx(any(Loc.class), any(FxPriority.class));
-      doReturn(emitter).when(runtime).fx(any(EntityRef.class), any(FxPriority.class));
+      doReturn(emitter).when(runtime).fx(any(Loc.class), any(FxPriority.class), any(FxKind.class), any());
+      doReturn(emitter).when(runtime).fx(any(EntityRef.class), any(FxPriority.class), any(FxKind.class), any());
       doReturn(4).when(draw).getMaxLevel();
       doAnswer(call -> enabled ? 3 : 0).when(draw).getActiveLevel(any());
       doReturn(false).when(draw).isProtectedFriendly(any(), any(EntityRef.class));

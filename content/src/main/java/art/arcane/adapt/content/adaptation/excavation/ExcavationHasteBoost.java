@@ -44,14 +44,14 @@ public final class ExcavationHasteBoost {
     HudStatus.duration(id, owner, now, durationTicks * 50L);
     if (onset) {
       hasteLevel.put(id, level);
-      ExcavationHaste.onsetFx(owner, p.eyeLocation());
+      ExcavationHaste.onsetFx(owner, p.eyeLocation(), p);
       return true;
     }
 
     Integer seen = hasteLevel.get(id);
     if (seen == null || level > seen) {
       hasteLevel.put(id, level);
-      ExcavationHaste.tierUpFx(owner, block.center());
+      ExcavationHaste.tierUpFx(owner, block.center(), p);
     }
     return false;
   }

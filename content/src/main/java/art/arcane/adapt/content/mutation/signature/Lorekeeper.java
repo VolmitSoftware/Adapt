@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -106,7 +107,7 @@ public final class Lorekeeper extends Signature<Lorekeeper.Config> {
       ItemRef book = slot.getValue();
       if (raise(book, raises(use.level())) > 0) {
         loot.setItem(slot.getKey(), book);
-        fx(at, FxPriority.TRANSITION)
+        fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
             .burst(Particles.ENCHANT, 16, 0.5D)
             .burst(Particles.CRIT, 6, 0.3D);
         return Outcome.INSTANT;

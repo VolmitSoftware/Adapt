@@ -140,7 +140,7 @@ final class HarvestNodeBehavior implements NodeBehavior {
       return GolemActResult.WORKING;
     }
     block.setType(FARMLAND, true);
-    HarvestFeedback.play(core, actions.center(block), HarvestFeedback.Kind.TILL);
+    HarvestFeedback.play(core, golem.owner(), actions.center(block), HarvestFeedback.Kind.TILL);
     actions.plant(golem, block, plan);
     return GolemActResult.DONE;
   }

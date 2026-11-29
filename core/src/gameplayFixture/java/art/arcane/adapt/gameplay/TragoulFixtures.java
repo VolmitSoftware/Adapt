@@ -177,6 +177,8 @@ public final class TragoulFixtures {
             state.addProperty("entityId", skeleton.entityId());
             state.addProperty("owner", String.valueOf(TragoulSkeletalServant.getServantOwnerId(skeleton)));
             state.addProperty("health", skeleton.health());
+            state.addProperty("mainHand", skeleton.equipment(EquipmentSlot.MAIN_HAND).type().toString());
+            state.addProperty("offHand", skeleton.equipment(EquipmentSlot.OFF_HAND).type().toString());
             servants.add(state);
         }
         result.add("servants", servants);

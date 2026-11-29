@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -144,7 +145,7 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
     HudStatus.cooldown(p, this, cooldownTicks * 50L);
     e.setCancelled(true);
 
-    rerollSurgeFx(tableTop);
+    rerollSurgeFx(p, tableTop);
     xp(p, getConfig().xpGainOnReroll);
     addStat(p, "enchanting.offer-reroll.rerolls", 1);
   }
@@ -153,8 +154,8 @@ public class EnchantingOfferReroll extends SimpleAdaptation<EnchantingOfferRerol
     return block.world().name() + ":" + block.x() + "," + block.y() + "," + block.z();
   }
 
-  private void rerollSurgeFx(Loc tableTop) {
-    timeline(tableTop)
+  private void rerollSurgeFx(PlayerRef p, Loc tableTop) {
+    timeline(tableTop, FxKind.AESTHETIC, p)
         .duration(10)
         .priority(FxPriority.TRANSITION)
         .cullRadius(20.0D)

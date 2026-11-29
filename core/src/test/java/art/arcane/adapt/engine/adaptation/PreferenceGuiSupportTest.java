@@ -21,6 +21,7 @@ import art.arcane.adapt.client.protocol.PanelView;
 import art.arcane.adapt.client.protocol.TileRole;
 import art.arcane.adapt.client.server.panel.PanelViews;
 import art.arcane.adapt.engine.player.PlayerApi;
+import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.engine.preference.PlayerPreferenceData;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -35,6 +36,7 @@ import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuHint;
+import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuIcon;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.value.Id;
@@ -168,7 +170,6 @@ class PreferenceGuiSupportTest {
     when(adaptPlayer.getPlayer()).thenReturn(player);
     when(adaptPlayer.isRuntimeReady()).thenReturn(true);
     data = mock(PlayerData.class);
-    when(data.isEffectsEnabled()).thenReturn(true);
     preferences = new PlayerPreferenceData();
     when(data.getPreferences()).thenReturn(preferences);
     when(adaptPlayer.getData()).thenReturn(data);
@@ -284,7 +285,7 @@ class PreferenceGuiSupportTest {
 
   @Test
   void disabledPlayerEffectsMuteFeedbackWithoutBlockingChanges() {
-    when(data.isEffectsEnabled()).thenReturn(false);
+    preferences.setPlayer(AestheticEffects.PREFERENCE.id(), "OFF");
     click(control, ClickKind.LEFT);
 
     assertThat(preferences.get("adapt:test-adaptation", "mode")).isEqualTo("ON");
@@ -306,7 +307,7 @@ class PreferenceGuiSupportTest {
     when(config.isPlayerSettingsEnabled()).thenReturn(true);
     AdaptConfig.Effects effects = mock(AdaptConfig.Effects.class);
     when(config.getEffects()).thenReturn(effects);
-    when(effects.isSoundsEnabled()).thenReturn(false);
+    when(effects.isAestheticSounds()).thenReturn(false);
     when(host.soundsEnabled()).thenCallRealMethod();
     when(adaptation.areSoundsEnabled()).thenAnswer(call -> host.soundsEnabled());
     try (MockedStatic<AdaptConfig> configured = mockStatic(AdaptConfig.class)) {
@@ -533,6 +534,8 @@ class PreferenceGuiSupportTest {
     ChestMenu menu = real.build();
 
     assertThat(menu.rows()).isEqualTo(3);
+    assertThat(menu.layout()).isEqualTo(MenuLayout.FORM);
+    assertThat(menu.theme()).isEqualTo(Id.adapt("test-skill"));
     assertThat(menu.button(4).icon().type()).isEqualTo(Id.minecraft("wheat_seeds"));
     assertThat(menu.button(18).icon().type()).isEqualTo(Id.minecraft("arrow"));
     for (int slot = 9; slot < 18; slot++) {

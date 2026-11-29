@@ -1,8 +1,14 @@
 package art.arcane.adapt.client.ui.kit;
 
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.theme.ToneRule;
+
 /**
- * The tome's whole palette as opaque ARGB ramps. Every opaque pixel of the {@code kit/} textures and every colour in
- * {@link UiTheme#DEFAULT} and {@link UiTome} comes from here, so the book reads as drawn by one hand.
+ * The tome's whole palette as opaque ARGB ramps, as the light book draws them. Every opaque pixel of the {@code kit/}
+ * textures and every colour in {@link UiTheme} and {@link UiTome} comes from here, so the book reads as drawn by one
+ * hand. Paper and ink are read through their accessors ({@link #page(int)} ...), which answer in the current
+ * {@link PageTone}: the dark book's colour is the light one by {@link ToneRule#dark(int)}. Art (leather, gilt, pewter,
+ * cloth) is the same on either paper and may be read from the arrays.
  */
 public final class UiRamp {
     /** Cover leather, dark to light; index 1 is the outline the icons use. */
@@ -22,7 +28,56 @@ public final class UiRamp {
     /** Locked metal, dark to light. */
     public static final int[] PEWTER = {0xFF5E5548, 0xFF857A6A, 0xFFA69A88, 0xFFC6BCAA};
 
+    private static final int[] DARK_LEATHER = dark(LEATHER);
+    private static final int[] DARK_PAGE = dark(PAGE);
+    private static final int[] DARK_INK = dark(INK);
+    private static final int[] DARK_GOLD = dark(GOLD);
+    private static final int[] DARK_MOSS = dark(MOSS);
+    private static final int[] DARK_WINE = dark(WINE);
+    private static final int[] DARK_BLUE = dark(BLUE);
+    private static final int[] DARK_PEWTER = dark(PEWTER);
+
     private UiRamp() {
+    }
+
+    private static int[] dark(int[] ramp) {
+        int[] dark = new int[ramp.length];
+        for (int index = 0; index < ramp.length; index++) {
+            dark[index] = ToneRule.dark(ramp[index]);
+        }
+        return dark;
+    }
+
+    public static int leather(int index) {
+        return (PageTone.dark() ? DARK_LEATHER : LEATHER)[index];
+    }
+
+    public static int page(int index) {
+        return (PageTone.dark() ? DARK_PAGE : PAGE)[index];
+    }
+
+    public static int ink(int index) {
+        return (PageTone.dark() ? DARK_INK : INK)[index];
+    }
+
+    public static int gold(int index) {
+        return (PageTone.dark() ? DARK_GOLD : GOLD)[index];
+    }
+
+    public static int moss(int index) {
+        return (PageTone.dark() ? DARK_MOSS : MOSS)[index];
+    }
+
+    public static int wine(int index) {
+        return (PageTone.dark() ? DARK_WINE : WINE)[index];
+    }
+
+    public static int blue(int index) {
+        return (PageTone.dark() ? DARK_BLUE : BLUE)[index];
+    }
+
+    public static int pewter(int index) {
+        return (PageTone.dark() ? DARK_PEWTER : PEWTER)[index];
     }
 
     /** Every ramp, for checks that art stays inside the palette. */

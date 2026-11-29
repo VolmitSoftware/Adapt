@@ -6,6 +6,10 @@ import art.arcane.adapt.pack.surface.PackSession;
 import art.arcane.adapt.pack.surface.PackSupport;
 import art.arcane.adapt.pack.surface.PackSurface;
 import art.arcane.adapt.pack.surface.PackWindows;
+import art.arcane.adapt.pack.surface.SlotFrame;
+import art.arcane.adapt.pack.surface.SlotLook;
+import art.arcane.adapt.pack.surface.SurfaceSession;
+import art.arcane.adapt.pack.surface.SurfaceWindow;
 import art.arcane.adapt.pack.surface.TitleRun;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
@@ -20,18 +24,19 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.logging.Logger;
+import java.util.logging.Level;
 
 /**
  * Pack windows on Paper, Folia and Spigot 26.x. Where the server canvas loads, pages take the 36 player slots and
- * change title in place; elsewhere they are plain chests over the live inventory that reopen for a new title.
+ * change title in place, and an open storage window or block container can be retitled; elsewhere they are plain chests
+ * over the live inventory that reopen for a new title, and other windows keep their title.
  */
 public final class BukkitPackWindows implements PackWindows {
   private static final long NANOS_PER_TICK = 50_000_000L;
 
   private final JavaPlugin plugin;
   private final NativeCanvases natives;
-  private final Map<UUID, BukkitPackSession> sessions = new ConcurrentHashMap<>();
+  private final Map<UUID, SurfaceSession> sessions = new ConcurrentHashMap<>();
 
   private BukkitPackWindows(JavaPlugin plugin) {
     this.plugin = plugin;
@@ -47,16 +52,31 @@ public final class BukkitPackWindows implements PackWindows {
 
   @Override
   public PackSession open(PlayerRef viewer, ChestMenu menu, PackSurface surface) {
-    PackFrame.check(menu, surface);
+    SlotFrame.check(menu, surface);
     Player player = BukkitRefs.player(viewer);
-    BukkitPackSession session = new BukkitPackSession(this, viewer, player, menu, surface);
-    BukkitPackSession previous = sessions.get(player.getUniqueId());
+    SurfaceSession session = new SurfaceSession(new Host(player), viewer, menu, surface);
+    SurfaceSession previous = sessions.get(player.getUniqueId());
     if (previous != null && previous.isOpen()) {
       session.adopt(previous);
     }
     sessions.put(player.getUniqueId(), session);
     session.render(menu, surface);
     return session;
+  }
+
+  @Override
+  public boolean retitle(PlayerRef viewer, List<TitleRun> title) {
+    Player player = BukkitRefs.player(viewer);
+    Canvases canvases = player == null ? null : natives.get(player);
+    if (canvases == null) {
+      return false;
+    }
+    try {
+      return canvases.retitleOpen(player, PackTitles.json(title));
+    } catch (LinkageError | RuntimeException failure) {
+      natives.disable(failure);
+      return false;
+    }
   }
 
   @Override
@@ -67,7 +87,7 @@ public final class BukkitPackWindows implements PackWindows {
 
   /** Closes every open pack window, running close callbacks. */
   public void closeAll() {
-    for (BukkitPackSession session : new ArrayList<>(sessions.values())) {
+    for (SurfaceSession session : new ArrayList<>(sessions.values())) {
       session.close();
     }
     sessions.clear();
@@ -75,51 +95,75 @@ public final class BukkitPackWindows implements PackWindows {
 
   /** Puts the viewer's open pack window away without its close callback. */
   void putAway(Player player) {
-    BukkitPackSession session = sessions.get(player.getUniqueId());
+    SurfaceSession session = sessions.get(player.getUniqueId());
     if (session != null) {
       session.putAway();
     }
   }
 
-  boolean canvasFor(Player player, ChestMenu menu, PackSurface surface) {
-    return PackFrame.wantsCanvas(menu, surface) && natives.get(player) != null;
-  }
-
-  PackWindow openCanvas(Player player, int rows, List<TitleRun> title, Map<Integer, PackFrame.Shown> frame,
-                        BukkitPackSession owner) {
-    Canvases canvases = natives.get(player);
-    if (canvases != null) {
-      try {
-        return CanvasPackWindow.open(canvases, player, rows, title, frame, owner);
-      } catch (LinkageError | RuntimeException failure) {
-        natives.disable(failure);
-      }
-    }
-    return null;
-  }
-
   boolean canvasView(UUID viewer, InventoryView view) {
-    BukkitPackSession session = sessions.get(viewer);
+    SurfaceSession session = sessions.get(viewer);
     return session != null && session.window() instanceof CanvasPackWindow canvas && canvas.isOpen() && canvas.view() == view;
-  }
-
-  void forget(BukkitPackSession session) {
-    sessions.remove(session.player().getUniqueId(), session);
   }
 
   void forget(UUID viewer) {
     sessions.remove(viewer);
   }
 
-  void later(Player player, Runnable task, int delayTicks) {
-    J.runEntity(player, task, delayTicks);
-  }
+  /** One viewer's side of their sessions. */
+  private final class Host implements SurfaceSession.Host {
+    private final Player player;
 
-  long tick() {
-    return System.nanoTime() / NANOS_PER_TICK;
-  }
+    private Host(Player player) {
+      this.player = player;
+    }
 
-  Logger logger() {
-    return plugin.getLogger();
+    @Override
+    public boolean canvasFor(ChestMenu menu, PackSurface surface) {
+      return SlotFrame.wantsCanvas(menu, surface) && natives.get(player) != null;
+    }
+
+    @Override
+    public SurfaceWindow openCanvas(int rows, List<TitleRun> title, Map<Integer, SlotFrame.Shown> frame, SurfaceSession owner) {
+      Canvases canvases = natives.get(player);
+      if (canvases != null) {
+        try {
+          return CanvasPackWindow.open(canvases, player, rows, title, frame, owner);
+        } catch (LinkageError | RuntimeException failure) {
+          natives.disable(failure);
+        }
+      }
+      return null;
+    }
+
+    @Override
+    public SurfaceWindow openChest(ChestMenu menu, List<TitleRun> title, Map<Integer, SlotFrame.Shown> frame, SurfaceSession owner) {
+      return ChestPackWindow.open(BukkitPackWindows.this, player, menu, title, frame, owner);
+    }
+
+    @Override
+    public void later(Runnable task, int delayTicks) {
+      J.runEntity(player, task, delayTicks);
+    }
+
+    @Override
+    public long tick() {
+      return System.nanoTime() / NANOS_PER_TICK;
+    }
+
+    @Override
+    public void forget(SurfaceSession session) {
+      sessions.remove(player.getUniqueId(), session);
+    }
+
+    @Override
+    public void cooldown(SlotFrame.Shown shown, SlotLook look, int ticks) {
+      player.setCooldown(PackItems.dressed(shown.icon(), look), ticks);
+    }
+
+    @Override
+    public void warn(String message, Throwable failure) {
+      plugin.getLogger().log(Level.WARNING, message, failure);
+    }
   }
 }

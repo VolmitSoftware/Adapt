@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.MutationCue;
@@ -190,7 +191,7 @@ public class ExplorersLuck extends SkillUpgrade<ExplorersLuck.Config> {
     }
     addStat(player, "discovery.explorers-luck.discoveries", 1);
     cue(player, banked >= getConfig().maxBank && bank < getConfig().maxBank ? MutationCue.BOON : MutationCue.WORK);
-    fx(player.eyeLocation(), FxPriority.TRANSITION).particle(Particles.WAX_ON, 6, 0, 0.3, 0, 0.3, 0.02);
+    fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).particle(Particles.WAX_ON, 6, 0, 0.3, 0, 0.3, 0.02);
   }
 
   double getPayout(int level) {

@@ -36,6 +36,7 @@ import art.arcane.adapt.engine.mutation.tool.MutationTools;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.engine.mutation.upgrade.Lending;
 import art.arcane.adapt.engine.notification.AdaptHud;
+import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptDebugMode;
@@ -61,6 +62,7 @@ import art.arcane.adapt.util.common.inventorygui.GuiCloseSuppression;
 import art.arcane.adapt.util.common.inventorygui.GuiConfig;
 import art.arcane.adapt.engine.gui.LoreLists;
 import art.arcane.adapt.engine.gui.SettingsMenus;
+import art.arcane.adapt.engine.gui.SkillCards;
 import art.arcane.adapt.util.common.inventorygui.GuiElement;
 import art.arcane.adapt.util.common.inventorygui.GuiFrame;
 import art.arcane.adapt.util.common.misc.MenuSounds;
@@ -339,7 +341,7 @@ final class AdaptationGuiSupport {
     int mylevel = Math.max(SkillUpgrades.keptFloor(adaptation, adaptPlayer.getData()), paidLevel(line, adaptation.getId().toString()));
     GuiWindow w = new GuiWindow(player);
     GuiFrame.apply(w, "skill/" + SkillHost.lineKey(adaptation.getSkill()) + "|" + adaptation.getId() + "|settings", 1);
-    w.setLayout(MenuLayout.LIST);
+    w.setLayout(MenuLayout.FORM).setTheme(SkillCards.theme(adaptation.getSkill()));
     GuiFrame.subject(w, header(adaptation, adaptPlayer, line, mylevel, null));
     PreferenceGuiSupport.populate(adaptation, w, 1, adaptationPage);
     GuiFrame.back(w, () -> openGui(adaptation, player, adaptationPage));
@@ -475,6 +477,10 @@ final class AdaptationGuiSupport {
   }
 
   static void playLearned(Adaptation<?> adaptation, PlayerRef player, SoundPlayer spw) {
+    FxPresets.learnCelebration(adaptation, player);
+    if (!AdaptConfig.get().isProgressionSoundsEnabled() || !AestheticEffects.allows(player)) {
+      return;
+    }
     spw.play(player.location(), Sounds.BLOCK_NETHER_GOLD_ORE_PLACE, 0.9f, 1.355f);
     spw.play(player.location(), Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 1.7f, 0.355f);
     spw.play(player.location(), Sounds.BLOCK_BEACON_POWER_SELECT, 0.4f, 0.155f);
@@ -483,7 +489,6 @@ final class AdaptationGuiSupport {
       spw.play(player.location(), Sounds.ENTITY_PLAYER_LEVELUP, 0.7f, 1.355f);
       spw.play(player.location(), Sounds.ITEM_GOAT_HORN_SOUND_1, 0.7f, 1.355f);
     }
-    FxPresets.learnCelebration(adaptation, player);
   }
 
   static void playUnlearned(Adaptation<?> adaptation, PlayerRef player, SoundPlayer spw) {

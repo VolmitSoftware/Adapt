@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -135,7 +136,7 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
     }
     e.setDamage(Math.max(0, before - shielded));
 
-    impactCue(ally);
+    impactCue(ally, bestBlocker);
     PlayerRef blocker = bestBlocker;
     AdaptApi.scheduler().runEntity(blocker, () -> rewardBlocker(blocker, shielded));
   }
@@ -148,13 +149,13 @@ public class BlockingShieldWall extends SimpleAdaptation<BlockingShieldWall.Conf
     addStat(blocker, "blocking.shield-wall.damage-shielded", shielded);
     Vec3 look = blocker.eyeLocation().direction();
     Loc shield = blocker.eyeLocation().add(look.x() * 0.55D, look.y() * 0.55D, look.z() * 0.55D);
-    fx(shield, FxPriority.COMBAT)
+    fx(shield, FxPriority.COMBAT, FxKind.AESTHETIC, blocker)
         .ring(Particles.END_ROD, 0.45D, 6, 0)
         .sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.3F);
   }
 
-  private void impactCue(PlayerRef ally) {
-    fx(ally.location().add(0, 1.0D, 0), FxPriority.COMBAT)
+  private void impactCue(PlayerRef ally, PlayerRef blocker) {
+    fx(ally.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, blocker)
         .burst(Particles.CRIT, 4, 0.2D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.5F, 1.5F);
   }

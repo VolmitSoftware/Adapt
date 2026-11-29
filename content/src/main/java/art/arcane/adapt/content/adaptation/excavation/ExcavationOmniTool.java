@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -275,7 +276,7 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
       int clickedComponents = omniTool.explode(clicked).size();
       if (!fitsCapacity(cursorComponents, clickedComponents, getSlots(level))) {
         e.setCancelled(true);
-        fx(player, FxPriority.TRANSITION).sound(Sounds.BLOCK_BEACON_DEACTIVATE, 1f, 0.77f);
+        fx(player, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_BEACON_DEACTIVATE, 1f, 0.77f);
         return;
       }
       if (OmniToolBlocks.isTool(cursor.type()) && OmniToolBlocks.isTool(clicked.type())) {
@@ -303,29 +304,29 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
   }
 
   private void swapFx(PlayerRef p) {
-    fx(p, FxPriority.TRANSITION)
+    fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.ENCHANT, 6, 0, 1.0D, 0, 0.3D, 0.05D)
         .particle(Particles.CRIT, 3, 0, 1.0D, 0, 0.3D, 0.1D);
     if (preferenceEnabled(p, SOUNDS)) {
-      fx(p, FxPriority.TRANSITION).sound(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1f, 0.77f);
+      fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p).sound(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1f, 0.77f);
     }
   }
 
   private void nearBreakFx(PlayerRef p) {
-    fx(p, FxPriority.TRANSITION)
+    fx(p, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .particle(Particles.SMOKE, 3, 0, 1.0D, 0, 0.2D, 0.01D)
         .particle(Particles.CRIT, 1, 0, 1.0D, 0, 0.2D, 0.05D)
         .sound(Sounds.ENTITY_IRON_GOLEM_STEP, 0.25f, 0.77f);
   }
 
   private void splitFx(PlayerRef p) {
-    fx(p, FxPriority.TRANSITION)
+    fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.CRIT, 8, 0, 1.0D, 0, 0.4D, 0.1D)
         .chord(Sounds.ENTITY_IRON_GOLEM_DEATH, 0.25f, 0.77f, Sounds.ITEM_TRIDENT_RETURN, 0.3f, 1.2f);
   }
 
   private void mergeFx(PlayerRef p) {
-    fx(p, FxPriority.TRANSITION)
+    fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.WAX_ON, 10, 0, 1.0D, 0, 0.4D, 0.05D)
         .particle(Particles.ELECTRIC_SPARK, 5, 0, 1.0D, 0, 0.4D, 0.1D)
         .chord(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1f, 0.77f, Sounds.BLOCK_ANVIL_USE, 0.4f, 1.4f);

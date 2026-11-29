@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -136,8 +137,8 @@ public class KineticsSoftCatch extends SimpleAdaptation<KineticsSoftCatch.Config
     return reduction(getConfig().reductionBase, getConfig().reductionFactor, getLevelPercent(level));
   }
 
-  public static void cushionFx(Adaptation<?> owner, Loc at) {
-    Fx.now(owner, at, FxPriority.TRANSITION)
+  public static void cushionFx(Adaptation<?> owner, PlayerRef p, Loc at) {
+    Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.CLOUD, 6, 0, 0.1D, 0, 0.3D, 0.02D)
         .sound(Sounds.BLOCK_WOOL_FALL, 0.6F, 1.1F);
   }

@@ -231,7 +231,7 @@ public class PlayerSkillLine {
 
       Skill<?> levelSkill = p.getServer().getSkillRegistry().getSkill(line);
       PlayerRef player = p.getPlayer();
-      if (levelSkill != null && player != null && player.isOnline()) {
+      if (levelSkill != null && player != null && player.isOnline() && p.takeLevelUpBurst(M.ms())) {
         FxPresets.levelUpBurst(levelSkill, player, level);
       }
       if (levelSkill != null) {

@@ -114,6 +114,7 @@ public class SkillsGui {
       }
       GuiFrame.body(w, layout.page(currentPage), (GuiFrame.Cell<Seat> cell) -> seatElement(cell.item(), player, registry));
       GuiFrame.pager(w, currentPage, layout.pageCount(), seats.size(), (int target) -> open(player, target));
+      GuiFrame.footer(w, GuiFrame.Slot.SETTINGS, PlayerSettingsGui.opener(player));
       GuiElement mutate = MutationGui.leadsEntry(player, adaptPlayer.getData());
       if (mutate != null) {
         GuiFrame.footer(w, GuiFrame.Slot.ACTION, mutate);

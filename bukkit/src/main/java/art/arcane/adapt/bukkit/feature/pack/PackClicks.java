@@ -1,13 +1,10 @@
 package art.arcane.adapt.bukkit.feature.pack;
 
 import art.arcane.adapt.bukkit.canvas.CanvasInput;
-import art.arcane.adapt.pack.surface.PackSurface;
-import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
-import art.arcane.adapt.platform.menu.MenuButton;
 import org.bukkit.event.inventory.ClickType;
 
-/** Click translation and routing for pack windows. */
+/** Click translation for pack windows. */
 final class PackClicks {
   private static final int OFFHAND_BUTTON = 40;
   private static final int LAST_NUMBER_KEY = 8;
@@ -44,17 +41,5 @@ final class PackClicks {
       case SWAP_OFFHAND -> ClickKind.SWAP_OFFHAND;
       default -> ClickKind.OTHER;
     };
-  }
-
-  /** The button a click on {@code windowSlot} reaches: a chest slot's own, else the lower button below it. */
-  static MenuButton button(ChestMenu menu, PackSurface surface, int windowSlot) {
-    if (windowSlot < 0) {
-      return null;
-    }
-    if (windowSlot < menu.size()) {
-      return menu.button(windowSlot);
-    }
-    int lower = PackSurface.lowerIndex(menu.rows(), windowSlot);
-    return lower < 0 ? null : surface.lower().get(lower);
   }
 }

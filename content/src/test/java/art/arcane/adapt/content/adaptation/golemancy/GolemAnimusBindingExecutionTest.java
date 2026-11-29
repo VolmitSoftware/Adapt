@@ -662,8 +662,8 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
       doReturn(1).when(learned).getActiveSiblingLevel(eq(owner), any(Id.class));
       doReturn(true).when(learned).canInteract(any(PlayerRef.class), any(Loc.class));
       doReturn(true).when(learned).canBlockPlace(any(PlayerRef.class), any(Loc.class));
-      doNothing().when(learned).boundFx(any(MobRef.class), any(GolemBody.class));
-      doNothing().when(learned).fizzle(any(MobRef.class));
+      doNothing().when(learned).boundFx(any(), any(MobRef.class), any(GolemBody.class));
+      doNothing().when(learned).fizzle(any(), any(MobRef.class));
     }
 
     private MobRef golem(String type) {

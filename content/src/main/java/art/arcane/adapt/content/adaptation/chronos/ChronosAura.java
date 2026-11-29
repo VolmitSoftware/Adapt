@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.chronos;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.protection.ProtectionProbes;
@@ -165,7 +166,7 @@ public final class ChronosAura {
         FurnaceRef furnace = block.furnace().orElse(null);
         if (furnace != null
             && advanceFurnace(owner, player, block, furnace, (int) Math.round(furnace.cookTimeTotal() * tuning.cookBoost(level)))) {
-          ChronosAccelerate.stationFx(owner, world, target.blockX(), target.blockY(), target.blockZ(), true);
+          ChronosAccelerate.stationFx(owner, world, target.blockX(), target.blockY(), target.blockZ(), true, player);
           return true;
         }
       }
@@ -176,7 +177,7 @@ public final class ChronosAura {
       if (tuning.brewing(player)) {
         BrewingStandRef stand = block.brewingStand().orElse(null);
         if (stand != null && advanceBrewingStand(owner, player, block, stand, (int) Math.round(400D * tuning.cookBoost(level)))) {
-          ChronosAccelerate.stationFx(owner, world, target.blockX(), target.blockY(), target.blockZ(), false);
+          ChronosAccelerate.stationFx(owner, world, target.blockX(), target.blockY(), target.blockZ(), false, player);
           return true;
         }
       }
@@ -220,7 +221,7 @@ public final class ChronosAura {
     BlockStateRef data = block.state();
     block.setState(data.with("age", String.valueOf(data.age() + 1)), true);
     XpProvenance.recordBonemeal(block);
-    ChronosAccelerate.cropFx(owner, block.world(), block.x(), block.y(), block.z());
+    ChronosAccelerate.cropFx(owner, block.world(), block.x(), block.y(), block.z(), player);
     return true;
   }
 
@@ -309,7 +310,7 @@ public final class ChronosAura {
         return;
       }
       tuning.accelerated(player, count);
-      Fx.now(owner, center, FxPriority.AMBIENT).dustRing(AURA_COLOR, tuning.radius(level), 8, 0.9F);
+      Fx.now(owner, center, FxPriority.AMBIENT, FxKind.AESTHETIC, player).dustRing(AURA_COLOR, tuning.radius(level), 8, 0.9F);
     }
   }
 }

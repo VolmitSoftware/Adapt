@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.viewer.GlowLayer;
@@ -16,7 +17,6 @@ import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -42,7 +42,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Hunter and Ranged, either leading, replacing Convergence: the nearest natural creature of the kind your Tracker's
+ * Hunter and Ranged, either leading, replacing Convergence: the nearest wild creature of the kind your Tracker's
  * Compass follows glows for you alone far past the compass's reach, and a bow drawn at it locks on from up to 64
  * blocks, so the arrow seeks it the way Trueflight's does.
  */
@@ -104,7 +104,7 @@ public final class CalledShot extends Signature<CalledShot.Config> {
       return;
     }
     locks.put(player.uuid(), new Lock(mark.target(), System.currentTimeMillis() + getConfig().lockMillis));
-    fx(mark.target(), FxPriority.TRANSITION).dustRing(CALL_RED, 0.7D, 14, 1.0F);
+    fx(mark.target(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).dustRing(CALL_RED, 0.7D, 14, 1.0F);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -167,7 +167,7 @@ public final class CalledShot extends Signature<CalledShot.Config> {
   }
 
   /**
-   * Keeps the compass's kind marked: the nearest natural one within the glow range. A found quarry, or finding none, is
+   * Keeps the compass's kind marked: the nearest wild one within the glow range. A found quarry, or finding none, is
    * kept for a few pulses before the area is searched again.
    */
   private void mark(PlayerRef player) {
@@ -176,7 +176,7 @@ public final class CalledShot extends Signature<CalledShot.Config> {
     Marked previous = marked.get(player.uuid());
     LivingRef before = previous == null ? null : previous.target();
     boolean kept = previous != null && kind != null && kind.equals(previous.kind()) && previous.pulsesLeft() > 0
-        && (before == null || natural(player, before, glowRange(level)));
+        && (before == null || wild(player, before, glowRange(level)));
     LivingRef next = kept ? before : kind == null ? null : nearest(player, kind, glowRange(level));
     ViewerGlowPort glow = ViewerGlowPort.current();
     if (before != null && (next == null || !next.uuid().equals(before.uuid()))) {
@@ -203,7 +203,7 @@ public final class CalledShot extends Signature<CalledShot.Config> {
     double bestSquared = Double.MAX_VALUE;
     for (EntityRef entity : world.entitiesIn(Box.around(from.position(), range, Math.min(range, VERTICAL_REACH), range),
         (EntityRef candidate) -> kind.equals(candidate.type()))) {
-      if (entity instanceof LivingRef living && natural(player, living, range)) {
+      if (entity instanceof LivingRef living && wild(player, living, range)) {
         double squared = from.distanceSquared(living.location());
         if (squared < bestSquared) {
           best = living;
@@ -226,12 +226,14 @@ public final class CalledShot extends Signature<CalledShot.Config> {
     return AdaptApi.scheduler().ownsArea(from, owned, owned) ? owned : 0D;
   }
 
-  /** Alive, in reach and natural: no players, pets, named mobs, bosses or spawner, egg and bred mobs. */
-  private boolean natural(PlayerRef player, LivingRef target, double range) {
+  /**
+   * Alive, in reach and wild: no players, pets, named mobs or bosses. How a mob spawned does not matter, since the
+   * glow and the lock pay nothing.
+   */
+  private boolean wild(PlayerRef player, LivingRef target, double range) {
     if (target instanceof PlayerRef || !target.isValid() || target.isDead()
         || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(target)) || target.tameOwner() != null
-        || target.has(EntityTrait.BOSS) || (target.customName() != null && !target.customName().isBlank())
-        || Mutations.farmed(player, target)) {
+        || target.has(EntityTrait.BOSS) || (target.customName() != null && !target.customName().isBlank())) {
       return false;
     }
     Loc at = target.location();

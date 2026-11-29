@@ -2,6 +2,7 @@ package art.arcane.adapt.engine.bridge;
 
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.AdaptEnvironment;
 import art.arcane.adapt.api.AdaptSettings;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.Adaptation;
@@ -13,6 +14,7 @@ import art.arcane.adapt.api.internal.HudRuntime;
 import art.arcane.adapt.api.internal.ItemRuntime;
 import art.arcane.adapt.api.internal.MutationRuntime;
 import art.arcane.adapt.api.internal.TextRuntime;
+import art.arcane.adapt.api.item.ArmorRules;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.mutation.BlockSlot;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -311,6 +313,14 @@ final class BridgeServices {
     }
 
     @Override
+    public ItemRef modelledWithLook(String look, Id fallback, List<String> path) {
+      CustomModel model = CustomModel.get(fallback, path.toArray(String[]::new));
+      ItemRef item = model.toItemStack();
+      ItemLooks.applyUnlessCustom(item, look, model);
+      return item;
+    }
+
+    @Override
     public long modelsRevision() {
       return CustomModel.generation();
     }
@@ -318,6 +328,11 @@ final class BridgeServices {
     @Override
     public void applyLook(ItemRef item, String key) {
       ItemLooks.apply(item, key);
+    }
+
+    @Override
+    public void applyLook(ItemRef item, Id look) {
+      ItemLooks.apply(item, look);
     }
 
     @Override
@@ -352,7 +367,11 @@ final class BridgeServices {
       if (definition.maxStackSize() > 0) {
         item.setMaxStackSize(definition.maxStackSize());
       }
-      ItemLooks.apply(item, LegacyContentNames.of(definition.id()));
+      if (Id.ADAPT.equals(definition.id().namespace())) {
+        ItemLooks.apply(item, LegacyContentNames.of(definition.id()));
+      } else {
+        ItemLooks.apply(item, definition.id());
+      }
       item.data().set(key(definition), data);
       definition.itemModel().ifPresent(item::setItemModel);
       definition.cooldownGroup().ifPresent((Id group) -> ItemCooldowns.stampGroup(item, group));
@@ -590,6 +609,8 @@ final class BridgeServices {
   }
 
   private static final class Settings implements AdaptSettings {
+    private volatile @Nullable ParsedArmor armor;
+
     @Override
     public boolean advancements() {
       return AdaptConfig.get().isAdvancements();
@@ -602,12 +623,12 @@ final class BridgeServices {
 
     @Override
     public boolean particles() {
-      return AdaptConfig.get().getEffects().isParticlesEnabled();
+      return AdaptConfig.get().getEffects().isAestheticParticles();
     }
 
     @Override
     public boolean sounds() {
-      return AdaptConfig.get().getEffects().isSoundsEnabled();
+      return AdaptConfig.get().getEffects().isAestheticSounds();
     }
 
     @Override
@@ -640,6 +661,11 @@ final class BridgeServices {
     @Override
     public boolean progressionSounds() {
       return AdaptConfig.get().isProgressionSoundsEnabled();
+    }
+
+    @Override
+    public boolean progressionParticles() {
+      return AdaptConfig.get().isProgressionParticlesEnabled();
     }
 
     @Override
@@ -680,6 +706,28 @@ final class BridgeServices {
     @Override
     public boolean bonemealTracking() {
       return AdaptConfig.get().getXpIntegrity().isBonemealTrackingEnabled();
+    }
+
+    @Override
+    public ArmorRules armorRules() {
+      AdaptConfig.Armor section = AdaptConfig.get().getArmor();
+      ParsedArmor parsed = armor;
+      if (parsed != null && parsed.section() == section) {
+        return parsed.rules();
+      }
+      synchronized (this) {
+        parsed = armor;
+        if (parsed == null || parsed.section() != section) {
+          parsed = new ParsedArmor(section, ArmorRules.parse("adapt.toml armor", section.getExtraArmor(),
+              section.getExcludedArmor(), AdaptCore.platform().host().registries(), AdaptEnvironment::warn));
+          armor = parsed;
+        }
+        return parsed.rules();
+      }
+    }
+
+    /** The armor lists parsed from one loaded config, so a reload parses and reports them again. */
+    private record ParsedArmor(AdaptConfig.Armor section, ArmorRules rules) {
     }
   }
 }

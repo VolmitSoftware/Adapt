@@ -24,6 +24,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -293,7 +294,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
       swim.awardSilent(player, xpAmount);
       if (!wasSwimming) {
         swimming.put(playerId, true);
-        fx(player.location(), FxPriority.AMBIENT)
+        fx(player.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
             .column(Particles.END_ROD, 4, 1.0D)
             .particle(Particles.BUBBLE, 4, 0D, 0.5D, 0D, 0.3D, 0.02D)
             .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25F, 1.8F);
@@ -389,7 +390,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
       }
 
       if (seaKill) {
-        fx(e.entity().location().add(0D, 1.0D, 0D), FxPriority.COMBAT)
+        fx(e.entity().location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
             .particle(Particles.SPLASH, 8, 0D, 0D, 0D, 0.3D, 0.08D)
             .particle(Particles.CRIT, 5, 0D, 0D, 0D, 0.3D, 0.05D)
             .dustBurst(4, 0.3D, 1.0F)

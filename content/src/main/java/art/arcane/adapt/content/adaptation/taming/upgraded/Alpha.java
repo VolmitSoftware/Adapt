@@ -8,6 +8,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.MutationCue;
@@ -103,7 +104,7 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
     player.data().set(TameBonds.PLAYER_MOUNT, mount.uuid());
     AdaptApi.scheduler().runEntity(mount, () -> {
       mount.data().set(TameBonds.MOUNT_OWNER, player.uuid());
-      TamingStableHand.shapedFx(this, mount);
+      TamingStableHand.shapedFx(this, player, mount);
     });
     cue(player, MutationCue.BOON);
     addStat(player, "taming.alpha.mounts-bonded", 1);
@@ -135,10 +136,10 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
     Loc here = owner.location();
     Loc before = lastRidden.put(owner.uuid(), here);
     double cap = getGrowthCap(level);
-    AdaptApi.scheduler().runEntity(mount, () -> grow(mount, before, here, cap));
+    AdaptApi.scheduler().runEntity(mount, () -> grow(owner, mount, before, here, cap));
   }
 
-  private void grow(LivingRef mount, Loc before, Loc here, double cap) {
+  private void grow(PlayerRef owner, LivingRef mount, Loc before, Loc here, double cap) {
     if (!mount.isValid() || mount.isDead()) {
       return;
     }
@@ -147,7 +148,7 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
       double moved = Math.min(getConfig().maxBlocksPerSecond, before.withY(0D).distance(here.withY(0D)));
       double next = ridden + Math.max(0D, moved);
       if (Math.floor(growth(next, cap) / getConfig().growthStep) > Math.floor(growth(ridden, cap) / getConfig().growthStep)) {
-        TamingStableHand.shapedFx(this, mount);
+        TamingStableHand.shapedFx(this, owner, mount);
       }
       ridden = next;
       mount.data().set(TameBonds.MOUNT_RIDDEN, ridden);
@@ -219,9 +220,9 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
     if (!pet.isValid() || pet.isDead()) {
       return;
     }
-    double healed = TameRegeneration.heal(this, pet, requested);
-    PlayerRef owner = healed > 0D ? AdaptApi.platform().host().player(ownerId) : null;
-    if (owner != null) {
+    PlayerRef owner = AdaptApi.platform().host().player(ownerId);
+    double healed = TameRegeneration.heal(this, owner, pet, requested);
+    if (healed > 0D && owner != null) {
       AdaptApi.scheduler().runEntity(owner, () -> {
         addStat(owner, "taming.alpha.health-regenerated", healed);
         cue(owner, MutationCue.BOON);
@@ -260,7 +261,8 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
   }
 
   private void showBoost(LivingRef pet) {
-    fx(pet, FxPriority.TRANSITION)
+    UUID ownerId = pet.tameOwner();
+    fx(pet, FxPriority.TRANSITION, FxKind.AESTHETIC, ownerId == null ? null : AdaptApi.platform().host().player(ownerId))
         .ring(Particles.CRIT, 0.4D, 6, 0.6D)
         .dustBurst(Rgb.of(0xE8E0C8), 3, 0.3D, 1.0F);
   }

@@ -116,7 +116,7 @@ public final class ProspectorsCharge extends MutationTool<ProspectorsCharge.Data
     Blast blast = new Blast(wall, settings.discardStone, spent, ConcurrentHashMap.newKeySet());
     live.put(player.uuid(), blast);
     int fuse = Math.max(1, earthshaker.getConfig().chargeFuseTicks);
-    earthshaker.fuseFx(wall, fuse);
+    earthshaker.fuseFx(player, wall, fuse);
     if (!AdaptApi.scheduler().runEntity(player, () -> detonate(player, blast), fuse, () -> live.remove(player.uuid(), blast))) {
       live.remove(player.uuid(), blast);
       BuildPayment.give(player, List.of(spent));
@@ -177,7 +177,7 @@ public final class ProspectorsCharge extends MutationTool<ProspectorsCharge.Data
     }, 1, 1, () -> {
     });
 
-    earthshaker.blastFx(center);
+    earthshaker.blastFx(player, center);
     glowNearbyOres(player, center, earthshaker.getChargeRadius(level));
   }
 

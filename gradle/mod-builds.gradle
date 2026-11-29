@@ -20,6 +20,13 @@ modPlatforms.each { String loader, String platform ->
                 }
             }
             commandLine(arguments)
+            // 1.20.1 and 1.21.1 offer no pack; the others record the stock pack's SHA-1, named after the Bukkit version.
+            if (modTargets[target].sourceFamily != 'mapped') {
+                dependsOn(':pack:bakeZip')
+                doFirst {
+                    args("-PpackSha1File=${project(':pack').layout.buildDirectory.file("packs/Adapt Pack v${project(':bukkit').version}.sha1").get().asFile.absolutePath}".toString())
+                }
+            }
         }
         loaderBuilds.add(targetBuild)
         modBuilds.add(targetBuild)

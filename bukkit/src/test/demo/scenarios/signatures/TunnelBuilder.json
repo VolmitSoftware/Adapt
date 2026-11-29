@@ -1,0 +1,59 @@
+{
+  "set": "pickaxe-tunnel",
+  "level": 3,
+  "pre": [
+    "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5",
+    "execute at {actor} run fill ~-2 ~-1 ~-9 ~2 ~-1 ~-2 minecraft:stone",
+    "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
+    "item replace entity {actor} weapon.offhand with minecraft:stone_bricks 64",
+    "item replace entity {actor} hotbar.1 with minecraft:torch 8"
+  ],
+  "prelude": [
+    {
+      "verb": "look",
+      "yaw": 180,
+      "pitch": 0
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 20
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "keys",
+      "hold": [
+        "attack"
+      ],
+      "ticks": 55
+    },
+    {
+      "verb": "wait",
+      "ticks": 30
+    }
+  ],
+  "expect": {
+    "visual": "The bored tunnel is lined with stone bricks on floor, walls and ceiling, with a torch lit."
+  },
+  "maxTicks": 200,
+  "assert": [
+    {
+      "probe": "command",
+      "command": "execute at {actor} if block ~ ~-1 ~-2 minecraft:stone_bricks if block ~2 ~ ~-2 minecraft:stone_bricks if block ~ ~3 ~-2 minecraft:stone_bricks",
+      "op": "match",
+      "value": "Test passed",
+      "text": "floor, wall and ceiling of the first ring are stone bricks from the off hand"
+    },
+    {
+      "probe": "command",
+      "command": "execute at {actor} if block ~-1 ~ ~-2 minecraft:torch",
+      "op": "match",
+      "value": "Test passed",
+      "text": "a torch from the inventory stands in the first ring"
+    }
+  ]
+}

@@ -11,6 +11,7 @@ import art.arcane.adapt.content.BuiltinAddon;
 import art.arcane.adapt.testkit.FakeGameContent;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
+import art.arcane.adapt.engine.item.look.ItemLook;
 import art.arcane.adapt.util.common.misc.ItemLooks;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -34,7 +35,7 @@ class ToolViewsTest {
     try (TestAdapt adapt = TestAdapt.start(platform, new BuiltinAddon())) {
       SkillRegistry registry = adapt.core().getAdaptServer().getSkillRegistry();
       List<ToolView> tools = ToolViews.build(registry, UUID.randomUUID());
-      assertThat(tools).hasSize(ItemLooks.LOOKS.stream().filter((ItemLooks.Look look) -> look.key().startsWith("tool-")).toList().size());
+      assertThat(tools).hasSize(ItemLooks.LOOKS.stream().filter((ItemLook look) -> look.id().path().startsWith("tool-")).toList().size());
       Set<String> pages = new HashSet<>();
       for (Skill<?> skill : registry.getSkills()) {
         for (Adaptation<?> upgrade : SkillHost.of(skill).getUpgrades()) {

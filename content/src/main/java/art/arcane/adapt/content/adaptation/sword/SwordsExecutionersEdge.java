@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -102,14 +103,14 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
     e.setDamage(e.damage() * multiplier);
     boolean lethal = e.finalDamage() >= target.health();
     Loc center = target.location().add(0, 1, 0);
-    fx(center, FxPriority.COMBAT)
+    fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
         .particle(Particles.CRIT, 12, 0, 0, 0, 0.3D, 0.1D)
         .particle(Particles.DAMAGE_INDICATOR, 4, 0, 0, 0, 0.1D, 0.05D)
         .dustBurst(EXECUTE_RED, 6, 0.35D, 1.1F)
         .chord(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.5F, 1.4F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 1F, 0.7F, Sounds.BLOCK_ANVIL_LAND, 0.35F, 1.6F);
     if (lethal) {
-      timeline(target.location())
+      timeline(target.location(), FxKind.AESTHETIC, p)
           .duration(4)
           .priority(FxPriority.COMBAT)
           .cullRadius(24D)
@@ -136,7 +137,7 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
     setStorage(p, "executeWindowStart", windowStart);
     setStorage(p, "executeWindowCount", windowCount);
     if (windowCount >= 5 && grantOnce(p, "challenge_swords_execute_5in10")) {
-      fx(p.location().add(0, 1, 0), FxPriority.TRANSITION)
+      fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .burst(Particles.TOTEM, 10, 0.4D)
           .particle(Particles.FLASH, 1, 0, 0, 0, 0, 0)
           .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1F);

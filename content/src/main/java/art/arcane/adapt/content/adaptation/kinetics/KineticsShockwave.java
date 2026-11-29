@@ -38,7 +38,7 @@ public final class KineticsShockwave {
 
   public void release(Wave wave) {
     List<LivingRef> candidates = collectCandidates(wave);
-    KineticsWindburst.burstFx(owner, wave.origin(), wave.radius());
+    KineticsWindburst.burstFx(owner, wave.player(), wave.origin(), wave.radius());
 
     Batch batch = new Batch(wave);
     for (LivingRef target : candidates) {
@@ -113,7 +113,7 @@ public final class KineticsShockwave {
     target.setVelocity(target.velocity().multiply(0.2D).add(away.multiply(batch.wave.force())));
     batch.wave.onImpact().accept(target);
     if (batch.claimTargetFx()) {
-      KineticsWindburst.impactFx(owner, targetLocation.add(0, 1, 0));
+      KineticsWindburst.impactFx(owner, batch.wave.player(), targetLocation.add(0, 1, 0));
     }
   }
 

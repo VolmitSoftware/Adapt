@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.discovery.blocks;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -47,7 +48,7 @@ public class DiscoveryFightStrike extends StrikeBlock<DiscoveryFightStrike.Confi
     weaknesses.put(player.uuid(), new Weakness(target.uuid(),
         use.scaled(getConfig().bonusAtFirstLevel, getConfig().bonusAtTopLevel),
         System.currentTimeMillis() + getConfig().weaknessMillis));
-    fx(target.location().add(0D, target.height() + 0.2D, 0D), FxPriority.COMBAT)
+    fx(target.location().add(0D, target.height() + 0.2D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
         .particle(Particles.ENCHANT, 12, 0D, 0D, 0D, 0.4D, 0.2D);
     return Outcome.INSTANT;
   }

@@ -11,6 +11,7 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -135,17 +136,17 @@ public class KineticsWindburst extends SimpleAdaptation<KineticsWindburst.Config
     return minFallDistance(getConfig().minFallDistanceBase, getConfig().minFallDistanceFactor, getLevelPercent(level));
   }
 
-  public static void impactFx(Adaptation<?> owner, Loc at) {
-    Fx.now(owner, at, FxPriority.COMBAT)
+  public static void impactFx(Adaptation<?> owner, PlayerRef p, Loc at) {
+    Fx.now(owner, at, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.CLOUD, 3, 0, 0, 0, 0.15D, 0.03D);
   }
 
-  static void burstFx(Adaptation<?> owner, Loc origin, double radius) {
-    Fx.now(owner, origin, FxPriority.COMBAT)
+  static void burstFx(Adaptation<?> owner, PlayerRef p, Loc origin, double radius) {
+    Fx.now(owner, origin, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.GUST, 1, 0, 0, 0, 0.1D, 0.02D)
         .chord(Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.9F, 0.8F, Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 0.6F);
     int ringPoints = Math.min(24, 10 + (int) (radius * 2));
-    FxTimeline.at(owner, origin.add(0, 0.4D, 0))
+    FxTimeline.at(owner, origin.add(0, 0.4D, 0), FxKind.FUNCTIONAL, p)
         .duration(5)
         .priority(FxPriority.TRANSITION)
         .cullRadius(Math.min(48.0D, (radius * 2.0D) + 8.0D))

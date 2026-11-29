@@ -5,6 +5,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -52,7 +53,7 @@ public class CraftingWorkStrike extends StrikeBlock<CraftingWorkStrike.Config> {
       attributes.applyTimed(player, getId().toString(), SLOT, Attributes.BLOCK_BREAK_SPEED,
           getConfig().breakSpeedFallback, AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
     }
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION)
+    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .particle(Particles.WAX_ON, 6, 0D, 0D, 0D, 0.3D, 0.02D);
     return Outcome.lasting(player, (int) ticks);
   }

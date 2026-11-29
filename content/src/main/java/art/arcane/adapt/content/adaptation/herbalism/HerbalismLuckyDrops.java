@@ -32,6 +32,6 @@ public final class HerbalismLuckyDrops {
     onLucky.accept(p);
     ItemRef luckDrop = AdaptApi.platform().host().items().create(m, 1);
     block.world().dropItem(block.location().position(), luckDrop);
-    HerbalismLuck.luckySparkle(owner, block.location());
+    HerbalismLuck.luckySparkle(owner, p, block.location());
   }
 }

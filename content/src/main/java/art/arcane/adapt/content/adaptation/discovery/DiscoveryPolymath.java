@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -121,9 +122,9 @@ public class DiscoveryPolymath extends SimpleAdaptation<DiscoveryPolymath.Config
     data.addStat("discovery.polymath.boosts", 1);
 
     UUID id = player.uuid();
-    if (getConfig().showParticles && chimeThrottle.isReady(id, CHIME_INTERVAL_MILLIS)) {
+    if (chimeThrottle.isReady(id, CHIME_INTERVAL_MILLIS)) {
       chimeThrottle.mark(id);
-      fx(player.eyeLocation(), FxPriority.AMBIENT)
+      fx(player.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
           .particle(Particles.ENCHANT, 4, 0, 0, 0, 0.4, 0.02)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25F, 1.9F);
     }

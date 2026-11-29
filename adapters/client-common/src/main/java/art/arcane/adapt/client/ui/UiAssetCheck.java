@@ -21,6 +21,7 @@ import java.util.TreeMap;
  *   {@code {"border": 4}} or {@code {"border": 8, "scale": 2}} (border in texture pixels, scale in texture pixels per GUI
  *   unit; size and border divisible by scale, centre at least one pixel); {@code "fill": "tile"} repeats the edges and
  *   centre at their own size instead of stretching them</li>
+ *   <li>{@code skin/}: PNG art; a piece with a {@code .json} next to it is a nine-slice checked as under {@code kit/}</li>
  *   <li>anything else: PNG up to 1024 pixels a side</li>
  * </ul>
  */
@@ -131,6 +132,7 @@ public final class UiAssetCheck {
             String path = entry.getKey();
             byte[] content = entry.getValue();
             boolean kit = path.startsWith("kit/");
+            boolean skin = path.startsWith("skin/");
             if (path.endsWith(".png")) {
                 Size size = pngSize(content);
                 if (size == null) {
@@ -142,7 +144,7 @@ public final class UiAssetCheck {
                     problems.add(path + ": " + problem);
                     continue;
                 }
-                if (kit) {
+                if (kit || (skin && sorted.containsKey(sliceId(path)))) {
                     byte[] json = sorted.get(sliceId(path));
                     if (json == null) {
                         problems.add(path + ": missing " + sliceId(path));
@@ -154,12 +156,12 @@ public final class UiAssetCheck {
                         problems.add(sliceId(path) + ": " + error.getMessage());
                     }
                 }
-            } else if (path.endsWith(".json") && kit) {
+            } else if (path.endsWith(".json") && (kit || skin)) {
                 if (!sorted.containsKey(path.substring(0, path.length() - 5) + ".png")) {
                     problems.add(path + ": no matching PNG");
                 }
             } else {
-                problems.add(path + ": only PNG files, and JSON slices under kit/, belong here");
+                problems.add(path + ": only PNG files, and JSON slices under kit/ and skin/, belong here");
             }
         }
         return problems;

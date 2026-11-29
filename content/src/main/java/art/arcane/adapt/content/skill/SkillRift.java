@@ -24,6 +24,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -300,7 +301,7 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
   private void rewardEndCrystalDestruction(PlayerRef p, EntityRef crystal) {
     kill.award(p, getConfig().destroyEndCrystalXP, "end-crystal");
     addStat(p, "rift.crystals.destroyed", 1);
-    fx(crystal.location(), FxPriority.AMBIENT)
+    fx(crystal.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
         .column(Particles.END_ROD, 6, 1.5)
         .particle(Particles.REVERSE_PORTAL, 8, 0, 0.5, 0, 0.4, 0.05)
         .chord(Sounds.BLOCK_BEACON_ACTIVATE, 0.5f, 1.4f, Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.4f, 1.9f);

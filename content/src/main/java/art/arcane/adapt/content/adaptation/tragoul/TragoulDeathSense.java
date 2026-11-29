@@ -26,6 +26,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -523,7 +524,7 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
 
       addStat(runtime.player(), "tragoul.death-sense.prey-sensed", sensed);
       float pitch = (float) (0.5 + (Math.min(sensed, 4) * 0.08));
-      fx(runtime.player().location().add(0, 1.0, 0), FxPriority.AMBIENT)
+      fx(runtime.player().location().add(0, 1.0, 0), FxPriority.AMBIENT, FxKind.FUNCTIONAL, runtime.player())
           .particle(Particles.SCULK_SOUL, 1, 0, 0, 0, 0.1, 0.01)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.2F, pitch);
     } finally {

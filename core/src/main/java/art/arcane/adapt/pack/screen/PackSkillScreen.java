@@ -1,5 +1,6 @@
 package art.arcane.adapt.pack.screen;
 
+import art.arcane.adapt.client.theme.SkillInk;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
@@ -20,7 +21,6 @@ import art.arcane.adapt.pack.layout.PackArt;
 import art.arcane.adapt.pack.layout.TextSpec;
 import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.text.LegacyText;
-import art.arcane.adapt.pack.text.PackInk;
 import art.arcane.adapt.pack.text.Placement;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ClickKind;
@@ -122,7 +122,7 @@ final class PackSkillScreen {
     if (learnedSpec != null) {
       String words = AdaptLanguage.text(GuiMessages.PACK_LEARNED_COUNT, trusted("learned", learned), trusted("total", total));
       boolean fits = page.resources().metrics().fits(LegacyText.plain(words), learnedSpec.width());
-      page.text(learnedSpec.coloured(PackInk.of(skill.color())), fits ? words : learned + "/" + total);
+      page.text(learnedSpec.coloured(SkillInk.of(skill.color())), fits ? words : learned + "/" + total);
     }
     page.foot((MenuClick click) -> screens.back(viewer, new Route.Skills()), leaf, count,
         (int target) -> screens.page(viewer, target), List.of());
@@ -140,8 +140,8 @@ final class PackSkillScreen {
       lore.addAll(PackLabels.described(skill.description()));
     }
     lore.addAll(PackSkillsScreen.lore(frame, skill, line));
-    page.put(page.layout().slot("icon"), PageBuilder.icon(skill.icon(), PackLabels.coloured(PackInk.of(skill.color()), skill.name()), lore), null, page.resources().icon(skill.icon(), page.kit(), false));
-    String name = PackLabels.coloured(PackInk.of(skill.color()), skill.name());
+    page.put(page.layout().slot("icon"), PageBuilder.icon(skill.icon(), PackLabels.coloured(SkillInk.of(skill.color()), skill.name()), lore), null, page.resources().icon(skill.icon(), page.kit(), false));
+    String name = PackLabels.coloured(SkillInk.of(skill.color()), skill.name());
     TextSpec nameSpec = page.layout().text("name");
     boolean fits = nameSpec != null && page.resources().fitsDefaultFont(nameSpec, LegacyText.plain(skill.name()));
     int nameLines = fits ? page.resources().lines(nameSpec, name) : 0;
@@ -156,7 +156,7 @@ final class PackSkillScreen {
     if (identity == Identity.BESIDE && xp != null && levelSpec != null) {
       xp = xp.from(levelSpec.x() + levelPlaced.width() + XP_GAP);
     }
-    page.bar(xp, line == null ? 0D : line.progress(), PackInk.of(skill.color()));
+    page.bar(xp, line == null ? 0D : line.progress(), SkillInk.of(skill.color()));
     PreferenceView enabled = enabledPreference(skill);
     if (enabled != null && player.access().preferences()) {
       boolean on = ON.equals(CatalogIndex.preference(player, PreferenceOwner.SKILL, skill.id(), enabled));
@@ -167,7 +167,7 @@ final class PackSkillScreen {
     }
     if (screens.views().unmutateOffered(viewer, skill.id())) {
       boolean armed = frame.state().armed(SPLIT, screens.now());
-      String label = AdaptLanguage.text(armed ? GuiMessages.PACK_CONFIRM_SPLIT : GuiMessages.PACK_UNMUTATE);
+      String label = AdaptLanguage.text(armed ? GuiMessages.PACK_CONFIRM_UNMUTATE : GuiMessages.PACK_UNMUTATE);
       PackSlot slot = page.layout().slot("mutate");
       page.text("mutate", label);
       page.button("mutate", mutateFace(page), PageBuilder.named(label), (MenuClick click) -> screens.unmutate(viewer, skill.id(), slot),
@@ -211,7 +211,7 @@ final class PackSkillScreen {
    * there are any, else under {@code labels}.
    */
   static List<Cell> cells(SkillView skill, List<List<AdaptationView>> groups, List<String> labels, List<SkillView> owners) {
-    int ink = PackInk.of(skill.color());
+    int ink = SkillInk.of(skill.color());
     List<Cell> cells = new ArrayList<>();
     for (int index = 0; index < groups.size(); index++) {
       List<AdaptationView> group = groups.get(index);
@@ -219,7 +219,7 @@ final class PackSkillScreen {
       if (!owners.isEmpty()) {
         SkillView owner = declared < owners.size() ? owners.get(declared) : null;
         if (owner != null) {
-          cells.add(new Cell(owner.name(), PackInk.of(owner.color()), null));
+          cells.add(new Cell(owner.name(), SkillInk.of(owner.color()), null));
         }
       } else if (declared < labels.size()) {
         cells.add(new Cell(labels.get(declared), ink, null));
@@ -275,7 +275,7 @@ final class PackSkillScreen {
   private static void shelf(PackFrame frame, PageBuilder page, SkillView skill, List<KeptView> kept, List<ToolView> tools) {
     PackScreens screens = frame.screens();
     PlayerRef viewer = frame.viewer();
-    int ink = PackInk.of(skill.color());
+    int ink = SkillInk.of(skill.color());
     if (!kept.isEmpty()) {
       heading(page, "kept.heading", "kept.rule", AdaptLanguage.text(MutatedMessages.KEPT), ink);
       List<PackSlot> seats = page.layout().slots("kept");
@@ -539,7 +539,7 @@ final class PackSkillScreen {
         && LearnRules.learn(frame.catalog(), frame.player(), adaptation, level + 1, kept).allowed();
     Row row = Row.of(level, learnable);
     boolean maxed = level >= adaptation.maxLevel() && adaptation.maxLevel() > 0;
-    int ink = PackInk.of(skill.color());
+    int ink = SkillInk.of(skill.color());
     BarSpec box = card.bar(PackArt.BOX);
     if (box != null) {
       box(page, box, row, level, adaptation.maxLevel(), ink);

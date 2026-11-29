@@ -8,6 +8,7 @@ import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.engine.mutation.PairKeys;
 
 import art.arcane.adapt.AdaptConfig;
+import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.MutationNotice;
 import art.arcane.adapt.engine.mutation.MutationOffers;
 import art.arcane.adapt.engine.mutation.SkillMutations;
@@ -38,6 +39,8 @@ import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuClick;
+import art.arcane.adapt.platform.menu.MenuLayout;
+import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.value.Id;
@@ -288,6 +291,53 @@ class MutationGuiTest {
     click(ChestMenu.slot(menus.menu.rows() - 1, 0));
     click(ChestMenu.slot(1, 7));
     assertThat(menus.menu.button(4).icon().type()).isEqualTo(Id.minecraft("emerald"));
+  }
+
+  @Test
+  void theGainListIsAThemedListOfEntriesEachUnderItsHeading() {
+    level("swords", 20, 0);
+    level("stealth", 20, 0);
+    MutationGui.open(player, skill("swords"), skill("stealth"), false);
+    settle();
+
+    click(ChestMenu.slot(1, 7));
+
+    List<MutationSummary.Section> gains = MutationSummary.gains(
+        MutationSpreadViews.build(registry, profile.getData(), skill("swords"), skill("stealth"), AdaptConfig.get().getMutations(), ""), registry);
+    List<String> headings = gains.stream().filter((MutationSummary.Section section) -> !section.entries().isEmpty())
+        .map(MutationGui::sectionLabel).toList();
+    List<String> bare = gains.stream().map(MutationSummary.Section::heading).toList();
+    List<MenuButton> entries = menus.menu.buttons().values().stream()
+        .filter((MenuButton button) -> button.meta().role() == MenuRole.ENTRY).toList();
+    assertThat(menus.menu.theme()).isEqualTo(Id.adapt("swords"));
+    assertThat(menus.menu.layout()).isEqualTo(MenuLayout.LIST);
+    assertThat(menus.menu.button(4).meta().role()).isEqualTo(MenuRole.HEADER);
+    assertThat(entries).isNotEmpty();
+    assertThat(entries).extracting((MenuButton button) -> button.meta().section()).isSubsetOf(headings).doesNotContain("");
+    assertThat(menus.menu.buttons().values()).filteredOn((MenuButton button) -> button.meta().role() == MenuRole.DECORATION)
+        .extracting((MenuButton button) -> button.icon().name()).filteredOn((String name) -> !name.isBlank())
+        .isNotEmpty().isSubsetOf(bare);
+    assertThat(gains).filteredOn((MutationSummary.Section section) -> !section.detail().isEmpty() && !section.entries().isEmpty())
+        .allSatisfy((MutationSummary.Section section) -> assertThat(MutationGui.sectionLabel(section)).contains(section.detail()));
+  }
+
+  @Test
+  void theKeptListIsAThemedListOfEntriesValuedWithTheirLevel() {
+    level("swords", 20, 0);
+    level("stealth", 20, 0);
+    SkillMutations.mutate(profile.getData(), skill("swords"), skill("stealth"), "Mutant");
+    MutatedSkill mutated = registry.getMutatedSkill(PairKeys.parse("swords+stealth"));
+
+    KeptGui.open(player, mutated, 0);
+    settle();
+
+    assertThat(menus.menu.theme()).isEqualTo(mutated.getLead().getId());
+    assertThat(menus.menu.layout()).isEqualTo(MenuLayout.LIST);
+    assertThat(menus.menu.button(4).meta().role()).isEqualTo(MenuRole.HEADER);
+    List<MenuButton> entries = menus.menu.buttons().values().stream()
+        .filter((MenuButton button) -> button.meta().role() == MenuRole.ENTRY).toList();
+    assertThat(entries).isNotEmpty();
+    assertThat(entries).allSatisfy((MenuButton button) -> assertThat(button.meta().value()).matches("Level \\d+"));
   }
 
   @Test

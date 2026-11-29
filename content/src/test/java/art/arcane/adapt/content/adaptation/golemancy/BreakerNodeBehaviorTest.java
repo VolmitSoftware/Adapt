@@ -248,7 +248,7 @@ class BreakerNodeBehaviorTest extends AdaptTestBase {
     assertThat(carriedCounts()).containsExactlyEntriesOf(Map.of("COBBLESTONE", 1));
     assertThat(xp).containsExactly(0.4D);
     verify(core, atLeastOnce()).tool(Id.minecraft("iron_pickaxe"));
-    feedback.verify(() -> BreakerFeedback.play(eq(core), any(Loc.class), any(BlockStateRef.class)));
+    feedback.verify(() -> BreakerFeedback.play(eq(core), any(), any(Loc.class), any(BlockStateRef.class)));
   }
 
   @Test

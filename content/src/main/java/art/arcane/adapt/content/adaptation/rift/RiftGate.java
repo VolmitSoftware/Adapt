@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.integration.Integrations;
@@ -276,7 +277,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
         ? BoundEyeOfEnder.create(new BoundEyeOfEnder.Data(null))
         : items().create(ENDER_EYE, 1);
     deliverTransformedEye(p, eye, defaultConsumed.get());
-    fx(p.eyeLocation(), FxPriority.TRANSITION)
+    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .burst(Particles.SMOKE, 4, 0.2)
         .chord(Sounds.ENTITY_ENDER_EYE_DEATH, 0.5f, 1.4f, Sounds.BLOCK_BEACON_DEACTIVATE, 0.4f, 1.2f);
   }
@@ -305,7 +306,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     deliverTransformedEye(p, eye, defaultConsumed.get());
 
     Loc center = new Loc(location.world(), location.blockX(), location.blockY(), location.blockZ()).add(0.5, 0.5, 0.5);
-    timeline(center)
+    timeline(center, FxKind.AESTHETIC, p)
         .duration(8)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)
@@ -327,7 +328,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     }
 
     if (!getConfig().consumeOnUse && !gateCooldown.isReady(p, COOLDOWN_MILLIS)) {
-      timeline(p)
+      timeline(p, FxKind.FUNCTIONAL, p)
           .duration(3)
           .priority(FxPriority.TRANSITION)
           .frame((fx, tick, progress) -> {
@@ -366,7 +367,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
 
     p.addEffect(EffectInstance.of(BLINDNESS, 100, 10).withAmbient(true).withParticles(false).withIcon(false));
     p.addEffect(EffectInstance.of(LEVITATION, 85, 0).withAmbient(true).withParticles(false).withIcon(false));
-    fx(destination, FxPriority.TRANSITION)
+    fx(destination, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .chord(Sounds.BLOCK_LODESTONE_PLACE, 1f, 0.8f, Sounds.BLOCK_BELL_RESONATE, 0.7f, 0.9f);
 
     channelFx(this, p, 80);
@@ -513,12 +514,12 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     if (origin.sameWorld(actualDestination)) {
       addStat(p, "rift.gate.total-distance", (int) origin.distance(actualDestination));
     }
-    arrivalFx(this, origin, actualDestination);
+    arrivalFx(this, p, origin, actualDestination);
   }
 
   /** The shrinking ring and rising helix around a player channelling a gate for {@code ticks}. */
   public static FxTimeline channelFx(Adaptation<?> owner, PlayerRef p, int ticks) {
-    FxTimeline timeline = FxTimeline.follow(owner, p)
+    FxTimeline timeline = FxTimeline.follow(owner, p, FxKind.FUNCTIONAL, p)
         .duration(ticks)
         .priority(FxPriority.TRANSITION)
         .cullRadius(32)
@@ -534,11 +535,11 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
   }
 
   /** The portal burst where a gate trip left and the ring where it arrived. */
-  public static void arrivalFx(Adaptation<?> owner, Loc origin, Loc destination) {
-    Fx.now(owner, origin, FxPriority.TRANSITION)
+  public static void arrivalFx(Adaptation<?> owner, PlayerRef p, Loc origin, Loc destination) {
+    Fx.now(owner, origin, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.REVERSE_PORTAL, 16, 0, 1.0, 0, 0.25, 0.05)
         .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7f, 0.8f);
-    FxTimeline.at(owner, destination)
+    FxTimeline.at(owner, destination, FxKind.AESTHETIC, p)
         .duration(5)
         .priority(FxPriority.TRANSITION)
         .frame((fx, tick, progress) -> {
@@ -629,7 +630,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
 
   /** The puff and low note of a gate trip that did not happen. */
   public static void failureFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.eyeLocation(), FxPriority.TRANSITION)
+    Fx.now(owner, p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .burst(Particles.SMOKE, 3, 0.2)
         .sound(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.6f, 0.8f);
   }

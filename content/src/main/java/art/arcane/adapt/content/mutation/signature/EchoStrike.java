@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -86,7 +87,7 @@ public final class EchoStrike extends Signature<EchoStrike.Config> {
         return;
       }
       target.damage(echo, ECHO_DAMAGE);
-      fx(target.location().add(0, 1, 0), FxPriority.COMBAT).particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D);
+      fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D);
     }, delay);
     return Outcome.lasting(target, delay);
   }

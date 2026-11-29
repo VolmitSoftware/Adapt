@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -62,13 +63,13 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
   private final PortableStations stations = new PortableStations(this);
   private final PortableStations.Feedback feedback = new PortableStations.Feedback() {
     @Override
-    public void hungry(Loc handTip) {
-      CraftingStations.this.hungry(handTip);
+    public void hungry(PlayerRef p, Loc handTip) {
+      CraftingStations.this.hungry(p, handTip);
     }
 
     @Override
-    public void opened(Loc handTip) {
-      materializeStation(handTip);
+    public void opened(PlayerRef p, Loc handTip) {
+      materializeStation(p, handTip);
     }
   };
 
@@ -130,7 +131,7 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
       e.setCancelled(true);
       if (blockedCue.isReady(p.uuid(), 700)) {
         blockedCue.mark(p.uuid());
-        fx(p.location(), FxPriority.TRANSITION).sound(Sounds.BLOCK_DISPENSER_FAIL, 0.3F, 1.0F);
+        fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_DISPENSER_FAIL, 0.3F, 1.0F);
       }
       return;
     }
@@ -146,14 +147,14 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
     }
   }
 
-  private void hungry(Loc handTip) {
-    fx(handTip, FxPriority.TRANSITION)
+  private void hungry(PlayerRef p, Loc handTip) {
+    fx(handTip, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .burst(Particles.SMOKE, 3, 0.15D)
         .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.6F);
   }
 
-  private void materializeStation(Loc handTip) {
-    timeline(handTip)
+  private void materializeStation(PlayerRef p, Loc handTip) {
+    timeline(handTip, FxKind.AESTHETIC, p)
         .duration(5)
         .priority(FxPriority.TRANSITION)
         .cullRadius(16)

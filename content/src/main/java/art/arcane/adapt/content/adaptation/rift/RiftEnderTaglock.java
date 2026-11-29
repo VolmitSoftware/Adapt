@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -38,6 +39,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.item.BoundEnderPearl;
 import art.arcane.adapt.api.item.ItemCooldowns;
+import art.arcane.adapt.api.item.ItemArt;
 import art.arcane.adapt.api.world.Chunks;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -197,8 +199,8 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     }
 
     e.setCancelled(true);
-    fx(p, FxPriority.COMBAT).sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.55f, 1.4f);
-    timeline(target)
+    fx(p, FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.55f, 1.4f);
+    timeline(target, FxKind.FUNCTIONAL, p)
         .duration(8)
         .priority(FxPriority.COMBAT)
         .cullRadius(24)
@@ -258,7 +260,7 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     upgradeLegacyTaglock(p, slot, hand);
     long throwCooldownMillis = getThrowCooldownTicks(level) * 50L;
     if (!throwCooldown.isReady(p, throwCooldownMillis)) {
-      fx(p.eyeLocation(), FxPriority.TRANSITION)
+      fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .burst(Particles.SMOKE, 2, 0.15)
           .sound(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.55f, 0.6f);
       AdaptApi.log().verbose("Ender Taglock throw declined for " + p.uuid() + ": "
@@ -276,7 +278,7 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     p.launchProjectile(ENDER_PEARL, (ProjectileRef pearl) -> pearl.data().set(targetKey, targetId));
     throwCooldown.mark(p, throwCooldownMillis);
     Vec3 dir = p.location().direction();
-    fx(p.eyeLocation(), FxPriority.TRANSITION)
+    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .trail(Particles.REVERSE_PORTAL, dir.x(), dir.y(), dir.z(), 1.5, 8)
         .chord(Sounds.ENTITY_ENDER_EYE_LAUNCH, 0.65f, 1.25f, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4f, 1.4f);
     xp(p, getConfig().xpOnThrow);
@@ -515,9 +517,9 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     }
 
     double shockRadius = getShockRadius(operation.level());
-    fx(origin, FxPriority.COMBAT)
+    fx(origin, FxPriority.COMBAT, FxKind.AESTHETIC, operation.thrower())
         .particle(Particles.REVERSE_PORTAL, 10, 0, 1.0, 0, 0.3, 0.05);
-    timeline(operation.destination())
+    timeline(operation.destination(), FxKind.FUNCTIONAL, operation.thrower())
         .duration(5)
         .priority(FxPriority.COMBAT)
         .cullRadius(28)
@@ -529,7 +531,7 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
         })
         .start();
     if (target instanceof PlayerRef victim && victim.isOnline()) {
-      fx(victim, FxPriority.COMBAT).sound(Sounds.ENTITY_ELDER_GUARDIAN_CURSE, 0.75f, 1.9f);
+      fx(victim, FxPriority.COMBAT, FxKind.AESTHETIC, operation.thrower()).sound(Sounds.ENTITY_ELDER_GUARDIAN_CURSE, 0.75f, 1.9f);
     }
   }
 
@@ -630,7 +632,7 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     return true;
   }
 
-  private ItemRef makeTaggedPearl(LivingRef target) {
+  ItemRef makeTaggedPearl(LivingRef target) {
     ItemRef item = AdaptApi.platform().host().items().create(ENDER_PEARL, 1);
     item.data().set(targetKey, target.uuid().toString());
     item.setDisplayName(TextFormat.LIGHT_PURPLE + Text.key("adapt.rift.ender_taglock.item_name").resolve());
@@ -639,6 +641,7 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
     lore.add(TextFormat.DARK_GRAY + Text.key("adapt.rift.ender_taglock.throw").resolve());
     item.setLore(lore);
     ItemCooldowns.stampGroup(item, COOLDOWN_GROUP);
+    ItemArt.applyLook(item, "rift-ender-taglock");
     return item;
   }
 

@@ -6,6 +6,7 @@ import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
@@ -70,8 +71,8 @@ class DiscoverySixthSenseCueTest extends AdaptTestBase {
     ComponentHost.of(original).useFixedConfig(new DiscoverySixthSense.Config());
     DiscoverySixthSense sense = spy(original);
     AdaptationHost runtime = RuntimeSpy.install(original, sense);
-    doReturn(effects).when(runtime).fx(any(Loc.class), any(FxPriority.class));
-    doReturn(effects).when(runtime).fx(any(EntityRef.class), any(FxPriority.class));
+    doReturn(effects).when(runtime).fx(any(Loc.class), any(FxPriority.class), any(FxKind.class), any());
+    doReturn(effects).when(runtime).fx(any(EntityRef.class), any(FxPriority.class), any(FxKind.class), any());
     doReturn(5).when(sense).getActiveLevel(player);
     doReturn(true).when(sense).preferenceEnabled(player, DiscoverySixthSense.HUD);
     doReturn(false).when(sense).preferenceEnabled(player, DiscoverySixthSense.FULL);

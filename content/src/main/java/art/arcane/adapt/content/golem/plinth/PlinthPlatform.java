@@ -57,13 +57,13 @@ interface PlinthPlatform {
 
   String resultName(Infusion infusion);
 
-  void effect(PlinthEffect effect, Loc at);
+  void effect(PlinthEffect effect, Loc at, PlayerRef cause);
 
   void swirl(Loc center, InfusionRitual ritual);
 
   void fizzle(Loc center, InfusionRitual ritual);
 
-  void collide(Loc center, InfusionTint tint);
+  void collide(Loc center, InfusionTint tint, PlayerRef cause);
 
   long nowMillis();
 }

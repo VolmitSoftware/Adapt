@@ -201,8 +201,8 @@ public final class HudSamples {
             lines.add(new SkillLineView(skill[0], 1000.0 * LEVELS[index], LEVELS[index], PROGRESS[index], 250.0, KNOWLEDGE[index]));
             knowledge += KNOWLEDGE[index];
         }
-        model.catalog(new CatalogView(1L, "en_us", skills));
-        model.player(new PlayerView(new PlayerHeader(12, 0.45, 9, 14, 3 + knowledge, true), lines, Map.of(), List.of(),
+        model.catalog(new CatalogView(1L, "en_us", skills, List.of()));
+        model.player(new PlayerView(new PlayerHeader(12, 0.45, 9, 14, 3 + knowledge), lines, Map.of(), List.of(),
                 PlayerAccess.NONE));
     }
 

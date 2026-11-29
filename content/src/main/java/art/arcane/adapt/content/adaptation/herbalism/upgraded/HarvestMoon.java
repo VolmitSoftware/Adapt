@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -234,7 +235,7 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
     HudStatus.cooldown(p, this, getConfig().cooldownTicks * 50L);
     xpOnHarvests(p, harvested, getConfig().xpPerCrop);
     cue(p, MutationCue.WORK);
-    fx(target.center(), FxPriority.TRANSITION)
+    fx(target.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .dustRing(HARVEST, radius, Math.min(40, (int) Math.round(radius * 6)), 1.1F)
         .ring(Particles.COMPOSTER, radius * 0.5D, 16, 0.3D)
         .sound(Sounds.ITEM_SHOVEL_FLATTEN, 0.8F, 0.8F);

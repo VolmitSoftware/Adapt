@@ -1,5 +1,7 @@
 package art.arcane.adapt.bukkit.feature.pack;
 
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.pack.manifest.PackManifest;
 import art.arcane.adapt.pack.surface.SlotLook;
 import art.arcane.adapt.platform.menu.MenuIcon;
@@ -11,7 +13,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class PackItemsTest {
-  private static final SlotLook FRAMED = SlotLook.of(Id.adapt("ui/card"), "adapt:tome", 0);
+  private static final SlotLook FRAMED = SlotLook.of(Id.adapt("ui/card"), "adapt:tome", 0, PageTone.LIGHT);
   private static final List<String> NEVER_USED = List.of("enchantable", "enchantments", "repair_cost", "use_effects", "attribute_modifiers",
       "rarity", "break_sound", "swing_animation", "attack_animation", "interact_animation", "item_name");
 
@@ -39,6 +41,19 @@ class PackItemsTest {
     assertThat(PackItems.text("§x§2§3§4§0§6§eBlue§r rest", FRAMED)).isEqualTo("§x§2§3§4§0§6§eBlue" + ink + " rest");
     assertThat(PackItems.text("0/0 Power", null)).isEqualTo("0/0 Power");
     assertThat(PackItems.text("Hidden", SlotLook.hidden(Id.adapt("ui/blank")))).isEqualTo("Hidden");
+  }
+
+  @Test
+  void aDarkFrameInksTooltipTextInTheDarkTextInk() {
+    SlotLook dark = SlotLook.of(Id.adapt("ui/card"), "adapt:dark/tome", 0, PageTone.DARK);
+    int text = ToneRule.dark(0x2E2216) & 0xFFFFFF;
+    StringBuilder ink = new StringBuilder("§x");
+    for (char digit : String.format("%06x", text).toCharArray()) {
+      ink.append('§').append(digit);
+    }
+
+    assertThat(PackItems.text("0/0 Power", dark)).isEqualTo(ink + "0/0 Power");
+    assertThat(PackItems.text("§x§2§3§4§0§6§eBlue", dark)).doesNotContain("§2§3§4§0§6§e");
   }
 
   @Test

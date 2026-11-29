@@ -24,6 +24,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -159,13 +160,13 @@ public class HunterDropToInventory extends SimpleAdaptation<HunterDropToInventor
     catchFx.mark(id);
 
     Loc to = p.location().add(0, 1.0D, 0);
-    fx(origin, FxPriority.AMBIENT)
+    fx(origin, FxPriority.AMBIENT, FxKind.AESTHETIC, p)
         .particle(Particles.WAX_ON, 4, 0, 0.2D, 0, 0.15D, 0)
         .line(Particles.GLOW, to.x(), to.y(), to.z(), 3)
         .chord(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, 1.8F);
 
     if (itemCount >= 6) {
-      timeline(p)
+      timeline(p, FxKind.AESTHETIC, p)
           .duration(3)
           .priority(FxPriority.AMBIENT)
           .cullRadius(20)

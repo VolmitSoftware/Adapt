@@ -4475,7 +4475,11 @@ channels_clear = "채널 비우기"
 back = "뒤로"
 take = "클릭하여 꺼내기"
 more_carried = "+{count}개 더"
-stats = "통계"
+cores = "코어"
+runes = "룬"
+carried = "운반 중인 아이템"
+equipment = "장비"
+carried_count = "운반 중: {count}"
 kills = "처치: {value}"
 damage = "입힌 피해: {value}"
 tasks = "완료한 작업: {value}"
@@ -4629,6 +4633,7 @@ refused_aspect = "{aspect}의 룬은 뼈 격자에 맞지 않습니다"
 duplicate = "뼈 격자에 이미 {aspect}의 룬이 있습니다"
 no_slot = "뼈 격자에 빈 슬롯이 없습니다"
 time_left = "{seconds}초 남음"
+no_expiry = "만료 없음"
 
 [adapt.golemancy.guardian_core]
 name = "수호자 핵"
@@ -4927,6 +4932,8 @@ area = "{axis} 범위: {min} ~ {max}"
 area_lore = "좌클릭: 넓히기, 우클릭: 좁히기"
 area_cap = "최대 반경: {radius}"
 area_shift = "Shift 클릭: {step}씩 변경"
+area_heading = "범위"
+filter_heading = "필터"
 priority = "우선순위: {priority}"
 redstone = "레드스톤: {mode}"
 redstone_ignore = "무시"
@@ -5825,7 +5832,7 @@ lore = ["블록을 우클릭하여 묶음 가져오기", "건축 시 엔더 상�
 
 [adapt.rift.ender_taglock]
 name = "엔더 표식 고정"
-item_name = "표적 고정 엔더 진주"
+item_name = "엔더 표식"
 target = "대상: {target}"
 throw = "우클릭하여 던지기"
 description = "엔더 진주를 들고 웅크린 채 개체를 좌클릭하여 연결한 뒤, 표식이 새겨진 진주를 던지면 그 대상만 이동시킵니다. 던진 사람은 절대 순간이동하지 않습니다."
@@ -6316,9 +6323,15 @@ contents = "{skill} 경험치 {experience} 포함"
 use = "우클릭하여 이 경험치 얻기"
 
 [adapt.snippets.effects]
-enabled = "이제 Adapt 능력 효과가 보입니다."
-disabled = "이제 Adapt 능력 효과가 숨겨집니다."
+enabled = "내 능력의 장식 효과가 켜져 있습니다."
+disabled = "내 능력의 장식 효과가 꺼져 있습니다."
+locked = "서버가 모든 플레이어의 장식 효과를 정합니다."
 invalid_state = "유효하지 않은 상태입니다. enabled=true, enabled=false 중 하나를 사용하거나 생략하여 전환하세요."
+
+[adapt.snippets.theme]
+dark = "Adapt 책이 어두운 종이로 표시됩니다."
+light = "Adapt 책이 밝은 종이로 표시됩니다."
+locked = "서버가 모두의 종이를 정합니다."
 
 [adapt.snippets.xp]
 inspired = "영감! 새로운 활동 보너스"
@@ -6690,15 +6703,15 @@ lore = ["모든 귀속 피해 중 체력으로 돌아오는 비율", "초당 회
 
 [adapt.tragoul.skeletal_servant]
 name = "해골 하수인"
-description = "뼈를 들고 웅크린 채 우클릭하면 일시적인 해골 하수인을 일으킵니다. 레벨마다 하수인을 하나씩 유지할 수 있습니다! 하수인은 레벨에 비례한 무작위 장비를 갖추고 생성되며, 다른 트라굴 특성을 물려받고, 내 표적을 사냥합니다. 표적은 내가 공격한 대상이나 마지막으로 나를 공격한 대상입니다. 한도에 도달한 상태에서 소환하면 가장 오래된 하수인이 교체됩니다. 소환 시 뼈를 소모하며, 레벨이 높을수록 적게 소모합니다."
-lore1 = "뼈를 들고 웅크리기 + 우클릭으로 하수인 소환"
+description = "웅크린 채 뼈를 들고 우클릭하면 해골 하수인을 일으킵니다. 레벨당 하나씩 살아 있을 수 있습니다! 각 하수인은 장비 슬롯의 역할을 맡습니다. 곁에 머무는 검과 방패의 수호병, 거리를 유지하는 궁수, 강하게 치고 멀리 쫓는 도끼의 광전사입니다. 웅크린 채 뼈를 들고 하수인을 우클릭하면 그 슬롯이 다음 역할로 바뀝니다. 하수인은 최대 2분 동안 유지되고 레벨 3부터는 사라지지 않으며, 2분을 넘는 지속 시간은 대신 피해가 됩니다. 다른 Tragoul 효과를 물려받고 당신의 표적, 즉 당신이 친 대상이나 마지막으로 당신을 친 대상을 사냥합니다. 한도에서 소환하면 가장 오래된 하수인이 교체됩니다. 소환할 때 뼈를 소모하며, 높은 레벨일수록 적게 소모합니다."
+lore1 = "웅크리기 + 뼈로 우클릭해 소환, 하수인에게 쓰면 역할 전환"
 lore2 = "하수인 지속시간"
 lore3 = "소환당 소모되는 뼈"
 lore4 = "소환 재사용 대기시간"
 lore5 = "최대 하수인 수"
-lore6 = "하수인은 레벨에 맞춰 장비를 갖추고, 트라굴 특성을 물려받으며, 내가 공격하거나 나를 공격한 대상을 사냥합니다"
+lore6 = "2분을 넘는 지속 시간에서 오는 하수인 피해"
 lore7 = "하수인당 잃는 최대 체력"
-lore = ["뼈를 들고 웅크리기 + 우클릭으로 하수인 소환", "하수인 지속시간", "소환당 소모되는 뼈", "소환 재사용 대기시간", "최대 하수인 수", "하수인은 레벨에 맞춰 장비를 갖추고, 트라굴 특성을 물려받으며, 내가 공격하거나 나를 공격한 대상을 사냥합니다", "하수인당 잃는 최대 체력"]
+lore = ["웅크리기 + 뼈로 우클릭해 소환, 하수인에게 쓰면 역할 전환", "하수인 지속시간", "소환당 소모되는 뼈", "소환 재사용 대기시간", "최대 하수인 수", "2분을 넘는 지속 시간에서 오는 하수인 피해", "하수인당 잃는 최대 체력"]
 
 [adapt.tragoul.marrow_armor]
 name = "골수 갑옷"
@@ -6900,7 +6913,9 @@ sound_to_play = "재생할 소리"
 strength_of_the_boost = "-0.99부터 999까지의 가산 XP 배수"
 summon_a_particle_at_your_location_for_testing = "테스트용으로 현재 위치에 입자를 생성합니다!"
 target_player_defaults_to_you = "대상 플레이어, 기본값은 자신"
-toggle_adapt_effect_visibility_for_yourself = "자신에게 보이는 Adapt 효과 표시를 전환"
+toggle_aesthetic_effects = "내 능력의 장식 효과를 켜거나 끄기"
+theme = "Adapt 책을 밝은 종이 또는 어두운 종이로 표시"
+theme_tone = "light 또는 dark, 생략하면 전환"
 toggle_debug_mode_reveals_every_skill_and_adaptation_and_makes_learning_free_and_uncapped = "디버그 모드 전환: 모든 기술과 적응을 표시하고 비용과 제한 없이 배울 수 있게 합니다"
 toggle_verbose_mode = "상세 모드 전환"
 top_results_to_print = "출력할 상위 결과 수"
@@ -7953,6 +7968,10 @@ off = "꺼짐"
 on = "켜짐"
 quarter = "획득한 한도의 4분의 1"
 skill_enabled = "기술 적응 활성화"
+aesthetic_effects = "장식 효과"
+dark_mode = "다크 모드"
+light = "라이트"
+dark = "다크"
 
 [adapt.ranged.preferences]
 all = "허용된 전체"
@@ -8286,6 +8305,14 @@ stance = "하수인 행동"
 targets = "적용 대상 종류"
 undead = "언데드만"
 warm = "빨강에서 노랑"
+slot_1 = "하수인 1"
+slot_2 = "하수인 2"
+slot_3 = "하수인 3"
+slot_4 = "하수인 4"
+slot_5 = "하수인 5"
+guard = "수호병"
+bowman = "궁수"
+berserker = "광전사"
 
 [adapt.unarmed.preferences]
 airborne_only = "공중 박수 필요"
@@ -8576,7 +8603,11 @@ description = ["기술 레벨 및 마스터 레벨 알림이 액션 바에 표�
 
 [adapt.config.fields.core.progressionSoundsEnabled]
 label = "성장 소리 사용"
-description = ["기술 레벨 및 마스터 레벨 성장으로 발생하는 소리를 재생합니다.", "효과: 비활성화하면 적응 게임플레이 소리는 유지한 채 성장 소리만 음소거됩니다. effects.soundsEnabled와 플레이어의 효과 설정도 추가 전역 조건으로 적용됩니다."]
+description = ["기술 레벨 및 마스터 레벨 성장과 적응 습득으로 발생하는 소리를 재생합니다.", "효과: 비활성화하면 적응 게임플레이 소리는 유지한 채 성장 소리만 음소거됩니다. 플레이어의 장식 효과 설정도 해당 플레이어에 대해 이 소리를 음소거합니다."]
+
+[adapt.config.fields.core.progressionParticlesEnabled]
+label = "성장 입자 사용"
+description = ["기술 레벨 업과 적응 습득 시의 입자를 그립니다.", "효과: 비활성화하면 레벨 업과 습득 시 입자가 나타나지 않습니다. 폭발은 원래 작으며, 플레이어의 장식 효과 설정도 이를 숨깁니다."]
 
 [adapt.config.fields.core.unlearnAllButton]
 label = "모두 습득 해제 버튼"
@@ -8614,17 +8645,49 @@ description = ["기술 레지스트리 이름과 그 기술의 정렬된 적응 
 label = "비활성 기술 표시"
 description = ["플레이어가 시작하지 않은 기술과 변이에 합쳐진 기술의 자리를 기술 페이지에 회색으로 표시합니다.", "효과: false이면 클라이언트 기본 페이지와 기술 GUI에서 숨기고, 남은 기술은 같은 순서로 당겨서 배치됩니다."]
 
+[adapt.config.fields.core.gui.darkModePreference]
+label = "다크 모드 설정"
+description = ["플레이어 다크 모드 설정의 기본값과 허용되는 선택: LIGHT 또는 DARK.", "효과: DARK는 클라이언트 모드의 화면과 HUD, 리소스 팩의 페이지와 모서리 HUD에서 책을 어두운 종이로 그립니다. 상자 메뉴는 클라이언트의 모습을 유지합니다. playerEditable이 false이면 모든 플레이어가 defaultValue로 고정됩니다."]
+
+[adapt.config.fields.core.gui.darkModePreference.playerEditable]
+label = "플레이어 편집 가능"
+description = ["플레이어가 잠금 해제된 허용 값을 선택할 수 있게 합니다.", "효과: false이면 저장된 플레이어 선택을 삭제하지 않고 서버 기본값을 강제합니다."]
+
+[adapt.config.fields.core.gui.darkModePreference.defaultValue]
+label = "기본값"
+description = ["등록된 대문자 이름을 사용하는 설정 기본값입니다.", "효과: 잠겨 있거나 저장된 선택을 사용할 수 없을 때 적용되며, 레벨 요구 사항은 계속 적용됩니다."]
+
+[adapt.config.fields.core.gui.darkModePreference.allowedValues]
+label = "허용 값"
+description = ["서버가 허용하는 설정 값입니다.", "효과: 나열된 값만 선택할 수 있으며, 기본값이 반드시 포함되어야 합니다."]
+
 [adapt.config.fields.core.effects]
 label = "효과"
 description = ["core.effects 섹션의 효과 설정을 제어합니다."]
 
-[adapt.config.fields.core.effects.particlesEnabled]
-label = "입자 사용"
-description = ["core.effects.particlesEnabled 섹션의 입자 사용 설정을 제어합니다."]
+[adapt.config.fields.core.effects.aestheticParticles]
+label = "장식 입자"
+description = ["기술과 적응의 장식 입자를 그립니다. 궤적, 반짝임, 오라, 축하 폭발 등이 포함됩니다.", "효과: false이면 모든 플레이어에게 숨겨집니다. 핑, 범위 표시, 예고 표시 같은 기능성 입자는 항상 표시됩니다. 핫 리로드할 수 있습니다."]
 
-[adapt.config.fields.core.effects.soundsEnabled]
-label = "소리 사용"
-description = ["core.effects.soundsEnabled 섹션의 소리 사용 설정을 제어합니다."]
+[adapt.config.fields.core.effects.aestheticSounds]
+label = "장식 소리"
+description = ["기술과 적응의 장식 소리와 메뉴 클릭 소리를 재생합니다.", "효과: false이면 모든 플레이어에게 음소거됩니다. 경고와 준비 완료 신호 같은 기능성 소리는 항상 재생됩니다. 핫 리로드할 수 있습니다."]
+
+[adapt.config.fields.core.effects.aestheticPreference]
+label = "장식 효과 설정"
+description = ["플레이어 장식 효과 설정의 기본값과 허용된 선택지입니다.", "효과: 설정이 꺼져 있으면 해당 플레이어 자신의 기술과 적응에서 나오는 장식 입자와 소리는 레벨 업을 포함해 누구에게도 전송되지 않습니다. playerEditable이 false이면 모든 플레이어가 defaultValue로 고정됩니다."]
+
+[adapt.config.fields.core.effects.aestheticPreference.playerEditable]
+label = "플레이어 편집 가능"
+description = ["플레이어가 잠금 해제된 허용 값을 선택할 수 있게 합니다.", "효과: false이면 저장된 플레이어 선택을 삭제하지 않고 서버 기본값을 강제합니다."]
+
+[adapt.config.fields.core.effects.aestheticPreference.defaultValue]
+label = "기본값"
+description = ["등록된 대문자 이름을 사용하는 설정 기본값입니다.", "효과: 잠겨 있거나 저장된 선택을 사용할 수 없을 때 적용되며, 레벨 요구 사항은 계속 적용됩니다."]
+
+[adapt.config.fields.core.effects.aestheticPreference.allowedValues]
+label = "허용 값"
+description = ["서버가 허용하는 설정 값입니다.", "효과: 나열된 값만 선택할 수 있으며, 기본값이 반드시 포함되어야 합니다."]
 
 [adapt.config.fields.core.effects.adaptationParticleOverrides]
 label = "적응 입자 재정의"
@@ -32462,10 +32525,6 @@ description = ["상한에서 소환할 때 살아 있는 가장 오래된 하수
 label = "플레이어 위협 창(밀리초)"
 description = ["소유자가 마지막으로 때렸거나 맞은 개체가 무리의 우선 대상으로 유지되는 시간(밀리초)입니다.", "효과: 값을 높이면 마지막 전투 이벤트 후 하수인이 표시된 대상을 더 오래 쫓습니다."]
 
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.gearChancePerPiece]
-label = "부위별 장비 확률"
-description = ["새로 소환된 하수인이 각 방어구 부위를 장착할 확률입니다.", "효과: 값을 높이면 더 중무장한 하수인이 나옵니다."]
-
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceBase]
 label = "마법 부여 확률 기본값"
 description = ["중간 장비 등급에서 장착한 부위가 마법 부여를 받을 기본 확률입니다.", "효과: 값을 높이면 레벨 배율 적용 전 하수인 장비에 마법 부여가 더 자주 붙습니다."]
@@ -32473,10 +32532,6 @@ description = ["중간 장비 등급에서 장착한 부위가 마법 부여를 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceFactor]
 label = "마법 부여 확률 계수"
 description = ["최대 레벨에서 추가로 주어지는 마법 부여 확률입니다.", "효과: 값을 높이면 높은 레벨 하수인이 마법 부여 장비를 더 자주 갖고 생성됩니다."]
-
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowChance]
-label = "활 확률"
-description = ["하수인이 검 대신 활을 들고 생성될 확률입니다.", "효과: 값을 높이면 원거리 하수인이 더 많이 나옵니다."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthBonusPerLevel]
 label = "레벨당 체력 보너스"
@@ -32525,6 +32580,78 @@ description = ["골렘술 기술 레벨마다 하수인 수명에 더해지는 �
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.golemancyDurationBonusMax]
 label = "골렘술 지속 시간 보너스 최대값"
 description = ["골렘술 기술 레벨로 추가할 수 있는 하수인 수명의 최대 비율입니다. 0.5는 50% 길어집니다.", "효과: 값을 높이면 높은 레벨 골렘술사의 수명 상한이 올라갑니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.lifetimeCeilingTicks]
+label = "지속 시간 상한(틱)"
+description = ["하수인이 유지되는 최장 시간(틱)입니다. 2400은 2분입니다. 이를 넘어 주어진 지속 시간은 시간으로 더해지지 않고 하수인의 추가 피해가 됩니다.", "효과: 값을 높이면 시간제 하수인이 추가 지속 시간이 피해로 바뀌기 전까지 더 오래 유지됩니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.permanentAtLevel]
+label = "영구 전환 레벨"
+description = ["소환한 하수인이 사라지지 않게 되는 적응 레벨입니다. 0이면 모든 하수인이 시간제로 남습니다.", "효과: 값을 낮추면 하수인이 더 일찍 영구가 됩니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.damageBonusPerExtraTenSeconds]
+label = "추가 10초당 피해 보너스"
+description = ["상한을 넘는 지속 시간 10초마다 더해지는 하수인 추가 피해(비율)입니다. 0.015는 10초마다 1.5% 증가입니다.", "효과: 값을 높이면 상한을 넘는 레벨과 Golemancy 지속 시간이 더 강하게 칩니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardHealthMultiplier]
+label = "수호병: 체력 배율"
+description = ["일반 하수인 대비 수호병의 최대 체력 배율입니다.", "효과: 값을 높이면 검과 방패의 수호병을 쓰러뜨리기 어려워집니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardDamageMultiplier]
+label = "수호병: 피해 배율"
+description = ["일반 하수인 대비 수호병의 근접 피해 배율입니다.", "효과: 값을 높이면 수호병이 더 세게 칩니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardArmorChance]
+label = "수호병: 방어구 확률"
+description = ["새 수호병의 각 방어구 슬롯에 방어구가 생길 확률(0-1)입니다.", "효과: 값을 높이면 수호병이 더 무겁게 무장합니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardFrontBlockFraction]
+label = "수호병: 정면 막기 비율"
+description = ["수호병 정면 60도 안에서 온 공격 중 방패가 막는 비율(0-1)입니다.", "효과: 값을 높이면 수호병이 마주한 공격을 더 잘 버팁니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardLeashRadius]
+label = "수호병: 목줄 반경"
+description = ["수호병이 표적을 버리고 돌아오기 전까지 주인에게서 벗어날 수 있는 블록 수입니다. 0이면 자유롭게 돌아다닙니다.", "효과: 값을 낮추면 수호병이 주인 가까이에 머뭅니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanHealthMultiplier]
+label = "궁수: 체력 배율"
+description = ["일반 하수인 대비 궁수의 최대 체력 배율입니다.", "효과: 값을 높이면 궁수를 쓰러뜨리기 어려워집니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArrowDamageMultiplier]
+label = "궁수: 화살 피해 배율"
+description = ["일반 활 하수인 대비 궁수의 화살 피해 배율입니다.", "효과: 값을 높이면 궁수가 더 세게 쏩니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArmorChance]
+label = "궁수: 방어구 확률"
+description = ["새 궁수의 각 방어구 슬롯에 방어구가 생길 확률(0-1)입니다.", "효과: 값을 높이면 궁수가 더 무겁게 무장합니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanRetreatDistance]
+label = "궁수: 후퇴 거리"
+description = ["궁수가 표적에게서 물러서는 블록 거리입니다. 0이면 자리를 지킵니다.", "효과: 값을 높이면 궁수가 더 많은 거리를 유지합니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerHealthMultiplier]
+label = "광전사: 체력 배율"
+description = ["일반 하수인 대비 광전사의 최대 체력 배율입니다.", "효과: 값을 높이면 광전사를 쓰러뜨리기 어려워집니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerDamageMultiplier]
+label = "광전사: 피해 배율"
+description = ["일반 하수인 대비 광전사의 근접 피해 배율로, 도끼 자체의 높은 피해에 더해집니다.", "효과: 값을 높이면 광전사가 더 세게 칩니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerArmorChance]
+label = "광전사: 방어구 확률"
+description = ["새 광전사의 각 방어구 슬롯에 방어구가 생길 확률(0-1)입니다.", "효과: 값을 높이면 광전사가 더 무겁게 무장합니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerSpeedMultiplier]
+label = "광전사: 속도 배율"
+description = ["일반 스켈레톤 대비 광전사의 이동 속도 배율입니다.", "효과: 값을 높이면 광전사가 더 빨리 다가갑니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerChaseMultiplier]
+label = "광전사: 추격 배율"
+description = ["일반 하수인 대비 광전사의 탐색 반경과 추적 거리 배율이며, 탐색은 여전히 24블록으로 제한됩니다.", "효과: 값을 높이면 광전사가 표적을 더 멀리 쫓습니다."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerFollowUpFraction]
+label = "광전사: 후속타 비율"
+description = ["광전사가 명중한 공격 중 반 휘두름 뒤 다시 맞히는 비율(0-1)입니다. 0이면 두 번째 타격을 끕니다.", "효과: 값을 높이면 광전사의 초당 피해가 올라갑니다."]
 
 [adapt.config.fields.adaptations.tragoul.soul_siphon.playerPreferences]
 label = "플레이어 선호 설정"
@@ -35521,6 +35648,8 @@ untrackable = "추적할 수 없음"
 hungry = "너무 배고픔"
 empty = "아직 추적한 대상 없음"
 menu = "추적한 종류"
+tracked = "추적 중"
+track = "추적"
 
 [adapt.upgrade.tragoul.crimson_tide]
 name = "핏빛 조류"
@@ -35657,6 +35786,7 @@ waystones_full = "길잡이 돌 {max}개를 모두 설정했습니다"
 remove = "제거"
 harvests_here = "수확물이 여기로 옵니다"
 harvests_ender = "수확물이 엔더 상자로 갑니다"
+here_short = "여기"
 
 [adapt.tool.rift.eye]
 name = "균열의 눈"
@@ -35897,10 +36027,13 @@ name = "룬 책"
 
 [adapt.tool.crafting.artisans_ledger]
 name = "장인의 장부"
-filled = "{pages}쪽 기록됨"
 empty = "빈 페이지"
 missing = "부족: {items}"
 unknown = "만들 수 있는 레시피가 없습니다"
+
+[adapt.tool.crafting.artisans_ledger.filled]
+one = "{pages}쪽 기록됨"
+other = "{pages}쪽 기록됨"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "비전의 손"
@@ -36024,6 +36157,9 @@ waypoints_full = "웨이포인트 가득 참 ({max})"
 pins_full = "고정 가득 참 ({max})"
 make_waystone = "길잡이 돌 만들기"
 remove_waystone = "길잡이 돌 제거"
+section_waypoints = "웨이포인트"
+section_structures = "구조물"
+section_biomes = "생물 군계"
 
 [adapt.upgrade.taming.alpha]
 name = "알파"
@@ -36064,6 +36200,8 @@ role_guard_owner = "당신을 지킴"
 role_guard_spot = "이 자리를 지킴"
 role_fetch = "물어오기"
 cannot_build = "여기에는 건설할 수 없습니다"
+pets = "길들인 동물"
+next_order = "다음 명령"
 
 [adapt.upgrade.golemancy.grand_overseer]
 name = "위대한 감독관"
@@ -36352,7 +36490,7 @@ settings = "설정"
 reset = "초기화"
 tools = "도구"
 mutate = "변이"
-unmutate = "분리"
+unmutate = "변이 해제"
 skill_switch = "기술 적응 활성화됨"
 on = "켜짐"
 off = "꺼짐"
@@ -36372,7 +36510,7 @@ gained = "획득"
 lost = "상실"
 confirm_learn = "습득 확인"
 confirm_reset = "초기화 확인"
-confirm_split = "분리 확인"
+confirm_unmutate = "변이 해제 확인"
 confirm_mutate = "변이 확인"
 get_book = "책 메뉴 받기"
 

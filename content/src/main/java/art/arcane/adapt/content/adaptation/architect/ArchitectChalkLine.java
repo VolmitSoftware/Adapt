@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
@@ -196,7 +197,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     event.setCancelled(true);
     HudStatus.show(player, TextFormat.RED + Text.key("adapt.architect.chalk_line.requires_level").resolve()
         + " " + tool.requiredLevel());
-    fx(player.location(), FxPriority.TRANSITION)
+    fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
         .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.45F, 0.7F);
   }
 
@@ -229,7 +230,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
       player.inventory().setMainHand(hand);
       replacePreview(player, wand.tool(), Plan.empty(), settings(player));
       HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.architect.chalk_line.cleared").resolve());
-      fx(player.location(), FxPriority.TRANSITION)
+      fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.4F, 0.9F);
       return;
     }
@@ -253,7 +254,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     if (activeLevel < wand.tool().requiredLevel()) {
       HudStatus.show(player, TextFormat.RED + Text.key("adapt.architect.chalk_line.requires_level").resolve()
           + " " + wand.tool().requiredLevel());
-      fx(player.location(), FxPriority.TRANSITION)
+      fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.45F, 0.7F);
       return;
     }
@@ -270,7 +271,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
         : selectNext(wand.tool(), wand.plan(), world, point, previewSettings);
     if (!result.accepted()) {
       HudStatus.show(player, TextFormat.RED + result.messageKey().resolve());
-      fx(targetLocation.add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION)
+      fx(targetLocation.add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4F, 0.8F);
       return;
     }
@@ -283,7 +284,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
 
     replacePreview(player, wand.tool(), result.plan(), previewSettings);
     HudStatus.show(player, TextFormat.AQUA + result.messageKey().resolve());
-    fx(target.location().add(0.5D, 0.5D, 0.5D), FxPriority.GAMEPLAY)
+    fx(target.location().add(0.5D, 0.5D, 0.5D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.45F, result.completed() ? 1.7F : 1.2F);
     if (result.completed()) {
       addStat(player, "architect.chalk-line.guides-drafted", 1);

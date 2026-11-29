@@ -102,26 +102,26 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     }
 
     @Override
-    public void launchFx(Loc spawn, Vec3 direction, ProjectileRef ball, int flightTicks) {
+    public void launchFx(PlayerRef owner, Loc spawn, Vec3 direction, ProjectileRef ball, int flightTicks) {
     }
 
     @Override
-    public void flingFx(Loc spawn, ProjectileRef ball, BlockStateRef block, int flightTicks) {
-      BlockFling.launchFx(ExcavationClodHurler.this, spawn, ball, block, flightTicks);
+    public void flingFx(PlayerRef owner, Loc spawn, ProjectileRef ball, BlockStateRef block, int flightTicks) {
+      BlockFling.launchFx(ExcavationClodHurler.this, owner, spawn, ball, block, flightTicks);
     }
 
     @Override
-    public void impactFx(Loc impact, BlockStateRef block) {
-      BlockFling.impactFx(ExcavationClodHurler.this, impact, block);
+    public void impactFx(PlayerRef owner, Loc impact, BlockStateRef block) {
+      BlockFling.impactFx(ExcavationClodHurler.this, owner, impact, block);
     }
 
     @Override
-    public void breakFx(Loc impact) {
+    public void breakFx(PlayerRef owner, Loc impact) {
     }
 
     @Override
-    public void hitFx(LivingRef target) {
-      BlockFling.hitFx(ExcavationClodHurler.this, target);
+    public void hitFx(PlayerRef owner, LivingRef target) {
+      BlockFling.hitFx(ExcavationClodHurler.this, owner, target);
     }
 
     @Override

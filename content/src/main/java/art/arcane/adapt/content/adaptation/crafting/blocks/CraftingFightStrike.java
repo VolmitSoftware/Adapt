@@ -5,6 +5,7 @@ import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -44,7 +45,7 @@ public class CraftingFightStrike extends StrikeBlock<CraftingFightStrike.Config>
     Edge edge = new Edge(use.scaled(getConfig().armorPierceAtFirstLevel, getConfig().armorPierceAtTopLevel),
         System.currentTimeMillis() + getConfig().windowMillis);
     AdaptApi.scheduler().runEntity(player, () -> edges.put(player.uuid(), edge), 1);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT)
+    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .particle(Particles.CRIT, 6, 0D, 0D, 0D, 0.3D, 0.05D);
     return Outcome.INSTANT;
   }

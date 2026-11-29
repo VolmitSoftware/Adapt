@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -80,7 +81,7 @@ public class BrewingHunger extends SimpleAdaptation<BrewingHunger.Config> {
     }
     AdaptApi.players().find(e.brewerId()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.hunger.potions-brewed", e.brewedPotions()));
     Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
-    fx(loc, FxPriority.TRANSITION)
+    fx(loc, FxPriority.TRANSITION, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
         .particle(Particles.SNEEZE, 8, 0, 0.2D, 0, 0.25D, 0.01D)
         .dustBurst(Rgb.of(0x008000), 6, 0.3D, 1.2F)
         .chord(Sounds.ENTITY_PLAYER_BURP, 0.35F, 0.7F, Sounds.BLOCK_BREWING_STAND_BREW, 0.6F, 0.5F);

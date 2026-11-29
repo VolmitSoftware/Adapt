@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -102,7 +103,7 @@ public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
     double bonus = context == null ? 0D : stoneSpeedBonus(block.hardness()) * getSpeedShare(context.level());
     if (bonus > 0D && boost.surge(player, bonus, getConfig().boostDurationTicks)) {
       cue(player, MutationCue.BOON);
-      fx(player.eyeLocation(), FxPriority.TRANSITION)
+      fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
           .particle(Particles.CRIT, 4, 0, 0.3, 0, 0.2, 0.05)
           .particle(Particles.ELECTRIC_SPARK, 3, 0, 0.3, 0, 0.2, 0.03);
     }
@@ -134,8 +135,8 @@ public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
     HudStatus.show(player, message);
   }
 
-  void fuseFx(BlockRef wall, int fuseTicks) {
-    timeline(wall.center())
+  void fuseFx(PlayerRef player, BlockRef wall, int fuseTicks) {
+    timeline(wall.center(), FxKind.FUNCTIONAL, player)
         .duration(fuseTicks)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(32)
@@ -148,8 +149,8 @@ public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
         .start();
   }
 
-  void blastFx(BlockRef center) {
-    fx(center.center(), FxPriority.GAMEPLAY)
+  void blastFx(PlayerRef player, BlockRef center) {
+    fx(center.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .particle(Particles.EXPLOSION, 1, 0, 0, 0, 0, 0)
         .particle(Particles.blockCrack(center.state()), 24, 0, 0, 0, 1.2D, 0.1D)
         .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.7F, 1.4F);
@@ -170,12 +171,12 @@ public class Earthshaker extends SkillUpgrade<Earthshaker.Config> {
     }
 
     ItemRef tool = player.inventory().mainHand();
-    fx(origin.center(), FxPriority.GAMEPLAY).ring(Particles.CLOUD, 1.4D, 16, 0.1D);
+    fx(origin.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).ring(Particles.CLOUD, 1.4D, 16, 0.1D);
     List<BlockRef> bored = new ArrayList<>(targets.size());
     int broken = PickaxeBore.breakTargets(this, player, targets, (Id type) -> boreable(type, tool),
         getConfig().durabilityPerBonusBlock, (BlockRef target, int index) -> {
           bored.add(target);
-          fx(target.center(), FxPriority.TRAIL).particle(Particles.blockCrack(target.state()), 2, 0, 0, 0, 0.2, 0.0);
+          fx(target.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.blockCrack(target.state()), 2, 0, 0, 0, 0.2, 0.0);
         });
     if (broken > 0) {
       xpOnBlocks(player, bored, getConfig().xpPerBlock);

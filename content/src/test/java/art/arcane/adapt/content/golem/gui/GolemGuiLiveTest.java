@@ -24,6 +24,7 @@ import art.arcane.adapt.content.golem.GolemRuneLayout;
 import art.arcane.adapt.content.golem.GolemRuneType;
 import art.arcane.adapt.content.golem.GolemRunes;
 import art.arcane.adapt.content.golem.GolemState;
+import art.arcane.adapt.content.golem.GolemStats;
 import art.arcane.adapt.content.golem.GolemTestItems;
 import art.arcane.adapt.content.golem.GolemVitals;
 import art.arcane.adapt.content.golem.GolemWorkStatus;
@@ -31,9 +32,11 @@ import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.platform.AdaptScheduler;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.item.ArmorStats;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
@@ -45,6 +48,8 @@ import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
@@ -70,6 +75,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -86,12 +92,12 @@ class GolemGuiLiveTest extends AdaptTestBase {
   private static final UUID WORLD = UUID.fromString("00000000-0000-0000-0000-0000000000e3");
   private static final GolemRuneLayout LAYOUT = new GolemRuneLayout(2, List.of(1, 2), 3, List.of(1, 2, 3), Set.of());
   private static final GolemRuneLayout BONE_LAYOUT = new GolemRuneLayout(3, List.of(1, 1, 3, 5), 2, List.of(1, 3, 5), Set.of());
-  private static final int RUNE_ROW = 1;
-  private static final int CARRIED_ROW = 2;
-  private static final int EQUIPMENT_ROW = 2;
-  private static final int CARRIED_FIRST = -4;
-  private static final int HEADER_ROW = 0;
-  private static final int FOOTER_ROW = 4;
+  private static final int RUNE_ROW = GolemGui.RUNE_ROW;
+  private static final int CARRIED_ROW = GolemGui.CARRIED_ROW;
+  private static final int EQUIPMENT_ROW = GolemGui.EQUIPMENT_ROW;
+  private static final int CARRIED_FIRST = GolemGui.LEFT_EDGE;
+  private static final int HEADER_ROW = GolemGui.HEADER_ROW;
+  private static final int ACTION_ROW = GolemGui.ACTION_ROW;
 
   private static final GolemMastery.Twins TWINS = new GolemMastery.Twins() {
     @Override
@@ -167,6 +173,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
     ItemOps itemOps = mock(ItemOps.class);
     lenient().when(AdaptCore.platform().host().items()).thenReturn(itemOps);
     lenient().when(itemOps.empty()).thenAnswer(invocation -> FakeItem.empty());
+    lenient().when(itemOps.armorStats(any(ItemRef.class), any(EquipmentSlot.class))).thenReturn(ArmorStats.NONE);
     lenient().when(itemOps.decode(anyString())).thenAnswer(invocation -> stack(invocation.getArgument(0)));
     lenient().when(inventory.cursor()).thenAnswer(invocation -> FakeItem.empty());
     lenient().when(state.essencePoints()).thenAnswer(invocation -> essence.get());
@@ -251,21 +258,23 @@ class GolemGuiLiveTest extends AdaptTestBase {
     openAndDraw();
     GolemWindow window = onlyWindow();
 
-    verify(window).setElement(eq(-4), eq(HEADER_ROW), any(GolemElement.class));
-    verify(window).setElement(eq(-3), eq(HEADER_ROW), any(GolemElement.class));
-    verify(window).setElement(eq(0), eq(HEADER_ROW), any(GolemElement.class));
-    verify(window).setElement(eq(CARRIED_FIRST), eq(CARRIED_ROW), any(GolemElement.class));
-    verify(window).setElement(eq(CARRIED_FIRST + 1), eq(CARRIED_ROW), any(GolemElement.class));
-    verify(window, never()).setElement(eq(CARRIED_FIRST + 2), eq(CARRIED_ROW), any(GolemElement.class));
-    verify(window).setElement(eq(-4), eq(FOOTER_ROW), any(GolemElement.class));
-    verify(window).setElement(eq(4), eq(FOOTER_ROW), any(GolemElement.class));
+    verify(window, atLeastOnce()).setElement(eq(GolemGui.BODY_SLOT), eq(HEADER_ROW), any(GolemElement.class));
+    verify(window).setElement(eq(GolemGui.MODE_SLOT), eq(HEADER_ROW), any(GolemElement.class));
+    verify(window).setElement(eq(GolemGui.COMBAT_SLOT), eq(HEADER_ROW), any(GolemElement.class));
+    verify(window).setElement(eq(GolemGui.CHANNEL_SLOT), eq(HEADER_ROW), any(GolemElement.class));
+    verify(window).setElement(eq(GolemGui.HOME_SLOT), eq(HEADER_ROW), any(GolemElement.class));
+    verify(window).setElement(eq(GolemGui.CHEST_SLOT), eq(HEADER_ROW), any(GolemElement.class));
+    verify(window).setElement(eq(GolemGui.PRIMARY_CORE_SLOT), eq(GolemGui.CORE_ROW), any(GolemElement.class));
+    verify(window).setElement(eq(GolemGui.CARRIED_TAB_SLOT), eq(ACTION_ROW), any(GolemElement.class));
+    verify(window).setElement(eq(GolemGui.RELEASE_SLOT), eq(ACTION_ROW), any(GolemElement.class));
+    verify(window, never()).setElement(anyInt(), eq(CARRIED_ROW), any(GolemElement.class));
+    verify(window, never()).setElement(anyInt(), eq(EQUIPMENT_ROW), any(GolemElement.class));
     verify(window, never()).updateElement(anyInt(), anyInt(), any());
   }
 
   @Test
   void aCarriedCountThatGrowsUpdatesOnlyThatSlotOfTheOpenWindow() {
-    openAndDraw();
-    GolemWindow window = onlyWindow();
+    GolemWindow window = openCarriedPage();
     carried.set(List.of("cobblestone-13", "oak_log-4"));
 
     scheduler.advance(LiveRefresh.POLL_TICKS);
@@ -276,22 +285,20 @@ class GolemGuiLiveTest extends AdaptTestBase {
   }
 
   @Test
-  void aCarriedChangeNeverReopensTheWindowOrBuildsANewOne() {
-    openAndDraw();
-    GolemWindow window = onlyWindow();
+  void aCarriedChangeNeverReopensTheCarriedPageOrBuildsANewWindow() {
+    GolemWindow window = openCarriedPage();
     carried.set(List.of("cobblestone-13", "oak_log-4"));
 
     scheduler.advance(LiveRefresh.POLL_TICKS * 3);
 
-    assertThat(windows.constructed()).hasSize(1);
+    assertThat(windows.constructed()).hasSize(2);
     verify(window, times(1)).open();
     verify(window, never()).close();
   }
 
   @Test
   void aNewCarriedStackFillsTheNextSlot() {
-    openAndDraw();
-    GolemWindow window = onlyWindow();
+    GolemWindow window = openCarriedPage();
     carried.set(List.of("cobblestone-12", "oak_log-4", "dirt-2"));
 
     scheduler.advance(LiveRefresh.POLL_TICKS);
@@ -302,8 +309,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
 
   @Test
   void aTakenCarriedStackClearsItsSlot() {
-    openAndDraw();
-    GolemWindow window = onlyWindow();
+    GolemWindow window = openCarriedPage();
     carried.set(List.of("cobblestone-12"));
 
     scheduler.advance(LiveRefresh.POLL_TICKS);
@@ -314,8 +320,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
 
   @Test
   void carriedPastTheShownSlotsAddsTheMoreCarriedNote() {
-    openAndDraw();
-    GolemWindow window = onlyWindow();
+    GolemWindow window = openCarriedPage();
     List<String> many = new ArrayList<>();
     for (int index = 0; index < 20; index++) {
       many.add("dirt-" + (index + 1));
@@ -338,7 +343,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
     scheduler.advance(LiveRefresh.POLL_TICKS);
 
     verify(window, times(1)).updateElement(anyInt(), anyInt(), any());
-    verify(window).updateElement(eq(-4), eq(HEADER_ROW), any(GolemElement.class));
+    verify(window).updateElement(eq(GolemGui.BODY_SLOT), eq(HEADER_ROW), any(GolemElement.class));
   }
 
   @Test
@@ -361,29 +366,29 @@ class GolemGuiLiveTest extends AdaptTestBase {
     scheduler.advance(LiveRefresh.POLL_TICKS);
 
     verify(window, times(2)).updateElement(anyInt(), anyInt(), any());
-    verify(window).updateElement(eq(-4), eq(HEADER_ROW), any(GolemElement.class));
-    verify(window).updateElement(eq(0), eq(HEADER_ROW), any(GolemElement.class));
+    verify(window).updateElement(eq(GolemGui.BODY_SLOT), eq(HEADER_ROW), any(GolemElement.class));
+    verify(window).updateElement(eq(GolemGui.MODE_SLOT), eq(HEADER_ROW), any(GolemElement.class));
   }
 
   @Test
   void theMainPagePlacesTheCombatToggleNextToMode() {
     openAndDraw();
 
-    verify(onlyWindow()).setElement(eq(-1), eq(HEADER_ROW), any(GolemElement.class));
+    verify(onlyWindow()).setElement(eq(GolemGui.COMBAT_SLOT), eq(HEADER_ROW), any(GolemElement.class));
   }
 
   @Test
   void clickingTheCombatToggleTurnsCombatOffOnTheGolemSchedulerAndUpdatesInPlace() {
     openAndDraw();
     GolemWindow window = onlyWindow();
-    GolemElement toggle = placed(window, -1, HEADER_ROW);
+    GolemElement toggle = placed(window, GolemGui.COMBAT_SLOT, HEADER_ROW);
 
     click(toggle, ClickKind.LEFT);
     scheduler.advance(0);
 
     assertThat(combatOff.get()).isTrue();
     verify(handle).setCombat(false);
-    verify(window).updateElement(eq(-1), eq(HEADER_ROW), any(GolemElement.class));
+    verify(window).updateElement(eq(GolemGui.COMBAT_SLOT), eq(HEADER_ROW), any(GolemElement.class));
     assertThat(windows.constructed()).hasSize(1);
     assertThat(scheduler.violations()).isEmpty();
   }
@@ -393,7 +398,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
     combatOff.set(true);
     openAndDraw();
     GolemWindow window = onlyWindow();
-    GolemElement toggle = placed(window, -1, HEADER_ROW);
+    GolemElement toggle = placed(window, GolemGui.COMBAT_SLOT, HEADER_ROW);
 
     click(toggle, ClickKind.LEFT);
     scheduler.advance(0);
@@ -411,7 +416,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
 
     scheduler.advance(LiveRefresh.POLL_TICKS);
 
-    verify(window).updateElement(eq(-1), eq(HEADER_ROW), any(GolemElement.class));
+    verify(window).updateElement(eq(GolemGui.COMBAT_SLOT), eq(HEADER_ROW), any(GolemElement.class));
     assertThat(scheduler.violations()).isEmpty();
   }
 
@@ -419,7 +424,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
   void aGuardiansCombatToggleIsLockedAndIgnoresClicks() {
     cores.set(List.of(GolemCoreType.GUARDIAN));
     openAndDraw();
-    GolemElement toggle = placed(onlyWindow(), -1, HEADER_ROW);
+    GolemElement toggle = placed(onlyWindow(), GolemGui.COMBAT_SLOT, HEADER_ROW);
 
     click(toggle, ClickKind.LEFT);
     scheduler.advance(0);
@@ -437,11 +442,11 @@ class GolemGuiLiveTest extends AdaptTestBase {
     scheduler.advance(LiveRefresh.POLL_TICKS);
 
     verify(window, times(1)).updateElement(anyInt(), anyInt(), any());
-    verify(window).updateElement(eq(2), eq(FOOTER_ROW), any(GolemElement.class));
+    verify(window).updateElement(eq(GolemGui.ESSENCE_SLOT), eq(ACTION_ROW), any(GolemElement.class));
   }
 
   @Test
-  void theStatisticsLoreUpdatesTheStatsElement() {
+  void theStatisticsLoreUpdatesTheBodyElement() {
     openAndDraw();
     GolemWindow window = onlyWindow();
     tasks.set(5L);
@@ -449,7 +454,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
     scheduler.advance(LiveRefresh.POLL_TICKS);
 
     verify(window, times(1)).updateElement(anyInt(), anyInt(), any());
-    verify(window).updateElement(eq(-4), eq(FOOTER_ROW), any(GolemElement.class));
+    verify(window).updateElement(eq(GolemGui.BODY_SLOT), eq(HEADER_ROW), any(GolemElement.class));
   }
 
   @Test
@@ -461,9 +466,9 @@ class GolemGuiLiveTest extends AdaptTestBase {
     scheduler.advance(LiveRefresh.POLL_TICKS);
 
     verify(window, times(3)).updateElement(anyInt(), anyInt(), any());
-    verify(window).updateElement(eq(-3), eq(HEADER_ROW), any(GolemElement.class));
-    verify(window).updateElement(eq(-2), eq(HEADER_ROW), any(GolemElement.class));
-    verify(window).updateElement(eq(2), eq(FOOTER_ROW), any(GolemElement.class));
+    verify(window).updateElement(eq(GolemGui.PRIMARY_CORE_SLOT), eq(GolemGui.CORE_ROW), any(GolemElement.class));
+    verify(window).updateElement(eq(GolemGui.SECOND_CORE_SLOT), eq(GolemGui.CORE_ROW), any(GolemElement.class));
+    verify(window).updateElement(eq(GolemGui.ESSENCE_SLOT), eq(ACTION_ROW), any(GolemElement.class));
   }
 
   @Test
@@ -474,8 +479,8 @@ class GolemGuiLiveTest extends AdaptTestBase {
 
     scheduler.advance(LiveRefresh.POLL_TICKS);
 
-    verify(window).updateElement(eq(GolemLayout.centeredPosition(0, 2)), eq(1), any(GolemElement.class));
-    verify(window, never()).updateElement(anyInt(), eq(CARRIED_ROW), any());
+    verify(window).updateElement(eq(GolemLayout.centeredPosition(0, 2)), eq(RUNE_ROW), any(GolemElement.class));
+    verify(window, never()).updateElement(anyInt(), eq(ACTION_ROW), any());
     verify(window, never()).updateElement(anyInt(), eq(HEADER_ROW), any());
   }
 
@@ -511,8 +516,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
   void aBoneGolemShowsASixSlotEquipmentRowAndOtherBodiesDoNot() {
     body.set(GolemBody.BONE);
     carried.set(List.of());
-    openAndDraw();
-    GolemWindow bone = onlyWindow();
+    GolemWindow bone = openCarriedPage();
 
     ArgumentCaptor<GolemElement> placed = ArgumentCaptor.forClass(GolemElement.class);
     verify(bone, times(GolemEquipmentSlot.values().length)).setElement(anyInt(), eq(EQUIPMENT_ROW), placed.capture());
@@ -527,17 +531,16 @@ class GolemGuiLiveTest extends AdaptTestBase {
   void aNonBoneGolemHasNoEquipmentRow() {
     carried.set(List.of());
     equipment.set(Map.of(GolemEquipmentSlot.HELMET, "iron_helmet-1"));
-    openAndDraw();
+    GolemWindow page = openCarriedPage();
 
-    verify(onlyWindow(), never()).setElement(anyInt(), eq(EQUIPMENT_ROW), any(GolemElement.class));
+    verify(page, never()).setElement(anyInt(), eq(EQUIPMENT_ROW), any(GolemElement.class));
   }
 
   @Test
   void aWornItemUpdatesOnlyItsOwnSlot() {
     body.set(GolemBody.BONE);
     carried.set(List.of());
-    openAndDraw();
-    GolemWindow window = onlyWindow();
+    GolemWindow window = openCarriedPage();
     equipment.set(Map.of(GolemEquipmentSlot.BOOTS, "iron_boots-1"));
 
     scheduler.advance(LiveRefresh.POLL_TICKS);
@@ -554,8 +557,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
     equipment.set(Map.of(GolemEquipmentSlot.BOOTS, "iron_boots-1"));
     ItemRef boots = GolemTestItems.stack(Id.minecraft("iron_boots"), 1);
     when(handle.unequip(GolemEquipmentSlot.BOOTS, "iron_boots-1")).thenReturn(Optional.of(boots)).thenReturn(Optional.empty());
-    openAndDraw();
-    GolemElement element = equipmentElement("golem-equipment-boots");
+    GolemElement element = equipmentElement(openCarriedPage(), "golem-equipment-boots");
 
     click(element, ClickKind.LEFT);
     click(element, ClickKind.LEFT);
@@ -573,8 +575,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
     equipment.set(Map.of(GolemEquipmentSlot.MAIN_HAND, "bow-1"));
     ItemRef bow = GolemTestItems.stack(Id.minecraft("bow"), 1);
     when(handle.unequip(GolemEquipmentSlot.MAIN_HAND, "bow-1")).thenReturn(Optional.of(bow)).thenReturn(Optional.empty());
-    openAndDraw();
-    GolemElement element = equipmentElement("golem-equipment-main_hand");
+    GolemElement element = equipmentElement(openCarriedPage(), "golem-equipment-main_hand");
 
     click(element, ClickKind.SHIFT_LEFT);
     click(element, ClickKind.LEFT);
@@ -590,8 +591,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
     ItemRef cursor = GolemTestItems.stack(Id.minecraft("iron_helmet"), 2);
     when(inventory.cursor()).thenReturn(cursor);
     when(handle.equip(eq(GolemEquipmentSlot.HELMET), any(ItemRef.class))).thenReturn(true);
-    openAndDraw();
-    GolemElement element = equipmentElement("golem-equipment-helmet");
+    GolemElement element = equipmentElement(openCarriedPage(), "golem-equipment-helmet");
 
     click(element, ClickKind.LEFT);
     scheduler.advance(0);
@@ -609,8 +609,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
     carried.set(List.of());
     ItemRef cursor = GolemTestItems.stack(Id.minecraft("iron_boots"), 1);
     when(inventory.cursor()).thenReturn(cursor);
-    openAndDraw();
-    GolemElement element = equipmentElement("golem-equipment-helmet");
+    GolemElement element = equipmentElement(openCarriedPage(), "golem-equipment-helmet");
 
     click(element, ClickKind.LEFT);
     scheduler.advance(0);
@@ -626,8 +625,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
     body.set(GolemBody.BONE);
     carried.set(List.of());
     when(inventory.cursor()).thenReturn(FakeItem.empty());
-    openAndDraw();
-    GolemElement element = equipmentElement("golem-equipment-main_hand");
+    GolemElement element = equipmentElement(openCarriedPage(), "golem-equipment-main_hand");
 
     click(element, ClickKind.LEFT);
     scheduler.advance(0);
@@ -643,8 +641,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
     ItemRef cursor = GolemTestItems.stack(Id.minecraft("shield"), 1);
     when(inventory.cursor()).thenReturn(cursor);
     when(handle.equip(any(GolemEquipmentSlot.class), any(ItemRef.class))).thenReturn(false);
-    openAndDraw();
-    GolemElement element = equipmentElement("golem-equipment-off_hand");
+    GolemElement element = equipmentElement(openCarriedPage(), "golem-equipment-off_hand");
 
     click(element, ClickKind.LEFT);
     scheduler.advance(0);
@@ -661,7 +658,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
       GolemMastery.registerTwins(TWINS);
       try {
         openAndDraw();
-        click(placed(onlyWindow(), -2, HEADER_ROW), ClickKind.LEFT);
+        click(placed(onlyWindow(), GolemGui.SECOND_CORE_SLOT, GolemGui.CORE_ROW), ClickKind.LEFT);
         scheduler.advance(0);
       } finally {
         GolemMastery.unregisterTwins(TWINS);
@@ -683,7 +680,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
       GolemMastery.registerTwins(TWINS);
       try {
         openAndDraw();
-        click(placed(onlyWindow(), -2, HEADER_ROW), ClickKind.LEFT);
+        click(placed(onlyWindow(), GolemGui.SECOND_CORE_SLOT, GolemGui.CORE_ROW), ClickKind.LEFT);
         scheduler.advance(0);
       } finally {
         GolemMastery.unregisterTwins(TWINS);
@@ -703,7 +700,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
       GolemMastery.registerTwins(TWINS);
       try {
         openAndDraw();
-        click(placed(onlyWindow(), -2, HEADER_ROW), ClickKind.LEFT);
+        click(placed(onlyWindow(), GolemGui.SECOND_CORE_SLOT, GolemGui.CORE_ROW), ClickKind.LEFT);
         scheduler.advance(0);
       } finally {
         GolemMastery.unregisterTwins(TWINS);
@@ -748,13 +745,13 @@ class GolemGuiLiveTest extends AdaptTestBase {
     mode.set(GolemMode.STAY);
     scheduler.advance(LiveRefresh.POLL_TICKS);
     ArgumentCaptor<GolemElement> element = ArgumentCaptor.forClass(GolemElement.class);
-    verify(window).updateElement(eq(0), eq(HEADER_ROW), element.capture());
+    verify(window).updateElement(eq(GolemGui.MODE_SLOT), eq(HEADER_ROW), element.capture());
 
     click(element.getValue(), ClickKind.LEFT);
     scheduler.advance(0);
 
     assertThat(mode.get()).isNotEqualTo(GolemMode.STAY);
-    verify(window, times(2)).updateElement(eq(0), eq(HEADER_ROW), any(GolemElement.class));
+    verify(window, times(2)).updateElement(eq(GolemGui.MODE_SLOT), eq(HEADER_ROW), any(GolemElement.class));
     assertThat(windows.constructed()).hasSize(1);
     assertThat(scheduler.violations()).isEmpty();
   }
@@ -868,10 +865,10 @@ class GolemGuiLiveTest extends AdaptTestBase {
     PanelView view = MenuReplay.view(onlyWindow());
 
     assertThat(view.layout()).isEqualTo(PanelLayout.GRID);
-    PanelTile body = MenuReplay.tile(view, -4, HEADER_ROW);
+    PanelTile body = MenuReplay.tile(view, GolemGui.BODY_SLOT, HEADER_ROW);
     assertThat(body.role()).isEqualTo(TileRole.INFO);
     assertThat(body.value()).isEqualTo("20/20");
-    PanelTile mode = MenuReplay.tile(view, 0, HEADER_ROW);
+    PanelTile mode = MenuReplay.tile(view, GolemGui.MODE_SLOT, HEADER_ROW);
     String work = GolemMode.WORK.displayName().resolve();
     assertThat(mode.role()).isEqualTo(TileRole.SETTING);
     assertThat(mode.hint().kind()).isEqualTo(HintKind.CHOICE);
@@ -882,25 +879,48 @@ class GolemGuiLiveTest extends AdaptTestBase {
         .containsEntry(ClickKind.RIGHT, Text.key("adapt.gui.common.previous").resolve());
     assertThat(mode.lore()).hasSize(3);
     assertThat(mode.description()).containsExactly(mode.lore().getFirst());
+    PanelTile release = MenuReplay.tile(view, GolemGui.RELEASE_SLOT, ACTION_ROW);
+    assertThat(release.role()).isEqualTo(TileRole.ACTION);
+    assertThat(release.hint().kind()).isEqualTo(HintKind.DESTRUCTIVE);
+    assertThat(MenuReplay.actions(release)).containsEntry(ClickKind.LEFT, Text.key("adapt.golemancy.gui.release").resolve());
+    assertThat(MenuReplay.tile(view, GolemGui.PRIMARY_CORE_SLOT, GolemGui.CORE_ROW).role()).isEqualTo(TileRole.INFO);
+    assertThat(MenuReplay.tile(view, GolemGui.CHANNEL_SLOT, HEADER_ROW).role()).isEqualTo(TileRole.NAVIGATION);
+    assertThat(MenuReplay.tile(view, GolemGui.CARRIED_TAB_SLOT, ACTION_ROW).role()).isEqualTo(TileRole.NAVIGATION);
+  }
+
+  @Test
+  void theCarriedPageNamesItsTilesForNativeClients() {
+    PanelView view = MenuReplay.view(openCarriedPage());
+
     PanelTile carried = MenuReplay.tile(view, CARRIED_FIRST, CARRIED_ROW);
     String take = Text.key("adapt.golemancy.gui.take").resolve();
     assertThat(carried.role()).isEqualTo(TileRole.ACTION);
     assertThat(carried.lore()).last().asString().contains(take);
     assertThat(carried.description()).noneMatch(line -> line.contains(take));
     assertThat(MenuReplay.actions(carried)).containsOnlyKeys(ClickKind.LEFT, ClickKind.SHIFT_LEFT).containsValue(take);
-    PanelTile release = MenuReplay.tile(view, 4, FOOTER_ROW);
-    assertThat(release.role()).isEqualTo(TileRole.ACTION);
-    assertThat(release.hint().kind()).isEqualTo(HintKind.DESTRUCTIVE);
-    assertThat(MenuReplay.actions(release)).containsEntry(ClickKind.LEFT, Text.key("adapt.golemancy.gui.release").resolve());
-    assertThat(MenuReplay.tile(view, -4, FOOTER_ROW).role()).isEqualTo(TileRole.INFO);
-    assertThat(MenuReplay.tile(view, 1, HEADER_ROW).role()).isEqualTo(TileRole.NAVIGATION);
+    assertThat(MenuReplay.tile(view, GolemGui.LEFT_EDGE, GolemGui.CARRIED_ROWS - 1)).isNotNull();
+  }
+
+  @Test
+  void theMainPageBuildsWithTheGolemSkin() {
+    openAndDraw();
+
+    verify(onlyWindow()).setSkin(GolemGui.SKIN);
+    assertThat(GolemGui.SKIN).isEqualTo("golemancy:golem");
+  }
+
+  @Test
+  void theCarriedTabOpensAWindowWithTheCarriedSkin() {
+    GolemWindow carriedPage = openCarriedPage();
+
+    verify(carriedPage).setSkin("golemancy:golem/carried");
+    verify(carriedPage).setViewportHeight(GolemGui.CARRIED_ROWS);
   }
 
   @Test
   void annotationsLeaveTheChestTilesAsTheyWere() {
-    openAndDraw();
-    GolemElement mode = placed(onlyWindow(), 0, HEADER_ROW);
-    GolemElement carried = placed(onlyWindow(), CARRIED_FIRST, CARRIED_ROW);
+    GolemElement carried = placed(openCarriedPage(), CARRIED_FIRST, CARRIED_ROW);
+    GolemElement mode = placed(onlyWindow(), GolemGui.MODE_SLOT, HEADER_ROW);
 
     MenuIcon modeIcon = mode.button().icon();
     MenuIcon carriedIcon = carried.button().icon();
@@ -910,13 +930,13 @@ class GolemGuiLiveTest extends AdaptTestBase {
     assertThat(mode.button().clickable()).isTrue();
     assertThat(carriedIcon.lore()).last().asString().contains(Text.key("adapt.golemancy.gui.take").resolve());
     assertThat(carriedIcon.amount()).isEqualTo(12);
-    assertThat(placed(onlyWindow(), -4, FOOTER_ROW).button().clickable()).isFalse();
+    assertThat(placed(onlyWindow(), GolemGui.BODY_SLOT, HEADER_ROW).button().clickable()).isFalse();
   }
 
   @Test
   void theChannelPageIsAFormOfChannelToggles() {
     openAndDraw();
-    click(placed(onlyWindow(), 1, HEADER_ROW), ClickKind.LEFT);
+    click(placed(onlyWindow(), GolemGui.CHANNEL_SLOT, HEADER_ROW), ClickKind.LEFT);
     scheduler.advance(0);
     GolemWindow channels = windows.constructed().getLast();
 
@@ -925,6 +945,8 @@ class GolemGuiLiveTest extends AdaptTestBase {
     assertThat(windows.constructed()).hasSize(2);
     assertThat(view.layout()).isEqualTo(PanelLayout.FORM);
     assertThat(view.breadcrumb()).hasSize(1);
+    assertThat(MenuReplay.tile(view, GolemGui.LEFT_EDGE, GolemGui.CHANNEL_FOOTER_ROW)).isNotNull();
+    assertThat(MenuReplay.tile(view, GolemGui.RIGHT_EDGE, GolemGui.CHANNEL_FOOTER_ROW)).isNotNull();
     PanelTile first = view.tiles().stream().filter(tile -> tile.hint() != null && tile.hint().kind() == HintKind.TOGGLE).findFirst().orElseThrow();
     assertThat(first.role()).isEqualTo(TileRole.SETTING);
     assertThat(first.hint().value()).isEqualTo("OFF");
@@ -932,11 +954,146 @@ class GolemGuiLiveTest extends AdaptTestBase {
     assertThat(view.tiles().stream().filter(tile -> tile.hint() != null && tile.hint().kind() == HintKind.TOGGLE)).hasSize(16);
   }
 
+  @ParameterizedTest
+  @EnumSource(ClickKind.class)
+  void onlyALeftClickSlotsTheCursorRuneIntoAnEmptySocket(ClickKind kind) {
+    ItemRef cursor = GolemTestItems.stack(Id.minecraft("amethyst_shard"), 3);
+    GolemRune rune = new GolemRune(GolemRuneType.MIGHT, 1);
+    when(inventory.cursor()).thenReturn(cursor);
+    items.when(() -> GolemItems.runeOf(cursor)).thenReturn(Optional.of(rune));
+    stubRuneWrites();
+    try (MockedStatic<GolemStats> stats = mockStatic(GolemStats.class)) {
+      openAndDraw();
+      click(placed(onlyWindow(), GolemLayout.centeredPosition(0, 2), RUNE_ROW), kind);
+      scheduler.advance(0);
+    }
+
+    assertThat(runes.get()).isEqualTo(kind == ClickKind.LEFT ? List.of(rune) : List.of());
+    assertThat(cursor.amount()).isEqualTo(kind == ClickKind.LEFT ? 2 : 3);
+  }
+
+  @ParameterizedTest
+  @EnumSource(ClickKind.class)
+  void onlyALeftClickTakesAFilledRuneSocketBackAndOnlyOnce(ClickKind kind) {
+    GolemRune rune = new GolemRune(GolemRuneType.MIGHT, 1);
+    runes.set(List.of(rune));
+    stubRuneWrites();
+    try (MockedStatic<GolemStats> stats = mockStatic(GolemStats.class)) {
+      openAndDraw();
+      GolemElement socket = placed(onlyWindow(), GolemLayout.centeredPosition(0, 2), RUNE_ROW);
+      click(socket, kind);
+      scheduler.advance(0);
+      click(socket, kind);
+      scheduler.advance(0);
+    }
+
+    boolean left = kind == ClickKind.LEFT;
+    assertThat(runes.get()).isEqualTo(left ? List.of() : List.of(rune));
+    verify(inventory, times(left ? 1 : 0)).addItem(any(ItemRef.class));
+  }
+
+  @ParameterizedTest
+  @EnumSource(ClickKind.class)
+  void onlyLeftAndShiftLeftTakeACarriedTileAndOnlyOnce(ClickKind kind) {
+    stubCarriedRemoval();
+    GolemElement tile = placed(openCarriedPage(), CARRIED_FIRST, CARRIED_ROW);
+
+    click(tile, kind);
+    scheduler.advance(0);
+    click(tile, kind);
+    scheduler.advance(0);
+
+    boolean takes = kind == ClickKind.LEFT || kind == ClickKind.SHIFT_LEFT;
+    verify(inventory, times(takes ? 1 : 0)).addItem(any(ItemRef.class));
+    verify(handle, times(takes ? 2 : 0)).removeCarried("cobblestone-12");
+    assertThat(carried.get()).isEqualTo(takes ? List.of("oak_log-4") : List.of("cobblestone-12", "oak_log-4"));
+  }
+
+  @ParameterizedTest
+  @EnumSource(ClickKind.class)
+  void noClickDoesAnythingOnALockedRuneSocketOrTheBody(ClickKind kind) {
+    body.set(GolemBody.BONE);
+    stubRuneWrites();
+    openAndDraw();
+    GolemWindow window = onlyWindow();
+    int lockedIndex = BONE_LAYOUT.unlockedSlots();
+    GolemElement locked = placed(window, GolemLayout.centeredPosition(lockedIndex, BONE_LAYOUT.maxSlots()), RUNE_ROW);
+    GolemElement golemBody = placed(window, GolemGui.BODY_SLOT, HEADER_ROW);
+
+    click(locked, kind);
+    click(golemBody, kind);
+    scheduler.advance(0);
+
+    assertThat(locked.button().clickable()).isFalse();
+    assertThat(golemBody.button().clickable()).isFalse();
+    verify(handle, never()).setRunes(any());
+    verify(inventory, never()).addItem(any(ItemRef.class));
+    assertThat(windows.constructed()).hasSize(1);
+  }
+
+  @ParameterizedTest
+  @EnumSource(ClickKind.class)
+  void onlyALeftClickOnTheReleaseButtonOpensTheConfirm(ClickKind kind) {
+    try (MockedStatic<GolemConfirm> confirm = mockStatic(GolemConfirm.class)) {
+      openAndDraw();
+      click(placed(onlyWindow(), GolemGui.RELEASE_SLOT, ACTION_ROW), kind);
+      scheduler.advance(0);
+
+      confirm.verify(() -> GolemConfirm.open(any(), anyString(), anyString(), any(), any()), times(kind == ClickKind.LEFT ? 1 : 0));
+    }
+  }
+
+  @Test
+  void twoViewersTakingTheSameCarriedStackGetItOnce() {
+    stubCarriedRemoval();
+    GolemGui.open(player, handle, gestures);
+    GolemGui.open(player, handle, gestures);
+    scheduler.advance(0);
+    assertThat(windows.constructed()).hasSize(2);
+    click(placed(windows.constructed().get(0), GolemGui.CARRIED_TAB_SLOT, ACTION_ROW), ClickKind.LEFT);
+    scheduler.advance(0);
+    click(placed(windows.constructed().get(1), GolemGui.CARRIED_TAB_SLOT, ACTION_ROW), ClickKind.LEFT);
+    scheduler.advance(0);
+    assertThat(windows.constructed()).hasSize(4);
+
+    click(placed(windows.constructed().get(2), CARRIED_FIRST, CARRIED_ROW), ClickKind.LEFT);
+    click(placed(windows.constructed().get(3), CARRIED_FIRST, CARRIED_ROW), ClickKind.LEFT);
+    scheduler.advance(0);
+
+    verify(inventory, times(1)).addItem(any(ItemRef.class));
+    assertThat(carried.get()).containsExactly("oak_log-4");
+  }
+
+  private void stubRuneWrites() {
+    lenient().when(handle.body()).thenAnswer(invocation -> body.get());
+    lenient().doAnswer(invocation -> {
+      runes.set(invocation.getArgument(0));
+      return null;
+    }).when(handle).setRunes(any());
+  }
+
+  private void stubCarriedRemoval() {
+    lenient().when(handle.removeCarried(anyString())).thenAnswer(invocation -> {
+      List<String> next = new ArrayList<>(carried.get());
+      boolean removed = next.remove(invocation.<String>getArgument(0));
+      carried.set(List.copyOf(next));
+      return removed;
+    });
+  }
+
   private void click(GolemElement element, ClickKind kind) {
     MenuButton button = element.button();
     if (button.clickable()) {
       button.action().click(new MenuClick(player, null, 0, kind));
     }
+  }
+
+  private GolemWindow openCarriedPage() {
+    openAndDraw();
+    click(placed(onlyWindow(), GolemGui.CARRIED_TAB_SLOT, ACTION_ROW), ClickKind.LEFT);
+    scheduler.advance(0);
+    assertThat(windows.constructed()).hasSize(2);
+    return windows.constructed().getLast();
   }
 
   private void openAndDraw() {
@@ -948,13 +1105,13 @@ class GolemGuiLiveTest extends AdaptTestBase {
 
   private static GolemElement placed(GolemWindow window, int position, int row) {
     ArgumentCaptor<GolemElement> element = ArgumentCaptor.forClass(GolemElement.class);
-    verify(window).setElement(eq(position), eq(row), element.capture());
+    verify(window, atLeastOnce()).setElement(eq(position), eq(row), element.capture());
     return element.getValue();
   }
 
-  private GolemElement equipmentElement(String id) {
+  private GolemElement equipmentElement(GolemWindow page, String id) {
     ArgumentCaptor<GolemElement> placed = ArgumentCaptor.forClass(GolemElement.class);
-    verify(onlyWindow(), times(GolemEquipmentSlot.values().length)).setElement(anyInt(), eq(EQUIPMENT_ROW), placed.capture());
+    verify(page, times(GolemEquipmentSlot.values().length)).setElement(anyInt(), eq(EQUIPMENT_ROW), placed.capture());
     return placed.getAllValues().stream().filter(element -> id.equals(element.getId())).findFirst().orElseThrow();
   }
 

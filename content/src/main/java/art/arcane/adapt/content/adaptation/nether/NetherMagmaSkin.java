@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -133,7 +134,7 @@ public class NetherMagmaSkin extends SimpleAdaptation<NetherMagmaSkin.Config> {
         AdaptApi.scheduler().runEntity(target, () -> target.setFireTicks(Math.max(target.fireTicks(), fire)));
       }
       xp(p, bonus * getConfig().xpPerBonusDamage);
-      fx(target.location().add(0D, 0.8D, 0D), FxPriority.COMBAT)
+      fx(target.location().add(0D, 0.8D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .burst(Particles.FLAME, 5, 0.3D)
           .particle(Particles.SOUL_FIRE_FLAME, 2, 0D, 0.2D, 0D, 0.2D, 0.0D)
           .sound(Sounds.ENTITY_BLAZE_HURT, 0.35F, 1.5F);
@@ -162,7 +163,7 @@ public class NetherMagmaSkin extends SimpleAdaptation<NetherMagmaSkin.Config> {
 
 
   static void retortFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT)
+    Fx.now(owner, p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .burst(Particles.FLAME, 6, 0.35D)
         .particle(Particles.LAVA, 2, 0D, 0.3D, 0D, 0.2D, 0.0D)
         .chord(Sounds.ENTITY_BLAZE_SHOOT, 0.4F, 1.3F, Sounds.BLOCK_FIRE_AMBIENT, 0.3F, 1.0F);

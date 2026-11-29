@@ -24,6 +24,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -251,7 +252,7 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
         addStat(p, "ranged.distance." + projectileType, distance);
         if (distance > 30) {
           addStat(p, "ranged.longshots", 1);
-          fx(targetLocation, FxPriority.COMBAT)
+          fx(targetLocation, FxPriority.COMBAT, FxKind.AESTHETIC, p)
               .dustRing(new Rgb(70, 220, 60), 0.9D, 16, 1.0F)
               .burst(Particles.END_ROD, 8, 0.3D)
               .chord(Sounds.ENTITY_ARROW_HIT, 0.7F, 1.6F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.5F, 2.0F);

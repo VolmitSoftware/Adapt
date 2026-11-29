@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -317,13 +318,13 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
 
   private void shed(PlayerRef p, int curses) {
     addStat(p, "enchanting.soulforged.curses-shed", curses);
-    fx(p.eyeLocation(), FxPriority.TRANSITION)
+    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .burst(Particles.SMOKE, 8, 0.35D)
         .particle(Particles.END_ROD, 4, 0, 0.3D, 0, 0.2D, 0.03D);
   }
 
   private void glow(PlayerRef p) {
-    fx(p.location().add(0D, 1.0D, 0D), FxPriority.TRANSITION)
+    fx(p.location().add(0D, 1.0D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .ring(Particles.TOTEM, 0.8D, 12, 0.6D)
         .particle(Particles.ENCHANT, 8, 0, 0.6D, 0, 0.4D, 0.05D);
   }

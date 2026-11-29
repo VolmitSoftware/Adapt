@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -117,7 +118,7 @@ public class BrewingLingering extends SimpleAdaptation<BrewingLingering.Config> 
       AdaptApi.players().find(owner).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.lingering.potions-extended", enhancedPotions));
       Loc loc = e.block().location().add(0.5D, 0.6D, 0.5D);
       ParticleData.DustTransition transition = new ParticleData.DustTransition(new Rgb(0x8A, 0x2B, 0xE2), new Rgb(0xFF, 0x77, 0xFF), 1.2F);
-      timeline(loc)
+      timeline(loc, FxKind.AESTHETIC, AdaptApi.platform().host().player(owner))
           .duration(6)
           .priority(FxPriority.TRANSITION)
           .cullRadius(24.0D)

@@ -26,6 +26,7 @@ import java.util.regex.Pattern;
 
 /** The Explorer's Atlas menu: the cover readout, the search, waypoints, and one page of entries to pin. */
 final class AtlasGui {
+  static final Id THEME = Id.adapt("discovery");
   static final int ROWS = 6;
   static final int ENTRY_ROWS = 4;
   static final int PER_PAGE = ENTRY_ROWS * MenuSheet.WIDTH;
@@ -39,8 +40,8 @@ final class AtlasGui {
     int pages = Math.max(1, (entries.size() + PER_PAGE - 1) / PER_PAGE);
     int current = Math.max(0, Math.min(page, pages - 1));
     MenuSheet window = MenuSheet.plain(ROWS);
-    window.layout(MenuLayout.GRID);
-    window.title(TextFormat.DARK_AQUA + Text.key("adapt.tool.discovery.explorers_atlas.name").resolve());
+    window.layout(MenuLayout.LIST).theme(THEME);
+    window.title(Text.key("adapt.tool.discovery.explorers_atlas.name").resolve());
 
     window.set(-4, 0, cover(omniscience, player, level, record));
     if (omniscience.searchUnlocked(level)) {
@@ -64,18 +65,21 @@ final class AtlasGui {
     if (current > 0) {
       window.set(-4, ROWS - 1, MenuEntry.of(Id.minecraft("arrow"))
           .name(TextFormat.WHITE + Text.key("adapt.gui.common.previous").resolve())
-          .role(MenuRole.ACTION)
+          .role(MenuRole.NAVIGATION)
+          .hint(MenuHint.navigation("previous"))
           .on(ClickKind.LEFT, (MenuClick e) -> open(omniscience, player, level, record, current - 1)));
     }
     if (pages > 1) {
       window.set(0, ROWS - 1, MenuEntry.of(Id.minecraft("paper"))
           .name(TextFormat.GRAY + Text.key("adapt.gui.common.page_of").withMarkup("page", String.valueOf(current + 1)).withMarkup("pages", String.valueOf(pages)).resolve())
-          .role(MenuRole.INFO));
+          .role(MenuRole.INFO)
+          .hint(MenuHint.navigation("page-info")));
     }
     if (current < pages - 1) {
       window.set(4, ROWS - 1, MenuEntry.of(Id.minecraft("arrow"))
           .name(TextFormat.WHITE + Text.key("adapt.gui.common.next").resolve())
-          .role(MenuRole.ACTION)
+          .role(MenuRole.NAVIGATION)
+          .hint(MenuHint.navigation("next"))
           .on(ClickKind.LEFT, (MenuClick e) -> open(omniscience, player, level, record, current + 1)));
     }
     ChestMenu menu = window.build();
@@ -180,14 +184,19 @@ final class AtlasGui {
     MenuEntry element = MenuEntry.of(material(place))
         .glint(pinned)
         .name(TextFormat.WHITE + Omniscience.symbol(place) + " " + Omniscience.displayName(place))
-        .role(MenuRole.INFO);
+        .nativeName(TextFormat.WHITE + Omniscience.displayName(place))
+        .role(MenuRole.ENTRY)
+        .section(section(place, pinned).resolve());
     Loc origin = player.location();
     if (place.inWorld(origin.world() == null ? null : origin.world().uid())) {
       double dx = place.x - origin.x();
       double dz = place.z - origin.z();
-      element.lore(TextFormat.YELLOW + DiscoverySixthSense.compassDirection(dx, dz) + " " + TextFormat.GRAY + Math.round(Math.sqrt(dx * dx + dz * dz)));
+      String direction = DiscoverySixthSense.compassDirection(dx, dz);
+      long blocks = Math.round(Math.sqrt(dx * dx + dz * dz));
+      element.lore(TextFormat.YELLOW + direction + " " + TextFormat.GRAY + blocks).value(direction + " " + blocks);
     } else {
-      element.lore(TextFormat.GRAY + Text.key("adapt.tool.discovery.explorers_atlas.elsewhere").with("world", place.worldName).resolve());
+      String elsewhere = Text.key("adapt.tool.discovery.explorers_atlas.elsewhere").with("world", place.worldName).resolve();
+      element.lore(TextFormat.GRAY + elsewhere).value(elsewhere);
     }
     if (place.kind == AtlasRecord.Kind.STRUCTURE) {
       element.lore(place.looted
@@ -201,8 +210,7 @@ final class AtlasGui {
     if (pinned) {
       element.lore(TextFormat.LIGHT_PURPLE + Text.key("adapt.tool.discovery.explorers_atlas.pinned").resolve());
     }
-    element.role(MenuRole.ACTION)
-        .label(ClickKind.LEFT, (pinned ? Text.key("adapt.tool.discovery.explorers_atlas.unpin") : Text.key("adapt.tool.discovery.explorers_atlas.pin")).resolve())
+    element.label(ClickKind.LEFT, (pinned ? Text.key("adapt.tool.discovery.explorers_atlas.unpin") : Text.key("adapt.tool.discovery.explorers_atlas.pin")).resolve())
         .on(ClickKind.LEFT, (MenuClick e) -> {
           omniscience.togglePin(player, place.id);
           open(omniscience, player, level, record, page);
@@ -229,6 +237,21 @@ final class AtlasGui {
           });
     }
     return element;
+  }
+
+  /** The heading an entry sits under: the search find, then pins, then its own kind. */
+  static Text section(AtlasRecord.Place place, boolean pinned) {
+    if (place.kind == AtlasRecord.Kind.LEAD) {
+      return Text.key("adapt.tool.discovery.explorers_atlas.lead");
+    }
+    if (pinned) {
+      return Text.key("adapt.tool.discovery.explorers_atlas.pinned");
+    }
+    return switch (place.kind) {
+      case WAYPOINT -> Text.key("adapt.tool.discovery.explorers_atlas.section_waypoints");
+      case STRUCTURE -> Text.key("adapt.tool.discovery.explorers_atlas.section_structures");
+      default -> Text.key("adapt.tool.discovery.explorers_atlas.section_biomes");
+    };
   }
 
   private static Id material(AtlasRecord.Place place) {

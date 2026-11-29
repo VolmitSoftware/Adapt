@@ -24,6 +24,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -199,8 +200,8 @@ public class SkillHunter extends SimpleSkill<SkillHunter.Config> {
     kill.award(p, xpAmount, mob);
   }
 
-  private void bossCelebration(Loc center) {
-    timeline(center)
+  private void bossCelebration(PlayerRef cause, Loc center) {
+    timeline(center, FxKind.AESTHETIC, cause)
         .duration(12)
         .priority(FxPriority.TRANSITION)
         .cullRadius(48)
@@ -244,7 +245,7 @@ public class SkillHunter extends SimpleSkill<SkillHunter.Config> {
       }
       if (BOSSES.contains(type)) {
         addStat(p, "hunter.boss.kills", 1);
-        bossCelebration(victim.location().add(0, 1.0D, 0));
+        bossCelebration(p, victim.location().add(0, 1.0D, 0));
       }
     });
   }

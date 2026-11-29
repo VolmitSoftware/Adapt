@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.RunsWithoutLearnedAdaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -231,7 +232,7 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
 
       if (hand.amount() < blocks.size()) {
         p.sendMessage(TextFormat.GRAY + "[" + TextFormat.DARK_RED + "Adapt" + TextFormat.GRAY + "]: " + TextFormat.RED + Text.key("adapt.architect.placement.requirement").withMarkup("count", TextFormat.GREEN + String.valueOf(blocks.size()) + TextFormat.RED).resolve());
-        fx(p.location(), FxPriority.TRANSITION).sound(Sounds.BLOCK_DISPENSER_FAIL, 0.4f, 1.0f);
+        fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_DISPENSER_FAIL, 0.4f, 1.0f);
         return;
       }
 
@@ -274,7 +275,7 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
       addStat(p, "architect.placement.blocks-placed", result.placed());
       Mutations.landed(this, p);
       WreckingHand.site(p, result.blocks());
-      fx(placed.location().add(0.5, 0.5, 0.5), FxPriority.GAMEPLAY)
+      fx(placed.location().add(0.5, 0.5, 0.5), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
           .dustRing(0.8D, 16, 1.0F)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_PLACE, 0.5f, 1.2f + Math.min(0.6f, result.placed() * 0.05f));
     });
@@ -535,11 +536,11 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
         PreviewKey key = PreviewKey.of(transposedBlock);
         activePreviews.add(key);
         if (!ensurePreviewDisplay(id, key, b.state())) {
-          fx(transposedBlock.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL)
+          fx(transposedBlock.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL, FxKind.FUNCTIONAL, p)
               .dustRing(0.55D, 8, 0.6F);
         }
       } else {
-        fx(transposedBlock.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL)
+        fx(transposedBlock.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL, FxKind.FUNCTIONAL, p)
             .dustRing(0.55D, 8, 0.6F);
       }
     }

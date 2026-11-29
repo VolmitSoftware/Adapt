@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -247,7 +248,7 @@ public final class PackOfIron extends Signature<PackOfIron.Config> {
         AdaptApi.scheduler().runEntity(golem, () -> GolemancyRuntime.brain(golem).ifPresent((GolemBrain brain) -> brain.command(target, until)));
       }
     }
-    fx(target != null ? target.location().add(0, target.height(), 0) : at, FxPriority.GAMEPLAY).burst(Particles.CRIT, 8, 0.4D);
+    fx(target != null ? target.location().add(0, target.height(), 0) : at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 8, 0.4D);
     return Outcome.INSTANT;
   }
 

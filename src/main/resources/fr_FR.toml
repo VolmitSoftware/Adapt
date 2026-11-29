@@ -4471,7 +4471,11 @@ channels_clear = "Effacer les canaux"
 back = "Retour"
 take = "Cliquez pour prendre"
 more_carried = "+{count} de plus"
-stats = "Statistiques"
+cores = "Cœurs"
+runes = "Runes"
+carried = "Objets portés"
+equipment = "Équipement"
+carried_count = "Porte : {count}"
 kills = "Éliminations : {value}"
 damage = "Dégâts infligés : {value}"
 tasks = "Tâches accomplies : {value}"
@@ -4625,6 +4629,7 @@ refused_aspect = "Les runes de {aspect} ne vont pas dans un Treillis d'Os"
 duplicate = "Votre Treillis d'Os a déjà une rune de {aspect}"
 no_slot = "Votre Treillis d'Os n'a aucun emplacement libre"
 time_left = "encore {seconds} s"
+no_expiry = "Sans expiration"
 
 [adapt.golemancy.guardian_core]
 name = "Noyau de Gardien"
@@ -4923,6 +4928,8 @@ area = "Zone {axis} : de {min} à {max}"
 area_lore = "Clic gauche : agrandir, clic droit : réduire"
 area_cap = "Rayon maximal : {radius}"
 area_shift = "Maj + clic : modifier de {step}"
+area_heading = "Zone"
+filter_heading = "Filtre"
 priority = "Priorité : {priority}"
 redstone = "Redstone : {mode}"
 redstone_ignore = "Ignorée"
@@ -5821,7 +5828,7 @@ lore = ["Clic droit sur un bloc pour récupérer une pile", "Réapprovisionnemen
 
 [adapt.rift.ender_taglock]
 name = "Verrouillage Dimensionnel"
-item_name = "Perle de l'Ender Verrouillée"
+item_name = "Balise de l'Ender"
 target = "Cible : {target}"
 throw = "Clic droit pour lancer"
 description = "Faites un clic gauche en vous accroupissant sur une entité avec une perle de l'Ender pour la lier, puis lancez la perle marquée pour téléporter uniquement cette cible. Le lanceur n'est jamais téléporté."
@@ -6312,9 +6319,15 @@ contents = "Contient {experience} Expérience en {skill}"
 use = "Clic droit pour obtenir cette expérience"
 
 [adapt.snippets.effects]
-enabled = "Les effets visuels d'Adapt sont désormais visibles pour vous."
-disabled = "Les effets visuels d'Adapt sont désormais masqués pour vous."
+enabled = "Les effets esthétiques de vos capacités sont activés."
+disabled = "Les effets esthétiques de vos capacités sont désactivés."
+locked = "Le serveur définit les effets esthétiques pour tout le monde."
 invalid_state = "État invalide. Utilisez enabled=true, enabled=false, ou omettez-le pour basculer."
+
+[adapt.snippets.theme]
+dark = "Le livre d'Adapt est sur papier sombre."
+light = "Le livre d'Adapt est sur papier clair."
+locked = "Le serveur fixe le papier pour tout le monde."
 
 [adapt.snippets.xp]
 inspired = "Inspiré ! Bonus de nouvelle activité"
@@ -6686,15 +6699,15 @@ lore = ["de tous les dégâts attribués convertis en santé", "de santé max re
 
 [adapt.tragoul.skeletal_servant]
 name = "Serviteur Squelettique"
-description = "Accroupissez-vous et faites un clic droit avec des os pour relever des serviteurs squelettiques temporaires, à raison d'un serviteur actif par niveau ! Les serviteurs apparaissent avec un équipement aléatoire adapté à votre niveau, héritent de vos autres compétences de Trag'Oul et traquent votre cible : ce que vous frappez, ou ce qui vous a frappé en dernier. Invoquer au plafond recycle votre serviteur le plus ancien. Consomme des os à l'invocation, en quantité réduite aux niveaux supérieurs."
-lore1 = "S'accroupir + Clic droit avec des os en main pour invoquer un serviteur"
+description = "Accroupis-toi et fais un clic droit avec des os pour relever des serviteurs squelettes, un serviteur vivant par niveau ! Chacun prend le rôle de son emplacement d'équipement : un Garde à l'épée et au bouclier qui reste près de toi, un Archer qui garde ses distances, ou un Berserker à la hache qui frappe fort et poursuit loin. Accroupis-toi et fais un clic droit sur un serviteur avec un os pour passer son emplacement au rôle suivant. Les serviteurs durent jusqu'à 2 minutes et n'expirent plus jamais dès le niveau 3 ; la durée au-delà de 2 minutes devient des dégâts. Ils héritent de tes autres avantages de Tragoul et chassent ta cible : ce que tu frappes, ou ce qui t'a frappé en dernier. Invoquer à la limite recycle ton plus ancien serviteur. Consomme des os à l'invocation, moins aux niveaux élevés."
+lore1 = "Accroupi + clic droit avec des os pour invoquer ; sur un serviteur, change son rôle"
 lore2 = "Durée de vie du serviteur"
 lore3 = "Os consommés par invocation"
 lore4 = "Temps de recharge d'invocation"
 lore5 = "Serviteurs actifs max"
-lore6 = "Les serviteurs s'équipent selon votre niveau, héritent de vos compétences de Trag'Oul et traquent vos cibles ou vos assaillants"
+lore6 = "Dégâts des serviteurs grâce à la durée au-delà de 2 minutes"
 lore7 = "Santé max perdue par serviteur actif"
-lore = ["S'accroupir + Clic droit avec des os en main pour invoquer un serviteur", "Durée de vie du serviteur", "Os consommés par invocation", "Temps de recharge d'invocation", "Serviteurs actifs max", "Les serviteurs s'équipent selon votre niveau, héritent de vos compétences de Trag'Oul et traquent vos cibles ou vos assaillants", "Santé max perdue par serviteur actif"]
+lore = ["Accroupi + clic droit avec des os pour invoquer ; sur un serviteur, change son rôle", "Durée de vie du serviteur", "Os consommés par invocation", "Temps de recharge d'invocation", "Serviteurs actifs max", "Dégâts des serviteurs grâce à la durée au-delà de 2 minutes", "Santé max perdue par serviteur actif"]
 
 [adapt.tragoul.marrow_armor]
 name = "Armure de Moelle"
@@ -6896,7 +6909,9 @@ sound_to_play = "Son à jouer"
 strength_of_the_boost = "Multiplicateur d'EXP additif de -0.99 à 999"
 summon_a_particle_at_your_location_for_testing = "Faire apparaître une particule à votre position pour tester !"
 target_player_defaults_to_you = "Joueur cible, vous-même par défaut"
-toggle_adapt_effect_visibility_for_yourself = "Basculer la visibilité des effets d'Adapt pour vous-même"
+toggle_aesthetic_effects = "Activer ou désactiver les effets esthétiques de vos capacités"
+theme = "Afficher le livre d'Adapt sur papier clair ou sombre"
+theme_tone = "light ou dark, à omettre pour basculer"
 toggle_debug_mode_reveals_every_skill_and_adaptation_and_makes_learning_free_and_uncapped = "Basculer le mode débogage : révèle toutes les Compétences et Adaptations et rend l'apprentissage gratuit et sans limite"
 toggle_verbose_mode = "Basculer le mode verbeux"
 top_results_to_print = "Nombre de premiers résultats à afficher"
@@ -7949,6 +7964,10 @@ off = "Désactivé"
 on = "Activé"
 quarter = "Quart de la limite débloquée"
 skill_enabled = "Adaptations de compétence activées"
+aesthetic_effects = "Effets esthétiques"
+dark_mode = "Mode sombre"
+light = "Clair"
+dark = "Sombre"
 
 [adapt.ranged.preferences]
 all = "Tous autorisés"
@@ -8282,6 +8301,14 @@ stance = "Comportement du serviteur"
 targets = "Types de cibles éligibles"
 undead = "Morts-vivants uniquement"
 warm = "Du rouge au jaune"
+slot_1 = "Serviteur 1"
+slot_2 = "Serviteur 2"
+slot_3 = "Serviteur 3"
+slot_4 = "Serviteur 4"
+slot_5 = "Serviteur 5"
+guard = "Garde"
+bowman = "Archer"
+berserker = "Berserker"
 
 [adapt.unarmed.preferences]
 airborne_only = "Claquement de mains en plein vol requis"
@@ -8572,7 +8599,11 @@ description = ["Millisecondes pendant lesquelles les notifications de niveau de 
 
 [adapt.config.fields.core.progressionSoundsEnabled]
 label = "Sons de progression activés"
-description = ["Joue les sons liés à la progression de niveau de compétence et de niveau de maître.", "Effet : désactivez-le pour couper les sons de progression sans couper les sons de gameplay des adaptations ; effects.soundsEnabled et la préférence d'effets du joueur restent des conditions globales supplémentaires."]
+description = ["Joue les sons liés à la progression de niveau de compétence et de niveau de maître, ainsi qu'à l'apprentissage des adaptations.", "Effet : désactivez-le pour couper les sons de progression sans couper les sons de gameplay des adaptations ; la préférence d'effets esthétiques du joueur les coupe aussi pour ce joueur."]
+
+[adapt.config.fields.core.progressionParticlesEnabled]
+label = "Particules de progression activées"
+description = ["Affiche les particules des montées de niveau de compétence et de l'apprentissage des adaptations.", "Effet : désactivez-le pour que les montées de niveau et l'apprentissage restent sans particules ; l'explosion est de toute façon discrète, et la préférence d'effets esthétiques du joueur la masque aussi."]
 
 [adapt.config.fields.core.unlearnAllButton]
 label = "Bouton Tout désapprendre"
@@ -8610,17 +8641,49 @@ description = ["Nom de registre de compétence vers les noms de registre ordonn�
 label = "Afficher les compétences inactives"
 description = ["Affiche en grisé sur la page des compétences les compétences qu'un joueur n'a pas commencées et les emplacements des compétences fusionnées dans une mutation.", "Effet : false les masque sur la page native du client et dans le GUI des compétences, et les compétences restantes se resserrent dans le même ordre."]
 
+[adapt.config.fields.core.gui.darkModePreference]
+label = "Préférence du mode sombre"
+description = ["Valeur par défaut et choix autorisés de la préférence de mode sombre du joueur : LIGHT ou DARK.", "Effet : DARK dessine le livre sur papier sombre dans les écrans et le HUD du mod client et dans les pages et le HUD d'angle du pack de ressources. Les menus de coffre gardent l'apparence du client. Avec playerEditable à false, chaque joueur reste sur defaultValue."]
+
+[adapt.config.fields.core.gui.darkModePreference.playerEditable]
+label = "Modifiable par le joueur"
+description = ["Permet aux joueurs de choisir une valeur autorisée débloquée.", "Effet : false impose la valeur par défaut du serveur sans supprimer les choix enregistrés des joueurs."]
+
+[adapt.config.fields.core.gui.darkModePreference.defaultValue]
+label = "Valeur par défaut"
+description = ["Valeur par défaut de la préférence, sous son nom enregistré en majuscules.", "Effet : s'applique lorsqu'elle est verrouillée ou qu'un choix enregistré n'est pas disponible ; les conditions de niveau s'appliquent toujours."]
+
+[adapt.config.fields.core.gui.darkModePreference.allowedValues]
+label = "Valeurs autorisées"
+description = ["Valeurs de préférence autorisées par le serveur.", "Effet : seules les valeurs listées peuvent être sélectionnées ; la valeur par défaut doit en faire partie."]
+
 [adapt.config.fields.core.effects]
 label = "Effets"
 description = ["Contrôle le paramètre « Effets » dans la section core.effects."]
 
-[adapt.config.fields.core.effects.particlesEnabled]
-label = "Particules activées"
-description = ["Contrôle le paramètre « Particules activées » dans la section core.effects.particlesEnabled."]
+[adapt.config.fields.core.effects.aestheticParticles]
+label = "Particules esthétiques"
+description = ["Affiche les particules esthétiques des compétences et des adaptations : traînées, scintillements, auras et explosions de célébration.", "Effet : false les masque pour tout le monde. Les particules fonctionnelles comme les pings, les marqueurs de portée et les signaux d'avertissement s'affichent toujours. Rechargeable à chaud."]
 
-[adapt.config.fields.core.effects.soundsEnabled]
-label = "Sons activés"
-description = ["Contrôle le paramètre « Sons activés » dans la section core.effects.soundsEnabled."]
+[adapt.config.fields.core.effects.aestheticSounds]
+label = "Sons esthétiques"
+description = ["Joue les sons esthétiques des compétences et des adaptations, ainsi que les sons de clic des menus.", "Effet : false les coupe pour tout le monde. Les sons fonctionnels comme les avertissements et les signaux de disponibilité sont toujours joués. Rechargeable à chaud."]
+
+[adapt.config.fields.core.effects.aestheticPreference]
+label = "Préférence d'effets esthétiques"
+description = ["Valeur par défaut et choix autorisés de la préférence d'effets esthétiques du joueur.", "Effet : préférence désactivée, les particules et sons esthétiques des propres compétences et adaptations de ce joueur, montées de niveau comprises, ne sont envoyés à personne. playerEditable à false maintient chaque joueur sur defaultValue."]
+
+[adapt.config.fields.core.effects.aestheticPreference.playerEditable]
+label = "Modifiable par le joueur"
+description = ["Permet aux joueurs de choisir une valeur autorisée débloquée.", "Effet : false impose la valeur par défaut du serveur sans supprimer les choix enregistrés des joueurs."]
+
+[adapt.config.fields.core.effects.aestheticPreference.defaultValue]
+label = "Valeur par défaut"
+description = ["Valeur par défaut de la préférence, sous son nom enregistré en majuscules.", "Effet : s'applique lorsqu'elle est verrouillée ou qu'un choix enregistré n'est pas disponible ; les conditions de niveau s'appliquent toujours."]
+
+[adapt.config.fields.core.effects.aestheticPreference.allowedValues]
+label = "Valeurs autorisées"
+description = ["Valeurs de préférence autorisées par le serveur.", "Effet : seules les valeurs listées peuvent être sélectionnées ; la valeur par défaut doit en faire partie."]
 
 [adapt.config.fields.core.effects.adaptationParticleOverrides]
 label = "Remplacements de particules des adaptations"
@@ -32458,10 +32521,6 @@ description = ["Remplace le serviteur vivant le plus ancien lors d'une invocatio
 label = "Fenêtre de menace du joueur (ms)"
 description = ["Fenêtre en millisecondes pendant laquelle l'entité que le propriétaire a touchée en dernier ou qui l'a touché reste la cible prioritaire de la meute.", "Effet : des valeurs plus élevées laissent les serviteurs traquer plus longtemps la cible marquée après le dernier événement de combat."]
 
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.gearChancePerPiece]
-label = "Chance d'équipement par pièce"
-description = ["Chance que chaque pièce d'armure soit équipée sur un serviteur fraîchement invoqué.", "Effet : des valeurs plus élevées produisent des serviteurs plus lourdement armés."]
-
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceBase]
 label = "Chance d'enchantement de base"
 description = ["Chance de base qu'une pièce équipée reçoive un enchantement aux paliers d'équipement moyens.", "Effet : des valeurs plus élevées enchantent plus souvent l'équipement des serviteurs avant la mise à l'échelle par niveau."]
@@ -32469,10 +32528,6 @@ description = ["Chance de base qu'une pièce équipée reçoive un enchantement 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceFactor]
 label = "Facteur de chance d'enchantement"
 description = ["Chance d'enchantement supplémentaire accordée au niveau maximal.", "Effet : des valeurs plus élevées font apparaître plus souvent les serviteurs de haut niveau avec un équipement enchanté."]
-
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowChance]
-label = "Chance d'arc"
-description = ["Chance qu'un serviteur apparaisse avec un arc au lieu d'une épée.", "Effet : des valeurs plus élevées produisent plus de serviteurs à distance."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthBonusPerLevel]
 label = "Bonus de santé par niveau"
@@ -32521,6 +32576,78 @@ description = ["Fraction ajoutée à la durée de vie des serviteurs par niveau 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.golemancyDurationBonusMax]
 label = "Bonus de durée de Golémancie max."
 description = ["Durée de vie supplémentaire maximale des serviteurs que les niveaux de compétence Golémancie peuvent ajouter, en fraction. 0.5 correspond à 50% de plus.", "Effet : des valeurs plus élevées relèvent le plafond de durée de vie pour les golémanciens de haut niveau."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.lifetimeCeilingTicks]
+label = "Plafond de durée en ticks"
+description = ["Durée maximale d'un serviteur en ticks ; 2400 correspond à 2 minutes. La durée accordée au-delà n'est pas ajoutée comme temps mais devient des dégâts supplémentaires du serviteur.", "Effet : des valeurs plus élevées font durer plus longtemps les serviteurs temporaires avant que la durée en trop ne devienne des dégâts."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.permanentAtLevel]
+label = "Permanent à partir du niveau"
+description = ["Niveau de l'adaptation à partir duquel les serviteurs invoqués n'expirent jamais ; 0 garde tous les serviteurs temporaires.", "Effet : des valeurs plus basses rendent les serviteurs permanents plus tôt."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.damageBonusPerExtraTenSeconds]
+label = "Bonus de dégâts par 10 secondes en plus"
+description = ["Dégâts supplémentaires du serviteur par tranche de 10 secondes de durée au-delà du plafond, en fraction. 0.015 vaut 1,5 % de dégâts en plus par 10 secondes.", "Effet : des valeurs plus élevées font frapper plus fort les niveaux et la durée de Golémancie au-delà du plafond."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardHealthMultiplier]
+label = "Garde : multiplicateur de santé"
+description = ["Santé maximale d'un Garde en multiple de celle d'un serviteur ordinaire.", "Effet : des valeurs plus élevées rendent les gardes à l'épée et au bouclier plus durs à tuer."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardDamageMultiplier]
+label = "Garde : multiplicateur de dégâts"
+description = ["Dégâts de mêlée d'un Garde en multiple de ceux d'un serviteur ordinaire.", "Effet : des valeurs plus élevées font frapper les gardes plus fort."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardArmorChance]
+label = "Garde : chance d'armure"
+description = ["Chance que chaque emplacement d'armure d'un nouveau Garde porte une pièce, 0-1.", "Effet : des valeurs plus élevées protègent davantage les gardes."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardFrontBlockFraction]
+label = "Garde : part bloquée de face"
+description = ["Part d'un coup venant de moins de 60 degrés devant un Garde que son bouclier arrête, 0-1.", "Effet : des valeurs plus élevées font mieux encaisser aux gardes les attaques qu'ils affrontent."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardLeashRadius]
+label = "Garde : rayon de laisse"
+description = ["Blocs dont un Garde peut s'éloigner de son maître avant de lâcher sa cible et de revenir ; 0 laisse les gardes errer.", "Effet : des valeurs plus basses gardent les gardes plus près de leur maître."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanHealthMultiplier]
+label = "Archer : multiplicateur de santé"
+description = ["Santé maximale d'un Archer en multiple de celle d'un serviteur ordinaire.", "Effet : des valeurs plus élevées rendent les archers plus durs à tuer."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArrowDamageMultiplier]
+label = "Archer : multiplicateur de dégâts des flèches"
+description = ["Dégâts des flèches d'un Archer en multiple de ceux d'un serviteur archer ordinaire.", "Effet : des valeurs plus élevées font tirer les archers plus fort."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArmorChance]
+label = "Archer : chance d'armure"
+description = ["Chance que chaque emplacement d'armure d'un nouvel Archer porte une pièce, 0-1.", "Effet : des valeurs plus élevées protègent davantage les archers."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanRetreatDistance]
+label = "Archer : distance de repli"
+description = ["Blocs en deçà desquels un Archer recule devant sa cible ; 0 fait tenir leur position aux archers.", "Effet : des valeurs plus élevées font garder plus de distance aux archers."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerHealthMultiplier]
+label = "Berserker : multiplicateur de santé"
+description = ["Santé maximale d'un Berserker en multiple de celle d'un serviteur ordinaire.", "Effet : des valeurs plus élevées rendent les berserkers plus durs à tuer."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerDamageMultiplier]
+label = "Berserker : multiplicateur de dégâts"
+description = ["Dégâts de mêlée d'un Berserker en multiple de ceux d'un serviteur ordinaire, en plus des dégâts supérieurs de la hache.", "Effet : des valeurs plus élevées font frapper les berserkers plus fort."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerArmorChance]
+label = "Berserker : chance d'armure"
+description = ["Chance que chaque emplacement d'armure d'un nouveau Berserker porte une pièce, 0-1.", "Effet : des valeurs plus élevées protègent davantage les berserkers."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerSpeedMultiplier]
+label = "Berserker : multiplicateur de vitesse"
+description = ["Vitesse de déplacement d'un Berserker en multiple de celle d'un squelette ordinaire.", "Effet : des valeurs plus élevées font approcher les berserkers plus vite."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerChaseMultiplier]
+label = "Berserker : multiplicateur de poursuite"
+description = ["Rayon de recherche et portée de suivi d'un Berserker en multiple de ceux d'un serviteur ordinaire, la recherche restant limitée à 24 blocs.", "Effet : des valeurs plus élevées font poursuivre les cibles plus loin aux berserkers."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerFollowUpFraction]
+label = "Berserker : part du second coup"
+description = ["Part d'un coup réussi du Berserker qui frappe à nouveau une demi-attaque plus tard, 0-1 ; 0 désactive le second coup.", "Effet : des valeurs plus élevées augmentent les dégâts par seconde des berserkers."]
 
 [adapt.config.fields.adaptations.tragoul.soul_siphon.playerPreferences]
 label = "Préférences du joueur"
@@ -35517,6 +35644,8 @@ untrackable = "Impossible à traquer"
 hungry = "Trop faim"
 empty = "Rien de suivi pour l'instant"
 menu = "Espèces suivies"
+tracked = "Traque"
+track = "Traquer"
 
 [adapt.upgrade.tragoul.crimson_tide]
 name = "Marée Écarlate"
@@ -35653,6 +35782,7 @@ waystones_full = "Les {max} pierres de passage sont posées"
 remove = "Retirer"
 harvests_here = "Les récoltes arrivent ici"
 harvests_ender = "Les récoltes vont dans votre coffre de l'Ender"
+here_short = "Ici"
 
 [adapt.tool.rift.eye]
 name = "Œil de Faille"
@@ -35893,10 +36023,13 @@ name = "Livre runique"
 
 [adapt.tool.crafting.artisans_ledger]
 name = "Registre de l'artisan"
-filled = "{pages} pages remplies"
 empty = "Page vide"
 missing = "Il manque : {items}"
 unknown = "Aucune recette que vous pouvez fabriquer"
+
+[adapt.tool.crafting.artisans_ledger.filled]
+one = "{pages} page remplie"
+other = "{pages} pages remplies"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "Main Arcanique"
@@ -36020,6 +36153,9 @@ waypoints_full = "Points de repère pleins ({max})"
 pins_full = "Épingles pleines ({max})"
 make_waystone = "Créer une pierre de passage"
 remove_waystone = "Retirer la pierre de passage"
+section_waypoints = "Points de repère"
+section_structures = "Structures"
+section_biomes = "Biomes"
 
 [adapt.upgrade.taming.alpha]
 name = "Alpha"
@@ -36060,6 +36196,8 @@ role_guard_owner = "Te protéger"
 role_guard_spot = "Garder cet endroit"
 role_fetch = "Rapporter"
 cannot_build = "Tu ne peux pas construire ici"
+pets = "Animaux"
+next_order = "Ordre suivant"
 
 [adapt.upgrade.golemancy.grand_overseer]
 name = "Grand Surveillant"
@@ -36348,7 +36486,7 @@ settings = "Paramètres"
 reset = "Réinitialiser"
 tools = "Outils"
 mutate = "Muter"
-unmutate = "Séparer"
+unmutate = "Annuler la mutation"
 skill_switch = "Adaptations de la compétence activées"
 on = "Activé"
 off = "Désactivé"
@@ -36368,7 +36506,7 @@ gained = "Gagné"
 lost = "Perdu"
 confirm_learn = "Confirmer l'apprentissage"
 confirm_reset = "Confirmer la réinitialisation"
-confirm_split = "Confirmer la séparation"
+confirm_unmutate = "Confirmer l'annulation"
 confirm_mutate = "Confirmer la mutation"
 get_book = "Obtenir les menus en livre"
 

@@ -39,7 +39,7 @@ public final class NetherSkeletonHarvest {
   }
 
   /** Adds the bonus drops and plays the matching burst; returns whether a skull was added. */
-  public static boolean harvest(Adaptation<?> owner, EntityDeathEvent e, int bones, int coal, double skullChance) {
+  public static boolean harvest(Adaptation<?> owner, PlayerRef p, EntityDeathEvent e, int bones, int coal, double skullChance) {
     LivingRef skeleton = e.entity();
     ItemOps items = AdaptApi.platform().host().items();
     List<ItemRef> drops = e.drops();
@@ -51,7 +51,7 @@ public final class NetherSkeletonHarvest {
       skull = true;
     }
 
-    NetherWitherHarvest.harvestFx(owner, skeleton, skull);
+    NetherWitherHarvest.harvestFx(owner, p, skeleton, skull);
     return skull;
   }
 

@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -119,10 +120,10 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
 
     if (hits > 1) {
       AdaptApi.scheduler().runEntity(player, () -> rewardPiercingHitOwned(player, hits));
-      emitPierceSpark(target, arrow, hits);
+      emitPierceSpark(player, target, arrow, hits);
     }
     if (hits >= 3) {
-      fx(target, FxPriority.COMBAT)
+      fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, player)
           .column(Particles.ENCHANT, 8, 1.5D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F);
     }
@@ -156,7 +157,7 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
     }
   }
 
-  private void emitPierceSpark(LivingRef target, ProjectileRef arrow, int hits) {
+  private void emitPierceSpark(PlayerRef player, LivingRef target, ProjectileRef arrow, int hits) {
     Loc center = target.location().add(0, target.height() * 0.5D, 0);
     Vec3 velocity = arrow.velocity();
     float pitch = 1.0F + (Math.min(hits, 5) * 0.12F);
@@ -164,13 +165,13 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
       Vec3 offset = velocity.normalize().multiply(0.6D);
       Loc entry = center.add(offset.multiply(-1D));
       Loc exit = center.add(offset);
-      fx(entry, FxPriority.COMBAT)
+      fx(entry, FxPriority.COMBAT, FxKind.AESTHETIC, player)
           .line(Particles.CRIT, exit.x(), exit.y(), exit.z(), 6)
           .dustBurst(WHITE, 4, 0.2D, 0.4F)
           .sound(Sounds.ENTITY_ARROW_HIT, 0.8F, pitch);
       return;
     }
-    fx(center, FxPriority.COMBAT)
+    fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .burst(Particles.CRIT, 6, 0.25D)
         .dustBurst(WHITE, 4, 0.2D, 0.4F)
         .sound(Sounds.ENTITY_ARROW_HIT, 0.8F, pitch);

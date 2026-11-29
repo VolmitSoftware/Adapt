@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -144,13 +145,13 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
 
   private void transformFx(PlayerRef p, boolean toElytra) {
     if (toElytra) {
-      fx(p, FxPriority.TRANSITION)
+      fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .column(Particles.WAX_ON, 10, 1.8D)
           .burst(Particles.END_ROD, 3, 0.2D)
           .chord(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1.0F, 0.77F, Sounds.ENTITY_IRON_GOLEM_STEP, 0.5F, 0.77F, Sounds.BLOCK_CONDUIT_ACTIVATE, 0.4F, 1.4F);
       return;
     }
-    fx(p, FxPriority.TRANSITION)
+    fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .column(Particles.WAX_ON, 10, 1.8D)
         .burst(Particles.END_ROD, 3, 0.2D)
         .chord(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1.0F, 0.77F, Sounds.BLOCK_BEEHIVE_SHEAR, 0.5F, 0.77F, Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.4F, 0.9F);
@@ -169,7 +170,7 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
         List<ItemRef> drops = multiarmor.explode(source);
 
         AdaptApi.scheduler().runEntity(p, () -> {
-          fx(p, FxPriority.TRANSITION)
+          fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
               .particle(Particles.itemCrack(source), 12, 0, 0.2D, 0, 0.3D, 0.05D)
               .burst(Particles.CRIT, 4, 0.3D)
               .chord(Sounds.ENTITY_IRON_GOLEM_DEATH, 0.25F, 0.77F, Sounds.BLOCK_ANVIL_DESTROY, 0.3F, 1.1F);
@@ -203,7 +204,7 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
 
           if (multiarmor.explode(cursor).size() >= getSlots(level) || multiarmor.explode(clicked).size() >= getSlots(level)) {
             e.setCancelled(true);
-            fx(player, FxPriority.TRANSITION)
+            fx(player, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
                 .particle(Particles.SMOKE, 3, 0, 1.0D, 0, 0.1D, 0.01D)
                 .sound(Sounds.BLOCK_BEACON_DEACTIVATE, 1.0F, 0.77F);
             return;
@@ -215,7 +216,7 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
             e.setCancelled(true);
             e.setCursor(AdaptApi.platform().host().items().empty());
             e.setCurrentItem(multiarmor.build(cursor, clicked));
-            fx(player, FxPriority.TRANSITION)
+            fx(player, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
                 .burst(Particles.END_ROD, 8, 0.4D)
                 .chord(Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 1.0F, 0.77F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.4F);
           }

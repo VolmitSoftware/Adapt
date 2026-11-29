@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.sword.effects;
 
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeEntity;
@@ -18,6 +19,8 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class DamagingBleedEffectVisualTest {
   private static final Id CRIMSON_ROOTS = Id.minecraft("crimson_roots");
@@ -29,12 +32,15 @@ class DamagingBleedEffectVisualTest {
   private TestPlatform platform;
   private TestAdapt adapt;
   private FakeWorld world;
+  private ContentComponent owner;
 
   @BeforeEach
   void start() {
     platform = TestPlatform.builder(data).build();
     adapt = TestAdapt.start(platform, List.of());
     world = platform.world();
+    owner = mock(ContentComponent.class);
+    when(owner.areParticlesEnabled()).thenReturn(true);
   }
 
   @AfterEach
@@ -47,7 +53,7 @@ class DamagingBleedEffectVisualTest {
     FakePlayer caster = new FakePlayer("Caster", new Loc(world, 0, 64, 0));
     FakeLiving target = new FakeLiving(Id.minecraft("zombie"), new Loc(world, 2.5D, 64D, 0.5D));
 
-    new DamagingBleedEffect(new DamagingBleedEffect.DamageContext(1.25D, target, caster)).start(CRIMSON_ROOTS, 3, 5);
+    new DamagingBleedEffect(new DamagingBleedEffect.DamageContext(1.25D, target, caster)).start(owner, CRIMSON_ROOTS, 3, 5);
 
     assertThat(platform.fx().blockBreaks()).isEmpty();
     platform.scheduler().advance(1);
@@ -78,7 +84,7 @@ class DamagingBleedEffectVisualTest {
   void visualBleedDealsNoDamage() {
     FakeLiving target = new FakeLiving(Id.minecraft("pig"), new Loc(world, 0.5D, 70D, 0.5D));
 
-    DamagingBleedEffect.startVisual(target, LARGE_FERN, 4, 5);
+    DamagingBleedEffect.startVisual(owner, null, target, LARGE_FERN, 4, 5);
     platform.scheduler().advance(60);
 
     assertThat(platform.fx().blockBreaks()).hasSize(4)
@@ -90,7 +96,7 @@ class DamagingBleedEffectVisualTest {
   void nonLivingTargetsBleedFromTheirFeetPosition() {
     FakeEntity target = new FakeEntity(Id.minecraft("armor_stand"), new Loc(world, 1.5D, 70.2D, 3.5D));
 
-    DamagingBleedEffect.startVisual(target, LARGE_FERN, 2, 5);
+    DamagingBleedEffect.startVisual(owner, null, target, LARGE_FERN, 2, 5);
     platform.scheduler().advance(20);
 
     assertThat(platform.fx().blockBreaks()).hasSize(2)
@@ -101,7 +107,7 @@ class DamagingBleedEffectVisualTest {
   void bleedStopsOnceTheTargetDies() {
     FakeLiving target = new FakeLiving(Id.minecraft("zombie"), new Loc(world, 0.5D, 64D, 0.5D));
 
-    DamagingBleedEffect.startVisual(target, LARGE_FERN, 10, 5);
+    DamagingBleedEffect.startVisual(owner, null, target, LARGE_FERN, 10, 5);
     platform.scheduler().advance(6);
     target.setDead(true);
     platform.scheduler().advance(60);

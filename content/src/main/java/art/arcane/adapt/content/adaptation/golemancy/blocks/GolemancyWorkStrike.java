@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.golemancy.blocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -192,7 +193,7 @@ public class GolemancyWorkStrike extends StrikeBlock<GolemancyWorkStrike.Config>
         center.world().dropItemNaturally(center.position(), drop);
       }
     }
-    fx(center, FxPriority.TRANSITION).particle(Particles.CRIT, 8, 0D, 0D, 0D, 0.3D, 0.05D);
+    fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, player).particle(Particles.CRIT, 8, 0D, 0D, 0D, 0.3D, 0.05D);
     return true;
   }
 

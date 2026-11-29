@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.integration.Integrations;
@@ -54,8 +55,8 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
 
   private static final long DOUBLE_TAP_MILLIS = 350L;
 
-  private final StealthSmoke smoke = new StealthSmoke((Loc center, double radius, int pulsesLeft) ->
-      fx(center, FxPriority.GAMEPLAY)
+  private final StealthSmoke smoke = new StealthSmoke((PlayerRef cause, Loc center, double radius, int pulsesLeft) ->
+      fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause)
           .particle(Particles.SMOKE, (int) Math.max(8, radius * 6), 0, 0, 0, radius * 0.55D, 0.01D)
           .particle(Particles.SQUID_INK, (int) Math.max(2, radius), 0, 0, 0, radius * 0.4D, 0.005D));
   private final Cooldowns decoyCooldowns = cooldowns();
@@ -68,8 +69,8 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
     swapCooldowns.mark(player.uuid(), getConfig().swapCooldownMillis);
     addStat(player, "stealth.phantom-decoy.swaps", 1);
     cue(player, MutationCue.BOON);
-    fx(from.add(0, 1.0D, 0), FxPriority.TRANSITION).burst(Particles.REVERSE_PORTAL, 10, 0.3D);
-    fx(to.add(0, 1.0D, 0), FxPriority.TRANSITION).burst(Particles.REVERSE_PORTAL, 10, 0.3D);
+    fx(from.add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 10, 0.3D);
+    fx(to.add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.REVERSE_PORTAL, 10, 0.3D);
   });
 
   public PhantomDecoy() {
@@ -234,7 +235,7 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
 
   private void landed(PlayerRef player, LivingRef target, Loc origin, Loc landing, int level, long cooldown) {
     stepCooldowns.mark(player.uuid(), cooldown);
-    smoke.release(origin.add(0, 1.0D, 0), getSmokeRadius(level), getConfig().stepSmokePulses);
+    smoke.release(player, origin.add(0, 1.0D, 0), getSmokeRadius(level), getConfig().stepSmokePulses);
     if (StealthExecution.isExecutable(player, target)) {
       for (Adaptation<?> upgrade : getSkill().getUpgrades()) {
         if (upgrade instanceof DeathMark mark) {
@@ -242,7 +243,7 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
         }
       }
     }
-    fx(landing.add(0, 1.0D, 0), FxPriority.TRANSITION).burst(Particles.SQUID_INK, 12, 0.35D);
+    fx(landing.add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.SQUID_INK, 12, 0.35D);
     addStat(player, "stealth.phantom-decoy.shadow-steps", 1);
     cue(player, MutationCue.FIGHT);
   }

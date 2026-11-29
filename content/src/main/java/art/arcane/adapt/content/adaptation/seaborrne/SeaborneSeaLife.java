@@ -5,6 +5,7 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -37,7 +38,7 @@ public final class SeaborneSeaLife {
   }
 
   /** Sends nearby dolphins charging at {@code victim} and turns nearby axolotls on it. */
-  public static void rally(Adaptation<?> owner, MobRef victim, double range, double dolphinStrength) {
+  public static void rally(Adaptation<?> owner, PlayerRef cause, MobRef victim, double range, double dolphinStrength) {
     Loc victimLocation = victim.location();
     int assisted = 0;
     for (EntityRef nearby : victimLocation.world().entitiesIn(Box.around(victimLocation.position(), range, range, range),
@@ -47,7 +48,7 @@ public final class SeaborneSeaLife {
       }
 
       if (DOLPHIN.equals(entity.type())) {
-        AdaptApi.scheduler().runEntity(entity, () -> chargeDolphin(owner, entity, victimLocation, dolphinStrength));
+        AdaptApi.scheduler().runEntity(entity, () -> chargeDolphin(owner, cause, entity, victimLocation, dolphinStrength));
       } else if (AXOLOTL.equals(entity.type())) {
         AdaptApi.scheduler().runEntity(entity, () -> {
           if (!victim.equals(entity.target())) {
@@ -64,7 +65,7 @@ public final class SeaborneSeaLife {
     }
   }
 
-  private static void chargeDolphin(Adaptation<?> owner, MobRef dolphin, Loc victimLocation, double dolphinStrength) {
+  private static void chargeDolphin(Adaptation<?> owner, PlayerRef cause, MobRef dolphin, Loc victimLocation, double dolphinStrength) {
     if (!dolphin.isValid() || !victimLocation.sameWorld(dolphin.location())) {
       return;
     }
@@ -74,7 +75,7 @@ public final class SeaborneSeaLife {
     }
     double strength = Math.max(0D, dolphinStrength);
     dolphin.setVelocity(dolphin.velocity().multiply(0.4D).add(toVictim.normalize().multiply(strength)));
-    Fx.now(owner, dolphin.location(), FxPriority.AMBIENT)
+    Fx.now(owner, dolphin.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, cause)
         .particle(Particles.BUBBLE, 4, 0D, 0.1D, 0D, 0.2D, 0.03D);
   }
 

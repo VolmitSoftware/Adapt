@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "minecraft:item/stick"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 100
+      },
+      "model": "adapt:item/first"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 101
+      },
+      "model": "adapt:item/second"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 102
+      },
+      "model": "minecraft:item/stick"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 200
+      },
+      "model": "example:item/wand"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 201
+      },
+      "model": "minecraft:item/stick"
+    }
+  ]
+}

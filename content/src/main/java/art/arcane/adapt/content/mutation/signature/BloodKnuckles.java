@@ -5,6 +5,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -111,7 +112,7 @@ public final class BloodKnuckles extends Signature<BloodKnuckles.Config> {
     if (healed <= 0D) {
       return Outcome.MISSED;
     }
-    fx(p.location().add(0D, 1D, 0D), FxPriority.COMBAT)
+    fx(p.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .burst(Particles.DAMAGE_INDICATOR, 10, 0.4D)
         .particle(Particles.HEART, 3, 0D, 0.4D, 0D, 0.3D, 0D)
         .chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.8F, 0.6F, Sounds.ENTITY_WITHER_HURT, 0.3F, 1.6F);
@@ -152,7 +153,7 @@ public final class BloodKnuckles extends Signature<BloodKnuckles.Config> {
       return;
     }
     budget.healed += healed;
-    fx(victim.location().add(0D, 1D, 0D), FxPriority.COMBAT)
+    fx(victim.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .line(Particles.DAMAGE_INDICATOR, p.location().x(), p.location().y() + 1D, p.location().z(), 4);
   }
 

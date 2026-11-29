@@ -34,6 +34,7 @@ import art.arcane.adapt.mod.command.ModCommandSource;
 import art.arcane.adapt.mod.event.HookCompat;
 import art.arcane.adapt.mod.event.world.WorldHooks;
 import art.arcane.adapt.mod.feature.ModFeatures;
+import art.arcane.adapt.mod.feature.ModPacks;
 import art.arcane.adapt.mod.feature.protection.ModProtectionProbePort;
 import art.arcane.adapt.mod.feature.recipe.ModMaterialValuePort;
 import art.arcane.adapt.mod.network.ModClientLink;
@@ -80,7 +81,7 @@ public final class AdaptModBootstrap {
     private final String loaderVersion;
     private final Path configDirectory;
     private final Predicate<String> modPresent;
-    private final AdaptCommands commands = AdaptCommands.withoutPack();
+    private final AdaptCommands commands = ModPacks.commands();
     private volatile AdaptCore core;
     private static final Object WORLD_DATA_OWNER = new Object();
     private volatile ModWorldDataPort worldData;
@@ -147,7 +148,9 @@ public final class AdaptModBootstrap {
             AdaptServer server = created.getAdaptServer();
             int skills = server == null ? 0 : server.getSkillRegistry().getAllSkills().size();
             AdaptCommands.registerPermissionDefaults(platform.permissions());
+            ModPacks.registerPermissionDefaults(platform.permissions());
             AdaptationListingHandler.initializeAdaptationListings();
+            ModPacks.start(created);
             AdaptLog.info("Adapt core started with " + skills + " skill(s): " + skillNames(created));
         } catch (RuntimeException | LinkageError failure) {
             ModPlatform.log().error("Adapt core failed to start", failure);
@@ -182,6 +185,7 @@ public final class AdaptModBootstrap {
         AdaptCore running = core;
         core = null;
         if (running != null) {
+            ModPacks.stop(running);
             running.stop();
         }
         AdaptPorts.uninstall(MarkupPort.class);

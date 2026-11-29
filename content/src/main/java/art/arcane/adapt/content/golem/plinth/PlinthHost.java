@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.golem.plinth;
 
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -17,9 +18,9 @@ public interface PlinthHost {
 
   Optional<PlinthCharge> chargeLevels(PlayerRef player, String adaptationId, int levels);
 
-  FxEmitter fx(Loc at, FxPriority priority);
+  FxEmitter fx(Loc at, FxPriority priority, FxKind kind, PlayerRef cause);
 
-  FxTimeline timeline(Loc at);
+  FxTimeline timeline(Loc at, FxKind kind, PlayerRef cause);
 
   void infused(PlayerRef player, Infusion infusion, Loc at);
 }

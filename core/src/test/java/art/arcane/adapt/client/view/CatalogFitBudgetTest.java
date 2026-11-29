@@ -47,8 +47,8 @@ class CatalogFitBudgetTest {
     budget.put("adaptationNameChars", 25);
     budget.put("preferences", 24);
     budget.put("ungroupedToggles", 19);
-    budget.put("choicePreferences", 4);
-    budget.put("adaptationRows", 13);
+    budget.put("choicePreferences", 7);
+    budget.put("adaptationRows", 15);
     budget.put("choices", 13);
     budget.put("preferenceGroups", 1);
     budget.put("groupEntries", 20);

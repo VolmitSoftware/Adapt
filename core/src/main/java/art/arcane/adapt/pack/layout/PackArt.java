@@ -50,6 +50,9 @@ public final class PackArt {
   public static final String CHECK = "ctl/check";
   public static final String CHECK_ON = "ctl/check_on";
   public static final String LOCK_OFF = "ctl/lock_off";
+  /** The dark mode switch on the skills page: the moon on a button, and on the gold face while dark mode is on. */
+  public static final String DARK_MODE = "ctl/dark";
+  public static final String DARK_MODE_ON = "ctl/dark_on";
   /** The wine wash over an armed button's slots, blinking every 6 ticks. */
   public static final String ARMED = "ctl/armed";
   /** The design's foot-bar faces ({@code ctl13/<control>}): 13 tall, so the foot scene under the hotbar row stays clear. */
@@ -67,6 +70,8 @@ public final class PackArt {
   public static final String SWAP_SPRITE = "adapt:gui/mark/swap";
   /** The icon id suffix of an icon's greyed copy. */
   public static final String DIM = PackManifest.DIM;
+  /** The icon id suffix of an icon's outlined copy for dark paper. */
+  public static final String DARK_ICON = PackManifest.DARK_ICON;
 
   public static final String BUTTON = "button";
   public static final String BUTTON_PRIMARY = "button_primary";
@@ -305,6 +310,8 @@ public final class PackArt {
     }
     items.add(art(CHECK));
     items.add(art(CHECK_ON));
+    items.add(art(DARK_MODE));
+    items.add(art(DARK_MODE_ON));
     for (String tab : TABS) {
       items.add(art(tab(tab, false)));
       items.add(art(tab(tab, true)));
@@ -398,7 +405,7 @@ public final class PackArt {
   /**
    * Every container y a label of {@code layout} can put a line top at: each label's lines, every centring of a label
    * of up to two lines, and labels that follow another's first line (a row's level beside its name) anywhere in the
-   * first half of a line below the label's top.
+   * first half of a line below the label's top; and the text lines of skinned chest pages ({@link SkinArt#textRows}).
    */
   public static List<Integer> textRows(PackLayout layout) {
     TreeSet<Integer> rows = new TreeSet<>();
@@ -417,6 +424,7 @@ public final class PackArt {
         card.text().values().forEach((TextSpec text) -> rows(rows, text));
       }
     }
+    rows.addAll(SkinArt.textRows());
     return new ArrayList<>(rows);
   }
 

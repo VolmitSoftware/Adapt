@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.MutationCue;
@@ -97,7 +98,7 @@ public class ApexPredator extends SkillUpgrade<ApexPredator.Config> {
     xpSilentOn(p, target, getConfig().xpPerRampedHit);
     cue(p, MutationCue.FIGHT);
     if (stacks >= cap) {
-      fx(target.location().add(0, target.height() * 0.5D, 0), FxPriority.COMBAT)
+      fx(target.location().add(0, target.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .dustBurst(APEX_RED, 10, 0.35D, 1.3F)
           .particle(Particles.CRIT, 6, 0, 0.25D, 0, 0.3D, 0.0D);
     }
@@ -131,7 +132,7 @@ public class ApexPredator extends SkillUpgrade<ApexPredator.Config> {
     }
     addStat(killer, "hunter.apex-predator.extra-rolls", 1);
     cue(killer, MutationCue.BOON);
-    fx(victim.location().add(0, victim.height() * 0.5D, 0), FxPriority.COMBAT)
+    fx(victim.location().add(0, victim.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, killer)
         .dustBurst(APEX_RED, 14, 0.6D, 1.4F)
         .particle(Particles.GLOW, 6, 0, 0.5D, 0, 0.4D, 0);
   }

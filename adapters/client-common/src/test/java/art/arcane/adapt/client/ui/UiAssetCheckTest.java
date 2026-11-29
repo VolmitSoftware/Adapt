@@ -24,6 +24,19 @@ class UiAssetCheckTest {
     }
 
     @Test
+    void skinArtMayCarrySlicesAndTheyAreChecked() {
+        assertEquals(List.of(), UiAssetCheck.problems(Map.of(
+                "skin/golemancy/page.png", FakeResources.png(32, 32),
+                "skin/golemancy/page.json", FakeResources.text("{\"border\": 10}"),
+                "skin/golemancy/well.png", FakeResources.png(18, 18))));
+        assertEquals(List.of("skin/golemancy/orphan.json: no matching PNG", "skin/golemancy/panel.json: border 6 leaves no centre in 12x12"),
+                UiAssetCheck.problems(Map.of(
+                        "skin/golemancy/panel.png", FakeResources.png(12, 12),
+                        "skin/golemancy/panel.json", FakeResources.text("{\"border\": 6}"),
+                        "skin/golemancy/orphan.json", FakeResources.text("{\"border\": 2}"))));
+    }
+
+    @Test
     void everyBrokenFileIsNamed() {
         List<String> problems = UiAssetCheck.problems(Map.of(
                 "skill/a.png", FakeResources.png(16, 24),
@@ -41,7 +54,7 @@ class UiAssetCheckTest {
                 "huge.png: texture larger than 1024 pixels: 2048x16",
                 "kit/button.png: missing kit/button.json",
                 "kit/orphan.json: no matching PNG",
-                "notes.txt: only PNG files, and JSON slices under kit/, belong here",
+                "notes.txt: only PNG files, and JSON slices under kit/ and skin/, belong here",
                 "skill/a.png: icon must be square, is 16x24",
                 "skill/b.png: icon size must be a power of two from 16 to 512, is 8",
                 "skill/c.png: not a PNG"), problems.stream().filter((String problem) -> !problem.startsWith("kit/tile.json")).toList());

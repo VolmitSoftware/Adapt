@@ -1,5 +1,6 @@
 package art.arcane.adapt.engine.asset;
 
+import art.arcane.adapt.engine.item.look.ItemLook;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
@@ -43,6 +44,12 @@ public interface AssetCatalog {
    * authored kit, by id.
    */
   List<Id> themes();
+
+  /**
+   * The item looks the addon bundles ship ({@code looks/<path>.json} with a 16x16 {@code textures/item/<path>.png}), in
+   * bundle order. Built-in looks are {@link art.arcane.adapt.util.common.misc.ItemLooks#LOOKS}.
+   */
+  List<ItemLook> itemLooks();
 
   AssetSubscription subscribe(AssetListener listener);
 }

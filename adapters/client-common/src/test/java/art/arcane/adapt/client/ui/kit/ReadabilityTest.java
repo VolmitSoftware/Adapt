@@ -17,12 +17,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Tooltips, field values and icons stay readable over whatever they are drawn on. */
 class ReadabilityTest {
-    private static final int TILE_BACKDROP = UiContrast.over(UiTheme.DEFAULT.tile(), UiTheme.DEFAULT.backdrop());
+    private static final int TILE_BACKDROP = UiContrast.over(UiTheme.LIGHT.tile(), UiTheme.LIGHT.backdrop());
 
     @Test
     void tooltipBackgroundsAreOpaque() {
         KitDraw draw = new KitDraw();
-        new Tooltip("Adaptation enabled", List.of("Current: Off")).render(draw, UiTheme.DEFAULT, 100, 100, 427, 240);
+        new Tooltip("Adaptation enabled", List.of("Current: Off")).render(draw, UiTheme.LIGHT, 100, 100, 427, 240);
         List<String> calls = draw.calls();
         int border = calls.indexOf(calls.stream().filter((String call) -> call.startsWith("gradient ")).findFirst().orElseThrow());
         List<String> body = calls.subList(0, border).stream().filter((String call) -> call.startsWith("fill ")).toList();
@@ -93,7 +93,7 @@ class ReadabilityTest {
 
     @Test
     void legacyInkKeepsTextContrastOnEveryPaperSurface() {
-        UiTheme theme = UiTheme.DEFAULT;
+        UiTheme theme = UiTheme.LIGHT;
         int[] papers = {theme.backdrop(), TILE_BACKDROP, theme.tooltip(), theme.surface(), theme.surfaceHover(), theme.surfacePressed(),
                 UiContrast.over(UiTome.HOVER, theme.backdrop())};
         for (int index = 0; index < theme.legacyColours().length; index++) {
@@ -113,7 +113,7 @@ class ReadabilityTest {
 
     @Test
     void edgesThatMarkAControlOrAStateReachGraphicContrastOnThePage() {
-        UiTheme theme = UiTheme.DEFAULT;
+        UiTheme theme = UiTheme.LIGHT;
         int page = theme.backdrop();
         int[] edges = {theme.surfaceBorder(), theme.focus(), theme.destructive(), UiRamp.PAGE[6], UiRamp.GOLD[1], UiRamp.GOLD[0],
                 UiRamp.MOSS[1], UiRamp.WINE[2], UiRamp.LEATHER[1], UiRamp.LEATHER[4]};
@@ -125,7 +125,7 @@ class ReadabilityTest {
 
     @Test
     void buttonLabelsReadOnEveryButtonFill() {
-        UiTheme theme = UiTheme.DEFAULT;
+        UiTheme theme = UiTheme.LIGHT;
         int[] fills = {UiRamp.PAGE[2], UiRamp.PAGE[3], UiRamp.PAGE[4], UiRamp.MOSS[3], UiRamp.MOSS[4], UiRamp.MOSS[5], UiRamp.WINE[4],
                 UiRamp.WINE[5], UiRamp.WINE[6]};
         for (int fill : fills) {

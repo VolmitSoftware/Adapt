@@ -7,6 +7,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -298,7 +299,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     if (cover != null) {
       double shielded = e.damage() * bestReduction;
       e.setDamage(Math.max(0, e.damage() - shielded));
-      shieldFx(victim);
+      shieldFx(victim, cover.owner);
       PlayerRef owner = cover.owner;
       if (!owner.uuid().equals(victim.uuid())) {
         AdaptApi.scheduler().runEntity(owner, () -> credit(owner, damager, shielded));
@@ -317,7 +318,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
       return;
     }
     e.setDamage(Math.max(0, e.damage() - shielded));
-    shieldFx(victim);
+    shieldFx(victim, victim);
     AdaptApi.scheduler().runEntity(victim, () -> {
       BlockingShields.wear(this, victim, cost);
       credit(victim, damager, shielded);
@@ -346,7 +347,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
       return;
     }
     stance.armed = true;
-    fx(p.location().add(0, 1.0D, 0), FxPriority.GAMEPLAY)
+    fx(p.location().add(0, 1.0D, 0), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
         .ring(Particles.CRIT, 0.8D, 10, 0)
         .sound(Sounds.ITEM_SHIELD_BLOCK, 0.4F, 1.6F);
   }
@@ -417,7 +418,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     addStat(p, "blocking.living-wall.walls-planted", 1);
     cue(p, MutationCue.WORK);
     lingering.put(id, linger(p));
-    fx(wall.center.add(0, 1.0D, 0), FxPriority.GAMEPLAY)
+    fx(wall.center.add(0, 1.0D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .burst(Particles.CRIT, 12, 0.8D)
         .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.7F, Sounds.BLOCK_ANVIL_PLACE, 0.4F, 1.4F);
     AdaptApi.scheduler().runEntity(p, () -> tick(p, wall), TICK_INTERVAL);
@@ -468,7 +469,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
       takenDown.put(Spot.of(block), wall.timerEndsAt);
       AdaptApi.scheduler().runAt(block.location(), () -> wallBlocks.remove(block, false));
     }
-    fx(wall.center.add(0, 1.0D, 0), FxPriority.GAMEPLAY)
+    fx(wall.center.add(0, 1.0D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, wall.owner)
         .burst(Particles.CRIT, 8, 0.6D)
         .sound(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.2F);
   }
@@ -538,8 +539,8 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     cue(p, MutationCue.FIGHT);
   }
 
-  private void shieldFx(PlayerRef victim) {
-    fx(victim.location().add(0, 1.0D, 0), FxPriority.COMBAT)
+  private void shieldFx(PlayerRef victim, PlayerRef cause) {
+    fx(victim.location().add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .burst(Particles.CRIT, 4, 0.2D)
         .sound(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 1.2F);
   }

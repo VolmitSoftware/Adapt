@@ -44,6 +44,11 @@ public interface FixturePlatform {
         throw new UnsupportedOperationException(name() + " cannot join in-process players");
     }
 
+    /** Runs one tick of a player {@link #spawnProbePlayer} joined, so its worn equipment applies as a client's would. */
+    default void tickProbePlayer(PlayerRef player) {
+        throw new UnsupportedOperationException(name() + " cannot join in-process players");
+    }
+
     /** Disconnects a player {@link #spawnProbePlayer} joined. */
     default void removeProbePlayer(PlayerRef player) {
         throw new UnsupportedOperationException(name() + " cannot join in-process players");

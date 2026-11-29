@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -131,7 +132,8 @@ public class RangedFloaters extends SimpleAdaptation<RangedFloaters.Config> {
     RangedSnares.levitate(target, getDurationTicks(level), getAmplifier(level));
 
     int amp = getAmplifier(level);
-    fx(target, FxPriority.COMBAT)
+    PlayerRef owner = AdaptApi.platform().host().player(authorization.ownerId());
+    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, owner)
         .dustRing(new Rgb(230, 245, 255), 0.7D + (amp * 0.2D), 12, 1.0F)
         .column(Particles.END_ROD, Math.min(16, 10 + (amp * 3)), 2.2D)
         .chord(Sounds.ENTITY_SHULKER_SHOOT, 0.6F, 1.45F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.2F);

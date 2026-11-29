@@ -1,0 +1,130 @@
+{
+  "set": "kinetics-smash",
+  "level": 3,
+  "pre": [
+    "item replace entity {actor} weapon.mainhand with minecraft:mace",
+    "execute at {actor} as @e[type=minecraft:cow,distance=..12] run attribute @s minecraft:max_health base set 200",
+    "execute at {actor} as @e[type=minecraft:cow,distance=..12] run data merge entity @s {Health:200.0f}",
+    "execute at {actor} as @e[type=minecraft:cow,distance=..12] run attribute @s minecraft:movement_speed base set 0",
+    "execute at {actor} as @e[type=minecraft:cow,distance=..12,limit=1,sort=nearest] run tag @s add adapt_demo_target",
+    "adaptqa demo learn {actor} adapt:kinetics/upgrade/comet 5",
+    "attribute {actor} minecraft:movement_speed modifier remove adapt_demo:bank",
+    "attribute {actor} minecraft:movement_speed modifier add adapt_demo:bank 0.4 add_multiplied_total"
+  ],
+  "prelude": [
+    {
+      "verb": "command",
+      "text": "execute at {actor} run tp {actor} ~6 ~-5 ~4"
+    },
+    {
+      "verb": "look",
+      "yaw": 180,
+      "pitch": 0
+    },
+    {
+      "verb": "wait",
+      "ticks": 10
+    }
+  ],
+  "beats": [
+    {
+      "verb": "press",
+      "hold": [
+        "forward",
+        "sprint"
+      ],
+      "ticks": 14
+    },
+    {
+      "verb": "wait",
+      "ticks": 7
+    },
+    {
+      "verb": "tap",
+      "key": "jump",
+      "ticks": 2
+    },
+    {
+      "verb": "wait",
+      "ticks": 10
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "command",
+      "text": "execute at @e[type=minecraft:cow,tag=adapt_demo_target,limit=1] run tp {actor} ~ ~6 ~"
+    },
+    {
+      "verb": "wait",
+      "ticks": 8
+    },
+    {
+      "verb": "lookAt",
+      "offset": [
+        0.5,
+        0.7,
+        -1.8
+      ]
+    },
+    {
+      "verb": "click",
+      "key": "attack"
+    },
+    {
+      "verb": "wait",
+      "ticks": 2
+    },
+    {
+      "verb": "lookAt",
+      "offset": [
+        0.5,
+        0.7,
+        -1.8
+      ]
+    },
+    {
+      "verb": "click",
+      "key": "attack"
+    },
+    {
+      "verb": "wait",
+      "ticks": 1
+    },
+    {
+      "verb": "click",
+      "key": "attack"
+    },
+    {
+      "verb": "wait",
+      "ticks": 6
+    },
+    {
+      "verb": "command",
+      "text": "attribute {actor} minecraft:movement_speed modifier remove adapt_demo:bank"
+    }
+  ],
+  "expect": {
+    "visual": "A fast sprint-jump banks the run speed, and the mace dive onto the cow releases a Comet shockwave grown by that speed."
+  },
+  "maxTicks": 400,
+  "assert": [
+    {
+      "probe": "fired",
+      "adaptation": "{adaptation}",
+      "op": "changed",
+      "text": "the banked mace smash fires the Momentum Bank"
+    },
+    {
+      "probe": "snapshot",
+      "path": [
+        "stats",
+        "kinetics.comet.waves"
+      ],
+      "op": "delta>=",
+      "value": 1,
+      "text": "the smash releases the Comet shockwave the bank grows"
+    }
+  ]
+}

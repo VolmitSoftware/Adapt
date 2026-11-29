@@ -23,14 +23,19 @@ import java.util.Objects;
  * textures/gui/theme/&lt;path&gt;.png        {@link AssetKind#THEME_ATLAS}
  * textures/gui/&lt;other&gt;/&lt;path&gt;.png      {@link AssetKind#GUI_TEXTURE}, any size: kits, toasts, HUD, glyphs
  * textures/font/&lt;path&gt;.png             {@link AssetKind#GUI_TEXTURE}
- * textures/&lt;other&gt;/&lt;path&gt;.png          {@link AssetKind#OTHER}, such as item textures
+ * textures/item/&lt;path&gt;.png            {@link AssetKind#OTHER}, an item look's 16x16 texture
+ * textures/&lt;other&gt;/&lt;path&gt;.png          {@link AssetKind#OTHER}
  * themes/&lt;path&gt;.json                   {@link AssetKind#THEME_KIT}
  * models/&lt;path&gt;.json                   {@link AssetKind#MODEL}
+ * looks/&lt;path&gt;.json                    {@link AssetKind#ITEM_LOOK}: {"material": "minecraft:stick", "model": "handheld"}
  * </pre>
  *
  * <p>A PNG below {@code textures/} has the id of its path below {@code textures/} without the extension, except a
  * theme atlas, whose id is its skill's. A theme kit's id is also its skill's, a model's is its path below
- * {@code models/}, and any other file's is its path without the extension.
+ * {@code models/}, an item look's its path below {@code looks/}, and any other file's is its path without the
+ * extension. An item look's {@code model} is {@code generated} (flat, the default) or {@code handheld} (held at an angle
+ * like a tool); the server's pack and the client mod draw it on the material, and its custom model data number is a
+ * hash of its id.
  *
  * <p>A theme kit and its atlas share the skill's path: {@code themes/alchemy.json} and
  * {@code textures/gui/theme/alchemy.png} theme the skill {@code <namespace>:alchemy}. An icon that is not 16x16 is
@@ -105,6 +110,9 @@ public interface AssetBundle {
     }
     if (path.endsWith(".json") && stem.startsWith("themes/")) {
       return new AssetEntry(AssetKind.THEME_KIT, Id.of(namespace, stem.substring("themes/".length())), path);
+    }
+    if (path.endsWith(".json") && stem.startsWith("looks/")) {
+      return new AssetEntry(AssetKind.ITEM_LOOK, Id.of(namespace, stem.substring("looks/".length())), path);
     }
     if (path.endsWith(".json") && stem.startsWith("models/")) {
       return new AssetEntry(AssetKind.MODEL, Id.of(namespace, stem.substring("models/".length())), path);

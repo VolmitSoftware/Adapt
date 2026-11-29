@@ -45,7 +45,7 @@ public final class KineticsSprings {
 
   public void springload(PlayerRef p, double bonus, long windowTicks) {
     AdaptAttributeService.get().applyTimed(p, owner.getId().toString(), SLOT_SPRINGLOAD, Attributes.BOUNCINESS, bonus, AttributeOperation.ADD_VALUE, windowTicks);
-    KineticsRubberSoul.springloadFx(owner, p.location());
+    KineticsRubberSoul.springloadFx(owner, p, p.location());
   }
 
   private static Id landingSurface(PlayerRef p) {

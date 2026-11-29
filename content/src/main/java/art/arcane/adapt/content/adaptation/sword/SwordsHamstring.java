@@ -26,6 +26,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -104,7 +105,7 @@ public class SwordsHamstring extends SimpleAdaptation<SwordsHamstring.Config> {
 
     addStat(combat.attacker(), "swords.hamstring.hamstrings", 1);
     xp(combat.attacker(), getConfig().xpPerHamstring);
-    fx(target.location().add(0, 0.3D, 0), FxPriority.COMBAT)
+    fx(target.location().add(0, 0.3D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, combat.attacker())
         .dustBurst(HAMSTRING, 6, 0.3D, 1.0F)
         .particle(Particles.CRIT, 4, 0.2D, 0, 0.2D, 0.05D, 0.02D)
         .chord(Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.5F, 0.8F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.35F, 0.7F);

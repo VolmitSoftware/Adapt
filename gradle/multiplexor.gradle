@@ -33,6 +33,12 @@ afterEvaluate {
             type: 'resourcepack',
             platforms: [],
             minecraftVersions: [bukkitMinecraftRange.toString()]
+        ], [
+            // Not deployed: the stock SHA-1 the mod targets that offer the pack record.
+            path: rootProject.relativePath(new File(packs, "Adapt Pack v${project.version}.sha1")),
+            role: 'api',
+            platforms: [],
+            minecraftVersions: [bukkitMinecraftRange.toString()]
         ]]
     ])
     Map<String, String> loaders = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge']
@@ -53,6 +59,7 @@ afterEvaluate {
                 memoryMiB: 8192,
                 workers: 2,
                 dependsOn: [],
+                artifactProperties: properties.sourceFamily == 'mapped' ? [:] : [packSha1File: 'adapt:pack'],
                 artifacts: [[
                     path: "adapters/${loader}/build/${minecraft}/libs/Adapt v${project.version} [${platform}] ${minecraft}+${displayVersion}.jar".toString(),
                     role: 'runtime',

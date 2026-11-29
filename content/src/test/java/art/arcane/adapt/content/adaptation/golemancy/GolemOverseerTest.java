@@ -168,7 +168,7 @@ class GolemOverseerTest extends AdaptTestBase {
 
     assertThat(heard).singleElement().satisfies(signal -> signal.reached(golem));
     feedback.verify(() -> OverseerFeedback.sent(any(), any(), any()), never());
-    feedback.verify(() -> OverseerFeedback.pulse(any(), any()), never());
+    feedback.verify(() -> OverseerFeedback.pulse(any(), any(), any()), never());
   }
 
   @Test
@@ -192,7 +192,7 @@ class GolemOverseerTest extends AdaptTestBase {
 
     assertThat(heard).singleElement().satisfies(signal -> signal.reached(golem));
     feedback.verify(() -> OverseerFeedback.sent(adaptation, player, GolemSignal.FOLLOW));
-    feedback.verify(() -> OverseerFeedback.pulse(any(), eq(golem)));
+    feedback.verify(() -> OverseerFeedback.pulse(any(), any(), eq(golem)));
   }
 
   @Test

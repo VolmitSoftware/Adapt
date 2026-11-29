@@ -67,6 +67,23 @@ public sealed interface ServerFrame {
   record PanelClose(int sessionId) implements ServerFrame {
   }
 
+  /**
+   * Sent right before the server opens a chest or dispenser: the client draws {@code skin} over the next generic chest
+   * or dispenser container it opens with the same row count whose grid holds the skin. Needs {@link ClientProtocol#SKINS}.
+   */
+  record SkinOpen(SkinView skin) implements ServerFrame {
+    public SkinOpen {
+      Objects.requireNonNull(skin, "skin");
+    }
+  }
+
+  /** New skin content for the open skinned chest of the same {@code skinId}; ignored when that chest is gone. */
+  record SkinUpdate(SkinView skin) implements ServerFrame {
+    public SkinUpdate {
+      Objects.requireNonNull(skin, "skin");
+    }
+  }
+
   /** Text segment for the HUD, mirroring core {@code HudSegment}; text is legacy section text. */
   record HudPublish(String purpose, int priority, long ttlMillis, List<HudSlot> slots, String text)
       implements ServerFrame {

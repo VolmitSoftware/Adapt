@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -159,7 +160,7 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
       roll.roll(p, getProneTicks(level), absorbed);
       addStat(p, "agility.roll-landing.damage-prevented", absorbed);
       if (p.fallDistance() >= 30) {
-        fx(p.location(), FxPriority.COMBAT)
+        fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
             .ring(Particles.CRIT, 1.0D, 10, 0.1D)
             .sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.4F, 1.5F);
         if (AdaptApi.settings().advancements() && !getPlayer(p).isGranted(getId(), "challenge_agility_fearless")) {
@@ -184,7 +185,7 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
 
     UUID id = p.uuid();
     if (rollInputs.remaining(id, 800L) <= 0) {
-      fx(p.location(), FxPriority.TRANSITION).sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.15F, 1.8F);
+      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.15F, 1.8F);
     }
     rollInputs.mark(id);
   }
@@ -284,14 +285,14 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
   public enum FoodReserve { NONE, FOUR, EIGHT }
 
 
-  public static void rollFx(Adaptation<?> owner, Loc location, int dust) {
-    Fx.now(owner, location, FxPriority.COMBAT)
+  public static void rollFx(Adaptation<?> owner, PlayerRef p, Loc location, int dust) {
+    Fx.now(owner, location, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.blockCrack(location.world().blockAt(location).relative(BlockFace.DOWN).state()), dust, 0, 0.1D, 0, 0.3D, 0.05D)
         .chord(Sounds.ENTITY_PLAYER_SMALL_FALL, 0.8F, 0.7F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.0F, 0.89F, Sounds.BLOCK_WOOL_BREAK, 0.55F, 0.9F);
   }
 
   static void rollTrailFx(Adaptation<?> owner, PlayerRef p, int proneTicks) {
-    FxTimeline.follow(owner, p)
+    FxTimeline.follow(owner, p, FxKind.AESTHETIC, p)
         .duration(Math.max(2, proneTicks))
         .priority(FxPriority.TRAIL)
         .frame((fx, tick, progress) -> fx.particle(Particles.CLOUD, 1, 0, 0.15D, 0, 0.05D, 0))

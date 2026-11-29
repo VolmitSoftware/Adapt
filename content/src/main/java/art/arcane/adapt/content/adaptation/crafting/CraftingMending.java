@@ -26,11 +26,14 @@ public final class CraftingMending {
     return restored;
   }
 
-  /** Repairs the item in the main hand, or the most damaged armor piece when the main hand is empty. */
+  /**
+   * Repairs the item in the main hand, or the most damaged armor piece when the main hand holds nothing that takes
+   * durability, such as a Barter's fuel.
+   */
   public static int repairHeldOrArmor(PlayerRef player, int amount) {
-    ItemRef held = player.inventory().mainHand();
-    if (held != null && !held.isEmpty()) {
-      return repair(player, EquipmentSlot.MAIN_HAND, amount);
+    int restored = repair(player, EquipmentSlot.MAIN_HAND, amount);
+    if (restored > 0) {
+      return restored;
     }
     EquipmentSlot worst = mostDamagedArmor(player);
     return worst == null ? 0 : repair(player, worst, amount);

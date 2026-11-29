@@ -74,6 +74,12 @@ public abstract class PacketListenerEvents implements MoveState.Holder, ClientMo
         adapt$lastTickPosition = position;
     }
 
+    /** Respawns and dimension changes come through here too, so the jump never counts as one tick of movement. */
+    @Inject(method = "teleport(DDDFFLjava/util/Set;)V", at = @At("RETURN"))
+    private void adapt$teleported(CallbackInfo callback) {
+        adapt$lastTickPosition = null;
+    }
+
     /** Sneak key presses arrive as player commands before 1.21.2. */
     @Inject(method = "handlePlayerCommand", cancellable = true, at = @At(value = "INVOKE",
         target = "Lnet/minecraft/server/level/ServerPlayer;setShiftKeyDown(Z)V"))

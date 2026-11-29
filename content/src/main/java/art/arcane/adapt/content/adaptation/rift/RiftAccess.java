@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -290,7 +291,7 @@ public class RiftAccess extends SimpleAdaptation<RiftAccess.Config> {
     }
 
     Loc center = block.location().add(0.5, 0.5, 0.5);
-    timeline(center)
+    timeline(center, FxKind.AESTHETIC, player)
         .duration(10)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)
@@ -326,7 +327,7 @@ public class RiftAccess extends SimpleAdaptation<RiftAccess.Config> {
 
 
   private void opened(PlayerRef player) {
-    timeline(player)
+    timeline(player, FxKind.AESTHETIC, player)
         .duration(6)
         .priority(FxPriority.TRANSITION)
         .frame((fx, tick, progress) -> {
@@ -340,7 +341,7 @@ public class RiftAccess extends SimpleAdaptation<RiftAccess.Config> {
   }
 
   private void showOpenFailure(PlayerRef player) {
-    timeline(player)
+    timeline(player, FxKind.FUNCTIONAL, player)
         .duration(3)
         .priority(FxPriority.TRANSITION)
         .frame((fx, tick, progress) -> {

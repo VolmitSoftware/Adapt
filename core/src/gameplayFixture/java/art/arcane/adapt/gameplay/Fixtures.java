@@ -32,8 +32,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class Fixtures {
-    public static final String STUDIO_ACTOR = "Magic_Psycho";
     private static final String OWNER_PREFIX = "AQA";
+    private static volatile String studioActor;
     private static final Set<UUID> GENERATED = new HashSet<>();
     private static final Map<UUID, Loc> PENDING_TELEPORTS = new ConcurrentHashMap<>();
     private static final List<Object> LISTENERS = new ArrayList<>();
@@ -71,7 +71,25 @@ public final class Fixtures {
     }
 
     public static boolean ownsDemoState(String playerName) {
-        return playerName != null && (STUDIO_ACTOR.equals(playerName) || playerName.startsWith(OWNER_PREFIX));
+        return playerName != null && (playerName.equals(studioActor) || isQaPlayer(playerName));
+    }
+
+    public static boolean isQaPlayer(String playerName) {
+        return playerName != null && playerName.startsWith(OWNER_PREFIX);
+    }
+
+    /**
+     * Makes the first player without the {@code AQA} prefix to join this burner server its studio actor, so the
+     * filmed account is whoever the footage client logs in as; later players change nothing.
+     */
+    public static synchronized void claimStudioActor(String playerName) {
+        if (studioActor == null && playerName != null && !isQaPlayer(playerName)) {
+            studioActor = playerName;
+        }
+    }
+
+    public static String studioActor() {
+        return studioActor;
     }
 
     public static boolean owns(PlayerRef player) {

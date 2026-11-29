@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.ui.kit;
 
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.ui.UiDraw;
 import art.arcane.adapt.client.ui.UiTexture;
 
@@ -25,6 +26,7 @@ public final class UiTome {
     public static final int BOOKMARK_HANG = 4;
     private static final int BOOKMARK_CLOTH = UiRamp.WINE[2];
     private static final int BOOKMARK_EDGE = UiRamp.WINE[0];
+    private static final String BOOKMARK_TEXTURE = UiChrome.artTextureId(BOOKMARK);
     /** A medallion's size; the icon sits {@link #TOKEN_INSET} in from its edge. */
     public static final int TOKEN = 20;
     public static final int TOKEN_INSET = 2;
@@ -41,15 +43,12 @@ public final class UiTome {
     /** Paper a divider keeps clear at each end, and the length its rule fades over after that. */
     private static final int RULE_INSET = 2;
     private static final int RULE_FADE = 6;
-    private static final int RULE = UiRamp.alpha(UiRamp.INK[1], 0x70);
-    private static final int RULE_SOFT = UiRamp.alpha(UiRamp.INK[1], 0x30);
-    private static final int ORNAMENT = UiRamp.INK[1];
     private static final int ORNAMENT_GOLD = UiRamp.GOLD[3];
     private static final int LOCK_BODY = UiRamp.GOLD[3];
+    /** The shadow in the gutter, dark on either paper. */
+    private static final int GUTTER_SHADE = UiRamp.alpha(UiRamp.INK[1], 0x20);
     private static final int LOCK_EDGE = UiRamp.LEATHER[1];
     private static final int TOKEN_EDGE = UiRamp.LEATHER[1];
-    private static final int GUTTER_SHADE = UiRamp.alpha(UiRamp.INK[1], 0x20);
-    private static final int GUTTER_CREASE = UiRamp.PAGE[6];
     private static final int HINGE = UiRamp.LEATHER[0];
     private static final int HINGE_LIGHT = UiRamp.alpha(UiRamp.LEATHER[5], 0x60);
     private static final int[] DISC = spans(7.4);
@@ -67,10 +66,13 @@ public final class UiTome {
         LOCKED("locked", UiRamp.PEWTER[2]);
 
         private final String texture;
+        private final String darkTexture;
         private final int rim;
 
         Token(String variant, int rim) {
-            this.texture = UiChrome.textureId(variant == null ? "token" : "token_" + variant);
+            String name = variant == null ? "token" : "token_" + variant;
+            this.texture = UiChrome.artTextureId(name);
+            this.darkTexture = PageTone.call(PageTone.DARK, () -> UiChrome.textureId(name));
             this.rim = rim;
         }
     }
@@ -118,18 +120,18 @@ public final class UiTome {
         int from = left + RULE_INSET;
         int to = right - RULE_INSET;
         int fade = Math.max(0, Math.min(RULE_FADE, (middle - 3 - from) / 2));
-        draw.fill(from, top + 1, from + fade, top + 2, RULE_SOFT);
-        draw.fill(from + fade, top + 1, middle - 3, top + 2, RULE);
-        draw.fill(middle + 4, top + 1, to - fade, top + 2, RULE);
-        draw.fill(to - fade, top + 1, to, top + 2, RULE_SOFT);
-        draw.fill(middle, top, middle + 1, top + 3, ORNAMENT);
-        draw.fill(middle - 1, top + 1, middle + 2, top + 2, ORNAMENT);
+        draw.fill(from, top + 1, from + fade, top + 2, softRuleInk());
+        draw.fill(from + fade, top + 1, middle - 3, top + 2, ruleInk());
+        draw.fill(middle + 4, top + 1, to - fade, top + 2, ruleInk());
+        draw.fill(to - fade, top + 1, to, top + 2, softRuleInk());
+        draw.fill(middle, top, middle + 1, top + 3, ornament());
+        draw.fill(middle - 1, top + 1, middle + 2, top + 2, ornament());
         draw.fill(middle, top + 1, middle + 1, top + 2, ORNAMENT_GOLD);
     }
 
     /** A plain one unit rule from {@code left} to {@code right} at {@code y}. */
     public static void rule(UiDraw draw, int left, int right, int y) {
-        draw.fill(left, y, right, y + 1, RULE_SOFT);
+        draw.fill(left, y, right, y + 1, softRuleInk());
     }
 
     /** Small ink marks for arrows, steppers and the knowledge book, drawn pixel by pixel so they stay crisp and bold at every scale. */
@@ -256,7 +258,7 @@ public final class UiTome {
         }
         draw.fill(box.x() + 1, top, centerX, bottom, GUTTER_SHADE);
         draw.fill(box.x() + 3, top, centerX + 2, bottom, GUTTER_SHADE);
-        draw.fill(centerX, top, centerX + 1, bottom, GUTTER_CREASE);
+        draw.fill(centerX, top, centerX + 1, bottom, gutterCrease());
     }
 
     /**
@@ -277,7 +279,7 @@ public final class UiTome {
         int left = centerX - BOOKMARK_WIDTH / 2;
         int y = top - BOOKMARK_RISE;
         int height = BOOKMARK_RISE + cover + BOOKMARK_HANG;
-        UiTexture texture = draw.sprites().texture(UiChrome.textureId(BOOKMARK));
+        UiTexture texture = draw.sprites().texture(BOOKMARK_TEXTURE);
         if (texture != null && texture.height() == height) {
             draw.blit(texture, left, y, texture.width(), height);
             return;
@@ -306,7 +308,7 @@ public final class UiTome {
      * goes on top, {@link #TOKEN_INSET} in.
      */
     public static void token(UiDraw draw, int x, int y, int tint, Token look) {
-        UiTexture texture = draw.sprites().texture(look.texture);
+        UiTexture texture = draw.sprites().texture(PageTone.dark() ? look.darkTexture : look.texture);
         if (texture == null) {
             disc(draw, x, y, ROUND, TOKEN_EDGE);
             disc(draw, x, y, RIM, look.rim);
@@ -340,8 +342,8 @@ public final class UiTome {
         if (strength <= 0.0F || box.width() < 14 || box.height() < 14) {
             return;
         }
-        int gold = UiEase.fade(UiRamp.GOLD[2], strength);
-        int shade = UiEase.fade(UiRamp.alpha(UiRamp.INK[1], 0x80), strength);
+        int gold = UiEase.fade(UiRamp.gold(2), strength);
+        int shade = UiEase.fade(UiRamp.alpha(UiRamp.ink(1), 0x80), strength);
         int line = UiEase.fade(FILIGREE_LINE, strength);
         int size = FLOURISH.length;
         draw.fill(box.x() + size, box.y(), box.right() - size, box.y() + 1, line);
@@ -404,5 +406,21 @@ public final class UiTome {
             }
         }
         return insets;
+    }
+
+    private static int ruleInk() {
+        return UiRamp.alpha(UiRamp.ink(1), 0x70);
+    }
+
+    private static int softRuleInk() {
+        return UiRamp.alpha(UiRamp.ink(1), 0x30);
+    }
+
+    private static int ornament() {
+        return UiRamp.ink(1);
+    }
+
+    private static int gutterCrease() {
+        return UiRamp.page(6);
     }
 }

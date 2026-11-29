@@ -67,6 +67,14 @@ public final class ModFixturePlatform implements FixturePlatform {
     }
 
     @Override
+    public void tickProbePlayer(PlayerRef player) {
+        ServerPlayer online = server.getPlayerList().getPlayer(player.uuid());
+        if (online != null) {
+            online.doTick();
+        }
+    }
+
+    @Override
     public void removeProbePlayer(PlayerRef player) {
         ModProbePlayers.remove(server, player.uuid());
     }

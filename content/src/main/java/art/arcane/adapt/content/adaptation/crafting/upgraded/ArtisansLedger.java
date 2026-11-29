@@ -19,6 +19,7 @@ import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuIcon;
 import art.arcane.adapt.platform.menu.MenuSession;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
@@ -37,6 +38,8 @@ import java.util.Map;
  */
 public final class ArtisansLedger extends MutationTool<ArtisansLedger.Data> {
   static final Id ID = Id.adapt("crafting/tool/artisans_ledger");
+  static final String SKIN = "crafting:ledger";
+  static final String KIT = "crafting";
 
   private final FieldWorkshop workshop;
   private final LedgerWorkbench bench;
@@ -88,30 +91,50 @@ public final class ArtisansLedger extends MutationTool<ArtisansLedger.Data> {
   }
 
   private ChestMenu menu(PlayerRef p, int level, Data data) {
-    int pages = workshop.pages(level);
+    int pages = Math.min(workshop.pages(level), ChestMenu.MAX_ROWS * ChestMenu.COLUMNS);
     List<Id> results = results(data, pages);
     int depth = workshop.chainDepth(level);
     LedgerWorkbench.Bench carried = LedgerWorkbench.Bench.of(p.inventory());
-    ChestMenu.Builder menu = ChestMenu.builder(TextFormat.DARK_AQUA + Text.key("adapt.tool.crafting.artisans_ledger.name").resolve(),
-        Math.min(ChestMenu.MAX_ROWS, (pages + ChestMenu.COLUMNS - 1) / ChestMenu.COLUMNS)).freePlayerInventory(true);
-    for (int index = 0; index < Math.min(pages, ChestMenu.MAX_ROWS * ChestMenu.COLUMNS); index++) {
+    int pageRows = (pages + ChestMenu.COLUMNS - 1) / ChestMenu.COLUMNS;
+    boolean readout = pageRows < ChestMenu.MAX_ROWS;
+    ChestMenu.Builder menu = ChestMenu.builder(Text.key("adapt.tool.crafting.artisans_ledger.name").resolve(),
+        Math.max(1, pageRows + (readout ? 1 : 0))).freePlayerInventory(true);
+    MenuSkin.Builder skin = MenuSkin.builder(SKIN, KIT);
+    int filled = 0;
+    for (int index = 0; index < pages; index++) {
       int page = index;
-      menu.set(index, new MenuButton(icon(p, carried, page(data, index), results, depth),
+      Page stored = page(data, index);
+      Map<Id, Integer> missing = stored == null || stored.station != null ? Map.of()
+          : bench.missing(p, carried, Id.parse(stored.result), results, depth);
+      filled += stored == null ? 0 : 1;
+      menu.set(index, new MenuButton(icon(stored, missing),
           (MenuClick click) -> click(click.viewer(), click.session(), page, click.kind())));
+      skin.cell(index, cell(stored, missing));
     }
-    return menu.build();
+    if (readout) {
+      skin.label(0, pageRows, ChestMenu.COLUMNS, Text.key("adapt.tool.crafting.artisans_ledger.filled")
+          .withMarkup("pages", String.valueOf(filled)).resolve(), MenuSkin.Tone.PLAIN, MenuSkin.Align.CENTER);
+    }
+    return menu.skin(skin.build()).build();
   }
 
-  private MenuIcon icon(PlayerRef p, LedgerWorkbench.Bench carried, Page page, List<Id> results, int depth) {
+  /** An empty page takes an item from the cursor; a recipe page crafts, warning when ingredients are missing. */
+  static MenuSkin.Cell cell(Page page, Map<Id, Integer> missing) {
+    if (page == null) {
+      return new MenuSkin.Cell(MenuSkin.Role.SOCKET, MenuSkin.Tone.IDLE, "item");
+    }
+    MenuSkin.Tone tone = page.station != null ? MenuSkin.Tone.PLAIN : missing.isEmpty() ? MenuSkin.Tone.ACTIVE : MenuSkin.Tone.WARNING;
+    return new MenuSkin.Cell(MenuSkin.Role.BUTTON, tone, "");
+  }
+
+  private MenuIcon icon(Page page, Map<Id, Integer> missing) {
     if (page == null) {
       return MenuIcon.of(Id.minecraft("paper"), TextFormat.GRAY + Text.key("adapt.tool.crafting.artisans_ledger.empty").resolve(), List.of());
     }
     if (page.station != null) {
       return MenuIcon.of(AdaptApi.platform().host().items().create(Id.parse(page.station), 1));
     }
-    Id result = Id.parse(page.result);
-    ItemRef shown = AdaptApi.platform().host().items().create(result, 1);
-    Map<Id, Integer> missing = bench.missing(p, carried, result, results, depth);
+    ItemRef shown = AdaptApi.platform().host().items().create(Id.parse(page.result), 1);
     if (!missing.isEmpty()) {
       shown.setLore(List.of(TextFormat.RED + missingText(missing)));
     }

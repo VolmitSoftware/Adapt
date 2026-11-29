@@ -37,6 +37,14 @@ import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
+import art.arcane.adapt.api.internal.HostMenus;
+import art.arcane.adapt.platform.menu.ChestMenu;
+import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.MenuButton;
+import art.arcane.adapt.platform.menu.MenuHint;
+import art.arcane.adapt.platform.menu.MenuLayout;
+import art.arcane.adapt.platform.menu.MenuRole;
+import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
@@ -50,12 +58,17 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.invocation.InvocationOnMock;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class TamingUpgradesRuntimeTest {
   private static final Id GENERIC = Id.minecraft("generic");
@@ -68,10 +81,16 @@ class TamingUpgradesRuntimeTest {
   private TestAdapt adapt;
   private AdaptPlayer profile;
   private SkillRegistry registry;
+  private final List<ChestMenu> opened = new ArrayList<>();
 
   @BeforeEach
   void start() {
-    platform = TestPlatform.builder(data).build();
+    HostMenus menus = mock(HostMenus.class);
+    when(menus.open(any(), any())).thenAnswer((InvocationOnMock invocation) -> {
+      opened.add(invocation.getArgument(1));
+      return mock(MenuSession.class);
+    });
+    platform = TestPlatform.builder(data).menus(menus).build();
     for (int x = -3; x <= 3; x++) {
       for (int z = -3; z <= 3; z++) {
         platform.world().set(x, 60, z, "stone");
@@ -223,6 +242,32 @@ class TamingUpgradesRuntimeTest {
     assertThat(wolf.location().distanceSquared(player.location())).isLessThan(9D);
     assertThat(player.foodLevel()).isEqualTo(19);
     assertThat(player.hasCooldown(BeastmastersWhistle.MATERIAL)).isTrue();
+  }
+
+  @Test
+  void theWhistleMenuIsAThemedListWithTheFetchToggleAndEachNamedPetUnderPets() {
+    mutate();
+    learn(OneMind.class, 3);
+    Mob rex = guard();
+    rex.setHealth(5D);
+    player.holding(whistle().create(CustomItem.Plain.INSTANCE));
+
+    use(InteractAction.LEFT_CLICK_AIR);
+
+    assertThat(opened).hasSize(1);
+    ChestMenu menu = opened.getFirst();
+    assertThat(menu.theme()).isEqualTo(Id.adapt("taming"));
+    assertThat(menu.layout()).isEqualTo(MenuLayout.LIST);
+    MenuButton fetch = menu.button(ChestMenu.slot(0, 3));
+    assertThat(fetch.meta().role()).isEqualTo(MenuRole.SETTING);
+    assertThat(fetch.hint().kind()).isEqualTo(MenuHint.Kind.TOGGLE);
+    assertThat(fetch.hint().value()).isEqualTo("ON");
+    MenuButton pet = menu.button(ChestMenu.slot(1, 0));
+    assertThat(pet.meta().role()).isEqualTo(MenuRole.ENTRY);
+    assertThat(pet.meta().section()).isEqualTo("Pets");
+    assertThat(pet.meta().value()).isEqualTo("Guard This Spot");
+    assertThat(pet.meta().progress()).isEqualTo(0.25D);
+    assertThat(pet.meta().actions()).containsEntry(ClickKind.LEFT, "Next order");
   }
 
   @Test

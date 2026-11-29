@@ -1,5 +1,7 @@
 package art.arcane.adapt.pack.hud;
 
+import art.arcane.adapt.client.theme.PageTone;
+
 /**
  * The codepoints, sizes and ascents of font {@code adapt:hud}, which the pack bake writes and the strip and corner
  * writers set. Bitmap glyphs advance their width plus one, as vanilla bitmap providers do; the bake pins each glyph's
@@ -7,6 +9,8 @@ package art.arcane.adapt.pack.hud;
  */
 public final class HudGlyphs {
   public static final String FONT = "adapt:hud";
+  /** {@link #FONT} with the corner's slip and slim bar on dark paper; every codepoint is the same. */
+  public static final String DARK_FONT = "adapt:hud_dark";
   /** Space glyphs move the pen by every power of two up to this one, left from {@link #NEGATIVE_BASE}. */
   public static final int SHIFT_BITS = 18;
   public static final int NEGATIVE_BASE = 0xE000;
@@ -52,6 +56,11 @@ public final class HudGlyphs {
   public static final int SMALL_ICON_ADVANCE = SMALL_ICON_SIZE + 1;
 
   private HudGlyphs() {
+  }
+
+  /** The font the corner draws in for the current tone. */
+  public static String cornerFont() {
+    return PageTone.dark() ? DARK_FONT : FONT;
   }
 
   /** Space glyphs that move the pen by {@code pixels}, left when negative; empty for 0. */

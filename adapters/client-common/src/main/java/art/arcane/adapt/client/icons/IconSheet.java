@@ -39,7 +39,7 @@ public final class IconSheet {
         client.bindKey(AdaptKey.OPEN_SKILLS, () -> {
             CatalogView catalog = client.net().state().catalog();
             client.host().open(new IconSheetScreen(entries(catalog == null ? PreviewSamples.catalog() : catalog), catalog == null,
-                    UiTheme.DEFAULT, UiMotion.system()));
+                    UiTheme.current(), UiMotion.system()));
         });
     }
 

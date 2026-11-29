@@ -28,18 +28,18 @@ run adapt:ui/space ffffff <e012><e010><e00d><e00b>
 run adapt:ui/text/11 165e4e Agility
 run adapt:ui/space ffffff <e00f><e00e><e00d><e00b>
 run adapt:ui/text/19 2e2216 Level 5
-run adapt:ui/space ffffff <e005><e004><e000>
-run adapt:ui/text/16 2e5619 Split
-run adapt:ui/space ffffff <e011><e010><e00e><e00d>
+run adapt:ui/space ffffff <e005><e002><e001>
+run adapt:ui/text/16 2e5619 Unmutate
+run adapt:ui/space ffffff <e011><e010><e00f><e00e>
 run adapt:ui/text/34 2e2216 Super Jump
 run adapt:ui/space ffffff <e005>
 run adapt:ui/text/34 766450 Walls
 run adapt:ui/space ffffff <e003><e002>
 run adapt:ui/text/106 165e4e 1/2
 top:0 minecraft:bookx1 "<00a7>x<00a7>1<00a7>6<00a7>5<00a7>e<00a7>4<00a7>eAgility" | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0Move faster. | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0Level 5 | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>050 XP to level 6 | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>e3 Knowledge | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0Sprint | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0Jump @adapt:adapt_ui/gui/skill/agility adapt:agility
-top:5 minecraft:bookx1 click "Split" @adapt:adapt_ui/art/blank adapt:agility cooldown=adapt:seal
-top:6 minecraft:bookx1 click "Split" @adapt:adapt_ui/art/blank adapt:agility cooldown=adapt:seal
-top:7 minecraft:bookx1 click "Split" @adapt:adapt_ui/art/blank adapt:agility cooldown=adapt:seal
+top:5 minecraft:bookx1 click "Unmutate" @adapt:adapt_ui/art/blank adapt:agility cooldown=adapt:seal
+top:6 minecraft:bookx1 click "Unmutate" @adapt:adapt_ui/art/blank adapt:agility cooldown=adapt:seal
+top:7 minecraft:bookx1 click "Unmutate" @adapt:adapt_ui/art/blank adapt:agility cooldown=adapt:seal
 top:9 minecraft:bookx1 click "<00a7>x<00a7>1<00a7>6<00a7>5<00a7>e<00a7>4<00a7>eSuper Jump" | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0Level I of III | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eLearn II for 3 knowledge | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0Jump higher. | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9+2 blocks @adapt:jump adapt:agility
 top:10 minecraft:bookx1 click "<00a7>x<00a7>1<00a7>6<00a7>5<00a7>e<00a7>4<00a7>eSuper Jump" | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0Level I of III | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eLearn II for 3 knowledge | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0Jump higher. | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9+2 blocks @adapt:adapt_ui/art/blank adapt:agility
 top:11 minecraft:bookx1 click "<00a7>x<00a7>1<00a7>6<00a7>5<00a7>e<00a7>4<00a7>eSuper Jump" | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0Level I of III | <00a7>x<00a7>2<00a7>3<00a7>4<00a7>0<00a7>6<00a7>eLearn II for 3 knowledge | <00a7>x<00a7>5<00a7>a<00a7>4<00a7>4<00a7>3<00a7>0Jump higher. | <00a7>x<00a7>2<00a7>e<00a7>5<00a7>6<00a7>1<00a7>9+2 blocks @adapt:adapt_ui/art/blank adapt:agility

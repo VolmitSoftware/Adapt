@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -208,7 +209,7 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
 
     addStat(p, "crafting.thrifty-hands.ingredients-refunded", 1);
     Mutations.landed(this, p);
-    fx(p.location().add(0, 1, 0), FxPriority.AMBIENT)
+    fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
         .particle(Particles.CRIT, 3, 0, 0.2D, 0, 0.25D, 0.15D)
         .sound(Sounds.ENTITY_ITEM_PICKUP, 0.4F, 1.6F);
   }

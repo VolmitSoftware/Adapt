@@ -27,7 +27,7 @@ public final class KineticsCushion {
     }
 
     e.setDamage(after);
-    KineticsSoftCatch.cushionFx(owner, p.location());
+    KineticsSoftCatch.cushionFx(owner, p, p.location());
     double reward = KineticsSoftCatch.rewardXp(prevented, softening.xpPerDamagePrevented(), softening.xpPerEventCap());
     if (reward > 0D) {
       owner.xp(p, p.location(), reward, rewardKey);

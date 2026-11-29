@@ -190,12 +190,23 @@ class PackHuntTest {
   }
 
   @Test
-  void bredNamedAndTamedAnimalsOfTheKindAreNeverHunted() {
+  void aSummonedAnimalOfTheKindIsHunted() {
     kit.mutate("hunter", "taming");
     kit.learn("hunter", "taming", Recipe.CONVERGENCE, 3);
     PairMob wolf = PairMob.pet(platform, player, -1.5D, 0.5D);
-    PairMob bred = PairMob.animal(platform, COW, 4.5D, 0.5D);
-    MobOrigin.record(bred, CreatureSpawnEvent.Reason.BREEDING);
+    PairMob summoned = PairMob.animal(platform, COW, 4.5D, 0.5D);
+    MobOrigin.record(summoned, CreatureSpawnEvent.Reason.COMMAND);
+
+    hunt("hunter", "taming");
+
+    assertThat(wolf.target()).isSameAs(summoned);
+  }
+
+  @Test
+  void namedAndTamedAnimalsOfTheKindAreNeverHunted() {
+    kit.mutate("hunter", "taming");
+    kit.learn("hunter", "taming", Recipe.CONVERGENCE, 3);
+    PairMob wolf = PairMob.pet(platform, player, -1.5D, 0.5D);
     PairMob named = PairMob.animal(platform, COW, 5.5D, 0.5D);
     named.setCustomName("Bessie", true);
     PairMob owned = PairMob.animal(platform, COW, 6.5D, 0.5D);

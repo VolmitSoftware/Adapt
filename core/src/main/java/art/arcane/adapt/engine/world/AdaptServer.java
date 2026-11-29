@@ -58,6 +58,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
@@ -65,6 +66,7 @@ import art.arcane.adapt.platform.event.player.PlayerPreLoginEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.util.common.format.C;
@@ -80,6 +82,7 @@ import art.arcane.volmlib.util.math.M;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.SneakyThrows;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -926,8 +929,12 @@ public class AdaptServer extends TickedObject {
     Id recipe = e.recipeKey();
     if (p != null && recipe != null) {
       Adaptation<?> required = getSkillRegistry().getRequiredAdaptation(recipe);
-      if (required == null || Lending.level(required, (Adaptation<?> held) -> held.getActiveLevel(p))
-          >= getSkillRegistry().getRequiredRecipeLevel(recipe)) {
+      if (required == null || unlocked(p, recipe)) {
+        return;
+      }
+      ItemRef twin = unlockedTwinResult(p, recipe);
+      if (twin != null) {
+        e.setCurrentItem(twin);
         return;
       }
 
@@ -944,6 +951,36 @@ public class AdaptServer extends TickedObject {
       sp.play(p.location(), Sounds.BLOCK_BEACON_DEACTIVATE, 0.5f, 1.8f);
       e.setCancelled(true);
     }
+  }
+
+  /** Shows the result of the twin recipe the player unlocked when the grid matched one they did not. */
+  @Handle(ignoreCancelled = false)
+  public void on(PrepareItemCraftEvent e) {
+    PlayerRef p = e.player();
+    Id recipe = e.recipeKey();
+    if (p == null || recipe == null || getSkillRegistry().getRequiredAdaptation(recipe) == null || unlocked(p, recipe)) {
+      return;
+    }
+    ItemRef twin = unlockedTwinResult(p, recipe);
+    if (twin != null) {
+      e.setResult(twin);
+    }
+  }
+
+  private boolean unlocked(PlayerRef p, Id recipe) {
+    Adaptation<?> required = getSkillRegistry().getRequiredAdaptation(recipe);
+    return required != null && Lending.level(required, (Adaptation<?> held) -> held.getActiveLevel(p))
+        >= getSkillRegistry().getRequiredRecipeLevel(recipe);
+  }
+
+  /** A copy of the result of a recipe with the same grid as {@code recipe} that the player unlocked, or null. */
+  private @Nullable ItemRef unlockedTwinResult(PlayerRef p, Id recipe) {
+    for (RecipeSpec twin : getSkillRegistry().getRecipeTwins(recipe)) {
+      if (unlocked(p, twin.key())) {
+        return twin.result().copy();
+      }
+    }
+    return null;
   }
 
   @Override

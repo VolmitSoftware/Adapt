@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -128,7 +129,7 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
     int successful = PickaxeVein.breakSiblings(this, player, origin, targetFamily, siblings,
         (Id type) -> preference(player, PickaxePreferences.MATERIALS).accepts(type),
         (BlockRef sibling, BlockStateRef blockData, int broken) -> {
-          FxEmitter crumble = fx(sibling.center(), FxPriority.TRAIL)
+          FxEmitter crumble = fx(sibling.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
               .particle(Particles.blockCrack(blockData), 3, 0, 0, 0, 0.25, 0.0);
           if ((broken & 3) == 0) {
             crumble.sound(Sounds.BLOCK_STONE_BREAK, 0.5f,
@@ -148,14 +149,14 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
     }
     addStat(player, "pickaxe.veinminer.ores-veinmined", successful);
     double ringRadius = Math.min(4.0D, 0.8D + (successful * 0.03D));
-    fx(origin.center(), FxPriority.GAMEPLAY)
+    fx(origin.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .ring(Particles.ELECTRIC_SPARK, ringRadius, Math.min(28, 8 + successful), 0.2D)
         .chord(Sounds.BLOCK_AMETHYST_CLUSTER_BREAK, 0.7f, 0.9f,
             Sounds.BLOCK_DEEPSLATE_BREAK, 0.5f, 0.6f);
     if (successful < 20) {
       return;
     }
-    fx(player, FxPriority.TRANSITION)
+    fx(player, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .dustHelix(0.6D, 2.0D, 14, 0, 1.0F)
         .sound(Sounds.ENTITY_PLAYER_LEVELUP, 0.4f, 2.0f);
     if (AdaptApi.settings().advancements()
@@ -229,7 +230,7 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
       }
       if (successful > 0) {
         addStat(p, "pickaxe.veinminer.ores-veinmined", successful);
-        fx(block.center(), FxPriority.GAMEPLAY)
+        fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
             .particle(Particles.WAX_ON, Math.min(12, successful * 2), 0, 0.3, 0, 0.4, 0.02)
             .sound(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.5f, 1.4f);
       }

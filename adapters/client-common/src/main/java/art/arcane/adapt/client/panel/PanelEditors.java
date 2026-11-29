@@ -91,16 +91,20 @@ final class PanelEditors {
     }
 
     void openGrid(PanelGrid.SlotTile tile) {
+        openEditor(tile.slot(), tile.bounds(), tile.data());
+    }
+
+    /** The value editor of a NUMBER, TEXT or typed CHOICE tile, pointing at {@code anchor}. */
+    void openEditor(int slot, UiRect anchor, PanelTile data) {
         close();
-        int slot = tile.slot();
-        TileHint hint = tile.data().hint();
+        TileHint hint = data.hint();
         UiNode content;
         int width;
         if (hint.kind() == HintKind.NUMBER) {
             content = new NumberStepper("editor.value", hint.value(), PanelControls.number(slot, sink, () -> currentHint(slot)));
             width = NUMBER_EDITOR_WIDTH;
         } else if (hint.kind() == HintKind.CHOICE) {
-            openOptions(slot, tile.bounds(), tile.data());
+            openOptions(slot, anchor, data);
             return;
         } else {
             TextField field = new TextField("editor.value", PanelRow.MAX_INPUT);
@@ -113,7 +117,7 @@ final class PanelEditors {
             content = field;
             width = TEXT_EDITOR_WIDTH;
         }
-        show(slot, new Popover("editor", tile.data().name(), tile.bounds(), width, content));
+        show(slot, new Popover("editor", data.name(), anchor, width, content));
     }
 
     void openOptions(int slot, UiRect anchor, PanelTile tile) {

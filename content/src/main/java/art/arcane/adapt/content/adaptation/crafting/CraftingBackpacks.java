@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -62,7 +63,9 @@ import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
@@ -105,6 +108,8 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   private static final int NAV_PREV = 0;
   private static final int NAV_INFO = 4;
   private static final int NAV_NEXT = 8;
+  static final String SKIN = "crafting:backpack";
+  static final String KIT = "crafting";
   private static final long DECLINE_COOLDOWN_MILLIS = 1200L;
   private static final long OPEN_COOLDOWN_MILLIS = 200L;
 
@@ -257,7 +262,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     view.storedBytes = BackpackItem.storedBytes(hand);
     views.put(p.uuid(), view);
     StorageView window = AdaptApi.platform().menus().openStorage(p, Text.key("adapt.items.backpack.name").resolve(),
-        view.size, this::windowClosed);
+        view.size, skin(view.mode, view.size), this::windowClosed);
     if (window == null) {
       views.remove(p.uuid(), view);
       return;
@@ -272,10 +277,39 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     view.stored = null;
     view.kept = null;
 
-    fx(p.eyeLocation(), FxPriority.TRANSITION)
+    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.CRIT, 4, 0, 0.2D, 0, 0.2D, 0.01D)
         .chord(Sounds.ITEM_BUNDLE_INSERT, 0.5f, 1.2f, Sounds.BLOCK_WOOL_PLACE, 0.4f, 1.1f);
     Mutations.landed(this, p);
+  }
+
+  /**
+   * How clients that can draw it dress the window: slots as stores in one panel, or the bundle's shown stacks as stores
+   * over a nav row whose arrows are buttons, its count a readout and its filler page. A 9-slot window opens as a
+   * dispenser and wears the slot skin on its 3 by 3 grid. Null for any other size.
+   */
+  static MenuSkin skin(BackpackItem.Mode mode, int size) {
+    if (size == MenuSkin.DISPENSER_SIDE * MenuSkin.DISPENSER_SIDE) {
+      return mode == BackpackItem.Mode.BUNDLE ? null : MenuSkin.dispenserStorage(SKIN, KIT);
+    }
+    int rows = size / ChestMenu.COLUMNS;
+    if (size % ChestMenu.COLUMNS != 0 || rows < 2 || rows > ChestMenu.MAX_ROWS) {
+      return null;
+    }
+    if (mode != BackpackItem.Mode.BUNDLE) {
+      return MenuSkin.storage(SKIN, KIT, rows);
+    }
+    int display = BackpackItem.pageCapacity(size);
+    MenuSkin.Builder skin = MenuSkin.builder(SKIN, KIT).panel(0, 0, ChestMenu.COLUMNS, rows - 1, "");
+    for (int slot = 0; slot < display; slot++) {
+      skin.cell(slot, MenuSkin.Cell.of(MenuSkin.Role.STORE));
+    }
+    for (int index = 0; index < BackpackItem.NAV_ROW; index++) {
+      MenuSkin.Role role = index == NAV_PREV || index == NAV_NEXT ? MenuSkin.Role.BUTTON
+          : index == NAV_INFO ? MenuSkin.Role.SHOW : MenuSkin.Role.NONE;
+      skin.cell(display + index, MenuSkin.Cell.of(role));
+    }
+    return skin.build();
   }
 
   private BackpackView openSlotView(PlayerRef p, String id, int capacity, ItemRef[] stored) {
@@ -614,7 +648,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
 
     render(view);
     p.updateInventory();
-    sfx(p.location(), Sounds.UI_BUTTON_CLICK, 0.3f, 1.4f);
+    sfx(p.location(), Sounds.UI_BUTTON_CLICK, 0.3f, 1.4f, FxKind.AESTHETIC, p);
   }
 
   private void commitBundle(PlayerRef p, BackpackView view) {
@@ -718,7 +752,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
 
     declineCd.mark(p.uuid());
     HudStatus.show(p, TextFormat.RED + message.resolve());
-    sfx(p.location(), Sounds.BLOCK_DISPENSER_FAIL, 0.4f, 0.9f);
+    sfx(p.location(), Sounds.BLOCK_DISPENSER_FAIL, 0.4f, 0.9f, FxKind.FUNCTIONAL, p);
   }
 
   // --------------------------------------------------------------- persistence
@@ -1053,11 +1087,11 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     }
 
     addStat(p, "crafting.backpacks.bundles-crafted", 1);
-    cinchDrawstring(p.location().add(0, 1, 0));
+    cinchDrawstring(p, p.location().add(0, 1, 0));
   }
 
-  private void cinchDrawstring(Loc center) {
-    timeline(center)
+  private void cinchDrawstring(PlayerRef p, Loc center) {
+    timeline(center, FxKind.AESTHETIC, p)
         .duration(8)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)

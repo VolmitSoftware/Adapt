@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -114,12 +115,12 @@ public class PickaxeDeepCore extends SimpleAdaptation<PickaxeDeepCore.Config> {
 
     int amplifier = getAmplifier(context.level());
     if (haste.surge(p, hasteMultiplier(amplifier), durationTicks)) {
-      fx(p.eyeLocation(), FxPriority.TRANSITION)
+      fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .particle(Particles.CRIT, 4, 0, 0.3, 0, 0.2, 0.05)
           .particle(Particles.ELECTRIC_SPARK, 3, 0, 0.3, 0, 0.2, 0.03)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.4f);
       if (amplifier >= getConfig().maxAmplifier) {
-        fx(p.location(), FxPriority.TRANSITION).ring(Particles.WAX_ON, 0.6D, 12, 0.1D);
+        fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p).ring(Particles.WAX_ON, 0.6D, 12, 0.1D);
       }
     }
   }
@@ -138,7 +139,7 @@ public class PickaxeDeepCore extends SimpleAdaptation<PickaxeDeepCore.Config> {
 
     addStat(p, "pickaxe.deep-core.deepslate-mined", 1);
     if (Math.floorMod(b.x() + b.y() + b.z(), 3) == 0) {
-      fx(b.center(), FxPriority.TRAIL)
+      fx(b.center(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
           .particle(Particles.blockCrack(b.state()), 4, 0, 0, 0, 0.2, 0.0);
     }
   }

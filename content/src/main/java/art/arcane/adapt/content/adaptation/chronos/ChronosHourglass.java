@@ -142,7 +142,7 @@ public final class ChronosHourglass {
     }
     target.addEffect(EffectInstance.of(ChronosHourglassGuard.SLOWNESS, batch.slowTicks, batch.slowAmplifier).withAmbient(true).withParticles(false).withIcon(false));
     if (batch.claimFx()) {
-      ChronosHourglassGuard.slowFx(owner, target);
+      ChronosHourglassGuard.slowFx(owner, target, batch.player);
     }
   }
 

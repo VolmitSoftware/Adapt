@@ -4,6 +4,7 @@ import art.arcane.adapt.content.golem.GolemRoster;
 import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.content.golem.GolemRuneType;
 import art.arcane.adapt.engine.preference.PlayerPreferenceData;
+import art.arcane.adapt.gameplay.Fixtures;
 import org.bukkit.DyeColor;
 import org.bukkit.util.BoundingBox;
 import org.junit.jupiter.api.Test;
@@ -16,9 +17,13 @@ class DemoScopeTest {
     private static final BoundingBox PLATE = new BoundingBox(-15, 40, -60, 16, 73, 11);
 
     @Test
-    void theStudioActorAndTheQaPrefixOwnDemoState() {
+    void theFirstPlayerWithoutTheQaPrefixAndTheQaPrefixOwnDemoState() {
+        Fixtures.claimStudioActor("AQABot7");
+        Fixtures.claimStudioActor("Magic_Psycho");
+        Fixtures.claimStudioActor("Steve");
+        assertThat(Fixtures.studioActor()).isEqualTo("Magic_Psycho");
         assertThat(DemoScope.ownsDemoState("Magic_Psycho")).isTrue();
-        assertThat(DemoScope.ownsDemoState(DemoScope.STUDIO_ACTOR)).isTrue();
+        assertThat(DemoScope.ownsDemoState("Steve")).isFalse();
         assertThat(DemoScope.ownsDemoState("AQAOpponent")).isTrue();
         assertThat(DemoScope.ownsDemoState("AQABot7")).isTrue();
     }

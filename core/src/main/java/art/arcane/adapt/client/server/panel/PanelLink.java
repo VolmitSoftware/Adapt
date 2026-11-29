@@ -16,13 +16,26 @@ public interface PanelLink {
     }
 
     @Override
+    public boolean skins(UUID viewer) {
+      return false;
+    }
+
+    @Override
     public boolean send(UUID viewer, ServerFrame frame) {
       return false;
     }
   };
 
+  /** True when the viewer's client negotiated {@link ClientProtocol#THEMED_PANEL}. */
+  default boolean themed(UUID viewer) {
+    return false;
+  }
+
   /** True when the viewer's client negotiated {@link ClientProtocol#PANEL}. */
   boolean capable(UUID viewer);
+
+  /** True when the viewer's client negotiated {@link ClientProtocol#SKINS}. */
+  boolean skins(UUID viewer);
 
   /** Returns false when the frame could not be sent. */
   boolean send(UUID viewer, ServerFrame frame);
@@ -37,9 +50,21 @@ public interface PanelLink {
       }
 
       @Override
+      public boolean skins(UUID viewer) {
+        ClientSessions active = sessions.get();
+        return active != null && active.has(viewer, ClientProtocol.SKINS);
+      }
+
+      @Override
       public boolean send(UUID viewer, ServerFrame frame) {
         ClientSessions active = sessions.get();
         return active != null && active.send(viewer, frame);
+      }
+
+      @Override
+      public boolean themed(UUID viewer) {
+        ClientSessions active = sessions.get();
+        return active != null && active.has(viewer, ClientProtocol.THEMED_PANEL);
       }
     };
   }

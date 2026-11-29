@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.text.Format;
@@ -166,8 +167,8 @@ public final class ShepherdsField extends Signature<ShepherdsField.Config> {
       grazing.put(animal.uuid(), new Graze(animal, anchor, until));
       AdaptApi.scheduler().runEntity(animal, () -> {
         animal.stopPathing();
-        TameRegeneration.heal(this, animal, heal);
-        fx(animal.location().add(0, animal.height(), 0), FxPriority.GAMEPLAY).burst(Particles.HAPPY_VILLAGER, 4, 0.3D);
+        TameRegeneration.heal(this, player, animal, heal);
+        fx(animal.location().add(0, animal.height(), 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).burst(Particles.HAPPY_VILLAGER, 4, 0.3D);
       });
     }
     return fed > 0 ? Outcome.INSTANT : Outcome.MISSED;

@@ -1,0 +1,212 @@
+{
+  "adapt:hunter/upgrade/blood_frenzy": {
+    "set": "hunter-duel",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill hunter 30 player={actor}",
+      "adapt claim-skill architect 30 player={actor}",
+      "adaptqa demo mutate {actor} hunter architect",
+      "adaptqa demo learn {actor} adapt:hunter/upgrade/blood_frenzy 5"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 30
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
+        "verb": "hit",
+        "amount": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 60
+      }
+    ],
+    "expect": {
+      "visual": "A hit on the hunter starts one frenzy: strength, speed and regeneration begin together."
+    },
+    "maxTicks": 160,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "hunter.blood-frenzy.frenzies"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "being struck sets off one blood frenzy"
+      },
+      {
+        "probe": "command",
+        "command": "execute if data entity {actor} active_effects[{id:\"minecraft:regeneration\"}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the frenzy leaves regeneration running after the hit"
+      }
+    ]
+  },
+  "adapt:hunter/upgrade/apex_predator": {
+    "set": "hunter-golem",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill hunter 30 player={actor}",
+      "adapt claim-skill architect 30 player={actor}",
+      "adaptqa demo mutate {actor} hunter architect",
+      "adaptqa demo learn {actor} adapt:hunter/upgrade/apex_predator 5"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "execute at {actor} run data merge entity @e[type=minecraft:iron_golem,distance=..8,limit=1,sort=nearest] {NoAI:1b,Health:20.0f}"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.3,
+          -2.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 25
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 25
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 60
+      }
+    ],
+    "expect": {
+      "visual": "Three sword hits on the iron golem ramp the damage and the kill drops a second roll of its loot."
+    },
+    "maxTicks": 210,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "hunter.apex-predator.ramped-hits"
+        ],
+        "op": "delta>=",
+        "value": 2,
+        "text": "the second and third hits on the golem land with the ramped damage"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "hunter.apex-predator.extra-rolls"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the big game kill rolls the golem's drops once more"
+      }
+    ]
+  },
+  "adapt:hunter/upgrade/stalkers_trail": {
+    "set": "hunter-wound",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill hunter 30 player={actor}",
+      "adapt claim-skill architect 30 player={actor}",
+      "adaptqa demo mutate {actor} hunter architect",
+      "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 5"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.7,
+          -2.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:0b}"
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 120
+      }
+    ],
+    "expect": {
+      "visual": "The wounded cow flees and leaves a visible blood trail the hunter can follow."
+    },
+    "maxTicks": 200,
+    "camera": {
+      "x": 5.0,
+      "y": 3.2,
+      "z": 4.0,
+      "yaw": 138,
+      "pitch": 20
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "hunter.stalkers-trail.trails-followed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the wounded cow's trail is followed"
+      }
+    ]
+  }
+}

@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -136,7 +137,7 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
 
     e.setDamage(e.damage() * (1.0D + bonus));
     EntityRef target = attack.target();
-    fx(target.location().add(0, target.height() * 0.5D, 0), FxPriority.COMBAT)
+    fx(target.location().add(0, target.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .burst(Particles.CRIT, 4, 0.25D)
         .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.5F, 0.7F);
   }
@@ -169,7 +170,7 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
     xp(killer, getConfig().xpPerBigGameKill, "hunter:big-game:" + victim.type().path());
 
     Loc center = victim.location().add(0, victim.height() * 0.5D, 0);
-    timeline(center)
+    timeline(center, FxKind.AESTHETIC, killer)
         .duration(6)
         .priority(FxPriority.TRANSITION)
         .cullRadius(40)

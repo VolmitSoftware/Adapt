@@ -6,6 +6,8 @@ import art.arcane.adapt.client.server.hud.ClientHud;
 import art.arcane.adapt.client.server.hud.ClientHudPort;
 import art.arcane.adapt.client.server.hud.RecordingHudLink;
 import art.arcane.adapt.client.server.hud.RecordingHudPort;
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.engine.notification.HudPriority;
 import art.arcane.adapt.engine.notification.HudSegment;
@@ -37,6 +39,7 @@ class PackHudPortTest {
 
   private final AtomicLong clock = new AtomicLong(10_000L);
   private final AtomicReference<HudPlacement> placement = new AtomicReference<>(HudPlacement.HOTBAR);
+  private PageTone tone = PageTone.LIGHT;
   private final RecordingHudPort platform = new RecordingHudPort();
   private final List<String> sent = new ArrayList<>();
   private final List<Scheduled> scheduled = new ArrayList<>();
@@ -52,7 +55,7 @@ class PackHudPortTest {
   @BeforeEach
   void setUp() {
     port = new PackHudPort(platform, (PlayerRef player) -> book.contains(player.uuid()), placement::get,
-        (String spriteId) -> null, (String legacy) -> "<green>" + legacy.substring(2), (int level) -> "Lv " + level, clock::get,
+        (PlayerRef player) -> tone, (String spriteId) -> null, (String legacy) -> "<green>" + legacy.substring(2), (int level) -> "Lv " + level, clock::get,
         (PlayerRef player, Runnable task, int delayTicks, Runnable retired) -> scheduled.add(new Scheduled(delayTicks, task)),
         (PlayerRef player, String markup) -> sent.add(player.uuid() == VIEWER_ID ? markup : "other " + markup));
     viewer = mock(PlayerRef.class);
@@ -195,6 +198,17 @@ class PackHudPortTest {
     clock.addAndGet(PackHudPort.LEVEL_MILLIS);
     scheduled.get(scheduled.size() - 1).task().run();
     assertThat(sent.get(sent.size() - 1)).contains("<color:#5a4430>Lv 8");
+  }
+
+  @Test
+  void aViewerOnDarkPaperGetsTheDarkSlipAndInks() {
+    placement.set(HudPlacement.CORNER);
+    tone = PageTone.DARK;
+    port.xp(viewer, new HudXp("mining", "Mining", "adapt:gui/skill/mining", 0x808080, 7, 0.4, 3.0), 3_000L);
+
+    String line = sent.get(sent.size() - 1);
+    assertThat(line).contains("<font:" + HudGlyphs.DARK_FONT + ">").doesNotContain("<font:" + HudGlyphs.FONT + ">")
+        .contains(String.format("<color:#%06x>Lv 7", ToneRule.dark(0x5A4430) & 0xFFFFFF));
   }
 
   @Test

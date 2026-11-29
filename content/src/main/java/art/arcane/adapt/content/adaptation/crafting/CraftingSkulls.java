@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -102,13 +103,13 @@ public class CraftingSkulls extends SimpleAdaptation<CraftingSkulls.Config> {
           || result.equals(ZOMBIE_HEAD) || result.equals(CREEPER_HEAD)
           || result.equals(DRAGON_HEAD)) {
         addStat(p, "crafting.skulls.skulls-crafted", 1);
-        soulForge(p.location().add(0, 1, 0), result);
+        soulForge(p, p.location().add(0, 1, 0), result);
       }
     }
   }
 
-  private void soulForge(Loc center, Id result) {
-    timeline(center)
+  private void soulForge(PlayerRef p, Loc center, Id result) {
+    timeline(center, FxKind.AESTHETIC, p)
         .duration(10)
         .priority(FxPriority.TRANSITION)
         .cullRadius(20)
@@ -125,20 +126,20 @@ public class CraftingSkulls extends SimpleAdaptation<CraftingSkulls.Config> {
         })
         .start();
     if (result.equals(CREEPER_HEAD)) {
-      fx(center, FxPriority.TRANSITION)
+      fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .burst(Particles.SMOKE, 6, 0.3D)
           .sound(Sounds.ENTITY_CREEPER_PRIMED, 0.4F, 1.2F);
     } else if (result.equals(WITHER_SKELETON_SKULL)) {
-      fx(center, FxPriority.TRANSITION)
+      fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .burst(Particles.SOUL, 6, 0.3D)
           .sound(Sounds.ENTITY_WITHER_SPAWN, 0.3F, 1.4F);
     } else if (result.equals(DRAGON_HEAD)) {
-      fx(center, FxPriority.TRANSITION)
+      fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .particle(Particles.REVERSE_PORTAL, 10, 0, 0.6D, 0, 0.4D, 0.05D)
           .dustRing(new Rgb(30, 30, 40), 1.2D, 20, 1.2F)
           .sound(Sounds.ENTITY_ENDER_DRAGON_GROWL, 0.3F, 0.8F);
     } else if (result.equals(ZOMBIE_HEAD)) {
-      fx(center, FxPriority.TRANSITION)
+      fx(center, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .sound(Sounds.ENTITY_ZOMBIE_AMBIENT, 0.4F, 0.6F);
     }
   }

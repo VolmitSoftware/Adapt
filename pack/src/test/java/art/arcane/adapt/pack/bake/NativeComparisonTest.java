@@ -12,7 +12,6 @@ import art.arcane.adapt.client.theme.PageThemes;
 import art.arcane.adapt.client.ui.PackScreenHost;
 import art.arcane.adapt.client.ui.UiSpriteCache;
 import art.arcane.adapt.client.ui.kit.UiMotion;
-import art.arcane.adapt.client.ui.kit.UiTheme;
 import art.arcane.adapt.pack.raster.Raster;
 import art.arcane.adapt.pack.raster.RasterDraw;
 import art.arcane.adapt.pack.raster.RasterTextures;
@@ -58,7 +57,7 @@ class NativeComparisonTest {
         state.acceptCatalog(PreviewSamples.catalog());
         state.acceptPlayer(PreviewSamples.player());
         UiMotion still = new UiMotion(() -> 0L, true);
-        ScreenRouter router = new ScreenRouter(host, state, actions, UiTheme.DEFAULT, still, PageThemes.defaults(), FeedbackSink.NONE);
+        ScreenRouter router = new ScreenRouter(host, state, actions, still, PageThemes.defaults(), FeedbackSink.NONE);
         router.open(new Route.Skill(skill));
         Raster ours = new Raster(width, height);
         RasterDraw draw = new RasterDraw(ours, sprites, files);

@@ -3,12 +3,15 @@ package art.arcane.adapt.pack.screen;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.server.AdaptScreens;
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.KeptView;
 import art.arcane.adapt.client.view.PlayerAccess;
 import art.arcane.adapt.client.view.PlayerView;
+import art.arcane.adapt.client.view.PreferenceView;
 import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.client.view.ToolView;
 import art.arcane.adapt.pack.FakeMenuHost;
@@ -174,6 +177,47 @@ class PackScreensTest {
 
     assertThat(layout("skills").slots().keySet()).noneMatch((String role) -> role.startsWith("chip") || role.startsWith("stat"));
     assertThat(window().surface.titleText()).contains(server.player.header().powerUsed() + "/" + server.player.header().powerMax());
+  }
+
+  @Test
+  void darkSkillsGolden() {
+    server.catalog = ScreenFixtures.withDarkMode(server.catalog);
+    server.player = ScreenFixtures.dark(server.player);
+    assertThat(screens.openSkills(player)).isTrue();
+    Goldens.check("skills-dark", dump());
+  }
+
+  @Test
+  void aViewerOnDarkPaperGetsTheDarkModeSwitchOnAndTheirTextInDarkInks() {
+    server.catalog = ScreenFixtures.withDarkMode(server.catalog);
+    assertThat(screens.openSkills(player)).isTrue();
+    MenuButton light = window().button(layout(PackSkillsScreen.SCREEN).slot("theme"));
+    String lightTitle = dump();
+    server.player = ScreenFixtures.dark(server.player);
+    assertThat(screens.openSkills(player)).isTrue();
+    MenuButton dark = window().button(layout(PackSkillsScreen.SCREEN).slot("theme"));
+
+    assertThat(light.icon().name().isEmpty() ? light.icon().lore().get(0) : light.icon().name()).isEqualTo("Dark mode");
+    assertThat(window().surface.look(layout(PackSkillsScreen.SCREEN).slot("theme")).tone()).isEqualTo(PageTone.DARK);
+    assertThat(lightTitle).contains("2e2216").doesNotContain(String.format("%06x", ToneRule.dark(0x2E2216)));
+    assertThat(dump()).contains(String.format("%06x", ToneRule.dark(0x2E2216))).doesNotContain(" 2e2216 ");
+    assertThat(dark.clickable()).isTrue();
+    window().click(layout(PackSkillsScreen.SCREEN).slot("theme"), ClickKind.LEFT);
+    assertThat(server.calls).contains("set PLAYER  dark-mode LIGHT");
+  }
+
+  @Test
+  void darkSkillGolden() {
+    server.player = ScreenFixtures.dark(server.player);
+    assertThat(screens.openSkill(player, "adapt:agility")).isTrue();
+    Goldens.check("skill-dark", dump());
+  }
+
+  @Test
+  void darkAdaptationGolden() {
+    server.player = ScreenFixtures.dark(server.player);
+    assertThat(screens.openAdaptation(player, "adapt:agility/super_jump")).isTrue();
+    Goldens.check("adaptation-levels-dark", dump());
   }
 
   @Test
@@ -365,15 +409,15 @@ class PackScreensTest {
   }
 
   @Test
-  void splitArmsThenConfirms() {
+  void unmutateArmsThenConfirms() {
     server.unmutateOffered = true;
     screens.openSkill(player, "adapt:agility");
 
     click("skill", "mutate", ClickKind.LEFT);
     assertThat(server.calls).isEmpty();
     assertThat(window().oneShots).containsExactly(layout("skill").slot("mutate") + "/" + PackScreens.SEAL_WINDOW_TICKS);
-    assertThat(button("skill", "mutate").icon().name()).isEqualTo("Confirm split");
-    assertThat(noticeShown("Confirm split")).isTrue();
+    assertThat(button("skill", "mutate").icon().name()).isEqualTo("Confirm unmutate");
+    assertThat(noticeShown("Confirm unmutate")).isTrue();
 
     click("skill", "mutate", ClickKind.LEFT);
     assertThat(server.calls).containsExactly("unmutate adapt:agility");
@@ -513,6 +557,45 @@ class PackScreensTest {
   }
 
   @Test
+  void settingsPastTheRowsTurnToASecondLeaf() {
+    List<PreferenceView> many = new ArrayList<>();
+    for (int index = 1; index <= 9; index++) {
+      many.add(new PreferenceView("mode-" + index, "Mode " + index, "SOFT", ScreenFixtures.mode().choices(), true));
+    }
+    AdaptationView crowded = new AdaptationView("adapt:agility/super_jump", "adapt:agility", "Super Jump", "Jump higher.",
+        ScreenFixtures.PLAIN, true, 3, false, List.of(2, 3, 4), List.of(2, 3, 4), List.of(1, 0, 0), List.of(),
+        List.of(List.of("+1"), List.of("+2"), List.of("+3")), many, List.of());
+    SkillView agility = new SkillView("adapt:agility", "Agility", "Move faster.", ScreenFixtures.AGILITY_ICON, 0x55FFFF, true,
+        List.of(), List.of(ScreenFixtures.enabled()), List.of(crowded));
+    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", List.of(agility), List.of()), Map.of());
+    server.recipes = List.of();
+    server.player = ScreenFixtures.player(3, 3L);
+    screens.openAdaptation(player, "adapt:agility/super_jump");
+    List<PackSlot> tabs = layout("adaptation.levels").slots("foot.tabs");
+    window().click(tabs.get(tabs.size() - 1), ClickKind.LEFT);
+    List<PackSlot> rows = layout("adaptation.settings").slots("pref.rows");
+    assertThat(rows).hasSize(6);
+    assertThat(window().button(rows.get(0)).icon().name()).contains("Mode 1");
+    assertThat(window().button(rows.get(5)).icon().name()).contains("Mode 6");
+
+    click("adaptation.settings", "foot.next", ClickKind.LEFT);
+
+    assertThat(window().button(rows.get(0)).icon().name()).contains("Mode 7");
+    assertThat(window().button(rows.get(2)).icon().name()).contains("Mode 9");
+    assertThat(window().button(rows.get(3))).isNull();
+    window().click(rows.get(2), ClickKind.LEFT);
+    assertThat(server.calls).containsExactly("set ADAPTATION adapt:agility/super_jump mode-9 HARD");
+  }
+
+  @Test
+  void settingsLeavesCountWholePages() {
+    assertThat(PackAdaptationScreen.settingsLeaves(0, 8)).isEqualTo(1);
+    assertThat(PackAdaptationScreen.settingsLeaves(8, 8)).isEqualTo(1);
+    assertThat(PackAdaptationScreen.settingsLeaves(9, 8)).isEqualTo(2);
+    assertThat(PackAdaptationScreen.settingsLeaves(9, 4)).isEqualTo(3);
+  }
+
+  @Test
   void aMutatedPageHeadsItsGroupsByOriginAndKeepsItsOriginalsAndToolsOnTheNextLeaf() {
     String mutated = "adapt:agility+adapt:rift";
     AdaptationView own = new AdaptationView("adapt:mutated/agility/adapt/rift/graft", mutated, "Graft", "Grafted.", ScreenFixtures.PLAIN,
@@ -523,7 +606,7 @@ class PackScreensTest {
         rows, List.of(), List.of(ScreenFixtures.superJump(), ScreenFixtures.gate(), own));
     List<SkillView> skills = new ArrayList<>(server.catalog.catalog().skills());
     skills.add(skill);
-    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", skills), Map.of());
+    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", skills, List.of()), Map.of());
     PlayerView base = server.player;
     Map<String, List<List<String>>> access = new LinkedHashMap<>(base.access().adaptationRows());
     access.put(mutated, rows);
@@ -589,7 +672,7 @@ class PackScreensTest {
     SkillView agility = server.catalog.skill("adapt:agility");
     SkillView longer = new SkillView(agility.id(), agility.name(), agility.description(), agility.icon(), agility.color(), true,
         agility.rowGroups(), agility.preferences(), List.of(longJump, ScreenFixtures.wallJump()));
-    server.catalog = new CatalogIndex(new CatalogView(44L, "en_US", List.of(longer, server.catalog.skill("adapt:rift"))), Map.of());
+    server.catalog = new CatalogIndex(new CatalogView(44L, "en_US", List.of(longer, server.catalog.skill("adapt:rift")), List.of()), Map.of());
 
     screens.openAdaptation(player, jump.id());
 
@@ -839,7 +922,7 @@ class PackScreensTest {
     screens.openSkill(player, "adapt:rift");
     FakePackWindows.Window page = window();
 
-    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", List.of(server.catalog.skill("adapt:agility"))), Map.of());
+    server.catalog = new CatalogIndex(new CatalogView(43L, "en_US", List.of(server.catalog.skill("adapt:agility")), List.of()), Map.of());
     screens.refresh(player);
     clock.run();
 

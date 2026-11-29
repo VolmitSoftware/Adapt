@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -147,7 +148,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
       return;
     }
 
-    fx(p.eyeLocation(), FxPriority.GAMEPLAY)
+    fx(p.eyeLocation(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .particle(Particles.ENCHANT, 14, 0, 0, 0, 0.22, 0.15)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.35f);
 
@@ -258,14 +259,14 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
   }
 
   private void showEmptyScan(PlayerRef p) {
-    fx(p.eyeLocation(), FxPriority.TRANSITION)
+    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .particle(Particles.SMOKE, 12, 0, 0, 0, 0.22, 0.02)
         .ring(Particles.SMOKE, 0.6D, 10, 0)
         .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.75f);
   }
 
   private void showSuccessfulScan(PlayerRef p, int scanRadius, int oreCount) {
-    timeline(p.location().add(0, 1, 0))
+    timeline(p.location().add(0, 1, 0), FxKind.FUNCTIONAL, p)
         .duration(8)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(Math.min(48, scanRadius + 8))
@@ -276,7 +277,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
           }
         })
         .start();
-    fx(p.location(), FxPriority.GAMEPLAY).sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.9f, 1.6f);
+    fx(p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.9f, 1.6f);
     xp(p, oreCount * getConfig().xpPerFoundOre);
     addStat(p, "pickaxe.quarry-sense.scans", 1);
   }
@@ -397,7 +398,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
   }
 
   private void showPickaxeCostFailure(PlayerRef p) {
-    fx(p.eyeLocation(), FxPriority.TRANSITION)
+    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .particle(Particles.SMOKE, 8, 0, 0, 0, 0.2, 0.03)
         .dustBurst(Rgb.of(0x555555), 6, 0.2, 1.0f)
         .sound(Sounds.BLOCK_ANVIL_PLACE, 0.5f, 0.55f);

@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -195,7 +196,7 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
 
       if (isMovingHorizontally(p, getConfig().movementVelocityThreshold)) {
         if (getConfig().showSoulParticles && preferenceEnabled(p, PARTICLES) && (ThreadLocalRandom.current().nextDouble() < getConfig().soulParticleChance)) {
-          fx(p.location().add(0, getConfig().soulParticleYOffset, 0), FxPriority.TRAIL)
+          fx(p.location().add(0, getConfig().soulParticleYOffset, 0), FxPriority.TRAIL, FxKind.AESTHETIC, p)
               .particle(crawling ? Particles.ASH : Particles.SOUL, 1, 0, 0, 0, 0.12D, 0);
         }
 
@@ -222,7 +223,7 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
       long cooldown = Math.max(0, getConfig().activationSoundCooldownMs);
       if (cooldown <= 0 || now - state.lastSoundMillis >= cooldown) {
         Vec3 back = p.location().direction().withY(0).multiply(-1);
-        fx(p.location().add(0, 0.15D, 0), FxPriority.TRANSITION)
+        fx(p.location().add(0, 0.15D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
             .particle(Particles.SOUL, 6, back.x() * 0.3D, 0.1D, back.z() * 0.3D, 0.15D, 0.02D)
             .particle(Particles.CLOUD, 4, 0, 0.1D, 0, 0.2D, 0.01D)
             .chord(Sounds.PARTICLE_SOUL_ESCAPE, getConfig().activationSoundVolume, getConfig().activationSoundPitch, Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.3F, 1.4F);
@@ -457,7 +458,7 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
       }
       p.setFallDistance(0);
       state.lastStepMillis = System.currentTimeMillis();
-      stepFx(destination);
+      stepFx(p, destination);
     } finally {
       state.stepInFlight.set(false);
     }
@@ -467,8 +468,8 @@ public class StealthSpeed extends SimpleAdaptation<StealthSpeed.Config> {
     return failure == null && Boolean.TRUE.equals(success);
   }
 
-  private void stepFx(Loc destination) {
-    fx(destination, FxPriority.TRAIL)
+  private void stepFx(PlayerRef p, Loc destination) {
+    fx(destination, FxPriority.TRAIL, FxKind.AESTHETIC, p)
         .particle(Particles.CLOUD, 2, 0, 0.05D, 0, 0.08D, 0.01D)
         .sound(Sounds.BLOCK_WOOL_STEP, 0.2F, 1.2F);
   }

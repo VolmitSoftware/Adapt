@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -233,7 +234,7 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
       }
       setCooldown(p);
       combat.award(p, e.entity().location(), getConfig().damageXPMultiplier * creditedDamage);
-      FxEmitter pulse = fx(e.entity().location().add(0, 1, 0), FxPriority.AMBIENT)
+      FxEmitter pulse = fx(e.entity().location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
           .particle(Particles.CRIT, heavy ? 8 : (crit ? 5 : 3), 0, 0, 0, 0.25D, 0.05D)
           .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.2F, 1.4F);
       if (heavy) {

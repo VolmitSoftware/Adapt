@@ -57,7 +57,10 @@
       "sound": "minecraft:item.bundle.insert",
       "particle": "portal"
     },
-    "maxTicks": 611
+    "maxTicks": 611,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "crafting.backpacks.bundles-crafted"], "op": "delta>=", "value": 1, "text": "the leather-and-chest recipe produces a backpack bundle"}
+    ]
   },
   "adapt:crafting/bulk_artisan": {
     "set": "crafting-bench",
@@ -90,7 +93,10 @@
       "sound": "minecraft:block.barrel.close",
       "particle": "crit"
     },
-    "maxTicks": 304
+    "maxTicks": 304,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "crafting.bulk-artisan.batch-crafted"], "op": "delta>=", "value": 1, "text": "the shift-craft turns the inventory logs into planks in one batch"}
+    ]
   },
   "adapt:crafting/compactor": {
     "set": "crafting-bench",
@@ -130,6 +136,9 @@
       "particle": "crit"
     },
     "maxTicks": 330,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "crafting.compactor.blocks-compacted"], "op": "delta>=", "value": 1, "text": "sneak and swap at the crafting table packs full stacks into blocks"}
+    ],
     "povCapture": true
   },
   "adapt:crafting/deconstruction": {
@@ -161,7 +170,10 @@
       "sound": "minecraft:block.basalt.break",
       "particle": "item"
     },
-    "maxTicks": 244
+    "maxTicks": 244,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "crafting.deconstruction.items-deconstructed"], "op": "delta>=", "value": 1, "text": "the shears salvage a dropped chestplate into ingots"}
+    ]
   },
   "adapt:crafting/leather": {
     "set": "crafting-campfire",
@@ -188,7 +200,10 @@
       "sound": "minecraft:item.armor.equip_leather",
       "particle": "flame"
     },
-    "maxTicks": 240
+    "maxTicks": 240,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "crafting.leather.leather-crafted"], "op": "delta>=", "value": 1, "text": "a rotten flesh used on the campfire cures into leather"}
+    ]
   },
   "adapt:crafting/masterwork": {
     "set": "crafting-bench",
@@ -247,7 +262,10 @@
       "sound": "minecraft:block.anvil.use",
       "particle": "crit"
     },
-    "maxTicks": 588
+    "maxTicks": 588,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "crafting.masterwork.pieces-forged"], "op": "delta>=", "value": 1, "text": "a crafted tool comes out as a Masterwork piece"}
+    ]
   },
   "adapt:crafting/provisioner": {
     "set": "crafting-bench",
@@ -299,7 +317,10 @@
       "sound": "minecraft:entity.generic.eat",
       "particle": "crit"
     },
-    "maxTicks": 498
+    "maxTicks": 498,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "crafting.provisioner.bonus-portions"], "op": "delta>=", "value": 1, "text": "crafted bread yields bonus portions"}
+    ]
   },
   "adapt:crafting/reconstruction": {
     "set": "crafting-bench",
@@ -343,7 +364,10 @@
       "sound": "minecraft:block.stone.place",
       "particle": "crit"
     },
-    "maxTicks": 441
+    "maxTicks": 441,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "crafting.reconstruction.ores-reconstructed"], "op": "delta>=", "value": 1, "text": "iron ingots around stone reconstruct into iron ore"}
+    ]
   },
   "adapt:crafting/skulls": {
     "set": "crafting-bench",
@@ -387,7 +411,10 @@
       "sound": "minecraft:particle.soul_escape",
       "particle": "soul"
     },
-    "maxTicks": 441
+    "maxTicks": 441,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "crafting.skulls.skulls-crafted"], "op": "delta>=", "value": 1, "text": "bones around a bone block craft into a skull"}
+    ]
   },
   "adapt:crafting/stations": {
     "set": "crafting-open",
@@ -420,7 +447,11 @@
       "sound": "minecraft:block.ender_chest.open",
       "particle": "reverse_portal"
     },
-    "maxTicks": 295
+    "maxTicks": 295,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "crafting.stations.portable-opens"], "op": "delta>=", "value": 1, "text": "the held crafting table opens a workbench anywhere"},
+      {"probe": "snapshot", "path": ["food"], "op": "delta<", "value": 0, "text": "the portable workbench costs hunger"}
+    ]
   },
   "adapt:crafting/thrifty_hands": {
     "set": "crafting-bench",
@@ -494,7 +525,10 @@
       "sound": "minecraft:entity.item.pickup",
       "particle": "crit"
     },
-    "maxTicks": 650
+    "maxTicks": 650,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "crafting.thrifty-hands.ingredients-refunded"], "op": "delta>=", "value": 1, "text": "a crafted piston hands one ingredient back"}
+    ]
   },
   "adapt:crafting/tinkerer": {
     "set": "crafting-bench",
@@ -533,7 +567,10 @@
       "sound": "minecraft:block.anvil.use",
       "particle": "enchant"
     },
-    "maxTicks": 396
+    "maxTicks": 396,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "crafting.tinkerer.tools-tinkered"], "op": "delta>=", "value": 1, "text": "two enchanted swords merge into one repaired sword"}
+    ]
   },
   "adapt:crafting/xp": {
     "set": "crafting-bench",
@@ -566,6 +603,9 @@
       "sound": "minecraft:block.amethyst_block.chime",
       "particle": "glow"
     },
-    "maxTicks": 305
+    "maxTicks": 305,
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "crafting.xp.items-crafted"], "op": "delta>=", "value": 1, "text": "crafting a log pays experience for the crafted item"}
+    ]
   }
 }

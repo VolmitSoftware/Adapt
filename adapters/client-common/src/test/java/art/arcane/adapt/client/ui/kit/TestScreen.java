@@ -12,7 +12,7 @@ public final class TestScreen extends KitScreen {
     private final BiConsumer<UiRect, UiDraw> layout;
 
     public TestScreen(UiMotion motion, BiConsumer<UiRect, UiDraw> layout) {
-        super("Test", UiTheme.DEFAULT, motion);
+        super("Test", UiTheme.LIGHT, motion);
         this.layout = layout;
     }
 

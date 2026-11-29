@@ -65,7 +65,7 @@ public final class AgilitySlide {
     p.setVelocity(velocity);
     start(p, proneTicks, frictionReduction, Attributes.FRICTION_MODIFIER);
 
-    AgilitySlipstreamSlide.slideFx(owner, p.location(), velocity);
+    AgilitySlipstreamSlide.slideFx(owner, p, p.location(), velocity);
     return velocity;
   }
 

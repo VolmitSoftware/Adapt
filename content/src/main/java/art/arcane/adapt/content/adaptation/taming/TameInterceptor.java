@@ -27,8 +27,8 @@ public final class TameInterceptor {
     }
 
     Loc ownerChest = player.location().add(0, 1, 0);
-    AdaptApi.scheduler().runEntity(pet, () -> applyIntercept(pet, ownerChest, petDamage, leapStrength));
-    TamingGuardianInstinct.interceptFx(owner, ownerChest);
+    AdaptApi.scheduler().runEntity(pet, () -> applyIntercept(player, pet, ownerChest, petDamage, leapStrength));
+    TamingGuardianInstinct.interceptFx(owner, player, ownerChest);
     return true;
   }
 
@@ -39,13 +39,13 @@ public final class TameInterceptor {
             || living.health() - petDamage >= owner.preference(player, TamingPreferences.HEALTH).floor(living.maxHealth(), 0D)));
   }
 
-  private void applyIntercept(LivingRef pet, Loc ownerChest, double petDamage, double leapStrength) {
+  private void applyIntercept(PlayerRef player, LivingRef pet, Loc ownerChest, double petDamage, double leapStrength) {
     if (!pet.isValid() || pet.isDead()) {
       return;
     }
 
     TamePets.leap(pet, ownerChest, leapStrength);
-    TamingGuardianInstinct.leapFx(owner, pet, ownerChest);
+    TamingGuardianInstinct.leapFx(owner, player, pet, ownerChest);
     if (petDamage > 0.01) {
       pet.damage(petDamage, (EntityRef) null);
     }

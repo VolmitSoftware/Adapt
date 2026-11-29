@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.panel;
 
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.protocol.HintKind;
 import art.arcane.adapt.client.protocol.PanelTile;
 import art.arcane.adapt.client.protocol.TileAction;
@@ -469,10 +470,10 @@ final class PanelRow extends UiNode {
             UiTome.soft(draw, box.x(), box.y(), box.right(), box.bottom() - 1, UiEase.fade(UiTome.HOVER, lift));
         }
         if (frame.isPressed(this)) {
-            UiTome.soft(draw, box.x(), box.y(), box.right(), box.bottom() - 1, CHIP);
+            UiTome.soft(draw, box.x(), box.y(), box.right(), box.bottom() - 1, ToneRule.toned(CHIP));
         }
         if (ruled) {
-            draw.fill(box.x() + PAD, box.bottom() - 1, box.right() - PAD, box.bottom(), DIVIDER);
+            draw.fill(box.x() + PAD, box.bottom() - 1, box.right() - PAD, box.bottom(), ToneRule.toned(DIVIDER));
         }
         if (frame.showsFocus(this)) {
             UiControl.focusRing(draw, box.x() + 1, box.y() + 1, box.width() - 2, box.height() - 3, theme);
@@ -526,7 +527,7 @@ final class PanelRow extends UiNode {
             String value = LegacyText.truncate(draw, data.value(), width - UiControl.TEXT_INSET * 2);
             int height = theme.controlHeight() - 2;
             int top = box.centerY() - height / 2;
-            UiTome.soft(draw, right - width, top, right, top + height, CHIP);
+            UiTome.soft(draw, right - width, top, right, top + height, ToneRule.toned(CHIP));
             draw.text(value, right - UiControl.TEXT_INSET - draw.textWidth(value), UiControl.textY(top, height), theme.text(), false);
         }
     }

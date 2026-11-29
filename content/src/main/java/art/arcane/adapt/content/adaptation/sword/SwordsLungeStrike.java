@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -110,7 +111,7 @@ public class SwordsLungeStrike extends SimpleAdaptation<SwordsLungeStrike.Config
     applyBonusReach(p, combat.level());
 
     Loc tip = p.eyeLocation().add(p.location().direction().multiply(1.4D));
-    fx(tip, FxPriority.COMBAT)
+    fx(tip, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.CRIT, 8, 0, 0, 0, 0.25D, 0.05D)
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
         .dustBurst(LUNGE, 4, 0.3D, 1.0F)

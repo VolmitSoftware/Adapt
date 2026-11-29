@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -145,14 +146,14 @@ public class HerbalismHungryShield extends SimpleAdaptation<HerbalismHungryShiel
   }
 
   public static void absorbFx(Adaptation<?> owner, PlayerRef p, double ringRadius, int intensity) {
-    Fx.now(owner, p.location().add(0, 1, 0), FxPriority.COMBAT)
+    Fx.now(owner, p.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .dustRing(new Rgb(210, 140, 40), ringRadius, 16, 1.0F)
         .burst(Particles.CRIT, intensity, 0.5D)
         .chord(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 0.9F, Sounds.BLOCK_GRASS_BREAK, 0.4F, 0.7F);
   }
 
   public static void shieldBreakFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.location().add(0, 1, 0), FxPriority.TRANSITION)
+    Fx.now(owner, p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .burst(Particles.SMOKE, 3, 0.3D)
         .chord(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4F, 0.6F, Sounds.ITEM_SHIELD_BLOCK, 0.3F, 0.5F);
   }

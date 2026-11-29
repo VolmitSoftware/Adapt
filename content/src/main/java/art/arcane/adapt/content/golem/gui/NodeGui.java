@@ -8,6 +8,7 @@ import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuRole;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.value.DyeColor;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -34,12 +35,29 @@ import java.util.function.UnaryOperator;
 
 
 public final class NodeGui {
-  private static final int ROWS = 5;
-  private static final int HEADER_ROW = 0;
-  private static final int AREA_ROW = 1;
-  private static final int FILTER_ROW = 2;
-  private static final int PANEL_ROW = 4;
-  private static final int LEFT_EDGE = -4;
+  static final String SKIN = "golemancy:node";
+  static final String CHANNEL_SKIN = SKIN + "/channels";
+  static final int ROWS = 6;
+  static final int CHANNEL_ROWS = 4;
+  static final int HEADER_ROW = 0;
+  static final int AREA_ROW = 1;
+  static final int TAG_ROW = 2;
+  static final int FILTER_ROW = 3;
+  static final int PANEL_ROW = 5;
+  static final int CHANNEL_FOOTER_ROW = 3;
+  static final int LEFT_EDGE = -4;
+  static final int RIGHT_EDGE = 4;
+  static final int CHANNEL_SLOT = -2;
+  static final int PRIORITY_SLOT = -1;
+  static final int REDSTONE_SLOT = 0;
+  static final int FILTER_MODE_SLOT = 1;
+  static final int COPY_SLOT = 3;
+  static final int PASTE_SLOT = 4;
+  static final int FIRST_AXIS_SLOT = -2;
+  static final int AREA_SELECT_SLOT = 2;
+  static final int TAG_SLOT = -1;
+  private static final int CHANNELS_PER_ROW = 8;
+  private static final MenuSkin.Cell LOCKED = new MenuSkin.Cell(MenuSkin.Role.SHOW, MenuSkin.Tone.IDLE, "");
 
   private final PlayerRef player;
   private final NodeKey key;
@@ -169,8 +187,9 @@ public final class NodeGui {
       List<NodePanelControl> controls = panelControls(record, level);
       GolemWindow next = new GolemWindow(player);
       GolemTheme.apply(next, "golemancy-node");
-      next.setViewportHeight(ROWS);
+      next.setViewportHeight(channelPicker ? CHANNEL_ROWS : ROWS);
       next.setFreePlayerInventory(true);
+      next.setSkin(channelPicker ? CHANNEL_SKIN : SKIN);
       if (channelPicker) {
         placeChannels(next, record);
       } else {
@@ -204,10 +223,11 @@ public final class NodeGui {
     target.setElement(LEFT_EDGE, HEADER_ROW, itemElement("node-header", GolemItems.node(record.type()))
         .setName(TextFormat.AQUA + Text.key("adapt.golemancy.item.node.name").with("node", record.type().displayName()).resolve())
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.node_gui.position").withMarkup("x", String.valueOf(key.x())).withMarkup("y", String.valueOf(key.y())).withMarkup("z", String.valueOf(key.z())).resolve())
+        .setCell(MenuSkin.Cell.of(MenuSkin.Role.SHOW))
         .setRole(MenuRole.INFO));
     int mask = record.channel() == null ? ChannelMask.NONE : ChannelMask.of(record.channel());
     String channel = GolemGuiActions.channelName(mask).resolve();
-    target.setElement(-2, HEADER_ROW, GolemGuiActions.channelElement("node-channel", mask)
+    target.setElement(CHANNEL_SLOT, HEADER_ROW, GolemGuiActions.channelElement("node-channel", mask)
         .setName(TextFormat.YELLOW + Text.key("adapt.golemancy.gui.channel").withMarkup("channel", String.valueOf(channel)).resolve())
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.node.editor.channel_pick").resolve())
         .onLeftClick(clicked -> {
@@ -217,7 +237,7 @@ public final class NodeGui {
         .setRole(MenuRole.NAVIGATION)
         .setValue(channel)
         .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.node.editor.channel_pick").resolve()));
-    target.setElement(-3, HEADER_ROW, GolemTheme.element("node-copy", Id.minecraft("writable_book"), "gui", "golemancy", "copy")
+    target.setElement(COPY_SLOT, HEADER_ROW, GolemTheme.element("node-copy", Id.minecraft("writable_book"), "gui", "golemancy", "copy")
         .setName(TextFormat.YELLOW + Text.key("adapt.golemancy.node.editor.copy").resolve())
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.node.editor.copy_lore").resolve())
         .onLeftClick(clicked -> onAnchor(() -> read().ifPresent(current -> {
@@ -227,7 +247,7 @@ public final class NodeGui {
         })))
         .setRole(MenuRole.ACTION)
         .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.node.editor.copy").resolve()));
-    target.setElement(4, HEADER_ROW, GolemTheme.element("node-paste", Id.minecraft("book"), "gui", "golemancy", "paste")
+    target.setElement(PASTE_SLOT, HEADER_ROW, GolemTheme.element("node-paste", Id.minecraft("book"), "gui", "golemancy", "paste")
         .setName(TextFormat.YELLOW + Text.key("adapt.golemancy.node.editor.paste").resolve())
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.node.editor.paste_lore").resolve())
         .onLeftClick(clicked -> paste())
@@ -244,9 +264,9 @@ public final class NodeGui {
           .setHint(MenuHint.number(Integer.toString(record.priority()), (double) NodeRecord.MIN_PRIORITY, (double) NodeRecord.MAX_PRIORITY, 1D, null));
       cycleLabels(priority);
     } else {
-      lockedLore(priority.setRole(MenuRole.INFO), NodeRules.PRIORITY_LEVEL);
+      lockedLore(priority.setRole(MenuRole.INFO).setCell(LOCKED), NodeRules.PRIORITY_LEVEL);
     }
-    target.setElement(-1, HEADER_ROW, priority);
+    target.setElement(PRIORITY_SLOT, HEADER_ROW, priority);
     String redstoneMode = redstoneName(record.redstone()).resolve();
     GolemElement redstone = GolemTheme.element("node-redstone", redstoneIcon(record.redstone()), "gui", "golemancy", "redstone")
         .setName(TextFormat.YELLOW + Text.key("adapt.golemancy.node_gui.redstone").withMarkup("mode", String.valueOf(redstoneMode)).resolve())
@@ -262,9 +282,9 @@ public final class NodeGui {
           .setHint(MenuHint.choice(redstoneMode, modes, null));
       cycleLabels(redstone);
     } else {
-      lockedLore(redstone.setRole(MenuRole.INFO), NodeRules.REDSTONE_LEVEL);
+      lockedLore(redstone.setRole(MenuRole.INFO).setCell(LOCKED), NodeRules.REDSTONE_LEVEL);
     }
-    target.setElement(0, HEADER_ROW, redstone);
+    target.setElement(REDSTONE_SLOT, HEADER_ROW, redstone);
     placeFilterMode(target, record, level, slots);
   }
 
@@ -286,33 +306,37 @@ public final class NodeGui {
               Text.key("adapt.golemancy.node_gui.blacklist").resolve()), null))
           .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.node_gui.toggle").resolve());
     } else {
-      lockedLore(mode.setRole(MenuRole.INFO), NodeRules.BLACKLIST_LEVEL);
+      lockedLore(mode.setRole(MenuRole.INFO).setCell(LOCKED), NodeRules.BLACKLIST_LEVEL);
     }
-    target.setElement(2, HEADER_ROW, mode);
+    target.setElement(FILTER_MODE_SLOT, HEADER_ROW, mode);
+    target.setLabel("filter", LEFT_EDGE, TAG_SLOT - 1, TAG_ROW, Text.key("adapt.golemancy.node_gui.filter_heading").resolve(),
+        MenuSkin.Tone.PLAIN, MenuSkin.Align.LEFT);
     GolemElement tag = GolemTheme.element("node-tag-add", Id.minecraft("name_tag"), "gui", "golemancy", "tag_add")
         .setName(TextFormat.GREEN + Text.key("adapt.golemancy.node_gui.tag_add").resolve());
     if (unlocked) {
       tag.addLore(TextFormat.GRAY + Text.key("adapt.golemancy.node_gui.tag_add_lore").resolve())
           .onLeftClick(clicked -> beginTag(record, slots))
           .setHint(MenuHint.text("", prompt.input(key)))
+          .setFieldWidth(RIGHT_EDGE - TAG_SLOT + 1)
           .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.node_gui.tag_add").resolve());
     } else {
-      lockedLore(tag.setRole(MenuRole.INFO), NodeRules.BLACKLIST_LEVEL);
+      lockedLore(tag.setRole(MenuRole.INFO).setCell(LOCKED), NodeRules.BLACKLIST_LEVEL);
     }
-    target.setElement(3, HEADER_ROW, tag);
+    target.setElement(TAG_SLOT, TAG_ROW, tag);
   }
 
   private void placeArea(GolemWindow target, NodeRecord record, int maxRadius) {
     NodeEdits.Axis[] axes = NodeEdits.Axis.values();
-    int controls = axes.length + 1;
     NodeCuboid area = record.area();
+    target.setLabel("area", LEFT_EDGE, FIRST_AXIS_SLOT - 1, AREA_ROW, Text.key("adapt.golemancy.node_gui.area_heading").resolve(),
+        MenuSkin.Tone.PLAIN, MenuSkin.Align.LEFT);
     for (int index = 0; index < axes.length; index++) {
       NodeEdits.Axis axis = axes[index];
       String size = TextFormat.GRAY + Text.key("adapt.golemancy.node.editor.size").withMarkup("x", String.valueOf(area.spanX())).withMarkup("y", String.valueOf(area.spanY())).withMarkup("z", String.valueOf(area.spanZ())).resolve();
       String preview = TextFormat.GRAY + Text.key("adapt.golemancy.node.editor.resize_preview").withMarkup("axis", String.valueOf(axis.name())).withMarkup("grow", String.valueOf(resizePreview(area, axis, NodeEdits.STEP, maxRadius))).withMarkup("shrink", String.valueOf(resizePreview(area, axis, -NodeEdits.STEP, maxRadius))).resolve();
       String cap = TextFormat.DARK_GRAY + Text.key("adapt.golemancy.node.editor.size_cap").withMarkup("radius", String.valueOf(maxRadius)).resolve();
       String extent = Integer.toString(span(area, axis));
-      target.setElement(GolemLayout.centeredPosition(index, controls), AREA_ROW,
+      target.setElement(FIRST_AXIS_SLOT + index, AREA_ROW,
           GolemTheme.element("node-area-" + axis.name(), areaIcon(axis), "gui", "golemancy", "area_" + axis.name().toLowerCase(Locale.ROOT))
               .setName(TextFormat.YELLOW + Text.key("adapt.golemancy.node_gui.area").withMarkup("axis", String.valueOf(axis.name())).withMarkup("min", String.valueOf(Integer.toString(area.min(axis)))).withMarkup("max", String.valueOf(signed(area.max(axis)))).resolve())
               .addLore(size)
@@ -332,7 +356,7 @@ public final class NodeGui {
               .onShiftRightClick(clicked -> edit(current -> NodeEdits.resize(current, axis, -NodeEdits.SHIFT_STEP, maxRadius))));
     }
     boolean selecting = areas.selecting(player, key);
-    target.setElement(GolemLayout.centeredPosition(axes.length, controls), AREA_ROW,
+    target.setElement(AREA_SELECT_SLOT, AREA_ROW,
         GolemTheme.element("node-area-select", selecting ? Id.minecraft("barrier") : Id.minecraft("iron_hoe"), "gui", "golemancy", "area_select")
             .setName(TextFormat.GREEN + (selecting ? Text.key("adapt.golemancy.node_area.stop") : Text.key("adapt.golemancy.node.editor.shift_title")).resolve())
             .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.node.editor.shift_lore").resolve())
@@ -357,6 +381,7 @@ public final class NodeGui {
     if (index < items.size()) {
       ItemRef shown = items.get(index);
       return itemElement(id, shown.copy())
+          .setCell(MenuSkin.Cell.of(MenuSkin.Role.SOCKET))
           .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.node.editor.filter_sample").resolve())
           .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.node_gui.filter_clear").resolve())
           .onLeftClick(clicked -> replaceFromCursor(shown))
@@ -368,6 +393,7 @@ public final class NodeGui {
     if (index < items.size() + tags.size()) {
       String tag = tags.get(index - items.size());
       return GolemTheme.element(id, Id.minecraft("name_tag"), "gui", "golemancy", "filter_tag")
+          .setCell(MenuSkin.Cell.of(MenuSkin.Role.SOCKET))
           .setName(TextFormat.YELLOW + tag)
           .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.node_gui.tag").resolve())
           .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.node_gui.filter_clear").resolve())
@@ -378,6 +404,7 @@ public final class NodeGui {
     }
     if (index < slots) {
       return GolemTheme.element(id, Id.minecraft("lime_stained_glass_pane"), "gui", "golemancy", "slots", "filter_empty")
+          .setCell(new MenuSkin.Cell(MenuSkin.Role.SOCKET, MenuSkin.Tone.PLAIN, "filter"))
           .setName(TextFormat.GREEN + Text.key("adapt.golemancy.node_gui.filter_empty").resolve())
           .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.node.editor.filter_sample").resolve())
           .onLeftClick(clicked -> addFromCursor(slots))
@@ -385,6 +412,7 @@ public final class NodeGui {
           .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.node.editor.filter_sample").resolve());
     }
     return GolemTheme.element(id, Id.minecraft("black_stained_glass_pane"), "gui", "golemancy", "slots", "filter_locked")
+        .setCell(new MenuSkin.Cell(MenuSkin.Role.SHOW, MenuSkin.Tone.PLAIN, "lock"))
         .setName(TextFormat.RED + Text.key("adapt.golemancy.node_gui.filter_locked").resolve())
         .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.node_gui.filter_locked_lore").resolve())
         .setRole(MenuRole.INFO);
@@ -469,26 +497,32 @@ public final class NodeGui {
     for (int index = 0; index < colors.length; index++) {
       DyeColor color = colors[index];
       int mask = ChannelMask.of(color);
-      target.setElement(-3 + index % 8, 1 + index / 8,
+      target.setElement(GolemLayout.centeredPosition(index % CHANNELS_PER_ROW, CHANNELS_PER_ROW), index / CHANNELS_PER_ROW,
           GolemGuiActions.channelElement("node-channel-" + color.name(), mask)
               .setName((record.channel() == color ? TextFormat.GREEN : TextFormat.YELLOW) + GolemGuiActions.channelName(mask).resolve())
+              .setCell(channelCell(record.channel() == color))
               .onLeftClick(clicked -> chooseChannel(color))
               .setRole(MenuRole.ENTRY)
               .setValue(record.channel() == color ? Text.key("adapt.golemancy.gui.channel_selected").resolve() : "")
               .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.gui.channel_select").resolve()));
     }
-    target.setElement(0, 3, GolemTheme.element("node-channel-clear", Id.minecraft("glass_bottle"), "gui", "golemancy", "channels_clear")
+    target.setElement(0, CHANNEL_FOOTER_ROW, GolemTheme.element("node-channel-clear", Id.minecraft("glass_bottle"), "gui", "golemancy", "channels_clear")
         .setName(TextFormat.YELLOW + Text.key("adapt.golemancy.node.editor.channel_clear").resolve())
+        .setCell(channelCell(record.channel() == null))
         .onLeftClick(clicked -> chooseChannel(null))
         .setRole(MenuRole.ENTRY)
         .setValue(record.channel() == null ? Text.key("adapt.golemancy.gui.channel_selected").resolve() : "")
         .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.gui.channel_select").resolve()));
-    target.setElement(-4, 4, GolemTheme.element("node-channel-back", Id.minecraft("arrow"), "gui", "golemancy", "back")
+    target.setElement(LEFT_EDGE, CHANNEL_FOOTER_ROW, GolemTheme.element("node-channel-back", Id.minecraft("arrow"), "gui", "golemancy", "back")
         .setName(TextFormat.GRAY + Text.key("adapt.golemancy.gui.back").resolve())
         .onLeftClick(clicked -> {
           channelPicker = false;
           render(record);
         }));
+  }
+
+  private static MenuSkin.Cell channelCell(boolean selected) {
+    return new MenuSkin.Cell(MenuSkin.Role.BUTTON, selected ? MenuSkin.Tone.ACTIVE : MenuSkin.Tone.PLAIN, "");
   }
 
   private void chooseChannel(DyeColor color) {

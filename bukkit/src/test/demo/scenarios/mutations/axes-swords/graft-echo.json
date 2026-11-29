@@ -1,0 +1,35 @@
+{
+  "set": "sparring",
+  "level": 3,
+  "claim": false,
+  "pre": ["execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
+          "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run item replace entity @s armor.chest with minecraft:iron_chestplate"],
+  "prelude": [{"verb": "lookAt", "offset": [0.5, 1.2, -2.5]}],
+  "expect": {"visual": "One hit on the zombie sets off the partner skill's strike."},
+  "maxTicks": 200,
+  "variants": {
+    "a-b": {
+      "grants": ["adapt mutation-reset player={actor}", "adapt claim-skill axes 30 player={actor}", "adapt claim-skill swords 30 player={actor}",
+                 "adaptqa demo mutate {actor} axes swords", "adaptqa demo learn {actor} adapt:mutated/axes/adapt/swords/graft 3"],
+      "pre": ["execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
+              "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run item replace entity @s armor.chest with minecraft:iron_chestplate",
+              "item replace entity {actor} weapon.mainhand with minecraft:iron_axe"],
+      "beats": [{"verb": "wait", "ticks": 30}, {"verb": "mark", "name": "trigger"}, {"verb": "click", "key": "attack"}, {"verb": "wait", "ticks": 90}],
+      "assert": [{"probe": "fired", "adaptation": "adapt:mutated/axes/adapt/swords/graft", "op": "changed", "text": "the fully charged axe hit fires the Graft"},
+                 {"probe": "snapshot", "path": ["stats", "swords.mutated.bleed-damage"], "op": "delta>", "value": 0, "text": "the Swords strike makes the zombie bleed"}]
+    },
+    "b-a": {
+      "grants": ["adapt mutation-reset player={actor}", "adapt claim-skill axes 30 player={actor}", "adapt claim-skill swords 30 player={actor}",
+                 "adaptqa demo mutate {actor} swords axes", "adaptqa demo learn {actor} adapt:mutated/swords/adapt/axes/graft 3"],
+      "pre": ["execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
+              "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run item replace entity @s armor.chest with minecraft:iron_chestplate",
+              "item replace entity {actor} weapon.mainhand with minecraft:iron_sword"],
+      "beats": [{"verb": "wait", "ticks": 16}, {"verb": "look", "yaw": 180, "pitch": 25, "ticks": 6}, {"verb": "press", "hold": ["jump"], "ticks": 2},
+                {"verb": "wait", "ticks": 7}, {"verb": "mark", "name": "trigger"},
+                {"verb": "click", "key": "attack"}, {"verb": "wait", "ticks": 50}],
+      "assert": [{"probe": "fired", "adaptation": "adapt:mutated/swords/adapt/axes/graft", "op": "changed", "text": "the falling sword critical fires the Graft"},
+                 {"probe": "command", "command": "execute at {actor} run attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:armor get", "op": "match",
+                  "value": " is [0-7](\\.[0-9]+)?$", "text": "the Axes strike cuts the zombie's 8 armor"}]
+    }
+  }
+}

@@ -2,6 +2,7 @@ package art.arcane.adapt.pack.link;
 
 import art.arcane.adapt.AdaptPorts;
 
+import java.net.InetAddress;
 import java.util.UUID;
 
 /**
@@ -29,6 +30,11 @@ public interface PackLink {
     }
 
     @Override
+    public InetAddress address(UUID playerId) {
+      return null;
+    }
+
+    @Override
     public void listen(StatusListener listener) {
     }
   };
@@ -46,6 +52,9 @@ public interface PackLink {
 
   /** Disconnects the player with {@code message}, in Adapt markup. */
   void disconnect(UUID playerId, String message);
+
+  /** The address the player's connection comes from, or null when the player is not online or it is unknown. */
+  InetAddress address(UUID playerId);
 
   /** Sets the one receiver of client status reports; null stops reporting. */
   void listen(StatusListener listener);

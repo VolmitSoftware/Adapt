@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.ui.kit;
 
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.ui.UiAssetCheck;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -23,6 +24,7 @@ import java.util.TreeMap;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -81,6 +83,31 @@ class TomeArtTest {
                     int pixel = image.getRGB(x, y);
                     assertTrue(pixel >>> 24 == 0 || palette.contains(pixel & 0xFFFFFF),
                             name + " " + x + "," + y + " is off the palette: " + Integer.toHexString(pixel));
+                }
+            }
+        }
+    }
+
+    @Test
+    void darkKitPixelsComeFromTheRampsOnDarkPaper() throws IOException, URISyntaxException {
+        Set<Integer> palette = new HashSet<>();
+        for (int[] ramp : UiRamp.all()) {
+            for (int color : ramp) {
+                palette.add(ToneRule.dark(color) & 0xFFFFFF);
+            }
+        }
+        Map<String, byte[]> files = shipped();
+        for (String name : KIT) {
+            if (name.equals("bookmark")) {
+                assertFalse(files.containsKey("kit/dark/bookmark.png"), "the bookmark is cloth on either paper");
+                continue;
+            }
+            BufferedImage image = image(files, "dark/" + name);
+            for (int y = 0; y < image.getHeight(); y++) {
+                for (int x = 0; x < image.getWidth(); x++) {
+                    int pixel = image.getRGB(x, y);
+                    assertTrue(pixel >>> 24 == 0 || palette.contains(pixel & 0xFFFFFF),
+                            "dark " + name + " " + x + "," + y + " is off the palette: " + Integer.toHexString(pixel));
                 }
             }
         }

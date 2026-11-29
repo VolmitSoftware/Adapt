@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -99,7 +100,7 @@ public class SwordsDualWield extends SimpleAdaptation<SwordsDualWield.Config> {
     if (fxThrottle.isReady(p.uuid(), 250L)) {
       fxThrottle.mark(p.uuid());
       Loc center = p.location().add(0, 1, 0);
-      FxEmitter twin = fx(center, FxPriority.AMBIENT).particle(Particles.CRIT, 6, 0, 0, 0, 0.25D, 0.05D);
+      FxEmitter twin = fx(center, FxPriority.AMBIENT, FxKind.AESTHETIC, p).particle(Particles.CRIT, 6, 0, 0, 0, 0.25D, 0.05D);
       if (sameWeapon) {
         twin.dustBurst(GOLD, 2, 0.25D, 0.9F)
             .particle(Particles.WAX_ON, 1, 0, 0, 0, 0.05D, 0)

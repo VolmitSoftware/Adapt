@@ -43,6 +43,7 @@ import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeButton;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.multiplayer.ServerData;
@@ -54,6 +55,7 @@ import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.ChannelAccess;
 import net.minecraft.client.sounds.SoundEngine;
+import net.minecraft.core.ClientAsset;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -111,6 +113,9 @@ public final class ClientBridge {
     private static double cursorTargetY;
     private static long cursorStarted;
     private static long cursorDuration = 50_000_000L;
+    private static int dragButton = -1;
+    private static double dragLastX;
+    private static double dragLastY;
     private static LocalPlayer turningPlayer;
     private static float turnStartYaw;
     private static float turnStartPitch;
@@ -376,12 +381,21 @@ public final class ClientBridge {
     private static JsonObject execute(Minecraft client, JsonObject input) {
         String operation = input.get("op").getAsString();
         switch (operation) {
-            case "keys", "click", "look", "cursor", "window", "slot", "anvil-name" -> client.getFramerateLimitTracker().onInputReceived();
+            case "keys", "click", "look", "cursor", "window", "slot", "anvil-name", "mouse", "keybind", "screen-key", "scroll" -> client.getFramerateLimitTracker().onInputReceived();
             default -> { }
         }
         switch (operation) {
             case "state" -> { }
             case "cursor" -> cursor(client, input);
+            case "mouse" -> mouse(client, input);
+            case "keybind" -> keybind(client, input.get("name").getAsString());
+            case "screen-key" -> screenKey(client, input);
+            case "scroll" -> scroll(client, input);
+            case "ui" -> {
+                JsonObject result = snapshot(client);
+                result.add("ui", uiTree());
+                return result;
+            }
             case "container" -> {
                 JsonObject result = new JsonObject();
                 result.addProperty("ok", true);
@@ -418,7 +432,12 @@ public final class ClientBridge {
             case "window" -> window(client, input);
             case "anvil-name" -> anvilName(client, input.get("text").getAsString());
             case "recipe-search" -> recipeSearch(client, input);
-            case "dismiss" -> client.gui.setScreen(null);
+            case "dismiss" -> {
+                if (client.player != null && client.player.isDeadOrDying()) {
+                    client.player.respawn();
+                }
+                client.gui.setScreen(null);
+            }
             case "connect" -> {
                 String address = input.get("address").getAsString();
                 if (!address.matches("127\\.0\\.0\\.1:[0-9]{1,5}")) {
@@ -661,7 +680,7 @@ public final class ClientBridge {
 
     public static boolean hasCursor() {
         Screen screen = Minecraft.getInstance().gui.screen();
-        return cursorScreen != null && screen == cursorScreen && screen instanceof AbstractContainerScreen<?>;
+        return cursorScreen != null && screen == cursorScreen;
     }
 
     public static double cursorX() {
@@ -680,10 +699,12 @@ public final class ClientBridge {
     private static void cursor(Minecraft client, JsonObject input) {
         requirePlayer(client);
         Screen screen = client.gui.screen();
-        if (!(screen instanceof AbstractContainerScreen<?>)) {
-            throw new IllegalStateException("No container screen is open");
+        if (screen == null) {
+            throw new IllegalStateException("No screen is open");
         }
-        checkContainer(client, input);
+        if (screen instanceof AbstractContainerScreen<?>) {
+            checkContainer(client, input);
+        }
         double x = input.get("x").getAsDouble();
         double y = input.get("y").getAsDouble();
         int duration = optionalInt(input, "ticks", 1);
@@ -693,15 +714,140 @@ public final class ClientBridge {
         if (!Double.isFinite(x) || !Double.isFinite(y) || x < 0 || y < 0 || x >= screen.width || y >= screen.height) {
             throw new IllegalArgumentException("Cursor coordinates must be inside the GUI");
         }
-        cursorStartX = client.mouseHandler.getScaledXPos(client.getWindow());
-        cursorStartY = client.mouseHandler.getScaledYPos(client.getWindow());
+        boolean dragging = dragButton >= 0 && hasCursor();
+        cursorStartX = dragging ? cursorX() : client.mouseHandler.getScaledXPos(client.getWindow());
+        cursorStartY = dragging ? cursorY() : client.mouseHandler.getScaledYPos(client.getWindow());
         cursorTargetX = x;
         cursorTargetY = y;
         cursorStarted = System.nanoTime();
         cursorDuration = duration * 50_000_000L;
         cursorScreen = screen;
+        if (!dragging) {
+            screen.mouseMoved(x, y);
+            screen.afterMouseMove();
+        }
+    }
+
+    /** While a button is held through the mouse action, feeds each frame's eased cursor movement to the screen as a drag. */
+    public static void updateDrag(Minecraft client) {
+        if (dragButton < 0) {
+            return;
+        }
+        Screen screen = client.gui.screen();
+        if (screen == null || !hasCursor()) {
+            dragButton = -1;
+            return;
+        }
+        double x = cursorX();
+        double y = cursorY();
+        double deltaX = x - dragLastX;
+        double deltaY = y - dragLastY;
+        if (deltaX == 0.0 && deltaY == 0.0) {
+            return;
+        }
+        dragLastX = x;
+        dragLastY = y;
         screen.mouseMoved(x, y);
+        screen.mouseDragged(new MouseButtonEvent(x, y, new MouseButtonInfo(dragButton, 0)), deltaX, deltaY);
         screen.afterMouseMove();
+    }
+
+    /** One press of any key binding by its translation key, such as key.adapt.open_skills, counted on the binding itself so chorded bindings get it too. */
+    private static void keybind(Minecraft client, String name) {
+        requirePlayer(client);
+        for (KeyMapping mapping : client.options.keyMappings) {
+            if (mapping.getName().equals(name)) {
+                KeyMappingAccessor access = (KeyMappingAccessor) mapping;
+                access.clickCount(access.clickCount() + 1);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("No key binding named " + name);
+    }
+
+    /** Presses, releases or clicks a mouse button on the open screen at the bridge cursor, once it has settled. */
+    private static void mouse(Minecraft client, JsonObject input) {
+        Screen screen = settledScreen(client);
+        int button = optionalInt(input, "button", 0);
+        if (button != 0 && button != 1) {
+            throw new IllegalArgumentException("button must be 0 or 1");
+        }
+        MouseButtonEvent event = new MouseButtonEvent(cursorTargetX, cursorTargetY, new MouseButtonInfo(button, 0));
+        switch (input.get("action").getAsString()) {
+            case "down" -> {
+                screen.mouseClicked(event, false);
+                dragButton = button;
+                dragLastX = cursorTargetX;
+                dragLastY = cursorTargetY;
+            }
+            case "up" -> {
+                updateDrag(client);
+                dragButton = -1;
+                screen.mouseReleased(event);
+            }
+            case "click" -> {
+                screen.mouseClicked(event, false);
+                screen.mouseReleased(event);
+            }
+            default -> throw new IllegalArgumentException("mouse action must be down, up or click");
+        }
+        screen.afterMouseAction();
+    }
+
+    private static void scroll(Minecraft client, JsonObject input) {
+        Screen screen = settledScreen(client);
+        screen.mouseScrolled(cursorTargetX, cursorTargetY, 0.0, input.get("amount").getAsDouble());
+    }
+
+    private static Screen settledScreen(Minecraft client) {
+        Screen screen = client.gui.screen();
+        if (screen == null || !hasCursor()) {
+            throw new IllegalStateException("Move the cursor onto an open screen first");
+        }
+        if (System.nanoTime() - cursorStarted < cursorDuration) {
+            throw new IllegalStateException("Cursor is still moving");
+        }
+        return screen;
+    }
+
+    private static final Map<String, Integer> SCREEN_KEYS = Map.of("escape", GLFW.GLFW_KEY_ESCAPE, "enter", GLFW.GLFW_KEY_ENTER, "tab", GLFW.GLFW_KEY_TAB,
+            "space", GLFW.GLFW_KEY_SPACE, "left", GLFW.GLFW_KEY_LEFT, "right", GLFW.GLFW_KEY_RIGHT, "up", GLFW.GLFW_KEY_UP, "down", GLFW.GLFW_KEY_DOWN,
+            "backspace", GLFW.GLFW_KEY_BACKSPACE);
+
+    /** A key press on the open screen: one of the named keys, or a single letter or digit. */
+    private static void screenKey(Minecraft client, JsonObject input) {
+        Screen screen = client.gui.screen();
+        if (screen == null) {
+            throw new IllegalStateException("No screen is open");
+        }
+        String name = input.get("key").getAsString();
+        Integer code = SCREEN_KEYS.get(name);
+        if (code == null && name.matches("[a-z0-9]")) {
+            code = (int) Character.toUpperCase(name.charAt(0));
+        }
+        if (code == null) {
+            throw new IllegalArgumentException("Unknown screen key " + name);
+        }
+        KeyEvent event = new KeyEvent(code, 0, 0);
+        String action = input.has("action") ? input.get("action").getAsString() : "tap";
+        if (!action.equals("up")) {
+            screen.keyPressed(event);
+        }
+        if (!action.equals("down") && client.gui.screen() == screen) {
+            screen.keyReleased(event);
+        }
+    }
+
+    /** What the open Adapt screen and the HUD show, from the Adapt client's UI probe; null without the Adapt mod. */
+    private static JsonObject uiTree() {
+        try {
+            Class<?> probe = Class.forName("art.arcane.adapt.client.qa.UiProbe");
+            return JsonParser.parseString((String) probe.getMethod("snapshot").invoke(null)).getAsJsonObject();
+        } catch (ClassNotFoundException missing) {
+            return null;
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Adapt UI probe failed", failure);
+        }
     }
 
     private static void checkContainer(Minecraft client, JsonObject input) {
@@ -1031,6 +1177,7 @@ public final class ClientBridge {
         if (player != null) {
             result.addProperty("player", player.getName().getString());
             result.addProperty("uuid", player.getUUID().toString());
+            result.addProperty("playerSkinUrl", player.getSkin().body() instanceof ClientAsset.DownloadedTexture downloaded ? downloaded.url() : null);
             result.add("position", vector(player.position()));
             result.add("velocity", vector(player.getDeltaMovement()));
             result.addProperty("health", player.getHealth());

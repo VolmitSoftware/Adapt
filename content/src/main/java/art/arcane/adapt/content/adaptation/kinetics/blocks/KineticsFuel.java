@@ -32,7 +32,7 @@ public class KineticsFuel extends FuelBlock<KineticsFuel.Config> {
       return false;
     }
     player.setFallDistance(0F);
-    KineticsSoftCatch.cushionFx(this, player.location());
+    KineticsSoftCatch.cushionFx(this, player, player.location());
     return true;
   }
 

@@ -30,6 +30,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -271,7 +272,7 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
 
     push = push.normalize().multiply(Math.max(0, getConfig().decoyHitKnockback)).withY(Math.max(0, getConfig().decoyHitLift));
     stand.setVelocity(push);
-    fx(stand.location().add(0, 1.2D, 0), FxPriority.COMBAT)
+    fx(stand.location().add(0, 1.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, state.owner)
         .burst(Particles.SMOKE, 6, 0.25D)
         .burst(Particles.CRIT, 3, 0.2D)
         .chord(Sounds.ENTITY_PLAYER_HURT, 0.6F, 1.2F, Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.3F, 1.4F);
@@ -379,10 +380,10 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     HudStatus.duration(ownerId, source, now, expiresAt - now);
 
     refreshOwner(state);
-    fx(owner.location().add(0, 1.0D, 0), FxPriority.TRANSITION)
+    fx(owner.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
         .burst(Particles.REVERSE_PORTAL, 12, 0.3D)
         .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.7F, Sounds.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.5F, 1.0F);
-    timeline(anchor).duration(8).priority(FxPriority.TRANSITION).cullRadius(32)
+    timeline(anchor, FxKind.AESTHETIC, owner).duration(8).priority(FxPriority.TRANSITION).cullRadius(32)
         .frame((fx, tick, progress) -> {
           fx.column(Particles.SMOKE, 2, 1.8D);
           fx.particle(Particles.SOUL, 1, 0, 0.2D + (progress * 1.5D), 0, 0.08D, 0.02D);
@@ -452,7 +453,7 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
           mob.setTarget(decoy);
           if (newlyDistracted) {
             AdaptApi.scheduler().runEntity(owner, () -> state.onDistract.accept(owner));
-            fx(mob.eyeLocation(), FxPriority.TRAIL)
+            fx(mob.eyeLocation(), FxPriority.TRAIL, FxKind.AESTHETIC, owner)
                 .line(Particles.SMOKE, decoyLocation.x(), decoyLocation.y() + 1.0D, decoyLocation.z(), 4);
           }
         }
@@ -556,7 +557,7 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
   }
 
   private void spawnOwnerTrail(PlayerRef owner) {
-    fx(owner.location().add(0, getConfig().ownerTrailYOffset, 0), FxPriority.TRAIL)
+    fx(owner.location().add(0, getConfig().ownerTrailYOffset, 0), FxPriority.TRAIL, FxKind.AESTHETIC, owner)
         .particle(
             Particles.SMOKE,
             Math.max(1, getConfig().ownerTrailParticles),
@@ -592,7 +593,7 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
     state.ownerInvisibilityApplied = false;
     sendOwnerEquipment(owner, false, Math.max(1, getConfig().maxPacketViewers));
     if (feedback) {
-      fx(owner.location().add(0, 1.0D, 0), FxPriority.TRANSITION)
+      fx(owner.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
           .ring(Particles.END_ROD, 0.6D, 6, 1.0D)
           .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 1.0F);
     }
@@ -618,7 +619,7 @@ public class StealthShadowDecoy extends SimpleAdaptation<StealthShadowDecoy.Conf
       }
 
       if (feedback) {
-        fx(decoyLocation.add(0, 1.0D, 0), FxPriority.TRANSITION)
+        fx(decoyLocation.add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, state.owner)
             .burst(Particles.SMOKE, 10, 0.3D)
             .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 0.8F);
       }

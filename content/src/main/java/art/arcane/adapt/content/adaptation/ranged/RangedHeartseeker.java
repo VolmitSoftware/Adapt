@@ -27,6 +27,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -358,7 +360,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     }
 
     Loc victimLocation = victim.location();
-    fx(victimLocation.add(0, victim.height() * 0.6D, 0), FxPriority.COMBAT)
+    fx(victimLocation.add(0, victim.height() * 0.6D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, state.owner)
         .dustBurst(SEEKER_RED, 14, 0.4D, 1.4F)
         .dustRing(SEEKER_RED, 1.0D, 16, 1.2F)
         .chord(Sounds.ENTITY_ARROW_HIT_PLAYER, 0.8F, 1.2F,
@@ -546,7 +548,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     locks.put(playerId, new Lock(snapshot, now));
     enqueueLock(playerId);
     applyGlowOwned(player, snapshot);
-    fx(snapshot.entity(), FxPriority.TRANSITION)
+    fx(snapshot.entity(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
         .dustRing(SEEKER_RED, 0.7D, 14, 1.0F)
         .chord(Sounds.BLOCK_NOTE_BLOCK_BELL, 0.5F, 1.9F,
             Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.35F, 0.6F);
@@ -715,7 +717,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     pendingContinuations.remove(sourceId, request);
     retiringSources.put(sourceId, source);
     retireHitArrow(source);
-    fx(request.template().source(), FxPriority.COMBAT)
+    fx(request.template().source(), FxPriority.COMBAT, FxKind.AESTHETIC, state.owner)
         .dustRing(SEEKER_RED, 0.6D, 12, 1.0F)
         .sound(Sounds.BLOCK_NOTE_BLOCK_FLUTE, 0.6F, 2.0F);
 
@@ -774,7 +776,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     coordinator.remove(arrow.uuid(), state.generation);
     applyGlow(state.owner, null);
     if (arrow.isValid()) {
-      fx(arrow.location(), FxPriority.TRANSITION)
+      fx(arrow.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, state.owner)
           .dustBurst(SEEKER_RED, 5, 0.25D, 1.0F)
           .sound(Sounds.BLOCK_NOTE_BLOCK_FLUTE, 0.4F, 0.8F);
       retireHitArrow(arrow);
@@ -792,7 +794,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     addStat(owner, "ranged.heartseeker.seeks", 1);
     xp(owner, Math.max(0D, getConfig().xpPerSeek));
     applyGlowOwned(owner, target);
-    fx(owner.location().add(0, 1.2D, 0), FxPriority.GAMEPLAY)
+    fx(owner.location().add(0, 1.2D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner)
         .dustRing(SEEKER_RED, 0.9D, 16, 1.1F)
         .chord(Sounds.BLOCK_NOTE_BLOCK_FLUTE, 0.7F, 1.8F,
             Sounds.ENTITY_ARROW_SHOOT, 0.6F, 0.7F);
@@ -988,7 +990,8 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
   }
 
   private void updateTrailOwned(HomingState state, Loc arrowLocation, long now) {
-    if (state.lastTrail != null && state.lastTrail.sameWorld(arrowLocation)) {
+    if (state.lastTrail != null && state.lastTrail.sameWorld(arrowLocation)
+        && Fx.particlesAllowed(this, FxKind.AESTHETIC, state.owner)) {
       drawTrailSegmentOwned(state.lastTrail, arrowLocation);
     }
     state.lastTrail = arrowLocation;
@@ -998,7 +1001,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     state.lastSoundNanos = now;
     float pitch = 1.4F + (float) Math.min(0.6D,
         (now - state.passStartedNanos) / 4_000_000_000D * 0.6D);
-    fx(arrowLocation, FxPriority.TRAIL).sound(Sounds.BLOCK_NOTE_BLOCK_FLUTE, 0.35F, pitch);
+    fx(arrowLocation, FxPriority.TRAIL, FxKind.AESTHETIC, state.owner).sound(Sounds.BLOCK_NOTE_BLOCK_FLUTE, 0.35F, pitch);
   }
 
   private void requestTargetRefresh(HomingState state, long now) {
@@ -1575,7 +1578,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
       } else {
         restoreArrowOwned(arrow, state);
         if (showFx) {
-          fx(arrow.location(), FxPriority.TRANSITION)
+          fx(arrow.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, state.owner)
               .dustBurst(SEEKER_RED, 5, 0.25D, 0.9F)
               .sound(Sounds.BLOCK_NOTE_BLOCK_FLUTE, 0.4F, 0.7F);
         }

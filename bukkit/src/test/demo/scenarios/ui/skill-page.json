@@ -1,0 +1,33 @@
+{
+  "set": "arena",
+  "level": 0,
+  "grants": ["adapt mutation-reset player={actor}", "adapt clear knowledge player={actor}", "adapt claim-skill agility 0 player={actor}", "adapt claim-skill agility 30 player={actor}"],
+  "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
+  "expect": {"visual": "The native Agility skill page: the skill level and experience bar on the left, the adaptation grid on the right, and the detail panel changing as each card is hovered."},
+  "maxTicks": 600,
+  "beats": [
+    {"verb": "wait", "ticks": 15},
+    {"verb": "keybind", "name": "key.adapt.open_skills"},
+    {"verb": "waitUi", "screen": "adapt-skills", "timeout": 60},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "point", "widget": "skill:adapt:agility", "ticks": 12},
+    {"verb": "wait", "ticks": 8},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "waitUi", "screen": "adapt-skill", "timeout": 60},
+    {"verb": "wait", "ticks": 25},
+    {"verb": "point", "widget": "adaptation:adapt:agility/air_dash", "ticks": 12},
+    {"verb": "wait", "ticks": 30},
+    {"verb": "point", "widget": "adaptation:adapt:agility/cat_reflexes", "ticks": 10},
+    {"verb": "wait", "ticks": 30},
+    {"verb": "point", "widget": "adaptation:adapt:agility/slipstream_slide", "ticks": 10},
+    {"verb": "wait", "ticks": 30},
+    {"verb": "point", "widget": "adaptation:adapt:agility/vault", "ticks": 10},
+    {"verb": "wait", "ticks": 30},
+    {"verb": "point", "widget": "adaptation:adapt:agility/wind_up", "ticks": 10},
+    {"verb": "wait", "ticks": 40}
+  ],
+  "assert": [
+    {"probe": "ui", "path": ["state", "skill"], "op": "after==", "value": "adapt:agility", "text": "the Agility skill page is open"},
+    {"probe": "ui", "path": ["hovered"], "op": "after==", "value": "adaptation:adapt:agility/wind_up", "text": "the cursor rests on the last hovered adaptation card"}
+  ]
+}

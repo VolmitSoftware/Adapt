@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.text.Format;
@@ -98,7 +99,7 @@ public final class SoulfireDistillery extends Signature<SoulfireDistillery.Confi
       return Outcome.MISSED;
     }
     if (use.at() != null) {
-      fx(use.at().add(0D, 0.2D, 0D), FxPriority.TRANSITION)
+      fx(use.at().add(0D, 0.2D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player())
           .ring(Particles.SOUL_FIRE_FLAME, 0.5D, 12, 0D)
           .burst(Particles.SOUL, 4, 0.2D);
     }

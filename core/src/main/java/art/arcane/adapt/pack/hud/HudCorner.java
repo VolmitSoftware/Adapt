@@ -1,9 +1,10 @@
 package art.arcane.adapt.pack.hud;
 
+import art.arcane.adapt.client.theme.SkillInk;
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.engine.notification.HudStatusSpec;
 import art.arcane.adapt.pack.manifest.PackSprites;
 import art.arcane.adapt.pack.text.PackFontMetrics;
-import art.arcane.adapt.pack.text.PackInk;
 
 import java.util.List;
 import java.util.Locale;
@@ -37,7 +38,6 @@ public final class HudCorner {
   static final int MUTED = 0x5A4430;
   static final int LEVEL_GOLD = 0x6B440C;
 
-  private static final String GLYPHS = "<reset><font:" + HudGlyphs.FONT + "><shadow:#00000000>";
   private static final String INK = "<reset><shadow:#00000000>";
   private static final int TEXT_ASCENT = 7;
   private static final int TEXT_TOP = (HudGlyphs.PLATE_HEIGHT - PackFontMetrics.LINE_HEIGHT) / 2 + 1;
@@ -108,7 +108,7 @@ public final class HudCorner {
     pen.at(x, top + (HudGlyphs.PLATE_HEIGHT - HudGlyphs.SMALL_ICON_SIZE) / 2, HudGlyphs.SMALL_ICON_ASCENT);
     pen.glyphs(icon == null ? HudGlyphs.small(HudGlyphs.fallbackIcon()) : HudGlyphs.small(icon), HudGlyphs.SMALL_ICON_ADVANCE);
     x += HudGlyphs.SMALL_ICON_SIZE + GAP;
-    int ink = PackInk.of(xp.colour());
+    int ink = SkillInk.of(xp.colour());
     String gain = gain(xp);
     pen.at(x, top + TEXT_TOP, TEXT_ASCENT);
     pen.text(ink, gain, metrics.width(gain));
@@ -175,8 +175,9 @@ public final class HudCorner {
     return "+" + (long) Math.floor(xp.gained());
   }
 
+  /** The MiniMessage colour tag of the light book's {@code rgb} in the current tone. */
   private static String colour(int rgb) {
-    return String.format(Locale.ROOT, "<color:#%06x>", rgb & 0xFFFFFF);
+    return String.format(Locale.ROOT, "<color:#%06x>", ToneRule.toned(rgb) & 0xFFFFFF);
   }
 
   private static String escape(String text) {
@@ -213,7 +214,7 @@ public final class HudCorner {
 
     private void shiftTo(int target) {
       if (target != x) {
-        out.append(GLYPHS).append(HudGlyphs.shift(target - x));
+        out.append("<reset><font:").append(HudGlyphs.cornerFont()).append("><shadow:#00000000>").append(HudGlyphs.shift(target - x));
         x = target;
       }
     }

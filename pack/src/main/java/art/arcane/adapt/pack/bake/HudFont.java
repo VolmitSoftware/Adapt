@@ -1,6 +1,8 @@
 package art.arcane.adapt.pack.bake;
 
 import art.arcane.adapt.client.hud.HudPaint;
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.pack.manifest.PackKeys;
 import art.arcane.adapt.pack.hud.HudGlyphs;
 import art.arcane.adapt.pack.raster.Raster;
 import com.google.gson.JsonArray;
@@ -11,7 +13,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * The HUD font {@code adapt:hud} at the codepoints {@link HudGlyphs} fixes: a space provider of powers of two, the
+ * The HUD font {@code adapt:hud}, and {@code adapt:hud_dark} with the corner's slip on dark paper, at the codepoints
+ * {@link HudGlyphs} fixes: a space provider of powers of two, the
  * ability well, eight cooldown wipes (wipe {@code s} shades {@code s} eighths of the clock), the strip's XP track and
  * fills of 2 pixels a step, a fallback ability icon, the corner's parchment slip pieces and slim bar in the client HUD's
  * own paper, edge and track colours ({@link HudPaint}), and from {@link HudGlyphs#FIRST_ICON} one glyph per skill and
@@ -76,7 +79,6 @@ final class HudFont {
                 HudGlyphs.ICON_SIZE, HudGlyphs.ICON_SIZE);
         glyph(files, providers, "ability", ability, HudGlyphs.FALLBACK_ICON, HudGlyphs.ICON_ASCENT);
         small(providers, "ability", HudGlyphs.FALLBACK_ICON);
-        corner(files, providers);
 
         Map<String, Integer> codepoints = new TreeMap<>();
         int next = HudGlyphs.FIRST_ICON;
@@ -94,41 +96,53 @@ final class HudFont {
             codepoints.put(icon.sprite(), next);
             next++;
         }
-        JsonObject font = new JsonObject();
-        font.add("providers", providers);
-        files.put("assets/" + PackWriter.NAMESPACE + "/font/hud.json", PackJson.json(font));
+        JsonArray light = providers.deepCopy();
+        corner(files, light, "");
+        write(files, "hud", light);
+        JsonArray dark = providers.deepCopy();
+        try (PageTone.Scope ignored = PageTone.open(PageTone.DARK)) {
+            corner(files, dark, PackKeys.DARK);
+        }
+        write(files, "hud_dark", dark);
         return codepoints;
     }
 
+    private static void write(Map<String, byte[]> files, String name, JsonArray providers) {
+        JsonObject font = new JsonObject();
+        font.add("providers", providers);
+        files.put("assets/" + PackWriter.NAMESPACE + "/font/" + name + ".json", PackJson.json(font));
+    }
+
     /**
-     * The corner's slip as the client HUD paints one ({@link HudPaint#paper}): a 1-pixel edge with clipped corners
-     * around paper, cut into its left edge, right edge and power-of-two middles; and its slim bar's track and fills.
+     * The corner's slip as the client HUD paints one in the current tone ({@link HudPaint#paper}): a 1-pixel edge with
+     * clipped corners around paper, cut into its left edge, right edge and power-of-two middles; and its slim bar's track
+     * and fills. Its textures are named behind {@code prefix}.
      */
-    private static void corner(Map<String, byte[]> files, JsonArray providers) {
+    private static void corner(Map<String, byte[]> files, JsonArray providers, String prefix) {
         int height = HudGlyphs.PLATE_HEIGHT;
         Raster left = new Raster(1, height);
         for (int y = 1; y < height - 1; y++) {
-            left.set(0, y, HudPaint.PAPER_EDGE);
+            left.set(0, y, HudPaint.paperEdge());
         }
-        glyph(files, providers, "plate_left", left, HudGlyphs.PLATE_LEFT, HudGlyphs.PLATE_ASCENT);
-        glyph(files, providers, "plate_right", left, HudGlyphs.PLATE_RIGHT, HudGlyphs.PLATE_ASCENT);
+        glyph(files, providers, prefix + "plate_left", left, HudGlyphs.PLATE_LEFT, HudGlyphs.PLATE_ASCENT);
+        glyph(files, providers, prefix + "plate_right", left, HudGlyphs.PLATE_RIGHT, HudGlyphs.PLATE_ASCENT);
         for (int power = 0; power < HudGlyphs.PLATE_POWERS; power++) {
             int width = 1 << power;
             Raster middle = new Raster(width, height);
             for (int x = 0; x < width; x++) {
-                middle.set(x, 0, HudPaint.PAPER_EDGE);
-                middle.set(x, height - 1, HudPaint.PAPER_EDGE);
+                middle.set(x, 0, HudPaint.paperEdge());
+                middle.set(x, height - 1, HudPaint.paperEdge());
                 for (int y = 1; y < height - 1; y++) {
-                    middle.set(x, y, HudPaint.PAPER);
+                    middle.set(x, y, HudPaint.paper());
                 }
             }
-            glyph(files, providers, "plate_" + width, middle, HudGlyphs.PLATE_BASE + power, HudGlyphs.PLATE_ASCENT);
+            glyph(files, providers, prefix + "plate_" + width, middle, HudGlyphs.PLATE_BASE + power, HudGlyphs.PLATE_ASCENT);
         }
-        Raster bar = filled(HudGlyphs.BAR_WIDTH, HudGlyphs.BAR_HEIGHT, HudGlyphs.BAR_WIDTH, HudPaint.INK_TRACK);
-        glyph(files, providers, "bar_track", bar, HudGlyphs.BAR_TRACK, HudGlyphs.BAR_ASCENT);
+        Raster bar = filled(HudGlyphs.BAR_WIDTH, HudGlyphs.BAR_HEIGHT, HudGlyphs.BAR_WIDTH, HudPaint.inkTrack());
+        glyph(files, providers, prefix + "bar_track", bar, HudGlyphs.BAR_TRACK, HudGlyphs.BAR_ASCENT);
         for (int columns = 0; columns <= HudGlyphs.BAR_WIDTH; columns++) {
             Raster fill = filled(HudGlyphs.BAR_WIDTH, HudGlyphs.BAR_HEIGHT, columns, 0xFFFFFFFF);
-            glyph(files, providers, "bar_fill_" + columns, fill, HudGlyphs.BAR_FILL_BASE + columns, HudGlyphs.BAR_ASCENT);
+            glyph(files, providers, prefix + "bar_fill_" + columns, fill, HudGlyphs.BAR_FILL_BASE + columns, HudGlyphs.BAR_ASCENT);
         }
     }
 

@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -158,7 +159,7 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
     lungeCooldowns.mark(p.uuid(), (long) getConfig().lungeCooldownMillis);
     double surge = Math.min(getConfig().lungeMaxSurge, (distance - getConfig().lungeStopShort) * getConfig().lungeSurgePerBlock);
     SwordsLungeStrike.surge(p, surge, getConfig().lungeVerticalBoost);
-    fx(p.location().add(0, 1, 0), FxPriority.COMBAT)
+    fx(p.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
         .sound(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.5F, 1.4F);
     addStat(p, "swords.duelists-verdict.lunges", 1);
@@ -199,7 +200,7 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
       damage = Math.max(damage, target.health() + target.absorption() + 1D);
       e.setIgnoreReductions(true);
       addStat(attacker, "swords.duelists-verdict.verdicts", 1);
-      fx(target.location().add(0, 1, 0), FxPriority.COMBAT)
+      fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
           .particle(Particles.CRIT, 12, 0, 0, 0, 0.3D, 0.1D)
           .sound(Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.6F);
     }
@@ -218,7 +219,7 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
 
     if (SwordsRiposteWindow.shieldBlocking(victim) && tier(victim, hand) >= 1 && !keptRiposteArms(victim)) {
       riposteUntil.put(victim.uuid(), System.currentTimeMillis() + (long) getConfig().riposteWindowMillis);
-      fx(victim.location().add(0, 1, 0), FxPriority.COMBAT).sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.5F);
+      fx(victim.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, victim).sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.5F);
     }
     if (SwordDuels.countEngaged(victim, getConfig().engageRadius) == 1) {
       e.setDamage(Math.max(0D, e.damage() * (1D - getDamageReduction(level))));

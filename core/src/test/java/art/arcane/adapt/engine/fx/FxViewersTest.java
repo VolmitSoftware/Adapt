@@ -87,34 +87,6 @@ class FxViewersTest {
     assertThat(second.tryEmit(0)).isTrue();
   }
 
-  @Test
-  void knownOptedOutPlayersDoNotUseUncachedDispatchFallback() {
-    AdaptServer server = mock(AdaptServer.class);
-    AdaptPlayer adaptPlayer = mock(AdaptPlayer.class);
-    PlayerData data = new PlayerData();
-    data.setEffectsEnabled(false);
-    PlayerRef player = player();
-    WorldRef world = world();
-    TestCores.setField(core, "adaptServer", server);
-    when(server.getOnlineAdaptPlayerSnapshot()).thenReturn(List.of(adaptPlayer));
-    when(adaptPlayer.getData()).thenReturn(data);
-    when(adaptPlayer.getPlayer()).thenReturn(player);
-    when(adaptPlayer.getFxPosition()).thenReturn(new AdaptPlayer.FxPosition(world, 0D, 64D, 0D));
-    FxViewers.reset();
-    FxViewers.bumpTick();
-    FxViewers.Snapshot snapshot = FxViewers.current();
-    AtomicInteger emitted = new AtomicInteger();
-
-    try (MockedStatic<Tasks> scheduling = SchedulerForwarding.mockTasks()) {
-      FxViewers.dispatch(List.of(player), viewer -> emitted.incrementAndGet());
-
-      assertThat(snapshot.isKnown(player)).isTrue();
-      assertThat(snapshot.countViewers(world, 0D, 64D, 0D, 1D)).isZero();
-      assertThat(emitted.get()).isZero();
-      scheduling.verifyNoInteractions();
-    }
-  }
-
   private static PlayerRef player() {
     PlayerRef player = mock(PlayerRef.class);
     when(player.uuid()).thenReturn(UUID.randomUUID());

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.brewing.upgraded;
 
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.item.MixingRecipe;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -103,7 +104,8 @@ public class Apothecary extends SkillUpgrade<Apothecary.Config> implements Brewi
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(AdaptBrewCompleteEvent e) {
-    if (e.brewerId() == null || !isBrewingRecipe(Id.parseAdapt(e.recipeId()))) {
+    Id recipe = Id.parseAdapt(e.recipeId());
+    if (e.brewerId() == null || !isBrewingRecipe(recipe)) {
       return;
     }
     PlayerRef brewer = AdaptApi.platform().host().player(e.brewerId());
@@ -111,7 +113,7 @@ public class Apothecary extends SkillUpgrade<Apothecary.Config> implements Brewi
     if (level <= 0) {
       return;
     }
-    if (e.recipeId().equals(ELIXIR_RECIPE)) {
+    if (Id.adapt(ELIXIR_RECIPE).equals(recipe)) {
       lengthenElixirs(e, level);
     }
     cue(brewer, MutationCue.WORK);
@@ -140,7 +142,7 @@ public class Apothecary extends SkillUpgrade<Apothecary.Config> implements Brewi
       stand.setBottle(slot, bottle);
     }
     AdaptApi.players().find(e.brewerId()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.apothecary.elixirs-brewed", e.brewedPotions()));
-    fx(e.block().location().add(0.5D, 0.6D, 0.5D), FxPriority.TRANSITION)
+    fx(e.block().location().add(0.5D, 0.6D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, AdaptApi.platform().host().player(e.brewerId()))
         .dustRing(ELIXIR_COLOR, 0.7D, 14, 1.0F)
         .particle(Particles.HAPPY_VILLAGER, 6, 0, 0.3D, 0, 0.25D, 0.02D);
   }
@@ -166,7 +168,7 @@ public class Apothecary extends SkillUpgrade<Apothecary.Config> implements Brewi
 
   private void mixed(PlayerRef brewer, BlockRef block) {
     AdaptApi.players().find(brewer.uuid()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.apothecary.potions-mixed", 1));
-    fx(block.location().add(0.5D, 0.6D, 0.5D), FxPriority.TRANSITION)
+    fx(block.location().add(0.5D, 0.6D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer)
         .dustRing(MIX_COLOR, 0.6D, 12, 1.0F)
         .particle(Particles.HAPPY_VILLAGER, 6, 0, 0.3D, 0, 0.25D, 0.02D);
     cue(brewer, MutationCue.WORK);

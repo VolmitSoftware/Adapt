@@ -31,6 +31,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -238,7 +239,7 @@ public class HunterJumpBoost extends SimpleAdaptation<HunterJumpBoost.Config> {
     }
     fxCooldown.mark(p.uuid());
     Loc feet = p.location();
-    fx(feet, FxPriority.TRANSITION)
+    fx(feet, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .ring(Particles.CLOUD, 0.6D, 10, 0.05D)
         .column(Particles.CLOUD, 6, 1.2D)
         .chord(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.7F, 1.2F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.3F, 0.8F);

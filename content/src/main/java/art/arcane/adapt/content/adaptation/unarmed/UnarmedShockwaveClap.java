@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -149,15 +150,15 @@ public class UnarmedShockwaveClap extends SimpleAdaptation<UnarmedShockwaveClap.
     addStat(p, "unarmed.shockwave-clap.claps", 1);
   }
 
-  static void waveFx(Adaptation<?> owner, Loc origin, Vec3 look, double range) {
-    Fx.now(owner, origin, FxPriority.COMBAT)
+  static void waveFx(Adaptation<?> owner, PlayerRef cause, Loc origin, Vec3 look, double range) {
+    Fx.now(owner, origin, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1.0F, 0.6F, Sounds.BLOCK_BELL_RESONATE, 0.7F, 1.4F, Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 0.7F);
     Loc center = origin.add(look.multiply(0.6)).add(0, 1.0D, 0);
-    Fx.now(owner, center, FxPriority.COMBAT)
+    Fx.now(owner, center, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .particle(Particles.EXPLOSION, 1, 0, 0, 0, 0.1D, 0.02D)
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0);
     int ringPoints = Math.min(28, 12 + (int) (range * 2));
-    FxTimeline.at(owner, center)
+    FxTimeline.at(owner, center, FxKind.FUNCTIONAL, cause)
         .duration(5)
         .priority(FxPriority.TRANSITION)
         .cullRadius(Math.min(48.0D, (range * 2.0D) + 8.0D))
@@ -165,8 +166,8 @@ public class UnarmedShockwaveClap extends SimpleAdaptation<UnarmedShockwaveClap.
         .start();
   }
 
-  static void impactFx(Adaptation<?> owner, Loc targetLocation) {
-    Fx.now(owner, targetLocation.add(0, 1, 0), FxPriority.COMBAT)
+  static void impactFx(Adaptation<?> owner, PlayerRef cause, Loc targetLocation) {
+    Fx.now(owner, targetLocation.add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .particle(Particles.CLOUD, 3, 0, 0, 0, 0.15D, 0.03D);
   }
 
@@ -176,7 +177,7 @@ public class UnarmedShockwaveClap extends SimpleAdaptation<UnarmedShockwaveClap.
     }
 
     failCue.mark(p.uuid());
-    fx(p.eyeLocation(), FxPriority.TRANSITION)
+    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05D, 0.01D)
         .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.25F, 0.5F);
   }

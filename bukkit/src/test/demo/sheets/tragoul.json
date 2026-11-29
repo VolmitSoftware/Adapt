@@ -21,7 +21,8 @@
       {"verb": "hit", "amount": 4},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:block.respawn_anchor.charge", "particle": "totem_of_undying"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:block.respawn_anchor.charge", "particle": "totem_of_undying"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.blood-pact.health-sacrificed"], "op": "delta>", "value": 0, "text": "a damaging hit pays out a pact proc"}]
   },
   "adapt:tragoul/bone_harvest": {
     "povCapture": true,
@@ -155,7 +156,8 @@
       "sound": "minecraft:entity.experience_orb.pickup",
       "particle": "dust"
     },
-    "maxTicks": 318
+    "maxTicks": 318,
+    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.bone-harvest.orbs-collected"], "op": "delta>=", "value": 1, "text": "a kill drops a buff globe that the player walks into"}]
   },
   "adapt:tragoul/corpse_explosion": {
     "set": "tragoul-nova", "level": 5,
@@ -171,7 +173,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:entity.generic.explode", "particle": "soul"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.generic.explode", "particle": "soul"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.corpse-explosion.mobs-detonated"], "op": "delta>=", "value": 1, "text": "the dying husk explodes into the nearby mobs"}]
   },
   "adapt:tragoul/curse_of_frailty": {
     "set": "sparring", "level": 5,
@@ -182,7 +185,8 @@
       {"verb": "hit", "amount": 3},
       {"verb": "wait", "ticks": 80}
     ],
-    "expect": {"sound": "minecraft:entity.elder_guardian.curse", "particle": "warped_spore"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.elder_guardian.curse", "particle": "warped_spore"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.curse-of-frailty.curses-applied"], "op": "delta>=", "value": 1, "text": "the attacker is cursed after hitting the player"}]
   },
   "adapt:tragoul/death_sense": {
     "set": "tragoul-sense", "level": 5,
@@ -198,7 +202,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 100}
     ],
-    "expect": {"sound": "minecraft:block.note_block.bass"}, "maxTicks": 220
+    "expect": {"sound": "minecraft:block.note_block.bass"}, "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.death-sense.prey-sensed"], "op": "delta>=", "value": 1, "text": "the wounded cow is sensed through walls"}]
   },
   "adapt:tragoul/globe": {
     "set": "adapt:tragoul/globe", "level": 5,
@@ -217,7 +222,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:entity.wither.shoot", "particle": "soul"}, "maxTicks": 220
+    "expect": {"sound": "minecraft:entity.wither.shoot", "particle": "soul"}, "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.globe.mobs-shared-with"], "op": "delta>=", "value": 1, "text": "the sword hit shares its damage with nearby mobs"}]
   },
   "adapt:tragoul/healing": {
     "set": "sparring", "level": 5,
@@ -230,7 +236,8 @@
       {"verb": "hit", "amount": 4},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:block.respawn_anchor.charge", "particle": "dust_color_transition"}, "maxTicks": 220
+    "expect": {"sound": "minecraft:block.respawn_anchor.charge", "particle": "dust_color_transition"}, "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.healing.health-stolen"], "op": "delta>", "value": 0, "text": "the hit attacker's health is drained into the player"}]
   },
   "adapt:tragoul/lance": {
     "set": "adapt:tragoul/lance", "level": 5,
@@ -247,7 +254,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 70}
     ],
-    "expect": {"sound": "minecraft:item.trident.riptide_1", "particle": "sculk_soul"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:item.trident.riptide_1", "particle": "sculk_soul"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.lance.lances-spawned"], "op": "delta>=", "value": 1, "text": "the killing blow spawns a lance"}]
   },
   "adapt:tragoul/last_rites": {
     "povCapture": true,
@@ -262,7 +270,8 @@
       {"verb": "hit", "amount": 30},
       {"verb": "wait", "ticks": 90}
     ],
-    "expect": {"sound": "minecraft:item.totem.use", "particle": "sculk_soul"}, "maxTicks": 220
+    "expect": {"sound": "minecraft:item.totem.use", "particle": "sculk_soul"}, "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.last-rites.deaths-defied"], "op": "delta>=", "value": 1, "text": "the lethal hit leaves the player alive"}]
   },
   "adapt:tragoul/marrow_armor": {
     "set": "sparring", "level": 5,
@@ -278,7 +287,8 @@
       {"verb": "hit", "amount": 6},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:block.bone_block.place", "particle": "block"}, "maxTicks": 220
+    "expect": {"sound": "minecraft:block.bone_block.place", "particle": "block"}, "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.marrow-armor.damage-absorbed"], "op": "delta>", "value": 0, "text": "a bone absorbs part of the incoming hit"}]
   },
   "adapt:tragoul/plague_bearer": {
     "set": "tragoul-plague", "level": 5,
@@ -305,7 +315,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 70}
     ],
-    "expect": {"sound": "minecraft:entity.zombie.infect", "particle": "spore_blossom_air"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:entity.zombie.infect", "particle": "spore_blossom_air"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.plague-bearer.mobs-infected"], "op": "delta>=", "value": 1, "text": "the poisoned kill spreads the plague to a nearby mob"}]
   },
   "adapt:tragoul/skeletal_servant": {
     "povCapture": true,
@@ -332,7 +343,8 @@
       {"verb": "command", "text": "adapt clear adaptations player={actor}"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:block.bone_block.place", "particle": "soul"}, "maxTicks": 460
+    "expect": {"sound": "minecraft:block.bone_block.place", "particle": "soul"}, "maxTicks": 460,
+    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.skeletal-servant.servants-summoned"], "op": "delta>=", "value": 1, "text": "the sneak bone use summons a skeletal servant"}]
   },
   "adapt:tragoul/soul_siphon": {
     "set": "sparring", "level": 5,
@@ -356,7 +368,8 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:particle.soul_escape", "particle": "soul"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:particle.soul_escape", "particle": "soul"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.soul-siphon.health-siphoned"], "op": "delta>", "value": 0, "text": "the sword hit heals the wounded player"}]
   },
   "adapt:tragoul/thorns": {
     "set": "sparring", "level": 5,
@@ -372,6 +385,7 @@
       {"verb": "hit", "amount": 3},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:entity.player.attack.crit", "particle": "dust"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.player.attack.crit", "particle": "dust"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.thorns.damage-reflected"], "op": "delta>", "value": 0, "text": "damage taken is reflected back at the attacker"}]
   }
 }

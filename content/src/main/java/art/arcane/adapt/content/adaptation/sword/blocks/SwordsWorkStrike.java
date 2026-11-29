@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.sword.blocks;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -123,7 +124,7 @@ public class SwordsWorkStrike extends StrikeBlock<SwordsWorkStrike.Config> {
       return Outcome.MISSED;
     }
     addStat(player, "swords.mutated.foliage-cut", cut);
-    fx(player.eyeLocation().add(facing.multiply(1.6D)), FxPriority.COMBAT)
+    fx(player.eyeLocation().add(facing.multiply(1.6D)), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .particle(Particles.CRIT, Math.min(8, cut + 4), 0, 0, 0, 0.25D, 0.05D)
         .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1F, 0.9F, Sounds.ITEM_AXE_STRIP, 0.35F, 1.4F);
     return Outcome.INSTANT;

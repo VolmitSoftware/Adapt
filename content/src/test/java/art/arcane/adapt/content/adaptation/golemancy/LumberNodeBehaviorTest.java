@@ -251,7 +251,7 @@ class LumberNodeBehaviorTest extends AdaptTestBase {
     assertThat(field.type(0, 64, 0)).isEqualTo(Id.minecraft("air"));
     verify(field.block(0, 68, 0), never()).breakNaturally(isNull());
     verify(field.block(0, 68, 0), never()).breakNaturally(any(ItemRef.class));
-    feedback.verify(() -> LumberFeedback.play(eq(core), any(Loc.class), eq(LumberFeedback.Kind.FELL)), times(4));
+    feedback.verify(() -> LumberFeedback.play(eq(core), any(), any(Loc.class), eq(LumberFeedback.Kind.FELL)), times(4));
   }
 
   @Test
@@ -440,7 +440,7 @@ class LumberNodeBehaviorTest extends AdaptTestBase {
     assertThat(fellAll()).isEqualTo(GolemActResult.DONE);
     assertThat(field.type(0, 64, 0)).isEqualTo(Id.minecraft("oak_sapling"));
     assertThat(carriedCounts()).doesNotContainKey("OAK_SAPLING");
-    feedback.verify(() -> LumberFeedback.play(eq(core), any(Loc.class), eq(LumberFeedback.Kind.PLANT)));
+    feedback.verify(() -> LumberFeedback.play(eq(core), any(), any(Loc.class), eq(LumberFeedback.Kind.PLANT)));
   }
 
   @Test
@@ -642,7 +642,7 @@ class LumberNodeBehaviorTest extends AdaptTestBase {
     assertThat(field.type(0, 68, 1)).isEqualTo(Id.minecraft("oak_leaves"));
     assertThat(field.type(0, 64, 0)).isEqualTo(Id.minecraft("oak_sapling"));
     assertThat(carriedCounts()).containsExactlyInAnyOrderEntriesOf(Map.of("OAK_LOG", 5, "OAK_SAPLING", 1, "STICK", 2));
-    feedback.verify(() -> LumberFeedback.play(eq(core), any(Loc.class), eq(LumberFeedback.Kind.SWEEP)));
+    feedback.verify(() -> LumberFeedback.play(eq(core), any(), any(Loc.class), eq(LumberFeedback.Kind.SWEEP)));
   }
 
   @Test
@@ -717,7 +717,7 @@ class LumberNodeBehaviorTest extends AdaptTestBase {
 
     assertThat(logs(0, 0)).isEmpty();
     assertThat(leafCount()).isEqualTo(leaves);
-    feedback.verify(() -> LumberFeedback.play(eq(core), any(Loc.class), eq(LumberFeedback.Kind.SWEEP)), never());
+    feedback.verify(() -> LumberFeedback.play(eq(core), any(), any(Loc.class), eq(LumberFeedback.Kind.SWEEP)), never());
   }
 
   @Test
@@ -878,8 +878,8 @@ class LumberNodeBehaviorTest extends AdaptTestBase {
     }
     assertThat(result).isEqualTo(GolemActResult.DONE);
     assertThat(field.type(0, 64, 0)).isEqualTo(Id.minecraft("crimson_fungus"));
-    feedback.verify(() -> LumberFeedback.play(eq(core), any(Loc.class), eq(LumberFeedback.Kind.FELL_STEM)), atLeastOnce());
-    feedback.verify(() -> LumberFeedback.play(eq(core), any(Loc.class), eq(LumberFeedback.Kind.PLANT_FUNGUS)));
+    feedback.verify(() -> LumberFeedback.play(eq(core), any(), any(Loc.class), eq(LumberFeedback.Kind.FELL_STEM)), atLeastOnce());
+    feedback.verify(() -> LumberFeedback.play(eq(core), any(), any(Loc.class), eq(LumberFeedback.Kind.PLANT_FUNGUS)));
   }
 
   @Test

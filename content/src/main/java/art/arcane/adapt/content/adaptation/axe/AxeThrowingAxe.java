@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -80,11 +81,11 @@ public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {
     }
 
     @Override
-    public void launchFx(Loc spawn, Vec3 direction, ProjectileRef axe, int flightTicks) {
-      fx(spawn, FxPriority.GAMEPLAY)
+    public void launchFx(PlayerRef owner, Loc spawn, Vec3 direction, ProjectileRef axe, int flightTicks) {
+      fx(spawn, FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner)
           .trail(Particles.CRIT, direction.x(), direction.y(), direction.z(), 1.3D, 6)
           .chord(Sounds.ITEM_TRIDENT_THROW, 0.8F, 1.2F, Sounds.ITEM_AXE_STRIP, 0.4F, 0.7F);
-      timeline(axe)
+      timeline(axe, FxKind.AESTHETIC, owner)
           .duration(flightTicks)
           .priority(FxPriority.TRAIL)
           .cullRadius(40)
@@ -98,22 +99,22 @@ public class AxeThrowingAxe extends SimpleAdaptation<AxeThrowingAxe.Config> {
     }
 
     @Override
-    public void breakFx(Loc impact) {
-      fx(impact, FxPriority.TRANSITION)
+    public void breakFx(PlayerRef owner, Loc impact) {
+      fx(impact, FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
           .burst(Particles.SMOKE, 6, 0.25D)
           .sound(Sounds.ENTITY_ITEM_BREAK, 0.8F, 0.9F);
     }
 
     @Override
-    public void hitFx(LivingRef target) {
-      fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT)
+    public void hitFx(PlayerRef owner, LivingRef target) {
+      fx(target.location().add(0D, target.height() * 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, owner)
           .burst(Particles.CRIT, 8, 0.35D)
           .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.8F, 1.0F, Sounds.ITEM_AXE_STRIP, 0.4F, 0.8F);
     }
 
     @Override
     public void returnFx(PlayerRef owner) {
-      fx(owner.eyeLocation(), FxPriority.TRANSITION)
+      fx(owner.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, owner)
           .burst(Particles.ENCHANT, 8, 0.3D)
           .chord(Sounds.ITEM_TRIDENT_RETURN, 0.7F, 1.1F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 1.4F);
     }

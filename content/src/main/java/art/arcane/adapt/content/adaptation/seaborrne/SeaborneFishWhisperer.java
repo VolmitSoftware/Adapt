@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -147,7 +148,7 @@ public class SeaborneFishWhisperer extends SimpleAdaptation<SeaborneFishWhispere
   }
 
   private void nudgeAndCreditFish(PlayerRef player, EntityRef fish, Loc target, int level) {
-    if (!nudgeFish(fish, target, level)) {
+    if (!nudgeFish(player, fish, target, level)) {
       return;
     }
     UUID fishId = fish.uuid();
@@ -168,7 +169,7 @@ public class SeaborneFishWhisperer extends SimpleAdaptation<SeaborneFishWhispere
     addStat(player, "seaborne.fish-whisperer.charmed", 1);
   }
 
-  private boolean nudgeFish(EntityRef fish, Loc target, int level) {
+  private boolean nudgeFish(PlayerRef player, EntityRef fish, Loc target, int level) {
     if (!fish.isValid() || fish.isDead() || !target.sameWorld(fish.location())) {
       return false;
     }
@@ -186,7 +187,7 @@ public class SeaborneFishWhisperer extends SimpleAdaptation<SeaborneFishWhispere
       return false;
     }
     fish.setVelocity(updated);
-    fx(fish.location(), FxPriority.AMBIENT)
+    fx(fish.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
         .particle(Particles.BUBBLE, 2, 0D, 0D, 0D, 0.1D, 0.02D);
     return true;
   }
@@ -205,7 +206,7 @@ public class SeaborneFishWhisperer extends SimpleAdaptation<SeaborneFishWhispere
     if (!preferenceEnabled(p, ASSISTANCE)) {
       return;
     }
-    SeaborneSeaLife.rally(this, victim, getAssistRange(level), getConfig().dolphinChargeStrength);
+    SeaborneSeaLife.rally(this, p, victim, getAssistRange(level), getConfig().dolphinChargeStrength);
   }
 
   private double getSchoolRange(int level) {

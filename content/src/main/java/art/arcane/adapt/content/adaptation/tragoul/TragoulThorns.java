@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -123,15 +124,15 @@ public class TragoulThorns extends SimpleAdaptation<TragoulThorns.Config> {
     }
   }
 
-  static void reflectFx(Adaptation<?> owner, LivingRef attacker) {
-    Fx.now(owner, attacker, FxPriority.COMBAT)
+  static void reflectFx(Adaptation<?> owner, LivingRef attacker, PlayerRef cause) {
+    Fx.now(owner, attacker, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .ring(Particles.CRIT, 0.6D, 10, 1.0D)
         .dustBurst(THORN_CRIMSON, 4, 0.4D, 1.0F)
         .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.5F, 1.4F, Sounds.ENTITY_ARROW_HIT, 0.4F, 0.8F);
   }
 
-  static void lethalFx(Adaptation<?> owner, LivingRef attacker) {
-    Fx.now(owner, attacker, FxPriority.COMBAT)
+  static void lethalFx(Adaptation<?> owner, LivingRef attacker, PlayerRef cause) {
+    Fx.now(owner, attacker, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .particle(Particles.DAMAGE_INDICATOR, 6, 0, 1.0D, 0, 0.3D, 0.05D)
         .dustBurst(THORN_LETHAL, 10, 0.4D, 1.0F)
         .chord(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.7F, 0.7F, Sounds.BLOCK_BONE_BLOCK_BREAK, 0.5F, 1.2F);

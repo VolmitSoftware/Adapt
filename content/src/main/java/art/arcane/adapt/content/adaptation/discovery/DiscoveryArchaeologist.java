@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -130,7 +131,7 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
     queuePending(id);
 
     if (freshBrush) {
-      fx(block.location().add(0.5, 0.9, 0.5), FxPriority.TRAIL)
+      fx(block.location().add(0.5, 0.9, 0.5), FxPriority.TRAIL, FxKind.AESTHETIC, p)
           .particle(Particles.ENCHANT, 3, 0, 0, 0, 0.1, 0.01);
     }
   }
@@ -184,7 +185,7 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
     cooldowns.mark(p.uuid(), cooldownMillis);
     Loc surface = blockLocation.add(0.5, 0.65, 0.5);
     if (ThreadLocalRandom.current().nextDouble() > getBonusRollChance(level)) {
-      fx(surface, FxPriority.TRAIL)
+      fx(surface, FxPriority.TRAIL, FxKind.FUNCTIONAL, p)
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
           .sound(Sounds.BLOCK_SAND_BREAK, 0.4F, 0.8F);
       return;
@@ -196,7 +197,7 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
     overflow.forEach(item -> p.world().dropItemNaturally(p.location().position(), item));
 
     if (rare) {
-      timeline(surface)
+      timeline(surface, FxKind.AESTHETIC, p)
           .duration(10)
           .priority(FxPriority.GAMEPLAY)
           .cullRadius(32)
@@ -206,10 +207,10 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
               f.chord(Sounds.ITEM_BRUSH_BRUSHING_SAND_COMPLETE, 1F, 1.15F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.7F, 0.9F, Sounds.ENTITY_PLAYER_LEVELUP, 0.4F, 1.6F);
             }
           })
-          .onComplete(() -> fx(surface, FxPriority.GAMEPLAY).particle(Particles.TOTEM, 14, 0, 0, 0, 0.15, 0.1))
+          .onComplete(() -> fx(surface, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p).particle(Particles.TOTEM, 14, 0, 0, 0, 0.15, 0.1))
           .start();
     } else {
-      fx(surface, FxPriority.COMBAT)
+      fx(surface, FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .particle(Particles.ENCHANT, 9, 0, 0, 0, 0.25, 0.2)
           .particle(Particles.CRIT, 6, 0, 0, 0, 0.22, 0.02)
           .chord(Sounds.ITEM_BRUSH_BRUSHING_SAND_COMPLETE, 1F, 1.15F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7F, 1.55F);

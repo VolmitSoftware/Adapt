@@ -12,6 +12,7 @@ import org.mockito.MockedStatic;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mockStatic;
 
 public final class GolemItemLooks implements AutoCloseable {
@@ -26,7 +27,7 @@ public final class GolemItemLooks implements AutoCloseable {
 
   public static GolemItemLooks open() {
     MockedStatic<ItemArt> models = mockStatic(ItemArt.class);
-    models.when(() -> ItemArt.modelled(any(Id.class), any(String[].class))).thenAnswer(call -> new FakeItem(call.getArgument(0), 1));
+    models.when(() -> ItemArt.modelledWithLook(anyString(), any(Id.class), any(String[].class))).thenAnswer(call -> new FakeItem(call.getArgument(1), 1));
     return new GolemItemLooks(models);
   }
 

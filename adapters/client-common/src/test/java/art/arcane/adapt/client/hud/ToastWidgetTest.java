@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ToastWidgetTest {
     private static final HudText TEXT = new HudText((String key) -> HudFakes.ENGLISH.getOrDefault(key, key));
-    private static final int PAPER_RGB = HudPaint.PAPER & 0xFFFFFF;
+    private static final int PAPER_RGB = HudPaint.paper() & 0xFFFFFF;
     private static final int CHALLENGE_RGB = ToastLook.CHALLENGE_PAPER & 0xFFFFFF;
     private static final int[][] WINDOWS = {{1920, 1080}, {1280, 720}, {854, 480}, {640, 480}, {2560, 1440}};
     private static final Map<String, String[]> DESCRIPTIONS = Map.of(

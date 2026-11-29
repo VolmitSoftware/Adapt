@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -132,8 +133,8 @@ public class HerbalismLuck extends SimpleAdaptation<HerbalismLuck.Config> {
     }
   }
 
-  public static void luckySparkle(Adaptation<?> owner, Loc loc) {
-    Fx.now(owner, loc.add(0.5, 0.5, 0.5), FxPriority.TRANSITION)
+  public static void luckySparkle(Adaptation<?> owner, PlayerRef cause, Loc loc) {
+    Fx.now(owner, loc.add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
         .dustRing(new Rgb(120, 230, 120), 0.5D, 12, 1.0F)
         .particle(Particles.VILLAGER_HAPPY, 6, 0, 0.3D, 0, 0.35D, 0.05D)
         .particle(Particles.WAX_ON, 2, 0, 0.3D, 0, 0.3D, 0.02D)

@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -96,14 +97,14 @@ public class TragoulSoulSiphon extends SimpleAdaptation<TragoulSoulSiphon.Config
   }
 
   static void cappedFx(Adaptation<?> owner, PlayerRef attacker) {
-    Fx.now(owner, attacker.location().add(0, 1.2D, 0), FxPriority.TRANSITION)
+    Fx.now(owner, attacker.location().add(0, 1.2D, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, attacker)
         .burst(Particles.SMOKE, 2, 0.2D)
         .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.15F, 1.4F);
   }
 
   static void siphonFx(Adaptation<?> owner, PlayerRef attacker, Loc victimLocation) {
     Loc attackerChest = attacker.location().add(0, 1.2D, 0);
-    Fx.now(owner, victimLocation.add(0, 1.0D, 0), FxPriority.COMBAT)
+    Fx.now(owner, victimLocation.add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
         .particle(Particles.SOUL, 3, 0, 0, 0, 0.15D, 0.02D)
         .line(Particles.SOUL, attackerChest.x(), attackerChest.y(), attackerChest.z(), 4)
         .sound(Sounds.PARTICLE_SOUL_ESCAPE, 0.3F, 1.4F);

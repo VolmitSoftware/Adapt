@@ -8,6 +8,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -96,7 +97,7 @@ public class KineticsLungeConductor extends SimpleAdaptation<KineticsLungeConduc
       if (hasActiveAdaptation(p) && preferenceEnabled(p, TRAVEL)) {
         p.setVelocity(assistVelocity(p.velocity(), direction, boost));
       }
-      fx(p.location().add(0, 1, 0), FxPriority.GAMEPLAY)
+      fx(p.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
           .particle(Particles.CLOUD, 4, 0, 0.1D, 0, 0.15D, 0.02D)
           .dustBurst(CONDUCTOR, 4, 0.3D, 1.0F)
           .chord(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.35F, 1.6F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.4F, 1.3F);

@@ -1,6 +1,8 @@
 package art.arcane.adapt.pack.hud;
 
 import art.arcane.adapt.AdaptConfig;
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.engine.preference.DarkMode;
 import art.arcane.adapt.engine.notification.HudPort;
 import art.arcane.adapt.engine.notification.HudSegment;
 import art.arcane.adapt.engine.notification.HudStatusSpec;
@@ -61,6 +63,7 @@ public final class PackHudPort implements HudPort {
   private final HudPort delegate;
   private final PackAudience audience;
   private final Supplier<HudPlacement> placement;
+  private final Function<PlayerRef, PageTone> tone;
   private final Function<String, String> icons;
   private final UnaryOperator<String> noticeMarkup;
   private final IntFunction<String> levelLabel;
@@ -71,16 +74,18 @@ public final class PackHudPort implements HudPort {
 
   /**
    * @param placement    where viewers see the HUD, read on every send
+   * @param tone         the paper a viewer reads the corner on, read on every send
    * @param icons        the full-size {@code adapt:hud} glyph of a sprite id, or null when the pack has none
    * @param noticeMarkup turns a segment's legacy section text into Adapt markup
    * @param levelLabel   the plain text naming a level
    */
-  public PackHudPort(HudPort delegate, PackAudience audience, Supplier<HudPlacement> placement, Function<String, String> icons,
-                     UnaryOperator<String> noticeMarkup, IntFunction<String> levelLabel, LongSupplier clock, Scheduler scheduler,
-                     Sender sender) {
+  public PackHudPort(HudPort delegate, PackAudience audience, Supplier<HudPlacement> placement, Function<PlayerRef, PageTone> tone,
+                     Function<String, String> icons, UnaryOperator<String> noticeMarkup, IntFunction<String> levelLabel, LongSupplier clock,
+                     Scheduler scheduler, Sender sender) {
     this.delegate = Objects.requireNonNull(delegate, "delegate");
     this.audience = Objects.requireNonNull(audience, "audience");
     this.placement = Objects.requireNonNull(placement, "placement");
+    this.tone = Objects.requireNonNull(tone, "tone");
     this.icons = Objects.requireNonNull(icons, "icons");
     this.noticeMarkup = Objects.requireNonNull(noticeMarkup, "noticeMarkup");
     this.levelLabel = Objects.requireNonNull(levelLabel, "levelLabel");
@@ -91,11 +96,12 @@ public final class PackHudPort implements HudPort {
 
   /**
    * The running server's port over {@code delegate}: viewers are the {@link PackAudience#DELIVERED} audience, the
-   * placement is {@code pack.hud}, icon glyphs come from the {@link PackHudManifest}, all read on each call, so the pack
-   * can arrive after the HUD starts and the config can change.
+   * placement is {@code pack.hud}, the paper is the viewer's dark mode preference, icon glyphs come from the
+   * {@link PackHudManifest}, all read on each call, so the pack can arrive after the HUD starts and the config can change.
    */
   public static PackHudPort over(HudPort delegate) {
     return new PackHudPort(delegate, PackAudience.DELIVERED, () -> AdaptConfig.get().getPack().hudPlacement(),
+        (PlayerRef player) -> DarkMode.tone(player.uuid()),
         (String spriteId) -> PackHudManifest.current().icon(spriteId),
         (String legacy) -> MarkupPort.current().normalize(legacy),
         (int level) -> MarkupPort.current().plain(AdaptLanguage.text(GuiMessages.PACK_LV, trusted("level", level))),
@@ -284,7 +290,7 @@ public final class PackHudPort implements HudPort {
     for (XpLine line : viewer.xp.values()) {
       skills.add(new HudCorner.Skill(line.xp(), line.levelledAtMillis() != Long.MIN_VALUE && now - line.levelledAtMillis() < LEVEL_MILLIS));
     }
-    return HudCorner.compose(skills, abilities, notices, icons, levelLabel, now);
+    return PageTone.call(tone.apply(viewer.player), () -> HudCorner.compose(skills, abilities, notices, icons, levelLabel, now));
   }
 
   private static long nextWake(Viewer viewer, String composed, boolean held, long now) {

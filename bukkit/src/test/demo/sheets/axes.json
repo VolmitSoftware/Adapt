@@ -21,6 +21,10 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 40}
     ],
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "axe.bark-hide.stacks-gained"], "op": "delta>=", "value": 4, "text": "four axe log breaks build four Bark Hide stacks"},
+      {"probe": "snapshot", "path": ["absorption"], "op": "after>=", "value": 16, "text": "four stacks leave 16 absorption points (eight hearts) after the chopping"}
+    ],
     "expect": {"sound": "minecraft:block.wood.place", "particle": "block"}, "maxTicks": 250
   },
   "adapt:axe/chop": {
@@ -33,6 +37,9 @@
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 60}
     ],
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "axe.chop.trees-felled"], "op": "delta>=", "value": 1, "text": "one right-click on the base log fells the trunk from the top"}
+    ],
     "expect": {"sound": "minecraft:item.axe.strip", "particle": "crit"}, "maxTicks": 200
   },
   "adapt:axe/cleave": {
@@ -44,6 +51,9 @@
       {"verb": "wait", "ticks": 10},
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 40}
+    ],
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "axe.cleave.targets-hit"], "op": "delta>=", "value": 2, "text": "one axe hit on the middle zombie cleaves both flanking zombies"}
     ],
     "expect": {"sound": "minecraft:entity.player.attack.sweep", "particle": "crit"}, "maxTicks": 150
   },
@@ -65,6 +75,9 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 40}
     ],
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "axe.drop-to-inv.items-caught"], "op": "delta>=", "value": 3, "text": "the drops of three broken logs go straight into the inventory"}
+    ],
     "expect": {"sound": "minecraft:block.amethyst_block.hit", "particle": "enchant"}, "maxTicks": 200
   },
   "adapt:axe/ground_smash": {
@@ -80,6 +93,9 @@
       {"verb": "wait", "ticks": 30},
       {"verb": "wait", "ticks": 40}
     ],
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "axe.ground-smash.mobs-hit"], "op": "delta>=", "value": 4, "text": "the sneak landing smash hits all four cows around the actor"}
+    ],
     "expect": {"sound": "minecraft:entity.zombie.attack_iron_door", "particle": "dust"}, "maxTicks": 200
   },
   "adapt:axe/iris_feller": {
@@ -88,7 +104,7 @@
       "item replace entity {actor} weapon.mainhand with minecraft:netherite_axe",
       "attribute {actor} minecraft:block_break_speed base set 64",
       "effect give {actor} minecraft:saturation 1 19 true",
-      "adaptqa demo preference {actor} axe-iris-feller hunger-reserve FIVE"
+      "adaptqa demo preference {actor} adapt:axe/iris_feller hunger-reserve FIVE"
     ],
     "beats": [
       {"verb": "wait", "ticks": 15},
@@ -112,6 +128,10 @@
       {"verb": "keys", "hold": ["sneak"], "ticks": 1},
       {"verb": "wait", "ticks": 10}
     ],
+    "assert": [
+      {"probe": "snapshot", "path": ["food"], "op": "delta<=", "value": -4, "text": "the Iris feller removes at least two logs and charges two hunger for each"},
+      {"probe": "snapshot", "path": ["food"], "op": "after>=", "value": 5, "text": "the five-point hunger reserve stops the run before food drops below five"}
+    ],
     "expect": {"visual": "Sneaking with an axe removes multiple genuine Iris tree blocks and returns their drops. The configured five-point hunger reserve stops the run after the affordable log removals; the wider views show the removed section and the remaining tree."},
     "maxTicks": 400
   },
@@ -125,6 +145,9 @@
       {"verb": "wait", "ticks": 10},
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 50}
+    ],
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "axe.leaf-veinminer.leaves-broken"], "op": "delta>=", "value": 50, "text": "one sneaking leaf break veinmines the whole connected canopy"}
     ],
     "expect": {"sound": "minecraft:entity.player.attack.sweep", "particle": "happy_villager"}, "maxTicks": 200
   },
@@ -273,6 +296,9 @@
         "ticks": 50
       }
     ],
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "axe.log-swap.conversions"], "op": "delta>=", "value": 1, "text": "the crafting table takes the Adapt log swap recipe: eight birch logs and a sapling into oak logs"}
+    ],
     "expect": {
       "sound": "minecraft:block.sweet_berry_bush.pick_berries",
       "particle": "happy_villager"
@@ -299,6 +325,9 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 40}
     ],
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "axe.shield-splitter.shields-broken"], "op": "delta>=", "value": 1, "text": "the axe hit on the raised shield triggers Shield Splitter"}
+    ],
     "expect": {"sound": "minecraft:item.axe.strip", "particle": "crit"}, "maxTicks": 250
   },
   "adapt:axe/sunder": {
@@ -322,6 +351,9 @@
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 40}
     ],
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "axe.sunder.stacks-applied"], "op": "delta>=", "value": 3, "text": "each of the three axe hits applies a Sunder armor stack to the zombie"}
+    ],
     "expect": {"sound": "minecraft:item.shield.break", "particle": "dust"}, "maxTicks": 200
   },
   "adapt:axe/throwing_axe": {
@@ -333,6 +365,10 @@
       {"verb": "wait", "ticks": 10},
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 70}
+    ],
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "axe.throwing-axe.thrown"], "op": "delta>=", "value": 1, "text": "the air swing throws the axe"},
+      {"probe": "snapshot", "path": ["stats", "axe.throwing-axe.hits"], "op": "delta>=", "value": 1, "text": "the thrown axe hits the skeleton twelve blocks away"}
     ],
     "expect": {"sound": "minecraft:item.trident.throw", "particle": "crit"}, "maxTicks": 200
   },
@@ -346,6 +382,9 @@
       {"verb": "wait", "ticks": 10},
       {"verb": "click", "key": "attack"},
       {"verb": "wait", "ticks": 50}
+    ],
+    "assert": [
+      {"probe": "snapshot", "path": ["stats", "axe.wood-veinminer.logs-veinmined"], "op": "delta>=", "value": 5, "text": "one sneaking break of the base log veinmines all five trunk logs"}
     ],
     "expect": {"sound": "minecraft:item.axe.strip", "particle": "crit"}, "maxTicks": 200
   }

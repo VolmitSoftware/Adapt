@@ -13,7 +13,8 @@
       {"verb": "keys", "hold": ["use"], "ticks": 25},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:entity.item.pickup", "particle": "enchant"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:entity.item.pickup", "particle": "enchant"}, "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "ranged.fetch-shot.items-fetched"], "op": "delta>=", "value": 1, "text": "the arrow impact pulls the distant dropped items to the shooter"}]
   },
   "adapt:ranged/floaters": {
     "set": "ranged-lane", "level": 6,
@@ -36,13 +37,15 @@
       {"verb": "keys", "hold": ["use"], "ticks": 26},
       {"verb": "wait", "ticks": 60}
     ],
-    "expect": {"sound": "minecraft:entity.shulker.shoot", "particle": "end_rod"}, "maxTicks": 260
+    "expect": {"sound": "minecraft:entity.shulker.shoot", "particle": "end_rod"}, "maxTicks": 260,
+    "assert": [{"probe": "snapshot", "path": ["stats", "ranged.floaters.targets-levitated"], "op": "delta>=", "value": 1, "text": "an arrow hit levitates a zombie"}]
   },
   "adapt:ranged/force": {
     "set": "ranged-range", "level": 7,
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:bow",
-      "give {actor} minecraft:arrow 16"
+      "give {actor} minecraft:arrow 16",
+      "execute at {actor} run summon minecraft:husk ~ ~ ~-38 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}]}"
     ],
     "prelude": [{"verb": "lookAt", "offset": [0.5, 2.5, -39.0]}],
     "beats": [
@@ -51,7 +54,8 @@
       {"verb": "keys", "hold": ["use"], "ticks": 25},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:entity.snowball.throw", "particle": "crit"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.snowball.throw", "particle": "crit"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "ranged.force.long-range-hits"], "op": "delta>=", "value": 1, "text": "an arrow lands on a target more than 30 blocks away"}]
   },
   "adapt:ranged/heartseeker": {
     "set": "ranged-lane", "level": 5,
@@ -69,7 +73,9 @@
       {"verb": "look", "yaw": 204, "pitch": -6},
       {"verb": "wait", "ticks": 64}
     ],
-    "expect": {"sound": "minecraft:entity.arrow.hit_player", "particle": "dust"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.arrow.hit_player", "particle": "dust"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "ranged.heartseeker.seeks"], "op": "delta>=", "value": 1, "text": "the drawn bow locks the zombie"},
+               {"probe": "snapshot", "path": ["stats", "ranged.heartseeker.hits"], "op": "delta>=", "value": 1, "text": "the off-target arrow is guided into the locked zombie"}]
   },
   "adapt:ranged/heavy_draw": {
     "set": "ranged-lane", "level": 5,
@@ -84,7 +90,8 @@
       {"verb": "keys", "hold": ["use"], "ticks": 25},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:block.anvil.land", "particle": "crit"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:block.anvil.land", "particle": "crit"}, "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "ranged.heavy-draw.heavy-hits"], "op": "delta>=", "value": 1, "text": "the full draw lands as a heavy hit"}]
   },
   "adapt:ranged/lunge_shot": {
     "set": "ranged-range", "level": 3,
@@ -95,12 +102,13 @@
     ],
     "prelude": [{"verb": "lookAt", "offset": [0.5, 4.5, -39.0]}],
     "beats": [
-      {"verb": "press", "hold": ["use"], "ticks": 40},
-      {"verb": "wait", "ticks": 24},
+      {"verb": "press", "hold": ["use"], "ticks": 30},
+      {"verb": "wait", "ticks": 22},
       {"verb": "press", "hold": ["jump"], "ticks": 4},
       {"verb": "wait", "ticks": 50}
     ],
-    "expect": {"sound": "minecraft:item.armor.equip_turtle", "particle": "cloud"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:item.armor.equip_turtle", "particle": "cloud"}, "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "ranged.lunge-shot.lunges"], "op": "delta>=", "value": 1, "text": "the airborne shot kicks the shooter backward"}]
   },
   "adapt:ranged/piercing": {
     "set": "ranged-column", "level": 5,
@@ -119,7 +127,8 @@
       {"verb": "keys", "hold": ["use"], "ticks": 25},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.chime", "particle": "dust"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:block.amethyst_block.chime", "particle": "dust"}, "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "ranged.piercing.extra-hits"], "op": "delta>=", "value": 1, "text": "one arrow passes through to hit a second zombie"}]
   },
   "adapt:ranged/pinning_shot": {
     "set": "ranged-charge", "level": 6,
@@ -142,7 +151,8 @@
       {"verb": "keys", "hold": ["use"], "ticks": 26},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:block.bell.use", "particle": "dust"}, "maxTicks": 220
+    "expect": {"sound": "minecraft:block.bell.use", "particle": "dust"}, "maxTicks": 220,
+    "assert": [{"probe": "snapshot", "path": ["stats", "ranged.pinning-shot.targets-pinned"], "op": "delta>=", "value": 1, "text": "an arrow hit pins the zombie in place"}]
   },
   "adapt:ranged/recovery": {
     "set": "ranged-lane", "level": 8,
@@ -164,7 +174,8 @@
       {"verb": "keys", "hold": ["use"], "ticks": 25},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:entity.item.pickup", "particle": "dust"}, "maxTicks": 200
+    "expect": {"sound": "minecraft:entity.item.pickup", "particle": "dust"}, "maxTicks": 200,
+    "assert": [{"probe": "snapshot", "path": ["stats", "ranged.arrow-recovery.arrows-recovered"], "op": "delta>=", "value": 1, "text": "a hit arrow is returned to the shooter"}]
   },
   "adapt:ranged/ricochet_bolt": {
     "set": "ranged-corridor", "level": 5,
@@ -179,7 +190,8 @@
       {"verb": "keys", "hold": ["use"], "ticks": 25},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:block.anvil.hit", "particle": "electric_spark"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:block.anvil.hit", "particle": "electric_spark"}, "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "ranged.ricochet-bolt.total-ricochets"], "op": "delta>=", "value": 1, "text": "the arrow rebounds off the wall"}]
   },
   "adapt:ranged/trajectory_sight": {
     "set": "ranged-lane", "level": 5,
@@ -188,7 +200,8 @@
       "item replace entity {actor} weapon.mainhand with minecraft:bow",
       "execute at {actor} as @e[type=!minecraft:player,type=!minecraft:zombie,distance=..96] run tp @s ~ -200 ~",
       "give {actor} minecraft:arrow 16",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:movement_speed base set 0"
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:movement_speed base set 0",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {Health:1.0f}"
     ],
     "prelude": [{"verb": "look", "yaw": 180, "pitch": 30}, {"verb": "wait", "ticks": 100}],
     "beats": [
@@ -203,7 +216,8 @@
       {"verb": "lookAt", "offset": [0.5, 2.2, -12.5]},
       {"verb": "wait", "ticks": 86}
     ],
-    "expect": {"sound": "minecraft:block.note_block.hat", "particle": "dust"}, "maxTicks": 260
+    "expect": {"sound": "minecraft:block.note_block.hat", "particle": "dust"}, "maxTicks": 260,
+    "assert": [{"probe": "snapshot", "path": ["stats", "ranged.trajectory-sight.kills-while-aiming"], "op": "delta>=", "value": 1, "text": "the arrow loosed from the aiming preview kills the zombie"}]
   },
   "adapt:ranged/webshot": {
     "set": "ranged-charge", "level": 5,
@@ -219,6 +233,7 @@
       {"verb": "click", "key": "use"},
       {"verb": "wait", "ticks": 70}
     ],
-    "expect": {"sound": "minecraft:block.wool.place", "particle": "cloud"}, "maxTicks": 160
+    "expect": {"sound": "minecraft:block.wool.place", "particle": "cloud"}, "maxTicks": 160,
+    "assert": [{"probe": "snapshot", "path": ["stats", "ranged.web-bomb.mobs-trapped"], "op": "delta>=", "value": 1, "text": "the thrown web snare traps a zombie"}]
   }
 }

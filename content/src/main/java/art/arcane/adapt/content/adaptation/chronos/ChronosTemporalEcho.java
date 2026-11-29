@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -132,7 +133,7 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
     Vec3 originalVelocity = launched.velocity();
     int delay = getEchoDelayTicks(level);
     AdaptApi.scheduler().runEntity(p, () -> spawnEcho(p, echoType, originalVelocity), delay);
-    fx(p.eyeLocation(), FxPriority.TRAIL).particle(Particles.ENCHANT, 2, 0, 0, 0, 0.2D, 0.02D);
+    fx(p.eyeLocation(), FxPriority.TRAIL, FxKind.AESTHETIC, p).particle(Particles.ENCHANT, 2, 0, 0, 0, 0.2D, 0.02D);
   }
 
   @ReceiveCancelledEvents
@@ -196,10 +197,10 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
     ECHO_OWNERS.put(echo.uuid(), p.uuid());
 
     Loc spawnAt = echo.location();
-    fx(spawnAt, FxPriority.COMBAT)
+    fx(spawnAt, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .ring(Particles.REVERSE_PORTAL, 0.6D, 6, 0.0D)
         .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.75F, 1.35F, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4F, 1.1F);
-    timeline(echo)
+    timeline(echo, FxKind.AESTHETIC, p)
         .duration(4)
         .priority(FxPriority.TRAIL)
         .cullRadius(32)

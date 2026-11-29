@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.ui.kit;
 
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.ui.UiDraw;
 import art.arcane.adapt.client.ui.UiNineSlice;
 
@@ -13,19 +14,28 @@ import art.arcane.adapt.client.ui.UiNineSlice;
  * size). Arrow tabs draw the {@code button} textures. A missing variant uses its base name; a missing base keeps the
  * flat look. The client ships all of them, drawn from the {@link UiRamp} palette, and each slice file also records the
  * smallest size its piece keeps its shape at ({@code minWidth}, {@code minHeight}) or the size it is fixed to
- * ({@code fixedWidth}, {@code fixedHeight}); {@code panel.json} lists the cover thickness per side.
+ * ({@code fixedWidth}, {@code fixedHeight}); {@code panel.json} lists the cover thickness per side. The dark book draws
+ * the same names from {@code kit/dark/}, each the light piece with its colours turned by
+ * {@link art.arcane.adapt.client.theme.ToneRule#dark(int)}.
  */
 public final class UiChrome {
     public static final String PANEL = "panel";
     public static final String BUTTON = "button";
     public static final String TILE = "tile";
     private static final String ROOT = "adapt:textures/gui/kit/";
+    private static final String DARK_ROOT = ROOT + "dark/";
 
     private UiChrome() {
     }
 
-    public static String textureId(String name) {
+    /** The texture of a piece that is art on either paper, such as the bookmark's cloth. */
+    public static String artTextureId(String name) {
         return ROOT + name + ".png";
+    }
+
+    /** The texture of piece {@code name} in the current tone. */
+    public static String textureId(String name) {
+        return (PageTone.dark() ? DARK_ROOT : ROOT) + name + ".png";
     }
 
     /** Draws {@code name} (or its {@code state} variant when there is one) over the box; false when no pack provides it. */

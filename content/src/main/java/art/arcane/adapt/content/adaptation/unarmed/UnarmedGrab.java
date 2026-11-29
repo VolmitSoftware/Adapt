@@ -164,7 +164,7 @@ public final class UnarmedGrab {
     }
 
     request.target().setVelocity(request.velocity());
-    UnarmedGrapple.hurlFx(owner, request.target(), request.velocity());
+    UnarmedGrapple.hurlFx(owner, request.player(), request.target(), request.velocity());
     if (!AdaptApi.scheduler().runEntity(request.player(), () -> completeHurl(request.player(), request.target()))) {
       pendingHurls.remove(request.playerId());
     }

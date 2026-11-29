@@ -48,9 +48,6 @@ final class RecipesSection {
     static final int FRAME_GROWTH = 16;
     static final long TURN_MILLIS = 1200L;
     private static final int FADE = 0xA0;
-    private static final int HAIRLINE = UiRamp.alpha(UiRamp.INK[1], 0x40);
-    private static final int FRAME_EDGE = UiRamp.alpha(UiRamp.INK[1], 0x30);
-
     private final SectionHeading heading = new SectionHeading("heading:recipes", ScreenText.RECIPES.text());
     private final Shelf shelf = new Shelf();
     private List<RecipeView> shown = List.of();
@@ -391,7 +388,7 @@ final class RecipesSection {
                 UiRect after = cells.get(index).bounds();
                 if (paired && cells.get(index).group != cells.get(index - 1).group && before.y() == after.y()) {
                     int x = before.right() + COLUMN_GAP / 2 - 1;
-                    draw.fill(x, after.y() + Card.PAD, x + 2, after.bottom() - Card.PAD, HAIRLINE);
+                    draw.fill(x, after.y() + Card.PAD, x + 2, after.bottom() - Card.PAD, hairline());
                 }
             }
         }
@@ -500,7 +497,7 @@ final class RecipesSection {
                     draw.fill(box.x() + 1, box.y() + 1, box.right() - 1, box.bottom() - 1, UiRamp.alpha(theme.backdrop(), FADE));
                     draw.popPose();
                     UiRect badge = badge(draw);
-                    KeptTile.badge(draw, badge.x(), badge.y(), ScreenText.roman(lowest), theme.backdrop(), theme.surfaceBorder(), Palette.LOCK);
+                    KeptTile.badge(draw, badge.x(), badge.y(), ScreenText.roman(lowest), theme.backdrop(), theme.surfaceBorder(), Palette.lock());
                 }
                 if (selected) {
                     draw.pushPose();
@@ -565,12 +562,20 @@ final class RecipesSection {
             UiTheme theme = frame.theme();
             UiRect box = bounds();
             UiTome.soft(draw, box.x(), box.y(), box.right(), box.bottom(), UiEase.mix(theme.backdrop(), theme.text(), AdaptationTile.PLATE));
-            UiTome.softEdge(draw, box.x(), box.y(), box.width(), box.height(), FRAME_EDGE);
+            UiTome.softEdge(draw, box.x(), box.y(), box.width(), box.height(), frameEdge());
             if (diagram.recipe() == null) {
                 return;
             }
             String name = LegacyText.truncate(draw, diagram.label(), box.width() - 2 * FRAME_PAD);
             draw.centeredText(name, box.centerX(), box.y() + FRAME_PAD, diagram.locked() ? theme.textMuted() : theme.text(), false);
         }
+    }
+
+    private static int hairline() {
+        return UiRamp.alpha(UiRamp.ink(1), 0x40);
+    }
+
+    private static int frameEdge() {
+        return UiRamp.alpha(UiRamp.ink(1), 0x30);
     }
 }

@@ -554,6 +554,11 @@ class ClientUiServiceTest {
       }
 
       @Override
+      public void skinInput(UUID viewer, ClientFrame.SkinInput input) {
+        calls.add("skin " + input.skinId() + " " + input.text());
+      }
+
+      @Override
       public void quit(UUID viewer) {
         calls.add("quit");
       }
@@ -568,9 +573,10 @@ class ClientUiServiceTest {
     client(new ClientFrame.PanelClick(4, 1, 13, ClickKind.LEFT));
     client(new ClientFrame.PanelInput(4, 1, 13, "12"));
     client(new ClientFrame.PanelClosed(4));
+    client(new ClientFrame.SkinInput(7, 21, "ore"));
     adapt.post(new PlayerQuitEvent(player));
 
-    assertThat(calls).containsExactly("click 13", "input 12", "closed 4", "withdrawn", "quit");
+    assertThat(calls).containsExactly("click 13", "input 12", "closed 4", "skin 7 ore", "withdrawn", "quit");
   }
 
   private void affordLearning() {

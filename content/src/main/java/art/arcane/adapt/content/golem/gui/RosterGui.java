@@ -11,6 +11,7 @@ import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuPaging;
 import art.arcane.adapt.platform.menu.MenuRole;
+import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.platform.value.DyeColor;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -46,6 +47,8 @@ public final class RosterGui {
       .comparing((GolemRoster.GolemEntry entry) -> entry.status().ordinal())
       .thenComparing(entry -> entry.body().ordinal())
       .thenComparing(entry -> entry.id().toString());
+  static final String SKIN = "golemancy:roster";
+  static final String CHANNEL_SKIN = SKIN + "/channels";
   private static final int LEFT_EDGE = -4;
   private static final int RIGHT_EDGE = 4;
   private static final int CHANNELS_PER_ROW = 8;
@@ -88,12 +91,16 @@ public final class RosterGui {
       window.setViewportHeight(plan.rows());
       window.setLayout(MenuLayout.LIST);
       window.setPaging(new MenuPaging(current, plan.pageCount(), entries.size()));
+      window.setSkin(SKIN);
       if (entries.isEmpty()) {
+        String empty = Text.key("adapt.golemancy.roster.empty").resolve();
         window.setElement(0, 0, GolemTheme.element("roster-empty", Id.minecraft("paper"), "gui", "golemancy", "roster_empty")
-            .setName(TextFormat.GRAY + Text.key("adapt.golemancy.roster.empty").resolve())
+            .setName(TextFormat.GRAY + empty)
             .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.help.roster.bind").resolve())
             .addLore(TextFormat.GRAY + Text.key("adapt.golemancy.help.roster.worker").resolve())
+            .setCell(MenuSkin.Cell.of(MenuSkin.Role.NONE))
             .setRole(MenuRole.INFO));
+        window.setLabel("empty", LEFT_EDGE, RIGHT_EDGE, 0, empty, MenuSkin.Tone.IDLE, MenuSkin.Align.CENTER);
       }
       for (int index = start; index < end; index++) {
         int slot = index - start;
@@ -192,6 +199,7 @@ public final class RosterGui {
       GolemTheme.apply(window, "golemancy-roster");
       window.setViewportHeight(CHANNEL_ROWS);
       window.setLayout(MenuLayout.LIST);
+      window.setSkin(CHANNEL_SKIN);
       window.setBreadcrumb(List.of(Text.key("adapt.golemancy.roster.title").resolve()));
       DyeColor[] colors = DyeColor.values();
       for (int index = 0; index < colors.length; index++) {
@@ -205,6 +213,7 @@ public final class RosterGui {
       window.setElement(RIGHT_EDGE, CHANNEL_ROWS - 1, GolemTheme.element("roster-crook-channel-all", Id.minecraft("glass_bottle"), "gui", "golemancy", "channels_clear")
           .setName((selected == null ? TextFormat.GREEN : TextFormat.YELLOW) + Text.key("adapt.golemancy.roster.crook_channel_all").resolve())
           .setEnchanted(selected == null)
+          .setCell(channelCell(selected == null))
           .onLeftClick(clicked -> setCrookChannel(player, null, page))
           .setRole(MenuRole.ENTRY)
           .setValue(selected == null ? Text.key("adapt.golemancy.gui.channel_selected").resolve() : "")
@@ -242,11 +251,25 @@ public final class RosterGui {
         .setName((selected ? TextFormat.GREEN : TextFormat.YELLOW) + GolemGuiActions.channelName(mask).resolve())
         .addLore(selected ? TextFormat.GREEN + Text.key("adapt.golemancy.gui.channel_selected").resolve() : TextFormat.GRAY + Text.key("adapt.golemancy.gui.channel_select").resolve())
         .setEnchanted(selected)
+        .setCell(channelCell(selected))
         .onLeftClick(clicked -> setCrookChannel(player, color, page))
         .setRole(MenuRole.ENTRY)
         .setValue(selected ? Text.key("adapt.golemancy.gui.channel_selected").resolve() : "")
         .setDescription(List.of())
         .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.gui.channel_select").resolve());
+  }
+
+  private static MenuSkin.Cell channelCell(boolean selected) {
+    return new MenuSkin.Cell(MenuSkin.Role.BUTTON, selected ? MenuSkin.Tone.ACTIVE : MenuSkin.Tone.PLAIN, "");
+  }
+
+  static MenuSkin.Tone statusTone(GolemRoster.Status status) {
+    return switch (status) {
+      case ACTIVE -> MenuSkin.Tone.ACTIVE;
+      case PACKED -> MenuSkin.Tone.IDLE;
+      case SHATTERED -> MenuSkin.Tone.BROKEN;
+      case MISSING -> MenuSkin.Tone.WARNING;
+    };
   }
 
   private static void setCrookChannel(PlayerRef player, DyeColor channel, int page) {
@@ -300,7 +323,8 @@ public final class RosterGui {
     }
     String status = GolemGuiActions.statusName(entry.status()).resolve();
     element.addLore(TextFormat.GRAY + Text.key("adapt.golemancy.roster.status").withMarkup("status", String.valueOf(status)).resolve());
-    element.setRole(MenuRole.ENTRY).setValue(status).setDescription(element.getLore());
+    element.setRole(MenuRole.ENTRY).setValue(status).setDescription(element.getLore())
+        .setCell(new MenuSkin.Cell(MenuSkin.Role.BUTTON, statusTone(entry.status()), ""));
     element.addLore(TextFormat.DARK_GRAY + Text.key("adapt.golemancy.roster.locate").resolve());
     element.onLeftClick(clicked -> locate(player, window, entry, handle))
         .setActionLabel(ClickKind.LEFT, Text.key("adapt.golemancy.roster.locate").resolve());

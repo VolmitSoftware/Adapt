@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -144,7 +145,7 @@ public class AxeWoodVeinminer extends SimpleAdaptation<AxeWoodVeinminer.Config> 
       return;
     }
 
-    timeline(originLocation.add(0.5D, 0.5D, 0.5D))
+    timeline(originLocation.add(0.5D, 0.5D, 0.5D), FxKind.AESTHETIC, player)
         .duration(3)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(24)
@@ -178,7 +179,7 @@ public class AxeWoodVeinminer extends SimpleAdaptation<AxeWoodVeinminer.Config> 
       int steps = Math.min(10, Math.max(3, logsVeinmined));
       int lastTick = steps - 1;
       Loc cascade = new Loc(origin.world(), (sumX / logsVeinmined) + 0.5D, minY + 0.5D, (sumZ / logsVeinmined) + 0.5D);
-      timeline(cascade)
+      timeline(cascade, FxKind.AESTHETIC, player)
           .duration(steps)
           .priority(FxPriority.TRANSITION)
           .cullRadius(28)
@@ -193,7 +194,7 @@ public class AxeWoodVeinminer extends SimpleAdaptation<AxeWoodVeinminer.Config> 
           })
           .start();
       if (logsVeinmined >= 15 && grantOnce(player, "challenge_axe_wood_vein_cascade")) {
-        fx(player.location().add(0.0D, 1.0D, 0.0D), FxPriority.TRANSITION)
+        fx(player.location().add(0.0D, 1.0D, 0.0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
             .column(Particles.TOTEM, 16, 2.0D)
             .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1.1F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.5F);
       }

@@ -16,6 +16,7 @@ import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.localization.catalog.SeatMessages;
 import art.arcane.adapt.localization.catalog.SnippetsMessages;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.common.inventorygui.GuiConfig;
 import art.arcane.adapt.util.common.inventorygui.GuiElement;
 import art.arcane.adapt.util.common.misc.CustomModel;
@@ -31,6 +32,11 @@ import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
  */
 public final class SkillCards {
   private SkillCards() {
+  }
+
+  /** The skill whose page theme dresses a menu about {@code skill}: a mutated skill wears its lead's. */
+  public static Id theme(Skill<?> skill) {
+    return skill instanceof MutatedSkill mutated ? mutated.getLead().getId() : skill.getId();
   }
 
   /** The skill's icon with its name and nothing else, for menus that add their own lines. */

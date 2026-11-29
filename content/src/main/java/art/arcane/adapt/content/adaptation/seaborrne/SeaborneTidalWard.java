@@ -9,6 +9,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -158,7 +159,7 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
       player.setAbsorption(target);
     }
     if (before <= 0D && ward.points > 0D) {
-      fx(player.location().add(0D, 1.0D, 0D), FxPriority.AMBIENT)
+      fx(player.location().add(0D, 1.0D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
           .ring(Particles.BUBBLE, 0.7D, 12, 0.0D)
           .dustRing(0.7D, 8, 1.0F)
           .sound(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5F, 1.4F);
@@ -181,7 +182,7 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
     }
     player.setAbsorption(left);
     if (held > 0D) {
-      fx(player.location().add(0D, 1.0D, 0D), FxPriority.AMBIENT)
+      fx(player.location().add(0D, 1.0D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
           .particle(Particles.SPLASH, 8, 0D, 0.4D, 0D, 0.3D, 0.05D)
           .sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.3F, 1.2F);
     }

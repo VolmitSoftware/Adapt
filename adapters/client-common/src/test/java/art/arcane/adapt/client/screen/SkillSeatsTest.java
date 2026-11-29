@@ -406,7 +406,7 @@ class SkillSeatsTest {
         }
         PlayerAccess access = new PlayerAccess(false, true, true, listed, rows);
         PlayerHeader header = typical.header();
-        ScreenFixture fixture = new ScreenFixture(size[0], size[1], size[2], new CatalogView(base.revision(), base.locale(), skills),
+        ScreenFixture fixture = new ScreenFixture(size[0], size[1], size[2], new CatalogView(base.revision(), base.locale(), skills, List.of()),
                 new PlayerView(header, lines, levels, typical.preferences(), access), true);
         fixture.state.acceptXpGuides("Earning XP", guides);
         fixture.open(new Route.Skills());

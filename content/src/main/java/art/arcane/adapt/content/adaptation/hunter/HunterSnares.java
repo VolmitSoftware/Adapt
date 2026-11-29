@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.item.ItemArt;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudGlyph;
@@ -73,6 +74,7 @@ public final class HunterSnares {
     ItemRef item = AdaptApi.platform().host().items().create(TRIPWIRE_HOOK, amount);
     item.setDisplayName(TextFormat.GREEN + Text.key("adapt.hunter.snare_line.item").resolve());
     item.data().set(SNARE_ITEM_KEY, (byte) 1);
+    ItemArt.applyLook(item, "snare_line");
     return item;
   }
 
@@ -299,7 +301,7 @@ public final class HunterSnares {
   }
 
   private void emitSnareBreak(Snare snare) {
-    AdaptApi.scheduler().runAt(snare.location, () -> HunterSnareLine.snareBrokenFx(owner, snare.location));
+    AdaptApi.scheduler().runAt(snare.location, () -> HunterSnareLine.snareBrokenFx(owner, AdaptApi.platform().host().player(snare.owner), snare.location));
   }
 
   private static final class Snare {

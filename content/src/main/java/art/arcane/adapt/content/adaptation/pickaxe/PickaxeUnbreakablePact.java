@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -108,7 +109,7 @@ public class PickaxeUnbreakablePact extends SimpleAdaptation<PickaxeUnbreakableP
       e.setCancelled(true);
       addStat(p, "pickaxe.unbreakable-pact.damage-ignored", e.damage());
       if (ThreadLocalRandom.current().nextDouble() < 0.2) {
-        fx(p.location().add(0, 1, 0), FxPriority.AMBIENT)
+        fx(p.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
             .particle(Particles.WAX_ON, 2, 0, 0.2, 0, 0.15, 0.01);
       }
       return;
@@ -116,7 +117,7 @@ public class PickaxeUnbreakablePact extends SimpleAdaptation<PickaxeUnbreakableP
 
     if (PickaxePact.spare(e)) {
       addStat(p, "pickaxe.unbreakable-pact.saves", 1);
-      fx(p.location().add(0, 1, 0), FxPriority.COMBAT)
+      fx(p.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .particle(Particles.CRIT, 10, 0, 0.2, 0, 0.3, 0.1)
           .particle(Particles.CRIT, 6, 0, 0.2, 0, 0.3, 0.05)
           .ring(Particles.WAX_ON, 0.5D, 12, 0.1D)

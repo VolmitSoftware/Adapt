@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -133,14 +134,14 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
 
   public static void mirrorFlash(Adaptation<?> owner, PlayerRef defender) {
     Loc chest = defender.location().add(0, 1.0D, 0);
-    Fx.now(owner, chest, FxPriority.COMBAT)
+    Fx.now(owner, chest, FxPriority.COMBAT, FxKind.AESTHETIC, defender)
         .ring(Particles.END_ROD, 0.5D, 8, 0)
         .burst(Particles.CRIT, 10, 0.35D)
         .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 1.35F, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.8F, 0.8F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5F, 1.5F);
   }
 
-  public static void reflectTrail(Adaptation<?> owner, ProjectileRef projectile) {
-    FxTimeline.follow(owner, projectile)
+  public static void reflectTrail(Adaptation<?> owner, ProjectileRef projectile, PlayerRef cause) {
+    FxTimeline.follow(owner, projectile, FxKind.AESTHETIC, cause)
         .duration(40)
         .priority(FxPriority.TRAIL)
         .cullRadius(24.0D)
@@ -151,7 +152,7 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
   private void onCooldownTell(PlayerRef defender) {
     Vec3 look = defender.eyeLocation().direction();
     Loc front = defender.eyeLocation().add(look.x() * 0.4D, look.y() * 0.4D, look.z() * 0.4D);
-    fx(front, FxPriority.AMBIENT)
+    fx(front, FxPriority.AMBIENT, FxKind.FUNCTIONAL, defender)
         .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05D, 0.01D);
   }
 
@@ -174,7 +175,7 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
     setStorage(defender, "mirrorWindowStart", windowStart);
     setStorage(defender, "mirrorWindowCount", windowCount);
     if (windowCount >= 3 && grantOnce(defender, "challenge_blocking_mirror_3in5")) {
-      fx(defender.location().add(0, 1.0D, 0), FxPriority.TRANSITION)
+      fx(defender.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, defender)
           .particle(Particles.REVERSE_PORTAL, 12, 0, 0.3D, 0, 0.4D, 0.02D)
           .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.0F);
     }

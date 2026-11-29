@@ -11,6 +11,7 @@ import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.MutatedMessages;
+import art.arcane.adapt.localization.catalog.MutationMessages;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuLayout;
@@ -75,7 +76,7 @@ public final class KeptGui {
     int currentPage = layout.clampedPage(page);
     GuiWindow window = new GuiWindow(player);
     GuiFrame.apply(window, "skill/" + SkillHost.lineKey(mutated), layout.bodyRows());
-    window.setLayout(MenuLayout.GRID);
+    window.setLayout(MenuLayout.LIST).setTheme(mutated.getPair().lead());
     GuiFrame.subject(window, SkillCards.icon("kept-skill", mutated).setEnchanted(true).setRole(MenuRole.HEADER));
     GuiFrame.body(window, layout.page(currentPage), (GuiFrame.Cell<Held> cell) -> element(cell.item(), player));
     GuiFrame.back(window, () -> ComponentHost.of(mutated).openGui(player));
@@ -94,7 +95,8 @@ public final class KeptGui {
         .setEnchanted(true)
         .addLore(TextFormat.GREEN + entry.state())
         .addLore(TextFormat.GRAY + adaptation.getDescription())
-        .setRole(MenuRole.NAVIGATION)
+        .setRole(MenuRole.ENTRY)
+        .setValue(AdaptLanguage.text(MutationMessages.LEVEL, trusted("level", entry.level())))
         .onLeftClick((MenuClick e) -> ComponentHost.of(adaptation).openGui(player));
   }
 

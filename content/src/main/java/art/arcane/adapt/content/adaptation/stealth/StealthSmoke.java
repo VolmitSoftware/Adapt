@@ -40,8 +40,8 @@ public final class StealthSmoke {
     this.pulseFx = pulseFx;
   }
 
-  public void release(Loc center, double radius, int pulses) {
-    CloudState cloud = new CloudState(center, radius, pulses);
+  public void release(PlayerRef cause, Loc center, double radius, int pulses) {
+    CloudState cloud = new CloudState(cause, center, radius, pulses);
     AdaptApi.scheduler().runAt(center, () -> cloudPulse(cloud));
   }
 
@@ -70,7 +70,7 @@ public final class StealthSmoke {
 
   /** Shows one pulse of a cloud; {@code pulsesLeft} counts down to 1. */
   public interface PulseFx {
-    void pulse(Loc center, double radius, int pulsesLeft);
+    void pulse(PlayerRef cause, Loc center, double radius, int pulsesLeft);
   }
 
   public void close() {
@@ -84,7 +84,7 @@ public final class StealthSmoke {
       return;
     }
 
-    pulseFx.pulse(center, cloud.radius, cloud.pulsesLeft);
+    pulseFx.pulse(cloud.cause, center, cloud.radius, cloud.pulsesLeft);
 
     for (EntityRef nearby : StealthCore.nearbyEntities(center, cloud.radius, entity -> true)) {
       if (!(nearby instanceof LivingRef target)) {
@@ -218,6 +218,7 @@ public final class StealthSmoke {
   }
 
   private static final class CloudState {
+    private final PlayerRef cause;
     private final Loc center;
     private final double radius;
     private final ConcurrentLinkedQueue<TargetWork> pending = new ConcurrentLinkedQueue<>();
@@ -225,7 +226,8 @@ public final class StealthSmoke {
     private final AtomicBoolean dispatching = new AtomicBoolean();
     private int pulsesLeft;
 
-    private CloudState(Loc center, double radius, int pulsesLeft) {
+    private CloudState(PlayerRef cause, Loc center, double radius, int pulsesLeft) {
+      this.cause = cause;
       this.center = center;
       this.radius = radius;
       this.pulsesLeft = pulsesLeft;

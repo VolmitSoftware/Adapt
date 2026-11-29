@@ -183,7 +183,7 @@ class BrewingUpgradesRuntimeTest {
     FakeBrewingStand stand = (FakeBrewingStand) standBlock.brewingStand().orElseThrow();
     stand.setBottle(0, apothecary.elixir().result().copy());
 
-    adapt.post(new AdaptBrewCompleteEvent(standBlock, Apothecary.ELIXIR_RECIPE, player.uuid(), 1));
+    adapt.post(new AdaptBrewCompleteEvent(standBlock, apothecary.elixir().id().toString(), player.uuid(), 1));
 
     List<EffectInstance> effects = stand.bottle(0).potionContents().orElseThrow().customEffects();
     assertThat(effects).filteredOn((EffectInstance effect) -> effect.type().equals(Id.minecraft("absorption")))

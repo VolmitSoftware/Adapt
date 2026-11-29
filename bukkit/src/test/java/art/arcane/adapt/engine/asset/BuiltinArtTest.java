@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The jar's built-in art, read the way the server reads it: the generated index lists every file under
- * {@code textures/gui} and {@code themes}, and every file passes the catalog's checks.
+ * {@code textures/gui}, {@code textures/item} and {@code themes}, and every file passes the catalog's checks.
  */
 class BuiltinArtTest {
   private static final Path ART = Path.of("../adapters/client-common/src/main/resources/assets/adapt");
@@ -55,7 +55,7 @@ class BuiltinArtTest {
 
   private static List<String> files() throws IOException {
     List<String> files = new ArrayList<>();
-    for (String folder : List.of("textures/gui", "themes")) {
+    for (String folder : List.of("textures/gui", "textures/item", "themes")) {
       try (Stream<Path> walk = Files.walk(ART.resolve(folder))) {
         walk.filter(Files::isRegularFile).forEach((Path file) -> files.add(ART.relativize(file).toString().replace('\\', '/')));
       }

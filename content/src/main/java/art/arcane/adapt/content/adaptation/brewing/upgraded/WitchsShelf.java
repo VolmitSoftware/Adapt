@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.brewing.upgraded;
 
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.item.MixingRecipe;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -130,7 +131,7 @@ public class WitchsShelf extends SkillUpgrade<WitchsShelf.Config> implements Bre
       return;
     }
     addStat(thrower, "brewing.witchs-shelf.targets-reached", reached);
-    fx(center, FxPriority.COMBAT)
+    fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, thrower)
         .dustRing(HEX, radius, 28, 1.2F)
         .particle(Particles.WITCH, 12, 0, 0.3D, 0, radius / 3D, 0.02D);
     cue(thrower, MutationCue.FIGHT);
@@ -157,7 +158,7 @@ public class WitchsShelf extends SkillUpgrade<WitchsShelf.Config> implements Bre
 
   private void mixed(PlayerRef brewer, BlockRef block) {
     AdaptApi.players().find(brewer.uuid()).ifPresent((PlayerProfile profile) -> profile.addStat("brewing.witchs-shelf.splashes-mixed", 1));
-    fx(block.location().add(0.5D, 0.6D, 0.5D), FxPriority.TRANSITION)
+    fx(block.location().add(0.5D, 0.6D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, brewer)
         .dustRing(HEX, 0.6D, 12, 1.0F)
         .particle(Particles.WITCH, 8, 0, 0.3D, 0, 0.25D, 0.02D);
     cue(brewer, MutationCue.WORK);

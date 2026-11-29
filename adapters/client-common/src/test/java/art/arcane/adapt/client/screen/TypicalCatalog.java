@@ -56,7 +56,7 @@ final class TypicalCatalog {
         for (int index = 0; index < skills; index++) {
             views.add(skill(index));
         }
-        return new CatalogView(1L, "en_us", views);
+        return new CatalogView(1L, "en_us", views, List.of());
     }
 
     static String skillId(int index) {
@@ -94,7 +94,7 @@ final class TypicalCatalog {
         preferences.add(new PreferenceValue(new PreferenceKey(PreferenceOwner.ADAPTATION, SWITCH_ADAPTATION, "enabled"), "ON"));
         preferences.add(new PreferenceValue(new PreferenceKey(PreferenceOwner.ADAPTATION, ADAPTATION, "enabled"), "ON"));
         preferences.add(new PreferenceValue(new PreferenceKey(PreferenceOwner.ADAPTATION, ADAPTATION, "control"), "SNEAK"));
-        return new PlayerView(new PlayerHeader(34, 0.5D, 30, 90, 0L, true), lines, levels, preferences,
+        return new PlayerView(new PlayerHeader(34, 0.5D, 30, 90, 0L), lines, levels, preferences,
                 new PlayerAccess(false, true, true, skillIds, rows));
     }
 

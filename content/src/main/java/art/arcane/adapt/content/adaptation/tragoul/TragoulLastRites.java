@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.DeathSaveSlot;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -129,7 +130,7 @@ public class TragoulLastRites extends SimpleAdaptation<TragoulLastRites.Config> 
   }
 
   static void spiritEnterFx(Adaptation<?> owner, PlayerRef p, double clearRadius) {
-    FxTimeline.follow(owner, p)
+    FxTimeline.follow(owner, p, FxKind.AESTHETIC, p)
         .duration(30)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(40)
@@ -150,13 +151,13 @@ public class TragoulLastRites extends SimpleAdaptation<TragoulLastRites.Config> 
           }
         })
         .start();
-    Fx.now(owner, p.location().add(0, 0.2, 0), FxPriority.TRANSITION)
+    Fx.now(owner, p.location().add(0, 0.2, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .dustRing(clearRadius, 24, 1.0F)
         .sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.25F, 1.8F);
   }
 
   static void spiritExitFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.location().add(0, 1.0, 0), FxPriority.TRANSITION)
+    Fx.now(owner, p.location().add(0, 1.0, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.SOUL, 6, 0, 0.5, 0, 0.2, 0.03)
         .particle(Particles.CRIT, 3, 0, 0.8, 0, 0.3, 0.05)
         .sound(Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.4F, 1.2F);

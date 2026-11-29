@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -231,7 +232,7 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
       addStat(player, "crafting.armor", amount);
     }
     recipe.award(player, value + getConfig().baseCraftingXP, transaction.recipe());
-    fx(player.location().add(0, 1, 0), FxPriority.AMBIENT)
+    fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
         .particle(Particles.ENCHANT, 3, 0, 0.2D, 0, 0.3D, 0.3D);
   }
 
@@ -247,7 +248,7 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
     }
     xp(block.location(), getConfig().furnaceBaseXP + (getValue(e.result()) * getConfig().furnaceValueXPMultiplier), getConfig().furnaceXPRadius, getConfig().furnaceXPDuration);
     Loc furnace = block.location().add(0.5D, 0.9D, 0.5D);
-    fx(furnace, FxPriority.AMBIENT)
+    fx(furnace, FxPriority.AMBIENT, FxKind.AESTHETIC, null)
         .particle(Particles.SMOKE, 1, 0, 0, 0, 0.04D, 0.02D)
         .particle(Particles.FLAME, 1, 0, 0, 0, 0.03D, 0.01D)
         .sound(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.3F, 1.0F);

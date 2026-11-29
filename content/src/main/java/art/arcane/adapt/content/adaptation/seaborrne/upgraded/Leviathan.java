@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
@@ -276,7 +277,7 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
       outline.outline(player, "shrine-" + shrine.x() + ":" + shrine.y() + ":" + shrine.z(), center.add(-0.5D, -0.5D, -0.5D),
           lantern, OUTLINE_TICKS);
     }
-    fx(center, FxPriority.GAMEPLAY).ring(Particles.GLOW, getShrineRadius(level), 48, 0D);
+    fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player).ring(Particles.GLOW, getShrineRadius(level), 48, 0D);
   }
 
   private void refreshShrine(PlayerRef player, int level, boolean submerged) {

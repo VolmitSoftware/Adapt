@@ -2,8 +2,10 @@ package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
@@ -17,8 +19,8 @@ final class BreakerFeedback {
   private BreakerFeedback() {
   }
 
-  static void play(Adaptation<?> source, Loc at, BlockStateRef broken) {
-    Fx.now(source, at, FxPriority.AMBIENT)
+  static void play(Adaptation<?> source, PlayerRef owner, Loc at, BlockStateRef broken) {
+    Fx.now(source, at, FxPriority.AMBIENT, FxKind.AESTHETIC, owner)
         .sound(broken.breakSound(), VOLUME, PITCH)
         .particle(Particles.blockCrack(broken), PARTICLES, 0D, 0D, 0D, SPREAD, SPEED);
   }

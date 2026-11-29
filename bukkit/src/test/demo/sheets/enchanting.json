@@ -34,7 +34,8 @@
     "expect": {
       "visual": "The anvil prices the diamond sword plus the four-enchantment book at 9 levels instead of the vanilla 16, the actionbar reads - 7 Levels Saved, and taking the result lowers the XP level from 30 to 21."
     },
-    "maxTicks": 431
+    "maxTicks": 431,
+    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.anvil-savant.levels-saved"], "op": "delta>", "value": 0, "text": "the anvil charges fewer levels"}]
   },
   "adapt:enchanting/arcane_siphon": {
     "set": "enchanting-siphon",
@@ -81,7 +82,8 @@
       "particle": "enchant"
     },
     "maxTicks": 360,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.arcane-siphon.books-siphoned"], "op": "delta>=", "value": 1, "text": "a kill drops a siphoned book"}]
   },
   "adapt:enchanting/bookshelf_attunement": {
     "set": "enchanting-table",
@@ -113,7 +115,8 @@
       "sound": "minecraft:block.amethyst_block.chime",
       "particle": "enchant"
     },
-    "maxTicks": 258
+    "maxTicks": 258,
+    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.bookshelf-attunement.enchants-boosted"], "op": "delta>=", "value": 1, "text": "the table offer is boosted by the shelves"}]
   },
   "adapt:enchanting/curse_cleansing": {
     "set": "swords-grindstone",
@@ -150,7 +153,8 @@
       "sound": "minecraft:block.grindstone.use",
       "particle": "end_rod"
     },
-    "maxTicks": 390
+    "maxTicks": 390,
+    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.curse-cleansing.curses-removed"], "op": "delta>=", "value": 1, "text": "the grindstone strips the curse"}]
   },
   "adapt:enchanting/echo_of_knowledge": {
     "set": "arena",
@@ -173,7 +177,8 @@
       "particle": "enchant"
     },
     "maxTicks": 200,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.echo-of-knowledge.levels-charged"], "op": "delta>=", "value": 1, "text": "orb XP upgrades the held book"}]
   },
   "adapt:enchanting/grindstone_recovery": {
     "set": "swords-grindstone",
@@ -241,7 +246,8 @@
       "sound": "minecraft:block.amethyst_block.chime",
       "particle": "enchant"
     },
-    "maxTicks": 679
+    "maxTicks": 679,
+    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.grindstone-recovery.enchants-recovered"], "op": "delta>=", "value": 1, "text": "grinding recovers an enchantment onto a book"}]
   },
   "adapt:enchanting/infusion_transfer": {
     "set": "enchanting-anvil",
@@ -281,7 +287,9 @@
       "sound": "minecraft:block.anvil.use",
       "particle": "enchant"
     },
-    "maxTicks": 422
+    "maxTicks": 422,
+    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.infusion-transfer.transfers"], "op": "delta>=", "value": 1, "text": "the anvil moves the enchantment to the sword"},
+               {"probe": "snapshot", "path": ["knowledge", "level"], "op": "delta<", "value": 0, "text": "the transfer charges levels"}]
   },
   "adapt:enchanting/lapis_return": {
     "set": "enchanting-library",
@@ -426,7 +434,8 @@
       "sound": "minecraft:block.amethyst_block.chime",
       "particle": "glow"
     },
-    "maxTicks": 520
+    "maxTicks": 520,
+    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.lapis-return.lapis-saved"], "op": "delta>", "value": 0, "text": "enchanting refunds lapis"}]
   },
   "adapt:enchanting/offer_reroll": {
     "set": "enchanting-library",
@@ -474,7 +483,9 @@
       "sound": "minecraft:block.enchantment_table.use",
       "particle": "portal"
     },
-    "maxTicks": 420
+    "maxTicks": 420,
+    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.offer-reroll.rerolls"], "op": "delta>=", "value": 1, "text": "the sneak use rerolls the offers"},
+               {"probe": "snapshot", "path": ["knowledge", "seed"], "op": "changed", "text": "the enchantment seed changes"}]
   },
   "adapt:enchanting/quick_enchant": {
     "set": "enchanting-chest",
@@ -508,7 +519,8 @@
       "sound": "minecraft:block.enchantment_table.use",
       "particle": "enchant"
     },
-    "maxTicks": 326
+    "maxTicks": 326,
+    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.quick-enchant.books-applied"], "op": "delta>=", "value": 1, "text": "the cursor book enchants the sword"}]
   },
   "adapt:enchanting/rune_sight": {
     "set": "enchanting-library",
@@ -539,7 +551,8 @@
     "expect": {
       "visual": "With the sword in the enchanting table, the actionbar names the enchantment, level and cost behind each of the three offers (for example sharpness 3 (21)) and stays readable after the screen closes."
     },
-    "maxTicks": 268
+    "maxTicks": 268,
+    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.rune-sight.offers-revealed"], "op": "delta>=", "value": 1, "text": "the table reveals hidden offers"}]
   },
   "adapt:enchanting/soul_link": {
     "set": "enchanting-anvil",
@@ -574,7 +587,8 @@
       "sound": "minecraft:block.amethyst_block.chime",
       "particle": "totem_of_undying"
     },
-    "maxTicks": 272
+    "maxTicks": 272,
+    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.soul-link.items-saved"], "op": "delta>=", "value": 1, "text": "the marked pickaxe survives death"}]
   },
   "adapt:enchanting/tome_rebinding": {
     "set": "enchanting-anvil",
@@ -598,7 +612,9 @@
       "particle": "enchant"
     },
     "maxTicks": 180,
-    "povCapture": true
+    "povCapture": true,
+    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.tome-rebinding.books-split"], "op": "delta>=", "value": 1, "text": "the tossed tome splits into single books"},
+               {"probe": "snapshot", "path": ["knowledge", "level"], "op": "delta<", "value": 0, "text": "the split charges levels"}]
   },
   "adapt:enchanting/xp_return": {
     "set": "enchanting-library",
@@ -636,6 +652,7 @@
       "sound": "minecraft:block.amethyst_block.chime",
       "particle": "happy_villager"
     },
-    "maxTicks": 420
+    "maxTicks": 420,
+    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.xp-return.levels-saved"], "op": "delta>", "value": 0, "text": "enchanting returns experience"}]
   }
 }

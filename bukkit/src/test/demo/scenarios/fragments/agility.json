@@ -1,0 +1,179 @@
+{
+ "trigger": {
+  "set": "sparring",
+  "target": "mob",
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "execute as {actor} at @s run tp @s ~ ~ ~4"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 26,
+    "off": [
+     "sneak"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "jump",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   }
+  ]
+ },
+ "strike_fight": {
+  "pre": [],
+  "assert": [
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "z"
+    ],
+    "op": "delta<",
+    "value": -1.0,
+    "text": "the Agility strike dashes the player toward the mob"
+   }
+  ]
+ },
+ "strike_work": {
+  "pre": [
+   "data modify storage adapt:demo agility_speed set value 0b",
+   "execute at {actor} run setblock ~1 ~-2 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if entity @a[name={actor},nbt={active_effects:[{id:\\\"minecraft:speed\\\",amplifier:1b}]}] run data modify storage adapt:demo agility_speed set value 1b\"}"
+  ],
+  "assert": [
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo agility_speed",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the Agility strike grants Speed II"
+   }
+  ]
+ },
+ "boon": {
+  "pre": [
+   "data modify storage adapt:demo agility_jump set value 0b",
+   "execute at {actor} run setblock ~ ~-2 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if entity @a[name={actor},nbt={active_effects:[{id:\\\"minecraft:jump_boost\\\"}]}] run data modify storage adapt:demo agility_jump set value 1b\"}"
+  ],
+  "assert": [
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo agility_jump",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the Agility boon grants Jump Boost"
+   }
+  ]
+ },
+ "fuel": {
+  "pre": [
+   "execute at {actor} run setblock ~ ~ ~3 minecraft:water"
+  ],
+  "assert": [
+   {
+    "probe": "snapshot",
+    "path": [
+     "food"
+    ],
+    "op": "delta<",
+    "value": 0,
+    "text": "the Agility fuel spends hunger"
+   }
+  ]
+ },
+ "state": {
+  "set": "runway",
+  "pre": [],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "kill @e[type=minecraft:marker,tag=agstart]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"agstart\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[type=minecraft:marker,tag=agstart,limit=1] at {actor} rotated as {actor} run tp @s ~ ~ ~ ~ ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "look",
+    "yaw": 90,
+    "pitch": 0,
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 26
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 26
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} at @e[type=minecraft:marker,tag=agstart,limit=1] run tp @s ~ ~ ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 26
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} run tp @s @e[type=minecraft:marker,tag=agstart,limit=1]"
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} at @s rotated ~ 0 run tp @s ^ ^ ^-1"
+   }
+  ],
+  "note": "A continuous 3 s sprint is held by running the actor west, along the open side of every set, and teleporting it back to a marker at its start every 26 ticks without turning it; the sprint flag survives the teleports. The last teleport restores the start pose and facing and steps 1 block back, so the actor is still sprinting toward its start when the trigger beats begin."
+ }
+}

@@ -5,6 +5,7 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -74,7 +75,7 @@ public class ExcavationFightStrike extends StrikeBlock<ExcavationFightStrike.Con
           AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
       BlockStateRef mud = AdaptApi.platform().host().items().blockState(MUD);
       if (mud != null) {
-        fx(target.location().add(0D, 0.1D, 0D), FxPriority.COMBAT)
+        fx(target.location().add(0D, 0.1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
             .particle(Particles.blockCrack(mud), 14, 0D, 0D, 0D, 0.4D, 0.05D);
       }
     });

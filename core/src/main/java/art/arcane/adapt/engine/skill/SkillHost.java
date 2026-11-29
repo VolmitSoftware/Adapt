@@ -10,6 +10,7 @@ import art.arcane.adapt.api.content.LearnerPulse;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.SkillConfig;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.internal.ComponentHooks;
@@ -403,7 +404,7 @@ public final class SkillHost extends ComponentHost implements SkillRuntime {
   public void spatialXp(Loc at, double amount, int radius, long durationMillis) {
     XP.spatialXP(at, skill, amount, radius, durationMillis);
     if (AdaptConfig.get().isUseEnchantmentTableParticleForActiveEffects()) {
-      Fx.now(skill, at, FxPriority.AMBIENT).particle(Particles.ENCHANT, 3, 0, 1.7, 0, 0.1, 3);
+      Fx.now(skill, at, FxPriority.AMBIENT, FxKind.AESTHETIC, null).particle(Particles.ENCHANT, 3, 0, 1.7, 0, 0.1, 3);
     }
   }
 

@@ -16,7 +16,7 @@ import java.util.Set;
 
 /**
  * The item in the main hand repairs. When a Barter's Fuel just took durability from the held tool, every worn armor
- * piece repairs instead; with an empty main hand, the most damaged armor piece.
+ * piece repairs instead; when the hand holds nothing that takes durability, the most damaged armor piece.
  */
 public class CraftingBoon extends BoonBlock<CraftingBoon.Config> {
   private static final Set<Id> HELD_DURABILITY_FUELS = Set.of(Id.adapt("swords"), Id.adapt("axes"), Id.adapt("pickaxe"));
@@ -42,7 +42,7 @@ public class CraftingBoon extends BoonBlock<CraftingBoon.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("6 durability on the item in your hand.")
+  @ConfigDescription("6 durability on the item in your hand, else on your most damaged armor piece.")
   public static class Config extends MutationBlock.Config {
     @ConfigDoc(value = "Durability repaired at level 1.", impact = "Higher values repair more.")
     double durabilityAtFirstLevel = 6D;

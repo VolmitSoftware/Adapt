@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -127,7 +128,7 @@ public class EnchantingEchoOfKnowledge extends SimpleAdaptation<EnchantingEchoOf
     UUID id = p.uuid();
     if (chargeThrottle.isReady(id, 400L)) {
       chargeThrottle.mark(id);
-      fx(p.eyeLocation(), FxPriority.AMBIENT)
+      fx(p.eyeLocation(), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
           .particle(Particles.ENCHANT, 3, 0, 0, 0, 0.3D, 0.03D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25F, 1.8F);
     }
@@ -141,7 +142,7 @@ public class EnchantingEchoOfKnowledge extends SimpleAdaptation<EnchantingEchoOf
 
 
   private void upgradeFx(PlayerRef p) {
-    timeline(p)
+    timeline(p, FxKind.AESTHETIC, p)
         .duration(10)
         .priority(FxPriority.TRANSITION)
         .cullRadius(18.0D)

@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.golem;
 
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.item.Armor;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -53,6 +55,14 @@ public enum GolemEquipmentSlot {
 
   public EquipmentSlot slot() {
     return slot;
+  }
+
+  /** True when the stack fits the slot: by its name or, in an armor slot, when {@link Armor} says it is armor for it. */
+  public boolean accepts(ItemRef item) {
+    if (item == null || item.isEmpty()) {
+      return false;
+    }
+    return accepts(item.type()) || (slot.isArmor() && Armor.slotOf(item) == slot);
   }
 
   public boolean accepts(Id material) {

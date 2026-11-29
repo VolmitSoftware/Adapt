@@ -268,7 +268,7 @@ final class AbilityWidget implements HudWidget {
                 draw.translate((float) (x + size - width * textScale), (float) (y + size - (draw.lineHeight() - 1) * textScale));
                 draw.scale((float) textScale, (float) textScale);
                 draw.fill(-1, -1, width, draw.lineHeight() - 1, HudPaint.fade(COUNT_BACKING, opacity));
-                HudPaint.ink(draw, text, 0, 0, HudPaint.INK, opacity);
+                HudPaint.ink(draw, text, 0, 0, HudPaint.ink(), opacity);
                 draw.popPose();
             }
             draw.popPose();

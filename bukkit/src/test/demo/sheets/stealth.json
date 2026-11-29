@@ -3,8 +3,8 @@
     "povCapture": true,
     "set": "stealth-backstab",
     "level": 4,
+    "prerequisites": [{"name": "adapt:stealth/silent_step", "level": 1}],
     "pre": [
-      "adapt claim-adaptation stealth:stealth-silent-step 1 force=true player={actor}",
       "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..12,limit=1,sort=nearest] {NoAI:1b,Rotation:[180.0f,0.0f]}"
     ],
     "prelude": [
@@ -82,14 +82,15 @@
       "sound": "minecraft:entity.player.attack.crit",
       "particle": "soul"
     },
-    "maxTicks": 276
+    "maxTicks": 276,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.get().assassinate.executions"], "op": "delta>=", "value": 1, "text": "the undetected sneak strike on the cow is counted as an execution"}]
   },
   "adapt:stealth/cutpurse": {
     "povCapture": true,
     "set": "stealth-pickpocket",
     "level": 4,
+    "prerequisites": [{"name": "adapt:stealth/silent_step", "level": 1}],
     "pre": [
-      "adapt claim-adaptation stealth:stealth-silent-step 1 force=true player={actor}",
       "execute at {actor} run data merge entity @e[type=minecraft:vindicator,distance=..12,limit=1,sort=nearest] {NoAI:1b,Rotation:[180.0f,0.0f]}",
       "execute at {actor} run attribute @e[type=minecraft:vindicator,distance=..12,limit=1,sort=nearest] minecraft:knockback_resistance base set 1"
     ],
@@ -188,12 +189,14 @@
       "sound": "minecraft:entity.item.pickup",
       "particle": "enchant"
     },
-    "maxTicks": 320
+    "maxTicks": 320,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.get().cutpurse.pockets-picked"], "op": "delta>=", "value": 1, "text": "an undetected hit picks the vindicator's pocket"}]
   },
   "adapt:stealth/decoy_swap": {
     "povCapture": true,
     "set": "arena",
     "level": 3,
+    "prerequisites": [{"name": "adapt:stealth/shadow_decoy", "level": 5}],
     "camera": {
       "x": 9.5,
       "y": 3.0,
@@ -201,9 +204,6 @@
       "yaw": 90,
       "pitch": 8
     },
-    "pre": [
-      "adapt claim-adaptation stealth:stealth-shadow-decoy 5 force=true player={actor}"
-    ],
     "prelude": [
       {
         "verb": "look",
@@ -286,7 +286,8 @@
       "sound": "minecraft:entity.enderman.teleport",
       "particle": "reverse_portal"
     },
-    "maxTicks": 282
+    "maxTicks": 282,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.decoy-swap.swaps"], "op": "delta>=", "value": 1, "text": "the double sneak swaps places with the decoy"}]
   },
   "adapt:stealth/enderveil": {
     "set": "stealth-veil", "level": 2,
@@ -302,7 +303,8 @@
       {"verb": "look", "yaw": 180, "pitch": 0},
       {"verb": "wait", "ticks": 20}
     ],
-    "expect": {"sound": "minecraft:entity.enderman.stare", "particle": "reverse_portal"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:entity.enderman.stare", "particle": "reverse_portal"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.ender-veil.stares-survived"], "op": "delta>=", "value": 1, "text": "the enderman's stare is cancelled instead of aggroing"}]
   },
   "adapt:stealth/ghost_armor": {
     "set": "sparring", "level": 7,
@@ -317,7 +319,8 @@
       {"verb": "hit", "amount": 3},
       {"verb": "wait", "ticks": 40}
     ],
-    "expect": {"sound": "minecraft:item.shield.break", "particle": "crit"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:item.shield.break", "particle": "crit"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.ghost-armor.armor-consumed"], "op": "delta>=", "value": 1, "text": "an incoming hit consumes the stored ghost armor"}]
   },
   "adapt:stealth/shadow_decoy": {
     "povCapture": true,
@@ -368,12 +371,14 @@
       "sound": "minecraft:entity.enderman.teleport",
       "particle": "reverse_portal"
     },
-    "maxTicks": 300
+    "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.shadow-decoy.decoys-spawned"], "op": "delta>=", "value": 1, "text": "releasing sneak spawns a decoy"},
+               {"probe": "snapshot", "path": ["stats", "stealth.shadow-decoy.mobs-distracted"], "op": "delta>=", "value": 1, "text": "the zombie turns on the decoy instead of the player"}]
   },
   "adapt:stealth/shadowmeld": {
     "povCapture": true,
     "set": "arena", "level": 2,
-    "pre": ["adapt claim-adaptation stealth:stealth-silent-step 1 force=true player={actor}"],
+    "prerequisites": [{"name": "adapt:stealth/silent_step", "level": 1}],
     "prelude": [{"verb": "look", "yaw": 180, "pitch": 10}],
     "beats": [
       {"verb": "wait", "ticks": 15},
@@ -381,7 +386,8 @@
       {"verb": "wait", "ticks": 110},
       {"verb": "wait", "ticks": 10}
     ],
-    "expect": {"sound": "minecraft:block.sculk_sensor.clicking_stop", "particle": "squid_ink"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:block.sculk_sensor.clicking_stop", "particle": "squid_ink"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.get().shadowmeld.melds"], "op": "delta>=", "value": 1, "text": "holding sneak melds the player into the shadows"}]
   },
   "adapt:stealth/silent_step": {
     "povCapture": true,
@@ -465,7 +471,8 @@
       "sound": "minecraft:entity.player.attack.crit",
       "particle": "damage_indicator"
     },
-    "maxTicks": 276
+    "maxTicks": 276,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.silent-step.backstabs"], "op": "delta>=", "value": 1, "text": "the undetected hit lands as a backstab"}]
   },
   "adapt:stealth/smoke_pellet": {
     "povCapture": true,
@@ -521,7 +528,8 @@
       "sound": "minecraft:entity.witch.throw",
       "particle": "smoke"
     },
-    "maxTicks": 442
+    "maxTicks": 442,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.smoke-pellet.thrown"], "op": "delta>=", "value": 1, "text": "sneaking with gunpowder throws a smoke pellet"}]
   },
   "adapt:stealth/snatch": {
     "set": "arena", "level": 3,
@@ -538,7 +546,8 @@
       {"verb": "wait", "ticks": 70},
       {"verb": "wait", "ticks": 20}
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.resonate", "particle": "enchant"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:block.amethyst_block.resonate", "particle": "enchant"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.snatch.items-snatched"], "op": "delta>=", "value": 1, "text": "a sneaking player pulls dropped items into the inventory"}]
   },
   "adapt:stealth/speed": {
     "set": "runway", "level": 3,
@@ -553,7 +562,8 @@
       {"verb": "wait", "ticks": 90},
       {"verb": "wait", "ticks": 20}
     ],
-    "expect": {"sound": "minecraft:particle.soul_escape", "particle": "soul"}, "maxTicks": 300
+    "expect": {"sound": "minecraft:particle.soul_escape", "particle": "soul"}, "maxTicks": 300,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.speed.blocks-sneak-sprinted"], "op": "delta>=", "value": 1, "text": "sneaking at speed is counted as sneak sprinting"}]
   },
   "adapt:stealth/trap_sense": {
     "set": "stealth-traps", "level": 4,
@@ -566,7 +576,8 @@
       {"verb": "keys", "hold": ["forward"], "ticks": 25},
       {"verb": "wait", "ticks": 30}
     ],
-    "expect": {"sound": "minecraft:block.sculk_sensor.clicking_stop"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:block.sculk_sensor.clicking_stop"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.trap-sense.traps-revealed"], "op": "delta>=", "value": 1, "text": "nearby traps are revealed while sneaking"}]
   },
   "adapt:stealth/umbral_recovery": {
     "povCapture": true,
@@ -655,7 +666,8 @@
     "expect": {
       "sound": "minecraft:entity.generic.eat"
     },
-    "maxTicks": 276
+    "maxTicks": 276,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.umbral-recovery.recoveries"], "op": "delta>=", "value": 1, "text": "a sneak kill refunds hunger"}]
   },
   "adapt:stealth/vision": {
     "povCapture": true,
@@ -667,6 +679,7 @@
       {"verb": "press", "hold": ["sneak"], "ticks": 80},
       {"verb": "wait", "ticks": 100}
     ],
-    "expect": {"sound": "minecraft:block.sculk_sensor.clicking", "particle": "end_rod"}, "maxTicks": 250
+    "expect": {"sound": "minecraft:block.sculk_sensor.clicking", "particle": "end_rod"}, "maxTicks": 250,
+    "assert": [{"probe": "snapshot", "path": ["stats", "stealth.sight.sneaking-ticks"], "op": "delta>", "value": 0, "text": "sneaking time is tracked under the night sight"}]
   }
 }

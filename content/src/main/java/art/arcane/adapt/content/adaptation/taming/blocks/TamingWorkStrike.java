@@ -45,7 +45,7 @@ public class TamingWorkStrike extends StrikeBlock<TamingWorkStrike.Config> {
         if (!pet.isValid() || pet.isDead()) {
           return;
         }
-        TameRegeneration.heal(this, pet, healing);
+        TameRegeneration.heal(this, player, pet, healing);
         TamePackBuff.apply(this, pet, 0, ticks, true, false);
       });
     }

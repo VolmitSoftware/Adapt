@@ -12,8 +12,8 @@ import java.util.TreeSet;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Every row a player can hover sits on its own slots, no card spans the gap between the chest rows and the inventory
- * rows, and no page text or rule lies on the row just below a slot, where the hover highlight paints paper.
+ * Every row a player can hover sits on its own slots, no card or settings run spans the gap between the chest rows and
+ * the inventory rows, and no page text or rule lies on the row just below a slot, where the hover highlight paints paper.
  */
 class SlotRowsTest {
   private static final int GLYPH_ROWS = 8;
@@ -35,6 +35,17 @@ class SlotRowsTest {
         Set<PackSlot.Area> areas = new TreeSet<>();
         card.cells().forEach((PackSlot cell) -> areas.add(cell.area()));
         assertThat(areas).as(entry.getKey() + " " + card.icon()).hasSize(1);
+      }
+    }
+  }
+
+  @Test
+  void settingsRowsRunAtOnePitch() {
+    for (Map.Entry<String, ScreenLayout> entry : layout.screens().entrySet()) {
+      List<PackSlot> rows = entry.getValue().slots("pref.rows");
+      for (int index = 1; index < rows.size(); index++) {
+        assertThat(layout.grid().y(rows.get(index)) - layout.grid().y(rows.get(index - 1))).as(entry.getKey() + " row " + index)
+            .isEqualTo(layout.grid().pitch());
       }
     }
   }

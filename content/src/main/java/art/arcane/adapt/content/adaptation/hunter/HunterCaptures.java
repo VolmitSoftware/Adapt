@@ -153,7 +153,7 @@ public final class HunterCaptures {
       AdaptAttributeService.get().remove(creature, owner.getId().toString(), HOLD_SLOT, Attributes.MOVEMENT_SPEED);
       if (!animals().setLeashHolder(creature, trapper)) {
         captives.remove(id, captive);
-        HunterSnareLine.snareBrokenFx(owner, here);
+        HunterSnareLine.snareBrokenFx(owner, trapper, here);
         return;
       }
       captive.led = true;
@@ -162,13 +162,13 @@ public final class HunterCaptures {
     }
     if (!animals().isLeashed(creature)) {
       captives.remove(id, captive);
-      HunterSnareLine.snareBrokenFx(owner, here);
+      HunterSnareLine.snareBrokenFx(owner, trapper, here);
       return;
     }
     if (distance > settings.breakRange() || !owner.canPVE(trapper, here) || !owner.canInteract(trapper, here)) {
       captives.remove(id, captive);
       animals().setLeashHolder(creature, null);
-      HunterSnareLine.snareBrokenFx(owner, here);
+      HunterSnareLine.snareBrokenFx(owner, trapper, here);
     }
   }
 

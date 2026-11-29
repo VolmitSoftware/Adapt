@@ -3,6 +3,7 @@ package art.arcane.adapt.util.common.misc;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.engine.fx.FxViewers;
+import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.fx.SoundCategory;
@@ -17,6 +18,10 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
+/**
+ * Aesthetic sounds: muted by {@code effects.aestheticSounds}. Sounds addressed to players are also skipped for each
+ * player whose aesthetic effects preference is off, as they are that player's own menu and progression cues.
+ */
 public class SoundPlayer {
   private static final double MIN_CULL_RADIUS = 8.0D;
   private static final double MAX_CULL_RADIUS = 48.0D;
@@ -59,7 +64,11 @@ public class SoundPlayer {
     }
 
     if (players != null) {
-      FxViewers.dispatch(players, player -> player.playSound(location, sound, category, volume, pitch));
+      FxViewers.dispatch(players, player -> {
+        if (AestheticEffects.allows(player)) {
+          player.playSound(location, sound, category, volume, pitch);
+        }
+      });
       return;
     }
 
@@ -80,6 +89,6 @@ public class SoundPlayer {
 
   private boolean areSoundsEnabled() {
     AdaptConfig.Effects effects = AdaptConfig.get().getEffects();
-    return effects == null || effects.isSoundsEnabled();
+    return effects == null || effects.isAestheticSounds();
   }
 }

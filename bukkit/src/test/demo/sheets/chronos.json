@@ -69,7 +69,28 @@
       "sound": "minecraft:block.lever.click",
       "particle": "sculk_soul"
     },
-    "maxTicks": 200
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.aberrant-touch.slowness-stacks-applied"
+        ],
+        "op": "delta>=",
+        "value": 5,
+        "text": "each of the five sword hits stacks slowness on the zombie"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "saturation"
+        ],
+        "op": "delta<=",
+        "value": -5,
+        "text": "every proc pays one point of hunger, drawn from saturation"
+      }
+    ]
   },
   "adapt:chronos/accelerate": {
     "set": "chronos-workshop",
@@ -94,7 +115,19 @@
       "sound": "minecraft:block.amethyst_block.chime",
       "particle": "enchant"
     },
-    "maxTicks": 420
+    "maxTicks": 420,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.accelerate.blocks-accelerated"
+        ],
+        "op": "delta>=",
+        "value": 2,
+        "text": "aura pulses fast-forward nearby furnaces or crops with random ticks off"
+      }
+    ]
   },
   "adapt:chronos/borrowed_time": {
     "povCapture": true,
@@ -128,7 +161,19 @@
       "sound": "minecraft:block.sculk_catalyst.bloom",
       "particle": "soul"
     },
-    "maxTicks": 320
+    "maxTicks": 320,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.borrowed-time.damage-deferred"
+        ],
+        "op": "delta>=",
+        "value": 2,
+        "text": "part of the 6-damage hit is deferred into the payback debt"
+      }
+    ]
   },
   "adapt:chronos/deja_vu": {
     "set": "sparring",
@@ -177,14 +222,28 @@
       "sound": "minecraft:block.beacon.ambient",
       "particle": "reverse_portal"
     },
-    "maxTicks": 200
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.deja-vu.damage-absorbed"
+        ],
+        "op": "delta>=",
+        "value": 4,
+        "text": "the second and third hits of the same cause are cut by 60 percent"
+      }
+    ]
   },
   "adapt:chronos/hourglass_guard": {
     "povCapture": true,
     "set": "sparring",
     "level": 3,
     "pre": [
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+      "scoreboard objectives add demo_deaths deathCount",
+      "scoreboard players set {actor} demo_deaths 0"
     ],
     "prelude": [
       {
@@ -211,7 +270,26 @@
       "sound": "minecraft:block.bell.use",
       "particle": "end_rod"
     },
-    "maxTicks": 160
+    "maxTicks": 160,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.hourglass-guard.saves"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the 40-damage blow triggers a death save"
+      },
+      {
+        "probe": "command",
+        "command": "scoreboard players get {actor} demo_deaths",
+        "op": "match",
+        "value": "has 0 \\[",
+        "text": "the actor never dies from the lethal blow"
+      }
+    ]
   },
   "adapt:chronos/instant_recall": {
     "povCapture": true,
@@ -256,7 +334,36 @@
       "sound": "minecraft:block.note_block.bass",
       "particle": "totem_of_undying"
     },
-    "maxTicks": 200
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.instant-recall.recalls"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "right-clicking the clock performs a recall"
+      },
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:clock 0",
+        "op": "match",
+        "value": "Found 1 matching item",
+        "text": "the recall consumes one of the two clocks"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "z"
+        ],
+        "op": "delta>=",
+        "value": -0.6,
+        "text": "the actor ends back at the spot it walked away from"
+      }
+    ]
   },
   "adapt:chronos/overtime": {
     "povCapture": true,
@@ -309,7 +416,41 @@
       "sound": "minecraft:block.amethyst_block.chime",
       "particle": "enchant"
     },
-    "maxTicks": 240
+    "maxTicks": 240,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.overtime.seconds-extended"
+        ],
+        "op": "delta>=",
+        "value": 100,
+        "text": "the drunk swiftness gets its 120-second extension"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "after==",
+        "value": "minecraft:speed",
+        "text": "the actor holds the swiftness effect"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "duration"
+        ],
+        "op": "after>=",
+        "value": 10000,
+        "text": "swiftness outlasts the vanilla 9600-tick duration"
+      }
+    ]
   },
   "adapt:chronos/pocket_watch": {
     "povCapture": true,
@@ -353,7 +494,19 @@
       "sound": "minecraft:block.amethyst_block.chime",
       "particle": "cloud"
     },
-    "maxTicks": 280
+    "maxTicks": 280,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.pocket-watch.slow-fall-seconds"
+        ],
+        "op": "delta>=",
+        "value": 3,
+        "text": "sneaking mid-fall with a clock drives slow-fall pulses"
+      }
+    ]
   },
   "adapt:chronos/rewind": {
     "povCapture": true,
@@ -440,7 +593,38 @@
       "sound": "minecraft:entity.enderman.teleport",
       "particle": "reverse_portal"
     },
-    "maxTicks": 220
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.rewind.rewinds"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the second sneak-swap rewinds the actor"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "z"
+        ],
+        "op": "delta>=",
+        "value": -0.5,
+        "text": "the actor is pulled back to the marked spot"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "food"
+        ],
+        "op": "delta<=",
+        "value": -6,
+        "text": "the rewind charges its 6 hunger"
+      }
+    ]
   },
   "adapt:chronos/stasis_field": {
     "set": "chronos-horde",
@@ -505,7 +689,36 @@
       "sound": "minecraft:block.note_block.bass",
       "particle": "end_rod"
     },
-    "maxTicks": 280
+    "maxTicks": 280,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.stasis-field.casts"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "sneak right-clicking the shard opens a stasis bubble"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.stasis-field.projectiles-frozen"
+        ],
+        "op": "delta>=",
+        "value": 2,
+        "text": "both incoming arrows freeze inside the bubble"
+      },
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:amethyst_shard 0",
+        "op": "match",
+        "value": "Found 1 matching item",
+        "text": "the cast consumes one of the two shards"
+      }
+    ]
   },
   "adapt:chronos/temporal_echo": {
     "set": "ranged-range",
@@ -552,7 +765,16 @@
       "sound": "minecraft:block.amethyst_block.chime",
       "particle": "reverse_portal"
     },
-    "maxTicks": 220
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:arrow,distance=..64]",
+        "op": "match",
+        "value": "[Cc]ount: ([4-9]|[1-9]\\d)",
+        "text": "two bow shots leave four arrows: each shot is echoed"
+      }
+    ]
   },
   "adapt:chronos/time_bomb": {
     "set": "chronos-horde",
@@ -606,7 +828,19 @@
       "sound": "minecraft:block.note_block.bass",
       "particle": "flash"
     },
-    "maxTicks": 280
+    "maxTicks": 280,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.time-bomb.entities-slowed"
+        ],
+        "op": "delta>=",
+        "value": 3,
+        "text": "the bomb field freezes the three advancing zombies"
+      }
+    ]
   },
   "adapt:chronos/time_bottle": {
     "set": "chronos-garden",
@@ -683,6 +917,35 @@
       "sound": "minecraft:block.lever.click",
       "particle": "composter"
     },
-    "maxTicks": 200
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.time-bottle.seconds-spent"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "using the bottle on crops spends stored time"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "chronos",
+          "storedSeconds"
+        ],
+        "op": "delta<",
+        "value": 0,
+        "text": "the bottle holds fewer seconds after the three uses"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} if block ~ ~ ~-2 minecraft:wheat unless block ~ ~ ~-2 minecraft:wheat[age=0] unless block ~ ~ ~-2 minecraft:wheat[age=1]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the middle crop grew past its planted age with random ticks off"
+      }
+    ]
   }
 }

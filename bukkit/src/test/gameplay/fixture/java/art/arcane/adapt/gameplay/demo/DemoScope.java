@@ -3,6 +3,7 @@ package art.arcane.adapt.gameplay.demo;
 import art.arcane.adapt.content.golem.GolemRoster;
 import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.engine.preference.PlayerPreferenceData;
+import art.arcane.adapt.gameplay.Fixtures;
 import org.bukkit.util.BoundingBox;
 
 import java.util.ArrayList;
@@ -10,15 +11,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class DemoScope {
-    public static final String STUDIO_ACTOR = "Magic_Psycho";
-
-    private static final String OWNER_PREFIX = "AQA";
-
     private DemoScope() {
     }
 
     public static boolean ownsDemoState(String playerName) {
-        return playerName != null && (STUDIO_ACTOR.equals(playerName) || playerName.startsWith(OWNER_PREFIX));
+        return Fixtures.ownsDemoState(playerName);
     }
 
     public static boolean contains(BoundingBox box, int blockX, int blockY, int blockZ) {

@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.text.Format;
@@ -116,16 +117,18 @@ public final class BoneLegion extends Signature<BoneLegion.Config> {
     if (servant == null || registry.isEmpty() || core.isEmpty()
         || ServantFrame.legion(player.uuid()) >= cap(use.level())
         || registry.get().bindBlock(player, servant, GolemBody.BONE, core.get()).isPresent()
-        || !ServantFrame.surrender(servant)) {
+        || ServantFrame.frame().isEmpty()) {
       return Outcome.MISSED;
     }
     GolemHandle handle;
     try {
       handle = registry.get().bind(player, servant, GolemBody.BONE, core.get());
     } catch (RuntimeException refused) {
-      ServantFrame.crumble(servant);
+      AdaptApi.log().warn("Bone Legion could not bind servant " + servant.uuid() + " for " + player.name() + ": "
+          + refused.getMessage());
       return Outcome.MISSED;
     }
+    ServantFrame.surrender(servant);
     if (player.gameMode() != GameMode.CREATIVE) {
       held.setAmount(held.amount() - 1);
       player.inventory().setMainHand(held.amount() <= 0 ? AdaptApi.platform().host().items().empty() : held);
@@ -134,7 +137,7 @@ public final class BoneLegion extends Signature<BoneLegion.Config> {
     servant.data().set(REMAINING, life);
     ServantFrame.enlist(handle.entityId(), player.uuid());
     legion.put(handle.entityId(), new Legionnaire(handle, player.uuid(), life, System.currentTimeMillis(), life));
-    fx(servant.location().add(0, 1, 0), FxPriority.GAMEPLAY).burst(Particles.SOUL, 10, 0.4D);
+    fx(servant.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.SOUL, 10, 0.4D);
     return Outcome.lasting(servant, 20);
   }
 

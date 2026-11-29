@@ -51,8 +51,7 @@ public final class BukkitEventMaps {
   private static final Map<Event.Result, UseResult> RESULTS = byName(Event.Result.class, UseResult.class, UseResult.DEFAULT);
   private static final Map<UseResult, Event.Result> NATIVE_RESULTS = byName(UseResult.class, Event.Result.class, Event.Result.DEFAULT);
   private static final Map<org.bukkit.GameMode, GameMode> GAME_MODES = byName(org.bukkit.GameMode.class, GameMode.class, GameMode.SURVIVAL);
-  private static final Map<PlayerTeleportEvent.TeleportCause, TeleportCause> TELEPORT_CAUSES =
-      byName(PlayerTeleportEvent.TeleportCause.class, TeleportCause.class, TeleportCause.UNKNOWN);
+  private static final Map<PlayerTeleportEvent.TeleportCause, TeleportCause> TELEPORT_CAUSES = teleportCauses();
   private static final Map<org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason, EntityRegainHealthEvent.Reason> REGAIN_REASONS =
       byName(org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason.class, EntityRegainHealthEvent.Reason.class,
           EntityRegainHealthEvent.Reason.CUSTOM);
@@ -86,6 +85,18 @@ public final class BukkitEventMaps {
       }
     }
     return mapped;
+  }
+
+  /** Paper teleports chorus fruit as {@code CONSUMABLE_EFFECT}, a constant Spigot lacks, so it is matched by name. */
+  private static Map<PlayerTeleportEvent.TeleportCause, TeleportCause> teleportCauses() {
+    Map<PlayerTeleportEvent.TeleportCause, TeleportCause> causes =
+        byName(PlayerTeleportEvent.TeleportCause.class, TeleportCause.class, TeleportCause.UNKNOWN);
+    for (PlayerTeleportEvent.TeleportCause cause : PlayerTeleportEvent.TeleportCause.values()) {
+      if (cause.name().equals("CONSUMABLE_EFFECT")) {
+        causes.put(cause, TeleportCause.CHORUS_FRUIT);
+      }
+    }
+    return causes;
   }
 
   private static Map<InventoryType, InventoryKind> inventoryKinds() {

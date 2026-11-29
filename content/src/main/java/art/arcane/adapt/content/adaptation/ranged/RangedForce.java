@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -162,7 +163,7 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
         double factor = getLevelPercent(level);
         Vec3 velocity = RangedShots.quicken(projectile, getSpeed(factor));
         int critCount = Math.min(12, 4 + (int) Math.round(factor * 6));
-        fx(projectile.location(), FxPriority.TRAIL)
+        fx(projectile.location(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
             .trail(Particles.CRIT, velocity.x(), velocity.y(), velocity.z(), 2.0D, critCount)
             .dustBurst(new Rgb(40, 180, 60), 4, 0.15D, 0.9F)
             .chord(Sounds.ENTITY_SNOWBALL_THROW, 0.5F + ((float) factor * 0.25F), 0.7F + (float) (factor / 2F),

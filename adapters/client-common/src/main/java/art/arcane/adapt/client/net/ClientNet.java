@@ -176,6 +176,8 @@ public final class ClientNet {
             case ServerFrame.PanelOpen open -> sinks.panels().open(open.panel());
             case ServerFrame.PanelUpdate update -> sinks.panels().update(update.panel());
             case ServerFrame.PanelClose close -> sinks.panels().close(close.sessionId());
+            case ServerFrame.SkinOpen open -> sinks.skins().open(open.skin());
+            case ServerFrame.SkinUpdate update -> sinks.skins().update(update.skin());
             case ServerFrame.HudPublish publish -> sinks.hud().publish(publish);
             case ServerFrame.HudClear clear -> sinks.hud().clear(clear.purpose());
             case ServerFrame.HudClearAll ignored -> sinks.hud().clearAll();
@@ -246,6 +248,7 @@ public final class ClientNet {
         current.items().reset();
         current.insight().reset();
         current.assets().reset();
+        current.skins().reset();
         state.reset();
     }
 

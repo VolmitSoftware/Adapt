@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Art the server sent this connection, served by resource id as if a resource pack held it: textures are registered
@@ -44,6 +45,16 @@ public final class ReceivedAssets implements AssetSink {
     public byte[] bytes(String id) {
         Received received = files.get(id);
         return received == null ? null : received.bytes();
+    }
+
+    /** The ids of every received file. */
+    public Set<String> resources() {
+        return Set.copyOf(files.keySet());
+    }
+
+    /** Whether every file the last manifest asked for has arrived. */
+    public boolean settled() {
+        return pending.isEmpty();
     }
 
     @Override

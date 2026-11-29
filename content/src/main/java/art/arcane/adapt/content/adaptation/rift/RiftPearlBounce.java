@@ -113,7 +113,7 @@ public final class RiftPearlBounce {
       ProjectileCooperativeKeys.restore(projectile.data(), modifiers);
       projectile.data().set(reboundedKey, (byte) 1);
       projectile.setVelocity(velocity);
-      RiftPearlRebound.bounceFx(owner, spawnAt);
+      RiftPearlRebound.bounceFx(owner, p, spawnAt);
       return true;
     } catch (RuntimeException error) {
       if (pearl != null && pearl.isValid()) {

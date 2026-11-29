@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -96,8 +97,8 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
             .visibility(AdvancementVisibility.VANILLA)
             .build())
         .build());
-    registerMilestone("challenge_stealth_shadowmeld_100", "stealth.get().shadowmeld.melds", 100, 350);
-    registerMilestone("challenge_stealth_shadowmeld_1k", "stealth.get().shadowmeld.melds", 1000, 1500);
+    registerMilestone("challenge_stealth_shadowmeld_100", "stealth.shadowmeld.melds", 100, 350);
+    registerMilestone("challenge_stealth_shadowmeld_1k", "stealth.shadowmeld.melds", 1000, 1500);
   }
 
   public static boolean isMelded(UUID playerId) {
@@ -284,9 +285,9 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
     MELDED.add(session.id);
     HudStatus.toggle(session.id, this, true);
     applyInvisibility(session);
-    addStat(player, "stealth.get().shadowmeld.melds", 1);
+    addStat(player, "stealth.shadowmeld.melds", 1);
     xp(player, getConfig().xpOnMeld);
-    fx(player.location().add(0, 1.0D, 0), FxPriority.TRANSITION)
+    fx(player.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .burst(Particles.SMOKE, 10, 0.3D)
         .ring(Particles.SQUID_INK, 0.6D, 8, 0.05D)
         .chord(Sounds.BLOCK_SCULK_SENSOR_CLICKING_STOP, 0.5F, 0.6F, Sounds.PARTICLE_SOUL_ESCAPE, 0.4F, 0.7F);
@@ -310,7 +311,7 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
     removeInvisibility(session);
     PlayerRef player = session.player;
     if (feedback && player.isOnline()) {
-      fx(player.location().add(0, 1.0D, 0), FxPriority.TRANSITION)
+      fx(player.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
           .burst(Particles.SMOKE, 6, 0.25D)
           .sound(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.4F, 1.2F);
     }

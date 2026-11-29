@@ -24,6 +24,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -254,7 +255,7 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
           kill.award(p, victim.location(), getConfig().killXp);
         }
         if (victim.has(EntityTrait.BOSS)) {
-          fx(victim.location().add(0, 1.2D, 0), FxPriority.TRANSITION)
+          fx(victim.location().add(0, 1.2D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
               .burst(Particles.TOTEM, 16, 0.5D)
               .dustHelix(1.0D, 2.4D, 12, 0D, 1.0F)
               .chord(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.1F, Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, 1.4F);

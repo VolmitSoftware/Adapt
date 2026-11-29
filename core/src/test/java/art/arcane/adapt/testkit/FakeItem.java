@@ -2,8 +2,10 @@ package art.arcane.adapt.testkit;
 
 import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.entity.AttributeMod;
+import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.EquipmentSlotGroup;
+import art.arcane.adapt.platform.item.ArmorStats;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.item.ShieldDesign;
@@ -24,6 +26,9 @@ import java.util.Set;
 
 /** Item stack value: type, amount, damage, max damage, enchantments and name. Copies are deep. */
 public final class FakeItem implements ItemRef {
+  private static final Id ARMOR = Id.minecraft("armor");
+  private static final Id ARMOR_TOUGHNESS = Id.minecraft("armor_toughness");
+  private static final Map<String, double[]> VANILLA_ARMOR = vanillaArmor();
   private static final Set<String> POTION_HOLDERS = Set.of("potion", "splash_potion", "lingering_potion", "tipped_arrow");
   private static final Id SHIELD = Id.minecraft("shield");
   private final Id type;
@@ -55,6 +60,7 @@ public final class FakeItem implements ItemRef {
   private List<ItemRef> container;
   private final Set<ToolKind> toolActions = EnumSet.noneOf(ToolKind.class);
   private final Set<Id> correctFor = new HashSet<>();
+  private EquipmentSlot wornIn;
 
   public FakeItem(Id type, int amount) {
     this.type = Objects.requireNonNull(type, "type");
@@ -102,6 +108,96 @@ public final class FakeItem implements ItemRef {
   public FakeItem correctFor(Id... blocks) {
     correctFor.addAll(List.of(blocks));
     return this;
+  }
+
+  /** Makes the stack's own equipment rule wear it in {@code slot}, as an equippable component or loader hook would. */
+  public FakeItem wornIn(EquipmentSlot slot) {
+    wornIn = slot;
+    return this;
+  }
+
+  /** Gives the stack flat armor and toughness while worn in {@code slot}, as a modded piece's modifiers would. */
+  public FakeItem armor(EquipmentSlot slot, double armor, double toughness) {
+    setAttributeModifier(ARMOR, new AttributeMod(Id.parse("test:armor"), armor, AttributeOperation.ADD_VALUE), slot);
+    if (toughness > 0D) {
+      setAttributeModifier(ARMOR_TOUGHNESS, new AttributeMod(Id.parse("test:toughness"), toughness,
+          AttributeOperation.ADD_VALUE), slot);
+    }
+    return this;
+  }
+
+  /** The armor slot the stack's equipment rule wears it in: {@link #wornIn}, or the vanilla wearables by name. */
+  public EquipmentSlot armorSlot() {
+    if (wornIn != null) {
+      return wornIn;
+    }
+    String path = type.isMinecraft() ? type.path() : "";
+    if (path.endsWith("_helmet") || path.endsWith("_head") || path.endsWith("_skull") || path.equals("carved_pumpkin")) {
+      return EquipmentSlot.HEAD;
+    }
+    if (path.endsWith("_chestplate") || path.equals("elytra")) {
+      return EquipmentSlot.CHEST;
+    }
+    if (path.endsWith("_leggings")) {
+      return EquipmentSlot.LEGS;
+    }
+    return path.endsWith("_boots") ? EquipmentSlot.FEET : null;
+  }
+
+  /**
+   * Flat armor and toughness while worn in {@code slot}: the stack's own armor modifiers when it has any, otherwise
+   * the vanilla armor values of its type.
+   */
+  public ArmorStats armorStats(EquipmentSlot slot) {
+    if (attributeModifiers.containsKey(ARMOR) || attributeModifiers.containsKey(ARMOR_TOUGHNESS)) {
+      return new ArmorStats(flat(ARMOR, slot), flat(ARMOR_TOUGHNESS, slot));
+    }
+    double[] vanilla = VANILLA_ARMOR.get(type.isMinecraft() ? type.path() : "");
+    return vanilla == null || armorSlot() != slot ? ArmorStats.NONE : new ArmorStats(vanilla[0], vanilla[1]);
+  }
+
+  private double flat(Id attribute, EquipmentSlot slot) {
+    double total = 0D;
+    for (AttributeMod modifier : attributeModifiers.getOrDefault(attribute, Map.of()).values()) {
+      EquipmentSlot only = attributeModifierSlots.get(modifier.key());
+      EquipmentSlotGroup group = attributeModifierGroups.get(modifier.key());
+      boolean active = only != null ? only == slot : group != null && covers(group, slot);
+      if (active && modifier.operation() == AttributeOperation.ADD_VALUE) {
+        total += modifier.amount();
+      }
+    }
+    return total;
+  }
+
+  private static boolean covers(EquipmentSlotGroup group, EquipmentSlot slot) {
+    return switch (group) {
+      case ANY -> true;
+      case ARMOR -> slot.isArmor();
+      case HAND -> slot == EquipmentSlot.MAIN_HAND || slot == EquipmentSlot.OFF_HAND;
+      case MAINHAND -> slot == EquipmentSlot.MAIN_HAND;
+      case OFFHAND -> slot == EquipmentSlot.OFF_HAND;
+      default -> group.name().equals(slot.name());
+    };
+  }
+
+  private static Map<String, double[]> vanillaArmor() {
+    Map<String, double[]> out = new LinkedHashMap<>();
+    Map<String, double[]> sets = new LinkedHashMap<>();
+    sets.put("leather", new double[] {1, 3, 2, 1, 0});
+    sets.put("copper", new double[] {2, 4, 3, 1, 0});
+    sets.put("chainmail", new double[] {2, 5, 4, 1, 0});
+    sets.put("iron", new double[] {2, 6, 5, 2, 0});
+    sets.put("golden", new double[] {2, 5, 3, 1, 0});
+    sets.put("diamond", new double[] {3, 8, 6, 3, 2});
+    sets.put("netherite", new double[] {3, 8, 6, 3, 3});
+    List<String> pieces = List.of("helmet", "chestplate", "leggings", "boots");
+    sets.forEach((String material, double[] values) -> {
+      for (int index = 0; index < pieces.size(); index++) {
+        out.put(material + "_" + pieces.get(index), new double[] {values[index], values[4]});
+      }
+    });
+    out.put("turtle_helmet", new double[] {2, 0});
+    return Map.copyOf(out);
   }
 
   public Set<ToolKind> toolActions() {
@@ -257,6 +353,7 @@ public final class FakeItem implements ItemRef {
         copy.attributeModifiers.put(attribute, new LinkedHashMap<>(modifiers)));
     copy.attributeModifierSlots.putAll(attributeModifierSlots);
     copy.attributeModifierGroups.putAll(attributeModifierGroups);
+    copy.wornIn = wornIn;
     for (ItemRef stored : storedItems) {
       copy.storedItems.add(stored.copy());
     }

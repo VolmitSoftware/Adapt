@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -170,14 +171,14 @@ public class HerbalismGrowthAura extends SimpleAdaptation<HerbalismGrowthAura.Co
   }
 
   /** The sparkle on a crop the aura grew; {@code mature} adds the ring and chime of a finished crop. */
-  public static void growFx(Adaptation<?> owner, BlockRef block, boolean mature) {
+  public static void growFx(Adaptation<?> owner, PlayerRef cause, BlockRef block, boolean mature) {
     if (mature) {
-      Fx.now(owner, block.location().add(0.5, 1.0, 0.5), FxPriority.AMBIENT)
+      Fx.now(owner, block.location().add(0.5, 1.0, 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, cause)
           .dustRing(LIME, 0.6D, 10, 0.9F)
           .particle(Particles.HAPPY_VILLAGER, 2, 0, 0, 0, 0.1D, 0.02D)
           .chord(Sounds.ITEM_CROP_PLANT, 0.35F, 1.2F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.3F, 1.6F);
     } else {
-      Fx.now(owner, block.location().add(0.5, 0.6, 0.5), FxPriority.AMBIENT)
+      Fx.now(owner, block.location().add(0.5, 0.6, 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, cause)
           .particle(Particles.HAPPY_VILLAGER, 2, 0, 0, 0, 0.1D, 0.02D)
           .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.02D)
           .sound(Sounds.ITEM_CROP_PLANT, 0.25F, 1.5F);

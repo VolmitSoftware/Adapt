@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -17,7 +18,6 @@ import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -142,7 +142,7 @@ public final class PackHunt extends Signature<PackHunt.Config> {
       return Outcome.MISSED;
     }
     quarries.put(player.uuid(), quarry);
-    fx(quarry.location().add(0, quarry.height(), 0), FxPriority.COMBAT).burst(Particles.CRIT, 8, 0.3D);
+    fx(quarry.location().add(0, quarry.height(), 0), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.CRIT, 8, 0.3D);
     return Outcome.INSTANT;
   }
 
@@ -211,11 +211,10 @@ public final class PackHunt extends Signature<PackHunt.Config> {
     return nearest;
   }
 
-  /** A living natural creature within {@code range} of the player that they may hurt: no players, pets, named or farmed mobs. */
+  /** A living creature within {@code range} of the player that they may hurt: no players, pets or named mobs. */
   private boolean huntable(PlayerRef player, LivingRef target, double range) {
     if (target instanceof PlayerRef || !target.isValid() || target.isDead() || target.tameOwner() != null
-        || (target.customName() != null && !target.customName().isBlank()) || Mutations.farmed(player, target)
-        || !canPVE(player, target)) {
+        || (target.customName() != null && !target.customName().isBlank()) || !canPVE(player, target)) {
       return false;
     }
     Loc at = target.location();

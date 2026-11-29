@@ -147,7 +147,7 @@ public final class TragoulNova {
   }
 
   private void collectCandidatesOwned(NovaPlan plan) {
-    TragoulCorpseExplosion.novaFx(adaptation, plan.source(), plan.radius(), plan.servant());
+    TragoulCorpseExplosion.novaFx(adaptation, plan.source(), plan.radius(), plan.servant(), plan.owner());
     List<LivingRef> candidates = new ArrayList<>(plan.candidateLimit());
     Loc source = plan.source();
     double radius = plan.radius();
@@ -257,7 +257,7 @@ public final class TragoulNova {
       return;
     }
 
-    TragoulCorpseExplosion.novaHitFx(adaptation, enemy);
+    TragoulCorpseExplosion.novaHitFx(adaptation, enemy, application.plan().owner());
     application.hit(enemy);
   }
 

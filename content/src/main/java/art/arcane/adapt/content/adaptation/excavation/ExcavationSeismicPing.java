@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -190,7 +191,7 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
 
       List<BlockScan.Match> matches = result.matches();
       if (matches.isEmpty()) {
-        fx(blockLocation.add(0.5, 0.5, 0.5), FxPriority.TRANSITION)
+        fx(blockLocation.add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
             .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.3f, 0.5f);
         cooldowns.mark(playerId, pingCooldownMillis(p, getLevel(p)));
         return;
@@ -310,7 +311,7 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
   private void playPingSound(PlayerRef p, double distance, int range) {
     double normalized = Math.min(1.0, distance / Math.max(1.0, range));
     float pitch = (float) Math.max(0.45, Math.min(1.95, 1.9 - (normalized * 1.1)));
-    fx(p.location(), FxPriority.GAMEPLAY)
+    fx(p.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
         .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, pitch, Sounds.BLOCK_NOTE_BLOCK_BIT, 0.65f, (float) Math.min(2.0, pitch + 0.2));
   }
 

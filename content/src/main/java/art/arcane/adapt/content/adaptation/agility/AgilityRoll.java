@@ -24,7 +24,7 @@ public final class AgilityRoll {
     pose(p, proneTicks);
     int dust = (int) Math.max(4, Math.min(12, 4 + Math.round(absorbed)));
     Loc location = p.location();
-    AgilityRollLanding.rollFx(owner, location, dust);
+    AgilityRollLanding.rollFx(owner, p, location, dust);
   }
 
   private void pose(PlayerRef p, int proneTicks) {

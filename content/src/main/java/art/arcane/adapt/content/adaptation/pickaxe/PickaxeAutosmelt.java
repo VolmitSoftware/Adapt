@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -104,7 +105,7 @@ public class PickaxeAutosmelt extends SimpleAdaptation<PickaxeAutosmelt.Config> 
 
     int amount = getCommittedSmeltAmount(nativeAmount, level, ThreadLocalRandom.current().nextDouble());
     converted.setItem(AdaptApi.platform().host().items().create(ingot, amount));
-    smeltFx(location, source, nativeAmount);
+    smeltFx(event.player(), location, source, nativeAmount);
     return true;
   }
 
@@ -143,15 +144,15 @@ public class PickaxeAutosmelt extends SimpleAdaptation<PickaxeAutosmelt.Config> 
     return type != null && type.isMinecraft() ? type.path() : "";
   }
 
-  private static void smeltFx(Loc location, Adaptation<?> source, int fortune) {
+  private static void smeltFx(PlayerRef player, Loc location, Adaptation<?> source, int fortune) {
     Loc center = location.add(0.5, 0.5, 0.5);
-    Fx.now(source, center, FxPriority.TRANSITION)
+    Fx.now(source, center, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .particle(Particles.FLAME, 6, 0, 0.1, 0, 0.16, 0.02)
         .particle(Particles.LAVA, 3, 0, 0.1, 0, 0.2, 0.0)
         .particle(Particles.SMOKE, 3, 0, 0.2, 0, 0.12, 0.02)
         .sound(Sounds.BLOCK_LAVA_POP, 1, 1);
     if (fortune > 1) {
-      Fx.now(source, center, FxPriority.AMBIENT)
+      Fx.now(source, center, FxPriority.AMBIENT, FxKind.AESTHETIC, player)
           .particle(Particles.WAX_ON, Math.min(8, fortune), 0, 0.2, 0, 0.22, 0.02)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35f, 1.9f);
     }

@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.brewing;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.world.BlockOwners;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.InventoryMoveItemEvent;
@@ -18,6 +19,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.ToIntFunction;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Brewing stands an adaptation keeps hot: it watches stands that were filled or clicked, and on every tick removes
@@ -40,7 +42,7 @@ public final class BrewingHeat {
   /** Brew ticks to remove from a stand this tick, given the owner's level and the fire and lava touching it. */
   @FunctionalInterface
   public interface Ambience {
-    void play(SimpleAdaptation<?> owner, Loc location, double fireSources, double lavaSources);
+    void play(SimpleAdaptation<?> owner, @Nullable PlayerRef cause, Loc location, double fireSources, double lavaSources);
   }
 
   @FunctionalInterface
@@ -142,10 +144,10 @@ public final class BrewingHeat {
       return;
     }
 
-    updateHeat(brewingStand, level, warp);
+    updateHeat(brewingStand, standOwner, level, warp);
   }
 
-  private void updateHeat(BrewingStandRef b, int level, Warp warp) {
+  private void updateHeat(BrewingStandRef b, UUID standOwner, int level, Warp warp) {
     double l = 0;
     double f = 0;
 
@@ -166,7 +168,7 @@ public final class BrewingHeat {
     b.setBrewingTime(Math.max(1, b.brewingTime() - ticks));
 
     if (ThreadLocalRandom.current().nextDouble() < 1D / (333D / owner.getInterval())) {
-      ambience.play(owner, b.block().location().add(0.5D, 0.9D, 0.5D), f, l);
+      ambience.play(owner, AdaptApi.platform().host().player(standOwner), b.block().location().add(0.5D, 0.9D, 0.5D), f, l);
     }
   }
 }

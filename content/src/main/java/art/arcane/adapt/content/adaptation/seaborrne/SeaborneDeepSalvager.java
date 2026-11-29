@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -86,7 +87,7 @@ public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.
   private final SeaborneShimmer shimmer = new SeaborneShimmer(this,
       (PlayerRef player) -> player.isInWater() && isPlayerEnabled(player) && preferenceEnabled(player, OUTLINES),
       (PlayerRef player) -> SeaborneShimmer.color(preference(player, COLOR)),
-      (PlayerRef player) -> fx(player, FxPriority.AMBIENT).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25F, 1.8F));
+      (PlayerRef player) -> fx(player, FxPriority.AMBIENT, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25F, 1.8F));
   public SeaborneDeepSalvager() {
     super(ID);
     registerConfiguration(Config.class);
@@ -224,11 +225,11 @@ public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.
     data.set(SALVAGED_KEY, (byte) 1);
     addStat(p, "seaborne.deep-salvager.containers-salvaged", 1);
     xp(p, getConfig().salvageXp * added);
-    playSalvageEffects(block);
+    playSalvageEffects(p, block);
   }
 
-  void playSalvageEffects(BlockRef block) {
-    fx(block.location().add(0.5D, 1.0D, 0.5D), FxPriority.GAMEPLAY)
+  void playSalvageEffects(PlayerRef player, BlockRef block) {
+    fx(block.location().add(0.5D, 1.0D, 0.5D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .ring(Particles.GLOW, 0.6D, 12, 0.3D)
         .particle(Particles.END_ROD, 6, 0D, 0.3D, 0D, 0.35D, 0.02D)
         .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.5F, 1.3F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 1.6F);

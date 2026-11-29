@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -106,7 +107,7 @@ public class RiftEnderchest extends SimpleAdaptation<RiftEnderchest.Config> {
 
     if (p.hasCooldown(hand.type())) {
       e.setCancelled(true);
-      fx(p.eyeLocation(), FxPriority.TRANSITION)
+      fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .burst(Particles.SMOKE, 2, 0.15)
           .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.5f, 0.6f);
       return;
@@ -124,7 +125,7 @@ public class RiftEnderchest extends SimpleAdaptation<RiftEnderchest.Config> {
   /** Opens the player's ender chest where they stand, with the rift swirl. */
   public static void open(Adaptation<?> owner, PlayerRef p) {
     Loc origin = p.eyeLocation().add(p.location().direction().multiply(0.5));
-    Fx.now(owner, origin, FxPriority.TRANSITION)
+    Fx.now(owner, origin, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .helix(Particles.PORTAL, 0.4, 0.8, 8, 0)
         .particle(Particles.REVERSE_PORTAL, 3, 0, 0, 0, 0.15, 0.02)
         .chord(Sounds.PARTICLE_SOUL_ESCAPE, 1f, 0.8f, Sounds.BLOCK_ENDER_CHEST_OPEN, 1f, 1.0f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.4f);

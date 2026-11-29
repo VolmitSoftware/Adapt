@@ -11,9 +11,11 @@ import art.arcane.adapt.client.net.ClientNet;
 import art.arcane.adapt.client.panel.PanelPreview;
 import art.arcane.adapt.client.screen.ClientScreens;
 import art.arcane.adapt.client.screen.ScreenPreview;
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.ui.UiDraw;
 import art.arcane.adapt.client.ui.UiHost;
 import art.arcane.adapt.client.ui.UiWorld;
+import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.mod.AdaptModIdentity;
 
 import java.util.ArrayList;
@@ -21,6 +23,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.Executor;
 
 /**
  * The client side of Adapt, shared by every loader and version. Loaders forward ticks, connection changes and HUD
@@ -36,6 +39,7 @@ public final class AdaptClient {
     private final UiHost host;
     private final ClientKeys keys;
     private final ClientNet net;
+    private final Executor clientThread;
     private final boolean debugHud;
     private final String debugLine = "Adapt client " + AdaptModIdentity.VERSION + " (" + AdaptModIdentity.MINECRAFT_TARGET + ")";
     private final Map<AdaptKey, Runnable> keyActions = new EnumMap<>(AdaptKey.class);
@@ -46,23 +50,27 @@ public final class AdaptClient {
     private boolean hudVisible = true;
     private boolean connected;
 
-    AdaptClient(UiHost host, ClientKeys keys, ClientNet net, UiWorld world, boolean debugHud) {
+    AdaptClient(UiHost host, ClientKeys keys, ClientNet net, UiWorld world, Executor clientThread, boolean debugHud) {
         this.host = Objects.requireNonNull(host, "host");
         this.keys = Objects.requireNonNull(keys, "keys");
         this.net = Objects.requireNonNull(net, "net");
+        this.clientThread = Objects.requireNonNull(clientThread, "clientThread");
         this.debugHud = debugHud;
         this.hud = new HudController(host, HudLayoutStore.inGameDirectory(), HudClock.SYSTEM, HudSamples.previewRequested());
         keyActions.put(AdaptKey.TOGGLE_HUD, this::toggleHud);
         keyActions.put(AdaptKey.OPEN_HUD_EDITOR, hud::openEditor);
         net.install(net.sinks().withHud(hud.model()));
+        net.state().onPlayer((PlayerView view) -> PageTone.show(view.tone()));
+        net.state().onDisconnected(() -> PageTone.show(PageTone.LIGHT));
         net.state().onCatalog(hud.model()::catalog);
         net.state().onPlayer(hud.model()::player);
         this.insight = new InsightHud(host, world, net, System::currentTimeMillis);
         insight.avoid(hud.renderer()::occupied);
     }
 
-    public static AdaptClient initialize(UiHost host, ClientKeys keys, ClientNet net, UiWorld world) {
-        AdaptClient client = new AdaptClient(host, keys, net, world, Boolean.getBoolean(DEBUG_HUD_PROPERTY));
+    /** {@code clientThread} runs a task on the render thread: inline when already there, otherwise queued in order. */
+    public static AdaptClient initialize(UiHost host, ClientKeys keys, ClientNet net, UiWorld world, Executor clientThread) {
+        AdaptClient client = new AdaptClient(host, keys, net, world, clientThread, Boolean.getBoolean(DEBUG_HUD_PROPERTY));
         instance = client;
         ClientScreens.install(client);
         if (ItemIndex.viewerPresent()) {
@@ -134,7 +142,15 @@ public final class AdaptClient {
         hud.connected();
     }
 
+    /**
+     * Safe from any thread: loaders report disconnects from the network thread, and closing a screen there reaches
+     * GLFW, which aborts the JVM on macOS.
+     */
     public void disconnected() {
+        clientThread.execute(this::closeSession);
+    }
+
+    private void closeSession() {
         connected = false;
         net.disconnected();
         hud.disconnected();

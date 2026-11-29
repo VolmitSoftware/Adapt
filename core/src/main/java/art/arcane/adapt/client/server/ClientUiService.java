@@ -89,6 +89,10 @@ public final class ClientUiService implements ClientFrameHandler {
     }
 
     @Override
+    public void skinInput(UUID viewer, ClientFrame.SkinInput input) {
+    }
+
+    @Override
     public void quit(UUID viewer) {
     }
 
@@ -255,6 +259,7 @@ public final class ClientUiService implements ClientFrameHandler {
       case ClientFrame.PanelClick click -> panels.click(playerId, click);
       case ClientFrame.PanelInput input -> panels.input(playerId, input);
       case ClientFrame.PanelClosed closed -> panels.closed(playerId, closed);
+      case ClientFrame.SkinInput input -> panels.skinInput(playerId, input);
       case ClientFrame.JumpKey jump -> ReportedJumps.report(playerId, jump.down());
       default -> act(playerId, frame);
     }

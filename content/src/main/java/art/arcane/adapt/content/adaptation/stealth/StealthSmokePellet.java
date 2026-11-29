@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -238,20 +239,20 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
 
     addStat(p, "stealth.smoke-pellet.thrown", 1);
     xp(p, getConfig().xpOnThrow);
-    fx(eye, FxPriority.TRANSITION)
+    fx(eye, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .line(Particles.SMOKE, impact.x(), impact.y(), impact.z(), trailPoints)
         .burst(Particles.SMOKE, 4, 0.15D)
         .sound(Sounds.ENTITY_WITCH_THROW, 0.4F, 1.4F);
-    smoke.release(impact, radius, pulses);
+    smoke.release(p, impact, radius, pulses);
     HudStatus.duration(p.uuid(), this, System.currentTimeMillis(), pulses * StealthSmoke.PULSE_INTERVAL_TICKS * 50L);
   }
 
-  private void cloudFx(Loc center, double radius, int pulsesLeft) {
-    fx(center, FxPriority.GAMEPLAY)
+  private void cloudFx(PlayerRef cause, Loc center, double radius, int pulsesLeft) {
+    fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause)
         .particle(Particles.SMOKE, (int) Math.max(8, radius * 6), 0, 0, 0, radius * 0.55D, 0.01D)
         .particle(Particles.CAMPFIRE_COSY_SMOKE, (int) Math.max(2, radius), 0, 0, 0, radius * 0.5D, 0.005D);
     if (pulsesLeft % 2 == 0) {
-      fx(center, FxPriority.AMBIENT).sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.3F, 0.7F);
+      fx(center, FxPriority.AMBIENT, FxKind.AESTHETIC, cause).sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.3F, 0.7F);
     }
   }
 

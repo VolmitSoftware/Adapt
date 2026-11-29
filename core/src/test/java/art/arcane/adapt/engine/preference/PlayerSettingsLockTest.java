@@ -9,6 +9,7 @@ import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.platform.value.Id;
 
 import art.arcane.adapt.AdaptConfig;
+import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.util.config.TomlCodec;
@@ -84,17 +85,16 @@ class PlayerSettingsLockTest {
   @Test
   void personalEffectsRemainEditableWhenSkillSettingsAreLocked() throws Exception {
     AdaptConfig locked = TomlCodec.fromToml("playerSettingsEnabled = false\n", AdaptConfig.class);
-    AdaptConfig unlocked = new AdaptConfig();
     PlayerData data = new PlayerData();
-    try (MockedStatic<AdaptConfig> configuration = mockStatic(AdaptConfig.class)) {
-      configuration.when(AdaptConfig::get).thenReturn(unlocked);
-      data.setEffectsEnabled(false);
+    AdaptPlayer player = mock(AdaptPlayer.class);
+    when(player.getData()).thenReturn(data);
+    try (MockedStatic<AdaptConfig> configuration = mockStatic(AdaptConfig.class);
+         MockedStatic<ClientUiService> client = mockStatic(ClientUiService.class)) {
       configuration.when(AdaptConfig::get).thenReturn(locked);
-      assertThat(data.isEffectsEnabled()).isFalse();
-      data.setEffectsEnabled(true);
+      assertThat(AestheticEffects.set(player, CommonPreferences.Toggle.OFF)).isTrue();
+      assertThat(AestheticEffects.isOn(data)).isFalse();
       PlayerData restored = PlayerData.fromJson(data.toJson(false));
-      assertThat(restored.isEffectsEnabled()).isTrue();
-      assertThat(data.isEffectsEnabled()).isTrue();
+      assertThat(AestheticEffects.isOn(restored)).isFalse();
     }
   }
 }

@@ -1,0 +1,320 @@
+{
+  "adapt:taming/upgrade/alpha": {
+    "set": "taming-yard",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill taming 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} taming brewing",
+      "adaptqa demo learn {actor} adapt:taming/upgrade/alpha 5"
+    ],
+    "pre": [
+      "execute at {actor} run summon minecraft:wolf ~ ~ ~-2.5 {Tags:[\"adapt_demo_pet\"],Owner:[I;-2046867063,-1504752202,-1812922168,1543261813],Sitting:1b,Rotation:[0.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:10.0f}",
+      "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.35,
+          -2.0
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 50
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.35,
+          -2.0
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 60
+      }
+    ],
+    "expect": {
+      "visual": "The owner taps the injured wolf and it heals back, glowing with Alpha's boost."
+    },
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "taming.alpha.health-regenerated"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "the injured wolf regenerates through Alpha"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} run attribute @e[tag=adapt_demo_pet,limit=1,sort=nearest] minecraft:max_health get",
+        "op": "match",
+        "value": " is (4[1-9]|[5-9][0-9]|[0-9]{3,})(\\.[0-9]+)?$",
+        "text": "Alpha lifts the wolf's maximum health above its base 40"
+      }
+    ]
+  },
+  "adapt:taming/upgrade/blood_bond": {
+    "set": "sparring",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill taming 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} taming brewing",
+      "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 5"
+    ],
+    "pre": [
+      "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+      "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-2 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+      "execute at {actor} run summon minecraft:wolf ~2.5 ~ ~-1 {Tags:[\"adapt_demo_weak\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:1.0f}",
+      "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
+      "execute at {actor} as @e[tag=adapt_demo_weak,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 16
+      }
+    ],
+    "camera": {
+      "x": 6.5,
+      "y": 2.4,
+      "z": 0.5,
+      "yaw": 90,
+      "pitch": 10
+    },
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
+        "verb": "hit",
+        "amount": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      },
+      {
+        "verb": "hit",
+        "amount": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} as @e[tag=adapt_demo_weak,distance=..24] run data merge entity @s {Fire:79s}"
+      },
+      {
+        "verb": "wait",
+        "ticks": 70
+      }
+    ],
+    "expect": {
+      "visual": "Part of each hit on the owner lands on the wolf, then the burning one-health wolf is saved instead of dying."
+    },
+    "maxTicks": 320,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "taming.blood-bond.damage-shared"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "part of the owner's damage moves onto the pet"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "taming.blood-bond.saves"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the burning one-health wolf is saved instead of dying"
+      }
+    ]
+  },
+  "adapt:taming/upgrade/one_mind": {
+    "set": "crafting-bench",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill taming 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} taming brewing",
+      "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 5"
+    ],
+    "camera": {
+      "x": 8.5,
+      "y": 3.2,
+      "z": -1.5,
+      "yaw": 90,
+      "pitch": 14
+    },
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:bone 1",
+      "item replace entity {actor} hotbar.1 with minecraft:string 1",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_nugget 1",
+      "execute at {actor} run summon minecraft:wolf ~-2 ~ ~1 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+      "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
+      "execute at {actor} run summon minecraft:zombie ~3 ~ ~-5 {NoAI:1b,Silent:1b}"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.35,
+          -0.05
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "list"
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 37
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 1,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 38
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 2,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 39
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 3,
+        "button": 1
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
+        "verb": "window",
+        "action": "close"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "slot",
+        "index": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          3.5,
+          0.9,
+          -5.0
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "wait",
+        "ticks": 60
+      }
+    ],
+    "expect": {
+      "visual": "The crafted whistle sends the wolf at the zombie."
+    },
+    "maxTicks": 340,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:goat_horn 0",
+        "op": "match",
+        "value": "Found [1-9]",
+        "text": "the bone, string and iron nugget craft a whistle"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "taming.one-mind.commands"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the whistle sends the wolf at the zombie"
+      }
+    ]
+  }
+}

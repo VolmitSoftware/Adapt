@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.RunsWithoutLearnedAdaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -245,24 +246,24 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
 
   static void fullSpeedTrailFx(Adaptation<?> owner, PlayerRef p) {
     Vec3 back = p.movement();
-    Fx.now(owner, p, FxPriority.TRAIL).trail(Particles.SOUL_FIRE_FLAME, -back.x(), 0.05D, -back.z(), 0.8D, 1);
+    Fx.now(owner, p, FxPriority.TRAIL, FxKind.AESTHETIC, p).trail(Particles.SOUL_FIRE_FLAME, -back.x(), 0.05D, -back.z(), 0.8D, 1);
   }
 
   static void igniteFx(Adaptation<?> owner, PlayerRef p) {
     Vec3 back = p.movement();
-    Fx.now(owner, p, FxPriority.GAMEPLAY)
+    Fx.now(owner, p, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .trail(Particles.FLAME, -back.x(), 0.1D, -back.z(), 1.2D, 6)
         .chord(Sounds.ENTITY_BLAZE_SHOOT, 0.3F, 0.7F, Sounds.BLOCK_FIRE_AMBIENT, 0.4F, 1.4F);
   }
 
   static void chargeFx(Adaptation<?> owner, PlayerRef p, int bracket) {
-    Fx.now(owner, p.location(), FxPriority.GAMEPLAY)
+    Fx.now(owner, p.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
         .ring(Particles.CLOUD, 1.1D - (bracket * 0.23D), 8, 0.1D)
         .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.4F, 0.6F + (bracket * 0.2F));
   }
 
   static void winddownFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p.location(), FxPriority.TRANSITION)
+    Fx.now(owner, p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .burst(Particles.SMOKE, 3, 0.1D)
         .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 0.5F);
   }

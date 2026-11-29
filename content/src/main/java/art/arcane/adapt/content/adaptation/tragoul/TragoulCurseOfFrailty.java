@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -183,7 +184,7 @@ public class TragoulCurseOfFrailty extends SimpleAdaptation<TragoulCurseOfFrailt
     if (heavy) {
       target.addEffect(EffectInstance.of(SLOWNESS, duration, slownessAmplifier).withAmbient(true));
     }
-    playCurse(target, heavy);
+    playCurse(target, heavy, player);
     AdaptApi.scheduler().runEntity(player, () -> finishCurseOwnerOwned(player));
   }
 
@@ -228,8 +229,8 @@ public class TragoulCurseOfFrailty extends SimpleAdaptation<TragoulCurseOfFrailt
     return owner != null && playerId.equals(owner);
   }
 
-  private void playCurse(LivingRef target, boolean heavy) {
-    timeline(target)
+  private void playCurse(LivingRef target, boolean heavy, PlayerRef cause) {
+    timeline(target, FxKind.FUNCTIONAL, cause)
         .duration(5)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)

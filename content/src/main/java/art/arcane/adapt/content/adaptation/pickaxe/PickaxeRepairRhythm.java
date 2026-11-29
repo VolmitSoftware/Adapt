@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -107,7 +108,7 @@ public class PickaxeRepairRhythm extends SimpleAdaptation<PickaxeRepairRhythm.Co
 
   private void completeRepair(PlayerRef p, int restore) {
     addStat(p, "pickaxe.repair-rhythm.durability-restored", restore);
-    fx(p.location().add(0, 1.2, 0), FxPriority.AMBIENT)
+    fx(p.location().add(0, 1.2, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
         .particle(Particles.WAX_ON, 2, 0, 0.2, 0, 0.15, 0.02)
         .particle(Particles.ENCHANT, 1, 0, 0.3, 0, 0.1, 0.05)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.25f, restore >= 2 ? 1.95f : 1.8f);

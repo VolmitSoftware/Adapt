@@ -1,0 +1,104 @@
+{
+  "set": "sparring",
+  "level": 3,
+  "pre": [
+    "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b,Rotation:[180.0f,0.0f]}",
+    "adaptqa demo learn {actor} adapt:rift/upgrade/phase_step 3",
+    "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3"
+  ],
+  "prelude": [
+    {
+      "verb": "look",
+      "yaw": 180,
+      "pitch": 0
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 15
+    },
+    {
+      "verb": "keys",
+      "hold": [
+        "jump"
+      ],
+      "ticks": 4
+    },
+    {
+      "verb": "wait",
+      "ticks": 2
+    },
+    {
+      "verb": "keys",
+      "hold": [
+        "jump"
+      ],
+      "ticks": 3
+    },
+    {
+      "verb": "wait",
+      "ticks": 14
+    },
+    {
+      "verb": "command",
+      "text": "execute at {actor} rotated ~ 0 as @e[type=minecraft:zombie,distance=..60,limit=1,sort=nearest] run tp @s ^-1.6 ^ ^1.6 180 0"
+    },
+    {
+      "verb": "press",
+      "hold": [
+        "sneak"
+      ],
+      "ticks": 40
+    },
+    {
+      "verb": "wait",
+      "ticks": 3
+    },
+    {
+      "verb": "look",
+      "yaw": 225,
+      "pitch": 8,
+      "ticks": 4
+    },
+    {
+      "verb": "wait",
+      "ticks": 2
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "click",
+      "key": "use"
+    },
+    {
+      "verb": "wait",
+      "ticks": 14
+    }
+  ],
+  "expect": {
+    "visual": "After a blink, an empty-handed click on a creature facing away steps the sneaking player behind it in smoke."
+  },
+  "maxTicks": 220,
+  "assert": [
+    {
+      "probe": "snapshot",
+      "path": [
+        "stats",
+        "rift.phase-step.blinks"
+      ],
+      "op": "delta>=",
+      "value": 1,
+      "text": "the double jump blinks"
+    },
+    {
+      "probe": "command",
+      "command": "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] at @s positioned ^ ^ ^-1.1 if entity @a[name={actor},distance=..0.9]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the click after the blink steps the player to stand right behind the zombie, with no Smoke Pellet in hand"
+    }
+  ]
+}

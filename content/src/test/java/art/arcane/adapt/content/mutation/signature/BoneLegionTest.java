@@ -105,6 +105,23 @@ class BoneLegionTest {
   }
 
   @Test
+  void aRefusedBindKeepsTheServantAndTheCore() {
+    kit.mutate("tragoul", "golemancy");
+    kit.learn("tragoul", "golemancy", Recipe.CONVERGENCE, 1);
+    PairMob servant = servant(player.uuid());
+    player.holding(GolemItems.core(GolemCoreType.GUARDIAN));
+    when(registry.bind(any(PlayerRef.class), any(MobRef.class), eq(GolemBody.BONE), any(GolemCoreType.class)))
+        .thenThrow(new IllegalStateException("refused"));
+
+    enlist(servant);
+
+    assertThat(servant.isValid()).isTrue();
+    assertThat(servant.data().get(SERVANT)).isEqualTo(player.uuid().toString());
+    assertThat(GolemItems.coreOf(player.inventory().mainHand())).contains(GolemCoreType.GUARDIAN);
+    assertThat(ServantFrame.legion(player.uuid())).isZero();
+  }
+
+  @Test
   void golemancyAsLeadEnlistsToo() {
     kit.mutate("golemancy", "tragoul");
     kit.learn("golemancy", "tragoul", Recipe.CONVERGENCE, 1);

@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -121,19 +122,19 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
 
   static void grabFx(Adaptation<?> owner, PlayerRef p, LivingRef victim) {
     Loc mob = victim.location().add(0, 1, 0);
-    Fx.now(owner, mob, FxPriority.COMBAT)
+    Fx.now(owner, mob, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.CRIT, 6, 0, 0, 0, 0.3D, 0.05D)
         .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 1.0F, 0.7F, Sounds.BLOCK_NOTE_BLOCK_BASEDRUM, 0.4F, 0.8F);
-    Fx.now(owner, p.eyeLocation(), FxPriority.TRANSITION)
+    Fx.now(owner, p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .line(Particles.CRIT, mob.x(), mob.y(), mob.z(), 8);
   }
 
-  static void hurlFx(Adaptation<?> owner, LivingRef target, Vec3 velocity) {
-    Fx.now(owner, target.location().add(0, 0.8D, 0), FxPriority.COMBAT)
+  static void hurlFx(Adaptation<?> owner, PlayerRef cause, LivingRef target, Vec3 velocity) {
+    Fx.now(owner, target.location().add(0, 0.8D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .particle(Particles.CLOUD, 8, 0, 0, 0, 0.25D, 0.05D)
         .trail(Particles.CRIT, velocity.x(), velocity.y(), velocity.z(), 1.6D, 6)
         .sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.9F, 1.2F);
-    FxTimeline.follow(owner, target)
+    FxTimeline.follow(owner, target, FxKind.AESTHETIC, cause)
         .duration(6)
         .priority(FxPriority.TRAIL)
         .frame((fx, tick, progress) -> fx.particle(Particles.CRIT, 1, 0, 0.2D, 0, 0.05D, 0.0D))
@@ -141,7 +142,7 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
   }
 
   static void throwFx(Adaptation<?> owner, PlayerRef player) {
-    FxTimeline.follow(owner, player)
+    FxTimeline.follow(owner, player, FxKind.AESTHETIC, player)
         .duration(3)
         .priority(FxPriority.COMBAT)
         .frame((fx, tick, progress) -> fx.sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.9F, (float) (0.9D + (progress * 0.4D))))

@@ -89,7 +89,7 @@ public final class TameLastStand {
     protectedPets.values().removeIf(until -> until < now);
     protectedPets.put(petId, now + (invulnTicks * 50L));
 
-    TamingLastBreath.saveFx(owner, living);
+    TamingLastBreath.saveFx(owner, player, living);
 
     UUID ownerId = player.uuid();
     AdaptApi.scheduler().runEntity(player, () -> recallPet(player, ownerId, living));
@@ -135,18 +135,18 @@ public final class TameLastStand {
     if (!TameRecall.successfulRecallTeleport(success, failure)) {
       return;
     }
-    if (!AdaptApi.scheduler().runEntity(pet, () -> showRecallArrivalOwned(pet, destination))) {
+    if (!AdaptApi.scheduler().runEntity(pet, () -> showRecallArrivalOwned(ownerId, pet, destination))) {
       AdaptApi.log().warn("Last Breath completed pet teleport but could not schedule arrival effects for owner "
           + ownerId + ".");
     }
   }
 
-  private void showRecallArrivalOwned(LivingRef pet, Loc destination) {
+  private void showRecallArrivalOwned(UUID ownerId, LivingRef pet, Loc destination) {
     if (!pet.isValid() || pet.isDead()) {
       return;
     }
 
-    TamingLastBreath.arrivalFx(owner, destination);
+    TamingLastBreath.arrivalFx(owner, AdaptApi.platform().host().player(ownerId), destination);
   }
 
   private static Loc findSafeLocation(PlayerRef p) {

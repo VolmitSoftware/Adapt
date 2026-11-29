@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -102,21 +103,21 @@ public class UnarmedPressurePoint extends SimpleAdaptation<UnarmedPressurePoint.
       weakened = true;
     }
 
-    strikeFx(this, victim, slowAmplifier, weakened);
+    strikeFx(this, p, victim, slowAmplifier, weakened);
     xp(p, getConfig().xpPerStrike);
     addStat(p, "unarmed.pressure-point.pressure-strikes", 1);
   }
 
-  public static void strikeFx(Adaptation<?> owner, LivingRef victim, int slowAmplifier, boolean weakened) {
+  public static void strikeFx(Adaptation<?> owner, PlayerRef cause, LivingRef victim, int slowAmplifier, boolean weakened) {
     Loc hit = victim.location().add(0, 1.2D, 0);
-    Fx.now(owner, hit, FxPriority.COMBAT)
+    Fx.now(owner, hit, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .particle(Particles.CRIT, 3, 0, 0, 0, 0.05D, 0.02D)
         .particle(Particles.WAX_ON, 1, 0, 0, 0, 0.02D, 0.0D)
         .chord(Sounds.BLOCK_POINTED_DRIPSTONE_LAND, 0.6F, 1.6F, Sounds.ENTITY_PLAYER_HURT, 0.2F, 1.8F);
-    Fx.now(owner, victim.location().add(0, 0.1D, 0), FxPriority.COMBAT)
+    Fx.now(owner, victim.location().add(0, 0.1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, cause)
         .dustBurst(PRESSURE_COLOR, 3 + Math.min(3, slowAmplifier), 0.25D, 0.9F);
     if (weakened) {
-      Fx.now(owner, hit, FxPriority.TRANSITION)
+      Fx.now(owner, hit, FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
           .particle(Particles.SMOKE, 4, 0, 0, 0, 0.05D, 0.01D)
           .sound(Sounds.BLOCK_SCULK_SENSOR_CLICKING, 0.4F, 0.7F);
     }

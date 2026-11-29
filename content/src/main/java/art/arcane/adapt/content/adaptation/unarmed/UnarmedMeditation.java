@@ -30,6 +30,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -260,7 +261,7 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
       }
       player.setAbsorption(Math.min(cap, absorption + gained));
       double fill = cap <= 0 ? 1.0D : Math.min(1.0D, (absorption + gained) / cap);
-      fx(current.add(0, 1.1D, 0), FxPriority.AMBIENT)
+      fx(current.add(0, 1.1D, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
           .column(Particles.END_ROD, 2, 1.0D)
           .particle(Particles.ENCHANT, 3, 0, 0, 0, 0.4D, 0.04D)
           .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, (float) (1.4D + (fill * 0.3D)));
@@ -358,7 +359,7 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
     }
     HudStatus.toggle(id, this, true);
 
-    fx(p.location().add(0, 0.1D, 0), FxPriority.TRANSITION)
+    fx(p.location().add(0, 0.1D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .ring(Particles.END_ROD, 0.6D, 6, 0.1D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.4F, 1.2F);
   }
@@ -369,7 +370,7 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
     }
     HudStatus.clear(id, this, HudGlyph.TOGGLE);
 
-    fx(p.location().add(0, 0.2D, 0), FxPriority.TRANSITION)
+    fx(p.location().add(0, 0.2D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05D, 0.01D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.3F, 0.8F);
   }

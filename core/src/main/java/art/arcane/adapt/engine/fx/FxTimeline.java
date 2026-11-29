@@ -4,9 +4,11 @@ import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -54,18 +56,18 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
     this.fixedAnchor = anchorEntity == null && world != null ? new Loc(world, anchorX, anchorY, anchorZ) : null;
   }
 
-  public static FxTimeline at(ContentComponent owner, Loc location) {
+  public static FxTimeline at(ContentComponent owner, Loc location, FxKind kind, PlayerRef cause) {
     if (owner == null || location == null) {
       return dead();
     }
-    return new FxTimeline(key(owner), owner.areParticlesEnabled(), owner.areSoundsEnabled(), Fx.color(owner), location.world(), location.x(), location.y(), location.z(), null);
+    return new FxTimeline(key(owner), Fx.particlesAllowed(owner, kind, cause), Fx.soundsAllowed(owner, kind, cause), Fx.color(owner), location.world(), location.x(), location.y(), location.z(), null);
   }
 
-  public static FxTimeline follow(ContentComponent owner, EntityRef entity) {
+  public static FxTimeline follow(ContentComponent owner, EntityRef entity, FxKind kind, PlayerRef cause) {
     if (owner == null || entity == null) {
       return dead();
     }
-    return new FxTimeline(key(owner), owner.areParticlesEnabled(), owner.areSoundsEnabled(), Fx.color(owner), null, 0.0D, 0.0D, 0.0D, entity);
+    return new FxTimeline(key(owner), Fx.particlesAllowed(owner, kind, cause), Fx.soundsAllowed(owner, kind, cause), Fx.color(owner), null, 0.0D, 0.0D, 0.0D, entity);
   }
 
   private static String key(ContentComponent owner) {

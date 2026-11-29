@@ -8,6 +8,7 @@ import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -226,7 +227,7 @@ public class Landshaper extends SkillUpgrade<Landshaper.Config> {
       }
     }
 
-    slamFx(p.world(), from, direction, length);
+    slamFx(p, p.world(), from, direction, length);
     cue(p, MutationCue.FIGHT);
     addStat(p, "excavation.landshaper.slams", 1);
     xpOnMobs(p, heaved, getConfig().slamXpPerMob);
@@ -252,15 +253,15 @@ public class Landshaper extends SkillUpgrade<Landshaper.Config> {
         && canPVE(p, target);
   }
 
-  private void slamFx(WorldRef world, Loc from, Vec3 direction, int length) {
+  private void slamFx(PlayerRef p, WorldRef world, Loc from, Vec3 direction, int length) {
     for (int step = 1; step <= length; step++) {
       Loc at = from.add(direction.x() * step, 0D, direction.z() * step);
       BlockRef below = world.blockAt(at.blockX(), at.blockY() - 1, at.blockZ());
       if (!below.isAir()) {
-        fx(at, FxPriority.COMBAT).particle(Particles.blockCrack(below.state()), 8, 0, 0.1D, 0, 0.4D, 0.05D);
+        fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.blockCrack(below.state()), 8, 0, 0.1D, 0, 0.4D, 0.05D);
       }
     }
-    fx(from, FxPriority.COMBAT).sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 1.0F, 0.6F);
+    fx(from, FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 1.0F, 0.6F);
   }
 
   /** Pays for the natural ground a grade dug and reports how its batch ended. */
@@ -281,10 +282,10 @@ public class Landshaper extends SkillUpgrade<Landshaper.Config> {
 
   void gradeFx(PlayerRef p, WorldRef world, int minX, int maxX, int minZ, int maxZ, int height) {
     for (int[] corner : new int[][]{{minX, minZ}, {maxX, minZ}, {minX, maxZ}, {maxX, maxZ}}) {
-      fx(new Loc(world, corner[0] + 0.5D, height + 1.1D, corner[1] + 0.5D), FxPriority.GAMEPLAY)
+      fx(new Loc(world, corner[0] + 0.5D, height + 1.1D, corner[1] + 0.5D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
           .particle(Particles.CLOUD, 6, 0, 0.2D, 0, 0.1D, 0.02D);
     }
-    fx(p.location(), FxPriority.GAMEPLAY).sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 0.8F);
+    fx(p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 0.8F);
   }
 
   private void sinkShaft(PlayerRef p, BlockRef dug, int level) {

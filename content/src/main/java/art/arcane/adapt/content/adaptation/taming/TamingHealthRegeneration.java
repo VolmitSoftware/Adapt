@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -146,7 +147,7 @@ public class TamingHealthRegeneration extends SimpleAdaptation<TamingHealthRegen
       return;
     }
 
-    double actualHealing = TameRegeneration.heal(this, tameable, requestedHealing);
+    double actualHealing = TameRegeneration.heal(this, currentOwner, tameable, requestedHealing);
     if (actualHealing <= 0D) {
       return;
     }
@@ -259,10 +260,10 @@ public class TamingHealthRegeneration extends SimpleAdaptation<TamingHealthRegen
     super.unregister();
   }
 
-  static void regenerationFx(Adaptation<?> owner, LivingRef pet, double actualHealing) {
+  static void regenerationFx(Adaptation<?> owner, PlayerRef cause, LivingRef pet, double actualHealing) {
     int duration = Math.max(4, Math.min(7, 4 + (int) Math.ceil(actualHealing / 2D)));
     int heartCount = Math.max(1, Math.min(2, (int) Math.ceil(actualHealing / 3D)));
-    FxTimeline.follow(owner, pet)
+    FxTimeline.follow(owner, pet, FxKind.AESTHETIC, cause)
         .duration(duration)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)

@@ -1,0 +1,257 @@
+{
+  "adapt:blocking/upgrade/mirror_guard": {
+    "set": "sparring",
+    "level": 3,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill blocking 30 player={actor}",
+      "adapt claim-skill herbalism 30 player={actor}",
+      "adaptqa demo mutate {actor} blocking herbalism",
+      "adaptqa demo learn {actor} adapt:blocking/upgrade/mirror_guard 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.offhand with minecraft:shield",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
+      },
+      {
+        "verb": "hit",
+        "amount": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 60
+      }
+    ],
+    "expect": {
+      "visual": "A hit taken right after raising the shield is negated and the zombie that struck takes it back."
+    },
+    "maxTicks": 140,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "blocking.mirror-guard.hits-negated"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the timed block negates the zombie's hit"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "blocking.mirror-guard.hits-reflected"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the negated hit is dealt back to the zombie"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health",
+        "op": "match",
+        "value": "entity data: (?:[0-9]|1[0-8])(\\.[0-9]+)?f$",
+        "text": "the zombie that struck ends below full health"
+      }
+    ]
+  },
+  "adapt:blocking/upgrade/living_wall": {
+    "set": "arena",
+    "level": 3,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill blocking 30 player={actor}",
+      "adapt claim-skill herbalism 30 player={actor}",
+      "adaptqa demo mutate {actor} blocking herbalism",
+      "adaptqa demo learn {actor} adapt:blocking/upgrade/living_wall 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.offhand with minecraft:shield"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use",
+          "sneak"
+        ],
+        "ticks": 100
+      },
+      {
+        "verb": "wait",
+        "ticks": 34
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "off": [
+          "sneak"
+        ],
+        "ticks": 1
+      },
+      {
+        "verb": "wait",
+        "ticks": 70
+      }
+    ],
+    "expect": {
+      "visual": "Sneaking still behind the raised shield and letting go plants it as a tinted glass wall in front of the player."
+    },
+    "maxTicks": 280,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "blocking.living-wall.walls-planted"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "letting go of sneak behind the raised shield plants a wall"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} if block ~ ~ ~-1 minecraft:tinted_glass",
+        "op": "match",
+        "value": "Test passed",
+        "text": "tinted glass stands in front of the actor"
+      },
+      {
+        "probe": "command",
+        "command": "execute if items entity {actor} weapon.offhand minecraft:shield",
+        "op": "match",
+        "value": "Test failed",
+        "text": "the shield has left the actor's hand to stand as the wall"
+      }
+    ]
+  },
+  "adapt:blocking/upgrade/tempered_aegis": {
+    "set": "blocking-bash",
+    "level": 3,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill blocking 30 player={actor}",
+      "adapt claim-skill herbalism 30 player={actor}",
+      "adaptqa demo mutate {actor} blocking herbalism",
+      "adaptqa demo learn {actor} adapt:blocking/upgrade/tempered_aegis 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.offhand with minecraft:shield",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.3,
+          -2.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 45
+      },
+      {
+        "verb": "wait",
+        "ticks": 7
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "jump",
+          "forward"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "wait",
+        "ticks": 50
+      }
+    ],
+    "expect": {
+      "visual": "A sprint, jump and raise of the shield in the air slams the zombie in front."
+    },
+    "maxTicks": 120,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "blocking.tempered-aegis.bashes"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "raising the shield in the air after a sprint-jump slams the zombie"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..12,nbt=!{Health:20.0f}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "one of the zombies is hurt by the bash"
+      }
+    ]
+  }
+}

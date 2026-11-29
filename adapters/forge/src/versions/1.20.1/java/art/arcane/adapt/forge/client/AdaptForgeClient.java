@@ -2,10 +2,13 @@ package art.arcane.adapt.forge.client;
 
 import art.arcane.adapt.client.AdaptClient;
 import art.arcane.adapt.client.ClientPlatform;
+import art.arcane.adapt.client.items.look.MinecraftItemLookPack;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.server.packs.PackType;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.client.settings.KeyModifier;
+import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
@@ -31,6 +34,11 @@ public final class AdaptForgeClient {
         });
         modBus.addListener((RegisterGuiOverlaysEvent event) -> event.registerAboveAll(ClientPlatform.hudLayer().getPath(),
                 (gui, graphics, partialTick, screenWidth, screenHeight) -> ClientPlatform.renderHud(graphics, partialTick)));
+        modBus.addListener((AddPackFindersEvent event) -> {
+            if (event.getPackType() == PackType.CLIENT_RESOURCES) {
+                event.addRepositorySource(MinecraftItemLookPack.SOURCE);
+            }
+        });
         IEventBus bus = MinecraftForge.EVENT_BUS;
         bus.addListener((TickEvent.ClientTickEvent event) -> {
             if (event.phase == TickEvent.Phase.START) {

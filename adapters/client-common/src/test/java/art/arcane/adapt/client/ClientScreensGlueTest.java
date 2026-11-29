@@ -58,7 +58,7 @@ class ClientScreensGlueTest {
     private final AdaptClient client = new AdaptClient(host, (Consumer<AdaptKey> consumer) -> {
         pressed.forEach(consumer);
         pressed.clear();
-    }, net, UiWorld.NONE, false);
+    }, net, UiWorld.NONE, Runnable::run, false);
     private final ScreenRouter router = ClientScreens.install(client);
 
     private void receive(ServerFrame frame) {
@@ -78,8 +78,8 @@ class ClientScreensGlueTest {
     }
 
     @Test
-    void installedSinksOfferScreensAndPanelsInHello() {
-        int screens = ClientProtocol.SCREENS | ClientProtocol.PANEL;
+    void installedSinksOfferScreensPanelsAndSkinsInHello() {
+        int screens = ClientProtocol.SCREENS | ClientProtocol.PANEL | ClientProtocol.SKINS;
         assertEquals(screens, net.sinks().capabilities() & screens);
         client.connected();
         client.tick();

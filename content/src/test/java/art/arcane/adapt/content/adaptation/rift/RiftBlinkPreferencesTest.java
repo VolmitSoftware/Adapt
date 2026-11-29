@@ -5,6 +5,7 @@ import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.preference.PreferencePolicy;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
@@ -544,8 +545,8 @@ class RiftBlinkPreferencesTest {
       lenient().when(skill.getId()).thenReturn(Id.adapt("rift"));
       lenient().when(skill.getColor()).thenReturn(Rgb.of(0x7C5CC8));
       doReturn(skill).when(runtime).skill();
-      doReturn(effects).when(runtime).fx(any(Loc.class), any(FxPriority.class));
-      doReturn(effects).when(runtime).fx(any(EntityRef.class), any(FxPriority.class));
+      doReturn(effects).when(runtime).fx(any(Loc.class), any(FxPriority.class), any(FxKind.class), any());
+      doReturn(effects).when(runtime).fx(any(EntityRef.class), any(FxPriority.class), any(FxKind.class), any());
       Loc origin = new Loc(world, 0.5D, 64D, 0.5D, -90F, 0F);
       when(player.location()).thenAnswer(call -> origin);
       when(player.eyeLocation()).thenAnswer(call -> origin.add(0D, 1.62D, 0D));

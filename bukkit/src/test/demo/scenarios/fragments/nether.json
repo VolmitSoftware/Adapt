@@ -1,0 +1,114 @@
+{
+  "trigger": {
+    "set": "nether-fire",
+    "target": "none",
+    "pre": [
+      "execute at {actor} run fill ~-6 ~-2 ~-14 ~6 ~4 ~6 minecraft:air replace #minecraft:fire"
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run setblock ~ ~ ~ minecraft:powder_snow"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run setblock ~ ~ ~ minecraft:air"
+      }
+    ],
+    "note": "The damage command does not raise the fire damage the trigger reads; standing in a placed fire does. The glow of Quarry Sense lasts 5 s, so the wait after the fire stays short for the after-read."
+  },
+  "strike_fight": {
+    "pre": [
+      "execute at {actor} as @e[type=#minecraft:undead,distance=..16] run item replace entity @s armor.head with minecraft:iron_helmet"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=!minecraft:player,type=!minecraft:item,distance=..16,nbt=!{Fire:0s},nbt=!{Fire:-1s},nbt=!{Fire:-20s}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the target burns"
+      }
+    ],
+    "note": "Reads the mob NBT Fire as anything other than the not-burning defaults 0, -1 and -20; the default value in 26.x is unverified."
+  },
+  "strike_work": {
+    "pre": [],
+    "assert": [],
+    "note": "Primes the next 3 broken blocks to drop smelted (stat nether.mutated.blocks-smelted). Strikes have no beats, so a later block break cannot be made; a foreign trigger must itself break blocks after firing."
+  },
+  "boon": {
+    "pre": [],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:fire_resistance\"}]}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the boon grants Fire Resistance"
+      }
+    ]
+  },
+  "fuel": {
+    "pre": [
+      "give {actor} minecraft:blaze_powder 4"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:blaze_powder 0",
+        "op": "match",
+        "value": "Found 3 matching",
+        "text": "the fuel takes 1 blaze powder"
+      }
+    ]
+  },
+  "state": {
+    "pre": [],
+    "prelude": [
+      {
+        "verb": "command",
+        "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      }
+    ],
+    "beats": [
+      {
+        "verb": "command",
+        "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run setblock ~ ~ ~ minecraft:air"
+      }
+    ],
+    "note": "The fire block is removed after the ignition so the player burns out instead of standing in fire; the burn lasts about 8 s."
+  }
+}

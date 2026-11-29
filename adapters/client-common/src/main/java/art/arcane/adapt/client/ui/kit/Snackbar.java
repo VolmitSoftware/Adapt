@@ -12,8 +12,6 @@ import java.util.Objects;
  */
 public class Snackbar extends UiNode {
     public static final long LIFETIME_MILLIS = 5000L;
-    public static final int SUCCESS_COLOR = 0xFF2E5619;
-    public static final int FAILURE_COLOR = 0xFF8D261D;
     private static final long FADE_MILLIS = 250L;
     private static final long DOT_MILLIS = 300L;
     private static final int RISE = 4;
@@ -28,6 +26,16 @@ public class Snackbar extends UiNode {
 
     public Snackbar(String id) {
         super(id);
+    }
+
+    /** The ink of a success, moss in the current tone. */
+    public static int successColor() {
+        return UiRamp.moss(0);
+    }
+
+    /** The ink of a failure, wine in the current tone. */
+    public static int failureColor() {
+        return UiRamp.wine(2);
     }
 
     @Override
@@ -117,8 +125,8 @@ public class Snackbar extends UiNode {
         int left = box.x() + (box.width() - width) / 2;
         int top = box.bottom() - height + Math.round((1.0F - rise) * RISE);
         int color = switch (tone) {
-            case SUCCESS -> SUCCESS_COLOR;
-            case FAILURE -> FAILURE_COLOR;
+            case SUCCESS -> successColor();
+            case FAILURE -> failureColor();
             case INFO -> theme.textMuted();
         };
         UiTome.soft(draw, left, top, left + width, top + height, UiEase.fade(theme.tooltip(), alpha));

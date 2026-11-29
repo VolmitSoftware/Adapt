@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.seaborrne.blocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -47,7 +48,7 @@ public class SeaborneFightStrike extends StrikeBlock<SeaborneFightStrike.Config>
       target.setVelocity(SeaborneSurge.velocity(target.velocity(), push, strength, getConfig().lift, false,
           getConfig().maxVelocity));
       target.setFireTicks(0);
-      fx(target.location().add(0D, 0.6D, 0D), FxPriority.COMBAT)
+      fx(target.location().add(0D, 0.6D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
           .particle(Particles.SPLASH, 24, 0D, 0D, 0D, 0.45D, 0.1D)
           .particle(Particles.BUBBLE_POP, 10, 0D, 0D, 0D, 0.35D, 0.05D);
     });

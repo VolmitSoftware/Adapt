@@ -1,5 +1,6 @@
 package art.arcane.adapt.pack.text;
 
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.localization.MarkupPort;
 import art.arcane.adapt.pack.surface.TitleRun;
 
@@ -11,7 +12,8 @@ import java.util.function.Supplier;
 /**
  * Builds a window title that places page art and text at absolute container x positions. The title pen starts at
  * {@code originX}; every jump is written as shift glyphs, every glyph and text run advances the pen by its width, and
- * neighbouring runs of one font and colour are joined. Text arrives as Adapt markup and keeps its colours.
+ * neighbouring runs of one font and colour are joined. Text arrives as Adapt markup and keeps its colours, which are the
+ * light book's and are written in the current {@link art.arcane.adapt.client.theme.PageTone}.
  */
 public final class TitleComposer {
   private static final String ELLIPSIS = "..";
@@ -229,16 +231,18 @@ public final class TitleComposer {
     return out.toString();
   }
 
+  /** Adds a run, its light book colour turned to the current tone. */
   private void append(String font, String text, int colour) {
     if (text.isEmpty()) {
       return;
     }
+    int toned = ToneRule.toned(colour) & 0xFFFFFF;
     int last = runs.size() - 1;
-    if (last >= 0 && runs.get(last).font().equals(font) && runs.get(last).colour() == (colour & 0xFFFFFF)) {
+    if (last >= 0 && runs.get(last).font().equals(font) && runs.get(last).colour() == toned) {
       runs.set(last, runs.get(last).append(text));
       return;
     }
-    runs.add(new TitleRun(font, text, colour));
+    runs.add(new TitleRun(font, text, toned));
   }
 
   private static String legacy(String markup) {

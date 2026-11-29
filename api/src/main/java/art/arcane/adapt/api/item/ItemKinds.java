@@ -1,5 +1,6 @@
 package art.arcane.adapt.api.item;
 
+import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.ToolKind;
 import art.arcane.adapt.platform.value.Id;
@@ -11,7 +12,8 @@ import java.util.Set;
 
 /**
  * What kind of item, block or material something is, the way built-in adaptations ask. Tool kinds come from
- * {@link Tools}, so modded tools count; the other checks name vanilla content, plus loader tags where noted.
+ * {@link Tools} and armor pieces from {@link Armor}, so modded tools and armor count; the other checks name vanilla
+ * content, plus loader tags where noted.
  */
 @ApiStatus.AvailableSince("1.0.0")
 public final class ItemKinds {
@@ -21,14 +23,6 @@ public final class ItemKinds {
   private static final Set<String> LOG_EXTRAS = Set.of("mushroom_stem", "brown_mushroom_block", "red_mushroom_block",
       "mangrove_roots", "muddy_mangrove_roots");
   private static final Set<String> LEAF_EXTRAS = Set.of("mangrove_roots", "muddy_mangrove_roots");
-  private static final Set<String> BOOTS = Set.of("diamond_boots", "golden_boots", "iron_boots", "netherite_boots",
-      "chainmail_boots", "leather_boots", "copper_boots");
-  private static final Set<String> HELMETS = Set.of("chainmail_helmet", "diamond_helmet", "golden_helmet", "iron_helmet",
-      "leather_helmet", "netherite_helmet", "turtle_helmet", "copper_helmet");
-  private static final Set<String> LEGGINGS = Set.of("diamond_leggings", "golden_leggings", "iron_leggings",
-      "netherite_leggings", "chainmail_leggings", "leather_leggings", "copper_leggings");
-  private static final Set<String> CHESTPLATES = Set.of("diamond_chestplate", "golden_chestplate", "iron_chestplate",
-      "netherite_chestplate", "chainmail_chestplate", "leather_chestplate", "copper_chestplate");
   private static final Set<String> ORES = Set.of("copper_ore", "deepslate_copper_ore", "coal_ore", "gold_ore", "iron_ore",
       "diamond_ore", "lapis_ore", "emerald_ore", "nether_quartz_ore", "nether_gold_ore", "redstone_ore",
       "deepslate_coal_ore", "deepslate_iron_ore", "deepslate_gold_ore", "deepslate_lapis_ore",
@@ -143,24 +137,24 @@ public final class ItemKinds {
     return vanilla(type, LEAF_EXTRAS) || type.path().endsWith("_leaves");
   }
 
-  /** Whether the stack is vanilla boots of any material. */
+  /** Whether the stack is boots, as {@link Armor} decides: modded armor by tag, equipment slot or armor value counts. */
   public static boolean isBoots(ItemRef it) {
-    return isItem(it) && vanilla(it.type(), BOOTS);
+    return isItem(it) && Armor.slotOf(it) == EquipmentSlot.FEET;
   }
 
-  /** Whether the stack is a vanilla helmet of any material, turtle shell included. */
+  /** Whether the stack is a helmet, turtle shell included, as {@link Armor} decides: modded armor by tag, equipment slot or armor value counts. */
   public static boolean isHelmet(ItemRef it) {
-    return isItem(it) && vanilla(it.type(), HELMETS);
+    return isItem(it) && Armor.slotOf(it) == EquipmentSlot.HEAD;
   }
 
-  /** Whether the stack is vanilla leggings of any material. */
+  /** Whether the stack is leggings, as {@link Armor} decides: modded armor by tag, equipment slot or armor value counts. */
   public static boolean isLeggings(ItemRef it) {
-    return isItem(it) && vanilla(it.type(), LEGGINGS);
+    return isItem(it) && Armor.slotOf(it) == EquipmentSlot.LEGS;
   }
 
-  /** Whether the stack is a vanilla chestplate of any material. */
+  /** Whether the stack is a chestplate, as {@link Armor} decides: modded armor by tag, equipment slot or armor value counts. */
   public static boolean isChestplate(ItemRef it) {
-    return isItem(it) && vanilla(it.type(), CHESTPLATES);
+    return isItem(it) && Armor.slotOf(it) == EquipmentSlot.CHEST;
   }
 
   /** Whether the stack is a vanilla elytra. */

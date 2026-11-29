@@ -99,6 +99,7 @@ class AgilityBlocksRuntimeTest {
     kit.mutate("swords", "agility");
     kit.learn("swords", "agility", Recipe.GRAFT, 1);
     FakeLiving zombie = MutationKit.zombie(platform.world(), 0.5D, 61D, 2.5D);
+    player.setOnGround(false);
 
     kit.hit(player, zombie, 4D, true);
 

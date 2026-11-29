@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -124,13 +125,13 @@ public class PickaxeGemPolish extends SimpleAdaptation<PickaxeGemPolish.Config> 
     }
 
     e.block().world().spawnExperience(drop.position(), bonusXp);
-    fx(drop, FxPriority.AMBIENT)
+    fx(drop, FxPriority.AMBIENT, FxKind.AESTHETIC, p)
         .column(Particles.END_ROD, 4, 0.8D)
         .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5f, 1.4f);
 
     addStat(p, "pickaxe.gem-polish.trophies-polished", 1);
     Rgb trophyColor = trophyColor(trophy);
-    timeline(drop)
+    timeline(drop, FxKind.AESTHETIC, p)
         .duration(5)
         .priority(FxPriority.TRANSITION)
         .frame((fxE, tick, progress) -> {

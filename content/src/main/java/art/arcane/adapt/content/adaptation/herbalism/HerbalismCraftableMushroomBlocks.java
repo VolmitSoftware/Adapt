@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -86,7 +87,7 @@ public class HerbalismCraftableMushroomBlocks extends SimpleAdaptation<Herbalism
     if (e.recipeKind() == CraftItemEvent.RecipeKind.SHAPED && (Id.adapt(RED_BLOCK_KEY).equals(e.recipeKey()) || Id.adapt(BROWN_BLOCK_KEY).equals(e.recipeKey()))) {
       addStat(p, "herbalism.mushroom-blocks.crafted", 1);
       if (statOf(p, "herbalism.mushroom-blocks.crafted") == 1) {
-        fx(p.location().add(0, 1, 0), FxPriority.TRANSITION)
+        fx(p.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
             .column(Particles.END_ROD, 6, 1.4D)
             .particle(Particles.SPORE_BLOSSOM_AIR, 6, 0, 0.6D, 0, 0.45D, 0.02D)
             .chord(Sounds.BLOCK_FUNGUS_PLACE, 0.6F, 0.9F, Sounds.ENTITY_PLAYER_LEVELUP, 0.4F, 1.5F);

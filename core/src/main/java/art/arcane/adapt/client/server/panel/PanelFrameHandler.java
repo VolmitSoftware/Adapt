@@ -15,6 +15,9 @@ public interface PanelFrameHandler {
 
   void closed(UUID viewer, ClientFrame.PanelClosed closed);
 
+  /** Text typed into a field of a skinned chest. */
+  void skinInput(UUID viewer, ClientFrame.SkinInput input);
+
   /** The viewer left the server. Call from the quit event, on the viewer's owning thread. */
   void quit(UUID viewer);
 

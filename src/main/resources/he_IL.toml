@@ -4475,7 +4475,11 @@ channels_clear = "נקה ערוצים"
 back = "חזרה"
 take = "לחץ כדי לקחת"
 more_carried = "+{count} נוספים"
-stats = "סטטיסטיקה"
+cores = "ליבות"
+runes = "רונות"
+carried = "פריטים נישאים"
+equipment = "ציוד"
+carried_count = "נושא: {count}"
 kills = "הריגות: {value}"
 damage = "נזק שנגרם: {value}"
 tasks = "משימות שהושלמו: {value}"
@@ -4629,6 +4633,7 @@ refused_aspect = "רונות {aspect} לא מתאימות לסריג עצם"
 duplicate = "בסריג העצם שלך כבר יש רונת {aspect}"
 no_slot = "בסריג העצם שלך אין משבצת פנויה"
 time_left = "נותרו {seconds} שניות"
+no_expiry = "ללא תפוגה"
 
 [adapt.golemancy.guardian_core]
 name = "ליבת שומר"
@@ -4927,6 +4932,8 @@ area = "אזור {axis}: מ-{min} עד {max}"
 area_lore = "לחיצה שמאלית: הגדלה, לחיצה ימנית: הקטנה"
 area_cap = "רדיוס מרבי: {radius}"
 area_shift = "Shift + לחיצה: שינוי של {step}"
+area_heading = "אזור"
+filter_heading = "מסנן"
 priority = "עדיפות: {priority}"
 redstone = "רדסטון: {mode}"
 redstone_ignore = "מתעלם"
@@ -5825,7 +5832,7 @@ lore = ["לחיצה ימנית על בלוק מושכת ערימה", "מילוי
 
 [adapt.rift.ender_taglock]
 name = "תיוג אנדר"
-item_name = "פנינת אנדר מתויגת"
+item_name = "תיוג אנדר"
 target = "המטרה: {target}"
 throw = "לחיצה ימנית כדי לזרוק"
 description = "לחץ לחיצה שמאלית בהתגנבות על ישויות עם פנינת אנדר כדי לכרוך אותן, ואז זרוק את הפנינה המתויגת כדי להעביר רק את המטרה הזו. הזורק לעולם אינו משוגר."
@@ -6316,9 +6323,15 @@ contents = "מכיל {experience} ניסיון {skill}"
 use = "לחיצה ימנית כדי לקבל את הניסיון הזה"
 
 [adapt.snippets.effects]
-enabled = "אפקטי היכולות של Adapt גלויים לך כעת."
-disabled = "אפקטי היכולות של Adapt מוסתרים ממך כעת."
+enabled = "האפקטים האסתטיים של היכולות שלך מופעלים."
+disabled = "האפקטים האסתטיים של היכולות שלך כבויים."
+locked = "השרת קובע את האפקטים האסתטיים עבור כולם."
 invalid_state = "מצב לא חוקי. השתמש ב־enabled=true, ב־enabled=false, או השמט כדי להחליף מצב."
+
+[adapt.snippets.theme]
+dark = "ספר Adapt מוצג על נייר כהה."
+light = "ספר Adapt מוצג על נייר בהיר."
+locked = "השרת קובע את הנייר לכולם."
 
 [adapt.snippets.xp]
 inspired = "השראה! בונוס פעילות טרייה"
@@ -6690,15 +6703,15 @@ lore = ["מכל הנזק המיוחס מוחזר כבריאות", "בריאות 
 
 [adapt.tragoul.skeletal_servant]
 name = "משרת שלד"
-description = "התגנב ולחץ לחיצה ימנית עם עצמות כדי להקים משרתי שלד זמניים, משרת חי אחד לכל רמה! המשרתים מופיעים עם ציוד אקראי לפי הרמה, יורשים את שאר יתרונות ה־Tragoul שלך וצדים את המטרה שלך: מה שאתה מכה, או מה שהכה אותך אחרון. זימון בהגעה לתקרה ממחזר את המשרת הוותיק ביותר שלך. צורך עצמות בזימון, פחות ברמות גבוהות יותר."
-lore1 = "התגנבות + לחיצה ימנית עם עצמות ביד מזמנת משרת"
+description = "התכופף ולחץ קליק ימני עם עצמות כדי להקים משרתי שלד, משרת חי אחד לכל רמה! כל אחד מקבל את התפקיד של משבצת הציוד שלו: שומר עם חרב ומגן שנשאר לידך, קשת ששומר מרחק, או ברזרקר עם גרזן שמכה חזק ורודף רחוק. התכופף ולחץ קליק ימני על משרת עם עצם כדי להעביר את המשבצת שלו לתפקיד הבא. משרתים מחזיקים עד 2 דקות ומרמה 3 לעולם אינם פגים; זמן חיים מעבר ל-2 דקות הופך לנזק. הם יורשים את שאר יתרונות Tragoul שלך וצדים את המטרה שלך: את מה שאתה מכה, או את מה שהכה אותך אחרון. זימון במגבלה מחליף את המשרת הוותיק ביותר שלך. צורך עצמות בזימון, פחות ברמות גבוהות."
+lore1 = "התכופפות + קליק ימני עם עצמות לזימון; על משרת, מחליף את תפקידו"
 lore2 = "משך חיי המשרת"
 lore3 = "עצמות שנצרכות בכל זימון"
 lore4 = "זמן המתנה לזימון"
 lore5 = "מקסימום משרתים חיים"
-lore6 = "המשרתים מצטיידים לפי הרמה שלך, יורשים את יתרונות ה־Tragoul שלך וצדים כל מה שאתה מכה או מה שמכה אותך"
+lore6 = "נזק משרתים מזמן חיים מעבר ל-2 דקות"
 lore7 = "בריאות מרבית שאובדת לכל משרת חי"
-lore = ["התגנבות + לחיצה ימנית עם עצמות ביד מזמנת משרת", "משך חיי המשרת", "עצמות שנצרכות בכל זימון", "זמן המתנה לזימון", "מקסימום משרתים חיים", "המשרתים מצטיידים לפי הרמה שלך, יורשים את יתרונות ה־Tragoul שלך וצדים כל מה שאתה מכה או מה שמכה אותך", "בריאות מרבית שאובדת לכל משרת חי"]
+lore = ["התכופפות + קליק ימני עם עצמות לזימון; על משרת, מחליף את תפקידו", "משך חיי המשרת", "עצמות שנצרכות בכל זימון", "זמן המתנה לזימון", "מקסימום משרתים חיים", "נזק משרתים מזמן חיים מעבר ל-2 דקות", "בריאות מרבית שאובדת לכל משרת חי"]
 
 [adapt.tragoul.marrow_armor]
 name = "שריון מח עצם"
@@ -6900,7 +6913,9 @@ sound_to_play = "הצליל להשמעה"
 strength_of_the_boost = "מכפיל XP מצטבר מ־-0.99 עד 999"
 summon_a_particle_at_your_location_for_testing = "זימון חלקיק במיקום שלך לבדיקה!"
 target_player_defaults_to_you = "שחקן היעד, ברירת המחדל היא אתה"
-toggle_adapt_effect_visibility_for_yourself = "החלפת הנראות של אפקטי Adapt עבורך"
+toggle_aesthetic_effects = "הפעלה או כיבוי של האפקטים האסתטיים של היכולות שלך"
+theme = "הצג את ספר Adapt על נייר בהיר או כהה"
+theme_tone = "light או dark, השמט כדי להחליף"
 toggle_debug_mode_reveals_every_skill_and_adaptation_and_makes_learning_free_and_uncapped = "החלפת מצב ניפוי שגיאות: חושף כל מיומנות והסתגלות והופך את הלמידה לחינמית וללא הגבלה"
 toggle_verbose_mode = "החלפת מצב מפורט"
 top_results_to_print = "מספר התוצאות המובילות להדפסה"
@@ -7953,6 +7968,10 @@ off = "כבוי"
 on = "פעיל"
 quarter = "רבע מהמגבלה שהושגה"
 skill_enabled = "הסתגלויות המיומנות מופעלות"
+aesthetic_effects = "אפקטים אסתטיים"
+dark_mode = "מצב כהה"
+light = "בהיר"
+dark = "כהה"
 
 [adapt.ranged.preferences]
 all = "כל המותרים"
@@ -8286,6 +8305,14 @@ stance = "התנהגות המשרתים"
 targets = "סוגי מטרות מתאימים"
 undead = "אל-מתים בלבד"
 warm = "אדום עד צהוב"
+slot_1 = "משרת 1"
+slot_2 = "משרת 2"
+slot_3 = "משרת 3"
+slot_4 = "משרת 4"
+slot_5 = "משרת 5"
+guard = "שומר"
+bowman = "קשת"
+berserker = "ברזרקר"
 
 [adapt.unarmed.preferences]
 airborne_only = "דרוש מחיאה באוויר"
@@ -8576,7 +8603,11 @@ description = ["מספר המילישניות שבהן התראות רמת מי�
 
 [adapt.config.fields.core.progressionSoundsEnabled]
 label = "צלילי התקדמות מופעלים"
-description = ["משמיע צלילים הנגרמים מהתקדמות ברמת מיומנות וברמת מאסטר.", "השפעה: השבת כדי להשתיק את צלילי ההתקדמות מבלי להשתיק את צלילי המשחקיות של ההסתגלויות; effects.soundsEnabled והעדפת האפקטים של השחקן נשארים שערים גלובליים נוספים."]
+description = ["משמיע צלילים הנגרמים מהתקדמות ברמת מיומנות וברמת מאסטר ומלמידת הסתגלויות.", "השפעה: השבת כדי להשתיק את צלילי ההתקדמות מבלי להשתיק את צלילי המשחקיות של ההסתגלויות; העדפת האפקטים האסתטיים של השחקן משתיקה אותם גם עבור אותו שחקן."]
+
+[adapt.config.fields.core.progressionParticlesEnabled]
+label = "חלקיקי התקדמות מופעלים"
+description = ["מצייר את החלקיקים של עליות רמה במיומנויות ושל למידת הסתגלויות.", "השפעה: השבת כדי שעליות רמה ולמידה יהיו ללא חלקיקים; הפיצוץ קטן בכל מקרה, והעדפת האפקטים האסתטיים של השחקן מסתירה אותו גם כן."]
 
 [adapt.config.fields.core.unlearnAllButton]
 label = "כפתור ביטול למידת הכול"
@@ -8614,17 +8645,49 @@ description = ["שם המיומנות ברישום אל שמות ההסתגלו�
 label = "הצג מיומנויות לא פעילות"
 description = ["מציג באפור בעמוד המיומנויות מיומנויות שהשחקן עוד לא התחיל, ואת המקומות של מיומנויות שמוזגו למוטציה.", "השפעה: false מסתיר אותן בעמוד הלקוח המקורי ובממשק המיומנויות, והמיומנויות הנותרות מצטופפות באותו סדר."]
 
+[adapt.config.fields.core.gui.darkModePreference]
+label = "העדפת מצב כהה"
+description = ["ערך ברירת המחדל והבחירות המותרות של העדפת המצב הכהה של השחקן: LIGHT או DARK.", "השפעה: DARK מצייר את הספר על נייר כהה במסכים וב-HUD של מוד הלקוח ובדפים וב-HUD הפינתי של חבילת המשאבים. תפריטי תיבות שומרים על מראה הלקוח. כאשר playerEditable הוא false, כל שחקן נשאר על defaultValue."]
+
+[adapt.config.fields.core.gui.darkModePreference.playerEditable]
+label = "ניתן לעריכה על ידי השחקן"
+description = ["מאפשר לשחקנים לבחור ערך מותר שנפתח.", "השפעה: הערך false כופה את ברירת המחדל של השרת בלי למחוק בחירות שמורות של שחקנים."]
+
+[adapt.config.fields.core.gui.darkModePreference.defaultValue]
+label = "ערך ברירת מחדל"
+description = ["ערך ברירת המחדל של ההעדפה, לפי השם הרשום שלה באותיות גדולות.", "השפעה: חל כשההעדפה נעולה או כשבחירה שמורה אינה זמינה; דרישות הרמה עדיין חלות."]
+
+[adapt.config.fields.core.gui.darkModePreference.allowedValues]
+label = "ערכים מותרים"
+description = ["ערכי ההעדפה שהשרת מתיר.", "השפעה: ניתן לבחור רק ערכים שברשימה; ערך ברירת המחדל חייב להיכלל בה."]
+
 [adapt.config.fields.core.effects]
 label = "אפקטים"
 description = ["קובע את האפקטים במקטע core.effects."]
 
-[adapt.config.fields.core.effects.particlesEnabled]
-label = "חלקיקים מופעלים"
-description = ["קובע אם חלקיקים מופעלים במקטע core.effects.particlesEnabled."]
+[adapt.config.fields.core.effects.aestheticParticles]
+label = "חלקיקים אסתטיים"
+description = ["מצייר את החלקיקים האסתטיים של מיומנויות והסתגלויות: שובלים, ניצוצות, הילות ופיצוצי חגיגה.", "השפעה: הערך false מסתיר אותם מכולם. חלקיקים תפקודיים כמו פינגים, סמני טווח ואותות אזהרה מוקדמת מוצגים תמיד. ניתן לטעינה חמה."]
 
-[adapt.config.fields.core.effects.soundsEnabled]
-label = "צלילים מופעלים"
-description = ["קובע אם צלילים מופעלים במקטע core.effects.soundsEnabled."]
+[adapt.config.fields.core.effects.aestheticSounds]
+label = "צלילים אסתטיים"
+description = ["משמיע את הצלילים האסתטיים של מיומנויות והסתגלויות, ואת צלילי הלחיצה בתפריטים.", "השפעה: הערך false משתיק אותם לכולם. צלילים תפקודיים כמו אזהרות ואותות מוכנות מושמעים תמיד. ניתן לטעינה חמה."]
+
+[adapt.config.fields.core.effects.aestheticPreference]
+label = "העדפת אפקטים אסתטיים"
+description = ["ערך ברירת המחדל והבחירות המותרות של העדפת האפקטים האסתטיים של השחקן.", "השפעה: כשההעדפה כבויה, החלקיקים והצלילים האסתטיים של המיומנויות וההסתגלויות של אותו שחקן עצמו, כולל עליות רמה, אינם נשלחים לאף אחד. כאשר playerEditable הוא false, כל שחקן נשאר על defaultValue."]
+
+[adapt.config.fields.core.effects.aestheticPreference.playerEditable]
+label = "ניתן לעריכה על ידי השחקן"
+description = ["מאפשר לשחקנים לבחור ערך מותר שנפתח.", "השפעה: הערך false כופה את ברירת המחדל של השרת בלי למחוק בחירות שמורות של שחקנים."]
+
+[adapt.config.fields.core.effects.aestheticPreference.defaultValue]
+label = "ערך ברירת מחדל"
+description = ["ערך ברירת המחדל של ההעדפה, לפי השם הרשום שלה באותיות גדולות.", "השפעה: חל כשההעדפה נעולה או כשבחירה שמורה אינה זמינה; דרישות הרמה עדיין חלות."]
+
+[adapt.config.fields.core.effects.aestheticPreference.allowedValues]
+label = "ערכים מותרים"
+description = ["ערכי ההעדפה שהשרת מתיר.", "השפעה: ניתן לבחור רק ערכים שברשימה; ערך ברירת המחדל חייב להיכלל בה."]
 
 [adapt.config.fields.core.effects.adaptationParticleOverrides]
 label = "עקיפות חלקיקי הסתגלויות"
@@ -32462,10 +32525,6 @@ description = ["מחליף את המשרת החי הוותיק ביותר בעת
 label = "מילישניות חלון איום של שחקן"
 description = ["חלון במילישניות שבמהלכו הישות שהבעלים פגע בה או נפגע ממנה לאחרונה נשארת מטרת העדיפות של הלהקה.", "השפעה: ערכים גבוהים יותר שומרים משרתים בציד המטרה המסומנת זמן רב יותר אחרי אירוע הקרב האחרון."]
 
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.gearChancePerPiece]
-label = "סיכוי ציוד לכל חלק"
-description = ["הסיכוי שכל חלק שריון ילבש על משרת שזה עתה זומן.", "השפעה: ערכים גבוהים יותר מייצרים משרתים משוריינים יותר."]
-
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceBase]
 label = "בסיס סיכוי כישוף"
 description = ["הסיכוי הבסיסי שחלק לבוש יקבל כישוף בדרגות ציוד בינוניות.", "השפעה: ערכים גבוהים יותר מכשפים ציוד של משרתים לעתים קרובות יותר לפני קנה המידה של הרמה."]
@@ -32473,10 +32532,6 @@ description = ["הסיכוי הבסיסי שחלק לבוש יקבל כישוף 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceFactor]
 label = "מקדם סיכוי כישוף"
 description = ["סיכוי כישוף נוסף הניתן ברמה המרבית.", "השפעה: ערכים גבוהים יותר גורמים למשרתים ברמה גבוהה להופיע עם ציוד מכושף לעתים קרובות יותר."]
-
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowChance]
-label = "סיכוי קשת"
-description = ["הסיכוי שמשרת יופיע עם קשת במקום חרב.", "השפעה: ערכים גבוהים יותר מייצרים יותר משרתי טווח."]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthBonusPerLevel]
 label = "בונוס חיים לכל רמה"
@@ -32525,6 +32580,78 @@ description = ["החלק שנוסף לחיי המשרת לכל רמת מיומנ
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.golemancyDurationBonusMax]
 label = "בונוס משך מרבי של כישוף גולמים"
 description = ["חיי המשרת הנוספים המרביים שרמות מיומנות כישוף גולמים יכולות להוסיף, כחלק. 0.5 הוא 50% יותר.", "השפעה: ערכים גבוהים יותר מעלים את תקרת החיים למכשפי גולמים ברמה גבוהה."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.lifetimeCeilingTicks]
+label = "תקרת זמן חיים בטיקים"
+description = ["הזמן הארוך ביותר שמשרת מחזיק בטיקים; 2400 הם 2 דקות. זמן חיים שניתן מעבר לכך אינו מתווסף כזמן אלא הופך לנזק נוסף של המשרת.", "השפעה: ערכים גבוהים יותר מאריכים את חיי המשרתים המוגבלים בזמן לפני שזמן נוסף הופך לנזק."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.permanentAtLevel]
+label = "קבוע מרמה"
+description = ["רמת ההתאמה שממנה משרתים מזומנים לעולם אינם פגים; 0 משאיר כל משרת מוגבל בזמן.", "השפעה: ערכים נמוכים יותר הופכים משרתים לקבועים מוקדם יותר."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.damageBonusPerExtraTenSeconds]
+label = "בונוס נזק לכל 10 שניות נוספות"
+description = ["נזק נוסף של משרת לכל 10 שניות של זמן חיים מעבר לתקרה, כשבר. 0.015 הוא 1.5% יותר נזק לכל 10 שניות.", "השפעה: ערכים גבוהים יותר גורמים לרמות ולזמן חיים של Golemancy מעבר לתקרה להכות חזק יותר."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardHealthMultiplier]
+label = "שומר: מכפיל בריאות"
+description = ["בריאות מרבית של שומר כמכפלה של זו של משרת רגיל.", "השפעה: ערכים גבוהים יותר מקשים להרוג שומרי חרב ומגן."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardDamageMultiplier]
+label = "שומר: מכפיל נזק"
+description = ["נזק תגרה של שומר כמכפלה של זה של משרת רגיל.", "השפעה: ערכים גבוהים יותר גורמים לשומרים להכות חזק יותר."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardArmorChance]
+label = "שומר: סיכוי שריון"
+description = ["הסיכוי שכל משבצת שריון של שומר חדש תחזיק פריט, 0-1.", "השפעה: ערכים גבוהים יותר משרינים שומרים בכבדות רבה יותר."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardFrontBlockFraction]
+label = "שומר: חלק חסימה מלפנים"
+description = ["החלק של מכה מתוך 60 מעלות מול השומר שהמגן שלו עוצר, 0-1.", "השפעה: ערכים גבוהים יותר גורמים לשומרים לספוג טוב יותר התקפות שהם מולן."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardLeashRadius]
+label = "שומר: רדיוס רצועה"
+description = ["מספר הבלוקים ששומר רשאי להתרחק מבעליו לפני שהוא עוזב את מטרתו וחוזר; 0 מניח לשומרים לשוטט.", "השפעה: ערכים נמוכים יותר משאירים שומרים קרובים יותר לבעליהם."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanHealthMultiplier]
+label = "קשת: מכפיל בריאות"
+description = ["בריאות מרבית של קשת כמכפלה של זו של משרת רגיל.", "השפעה: ערכים גבוהים יותר מקשים להרוג קשתים."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArrowDamageMultiplier]
+label = "קשת: מכפיל נזק חצים"
+description = ["נזק החצים של קשת כמכפלה של זה של משרת קשת רגיל.", "השפעה: ערכים גבוהים יותר גורמים לקשתים לירות חזק יותר."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArmorChance]
+label = "קשת: סיכוי שריון"
+description = ["הסיכוי שכל משבצת שריון של קשת חדש תחזיק פריט, 0-1.", "השפעה: ערכים גבוהים יותר משרינים קשתים בכבדות רבה יותר."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanRetreatDistance]
+label = "קשת: מרחק נסיגה"
+description = ["מספר הבלוקים שבתוכם קשת נסוג ממטרתו; 0 משאיר קשתים במקומם.", "השפעה: ערכים גבוהים יותר גורמים לקשתים לשמור יותר מרחק."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerHealthMultiplier]
+label = "ברזרקר: מכפיל בריאות"
+description = ["בריאות מרבית של ברזרקר כמכפלה של זו של משרת רגיל.", "השפעה: ערכים גבוהים יותר מקשים להרוג ברזרקרים."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerDamageMultiplier]
+label = "ברזרקר: מכפיל נזק"
+description = ["נזק תגרה של ברזרקר כמכפלה של זה של משרת רגיל, בנוסף לנזק הגבוה של הגרזן עצמו.", "השפעה: ערכים גבוהים יותר גורמים לברזרקרים להכות חזק יותר."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerArmorChance]
+label = "ברזרקר: סיכוי שריון"
+description = ["הסיכוי שכל משבצת שריון של ברזרקר חדש תחזיק פריט, 0-1.", "השפעה: ערכים גבוהים יותר משרינים ברזרקרים בכבדות רבה יותר."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerSpeedMultiplier]
+label = "ברזרקר: מכפיל מהירות"
+description = ["מהירות התנועה של ברזרקר כמכפלה של זו של שלד רגיל.", "השפעה: ערכים גבוהים יותר מקרבים ברזרקרים מהר יותר."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerChaseMultiplier]
+label = "ברזרקר: מכפיל רדיפה"
+description = ["רדיוס החיפוש וטווח המעקב של ברזרקר כמכפלה של אלה של משרת רגיל, והחיפוש עדיין מוגבל ל-24 בלוקים.", "השפעה: ערכים גבוהים יותר גורמים לברזרקרים לרדוף אחרי מטרות רחוק יותר."]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerFollowUpFraction]
+label = "ברזרקר: חלק מכת המשך"
+description = ["החלק של מכת ברזרקר שפגעה שמכה שוב חצי הנפה מאוחר יותר, 0-1; 0 מבטל את המכה השנייה.", "השפעה: ערכים גבוהים יותר מעלים את הנזק לשנייה של ברזרקרים."]
 
 [adapt.config.fields.adaptations.tragoul.soul_siphon.playerPreferences]
 label = "העדפות שחקן"
@@ -35521,6 +35648,8 @@ untrackable = "אי אפשר לעקוב"
 hungry = "רעב מדי"
 empty = "עדיין אין מעקב"
 menu = "מינים נעקבים"
+tracked = "במעקב"
+track = "עקוב"
 
 [adapt.upgrade.tragoul.crimson_tide]
 name = "גאות ארגמן"
@@ -35657,6 +35786,7 @@ waystones_full = "כל {max} אבני הדרך הוצבו"
 remove = "הסר"
 harvests_here = "היבולים מגיעים לכאן"
 harvests_ender = "היבולים הולכים לתיבת האנדר שלך"
+here_short = "כאן"
 
 [adapt.tool.rift.eye]
 name = "עין קרע"
@@ -35897,10 +36027,13 @@ name = "ספר רוני"
 
 [adapt.tool.crafting.artisans_ledger]
 name = "פנקס האומן"
-filled = "{pages} דפים מלאים"
 empty = "דף ריק"
 missing = "חסר: {items}"
 unknown = "אין מתכון שאתה יכול לייצר"
+
+[adapt.tool.crafting.artisans_ledger.filled]
+one = "{pages} דף מלא"
+other = "{pages} דפים מלאים"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "יד מיסטית"
@@ -36024,6 +36157,9 @@ waypoints_full = "נקודות הציון מלאות ({max})"
 pins_full = "הנעיצות מלאות ({max})"
 make_waystone = "צור אבן דרך"
 remove_waystone = "הסר אבן דרך"
+section_waypoints = "נקודות ציון"
+section_structures = "מבנים"
+section_biomes = "ביומים"
 
 [adapt.upgrade.taming.alpha]
 name = "אלפא"
@@ -36064,6 +36200,8 @@ role_guard_owner = "שמירה עליך"
 role_guard_spot = "שמירה על המקום הזה"
 role_fetch = "הבאה"
 cannot_build = "אינך יכול לבנות כאן"
+pets = "חיות מחמד"
+next_order = "הפקודה הבאה"
 
 [adapt.upgrade.golemancy.grand_overseer]
 name = "המשגיח העליון"
@@ -36352,7 +36490,7 @@ settings = "הגדרות"
 reset = "איפוס"
 tools = "כלים"
 mutate = "מוטציה"
-unmutate = "פיצול"
+unmutate = "ביטול מוטציה"
 skill_switch = "הסתגלויות המיומנות מופעלות"
 on = "פועל"
 off = "כבוי"
@@ -36372,7 +36510,7 @@ gained = "הושג"
 lost = "אבד"
 confirm_learn = "אישור למידה"
 confirm_reset = "אישור איפוס"
-confirm_split = "אישור פיצול"
+confirm_unmutate = "אישור ביטול המוטציה"
 confirm_mutate = "אישור מוטציה"
 get_book = "קבל את תפריטי הספר"
 

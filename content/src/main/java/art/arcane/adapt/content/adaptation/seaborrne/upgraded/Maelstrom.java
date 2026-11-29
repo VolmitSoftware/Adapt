@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.seaborrne.upgraded;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -57,8 +58,8 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
     }
 
     @Override
-    public void returning(Loc tridentLocation) {
-      fx(tridentLocation, FxPriority.TRAIL).particle(Particles.BUBBLE, 3, 0D, 0D, 0D, 0.1D, 0.02D);
+    public void returning(PlayerRef thrower, Loc tridentLocation) {
+      fx(tridentLocation, FxPriority.TRAIL, FxKind.AESTHETIC, thrower).particle(Particles.BUBBLE, 3, 0D, 0D, 0D, 0.1D, 0.02D);
     }
   });
 
@@ -93,7 +94,7 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
     }
 
     Vec3 direction = SeaborneJet.launch(player, getJetForce(level), getConfig().hungerCost);
-    fx(player.location().add(0D, 0.5D, 0D), FxPriority.GAMEPLAY)
+    fx(player.location().add(0D, 0.5D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .trail(Particles.BUBBLE, -direction.x(), -direction.y(), -direction.z(), 1.6D, 12);
     addStat(player, "seaborne.maelstrom.jets", 1);
     cue(player, MutationCue.BOON);
@@ -124,7 +125,7 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
     if (wasSwimming) {
       SeaborneSurge.keepSwimming(player);
     }
-    fx(player.location().add(0D, 1.0D, 0D), FxPriority.GAMEPLAY)
+    fx(player.location().add(0D, 1.0D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .trail(Particles.SPLASH, direction.x(), direction.y(), direction.z(), 2.0D, 14);
     addStat(player, "seaborne.maelstrom.surges", 1);
     cue(player, MutationCue.BOON);
@@ -138,7 +139,7 @@ public class Maelstrom extends SkillUpgrade<Maelstrom.Config> {
     }
 
     SeaborneTridents.strike(e, getTridentBonus(hit.level()));
-    fx(e.entity().location().add(0D, 1.0D, 0D), FxPriority.COMBAT).particle(Particles.CRIT, 10, 0D, 0D, 0D, 0.4D, 0.1D);
+    fx(e.entity().location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, hit.attacker()).particle(Particles.CRIT, 10, 0D, 0D, 0D, 0.4D, 0.1D);
     if (hit.trident() != null) {
       SeaborneTridents.release(hit.trident());
     }

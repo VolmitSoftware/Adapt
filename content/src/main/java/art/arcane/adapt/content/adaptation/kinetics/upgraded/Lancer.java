@@ -117,7 +117,7 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
     if (pinCooldowns.isReady(target.uuid(), cooldownMillis)) {
       pinCooldowns.mark(target.uuid());
       int ticks = getPinTicks(level);
-      pin.pin(target, ticks, getPinTier(level));
+      pin.pin(p, target, ticks, getPinTier(level));
       LingeringSound lingering = linger(target);
       AdaptApi.scheduler().runEntity(target, lingering::stop, ticks);
     }

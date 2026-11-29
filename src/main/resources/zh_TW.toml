@@ -4475,7 +4475,11 @@ channels_clear = "清除頻道"
 back = "返回"
 take = "點擊取出"
 more_carried = "還有{count}個"
-stats = "統計"
+cores = "核心"
+runes = "符文"
+carried = "攜帶的物品"
+equipment = "裝備"
+carried_count = "攜帶：{count}"
 kills = "擊殺：{value}"
 damage = "造成傷害：{value}"
 tasks = "完成任務：{value}"
@@ -4629,6 +4633,7 @@ refused_aspect = "{aspect}符文不適合骨之格柵"
 duplicate = "你的骨之格柵已有{aspect}符文"
 no_slot = "你的骨之格柵沒有空槽"
 time_left = "剩餘{seconds}秒"
+no_expiry = "永不過期"
 
 [adapt.golemancy.guardian_core]
 name = "守護者核心"
@@ -4927,6 +4932,8 @@ area = "{axis}範圍：{min} 至 {max}"
 area_lore = "左鍵擴大，右鍵縮小"
 area_cap = "最大半徑：{radius}"
 area_shift = "Shift 點擊：每次變更 {step}"
+area_heading = "範圍"
+filter_heading = "過濾"
 priority = "優先級：{priority}"
 redstone = "紅石：{mode}"
 redstone_ignore = "忽略"
@@ -5825,7 +5832,7 @@ lore = ["右鍵點擊方塊以取出物品堆", "建築時自動從終界箱補�
 
 [adapt.rift.ender_taglock]
 name = "終界標記鎖"
-item_name = "目標鎖定終界珍珠"
+item_name = "終界標記鎖"
 target = "目標：{target}"
 throw = "右鍵投擲"
 description = "手持終界珍珠潛行並左鍵點擊實體以綁定它們，然後投擲已標記的珍珠，只會移動該目標。投擲者本身永遠不會被傳送。"
@@ -6316,9 +6323,15 @@ contents = "包含 {experience} 點 {skill} 經驗"
 use = "右鍵點擊以獲得此經驗"
 
 [adapt.snippets.effects]
-enabled = "你現在可以看見 Adapt 能力效果。"
-disabled = "已對你隱藏 Adapt 能力效果。"
+enabled = "你的能力裝飾效果已開啟。"
+disabled = "你的能力裝飾效果已關閉。"
+locked = "伺服器為所有人統一設定裝飾效果。"
 invalid_state = "無效的狀態。請使用 enabled=true、enabled=false，或省略以切換。"
+
+[adapt.snippets.theme]
+dark = "Adapt 之書現在使用深色紙張。"
+light = "Adapt 之書現在使用淺色紙張。"
+locked = "伺服器為所有人設定紙張。"
 
 [adapt.snippets.xp]
 inspired = "靈感湧現！新活動加成"
@@ -6690,15 +6703,15 @@ lore = ["所有歸屬傷害中轉為生命值的比例", "每秒恢復的最大�
 
 [adapt.tragoul.skeletal_servant]
 name = "骸骨僕從"
-description = "手持骨頭潛行並右鍵點擊，即可召喚暫時的骸骨僕從，每級可存在一名僕從！僕從會帶著隨等級提升的隨機裝備生成，繼承你的其他 TragOul 能力，並追獵你標記的目標：你攻擊的對象，或最後攻擊你的對象。達到上限時召喚會回收你最舊的僕從。召喚時會消耗骨頭，等級越高消耗越少。"
-lore1 = "手持骨頭潛行 + 右鍵點擊以召喚僕從"
+description = "潛行並手持骨頭右鍵，喚起骷髏僕從，每級可同時存在一名！每名僕從擔任其裝備欄位的角色：留在你身邊的劍盾衛士、保持距離的弓手，或是重擊並遠追的持斧狂戰士。潛行並手持骨頭右鍵點擊僕從，可將其欄位切換為下一個角色。僕從最多存在 2 分鐘，從 3 級起永不消散；超過 2 分鐘的存在時間改為轉化為傷害。它們繼承你的其他 Tragoul 效果，並獵殺你的標記目標：你攻擊的對象，或最後攻擊你的對象。達到上限時召喚會替換最早的僕從。召喚時消耗骨頭，等級越高消耗越少。"
+lore1 = "潛行 + 手持骨頭右鍵召喚；對僕從使用則切換其角色"
 lore2 = "僕從存在時間"
 lore3 = "每次召喚消耗的骨頭"
 lore4 = "召喚冷卻時間"
 lore5 = "最大存活僕從數"
-lore6 = "僕從的裝備隨你的等級提升，繼承你的 TragOul 能力，並追獵你攻擊或攻擊你的對象"
+lore6 = "超過 2 分鐘的存在時間帶來的僕從傷害"
 lore7 = "每名存活僕從減少的最大生命值"
-lore = ["手持骨頭潛行 + 右鍵點擊以召喚僕從", "僕從存在時間", "每次召喚消耗的骨頭", "召喚冷卻時間", "最大存活僕從數", "僕從的裝備隨你的等級提升，繼承你的 TragOul 能力，並追獵你攻擊或攻擊你的對象", "每名存活僕從減少的最大生命值"]
+lore = ["潛行 + 手持骨頭右鍵召喚；對僕從使用則切換其角色", "僕從存在時間", "每次召喚消耗的骨頭", "召喚冷卻時間", "最大存活僕從數", "超過 2 分鐘的存在時間帶來的僕從傷害", "每名存活僕從減少的最大生命值"]
 
 [adapt.tragoul.marrow_armor]
 name = "骨髓護甲"
@@ -6900,7 +6913,9 @@ sound_to_play = "要播放的聲音"
 strength_of_the_boost = "加算的 XP 倍率，範圍 -0.99 到 999"
 summon_a_particle_at_your_location_for_testing = "在你的位置生成粒子以進行測試！"
 target_player_defaults_to_you = "目標玩家，預設為你"
-toggle_adapt_effect_visibility_for_yourself = "切換你自己的 Adapt 效果可見度"
+toggle_aesthetic_effects = "開啟或關閉你的能力裝飾效果"
+theme = "以淺色或深色紙張顯示 Adapt 之書"
+theme_tone = "light 或 dark，省略則切換"
 toggle_debug_mode_reveals_every_skill_and_adaptation_and_makes_learning_free_and_uncapped = "切換除錯模式：顯示所有技能與適應項，並讓學習免費且無上限"
 toggle_verbose_mode = "切換詳細模式"
 top_results_to_print = "要輸出的前幾名結果"
@@ -7953,6 +7968,10 @@ off = "關閉"
 on = "開啟"
 quarter = "四分之一的已獲得上限"
 skill_enabled = "已啟用技能的適應項"
+aesthetic_effects = "裝飾效果"
+dark_mode = "深色模式"
+light = "淺色"
+dark = "深色"
 
 [adapt.ranged.preferences]
 all = "所有允許的投射物"
@@ -8286,6 +8305,14 @@ stance = "僕從行為"
 targets = "適用目標類型"
 undead = "僅不死生物"
 warm = "紅到黃"
+slot_1 = "僕從 1"
+slot_2 = "僕從 2"
+slot_3 = "僕從 3"
+slot_4 = "僕從 4"
+slot_5 = "僕從 5"
+guard = "衛士"
+bowman = "弓手"
+berserker = "狂戰士"
 
 [adapt.unarmed.preferences]
 airborne_only = "需要在空中拍擊"
@@ -8576,7 +8603,11 @@ description = ["技能等級與大師等級通知在動作列上維持顯示的�
 
 [adapt.config.fields.core.progressionSoundsEnabled]
 label = "啟用進度音效"
-description = ["播放技能等級與大師等級進度所觸發的音效。", "效果：停用後可靜音進度音效而不影響適應項的玩法音效；effects.soundsEnabled 與玩家的效果偏好仍是額外的全域開關。"]
+description = ["播放技能等級與大師等級進度以及學習適應項所觸發的音效。", "效果：停用後可靜音進度音效而不影響適應項的玩法音效；玩家的裝飾效果偏好也會為該玩家靜音這些音效。"]
+
+[adapt.config.fields.core.progressionParticlesEnabled]
+label = "啟用進度粒子"
+description = ["繪製技能升級與學習適應項時的粒子。", "效果：停用後升級與學習時不顯示粒子；該爆發本身很小，玩家的裝飾效果偏好也會將其隱藏。"]
 
 [adapt.config.fields.core.unlearnAllButton]
 label = "全部取消學習按鈕"
@@ -8614,17 +8645,49 @@ description = ["技能註冊名稱對應至該技能依序排列的適應項註�
 label = "顯示未啟用的技能"
 description = ["在技能頁面以灰色顯示玩家尚未開始的技能，以及已併入突變的技能欄位。", "效果：設為 false 時，會在用戶端原生頁面和技能 GUI 中隱藏它們，其餘技能依相同順序補齊空位。"]
 
+[adapt.config.fields.core.gui.darkModePreference]
+label = "深色模式偏好"
+description = ["玩家深色模式偏好的預設值與允許的選項：LIGHT 或 DARK。", "效果：DARK 會在客戶端模組的畫面與 HUD、資源包的頁面與角落 HUD 中以深色紙張繪製書本。箱子選單保留客戶端的外觀。playerEditable 為 false 時，所有玩家都固定為 defaultValue。"]
+
+[adapt.config.fields.core.gui.darkModePreference.playerEditable]
+label = "玩家可編輯"
+description = ["允許玩家選擇已解鎖的允許值。", "效果：設為 false 時強制使用伺服器預設值，但不會刪除玩家已儲存的選擇。"]
+
+[adapt.config.fields.core.gui.darkModePreference.defaultValue]
+label = "預設值"
+description = ["偏好的預設值，使用其註冊的大寫名稱。", "效果：在鎖定時或已儲存的選擇無法使用時套用；等級需求仍然適用。"]
+
+[adapt.config.fields.core.gui.darkModePreference.allowedValues]
+label = "允許的值"
+description = ["伺服器允許的偏好值。", "效果：只能選擇列出的值；必須包含預設值。"]
+
 [adapt.config.fields.core.effects]
 label = "效果"
 description = ["控制 core.effects 區段中的效果。"]
 
-[adapt.config.fields.core.effects.particlesEnabled]
-label = "啟用粒子"
-description = ["控制 core.effects.particlesEnabled 區段中的啟用粒子。"]
+[adapt.config.fields.core.effects.aestheticParticles]
+label = "裝飾粒子"
+description = ["繪製技能與適應項的裝飾粒子：拖尾、閃光、光環與慶祝爆發。", "效果：設為 false 時對所有人隱藏。ping 提示、範圍標記與預警提示等功能性粒子一律顯示。可熱重載。"]
 
-[adapt.config.fields.core.effects.soundsEnabled]
-label = "啟用音效"
-description = ["控制 core.effects.soundsEnabled 區段中的啟用音效。"]
+[adapt.config.fields.core.effects.aestheticSounds]
+label = "裝飾音效"
+description = ["播放技能與適應項的裝飾音效，以及選單點擊音效。", "效果：設為 false 時對所有人靜音。警告與就緒提示等功能性音效一律播放。可熱重載。"]
+
+[adapt.config.fields.core.effects.aestheticPreference]
+label = "裝飾效果偏好"
+description = ["玩家裝飾效果偏好的預設值與允許的選項。", "效果：偏好關閉時，該玩家自身技能與適應項的裝飾粒子與音效（包含升級）不會傳送給任何人。playerEditable 為 false 時，所有玩家都固定為 defaultValue。"]
+
+[adapt.config.fields.core.effects.aestheticPreference.playerEditable]
+label = "玩家可編輯"
+description = ["允許玩家選擇已解鎖的允許值。", "效果：設為 false 時強制使用伺服器預設值，但不會刪除玩家已儲存的選擇。"]
+
+[adapt.config.fields.core.effects.aestheticPreference.defaultValue]
+label = "預設值"
+description = ["偏好的預設值，使用其註冊的大寫名稱。", "效果：在鎖定時或已儲存的選擇無法使用時套用；等級需求仍然適用。"]
+
+[adapt.config.fields.core.effects.aestheticPreference.allowedValues]
+label = "允許的值"
+description = ["伺服器允許的偏好值。", "效果：只能選擇列出的值；必須包含預設值。"]
 
 [adapt.config.fields.core.effects.adaptationParticleOverrides]
 label = "適應項粒子覆寫"
@@ -32462,10 +32525,6 @@ description = ["在上限時召喚會取代最舊的存活僕從。", "效果：
 label = "玩家威脅窗口毫秒數"
 description = ["擁有者最後攻擊或被攻擊的實體維持為隊伍優先目標的時間窗口（毫秒）。", "效果：數值越高，最後一次戰鬥事件後僕從追獵標記目標越久。"]
 
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.gearChancePerPiece]
-label = "每件裝備機率"
-description = ["新召喚的僕從每件護甲被裝備的機率。", "效果：數值越高，僕從護甲越重。"]
-
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceBase]
 label = "附魔機率基礎值"
 description = ["中階裝備時已裝備部件獲得附魔的基礎機率。", "效果：數值越高，等級縮放前僕從裝備越常被附魔。"]
@@ -32473,10 +32532,6 @@ description = ["中階裝備時已裝備部件獲得附魔的基礎機率。", "
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.enchantChanceFactor]
 label = "附魔機率係數"
 description = ["最高等級時給予的額外附魔機率。", "效果：數值越高，高等級僕從越常帶著附魔裝備生成。"]
-
-[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowChance]
-label = "弓機率"
-description = ["僕從生成時持弓而非劍的機率。", "效果：數值越高，遠程僕從越多。"]
 
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.healthBonusPerLevel]
 label = "每級生命加成"
@@ -32525,6 +32580,78 @@ description = ["每個魔像術技能等級增加的僕從存在時間比例。0
 [adapt.config.fields.adaptations.tragoul.skeletal_servant.golemancyDurationBonusMax]
 label = "魔像術持續時間加成最大值"
 description = ["魔像術技能等級最多可增加的額外僕從存在時間，以比例表示。0.5 代表延長 50%。", "效果：數值越高，高等級魔像師的存在時間上限越高。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.lifetimeCeilingTicks]
+label = "存在時間上限（刻）"
+description = ["僕從存在的最長時間（刻）；2400 為 2 分鐘。超出部分不會作為時間累加，而是轉化為僕從的額外傷害。", "效果：數值越高，限時僕從在額外時間轉為傷害前存在越久。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.permanentAtLevel]
+label = "永久化等級"
+description = ["召喚的僕從從此適應等級起永不消散；0 讓所有僕從保持限時。", "效果：數值越低，僕從越早變為永久。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.damageBonusPerExtraTenSeconds]
+label = "每額外 10 秒傷害加成"
+description = ["超出上限的存在時間每 10 秒給予的僕從額外傷害，以比例表示。0.015 即每 10 秒傷害提高 1.5%。", "效果：數值越高，超出上限的等級與 Golemancy 存在時間帶來的傷害越高。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardHealthMultiplier]
+label = "衛士：生命倍率"
+description = ["衛士最大生命值相對普通僕從的倍數。", "效果：數值越高，劍盾衛士越難被擊殺。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardDamageMultiplier]
+label = "衛士：傷害倍率"
+description = ["衛士近戰傷害相對普通僕從的倍數。", "效果：數值越高，衛士打得越重。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardArmorChance]
+label = "衛士：盔甲機率"
+description = ["新衛士每個盔甲欄位獲得裝備的機率，0-1。", "效果：數值越高，衛士盔甲越重。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardFrontBlockFraction]
+label = "衛士：正面格擋比例"
+description = ["衛士正前方 60 度內受到的攻擊中被盾牌擋下的比例，0-1。", "效果：數值越高，衛士越能承受正面攻擊。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.guardLeashRadius]
+label = "衛士：牽引半徑"
+description = ["衛士在放棄目標並返回前可離開主人的方塊數；0 讓衛士自由行動。", "效果：數值越低，衛士越貼近主人。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanHealthMultiplier]
+label = "弓手：生命倍率"
+description = ["弓手最大生命值相對普通僕從的倍數。", "效果：數值越高，弓手越難被擊殺。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArrowDamageMultiplier]
+label = "弓手：箭矢傷害倍率"
+description = ["弓手箭矢傷害相對普通持弓僕從的倍數。", "效果：數值越高，弓手射得越重。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanArmorChance]
+label = "弓手：盔甲機率"
+description = ["新弓手每個盔甲欄位獲得裝備的機率，0-1。", "效果：數值越高，弓手盔甲越重。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.bowmanRetreatDistance]
+label = "弓手：後撤距離"
+description = ["目標進入此方塊距離內時弓手會後撤；0 讓弓手原地不動。", "效果：數值越高，弓手保持的距離越遠。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerHealthMultiplier]
+label = "狂戰士：生命倍率"
+description = ["狂戰士最大生命值相對普通僕從的倍數。", "效果：數值越高，狂戰士越難被擊殺。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerDamageMultiplier]
+label = "狂戰士：傷害倍率"
+description = ["狂戰士近戰傷害相對普通僕從的倍數，疊加在斧頭本身更高的傷害之上。", "效果：數值越高，狂戰士打得越重。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerArmorChance]
+label = "狂戰士：盔甲機率"
+description = ["新狂戰士每個盔甲欄位獲得裝備的機率，0-1。", "效果：數值越高，狂戰士盔甲越重。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerSpeedMultiplier]
+label = "狂戰士：速度倍率"
+description = ["狂戰士移動速度相對普通骷髏的倍數。", "效果：數值越高，狂戰士逼近越快。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerChaseMultiplier]
+label = "狂戰士：追擊倍率"
+description = ["狂戰士搜尋半徑與跟隨距離相對普通僕從的倍數，搜尋仍上限 24 格。", "效果：數值越高，狂戰士追擊目標越遠。"]
+
+[adapt.config.fields.adaptations.tragoul.skeletal_servant.berserkerFollowUpFraction]
+label = "狂戰士：追擊打擊比例"
+description = ["狂戰士命中攻擊中在半次揮擊後再次命中的比例，0-1；0 關閉第二擊。", "效果：數值越高，狂戰士每秒傷害越高。"]
 
 [adapt.config.fields.adaptations.tragoul.soul_siphon.playerPreferences]
 label = "玩家偏好"
@@ -35521,6 +35648,8 @@ untrackable = "無法追蹤"
 hungry = "太餓了"
 empty = "尚未追蹤"
 menu = "追蹤的種類"
+tracked = "追蹤中"
+track = "追蹤"
 
 [adapt.upgrade.tragoul.crimson_tide]
 name = "赤紅浪潮"
@@ -35657,6 +35786,7 @@ waystones_full = "已設滿 {max} 個路石"
 remove = "移除"
 harvests_here = "收穫送到這裡"
 harvests_ender = "收穫送進你的終界箱"
+here_short = "這裡"
 
 [adapt.tool.rift.eye]
 name = "裂痕之眼"
@@ -35897,10 +36027,13 @@ name = "符文書"
 
 [adapt.tool.crafting.artisans_ledger]
 name = "工匠帳冊"
-filled = "已寫 {pages} 頁"
 empty = "空白頁"
 missing = "缺少：{items}"
 unknown = "沒有你能製作的配方"
+
+[adapt.tool.crafting.artisans_ledger.filled]
+one = "已寫 {pages} 頁"
+other = "已寫 {pages} 頁"
 
 [adapt.upgrade.enchanting.arcane_hand]
 name = "奧術之手"
@@ -36024,6 +36157,9 @@ waypoints_full = "路徑點已滿（{max}）"
 pins_full = "標記已滿（{max}）"
 make_waystone = "設為路石"
 remove_waystone = "移除路石"
+section_waypoints = "路徑點"
+section_structures = "結構"
+section_biomes = "生態域"
 
 [adapt.upgrade.taming.alpha]
 name = "頭領"
@@ -36064,6 +36200,8 @@ role_guard_owner = "守護你"
 role_guard_spot = "守護此處"
 role_fetch = "撿拾"
 cannot_build = "你不能在這裡建造"
+pets = "寵物"
+next_order = "下一個指令"
 
 [adapt.upgrade.golemancy.grand_overseer]
 name = "大監工"
@@ -36352,7 +36490,7 @@ settings = "設定"
 reset = "重設"
 tools = "工具"
 mutate = "變異"
-unmutate = "拆分"
+unmutate = "解除變異"
 skill_switch = "技能適應項已啟用"
 on = "開"
 off = "關"
@@ -36372,7 +36510,7 @@ gained = "獲得"
 lost = "失去"
 confirm_learn = "確認學習"
 confirm_reset = "確認重設"
-confirm_split = "確認拆分"
+confirm_unmutate = "確認解除變異"
 confirm_mutate = "確認變異"
 get_book = "取得書本選單"
 

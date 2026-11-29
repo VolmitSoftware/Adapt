@@ -21,7 +21,6 @@ import java.util.function.IntConsumer;
 public final class FxViewers {
   public static final double DEFAULT_CULL_RADIUS = 24.0D;
   public static final double MAX_CULL_RADIUS = 48.0D;
-  private static final int DISABLED_VIEWER_INDEX = -2;
   private static final int UNINDEXED_VIEWER_INDEX = -1;
   private static final int CELL_SHIFT = 5;
   private static final long SNAPSHOT_REFRESH_TICKS = 5L;
@@ -119,11 +118,6 @@ public final class FxViewers {
         continue;
       }
       PlayerRef player = adaptPlayer.getPlayer();
-      boolean effectsEnabled = adaptPlayer.getData().isEffectsEnabled();
-      if (!effectsEnabled) {
-        dispatchIndices.put(player.uuid(), DISABLED_VIEWER_INDEX);
-        continue;
-      }
       int playerIndex = count;
       count = index(adaptPlayer, players, xs, ys, zs, cells, count);
       dispatchIndices.put(player.uuid(), count > playerIndex ? playerIndex : UNINDEXED_VIEWER_INDEX);

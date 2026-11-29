@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -264,7 +265,7 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
 
   private void worked(PlayerRef p) {
     cue(p, MutationCue.WORK);
-    fx(p.eyeLocation(), FxPriority.TRANSITION)
+    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.ENCHANT, 8, 0, 0.2D, 0, 0.4D, 0.05D)
         .particle(Particles.CRIT, 3, 0, 0.2D, 0, 0.2D, 0.03D);
   }

@@ -53,8 +53,12 @@ public final class SnippetsMessages {
   public static final TextKey EXPERIENCE_ORB_XPORB = AdaptKeys.text("snippets.experience_orb.xporb", "Experience Orb");
   public static final TextKey EXPERIENCE_ORB_CONTENTS = AdaptKeys.text("snippets.experience_orb.contents", "Contains {experience} {skill} Experience");
   public static final TextKey EXPERIENCE_ORB_USE = AdaptKeys.text("snippets.experience_orb.use", "Right-Click to gain this experience");
-  public static final TextKey EFFECTS_ENABLED = AdaptKeys.text("snippets.effects.enabled", "Adapt ability effects are now visible for you.");
-  public static final TextKey EFFECTS_DISABLED = AdaptKeys.text("snippets.effects.disabled", "Adapt ability effects are now hidden for you.");
+  public static final TextKey EFFECTS_ENABLED = AdaptKeys.text("snippets.effects.enabled", "Aesthetic effects of your abilities are on.");
+  public static final TextKey EFFECTS_DISABLED = AdaptKeys.text("snippets.effects.disabled", "Aesthetic effects of your abilities are off.");
+  public static final TextKey EFFECTS_LOCKED = AdaptKeys.text("snippets.effects.locked", "The server sets aesthetic effects for everyone.");
+  public static final TextKey THEME_DARK = AdaptKeys.text("snippets.theme.dark", "The Adapt book is on dark paper.");
+  public static final TextKey THEME_LIGHT = AdaptKeys.text("snippets.theme.light", "The Adapt book is on light paper.");
+  public static final TextKey THEME_LOCKED = AdaptKeys.text("snippets.theme.locked", "The server sets the paper for everyone.");
   public static final TextKey EFFECTS_INVALID_STATE = AdaptKeys.text("snippets.effects.invalid_state", "Invalid state. Use enabled=true, enabled=false, or omit to toggle.");
   public static final TextKey XP_INSPIRED = AdaptKeys.text("snippets.xp.inspired", "Inspired! Fresh activity bonus");
 
@@ -112,6 +116,10 @@ public final class SnippetsMessages {
     builder.add(EXPERIENCE_ORB_USE);
     builder.add(EFFECTS_ENABLED);
     builder.add(EFFECTS_DISABLED);
+    builder.add(EFFECTS_LOCKED);
+    builder.add(THEME_DARK);
+    builder.add(THEME_LIGHT);
+    builder.add(THEME_LOCKED);
     builder.add(EFFECTS_INVALID_STATE);
     builder.add(XP_INSPIRED);
   }

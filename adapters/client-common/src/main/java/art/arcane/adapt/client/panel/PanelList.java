@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.panel;
 
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.client.protocol.PanelTile;
 import art.arcane.adapt.client.protocol.TileRole;
 import art.arcane.adapt.client.ui.UiDraw;
@@ -370,7 +371,7 @@ final class PanelList extends UiNode {
             int ruleY = y + UiControl.CAP_HEIGHT / 2;
             int ruleRight = box.right() - PanelRow.PAD - countWidth;
             if (after < ruleRight) {
-                draw.fill(after, ruleY, ruleRight, ruleY + 1, RULE);
+                draw.fill(after, ruleY, ruleRight, ruleY + 1, ToneRule.toned(RULE));
             }
             if (!count.isEmpty()) {
                 draw.text(count, box.right() - PanelRow.PAD - draw.textWidth(count), y, theme.textMuted(), false);

@@ -14,6 +14,9 @@ import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.engine.mutation.upgrade.Lending;
+import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.engine.preference.AestheticEffects;
+import art.arcane.adapt.engine.preference.DarkMode;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -46,7 +49,7 @@ public final class ScreenActions {
     return adaptation != null && AdaptationLevelActions.available(adaptation, player) ? adaptation : null;
   }
 
-  /** Sets a skill's or adaptation's preference to {@code value}; false when the preference refuses it. */
+  /** Sets a skill's, adaptation's or the player's own preference to {@code value}; false when it refuses it. */
   public static boolean setPreference(SkillRegistry registry, AdaptPlayer player, PreferenceOwner owner, String ownerId,
                                       String preferenceId, String value) {
     if (registry == null || player == null) {
@@ -55,10 +58,11 @@ public final class ScreenActions {
     return switch (owner) {
       case SKILL -> setSkillPreference(registry.getSkill(ownerId), player, preferenceId, value);
       case ADAPTATION -> setAdaptationPreference(ClientUiService.adaptation(registry, ownerId), player, preferenceId, value);
+      case PLAYER -> setPlayerPreference(player, preferenceId, value);
     };
   }
 
-  /** Puts every personal preference of the skill or adaptation back to the server default. */
+  /** Puts every personal preference of the skill, adaptation or player back to the server default. */
   public static boolean resetPreference(SkillRegistry registry, AdaptPlayer player, PreferenceOwner owner, String ownerId) {
     if (registry == null || player == null) {
       return false;
@@ -72,7 +76,24 @@ public final class ScreenActions {
         Adaptation<?> adaptation = ClientUiService.adaptation(registry, ownerId);
         yield adaptation != null && PlayerPreferences.reset(adaptation, player);
       }
+      case PLAYER -> {
+        boolean effects = AestheticEffects.reset(player);
+        boolean paper = DarkMode.SETTING.reset(player);
+        yield effects && paper;
+      }
     };
+  }
+
+  private static boolean setPlayerPreference(AdaptPlayer player, String preferenceId, String value) {
+    if (DarkMode.ID.equals(preferenceId)) {
+      PageTone tone = DarkMode.PREFERENCE.parse(value).orElse(null);
+      return tone != null && DarkMode.SETTING.set(player, tone);
+    }
+    if (!AestheticEffects.PREFERENCE.id().equals(preferenceId)) {
+      return false;
+    }
+    CommonPreferences.Toggle toggle = AestheticEffects.PREFERENCE.parse(value).orElse(null);
+    return toggle != null && AestheticEffects.set(player, toggle);
   }
 
   /** Skills whose page offers Mutate to the player, in registry order. */

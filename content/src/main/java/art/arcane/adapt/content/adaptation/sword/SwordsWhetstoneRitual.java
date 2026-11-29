@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -148,7 +149,7 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
     if (!preference(p, SwordPreferences.XP).permits(p.level(), xpCost)
         || !preference(p, SwordPreferences.DURABILITY).permits(hand, getConfig().durabilityCost)) {
       e.setCancelled(true);
-      fx(p.location().add(0, 1, 0), FxPriority.GAMEPLAY)
+      fx(p.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
           .sound(Sounds.BLOCK_GRINDSTONE_USE, 0.4F, 0.6F);
       return;
     }
@@ -178,7 +179,7 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
 
   private void ritualFx(PlayerRef p, int level) {
     int sparks = 4 + (int) Math.round(getLevelPercent(level) * 6D);
-    timeline(p)
+    timeline(p, FxKind.AESTHETIC, p)
         .duration(9)
         .priority(FxPriority.TRANSITION)
         .cullRadius(18D)

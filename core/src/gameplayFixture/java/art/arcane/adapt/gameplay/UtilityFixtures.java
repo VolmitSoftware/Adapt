@@ -21,7 +21,6 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.RecipeView;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.WorldRef;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -121,7 +120,8 @@ public final class UtilityFixtures {
         result.add("anchors", anchors);
         result.addProperty("lamp", "true".equals(player.world().blockAt(3, 100, 0).state().property("lit")));
         BoundRedstoneTorch.Data remote = BoundRedstoneTorch.getBinding(player.inventory().mainHand());
-        result.addProperty("remote", remote == null ? "" : new Gson().toJson(remote));
+        result.addProperty("remote", remote == null || remote.getLocation() == null ? "" : remote.getLocation().world().name() + " "
+                + remote.getLocation().x() + " " + remote.getLocation().y() + " " + remote.getLocation().z() + " " + remote.getFace());
         result.addProperty("lowerElevator", player.world().blockAt(2, 99, 0).type().legacyName());
         result.addProperty("upperElevator", player.world().blockAt(2, 102, 0).type().legacyName());
         ChalkWandItem.WandData wand = ChalkWandItem.read(player.inventory().mainHand());

@@ -32,7 +32,6 @@ public final class ScreenRouter implements RouteSink, FeedbackSink {
     private final UiHost host;
     private final ClientState state;
     private final ClientActions actions;
-    private final UiTheme theme;
     private final UiMotion motion;
     private final PageThemes themes;
     private final FeedbackSink fallback;
@@ -40,12 +39,10 @@ public final class ScreenRouter implements RouteSink, FeedbackSink {
     private final Map<Route, Integer> scrolls = new HashMap<>();
     private CatalogIndex index;
 
-    public ScreenRouter(UiHost host, ClientState state, ClientActions actions, UiTheme theme, UiMotion motion, PageThemes themes,
-                        FeedbackSink fallback) {
+    public ScreenRouter(UiHost host, ClientState state, ClientActions actions, UiMotion motion, PageThemes themes, FeedbackSink fallback) {
         this.host = Objects.requireNonNull(host, "host");
         this.state = Objects.requireNonNull(state, "state");
         this.actions = Objects.requireNonNull(actions, "actions");
-        this.theme = Objects.requireNonNull(theme, "theme");
         this.motion = Objects.requireNonNull(motion, "motion");
         this.themes = Objects.requireNonNull(themes, "themes");
         this.fallback = Objects.requireNonNull(fallback, "fallback");
@@ -60,8 +57,9 @@ public final class ScreenRouter implements RouteSink, FeedbackSink {
         return actions;
     }
 
+    /** The kit theme of the paper the player reads on. */
     public UiTheme theme() {
-        return theme;
+        return UiTheme.current();
     }
 
     public UiMotion motion() {
@@ -77,7 +75,7 @@ public final class ScreenRouter implements RouteSink, FeedbackSink {
     public void open(Route route) {
         Objects.requireNonNull(route, "route");
         AdaptScreen current = current();
-        if (current != null && current.route().equals(route)) {
+        if (current != null && route.equals(current.route())) {
             return;
         }
         host.open(create(route));

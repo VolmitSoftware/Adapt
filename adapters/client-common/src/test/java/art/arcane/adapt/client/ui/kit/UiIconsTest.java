@@ -111,14 +111,14 @@ class UiIconsTest {
         IconTile tile = new IconTile("tile", IconRef.item("minecraft:lime_dye"), "On").setSprite(new UiTexture(AGILITY, 16, 16));
         tile.place(new UiRect(0, 0, 20, 20), draw);
         draw.calls().clear();
-        tile.render(new UiFrame(draw, UiTheme.DEFAULT, new UiMotion(() -> 0L, true), -1, -1, null, null, null, false));
+        tile.render(new UiFrame(draw, UiTheme.LIGHT, new UiMotion(() -> 0L, true), -1, -1, null, null, null, false));
         assertEquals(1, draw.calls("item minecraft:lime_dye").size());
         resources.put(AGILITY, FakeResources.png(16, 16));
         sprites.refresh();
         resources.reload();
         sprites.refresh();
         draw.calls().clear();
-        tile.render(new UiFrame(draw, UiTheme.DEFAULT, new UiMotion(() -> 0L, true), -1, -1, null, null, null, false));
+        tile.render(new UiFrame(draw, UiTheme.LIGHT, new UiMotion(() -> 0L, true), -1, -1, null, null, null, false));
         assertEquals(List.of("blit " + AGILITY + " 2,2 16x16"), draw.calls("blit"));
     }
 
@@ -150,7 +150,7 @@ class UiIconsTest {
 
     private List<String> renderTile(IconTile tile) {
         draw.calls().clear();
-        tile.render(new UiFrame(draw, UiTheme.DEFAULT, new UiMotion(() -> 0L, true), -1, -1, null, null, null, false));
+        tile.render(new UiFrame(draw, UiTheme.LIGHT, new UiMotion(() -> 0L, true), -1, -1, null, null, null, false));
         return List.copyOf(draw.calls());
     }
 

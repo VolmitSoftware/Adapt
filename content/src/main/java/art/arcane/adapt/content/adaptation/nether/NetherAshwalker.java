@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -132,7 +133,7 @@ public class NetherAshwalker extends SimpleAdaptation<NetherAshwalker.Config> {
       addStat(p, "nether.ashwalker.damage-negated", reduced);
     }
     xp(p, prevented * getConfig().xpPerNegatedDamage);
-    fx(p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT)
+    fx(p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .particle(Particles.SOUL_FIRE_FLAME, 4, 0D, 0.3D, 0D, 0.2D, 0.0D)
         .particle(Particles.SMOKE, 3, 0D, 0.2D, 0D, 0.2D, 0.0D)
         .sound(Sounds.BLOCK_SOUL_SAND_STEP, 0.4F, 0.8F);
@@ -222,7 +223,7 @@ public class NetherAshwalker extends SimpleAdaptation<NetherAshwalker.Config> {
 
 
   static void ashFx(Adaptation<?> owner, PlayerRef p, boolean magma, float soundVolume) {
-    FxEmitter feedback = Fx.now(owner, p.location(), FxPriority.TRANSITION)
+    FxEmitter feedback = Fx.now(owner, p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.SMOKE, 4, 0.2D, 0.1D, 0.2D, 0.2D, 0.01D)
         .particle(Particles.ASH, 3, 0.2D, 0.1D, 0.2D, 0.1D, 0.0D);
     if (soundVolume > 0F) {

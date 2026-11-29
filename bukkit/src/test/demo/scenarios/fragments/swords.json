@@ -1,0 +1,182 @@
+{
+  "trigger": {
+    "set": "sparring",
+    "target": "mob",
+    "pre": [
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "effect give {actor} minecraft:jump_boost 60 1 true"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.5
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 16
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 25,
+        "ticks": 6
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 2
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 20
+      }
+    ],
+    "note": "Jump Boost II lengthens the hop so the click lands in the falling half, which the critical hit needs, whatever the bridge latency."
+  },
+  "strike_fight": {
+    "pre": [],
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "swords.mutated.bleed-damage"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "the Swords strike makes the target bleed"
+      }
+    ]
+  },
+  "strike_work": {
+    "pre": [
+      "execute unless items entity {actor} weapon.mainhand * run item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "execute at {actor} run fill ~-1 ~-1 ~-3 ~1 ~-1 ~-13 minecraft:grass_block",
+      "execute at {actor} run fill ~-1 ~ ~-3 ~1 ~ ~-13 minecraft:short_grass",
+      "execute at {actor} run fill ~-1 ~ ~-4 ~1 ~ ~-4 minecraft:fern"
+    ],
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "swords.mutated.foliage-cut"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "the Swords strike cuts the grass in front of the work spot"
+      }
+    ],
+    "note": "The strike charges the held sword, so a sword is put in hand; the plants stand on grass blocks so they survive."
+  },
+  "boon": {
+    "pre": [
+      "scoreboard objectives add l6swd dummy",
+      "data modify storage adapt:demo swords_speed set value 0b",
+      "execute at {actor} run setblock ~ ~-2 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute store result score swd l6swd run attribute {actor} minecraft:attack_speed get 100\"}",
+      "execute at {actor} run setblock ~1 ~-2 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if score swd l6swd matches 510..530 run data modify storage adapt:demo swords_speed set value 1b\"}",
+      "execute at {actor} run setblock ~-1 ~-2 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if score swd l6swd matches 184..210 run data modify storage adapt:demo swords_speed set value 1b\"}",
+      "execute at {actor} run setblock ~2 ~-2 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if score swd l6swd matches 138..158 run data modify storage adapt:demo swords_speed set value 1b\"}",
+      "execute at {actor} run setblock ~-2 ~-2 ~ minecraft:repeating_command_block{auto:1b,Command:\"execute if score swd l6swd matches 103..118 run data modify storage adapt:demo swords_speed set value 1b\"}"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "data get storage adapt:demo swords_speed",
+        "op": "match",
+        "value": "contents: 1b",
+        "text": "the Swords boon raises attack speed"
+      }
+    ],
+    "note": "Boosted attack speed multiplies the held item's own speed: 5.2 with an empty hand, 1.84 to 2.08 with a sword, 1.38 to 1.56 with a pickaxe, 1.03 to 1.17 with an iron axe; no unboosted item reads inside those bands. The 5 s boon is sampled by repeating command blocks so the after-read cannot miss it."
+  },
+  "fuel": {
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if items entity {actor} weapon.* minecraft:iron_sword[minecraft:damage=5]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the Barter wears the sword by 5 durability"
+      }
+    ]
+  },
+  "state": {
+    "pre": [
+      "item replace entity {actor} hotbar.5 with minecraft:iron_sword",
+      "execute at {actor} run summon minecraft:husk ~ ~ ~2.4 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"adapt_demo_dummy\"]}"
+    ],
+    "prelude": [],
+    "beats": [
+      {
+        "verb": "slot",
+        "index": 5
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          2.9
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0,
+        "ticks": 4
+      }
+    ],
+    "note": "Hits a NoAI husk standing 2.4 blocks behind the actor with a sword from hotbar 5, then returns to hotbar 0 and north."
+  }
+}

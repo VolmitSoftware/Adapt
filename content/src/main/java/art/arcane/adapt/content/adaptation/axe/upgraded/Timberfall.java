@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -123,7 +124,7 @@ public class Timberfall extends SkillUpgrade<Timberfall.Config> {
     AxeDropCatch.Caught caught = AxeDropCatch.transfer(e, p, preference(p, AxePreferences.ITEMS)::accepts);
     if (caught.count() > 0) {
       addStat(p, "axes.timberfall.items-caught", caught.count());
-      fx(e.block().location().add(0.5D, 0.5D, 0.5D), FxPriority.TRAIL)
+      fx(e.block().location().add(0.5D, 0.5D, 0.5D), FxPriority.TRAIL, FxKind.AESTHETIC, p)
           .line(Particles.ENCHANT, p.location().x(), p.location().y() + 1.0D, p.location().z(), 6);
     }
   }
@@ -163,7 +164,7 @@ public class Timberfall extends SkillUpgrade<Timberfall.Config> {
       xpOnBlocks(p, cleared.subList(1, cleared.size()), getConfig().xpPerLeaf);
     }
     cue(p, MutationCue.WORK);
-    fx(origin.location().add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION)
+    fx(origin.location().add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .column(Particles.blockCrack(logData), Math.min(24, 4 + felled), 3.0D)
         .sound(Sounds.ENTITY_RAVAGER_STUNNED, 0.3F, 0.6F);
   }

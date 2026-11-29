@@ -1,0 +1,274 @@
+{
+  "adapt:kinetics/upgrade/comet": {
+    "set": "kinetics-smash",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill kinetics 30 player={actor}",
+      "adapt claim-skill crafting 30 player={actor}",
+      "adaptqa demo mutate {actor} kinetics crafting",
+      "adaptqa demo learn {actor} adapt:kinetics/upgrade/comet 5"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:mace",
+      "execute at {actor} as @e[type=minecraft:cow,distance=..12] run attribute @s minecraft:max_health base set 200",
+      "execute at {actor} as @e[type=minecraft:cow,distance=..12] run data merge entity @s {Health:200.0f}",
+      "execute at {actor} as @e[type=minecraft:cow,distance=..12] run attribute @s minecraft:movement_speed base set 0"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 50
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.7,
+          -1.8
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.7,
+          -1.8
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 1
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      }
+    ],
+    "expect": {
+      "visual": "The mace smash on the nearest cow sends a wide shockwave that also hurts the three cows standing farther away."
+    },
+    "maxTicks": 160,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "kinetics.comet.waves"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the mace smash releases the Comet shockwave"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:cow,distance=..16,nbt=!{Health:200.0f}]",
+        "op": "match",
+        "value": "Count: ([3-9]|[1-9][0-9])",
+        "text": "at least three cows are hurt, so the wave reached cows the smash itself did not hit"
+      }
+    ]
+  },
+  "adapt:kinetics/upgrade/lancer": {
+    "set": "kinetics-charge-comparison",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill kinetics 30 player={actor}",
+      "adapt claim-skill crafting 30 player={actor}",
+      "adaptqa demo mutate {actor} kinetics crafting",
+      "adaptqa demo learn {actor} adapt:kinetics/upgrade/lancer 5"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
+      "execute at {actor} as @e[type=minecraft:cow,distance=..24] run attribute @s minecraft:max_health base set 200",
+      "execute at {actor} as @e[type=minecraft:cow,distance=..24] run attribute @s minecraft:knockback_resistance base set 1",
+      "execute at {actor} as @e[type=minecraft:cow,distance=..24] run data merge entity @s {NoAI:1b,Health:200.0f}",
+      "scoreboard objectives add klr dummy",
+      "scoreboard players reset {actor} klr",
+      "scoreboard objectives add klp dummy",
+      "scoreboard players reset {actor} klp"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.8,
+          -5.7
+        ]
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "command",
+        "text": "execute store result score {actor} klr run attribute {actor} minecraft:entity_interaction_range get 100"
+      },
+      {
+        "verb": "wait",
+        "ticks": 15
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "wait",
+        "ticks": 9
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} store result score {actor} klp if entity @e[type=minecraft:cow,distance=..12,nbt={active_effects:[{id:\"minecraft:slowness\"}]}]"
+      },
+      {
+        "verb": "wait",
+        "ticks": 50
+      }
+    ],
+    "expect": {
+      "visual": "A running jab with the spear lands on the high-health cow and leaves it slowed."
+    },
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "kinetics.lancer.charges"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the running spear jab gains charge damage"
+      },
+      {
+        "probe": "command",
+        "command": "scoreboard players get {actor} klp",
+        "op": "match",
+        "value": "has 1 \\[",
+        "text": "the spear hit pins the cow with Slowness"
+      },
+      {
+        "probe": "command",
+        "command": "scoreboard players get {actor} klr",
+        "op": "match",
+        "value": "has (30[1-9]|3[1-9]\\d|[4-9]\\d\\d|\\d{4,}) \\[",
+        "text": "holding the spear extends interaction range past the vanilla 3.0"
+      }
+    ]
+  },
+  "adapt:kinetics/upgrade/featherweight": {
+    "set": "kinetics-tower",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill kinetics 30 player={actor}",
+      "adapt claim-skill crafting 30 player={actor}",
+      "adaptqa demo mutate {actor} kinetics crafting",
+      "adaptqa demo learn {actor} adapt:kinetics/upgrade/featherweight 5"
+    ],
+    "pre": [
+      "execute at {actor} run gamerule fall_damage true"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 30
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 30
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "wait",
+        "ticks": 110
+      }
+    ],
+    "expect": {
+      "visual": "The actor steps off the 20 block tower, lands springily and takes no fall damage."
+    },
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "kinetics.featherweight.falls-cushioned"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the 20 block fall deals no damage"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "kinetics",
+          "attributes",
+          "jump_strength"
+        ],
+        "op": "after>=",
+        "value": 0.43,
+        "text": "base jump strength rises above the vanilla 0.42"
+      }
+    ]
+  }
+}

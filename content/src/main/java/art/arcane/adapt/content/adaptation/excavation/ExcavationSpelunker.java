@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -133,7 +134,7 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
 
     long cooldownMillis = (long) (1000 * getConfig().cooldown);
     if (!cooldowns.isReady(p.uuid(), cooldownMillis)) {
-      fx(p.eyeLocation(), FxPriority.TRANSITION)
+      fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.1D, 0.01D)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5f, 1.0f);
       return;
@@ -172,7 +173,7 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
   }
 
   private void startScan(PlayerRef p, Loc origin, Id targetOre, int radius) {
-    timeline(origin)
+    timeline(origin, FxKind.AESTHETIC, p)
         .duration(5)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(24)
@@ -237,7 +238,7 @@ public class ExcavationSpelunker extends SimpleAdaptation<ExcavationSpelunker.Co
   }
 
   private void showScanFailure(PlayerRef p) {
-    fx(p.eyeLocation(), FxPriority.TRANSITION)
+    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .particle(Particles.SMOKE, 4, 0, 0, 0, 0.12D, 0.01D)
         .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.4f, 0.65f);
   }

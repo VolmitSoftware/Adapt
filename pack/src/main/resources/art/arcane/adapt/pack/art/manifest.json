@@ -30,6 +30,20 @@
    "derivation": "kit/check_on.png centred on 16x16"
   },
   {
+   "file": "art/ctl/dark.png",
+   "w": 16,
+   "h": 16,
+   "role": "dark mode switch: skills page",
+   "derivation": "kit/button.png face (on: the gold tab face) + crescent ink glyph with a 1 px shade"
+  },
+  {
+   "file": "art/ctl/dark_on.png",
+   "w": 16,
+   "h": 16,
+   "role": "dark mode switch: skills page (on)",
+   "derivation": "kit/button.png face (on: the gold tab face) + crescent ink glyph with a 1 px shade"
+  },
+  {
    "file": "art/ctl/lock.png",
    "w": 16,
    "h": 16,

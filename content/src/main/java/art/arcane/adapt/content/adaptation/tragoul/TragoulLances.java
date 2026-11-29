@@ -4,15 +4,14 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.item.Armor;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
-import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LastDamage;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
@@ -35,7 +34,6 @@ import java.util.function.ObjDoubleConsumer;
  * budgeted per tick window, and every hit is re-validated on the target's and the player's threads.
  */
 public final class TragoulLances {
-  private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
   private static final double HARD_MAX_RANGE = 32D;
   private static final int HARD_MAX_CHAIN_HITS = 6;
   private static final int MAX_CANDIDATES_PER_SEARCH = 24;
@@ -143,7 +141,7 @@ public final class TragoulLances {
 
     int remainingHits = Math.max(1, Math.min(HARD_MAX_CHAIN_HITS, level));
     double range = Math.max(1D, Math.min(HARD_MAX_RANGE, 5D + (4D * level)));
-    boolean unarmored = isUnarmored(armorContents(owner));
+    boolean unarmored = !Armor.isArmored(owner);
     double damage = lanceDamage(source.damage(), seekerDamageMultiplier(),
         unarmoredDamageMultiplier(), unarmored);
     if (damage <= 0D) {
@@ -160,14 +158,6 @@ public final class TragoulLances {
         seekerDelay()
     );
     requestSearchOwnerOwned(chain, source.location(), damage, remainingHits);
-  }
-
-  private static ItemRef[] armorContents(PlayerRef owner) {
-    ItemRef[] contents = new ItemRef[ARMOR_SLOTS.length];
-    for (int index = 0; index < ARMOR_SLOTS.length; index++) {
-      contents[index] = owner.inventory().armor(ARMOR_SLOTS[index]);
-    }
-    return contents;
   }
 
   private void requestSearchOwnerOwned(LanceChain chain, Loc source, double damage, int remainingHits) {
@@ -280,8 +270,8 @@ public final class TragoulLances {
     }
 
     chain.hitIds().add(selected.entityId());
-    TragoulLance.launchFx(adaptation, pass.source());
-    TragoulLance.travelFx(adaptation, pass.source(), selected.location(), chain.delayTicks());
+    TragoulLance.launchFx(adaptation, pass.source(), chain.owner());
+    TragoulLance.travelFx(adaptation, pass.source(), selected.location(), chain.delayTicks(), chain.owner());
     TargetSnapshot target = selected;
     if (!AdaptApi.scheduler().runEntity(target.entity(), () -> prepareImpactTargetOwned(pass, target), chain.delayTicks())) {
       finishChain(chain);
@@ -338,16 +328,21 @@ public final class TragoulLances {
     }
 
     LivingRef target = current.entity();
+    int previousNoDamageTicks = target.noDamageTicks();
     double healthBefore = target.health() + target.absorption();
+    target.setNoDamageTicks(0);
     target.damage(pass.damage(), chain.owner());
     double healthAfter = target.isDead() ? 0D : target.health() + target.absorption();
     boolean successful = healthAfter < healthBefore;
+    if (!successful) {
+      target.setNoDamageTicks(previousNoDamageTicks);
+    }
     boolean killed = target.isDead();
     Loc impact = target.location();
     if (successful) {
       int generation = chain.hitIds().size() - 1;
       float pitch = (float) Math.min(2.0, 1.0 + (generation * 0.1));
-      TragoulLance.hitFx(adaptation, target, pitch);
+      TragoulLance.hitFx(adaptation, target, pitch, chain.owner());
     }
 
     if (!AdaptApi.scheduler().runEntity(chain.owner(), () -> completeHitOwnerOwned(pass, impact, successful, killed))) {
@@ -430,18 +425,6 @@ public final class TragoulLances {
   private double unarmoredDamageMultiplier() {
     double configured = settings.unarmoredDamageMultiplier();
     return Double.isFinite(configured) ? Math.max(1D, Math.min(10D, configured)) : 1D;
-  }
-
-  static boolean isUnarmored(ItemRef[] armorContents) {
-    if (armorContents == null) {
-      return true;
-    }
-    for (ItemRef armor : armorContents) {
-      if (armor != null && !armor.isEmpty()) {
-        return false;
-      }
-    }
-    return true;
   }
 
   static double lanceDamage(double killingDamage, double baseMultiplier,

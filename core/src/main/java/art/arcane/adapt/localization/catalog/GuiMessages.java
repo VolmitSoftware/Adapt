@@ -67,7 +67,7 @@ public final class GuiMessages {
   public static final TextKey PACK_RESET = AdaptKeys.text("gui.pack.reset", "Reset");
   public static final TextKey PACK_TOOLS = AdaptKeys.text("gui.pack.tools", "Tools");
   public static final TextKey PACK_MUTATE = AdaptKeys.text("gui.pack.mutate", "Mutate");
-  public static final TextKey PACK_UNMUTATE = AdaptKeys.text("gui.pack.unmutate", "Split");
+  public static final TextKey PACK_UNMUTATE = AdaptKeys.text("gui.pack.unmutate", "Unmutate");
   public static final TextKey PACK_SKILL_SWITCH = AdaptKeys.text("gui.pack.skill_switch", "Skill adaptations enabled");
   public static final TextKey PACK_ON = AdaptKeys.text("gui.pack.on", "On");
   public static final TextKey PACK_OFF = AdaptKeys.text("gui.pack.off", "Off");
@@ -87,7 +87,7 @@ public final class GuiMessages {
   public static final TextKey PACK_LOST = AdaptKeys.text("gui.pack.lost", "Lost");
   public static final TextKey PACK_CONFIRM_LEARN = AdaptKeys.text("gui.pack.confirm_learn", "Confirm learn");
   public static final TextKey PACK_CONFIRM_RESET = AdaptKeys.text("gui.pack.confirm_reset", "Confirm reset");
-  public static final TextKey PACK_CONFIRM_SPLIT = AdaptKeys.text("gui.pack.confirm_split", "Confirm split");
+  public static final TextKey PACK_CONFIRM_UNMUTATE = AdaptKeys.text("gui.pack.confirm_unmutate", "Confirm unmutate");
   public static final TextKey PACK_CONFIRM_MUTATE = AdaptKeys.text("gui.pack.confirm_mutate", "Confirm mutate");
   public static final TextKey PACK_GET_BOOK = AdaptKeys.text("gui.pack.get_book", "Get the book menus");
 
@@ -175,7 +175,7 @@ public final class GuiMessages {
     builder.add(PACK_LOST);
     builder.add(PACK_CONFIRM_LEARN);
     builder.add(PACK_CONFIRM_RESET);
-    builder.add(PACK_CONFIRM_SPLIT);
+    builder.add(PACK_CONFIRM_UNMUTATE);
     builder.add(PACK_CONFIRM_MUTATE);
     builder.add(PACK_GET_BOOK);
   }

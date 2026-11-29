@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -326,9 +327,9 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
     }
 
     Loc targetCenter = targetLocation.add(0.5D, 0.5D, 0.5D);
-    fx(player.eyeLocation(), FxPriority.GAMEPLAY)
+    fx(player.eyeLocation(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .line(Particles.ELECTRIC_SPARK, targetCenter.x(), targetCenter.y(), targetCenter.z(), 16);
-    fx(targetCenter, FxPriority.GAMEPLAY)
+    fx(targetCenter, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .dustRing(new Rgb(255, 40, 40), 0.6D, 16, 1.0F)
         .chord(Sounds.ENTITY_ENDER_EYE_DEATH, 0.2F, 0.48F,
             Sounds.BLOCK_BEACON_POWER_SELECT, 0.4F, 1.6F);
@@ -370,7 +371,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
 
     UUID playerId = player.uuid();
     if (hasCooldown(player) || !pendingPulsePlayers.add(playerId)) {
-      fx(player.eyeLocation(), FxPriority.TRANSITION)
+      fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
           .burst(Particles.SMOKE, 1, 0.05D)
           .sound(Sounds.BLOCK_REDSTONE_TORCH_BURNOUT, 0.1F, 0.9F);
       return;
@@ -729,11 +730,11 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
 
   private void showPulseSuccess(PlayerRef player, Loc target) {
     Loc targetCenter = target.add(0.5D, 0.5D, 0.5D);
-    AdaptApi.scheduler().runAt(targetCenter, () -> fx(targetCenter, FxPriority.GAMEPLAY)
+    AdaptApi.scheduler().runAt(targetCenter, () -> fx(targetCenter, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .dustRing(new Rgb(255, 40, 40), 0.5D, 12, 1.0F)
         .sound(Sounds.BLOCK_BEACON_POWER_SELECT, 0.3F, 1.4F));
     AdaptApi.scheduler().runEntity(player, () -> {
-      fx(player.eyeLocation(), FxPriority.GAMEPLAY)
+      fx(player.eyeLocation(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
           .burst(Particles.ELECTRIC_SPARK, 4, 0.15D)
           .sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.5F, 2.0F);
       addStat(player, "architect.wireless-redstone.pulses", 1);
@@ -741,7 +742,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
   }
 
   private void showPulseFailure(PlayerRef player) {
-    AdaptApi.scheduler().runEntity(player, () -> fx(player.location(), FxPriority.TRANSITION)
+    AdaptApi.scheduler().runEntity(player, () -> fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
         .burst(Particles.SMOKE, 1, 0.05D)
         .sound(Sounds.BLOCK_REDSTONE_TORCH_BURNOUT, 0.1F, 0.9F));
   }

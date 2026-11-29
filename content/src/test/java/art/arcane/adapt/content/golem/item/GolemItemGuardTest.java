@@ -51,6 +51,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -459,8 +460,8 @@ class GolemItemGuardTest extends AdaptTestBase {
       assertThat(GolemItems.mayBeOwnerBound(Id.minecraft("echo_shard"))).isTrue();
       long reloaded = GENERATIONS.incrementAndGet();
       models.when(ItemArt::revision).thenReturn(reloaded);
-      models.when(() -> ItemArt.modelled(any(Id.class), any(String[].class)))
-          .thenAnswer(call -> new FakeItem(call.getArgument(0), 1));
+      models.when(() -> ItemArt.modelledWithLook(anyString(), any(Id.class), any(String[].class)))
+          .thenAnswer(call -> new FakeItem(call.getArgument(1), 1));
 
       assertThat(GolemItems.mayBeOwnerBound(Id.minecraft("echo_shard"))).isFalse();
       assertThat(GolemItems.mayBeOwnerBound(Id.minecraft("firework_star"))).isTrue();
@@ -470,10 +471,10 @@ class GolemItemGuardTest extends AdaptTestBase {
   private static MockedStatic<ItemArt> models(Map<String, Id> overrides) {
     MockedStatic<ItemArt> models = mockStatic(ItemArt.class);
     models.when(ItemArt::revision).thenReturn(GENERATIONS.incrementAndGet());
-    models.when(() -> ItemArt.modelled(any(Id.class), any(String[].class))).thenAnswer(call -> {
-      String[] path = (String[]) call.getRawArguments()[1];
+    models.when(() -> ItemArt.modelledWithLook(anyString(), any(Id.class), any(String[].class))).thenAnswer(call -> {
+      String[] path = (String[]) call.getRawArguments()[2];
       String key = String.join(".", Arrays.copyOfRange(path, 1, path.length));
-      return new FakeItem(overrides.containsKey(key) ? overrides.get(key) : call.<Id>getArgument(0), 1);
+      return new FakeItem(overrides.containsKey(key) ? overrides.get(key) : call.<Id>getArgument(1), 1);
     });
     return models;
   }
@@ -490,10 +491,10 @@ class GolemItemGuardTest extends AdaptTestBase {
 
   private static List<ItemRef> potIngredients() {
     List<ItemRef> items = new ArrayList<>();
-    items.add(GolemItemStacks.tagged(Id.minecraft("scrape_pottery_sherd"), "blank_rune", null));
+    items.add(GolemItemStacks.tagged(Id.minecraft("plenty_pottery_sherd"), "blank_rune", null));
     items.add(GolemItemStacks.tagged(Id.minecraft("brick"), "node", "{\"type\":\"deposit\"}"));
     Map<Id, String> aspects = Map.of(
-        Id.minecraft("guster_pottery_sherd"), "swiftness",
+        Id.minecraft("explorer_pottery_sherd"), "swiftness",
         Id.minecraft("arms_up_pottery_sherd"), "might",
         Id.minecraft("burn_pottery_sherd"), "ember",
         Id.minecraft("angler_pottery_sherd"), "tide",

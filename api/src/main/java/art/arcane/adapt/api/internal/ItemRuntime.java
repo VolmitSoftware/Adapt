@@ -44,7 +44,11 @@ public interface ItemRuntime {
 
   ItemRef modelled(Id fallback, List<String> path);
 
+  ItemRef modelledWithLook(String look, Id fallback, List<String> path);
+
   long modelsRevision();
 
   void applyLook(ItemRef item, String key);
+
+  void applyLook(ItemRef item, Id look);
 }

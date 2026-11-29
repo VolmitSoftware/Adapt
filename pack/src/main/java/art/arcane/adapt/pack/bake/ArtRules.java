@@ -1,5 +1,6 @@
 package art.arcane.adapt.pack.bake;
 
+import art.arcane.adapt.client.theme.ToneRule;
 import art.arcane.adapt.pack.layout.PackArt;
 import art.arcane.adapt.pack.raster.Raster;
 
@@ -9,6 +10,9 @@ import java.util.function.Function;
 /** The rules that make art the design describes but ships no file for: greyed icons, faded fills, and paint glyphs. */
 final class ArtRules {
     private static final int ARROW = 0xFF5A4430;
+    /** The light book's muted ink, whose mirror outlines an icon on dark paper. */
+    private static final int OUTLINE_INK = 0x5A4430;
+    private static final double MARK_CONTRAST = 2.0;
 
     private ArtRules() {
     }
@@ -31,6 +35,52 @@ final class ArtRules {
         return (int) Math.max(0, Math.min(255, Math.round(value)));
     }
 
+    /** {@code raster} on dark paper: every drawn pixel's colour turned by {@link ToneRule#dark(int)}, its alpha kept. */
+    static Raster dark(Raster raster) {
+        Raster out = new Raster(raster.width(), raster.height());
+        for (int y = 0; y < raster.height(); y++) {
+            for (int x = 0; x < raster.width(); x++) {
+                int argb = raster.get(x, y);
+                out.set(x, y, (argb >>> 24) == 0 ? argb : ToneRule.dark(argb));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * {@code icon} with a one-pixel outline of pale ink around its drawn pixels, for an icon whose drawn pixels on average
+     * fall below {@link #MARK_CONTRAST} on dark paper; null for an icon that reads there as it is.
+     */
+    static Raster darkOutline(Raster icon) {
+        double sum = 0.0;
+        int drawn = 0;
+        for (int pixel : icon.pixels()) {
+            if ((pixel >>> 24) >= 0x80) {
+                sum += ToneRule.luminance(pixel);
+                drawn++;
+            }
+        }
+        double paper = ToneRule.luminance(ToneRule.dark(PackArt.PAPER));
+        if (drawn == 0 || (Math.max(sum / drawn, paper) + 0.05) / (Math.min(sum / drawn, paper) + 0.05) >= MARK_CONTRAST) {
+            return null;
+        }
+        int outline = 0xFF000000 | ToneRule.dark(OUTLINE_INK);
+        Raster out = icon.copy();
+        for (int y = 0; y < icon.height(); y++) {
+            for (int x = 0; x < icon.width(); x++) {
+                if ((icon.get(x, y) >>> 24) == 0 && (drawnAt(icon, x - 1, y) || drawnAt(icon, x + 1, y) || drawnAt(icon, x, y - 1)
+                        || drawnAt(icon, x, y + 1))) {
+                    out.set(x, y, outline);
+                }
+            }
+        }
+        return out;
+    }
+
+    private static boolean drawnAt(Raster raster, int x, int y) {
+        return x >= 0 && y >= 0 && x < raster.width() && y < raster.height() && (raster.get(x, y) >>> 24) != 0;
+    }
+
     /** {@code raster} with its alpha scaled by {@code alpha}. */
     static Raster faded(Raster raster, double alpha) {
         Raster out = new Raster(raster.width(), raster.height());
@@ -45,7 +95,7 @@ final class ArtRules {
 
     /**
      * The raster of paint glyph {@code piece}: a kit piece nine-sliced with border 4, a catalog sprite, a design piece, or
-     * drawn by rule; null when its source is missing.
+     * drawn by rule in the current tone; null when its source is missing.
      */
     static Raster paint(PackArt.Paint piece, Function<String, byte[]> sprites, Map<String, Raster> named) {
         Raster raster = new Raster(piece.width(), piece.height());
@@ -62,18 +112,18 @@ final class ArtRules {
                 return named.get(piece.source());
             }
             case ARROW -> {
-                fill(raster, 0, 3, 14, 3, ARROW);
+                fill(raster, 0, 3, 14, 3, ToneRule.toned(ARROW));
                 for (int step = 0; step < 5; step++) {
-                    fill(raster, 14 + step, step, 1, 9 - (step * 2), ARROW);
+                    fill(raster, 14 + step, step, 1, 9 - (step * 2), ToneRule.toned(ARROW));
                 }
             }
             case TRACK -> {
-                fill(raster, 0, 0, piece.width(), piece.height(), PackArt.OUTLINE);
-                fill(raster, 0, 1, piece.width(), piece.height() - 2, PackArt.TRACK);
+                fill(raster, 0, 0, piece.width(), piece.height(), ToneRule.toned(PackArt.OUTLINE));
+                fill(raster, 0, 1, piece.width(), piece.height() - 2, ToneRule.toned(PackArt.TRACK));
             }
-            case CAP -> fill(raster, 0, 0, piece.width(), piece.height(), PackArt.OUTLINE);
+            case CAP -> fill(raster, 0, 0, piece.width(), piece.height(), ToneRule.toned(PackArt.OUTLINE));
             case FILL -> fill(raster, 0, 0, piece.width(), piece.height(), 0xFFFFFFFF);
-            case SHADE -> fill(raster, 0, 0, piece.width(), piece.height(), PackArt.SHADE);
+            case SHADE -> fill(raster, 0, 0, piece.width(), piece.height(), ToneRule.toned(PackArt.SHADE));
             case WASH -> fill(raster, 0, 0, piece.width(), piece.height(),
                     (piece.source().equals("strong") ? PackArt.WASH_STRONG_ALPHA : PackArt.WASH_ALPHA) << 24 | 0xFFFFFF);
             case DOTS -> {

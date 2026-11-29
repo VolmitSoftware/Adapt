@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -346,18 +347,18 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
       double value = getValue(bd);
       discovered.award(p, getConfig().discoverBlockBaseXP + (value * getConfig().discoverBlockValueXPMultiplier));
       addStat(p, "discovery.blocks", 1);
-      celebrateDiscovery(l.add(0.5, 0.5, 0.5), value);
+      celebrateDiscovery(p, l.add(0.5, 0.5, 0.5), value);
       found(p, l, false);
     }
 
     seeItem(p, bd.type());
   }
 
-  private void celebrateDiscovery(Loc loc, double value) {
+  private void celebrateDiscovery(PlayerRef cause, Loc loc, double value) {
     boolean force = getConfig().forceDiscoveryParticles;
     FxPriority priority = force ? FxPriority.GAMEPLAY : FxPriority.AMBIENT;
     if (value >= DISCOVERY_RARE_VALUE) {
-      timeline(loc)
+      timeline(loc, FxKind.AESTHETIC, cause)
           .duration(8)
           .priority(priority)
           .cullRadius(20)
@@ -375,7 +376,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
           })
           .start();
     } else {
-      FxEmitter emitter = fx(loc, priority);
+      FxEmitter emitter = fx(loc, priority, FxKind.AESTHETIC, cause);
       if (force) {
         emitter.forced();
       }
@@ -605,7 +606,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
       boolean discoveredBiome = seeBiome(player, biome);
       lastTargetObservations.put(playerId, observation);
       if (discoveredBiome) {
-        timeline(player.location())
+        timeline(player.location(), FxKind.AESTHETIC, player)
             .duration(24)
             .priority(FxPriority.TRANSITION)
             .cullRadius(24)

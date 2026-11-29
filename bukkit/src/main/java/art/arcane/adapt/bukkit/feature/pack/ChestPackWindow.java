@@ -1,5 +1,9 @@
 package art.arcane.adapt.bukkit.feature.pack;
 
+import art.arcane.adapt.pack.surface.CarriedCursor;
+import art.arcane.adapt.pack.surface.SlotFrame;
+import art.arcane.adapt.pack.surface.SurfaceSession;
+import art.arcane.adapt.pack.surface.SurfaceWindow;
 import art.arcane.adapt.pack.surface.TitleRun;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
@@ -9,22 +13,27 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.InventoryView;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 /**
  * A pack window through the Bukkit API alone: chest rows over the live player inventory, a component title on Paper
- * (plain text on Spigot), a new window for every new title. Clicks arrive through {@link PackWindowListener}.
+ * (plain text on Spigot), a new window for every new title, which keeps the stack on the cursor. Clicks arrive through
+ * {@link PackWindowListener}.
  */
-final class ChestPackWindow implements PackWindow, InventoryHolder {
+final class ChestPackWindow implements SurfaceWindow, InventoryHolder {
+  private final BukkitPackWindows windows;
   private final Player viewer;
   private final boolean freePlayerInventory;
   private final Inventory inventory;
-  private volatile BukkitPackSession owner;
+  private volatile SurfaceSession owner;
   private boolean retired;
 
-  private ChestPackWindow(Player viewer, ChestMenu menu, List<TitleRun> title, BukkitPackSession owner) {
+  private ChestPackWindow(BukkitPackWindows windows, Player viewer, ChestMenu menu, List<TitleRun> title, SurfaceSession owner) {
+    this.windows = windows;
     this.viewer = viewer;
     this.freePlayerInventory = menu.freePlayerInventory();
     this.owner = owner;
@@ -34,21 +43,51 @@ final class ChestPackWindow implements PackWindow, InventoryHolder {
   }
 
   /** Opens the window, or returns null when the open was refused. */
-  static ChestPackWindow open(Player viewer, ChestMenu menu, List<TitleRun> title, Map<Integer, PackFrame.Shown> frame,
-                              BukkitPackSession owner) {
-    ChestPackWindow window = new ChestPackWindow(viewer, menu, title, owner);
-    for (Map.Entry<Integer, PackFrame.Shown> entry : frame.entrySet()) {
+  static ChestPackWindow open(BukkitPackWindows windows, Player viewer, ChestMenu menu, List<TitleRun> title, Map<Integer, SlotFrame.Shown> frame,
+                              SurfaceSession owner) {
+    ChestPackWindow window = new ChestPackWindow(windows, viewer, menu, title, owner);
+    for (Map.Entry<Integer, SlotFrame.Shown> entry : frame.entrySet()) {
       if (entry.getKey() < menu.size()) {
         window.set(entry.getKey(), entry.getValue());
       }
     }
-    InventoryView view = viewer.openInventory(window.inventory);
-    return view == null || !window.isOpen() ? null : window;
+    boolean replacing = viewer.getOpenInventory().getTopInventory().getHolder() instanceof ChestPackWindow;
+    BooleanSupplier show = () -> {
+      InventoryView view = viewer.openInventory(window.inventory);
+      return view != null && window.isOpen();
+    };
+    boolean opened = replacing ? CarriedCursor.carry(new Hand(viewer), show) : show.getAsBoolean();
+    return opened ? window : null;
+  }
+
+  /** The viewer's cursor and inventory, for carrying the cursor's stack into a replacing window. */
+  private record Hand(Player viewer) implements CarriedCursor.Hand<ItemStack> {
+    @Override
+    public ItemStack take() {
+      ItemStack carried = viewer.getItemOnCursor();
+      if (carried == null || carried.getType().isAir()) {
+        return null;
+      }
+      viewer.setItemOnCursor(null);
+      return carried;
+    }
+
+    @Override
+    public void put(ItemStack item) {
+      viewer.setItemOnCursor(item);
+    }
+
+    @Override
+    public void stow(ItemStack item) {
+      for (ItemStack left : viewer.getInventory().addItem(item).values()) {
+        viewer.getWorld().dropItemNaturally(viewer.getLocation(), left);
+      }
+    }
   }
 
   /** True when this window belongs to {@code windows}, so each installed listener handles its own windows only. */
-  boolean ownedBy(BukkitPackWindows windows) {
-    return owner.windows() == windows;
+  boolean ownedBy(BukkitPackWindows listening) {
+    return windows == listening;
   }
 
   boolean freePlayerInventory() {
@@ -93,12 +132,12 @@ final class ChestPackWindow implements PackWindow, InventoryHolder {
   }
 
   @Override
-  public void owner(BukkitPackSession session) {
+  public void owner(SurfaceSession session) {
     owner = session;
   }
 
   @Override
-  public void set(int windowSlot, PackFrame.Shown shown) {
+  public void set(int windowSlot, SlotFrame.Shown shown) {
     if (windowSlot < inventory.getSize()) {
       inventory.setItem(windowSlot, shown == null ? null : PackItems.chest(shown.icon(), shown.look()));
     }

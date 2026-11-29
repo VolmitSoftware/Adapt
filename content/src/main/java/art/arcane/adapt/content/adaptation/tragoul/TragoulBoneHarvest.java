@@ -28,9 +28,11 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.ItemArt;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
@@ -196,13 +198,18 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
     }
   }
 
-  private void spawnGlobe(PlayerRef owner, EntityDeathEvent e, boolean blood, int level) {
+  /** The stack a blood or bone globe drops as. */
+  static ItemRef globe(boolean blood) {
     ItemRef item = AdaptApi.platform().host().items().create(blood ? MAGMA_CREAM : SNOWBALL);
     if (!item.isEmpty()) {
       item.setDisplayName((blood ? TextFormat.RED : TextFormat.WHITE) + (blood ? Text.key("adapt.tragoul.bone_harvest.blood_globe") : Text.key("adapt.tragoul.bone_harvest.bone_globe")).resolve());
+      ItemArt.applyLook(item, blood ? "tragoul-blood-globe" : "tragoul-bone-globe");
     }
+    return item;
+  }
 
-    ItemEntityRef dropped = e.entity().world().dropItemNaturally(e.entity().location().add(0, 0.35, 0).position(), item);
+  private void spawnGlobe(PlayerRef owner, EntityDeathEvent e, boolean blood, int level) {
+    ItemEntityRef dropped = e.entity().world().dropItemNaturally(e.entity().location().add(0, 0.35, 0).position(), globe(blood));
     dropped.setPickupDelay(10);
     dropped.setOwner(owner.uuid());
     dropped.setCanMobPickup(false);
@@ -214,7 +221,7 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
       boneGlobes.add(droppedId);
     }
 
-    fx(dropped.location().add(0, 0.2, 0), FxPriority.AMBIENT)
+    fx(dropped.location().add(0, 0.2, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, owner)
         .dustBurst(blood ? GLOBE_BLOOD : GLOBE_BONE, 3, 0.15, 1.0F)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, blood ? 0.9F : 1.4F);
 
@@ -225,7 +232,7 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
       boneGlobes.remove(droppedId);
       globeTrackExpiry.remove(droppedId);
       if (dropped.isValid()) {
-        fx(dropped.location().add(0, 0.2, 0), FxPriority.AMBIENT)
+        fx(dropped.location().add(0, 0.2, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, owner)
             .burst(Particles.SMOKE, 4, 0.2)
             .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.2F, 1.5F);
         dropped.remove();
@@ -240,7 +247,7 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
       playBloodPickup(p);
     } else {
       applyRandomBoneBuffs(p, level);
-      fx(p.location().add(0, 1.0, 0), FxPriority.TRANSITION)
+      fx(p.location().add(0, 1.0, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .dustBurst(GLOBE_BONE, 8, 0.4, 1.0F)
           .burst(Particles.CRIT, 4, 0.4)
           .chord(Sounds.ENTITY_SKELETON_HURT, 0.7F, 1.2F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1.2F);
@@ -249,7 +256,7 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
 
   private void playBloodPickup(PlayerRef p) {
     ParticleData.DustTransition trans = new ParticleData.DustTransition(new Rgb(200, 0, 20), new Rgb(255, 120, 150), 1.0F);
-    timeline(p)
+    timeline(p, FxKind.AESTHETIC, p)
         .duration(5)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)

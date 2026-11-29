@@ -1,0 +1,36 @@
+{
+  "set": "arena",
+  "level": 0,
+  "grants": ["adapt mutation-reset player={actor}"],
+  "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
+  "expect": {"visual": "The HUD editor opens over the world with sample widgets; the skill tracker is dragged across the screen, snaps to the centre guide, is scaled from its corner, and every edit is then undone."},
+  "maxTicks": 800,
+  "beats": [
+    {"verb": "wait", "ticks": 15},
+    {"verb": "keybind", "name": "key.adapt.open_hud_editor"},
+    {"verb": "wait", "ticks": 45},
+    {"verb": "point", "x": 38, "y": 24, "ticks": 12},
+    {"verb": "wait", "ticks": 25},
+    {"verb": "drag", "from": {"x": 38, "y": 24}, "to": {"x": 150, "y": 70}, "ticks": 18},
+    {"verb": "wait", "ticks": 35},
+    {"verb": "drag", "from": {"x": 150, "y": 70}, "to": {"x": 322, "y": 70}, "ticks": 24},
+    {"verb": "wait", "ticks": 40},
+    {"verb": "drag", "from": {"x": 353, "y": 88}, "to": {"x": 385, "y": 112}, "ticks": 16},
+    {"verb": "wait", "ticks": 50},
+    {"verb": "point", "x": 452, "y": 240, "ticks": 14},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "wait", "ticks": 40}
+  ],
+  "assert": [
+    {"probe": "ui", "path": ["hud", "source"], "op": "after==", "value": "editor", "text": "the HUD editor is the open layout"},
+    {"probe": "ui", "path": ["hud", "editor", "buttons", 12, "enabled"], "op": "after==", "value": true, "text": "Redo is available, so the drag, snap and scale edits were made and undone"},
+    {"probe": "ui", "path": ["hud", "widgets", 0, "x"], "op": "after==", "value": 4.0, "text": "the tracker is back at its default corner"}
+  ]
+}

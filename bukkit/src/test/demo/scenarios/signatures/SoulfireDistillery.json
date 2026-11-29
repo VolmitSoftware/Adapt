@@ -1,0 +1,163 @@
+{
+  "set": "brewing-heated",
+  "level": 3,
+  "pre": [
+    "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
+    "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
+    "give {actor} minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
+    "give {actor} minecraft:blaze_powder 2",
+    "give {actor} minecraft:sugar 1"
+  ],
+  "prelude": [
+    {
+      "verb": "slot",
+      "index": 0
+    },
+    {
+      "verb": "lookAt",
+      "offset": [
+        0.5,
+        0.5,
+        -0.5
+      ]
+    },
+    {
+      "verb": "wait",
+      "ticks": 5
+    },
+    {
+      "verb": "click",
+      "key": "use"
+    },
+    {
+      "verb": "wait",
+      "ticks": 6
+    },
+    {
+      "verb": "window",
+      "action": "list"
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 32
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 0
+    },
+    {
+      "verb": "wait",
+      "ticks": 4
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 33
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 1
+    },
+    {
+      "verb": "wait",
+      "ticks": 4
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 34
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 2
+    },
+    {
+      "verb": "wait",
+      "ticks": 4
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 35
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 4
+    },
+    {
+      "verb": "wait",
+      "ticks": 4
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 36
+    },
+    {
+      "verb": "window",
+      "action": "click",
+      "slot": 3
+    },
+    {
+      "verb": "wait",
+      "ticks": 6
+    },
+    {
+      "verb": "command",
+      "text": "execute at {actor} run data merge block ~ ~ ~-1 {BrewTime:70s}"
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 55
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "wait",
+      "ticks": 35
+    },
+    {
+      "verb": "window",
+      "action": "close"
+    },
+    {
+      "verb": "wait",
+      "ticks": 30
+    }
+  ],
+  "expect": {
+    "visual": "The brew over lava finishes with the potions one level higher."
+  },
+  "maxTicks": 500,
+  "assert": [
+    {
+      "probe": "fired",
+      "adaptation": "{adaptation}",
+      "op": "changed",
+      "text": "the finished brew over lava fires Soulfire Distillery"
+    },
+    {
+      "probe": "command",
+      "command": "execute at {actor} if data block ~ ~ ~-1 Items[{Slot:0b}].components.\"minecraft:potion_contents\".custom_effects[{id:\"minecraft:speed\",amplifier:1b,duration:2400}]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the first potion is Speed II at two thirds of the duration"
+    },
+    {
+      "probe": "command",
+      "command": "execute at {actor} if data block ~ ~ ~-1 Items[{Slot:2b}].components.\"minecraft:potion_contents\".custom_effects[{id:\"minecraft:speed\",amplifier:1b,duration:2400}]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the third potion is raised too"
+    }
+  ]
+}

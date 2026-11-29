@@ -1,6 +1,7 @@
 package art.arcane.adapt.pack.screen;
 
 import art.arcane.adapt.client.protocol.Route;
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.CatalogView;
@@ -37,6 +38,7 @@ import art.arcane.adapt.pack.surface.PackSlot;
 import art.arcane.adapt.pack.surface.PackSupport;
 import art.arcane.adapt.pack.surface.PackSurface;
 import art.arcane.adapt.pack.surface.PackWindows;
+import art.arcane.adapt.pack.surface.TitleRun;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
@@ -123,13 +125,18 @@ final class ScreenSamples implements PackViews, PackActions {
   long now = 1_000L;
 
   ScreenSamples() {
-    this(catalog(), false);
+    this(catalog(), false, PageTone.LIGHT);
   }
 
-  private ScreenSamples(CatalogIndex catalog, boolean anyLead) {
+  private ScreenSamples(CatalogIndex catalog, boolean anyLead, PageTone tone) {
     this.catalog = catalog;
-    this.player = player(catalog);
+    this.player = player(catalog, tone);
     this.anyLead = anyLead;
+  }
+
+  /** These samples for a viewer who reads on {@code tone}'s paper. */
+  ScreenSamples on(PageTone tone) {
+    return new ScreenSamples(catalog, anyLead, tone);
   }
 
   /**
@@ -153,7 +160,7 @@ final class ScreenSamples implements PackViews, PackActions {
           IconSprites.withSprite(IconRef.item("minecraft:iron_pickaxe"), MutationIcons.tile(PairKeys.parse(key))), 0x23406E, true,
           List.of(ids(kitAdaptationViews(lead)), ids(kitAdaptationViews(partner))), List.of(enabled()), both(lead, partner)));
     }
-    return new ScreenSamples(new CatalogIndex(new CatalogView(1L, "en_US", skills), Map.of()), true);
+    return new ScreenSamples(new CatalogIndex(new CatalogView(1L, "en_US", skills, List.of(darkMode())), Map.of()), true, PageTone.LIGHT);
   }
 
   /** The one adaptation of built-in kit {@code kit}'s skill in {@link #everyKit()}. */
@@ -262,7 +269,7 @@ final class ScreenSamples implements PackViews, PackActions {
         shortNames.put(adaptation("herbalism", (String) row[1]), (String) row[3]);
       }
     }
-    return new CatalogIndex(new CatalogView(1L, "en_US", skills), shortNames);
+    return new CatalogIndex(new CatalogView(1L, "en_US", skills, List.of(darkMode())), shortNames);
   }
 
   /** The mutated sample's own adaptations, drawn with Pickaxe icons. */
@@ -341,7 +348,14 @@ final class ScreenSamples implements PackViews, PackActions {
         new PreferenceChoiceView("OFF", "Off", IconRef.item("minecraft:gray_dye"), 1)), false);
   }
 
-  private static PlayerView player(CatalogIndex catalog) {
+  /** The player-wide dark mode preference as the catalog carries it. */
+  private static PreferenceView darkMode() {
+    return new PreferenceView(PlayerView.DARK_MODE.preferenceId(), "Dark mode", PageTone.LIGHT.name(),
+        List.of(new PreferenceChoiceView(PageTone.LIGHT.name(), "Light", IconRef.item("minecraft:white_stained_glass_pane"), 1),
+            new PreferenceChoiceView(PageTone.DARK.name(), "Dark", IconRef.item("minecraft:black_stained_glass_pane"), 1)), true);
+  }
+
+  private static PlayerView player(CatalogIndex catalog, PageTone tone) {
     List<SkillLineView> lines = new ArrayList<>();
     List<String> skills = new ArrayList<>();
     Map<String, List<List<String>>> rows = new LinkedHashMap<>();
@@ -370,10 +384,11 @@ final class ScreenSamples implements PackViews, PackActions {
       levels.put(adaptation("herbalism", (String) row[1]), (int) row[5]);
     }
     levels.put(adaptation("pickaxe", "autosmelt"), 2);
-    return new PlayerView(new PlayerHeader(40, 0.5D, 3, 13, 1L, true), lines, levels,
+    return new PlayerView(new PlayerHeader(40, 0.5D, 3, 13, 1L), lines, levels,
         List.of(new PreferenceValue(new PreferenceKey(PreferenceOwner.SKILL, HUNTER, "enabled"), "ON"),
             new PreferenceValue(new PreferenceKey(PreferenceOwner.ADAPTATION, ADRENALINE, "enabled"), "ON"),
-            new PreferenceValue(new PreferenceKey(PreferenceOwner.ADAPTATION, ADRENALINE, "mode"), "LOW")),
+            new PreferenceValue(new PreferenceKey(PreferenceOwner.ADAPTATION, ADRENALINE, "mode"), "LOW"),
+            new PreferenceValue(PlayerView.DARK_MODE, tone.name())),
         new PlayerAccess(false, true, true, skills, rows));
   }
 
@@ -649,6 +664,11 @@ final class ScreenSamples implements PackViews, PackActions {
         }
       };
       return session;
+    }
+
+    @Override
+    public boolean retitle(PlayerRef viewer, List<TitleRun> title) {
+      return false;
     }
 
     @Override

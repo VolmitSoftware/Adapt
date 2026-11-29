@@ -1,0 +1,81 @@
+{
+  "set": "seaborne-swim",
+  "level": 3,
+  "pre": [
+    "execute at {actor} run setblock ~-1 ~0 ~-3 minecraft:kelp_plant",
+    "execute at {actor} run setblock ~-1 ~1 ~-3 minecraft:kelp_plant",
+    "execute at {actor} run setblock ~-1 ~2 ~-3 minecraft:kelp[age=5]",
+    "execute at {actor} run setblock ~0 ~0 ~-3 minecraft:kelp_plant",
+    "execute at {actor} run setblock ~0 ~1 ~-3 minecraft:kelp_plant",
+    "execute at {actor} run setblock ~0 ~2 ~-3 minecraft:kelp[age=5]",
+    "execute at {actor} run setblock ~1 ~0 ~-3 minecraft:kelp_plant",
+    "execute at {actor} run setblock ~1 ~1 ~-3 minecraft:kelp_plant",
+    "execute at {actor} run setblock ~1 ~2 ~-3 minecraft:kelp[age=5]",
+    "execute at {actor} run setblock ~2 ~ ~-3 minecraft:sea_pickle[pickles=4,waterlogged=true]",
+    "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe"
+  ],
+  "prelude": [
+    {
+      "verb": "look",
+      "yaw": 180,
+      "pitch": 0
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 10
+    },
+    {
+      "verb": "lookAt",
+      "offset": [
+        0.5,
+        2.5,
+        -4.5
+      ],
+      "ticks": 10
+    },
+    {
+      "verb": "wait",
+      "ticks": 6
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "click",
+      "key": "use"
+    },
+    {
+      "verb": "wait",
+      "ticks": 90
+    }
+  ],
+  "expect": {
+    "visual": "A hoe on the kelp harvests the sea bed: the kelp is cut down to its roots and the sea pickles are thinned to one."
+  },
+  "maxTicks": 260,
+  "assert": [
+    {
+      "probe": "fired",
+      "adaptation": "{adaptation}",
+      "op": "changed",
+      "text": "the sea bed harvest fires"
+    },
+    {
+      "probe": "command",
+      "command": "execute at {actor} if block ~-1 ~ ~-3 minecraft:kelp unless block ~-1 ~1 ~-3 minecraft:kelp_plant unless block ~-1 ~1 ~-3 minecraft:kelp unless block ~-1 ~2 ~-3 minecraft:kelp if block ~0 ~ ~-3 minecraft:kelp unless block ~0 ~1 ~-3 minecraft:kelp_plant unless block ~0 ~1 ~-3 minecraft:kelp unless block ~0 ~2 ~-3 minecraft:kelp if block ~1 ~ ~-3 minecraft:kelp unless block ~1 ~1 ~-3 minecraft:kelp_plant unless block ~1 ~1 ~-3 minecraft:kelp unless block ~1 ~2 ~-3 minecraft:kelp",
+      "op": "match",
+      "value": "Test passed",
+      "text": "all three kelp stands are cut to their roots"
+    },
+    {
+      "probe": "command",
+      "command": "execute at {actor} if block ~2 ~ ~-3 minecraft:sea_pickle[pickles=1]",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the four sea pickles are thinned to one"
+    }
+  ]
+}

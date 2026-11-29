@@ -1,5 +1,6 @@
 import copy
 import dataclasses
+import importlib.util
 import io
 import json
 import re
@@ -10,14 +11,16 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from PIL import Image
-
 ROOT = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(ROOT / 'bukkit' / 'src' / 'test' / 'demo'))
-import media_catalog
-import media_diagrams
-import media_render
-import media_textures as textures
+PIL_AVAILABLE: bool = importlib.util.find_spec('PIL') is not None
+requires_pil = unittest.skipUnless(PIL_AVAILABLE, 'Pillow (PIL) is not installed; the media renderer cannot run without it')
+if PIL_AVAILABLE:
+    from PIL import Image
+    import media_catalog
+    import media_diagrams
+    import media_render
+    import media_textures as textures
 
 Color = tuple[int, int, int]
 
@@ -118,6 +121,7 @@ def catalog() -> media_catalog.Catalog:
     return media_catalog.parse(copy.deepcopy(CATALOG))
 
 
+@requires_pil
 class MediaCase(unittest.TestCase):
     def setUp(self) -> None:
         directory: tempfile.TemporaryDirectory = tempfile.TemporaryDirectory()
@@ -131,6 +135,7 @@ class MediaCase(unittest.TestCase):
         self.gui: textures.Gui = textures.Gui(self.jar)
 
 
+@requires_pil
 class CatalogTest(unittest.TestCase):
     def test_recipes_json_is_parsed_into_typed_entries(self) -> None:
         parsed: media_catalog.Catalog = catalog()

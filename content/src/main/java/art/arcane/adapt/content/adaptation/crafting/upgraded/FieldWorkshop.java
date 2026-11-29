@@ -22,11 +22,11 @@ public class FieldWorkshop extends SkillUpgrade<FieldWorkshop.Config> {
 
   private static final PortableStations.Feedback QUIET = new PortableStations.Feedback() {
     @Override
-    public void hungry(Loc handTip) {
+    public void hungry(PlayerRef p, Loc handTip) {
     }
 
     @Override
-    public void opened(Loc handTip) {
+    public void opened(PlayerRef p, Loc handTip) {
     }
   };
 

@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -272,8 +273,8 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
   public enum Control { TAP, HOLD }
 
 
-  static void slideFx(Adaptation<?> owner, Loc at, Vec3 velocity) {
-    Fx.now(owner, at, FxPriority.GAMEPLAY)
+  static void slideFx(Adaptation<?> owner, PlayerRef p, Loc at, Vec3 velocity) {
+    Fx.now(owner, at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .trail(Particles.CLOUD, -velocity.x(), 0.05D, -velocity.z(), 1.0D, 6)
         .particle(Particles.blockCrack(at.world().blockAt(at).relative(BlockFace.DOWN).state()), 6, 0, 0.1D, 0, 0.3D, 0.05D)
         .chord(Sounds.BLOCK_LADDER_STEP, 0.6F, 0.6F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.4F, 1.5F);

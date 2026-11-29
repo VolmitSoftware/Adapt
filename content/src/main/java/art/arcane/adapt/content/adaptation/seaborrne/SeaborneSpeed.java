@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -197,7 +198,7 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
   }
 
   private void playEntryEffect(PlayerRef player) {
-    timeline(player)
+    timeline(player, FxKind.AESTHETIC, player)
         .duration(10)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)
@@ -224,7 +225,7 @@ public class SeaborneSpeed extends SimpleAdaptation<SeaborneSpeed.Config> {
     }
 
     int count = Math.min(6, 3 + (int) (speedSquared * 2D));
-    FxEmitter emitter = fx(player.location(), FxPriority.TRAIL)
+    FxEmitter emitter = fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
         .trail(Particles.BUBBLE, -movement.x(), -movement.y(), -movement.z(), 1.4D, count)
         .particle(Particles.GLOW, 1, 0D, 0.4D, 0D, 0.1D, 0D);
     if (swimSound.isReady(playerId, 2000L)) {

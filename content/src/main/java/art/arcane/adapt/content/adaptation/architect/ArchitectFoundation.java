@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -86,7 +87,7 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
     cooldowns = playerState();
     active = playerState();
     temporaryBlocks = new ArchitectTemporaryBlocks(this, "architect-foundation", (BlockRef block) ->
-        fx(block.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL)
+        fx(block.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL, FxKind.AESTHETIC, null)
             .burst(Particles.ASH, 4, 0.2D)
             .sound(Sounds.BLOCK_DEEPSLATE_BREAK, 0.6f, 1.0f));
     registerAdvancement(AdaptAdvancement.builder()
@@ -199,7 +200,7 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
 
     if (power != startPower) {
       float pitch = (float) (0.8D + (0.8D * (power / (double) Math.max(1, getConfig().maxBlocks))));
-      fx(location, FxPriority.TRAIL)
+      fx(location, FxPriority.TRAIL, FxKind.AESTHETIC, p)
           .dustRing(new Rgb(120, 255, 200), 0.6D, 12, 0.8F)
           .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.7f, pitch);
     }
@@ -294,7 +295,7 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
     } else {
       cooldowns.remove(playerId);
     }
-    fx(player.location(), FxPriority.TRANSITION)
+    fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
         .dustRing(new Rgb(128, 128, 128), 1.0D, 16, 1.0F)
         .chord(Sounds.BLOCK_BEACON_DEACTIVATE, 1.0f, 2.0f, Sounds.BLOCK_SCULK_CATALYST_BREAK, 1.0f, 0.81f);
   }
@@ -320,7 +321,7 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
 
     cooldowns.remove(playerId, deadline);
     if (player.isOnline() && hasActiveAdaptation(player)) {
-      fx(player.location(), FxPriority.TRANSITION)
+      fx(player.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
           .dustRing(new Rgb(120, 255, 200), 1.2D, 16, 1.0F)
           .chord(Sounds.BLOCK_BEACON_ACTIVATE, 1.0f, 2.0f, Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 1.0f, 0.81f);
     }

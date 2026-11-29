@@ -59,7 +59,9 @@ public final class CommandMessages {
   public static final TextKey HELP_STRENGTH_OF_THE_BOOST = AdaptKeys.text("command.help.strength_of_the_boost", "Additive XP multiplier from -0.99 to 999");
   public static final TextKey HELP_SUMMON_A_PARTICLE_AT_YOUR_LOCATION_FOR_TESTING = AdaptKeys.text("command.help.summon_a_particle_at_your_location_for_testing", "Summon a particle at your location for testing!");
   public static final TextKey HELP_TARGET_PLAYER_DEFAULTS_TO_YOU = AdaptKeys.text("command.help.target_player_defaults_to_you", "Target player, defaults to you");
-  public static final TextKey HELP_TOGGLE_ADAPT_EFFECT_VISIBILITY_FOR_YOURSELF = AdaptKeys.text("command.help.toggle_adapt_effect_visibility_for_yourself", "Toggle Adapt effect visibility for yourself");
+  public static final TextKey HELP_TOGGLE_AESTHETIC_EFFECTS = AdaptKeys.text("command.help.toggle_aesthetic_effects", "Turn the aesthetic effects of your abilities on or off");
+  public static final TextKey HELP_THEME = AdaptKeys.text("command.help.theme", "Show the Adapt book on light or dark paper");
+  public static final TextKey HELP_THEME_TONE = AdaptKeys.text("command.help.theme_tone", "light or dark, omit to switch");
   public static final TextKey HELP_TOGGLE_DEBUG_MODE_REVEALS_EVERY_SKILL_AND_ADAPTATION_AND_MAKES_LEARNING_FREE_AND_UNCAPPED = AdaptKeys.text("command.help.toggle_debug_mode_reveals_every_skill_and_adaptation_and_makes_learning_free_and_uncapped", "Toggle debug mode: reveals every skill and adaptation and makes learning free and uncapped");
   public static final TextKey HELP_TOGGLE_VERBOSE_MODE = AdaptKeys.text("command.help.toggle_verbose_mode", "Toggle verbose mode");
   public static final TextKey HELP_TOP_RESULTS_TO_PRINT = AdaptKeys.text("command.help.top_results_to_print", "Top results to print");
@@ -159,7 +161,9 @@ public final class CommandMessages {
     builder.add(HELP_STRENGTH_OF_THE_BOOST);
     builder.add(HELP_SUMMON_A_PARTICLE_AT_YOUR_LOCATION_FOR_TESTING);
     builder.add(HELP_TARGET_PLAYER_DEFAULTS_TO_YOU);
-    builder.add(HELP_TOGGLE_ADAPT_EFFECT_VISIBILITY_FOR_YOURSELF);
+    builder.add(HELP_TOGGLE_AESTHETIC_EFFECTS);
+    builder.add(HELP_THEME);
+    builder.add(HELP_THEME_TONE);
     builder.add(HELP_TOGGLE_DEBUG_MODE_REVEALS_EVERY_SKILL_AND_ADAPTATION_AND_MAKES_LEARNING_FREE_AND_UNCAPPED);
     builder.add(HELP_TOGGLE_VERBOSE_MODE);
     builder.add(HELP_TOP_RESULTS_TO_PRINT);

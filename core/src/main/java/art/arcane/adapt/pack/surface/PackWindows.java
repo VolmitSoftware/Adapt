@@ -3,6 +3,8 @@ package art.arcane.adapt.pack.surface;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
 
+import java.util.List;
+
 /**
  * The platform side of pack windows: a chest window with a font-run title, pack slot looks, cycling slots and,
  * where {@link #support} allows it, stand-in buttons in the player slots that never touch the real inventory.
@@ -24,6 +26,13 @@ import art.arcane.adapt.platform.menu.ChestMenu;
 public interface PackWindows {
   /** Opens the window, replacing any window the viewer has open. */
   PackSession open(PlayerRef viewer, ChestMenu menu, PackSurface surface);
+
+  /**
+   * Shows the container window {@code viewer} has open again under {@code title}, keeping its container, slots, items
+   * and clicks: the window a storage window or a block container opened with. False when the platform cannot resend a
+   * title, or nothing but the player's own inventory is open.
+   */
+  boolean retitle(PlayerRef viewer, List<TitleRun> title);
 
   /** What windows opened for {@code viewer} can do; asked before every page is laid out. */
   PackSupport support(PlayerRef viewer);

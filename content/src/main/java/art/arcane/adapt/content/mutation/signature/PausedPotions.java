@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.text.Format;
@@ -97,7 +98,7 @@ public final class PausedPotions extends Signature<PausedPotions.Config> {
     paused.put(player.uuid(), pause);
     int ticks = (int) Math.max(1L, pauseMillis(use.level()) / 50L);
     AdaptApi.scheduler().runEntity(player, () -> resume(player, pause), ticks);
-    fx(player.location().add(0D, 1D, 0D), FxPriority.TRAIL).particle(Particles.ENCHANT, 18, 0.4D, 0.6D, 0.4D, 0.3D, 0D);
+    fx(player.location().add(0D, 1D, 0D), FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.ENCHANT, 18, 0.4D, 0.6D, 0.4D, 0.3D, 0D);
     return Outcome.INSTANT;
   }
 
@@ -109,7 +110,7 @@ public final class PausedPotions extends Signature<PausedPotions.Config> {
       ChronosEffectStretch.restore(player, effect);
     }
     if (player.isOnline()) {
-      ChronosSoundFX.playRewindFinish(player);
+      ChronosSoundFX.playRewindFinish(this, player);
     }
   }
 

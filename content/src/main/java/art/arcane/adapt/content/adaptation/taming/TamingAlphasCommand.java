@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.ContentIds;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -159,14 +160,14 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
     return Math.max(20, (int) Math.round(getConfig().focusTicksBase + (getLevelPercent(level) * getConfig().focusTicksFactor)));
   }
 
-  static void commandFx(Adaptation<?> owner, Loc origin) {
-    Fx.now(owner, origin, FxPriority.COMBAT)
+  static void commandFx(Adaptation<?> owner, PlayerRef p, Loc origin) {
+    Fx.now(owner, origin, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .ring(Particles.VILLAGER_HAPPY, 1.2D, 12, 0.3D)
         .chord(Sounds.ENTITY_WOLF_GROWL, 0.8F, 0.9F, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.7F);
   }
 
-  static void focusFx(Adaptation<?> owner, LivingRef pet) {
-    Fx.now(owner, pet, FxPriority.COMBAT)
+  static void focusFx(Adaptation<?> owner, PlayerRef p, LivingRef pet) {
+    Fx.now(owner, pet, FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .burst(Particles.CRIT, 4, 0.25D)
         .sound(Sounds.ENTITY_WOLF_GROWL, 0.6F, 1.2F);
   }

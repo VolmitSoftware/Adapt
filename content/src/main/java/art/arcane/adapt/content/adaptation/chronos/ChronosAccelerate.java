@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -177,14 +178,14 @@ public class ChronosAccelerate extends SimpleAdaptation<ChronosAccelerate.Config
     aura.tick();
   }
 
-  public static void cropFx(Adaptation<?> owner, WorldRef world, int x, int y, int z) {
-    Fx.now(owner, new Loc(world, x + 0.5, y + 0.9, z + 0.5), FxPriority.AMBIENT)
+  public static void cropFx(Adaptation<?> owner, WorldRef world, int x, int y, int z, PlayerRef cause) {
+    Fx.now(owner, new Loc(world, x + 0.5, y + 0.9, z + 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, cause)
         .particle(Particles.VILLAGER_HAPPY, 3, 0, 0.1D, 0, 0.2D, 0.01D)
         .particle(Particles.COMPOSTER, 1, 0, 0.2D, 0, 0.15D, 0);
   }
 
-  public static void stationFx(Adaptation<?> owner, WorldRef world, int x, int y, int z, boolean furnace) {
-    Fx.now(owner, new Loc(world, x + 0.5, y + 0.6, z + 0.5), FxPriority.AMBIENT)
+  public static void stationFx(Adaptation<?> owner, WorldRef world, int x, int y, int z, boolean furnace, PlayerRef cause) {
+    Fx.now(owner, new Loc(world, x + 0.5, y + 0.6, z + 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, cause)
         .particle(Particles.ENCHANT, 2, 0, 0.3D, 0, 0.25D, 0.02D)
         .particle(furnace ? Particles.SMOKE : Particles.SPLASH, 1, 0, 0.3D, 0, 0.1D, 0.01D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.3F, 1.6F);

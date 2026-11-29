@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -327,7 +328,7 @@ public class AgilityFeatherfoot extends SimpleAdaptation<AgilityFeatherfoot.Conf
     }
 
     fxThrottle.mark(p.uuid());
-    fx(block.location().add(0.5D, 1.0D, 0.5D), FxPriority.AMBIENT)
+    fx(block.location().add(0.5D, 1.0D, 0.5D), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
         .particle(Particles.CLOUD, 3, 0, 0.05D, 0, 0.15D, 0.02D)
         .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 1.6F);
   }

@@ -305,5 +305,125 @@ class OpponentBeatsTest(unittest.TestCase):
         ctx.bridge.command.assert_not_called()
 
 
+class UiVerbsTest(unittest.TestCase):
+    TREE: dict = {'screen': 'adapt.main', 'widgets': [{'id': 'adapt.skill.agility', 'x': 10, 'y': 20, 'w': 40, 'h': 10, 'label': 'Agility'},
+                                                       {'id': 'adapt.close', 'x': 100, 'y': 0, 'w': 10, 'h': 10, 'label': 'Close'}]}
+
+    def make_ctx(self, trees: list[dict] | None = None) -> beats.BeatContext:
+        bridge: mock.MagicMock = mock.MagicMock()
+        bridge.state.return_value = {'ticks': 240}
+        pending: list[dict] = list(trees if trees is not None else [self.TREE])
+        bridge.command.side_effect = lambda operation, **values: {'ui': pending.pop(0) if len(pending) > 1 else pending[0]} if operation == 'ui' else {}
+        return beats.BeatContext(bridge=bridge, rcon=mock.MagicMock(), actor='Magic_Psycho', origin=(0.0, 64.0, 0.0), wait_ticks=mock.MagicMock(),
+                                 events_since=lambda tick: [])
+
+    def run(self, ctx: beats.BeatContext, *steps: dict) -> None:
+        beats.run_steps(list(steps), ctx)
+
+    def commands(self, ctx: beats.BeatContext) -> list[mock._Call]:
+        return [call for call in ctx.bridge.command.call_args_list if call.args[0] != 'ui']
+
+    def test_mark_stores_the_client_tick_under_its_name(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx()
+        self.run(ctx, {'verb': 'mark', 'name': 'peak'}, {'verb': 'mark'})
+        self.assertEqual(ctx.marks, {'peak': 240, 'marker': 240})
+
+    def test_keybind_chat_and_scroll_forward_to_the_bridge(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx()
+        self.run(ctx, {'verb': 'keybind', 'name': 'key.adapt.open'}, {'verb': 'chat', 'text': '/adapt'}, {'verb': 'scroll', 'amount': -2})
+        self.assertEqual(self.commands(ctx), [mock.call('keybind', name='key.adapt.open'), mock.call('chat', command='/adapt'), mock.call('scroll', amount=-2.0)])
+
+    def test_mouse_defaults_to_a_left_click_and_takes_an_action_and_button(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx()
+        self.run(ctx, {'verb': 'mouse'}, {'verb': 'mouse', 'action': 'down', 'button': 1})
+        self.assertEqual(self.commands(ctx), [mock.call('mouse', action='click', button=0), mock.call('mouse', action='down', button=1)])
+
+    def test_hold_presses_the_button_waits_and_releases_it(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx()
+        self.run(ctx, {'verb': 'hold', 'ticks': 30, 'button': 1})
+        self.assertEqual(self.commands(ctx), [mock.call('mouse', action='down', button=1), mock.call('mouse', action='up', button=1)])
+        ctx.wait_ticks.assert_called_once_with(30)
+
+    def test_screen_key_defaults_to_a_tap(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx()
+        self.run(ctx, {'verb': 'screenKey', 'key': 'escape'}, {'verb': 'screenKey', 'key': 'e', 'action': 'down'})
+        self.assertEqual(self.commands(ctx), [mock.call('screen-key', key='escape', action='tap'), mock.call('screen-key', key='e', action='down')])
+
+    def test_point_eases_the_cursor_to_the_centre_of_a_widget(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx()
+        self.run(ctx, {'verb': 'point', 'widget': 'adapt.skill.agility', 'ticks': 10})
+        self.assertEqual(self.commands(ctx), [mock.call('cursor', x=30.0, y=25.0, ticks=10)])
+        ctx.wait_ticks.assert_called_once_with(11)
+
+    def test_point_finds_a_widget_by_prefix_or_label(self) -> None:
+        for beat, expected in (({'widgetPrefix': 'adapt.skill.'}, (30.0, 25.0)), ({'label': 'Close'}, (105.0, 5.0))):
+            with self.subTest(beat=beat):
+                ctx: beats.BeatContext = self.make_ctx()
+                self.run(ctx, {'verb': 'point', **beat})
+                self.assertEqual(self.commands(ctx), [mock.call('cursor', x=expected[0], y=expected[1], ticks=8)])
+
+    def test_point_accepts_explicit_gui_coordinates_without_reading_the_ui(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx()
+        self.run(ctx, {'verb': 'point', 'x': 12, 'y': 34, 'ticks': 4})
+        self.assertEqual(ctx.bridge.command.call_args_list, [mock.call('cursor', x=12.0, y=34.0, ticks=4)])
+
+    def test_point_at_a_missing_widget_fails_and_names_it(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx()
+        with self.assertRaisesRegex(RuntimeError, "No widget matches {'widget': 'adapt.nope'}"):
+            self.run(ctx, {'verb': 'point', 'widget': 'adapt.nope'})
+        self.assertEqual(self.commands(ctx), [])
+
+    def test_drag_points_presses_eases_to_the_target_and_releases(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx()
+        self.run(ctx, {'verb': 'drag', 'from': {'widget': 'adapt.skill.agility'}, 'to': {'label': 'Close'}, 'ticks': 20, 'button': 1})
+        self.assertEqual(self.commands(ctx), [mock.call('cursor', x=30.0, y=25.0, ticks=8), mock.call('mouse', action='down', button=1),
+                                               mock.call('cursor', x=105.0, y=5.0, ticks=20), mock.call('mouse', action='up', button=1)])
+        self.assertEqual(ctx.wait_ticks.call_args_list, [mock.call(9), mock.call(21)])
+
+    def test_drag_accepts_coordinates_and_an_offset_from_the_start(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx()
+        self.run(ctx, {'verb': 'drag', 'from': {'x': 50, 'y': 60}, 'toOffset': [-10, 15]})
+        self.assertEqual(self.commands(ctx), [mock.call('cursor', x=50.0, y=60.0, ticks=8), mock.call('mouse', action='down', button=0),
+                                               mock.call('cursor', x=40.0, y=75.0, ticks=12), mock.call('mouse', action='up', button=0)])
+        self.assertEqual(ctx.bridge.command.call_args_list.count(mock.call('ui')), 0)
+
+    def test_drag_from_a_missing_widget_presses_nothing(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx()
+        with self.assertRaisesRegex(RuntimeError, "No widget matches {'widget': 'adapt.nope'}"):
+            self.run(ctx, {'verb': 'drag', 'from': {'widget': 'adapt.nope'}, 'to': {'x': 1, 'y': 1}})
+        self.assertEqual(self.commands(ctx), [])
+
+    def test_wait_ui_returns_at_once_when_the_screen_and_widget_are_there(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx()
+        self.run(ctx, {'verb': 'waitUi', 'screen': 'adapt.main', 'widget': 'adapt.close'})
+        ctx.wait_ticks.assert_not_called()
+
+    def test_wait_ui_polls_until_the_screen_appears(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx([{'screen': None}, {'screen': None}, self.TREE])
+        self.run(ctx, {'verb': 'waitUi', 'screen': 'adapt.main'})
+        self.assertEqual(ctx.wait_ticks.call_args_list, [mock.call(1)] * 2)
+
+    def test_wait_ui_without_a_ui_probe_treats_the_screen_as_closed(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx()
+        ctx.bridge.command.side_effect = lambda operation, **values: {'ui': None}
+        with self.assertRaises(beats.BeatTimeout):
+            self.run(ctx, {'verb': 'waitUi', 'screen': 'adapt.main', 'timeout': 3})
+
+    def test_wait_ui_times_out_and_names_what_it_wanted(self) -> None:
+        ctx: beats.BeatContext = self.make_ctx()
+        with self.assertRaisesRegex(beats.BeatTimeout, r"UI did not show \{'widget': 'adapt.nope'\} within 5 ticks"):
+            self.run(ctx, {'verb': 'waitUi', 'widget': 'adapt.nope', 'timeout': 5})
+        self.assertEqual(ctx.wait_ticks.call_count, 5)
+
+    def test_an_unknown_verb_is_rejected_at_run_time(self) -> None:
+        with self.assertRaisesRegex(ValueError, 'Unknown beat verb teleport'):
+            self.run(self.make_ctx(), {'verb': 'teleport'})
+
+    def test_every_new_verb_is_known_to_the_validator(self) -> None:
+        for verb in ('mark', 'keybind', 'chat', 'point', 'mouse', 'hold', 'screenKey', 'scroll', 'waitUi'):
+            with self.subTest(verb=verb):
+                self.assertNotIn('has unknown verb ' + verb, choreography.beat_problems({'verb': verb}))
+
+
 if __name__ == '__main__':
     unittest.main()

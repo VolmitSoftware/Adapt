@@ -1,0 +1,255 @@
+{
+  "adapt:tragoul/upgrade/crimson_tide": {
+    "set": "sparring",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill tragoul 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} tragoul brewing",
+      "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 5"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 200",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {NoAI:1b,Health:200.0f}",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:knockback_resistance base set 1"
+    ],
+    "prelude": [
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "command",
+        "text": "damage {actor} 8 minecraft:generic"
+      },
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.4,
+          -2.5
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "hit",
+        "amount": 3
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "hit",
+        "amount": 3
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.4,
+          -2.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 25
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 40
+      }
+    ],
+    "expect": {
+      "visual": "A zombie's hit is thrown back at it and feeds the player, then sword hits heal the wounded player."
+    },
+    "maxTicks": 260,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "tragoul.crimson-tide.damage-reflected"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "the zombie's hit is reflected back at it"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "tragoul.crimson-tide.health-drained"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "the zombie that hit the player is drained into the player's health"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "tragoul.crimson-tide.health-siphoned"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "the sword hit heals the wounded player"
+      }
+    ]
+  },
+  "adapt:tragoul/upgrade/plague_nova": {
+    "set": "tragoul-nova",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill tragoul 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} tragoul brewing",
+      "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 5"
+    ],
+    "pre": [
+      "execute at {actor} run gamerule mob_drops false",
+      "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
+      "execute at {actor} run summon minecraft:cow ~2 ~ ~-3 {NoAI:1b}",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {NoAI:1b}",
+      "execute at {actor} as @e[type=minecraft:husk,distance=..12] run data merge entity @s {NoAI:1b,Health:1.0f}"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.0
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 80
+      }
+    ],
+    "expect": {
+      "visual": "The husk dies in a blood nova that hits the zombies around it, then a lance seeks the nearest mob, a cow beside the husk."
+    },
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "tragoul.plague-nova.mobs-detonated"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the kill bursts in a nova over the nearby zombies"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "tragoul.plague-nova.lances-landed"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the kill launches a lance that lands"
+      }
+    ]
+  },
+  "adapt:tragoul/upgrade/deathless": {
+    "set": "sparring",
+    "level": 5,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill tragoul 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} tragoul brewing",
+      "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 5"
+    ],
+    "pre": [
+      "execute at {actor} run gamerule immediate_respawn true",
+      "execute at {actor} run gamerule mob_drops false",
+      "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 30
+      }
+    ],
+    "beats": [
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "hit",
+        "amount": 30
+      },
+      {
+        "verb": "wait",
+        "ticks": 90
+      }
+    ],
+    "expect": {
+      "visual": "A lethal hit leaves the player alive at 1 health as skeletons rise around them."
+    },
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "tragoul.deathless.deaths-defied"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the lethal hit leaves the player alive"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "tragoul.deathless.servants-raised"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "skeletal servants rise around the player"
+      }
+    ]
+  }
+}

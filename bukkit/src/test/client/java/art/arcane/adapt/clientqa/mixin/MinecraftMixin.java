@@ -40,6 +40,7 @@ public abstract class MinecraftMixin {
     @Inject(method = "renderFrame", at = @At("HEAD"))
     private void beforeRender(boolean render, CallbackInfo callback) {
         ClientBridge.updateLook((Minecraft) (Object) this);
+        ClientBridge.updateDrag((Minecraft) (Object) this);
     }
 
     @Inject(method = "renderFrame", at = @At("RETURN"))

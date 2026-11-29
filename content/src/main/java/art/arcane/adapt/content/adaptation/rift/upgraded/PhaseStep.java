@@ -7,6 +7,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -154,7 +155,7 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
       return;
     }
     tags.put(p.uuid(), new Tag(target, System.currentTimeMillis() + getConfig().tagMillis));
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT)
+    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
         .ring(Particles.PORTAL, 0.8, 10, 1.0)
         .sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.55f, 1.4f);
     addStat(p, "rift.phase-step.tags", 1);
@@ -210,7 +211,7 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
       return;
     }
     if (!quiet(p)) {
-      RiftBlink.departFx(this, origin, destination);
+      RiftBlink.departFx(this, p, origin, destination);
     }
     CompletableFuture<Boolean> teleport;
     try {
@@ -318,7 +319,7 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
       return;
     }
     if (!quiet(p)) {
-      RiftBlink.departFx(this, origin, destination);
+      RiftBlink.departFx(this, p, origin, destination);
     }
     CompletableFuture<Boolean> teleport;
     try {

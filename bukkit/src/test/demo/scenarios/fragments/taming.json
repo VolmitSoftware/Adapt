@@ -1,0 +1,154 @@
+{
+  "trigger": {
+    "set": "taming-stable",
+    "target": "mob",
+    "pre": [
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:max_health base set 200",
+      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {Health:200.0f}",
+      "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~1.5 {Tags:[\"adapt_demo_pet\"],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+      "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
+    ],
+    "prelude": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.0
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -2.0
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 45
+      }
+    ]
+  },
+  "strike_fight": {
+    "pre": [
+      "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~1.5 {Tags:[\"adapt_demo_pet\"],Sitting:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+      "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if entity @e[type=minecraft:wolf,tag=adapt_demo_pet,nbt={Sitting:0b}]",
+        "op": "match",
+        "value": "Test passed",
+        "text": "the Taming strike stands the sitting wolf up to leap at the target"
+      }
+    ]
+  },
+  "strike_work": {
+    "pre": [
+      "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~1.5 {Tags:[\"adapt_demo_pet\"],Sitting:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:8.0f}",
+      "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
+    ],
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "taming.mutated.pets-tended"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "the Taming strike tends the wolf nearby"
+      }
+    ]
+  },
+  "boon": {
+    "pre": [
+      "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~1.5 {Tags:[\"adapt_demo_pet\"],Sitting:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+      "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
+      "damage {actor} 17 minecraft:generic"
+    ],
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "the Taming boon heals the player for the pet nearby"
+      }
+    ],
+    "note": "Natural regeneration also raises health between the two reads; the heal is 4 to 6 per pet at once."
+  },
+  "fuel": {
+    "pre": [
+      "item replace entity {actor} hotbar.4 with minecraft:bone 8"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:bone 0",
+        "op": "match",
+        "value": "Found 7 matching item",
+        "text": "the Barter takes 1 of the 8 bones"
+      }
+    ]
+  },
+  "state": {
+    "pre": [
+      "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~1.5 {Tags:[\"adapt_demo_pet\"],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+      "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
+      "execute at {actor} run summon minecraft:husk ~ ~ ~2.4 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"adapt_demo_dummy\"]}"
+    ],
+    "prelude": [],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          2.9
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0,
+        "ticks": 4
+      }
+    ],
+    "note": "The wolf joins the actor's hit on a NoAI husk standing 2.4 blocks behind; TamingState holds 5 s after the pet's hit."
+  }
+}

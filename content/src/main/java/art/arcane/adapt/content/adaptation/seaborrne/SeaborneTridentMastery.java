@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -70,8 +71,8 @@ public class SeaborneTridentMastery extends SimpleAdaptation<SeaborneTridentMast
     }
 
     @Override
-    public void returning(Loc tridentLocation) {
-      fx(tridentLocation, FxPriority.TRAIL)
+    public void returning(PlayerRef thrower, Loc tridentLocation) {
+      fx(tridentLocation, FxPriority.TRAIL, FxKind.AESTHETIC, thrower)
           .particle(Particles.BUBBLE, 2, 0D, 0D, 0D, 0.1D, 0.02D)
           .sound(Sounds.ITEM_TRIDENT_RETURN, 0.25F, 1.4F);
     }
@@ -116,7 +117,7 @@ public class SeaborneTridentMastery extends SimpleAdaptation<SeaborneTridentMast
     }
 
     SeaborneTridents.strike(e, getDamageBonus(hit.level()));
-    fx(e.entity().location().add(0D, 1.0D, 0D), FxPriority.COMBAT)
+    fx(e.entity().location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, hit.attacker())
         .particle(Particles.CRIT, 8, 0D, 0D, 0D, 0.35D, 0.1D)
         .particle(Particles.BUBBLE, 6, 0D, 0D, 0D, 0.3D, 0.05D)
         .sound(Sounds.ITEM_TRIDENT_HIT, 0.6F, 1.1F);

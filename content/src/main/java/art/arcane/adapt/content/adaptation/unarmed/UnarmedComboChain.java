@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -106,7 +107,7 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
 
     double bonus = stacks * getDamagePerStack(level);
     e.setDamage(e.damage() + bonus);
-    feedback(this, e.entity().location(), stacks, maxStacks);
+    feedback(this, p, e.entity().location(), stacks, maxStacks);
     xp(p, bonus * getConfig().xpPerBonusDamage);
     addStat(p, "unarmed.combo-chain.total-combo-hits", 1);
 
@@ -145,11 +146,11 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
     return Math.max(250, (long) Math.round(getConfig().comboWindowMillisBase + (getLevelPercent(level) * getConfig().comboWindowMillisFactor)));
   }
 
-  public static void feedback(Adaptation<?> owner, Loc hitLocation, int stacks, int maxStacks) {
+  public static void feedback(Adaptation<?> owner, PlayerRef cause, Loc hitLocation, int stacks, int maxStacks) {
     if (stacks >= maxStacks) {
       Loc center = hitLocation.add(0, 1, 0);
-      Fx.now(owner, center, FxPriority.COMBAT).sound(Sounds.BLOCK_ANVIL_PLACE, 0.55F, 1.7F);
-      FxTimeline.at(owner, center)
+      Fx.now(owner, center, FxPriority.COMBAT, FxKind.FUNCTIONAL, cause).sound(Sounds.BLOCK_ANVIL_PLACE, 0.55F, 1.7F);
+      FxTimeline.at(owner, center, FxKind.FUNCTIONAL, cause)
           .duration(8)
           .priority(FxPriority.COMBAT)
           .frame((fx, tick, progress) -> {
@@ -165,7 +166,7 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
     float pitch = Math.min(2.0F, 0.85F + (stacks * 0.09F));
     ParticleSpec tier = stacks >= (maxStacks * 0.6D) ? Particles.WAX_ON : Particles.CRIT;
     int count = 4 + Math.min(14, stacks * 2);
-    FxEmitter fx = Fx.now(owner, hitLocation.add(0, 0.9, 0), FxPriority.COMBAT)
+    FxEmitter fx = Fx.now(owner, hitLocation.add(0, 0.9, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, cause)
         .particle(tier, count, 0, 0, 0, 0.22D, 0.1D)
         .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.55F, pitch);
     if (stacks >= maxStacks - 1) {
@@ -173,10 +174,10 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
     }
   }
 
-  static void brokenFx(Adaptation<?> owner, Loc loc) {
-    Fx.now(owner, loc, FxPriority.TRANSITION)
+  static void brokenFx(Adaptation<?> owner, PlayerRef cause, Loc loc) {
+    Fx.now(owner, loc, FxPriority.TRANSITION, FxKind.FUNCTIONAL, cause)
         .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05D, 0.01D);
-    FxTimeline.at(owner, loc)
+    FxTimeline.at(owner, loc, FxKind.FUNCTIONAL, cause)
         .duration(3)
         .priority(FxPriority.TRANSITION)
         .frame((fx, tick, progress) -> fx.sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4F, (float) (1.2D - (0.5D * progress))))

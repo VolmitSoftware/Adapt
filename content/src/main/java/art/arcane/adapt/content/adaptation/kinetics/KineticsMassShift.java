@@ -11,6 +11,7 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -339,18 +340,18 @@ public class KineticsMassShift extends SimpleAdaptation<KineticsMassShift.Config
 
   private void playFormFeedback(PlayerRef p, int form) {
     if (form == FORM_TITAN) {
-      fx(p, FxPriority.GAMEPLAY)
+      fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
           .ring(Particles.CLOUD, 0.9D, 12, 0.03D)
           .sound(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.7F, 0.55F);
       return;
     }
     if (form == FORM_POCKET) {
-      fx(p, FxPriority.GAMEPLAY)
+      fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
           .ring(Particles.CLOUD, 0.45D, 8, 0.03D)
           .sound(Sounds.ENTITY_RABBIT_JUMP, 0.6F, 1.6F);
       return;
     }
-    fx(p, FxPriority.GAMEPLAY)
+    fx(p, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
         .ring(Particles.CLOUD, 0.6D, 8, 0.02D)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.2F);
   }

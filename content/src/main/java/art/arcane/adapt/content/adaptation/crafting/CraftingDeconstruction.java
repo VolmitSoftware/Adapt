@@ -24,7 +24,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.item.Armor;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -53,7 +55,6 @@ import art.arcane.adapt.platform.value.Loc;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruction.Config> {
@@ -110,14 +111,14 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
   }
 
   static boolean hasEligibleRepairState(ItemRef source) {
-    if (!isArmor(source.type())) {
+    if (!Armor.is(source)) {
       return true;
     }
     return source.damage() == 0;
   }
 
   static ItemRef recipeLookupItem(ItemRef source) {
-    if (!isArmor(source.type())) {
+    if (!Armor.is(source)) {
       return source;
     }
     return items().create(source.type(), source.amount());
@@ -262,12 +263,6 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
     return total;
   }
 
-  private static boolean isArmor(Id type) {
-    String name = type.path().toUpperCase(Locale.ROOT);
-    return name.endsWith("_HELMET") || name.endsWith("_CHESTPLATE")
-        || name.endsWith("_LEGGINGS") || name.endsWith("_BOOTS");
-  }
-
 
 
   @Handle(priority = EventPriority.MONITOR)
@@ -348,7 +343,7 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
       for (int index = 1; index < offerings.size(); index++) {
         itemLocation.world().dropItem(itemLocation.position(), offerings.get(index));
       }
-      fx(itemLocation, FxPriority.COMBAT)
+      fx(itemLocation, FxPriority.COMBAT, FxKind.AESTHETIC, player)
           .particle(Particles.itemCrack(forStuff), 18, 0, 0, 0, 0.15D, 0.15D)
           .ring(Particles.WAX_ON, 0.5D, 10, 0.2D)
           .chord(Sounds.BLOCK_BASALT_BREAK, 1F, 0.2F, Sounds.BLOCK_BEEHIVE_SHEAR, 1F, 0.7F, Sounds.ITEM_SHIELD_BREAK, 0.4F, 1.4F);
@@ -360,21 +355,21 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
       int maxDurability = items().maxDurability(mainHandItem.type());
       if (newDamage >= maxDurability) {
         player.inventory().setMainHand(items().empty());
-        fx(itemLocation, FxPriority.COMBAT)
+        fx(itemLocation, FxPriority.COMBAT, FxKind.AESTHETIC, player)
             .particle(Particles.itemCrack(items().create(SHEARS, 1)), 6, 0, 0.1D, 0, 0.2D, 0.05D)
             .sound(Sounds.ENTITY_ITEM_BREAK, 0.8F, 1.0F);
       } else {
         mainHandItem.setDamage(newDamage);
         player.inventory().setMainHand(mainHandItem);
         if (newDamage >= maxDurability * 0.9D) {
-          fx(itemLocation, FxPriority.TRANSITION)
+          fx(itemLocation, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
               .particle(Particles.ELECTRIC_SPARK, 6, 0, 0.1D, 0, 0.2D, 0.05D)
               .burst(Particles.CRIT, 3, 0.15D)
               .sound(Sounds.ENTITY_ITEM_BREAK, 0.4F, 1.6F);
         }
       }
     } else {
-      fx(itemLocation, FxPriority.TRANSITION)
+      fx(itemLocation, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
           .burst(Particles.SMOKE, 4, 0.15D)
           .particle(Particles.WAX_ON, 2, 0, 0.2D, 0, 0.06D, 0.02D)
           .chord(Sounds.BLOCK_REDSTONE_TORCH_BURNOUT, 1F, 1F, Sounds.BLOCK_FIRE_EXTINGUISH, 0.3F, 1.5F);

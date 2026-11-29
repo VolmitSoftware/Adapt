@@ -125,10 +125,10 @@ final class AdaptationTile extends RowTile {
     /** The colour the status line reads in. */
     int statusColor(UiTheme theme) {
         return switch (status) {
-            case MASTERED, AFFORDABLE -> Palette.GOOD;
-            case LOCKED -> Palette.LOCK;
+            case MASTERED, AFFORDABLE -> Palette.good();
+            case LOCKED -> Palette.lock();
             case DISABLED, NOT_LEARNED -> theme.textMuted();
-            case SHORT -> Palette.BAD;
+            case SHORT -> Palette.bad();
         };
     }
 
@@ -158,7 +158,7 @@ final class AdaptationTile extends RowTile {
             draw.fill(icon.x(), icon.y(), icon.right(), icon.bottom(), UiEase.fade(backdrop, UNLEARNED_WASH));
         }
         if (signature()) {
-            UiTome.softEdge(draw, box.x(), box.y(), box.width(), box.height(), UiRamp.GOLD[2]);
+            UiTome.softEdge(draw, box.x(), box.y(), box.width(), box.height(), UiRamp.gold(2));
         }
         int textX = icon.right() + PAD;
         int upper = box.y() + PAD;
@@ -186,7 +186,7 @@ final class AdaptationTile extends RowTile {
             draw.text(text, x, top, theme.text(), false);
             return x + draw.textWidth(text);
         }
-        int filled = status == Status.MASTERED ? UiRamp.GOLD[2] : UiContrast.darkenFor(theme.accent(), theme.textInverse(), UiContrast.TEXT);
+        int filled = status == Status.MASTERED ? UiRamp.gold(2) : UiContrast.against(theme.accent(), theme.textInverse(), UiContrast.TEXT);
         int pipTop = top + (8 - PIP) / 2;
         for (int value = 1; value <= max; value++) {
             int left = x + (value - 1) * PIP_PITCH;

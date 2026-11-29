@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -72,19 +73,19 @@ public class CraftingLeather extends SimpleAdaptation<CraftingLeather.Config> {
       Loc smolder = e.clickedBlock().location().add(0.5D, 0.6D, 0.5D);
       if (getActiveLevel(p) <= 0) {
         e.setCancelled(true);
-        fx(smolder, FxPriority.TRANSITION)
+        fx(smolder, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
             .burst(Particles.SMOKE, 2, 0.1D)
             .particle(Particles.WAX_ON, 1, 0, 0.2D, 0, 0.05D, 0.02D)
             .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.4F, 1.6F);
       } else {
         addStat(p, "crafting.leather.leather-crafted", 1);
-        cureSmolder(smolder);
+        cureSmolder(p, smolder);
       }
     }
   }
 
-  private void cureSmolder(Loc center) {
-    timeline(center)
+  private void cureSmolder(PlayerRef p, Loc center) {
+    timeline(center, FxKind.AESTHETIC, p)
         .duration(12)
         .priority(FxPriority.AMBIENT)
         .cullRadius(20)

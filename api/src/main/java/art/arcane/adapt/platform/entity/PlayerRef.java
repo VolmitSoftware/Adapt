@@ -100,13 +100,11 @@ public interface PlayerRef extends LivingRef {
   void setPose(Pose pose, boolean fixed);
 
   /**
-   * Movement this player's client reported over the last tick. Servers before 1.21.2 receive no movement keys, so
-   * input is inferred from this; the server-side {@link #velocity()} of a player never includes walking. Defaults to
-   * {@link #velocity()} where the platform reports input directly.
+   * Blocks this player's client moved over the last tick, zero once a tick passes without a move. Use it to tell
+   * whether and how fast the player is moving: the server-side {@link #velocity()} of a player never includes walking.
+   * Servers before 1.21.2 receive no movement keys, so input is inferred from this too.
    */
-  default Vec3 movement() {
-    return velocity();
-  }
+  Vec3 movement();
 
   /**
    * Replaces the vertical motion, keeps the horizontal movement the client last reported, and sends the result to

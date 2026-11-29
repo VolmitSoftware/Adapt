@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -143,7 +144,7 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
       }
 
       double startRadius = 0.8D + (getLevelPercent(level) * 1.6D);
-      timeline(p)
+      timeline(p, FxKind.AESTHETIC, p)
           .duration(12)
           .priority(FxPriority.COMBAT)
           .cullRadius(24)
@@ -160,18 +161,18 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
               f.sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.3F, (float) (1.0D + (progress * 0.6D)));
             }
           })
-          .onComplete(() -> fx(p.location(), FxPriority.COMBAT).particle(Particles.TOTEM, 16, 0, 0, 0, 0.2, 0.1))
+          .onComplete(() -> fx(p.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.TOTEM, 16, 0, 0, 0, 0.2, 0.1))
           .start();
 
       if (originalDamage >= 30.0 && grantOnce(p, "challenge_discovery_xp_resist_clutch")) {
-        fx(p.location(), FxPriority.GAMEPLAY)
+        fx(p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
             .dome(Particles.END_ROD, 2.0D, 24)
             .dustBurst(new Rgb(255, 215, 0), 20, 1.2D, 1.4F)
             .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.5F, 1.0F);
       }
     } else if (failFxThrottle.isReady(id, FAIL_FX_THROTTLE_MILLIS)) {
       failFxThrottle.mark(id);
-      fx(p.location(), FxPriority.TRANSITION)
+      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.5F);
     }
@@ -212,7 +213,7 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
     }
 
     failFxThrottle.mark(p.uuid());
-    fx(p.location(), FxPriority.COMBAT)
+    fx(p.location(), FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
         .dustBurst(new Rgb(255, 0, 0), 10, 0.8D, 1.0F)
         .chord(Sounds.BLOCK_FUNGUS_BREAK, 0.6F, 0.6F, Sounds.BLOCK_GLASS_BREAK, 0.5F, 0.8F);
   }

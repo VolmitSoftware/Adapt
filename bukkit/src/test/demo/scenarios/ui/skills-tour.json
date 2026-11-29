@@ -1,0 +1,31 @@
+{
+  "set": "arena",
+  "level": 0,
+  "grants": ["adapt mutation-reset player={actor}", "adapt clear knowledge player={actor}", "adapt claim-skill axes 0 player={actor}", "adapt claim-skill axes 30 player={actor}", "adapt claim-skill swords 0 player={actor}", "adapt claim-skill swords 30 player={actor}", "adapt claim-skill pickaxe 0 player={actor}", "adapt claim-skill pickaxe 12 player={actor}"],
+  "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
+  "expect": {"visual": "The native skills page shows every skill tile in its groups, a hovered tile, and the Earning XP guide popover of Axes."},
+  "maxTicks": 600,
+  "beats": [
+    {"verb": "wait", "ticks": 15},
+    {"verb": "keybind", "name": "key.adapt.open_skills"},
+    {"verb": "waitUi", "screen": "adapt-skills", "timeout": 60},
+    {"verb": "wait", "ticks": 25},
+    {"verb": "point", "widget": "skill:adapt:agility", "ticks": 12},
+    {"verb": "wait", "ticks": 25},
+    {"verb": "point", "widget": "skill:adapt:pickaxe", "ticks": 12},
+    {"verb": "wait", "ticks": 25},
+    {"verb": "point", "widget": "skill:adapt:swords", "ticks": 12},
+    {"verb": "wait", "ticks": 25},
+    {"verb": "point", "widget": "skill:adapt:axes", "ticks": 12},
+    {"verb": "wait", "ticks": 25},
+    {"verb": "point", "widget": "info:adapt:axes", "ticks": 10},
+    {"verb": "wait", "ticks": 20},
+    {"verb": "mouse", "action": "click"},
+    {"verb": "waitUi", "widget": "guide.popover.panel", "timeout": 60},
+    {"verb": "wait", "ticks": 70}
+  ],
+  "assert": [
+    {"probe": "ui", "widget": "guide.popover.panel", "text": "the Earning XP guide popover is open over the skills page"},
+    {"probe": "ui", "path": ["screen"], "op": "after==", "value": "adapt-skills", "text": "the skills page is still the open screen"}
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "set": "architect-lawn",
+  "level": 3,
+  "pre": [
+    "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
+    "adapt claim-adaptation adapt:architect/chalk_line 1 force=true player={actor}",
+    "item replace entity {actor} hotbar.0 with minecraft:stick[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect_chalk_tool\":\"straightedge\"}},minecraft:custom_name={text:\"Chalk Straightedge\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1]",
+    "item replace entity {actor} hotbar.1 with minecraft:clock",
+    "item replace entity {actor} weapon.offhand with minecraft:stone_bricks 64",
+    "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
+  ],
+  "prelude": [
+    {
+      "verb": "slot",
+      "index": 0
+    },
+    {
+      "verb": "lookAt",
+      "offset": [
+        -1.5,
+        -0.02,
+        -1.5
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "verb": "wait",
+      "ticks": 10
+    },
+    {
+      "verb": "click",
+      "key": "attack"
+    },
+    {
+      "verb": "wait",
+      "ticks": 8
+    },
+    {
+      "verb": "lookAt",
+      "offset": [
+        2.5,
+        -0.02,
+        -1.5
+      ],
+      "ticks": 14
+    },
+    {
+      "verb": "wait",
+      "ticks": 6
+    },
+    {
+      "verb": "click",
+      "key": "use"
+    },
+    {
+      "verb": "lookAt",
+      "offset": [
+        0.5,
+        0.0,
+        -2.5
+      ],
+      "ticks": 12
+    },
+    {
+      "verb": "wait",
+      "ticks": 40
+    },
+    {
+      "verb": "press",
+      "hold": [
+        "sneak"
+      ],
+      "ticks": 100
+    },
+    {
+      "verb": "wait",
+      "ticks": 8
+    },
+    {
+      "verb": "click",
+      "key": "use"
+    },
+    {
+      "verb": "wait",
+      "ticks": 70
+    },
+    {
+      "verb": "slot",
+      "index": 1
+    },
+    {
+      "verb": "press",
+      "hold": [
+        "sneak"
+      ],
+      "ticks": 16
+    },
+    {
+      "verb": "wait",
+      "ticks": 4
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "click",
+      "key": "swapHands"
+    },
+    {
+      "verb": "wait",
+      "ticks": 40
+    }
+  ],
+  "expect": {
+    "visual": "The clock gesture takes the stone brick foundation back and returns the bricks."
+  },
+  "maxTicks": 420,
+  "assert": [
+    {
+      "probe": "fired",
+      "adaptation": "{adaptation}",
+      "op": "changed",
+      "text": "the undo fires, which needs a build to take back"
+    },
+    {
+      "probe": "command",
+      "command": "execute at {actor} if block ~ ~ ~-2 minecraft:air",
+      "op": "match",
+      "value": "Test passed",
+      "text": "the brick on the guide is gone"
+    },
+    {
+      "probe": "command",
+      "command": "clear {actor} minecraft:stone_bricks 0",
+      "op": "match",
+      "value": "Found 64 matching",
+      "text": "all 64 bricks are back in the inventory"
+    }
+  ]
+}

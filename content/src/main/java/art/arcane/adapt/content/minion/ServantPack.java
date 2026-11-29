@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ServantPack {
+  /** What {@link #expiresAt} returns for a servant that never expires. */
+  long NEVER_EXPIRES = Long.MAX_VALUE;
+
   List<MobRef> servants(UUID owner);
 
   long expiresAt(MobRef servant);

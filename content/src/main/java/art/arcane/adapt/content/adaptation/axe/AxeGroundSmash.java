@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -152,7 +153,7 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
     double f = getLevelPercent(level);
     double radius = getRadius(f);
     Loc center = p.location();
-    renderSmash(center, radius);
+    renderSmash(p, center, radius);
     smasher.smash(p, center, radius, getDamage(f), getFalloffDamage(f), getForce(f),
         getConfig().ignorePassiveMobs || preferenceEnabled(p, AxePreferences.IGNORE_PASSIVE));
   }
@@ -165,9 +166,9 @@ public class AxeGroundSmash extends SimpleAdaptation<AxeGroundSmash.Config> {
     }
   }
 
-  private void renderSmash(Loc center, double radius) {
+  private void renderSmash(PlayerRef p, Loc center, double radius) {
     int points = (int) Math.min(24.0D, Math.max(8.0D, radius * 2.0D));
-    timeline(center)
+    timeline(center, FxKind.FUNCTIONAL, p)
         .duration(6)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(32)

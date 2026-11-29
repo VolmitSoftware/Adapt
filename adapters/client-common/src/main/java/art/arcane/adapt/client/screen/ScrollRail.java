@@ -25,10 +25,7 @@ final class ScrollRail extends UiNode {
     static final int CAP = 4;
     private static final int MIN_GRIP = 12;
     private static final int WIDTH = 4;
-    private static final int INK = UiRamp.INK[1];
     private static final int GILT = UiRamp.GOLD[3];
-    private static final int RULE = UiRamp.alpha(UiRamp.INK[1], 0x70);
-    private static final int RULE_SOFT = UiRamp.alpha(UiRamp.INK[1], 0x30);
 
     private final UiFade hover = new UiFade(UiControl.HOVER_MILLIS);
     private GridScroll scroll;
@@ -126,22 +123,22 @@ final class ScrollRail extends UiNode {
         int x = track.x();
         finial(draw, x, track.y() - CAP, true);
         finial(draw, x, track.bottom(), false);
-        draw.fill(x + 1, track.y(), x + 2, track.bottom(), RULE);
-        draw.fill(x + 2, track.y(), x + 3, track.bottom(), RULE_SOFT);
+        draw.fill(x + 1, track.y(), x + 2, track.bottom(), rule());
+        draw.fill(x + 2, track.y(), x + 3, track.bottom(), ruleSoft());
         float lift = hover.update(frame.motion(), dragging || grip().contains(frame.mouseX(), frame.mouseY()));
         UiRect grip = grip();
-        int leather = UiEase.mix(UiRamp.LEATHER[3], frame.theme().accent(), 0.35F);
-        int body = dragging ? UiRamp.GOLD[2] : UiEase.mix(leather, UiRamp.GOLD[2], lift * 0.5F);
-        int edge = UiEase.mix(UiRamp.GOLD[1], UiRamp.GOLD[3], lift);
+        int leather = UiEase.mix(UiRamp.leather(3), frame.theme().accent(), 0.35F);
+        int body = dragging ? UiRamp.gold(2) : UiEase.mix(leather, UiRamp.gold(2), lift * 0.5F);
+        int edge = UiEase.mix(UiRamp.gold(1), UiRamp.gold(3), lift);
         draw.fill(grip.x() + 1, grip.y(), grip.right() - 1, grip.y() + 1, edge);
         draw.fill(grip.x() + 1, grip.bottom() - 1, grip.right() - 1, grip.bottom(), edge);
         draw.fill(grip.x(), grip.y() + 1, grip.x() + 1, grip.bottom() - 1, edge);
         draw.fill(grip.right() - 1, grip.y() + 1, grip.right(), grip.bottom() - 1, edge);
         draw.fill(grip.x() + 1, grip.y() + 1, grip.right() - 1, grip.bottom() - 1, body);
-        draw.fill(grip.x() + 1, grip.y() + 1, grip.right() - 1, grip.y() + 2, UiEase.mix(body, UiRamp.GOLD[4], 0.5F));
+        draw.fill(grip.x() + 1, grip.y() + 1, grip.right() - 1, grip.y() + 2, UiEase.mix(body, UiRamp.gold(4), 0.5F));
         int notch = grip.centerY();
-        draw.fill(grip.x() + 1, notch - 1, grip.right() - 1, notch, UiEase.mix(body, UiRamp.LEATHER[0], 0.6F));
-        draw.fill(grip.x() + 1, notch, grip.right() - 1, notch + 1, dragging ? UiRamp.GOLD[4] : UiEase.mix(body, UiRamp.GOLD[4], 0.4F));
+        draw.fill(grip.x() + 1, notch - 1, grip.right() - 1, notch, UiEase.mix(body, UiRamp.leather(0), 0.6F));
+        draw.fill(grip.x() + 1, notch, grip.right() - 1, notch + 1, dragging ? UiRamp.gold(4) : UiEase.mix(body, UiRamp.gold(4), 0.4F));
     }
 
     /** A small diamond finial four units square, its point away from the track when {@code top}. */
@@ -150,11 +147,23 @@ final class ScrollRail extends UiNode {
         int wide = top ? y + 1 : y + 2;
         int neck = top ? y + 2 : y + 1;
         int stem = top ? y + 3 : y;
-        draw.fill(x + 1, point, x + 3, point + 1, INK);
-        draw.fill(x, wide, x + 4, wide + 1, INK);
+        draw.fill(x + 1, point, x + 3, point + 1, ink());
+        draw.fill(x, wide, x + 4, wide + 1, ink());
         draw.fill(x + 1, wide, x + 3, wide + 1, GILT);
-        draw.fill(x + 1, neck, x + 3, neck + 1, INK);
-        draw.fill(x + 1, stem, x + 2, stem + 1, RULE);
-        draw.fill(x + 2, stem, x + 3, stem + 1, RULE_SOFT);
+        draw.fill(x + 1, neck, x + 3, neck + 1, ink());
+        draw.fill(x + 1, stem, x + 2, stem + 1, rule());
+        draw.fill(x + 2, stem, x + 3, stem + 1, ruleSoft());
+    }
+
+    private static int ink() {
+        return UiRamp.ink(1);
+    }
+
+    private static int rule() {
+        return UiRamp.alpha(UiRamp.ink(1), 0x70);
+    }
+
+    private static int ruleSoft() {
+        return UiRamp.alpha(UiRamp.ink(1), 0x30);
     }
 }

@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.excavation;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -64,24 +65,24 @@ public final class ExcavationFinds {
   }
 
   /** Drops a treasure roll at {@code drop} with a sparkle, brighter for rare entries. */
-  public static void unearthTreasure(Adaptation<?> owner, Loc drop, ExcavationLoot.Roll roll) {
+  public static void unearthTreasure(Adaptation<?> owner, PlayerRef cause, Loc drop, ExcavationLoot.Roll roll) {
     ItemOps items = AdaptApi.platform().host().items();
     drop.world().dropItemNaturally(drop.position(), items.create(roll.material(), roll.amount()));
-    ExcavationTreasureHunter.unearthFx(owner, drop, items.create(roll.material()), roll.weight() <= 6.0D);
+    ExcavationTreasureHunter.unearthFx(owner, drop, items.create(roll.material()), roll.weight() <= 6.0D, cause);
   }
 
   /** Drops a bone loot roll at {@code center} in a puff of ash. */
-  public static void unearthBones(Adaptation<?> owner, Loc center, ExcavationLoot.Roll roll) {
+  public static void unearthBones(Adaptation<?> owner, PlayerRef cause, Loc center, ExcavationLoot.Roll roll) {
     ItemOps items = AdaptApi.platform().host().items();
     center.world().dropItemNaturally(center.position(), items.create(roll.material(), roll.amount()));
     boolean bony = roll.material().equals(BONE_BLOCK) || roll.material().equals(SKELETON_SKULL);
-    ExcavationGraveDigger.unearthFx(owner, center, bony);
+    ExcavationGraveDigger.unearthFx(owner, center, bony, cause);
   }
 
   /** Drops one {@code bonus} item at {@code drop} with a splash. */
-  public static void dropMudlarkBonus(Adaptation<?> owner, Loc drop, Id bonus) {
+  public static void dropMudlarkBonus(Adaptation<?> owner, PlayerRef cause, Loc drop, Id bonus) {
     ItemOps items = AdaptApi.platform().host().items();
     drop.world().dropItemNaturally(drop.position(), items.create(bonus, 1));
-    ExcavationMudlark.bonusFx(owner, drop, items.create(bonus));
+    ExcavationMudlark.bonusFx(owner, drop, items.create(bonus), cause);
   }
 }

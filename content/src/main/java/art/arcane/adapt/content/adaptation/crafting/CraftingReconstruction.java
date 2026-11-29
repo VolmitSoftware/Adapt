@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -121,11 +122,11 @@ public class CraftingReconstruction extends SimpleAdaptation<CraftingReconstruct
     if (result.path().toUpperCase(Locale.ROOT).contains("ORE") || result.equals(ANCIENT_DEBRIS)) {
       addStat(p, "crafting.reconstruction.ores-reconstructed", 1);
       Mutations.landed(this, p);
-      reforgeImplosion(p.location().add(0, 1, 0), result);
+      reforgeImplosion(p, p.location().add(0, 1, 0), result);
     }
   }
 
-  private void reforgeImplosion(Loc center, Id result) {
+  private void reforgeImplosion(PlayerRef p, Loc center, Id result) {
     if (!items().isBlock(result)) {
       return;
     }
@@ -135,7 +136,7 @@ public class CraftingReconstruction extends SimpleAdaptation<CraftingReconstruct
         || result.equals(ANCIENT_DEBRIS);
     boolean debris = result.equals(ANCIENT_DEBRIS);
     float chimePitch = rare ? 1.8F : 1.2F;
-    timeline(center)
+    timeline(center, FxKind.AESTHETIC, p)
         .duration(6)
         .priority(FxPriority.TRANSITION)
         .cullRadius(20)

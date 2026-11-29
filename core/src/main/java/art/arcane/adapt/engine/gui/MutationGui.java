@@ -251,11 +251,11 @@ public final class MutationGui {
     int currentPage = layout.clampedPage(page);
     GuiWindow window = new GuiWindow(player);
     GuiFrame.apply(window, "mutation/details", layout.bodyRows());
-    window.setLayout(MenuLayout.GRID);
+    window.setLayout(MenuLayout.LIST).setTheme(lead.getId());
     GuiFrame.subject(window, summaryItem(gains ? "mutation-gain" : "mutation-lose", gains ? GAIN : LOSE, title, sections, registry).setRole(MenuRole.HEADER));
     GuiFrame.body(window, layout.page(currentPage), (GuiFrame.Cell<MutationEntry> cell) -> cell.heading()
         ? sectionHeading(listed.get(cell.group()), registry)
-        : entryElement(cell.item()));
+        : entryElement(cell.item()).setSection(sectionLabel(listed.get(cell.group()))));
     GuiFrame.back(window, () -> open(player, lead, partner, false));
     int total = 0;
     for (MutationSummary.Section section : listed) {
@@ -274,6 +274,11 @@ public final class MutationGui {
         .setRole(MenuRole.INFO);
   }
 
+  /** A section's heading as lists show it, with its detail (levels and knowledge) after it when it has one. */
+  static String sectionLabel(MutationSummary.Section section) {
+    return section.detail().isEmpty() ? section.heading() : section.heading() + ": " + section.detail();
+  }
+
   private static GuiElement sectionHeading(MutationSummary.Section section, SkillRegistry registry) {
     GuiElement heading = switch (section.kind()) {
       case PARENT -> {
@@ -284,7 +289,7 @@ public final class MutationGui {
       case KEPT -> new GuiElement("section-kept").setMaterial(KEPT);
       case TOOLS -> new GuiElement("section-tools").setMaterial(TOOLS);
     };
-    heading.setName(section.heading()).setRole(MenuRole.INFO);
+    heading.setName(section.heading()).setRole(MenuRole.DECORATION);
     if (!section.detail().isEmpty()) {
       heading.addLore(TextFormat.WHITE + section.detail());
     }
@@ -297,7 +302,7 @@ public final class MutationGui {
     GuiElement element = new GuiElement("entry-" + entry.id())
         .setName(TextFormat.WHITE + entry.name())
         .setEnchanted(entry.level() > 0)
-        .setRole(MenuRole.INFO);
+        .setRole(MenuRole.ENTRY);
     if (item == null) {
       element.setMaterial(Id.minecraft("paper"));
     } else {

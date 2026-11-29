@@ -1,0 +1,252 @@
+{
+ "adapt:discovery/upgrade/omniscience": {
+  "set": "discovery-cache",
+  "level": 5,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery blocking",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 5"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "expect": {
+   "visual": "Facing the cache, the readout names the chests and the spawner in view and their outlines glow; they fade after the actor turns away and return when it turns back."
+  },
+  "maxTicks": 330,
+  "assert": [
+   {
+    "probe": "ui",
+    "path": [
+     "hud",
+     "model",
+     "notices",
+     0,
+     "text"
+    ],
+    "op": "match",
+    "value": "Chests \u00a7f[1-9]",
+    "text": "the readout counts the chests in view"
+   }
+  ]
+ },
+ "adapt:discovery/upgrade/unity_prime": {
+  "set": "arena",
+  "level": 5,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery blocking",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/unity_prime 5"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:experience_orb ~ ~0.5 ~-4 {Value:7s}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:experience_orb ~-1.5 ~0.5 ~-4 {Value:7s}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:experience_orb ~1.5 ~0.5 ~-4 {Value:7s}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "expect": {
+   "visual": "Each XP orb the actor collects feeds its lowest skills, with the upgrade's work cue."
+  },
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.unity-prime.skills-fed"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "a collected orb feeds the lowest skills"
+   }
+  ]
+ },
+ "adapt:discovery/upgrade/explorers_luck": {
+  "set": "arena",
+  "level": 5,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery blocking",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 5"
+  ],
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:archer_pottery_sherd",
+   "item replace entity {actor} hotbar.1 with minecraft:music_disc_cat",
+   "item replace entity {actor} hotbar.2 with minecraft:coast_armor_trim_smithing_template"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 50
+   }
+  ],
+  "beats": [
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 160
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "slot",
+    "index": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "expect": {
+   "visual": "Right-clicking a pottery sherd, a music disc and a trim template appraises each one with a wax-on chime."
+  },
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.explorers-luck.discoveries"
+    ],
+    "op": "delta>=",
+    "value": 2,
+    "text": "appraising relics counts as discoveries that pay out and bank a bonus"
+   }
+  ]
+ }
+}

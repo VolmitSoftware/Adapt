@@ -25,6 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -141,15 +142,16 @@ public class RangedPinningShot extends SimpleAdaptation<RangedPinningShot.Config
     int durationTicks = getDurationTicks(level);
     RangedSnares.pin(this, target, getAmplifier(level), durationTicks);
 
+    PlayerRef owner = AdaptApi.platform().host().player(authorization.ownerId());
     if (getConfig().dampenVelocityOnProc
         && !"false".equals(projectile.data().get(shotDampenKey))) {
       RangedSnares.dampen(target, getConfig().horizontalVelocityFactor);
-      fx(target, FxPriority.COMBAT).dustBurst(new Rgb(140, 120, 100), 6, 0.2D, 1.0F);
+      fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, owner).dustBurst(new Rgb(140, 120, 100), 6, 0.2D, 1.0F);
     }
 
     Loc center = target.location();
     double ringRadius = 0.6D + Math.min(0.4D, durationTicks / 300.0D);
-    fx(center, FxPriority.COMBAT)
+    fx(center, FxPriority.COMBAT, FxKind.AESTHETIC, owner)
         .column(Particles.CRIT, 6, 1.6D)
         .dustRing(new Rgb(120, 120, 140), ringRadius, 12, 1.0F)
         .particle(Particles.ENCHANT, 8, 0, 1.0D, 0, 0.35D, 0.0D)

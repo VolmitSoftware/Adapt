@@ -31,6 +31,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -350,7 +351,7 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
     }
 
     BlinkOperation operation = new BlinkOperation(id, ticket, origin, destination, carry, getPearlDamage(getLevel(p)), attack);
-    departFx(this, operation.origin(), operation.requestedDestination());
+    departFx(this, p, operation.origin(), operation.requestedDestination());
 
     CompletableFuture<Boolean> teleport;
     try {
@@ -429,13 +430,13 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
   }
 
   public static void fizzleFx(Adaptation<?> owner, PlayerRef p) {
-    Fx.now(owner, p, FxPriority.TRANSITION)
+    Fx.now(owner, p, FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .burst(Particles.SMOKE, 4, 0.2)
         .sound(Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.5f, 1.4f);
   }
 
-  public static void departFx(Adaptation<?> owner, Loc origin, Loc destination) {
-    Fx.now(owner, origin, FxPriority.TRANSITION)
+  public static void departFx(Adaptation<?> owner, PlayerRef p, Loc origin, Loc destination) {
+    Fx.now(owner, origin, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .line(Particles.REVERSE_PORTAL, destination.x(), destination.y() + 1, destination.z(), 24)
         .particle(Particles.REVERSE_PORTAL, 6, 0, 1.0, 0, 0.25, 0.03)
         .chord(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.0f, Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.4f, 1.7f);
@@ -445,11 +446,11 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
   public static void arrive(Adaptation<?> owner, PlayerRef p, Vec3 carry, double pearlDamage) {
     land(p, carry, pearlDamage);
     Loc destination = p.location();
-    Fx.now(owner, destination, FxPriority.TRANSITION)
+    Fx.now(owner, destination, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .ring(Particles.END_ROD, 0.8, 10, 0.1)
         .except(p)
         .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.3f);
-    Fx.sound(owner, p, destination, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.3f);
+    Fx.sound(owner, p, destination, Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.3f, FxKind.AESTHETIC);
   }
 
   /** {@link #arrive} without its particles and sound. */

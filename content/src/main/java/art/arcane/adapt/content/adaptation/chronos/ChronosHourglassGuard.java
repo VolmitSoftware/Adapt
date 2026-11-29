@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.DeathSaveSlot;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
@@ -154,7 +155,7 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
         cooldownMillis, getConfig().enemySlowRadius, getConfig().enemySlowTicks, getConfig().enemySlowAmplifier), now);
 
     if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
-      ChronosSoundFX.playRewindFinish(p);
+      ChronosSoundFX.playRewindFinish(this, p);
     }
 
     cooldownReadyNotify.put(id, now > Long.MAX_VALUE - cooldownMillis ? Long.MAX_VALUE : now + cooldownMillis);
@@ -165,10 +166,10 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
   /** The flash, bell and closing dome of a save. */
   public static void saveFx(Adaptation<?> owner, PlayerRef p) {
     Loc saveCenter = p.location();
-    Fx.now(owner, saveCenter, FxPriority.GAMEPLAY)
+    Fx.now(owner, saveCenter, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
         .particle(Particles.FLASH, 1, 0, 1.0D, 0, 0, 0)
         .sound(Sounds.BLOCK_BELL_USE, 0.7F, 0.5F);
-    FxTimeline.follow(owner, p)
+    FxTimeline.follow(owner, p, FxKind.AESTHETIC, p)
         .duration(6)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(48)
@@ -181,8 +182,8 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
         .start();
   }
 
-  public static void slowFx(Adaptation<?> owner, LivingRef target) {
-    Fx.now(owner, target.location(), FxPriority.COMBAT).ring(Particles.END_ROD, 0.9D, 3, 0.15D);
+  public static void slowFx(Adaptation<?> owner, LivingRef target, PlayerRef cause) {
+    Fx.now(owner, target.location(), FxPriority.COMBAT, FxKind.AESTHETIC, cause).ring(Particles.END_ROD, 0.9D, 3, 0.15D);
   }
 
   @Override
@@ -205,7 +206,7 @@ public class ChronosHourglassGuard extends SimpleAdaptation<ChronosHourglassGuar
             }
             FxPresets.readyPing(this, p);
             if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
-              ChronosSoundFX.playCooldownReady(p);
+              ChronosSoundFX.playCooldownReady(this, p);
             }
           });
         }

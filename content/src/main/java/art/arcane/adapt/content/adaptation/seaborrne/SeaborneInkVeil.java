@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -201,11 +202,11 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
     addStat(p, "seaborne.ink-veil.clouds-burst", 1);
     xp(p, getConfig().burstXp);
     double density = preference(p, VISUALS).multiplier();
-    FxEmitter burst = fx(center, FxPriority.COMBAT);
+    FxEmitter burst = fx(center, FxPriority.COMBAT, FxKind.FUNCTIONAL, p);
     emitInkBurst(burst.except(p), radius, 1D);
     emitInkBurst(burst.only(p), radius, density);
     burst.chord(Sounds.ENTITY_DOLPHIN_SPLASH, 0.6F, 0.6F, Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.5F, 0.7F);
-    timeline(center)
+    timeline(center, FxKind.FUNCTIONAL, p)
         .duration(getCloudVisualTicks())
         .priority(FxPriority.COMBAT)
         .cullRadius(radius + 16D)

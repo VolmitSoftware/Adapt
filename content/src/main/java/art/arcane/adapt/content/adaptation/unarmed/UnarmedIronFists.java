@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -113,7 +114,7 @@ public class UnarmedIronFists extends SimpleAdaptation<UnarmedIronFists.Config> 
     addStat(p, "unarmed.iron-fists.iron-hits", 1);
     double levelPercent = getLevelPercent(attack.level());
     if (levelPercent >= 0.4) {
-      fx(e.entity(), FxPriority.COMBAT)
+      fx(e.entity(), FxPriority.COMBAT, FxKind.AESTHETIC, p)
           .particle(Particles.CRIT, 3, 0, 1.0D, 0, 0.15D, 0.0D)
           .particle(Particles.ELECTRIC_SPARK, 1, 0, 1.0D, 0, 0.1D, 0.0D)
           .sound(Sounds.BLOCK_ANVIL_LAND, 0.3F, (float) (1.4D + (levelPercent * 0.3D)));
@@ -148,7 +149,7 @@ public class UnarmedIronFists extends SimpleAdaptation<UnarmedIronFists.Config> 
     Long last = lastPunchedBlock.get(p.uuid());
     if (last == null || last != key) {
       lastPunchedBlock.put(p.uuid(), key);
-      fx(block.center(), FxPriority.GAMEPLAY)
+      fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
           .particle(Particles.blockCrack(block.state()), 4, 0, 0, 0, 0.1D, 0.02D)
           .particle(Particles.WAX_ON, 2, 0, 0, 0, 0.1D, 0.0D)
           .sound(Sounds.BLOCK_STONE_HIT, 0.35F, 0.8F);

@@ -1,0 +1,238 @@
+{
+  "adapt:agility/upgrade/slipstream": {
+    "set": "runway",
+    "level": 3,
+    "camera": {
+      "x": 12.5,
+      "y": 3.0,
+      "z": -9.5,
+      "yaw": 90,
+      "pitch": 6
+    },
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill agility 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} agility brewing",
+      "adaptqa demo learn {actor} adapt:agility/upgrade/slipstream 3"
+    ],
+    "pre": [
+      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "keys",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "forward",
+          "sprint",
+          "sneak"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "wait",
+        "ticks": 20
+      }
+    ],
+    "maxTicks": 250,
+    "expect": {
+      "visual": "The actor sprints, drops into a prone slide that carries the run through, and keeps running without losing hunger."
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "agility.slipstream.slides"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "sneaking out of the sprint launches a Slipstream slide"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "agility.slipstream.hunger-saved"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "sprinting drains no hunger while the upgrade is held"
+      }
+    ]
+  },
+  "adapt:agility/upgrade/skyrunner": {
+    "set": "runway",
+    "level": 3,
+    "camera": {
+      "x": 12.5,
+      "y": 3.0,
+      "z": -9.5,
+      "yaw": 90,
+      "pitch": 6
+    },
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill agility 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} agility brewing",
+      "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3"
+    ],
+    "pre": [
+      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "wait",
+        "ticks": 10
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint",
+          "jump"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "off": [
+          "jump"
+        ],
+        "ticks": 20
+      },
+      {
+        "verb": "wait",
+        "ticks": 50
+      }
+    ],
+    "maxTicks": 220,
+    "expect": {
+      "visual": "The actor jumps mid-sprint and swings in the air, dashing forward through the air."
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "agility.skyrunner.dashes"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "text": "the airborne swing fires a Skyrunner air dash"
+      }
+    ]
+  },
+  "adapt:agility/upgrade/untouchable": {
+    "set": "ledge",
+    "level": 3,
+    "grants": [
+      "adapt mutation-reset player={actor}",
+      "adapt claim-skill agility 30 player={actor}",
+      "adapt claim-skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} agility brewing",
+      "adaptqa demo learn {actor} adapt:agility/upgrade/untouchable 3"
+    ],
+    "pre": [
+      "execute at {actor} run gamerule fall_damage true",
+      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "wait",
+        "ticks": 26
+      },
+      {
+        "verb": "wait",
+        "ticks": 30
+      }
+    ],
+    "maxTicks": 200,
+    "expect": {
+      "visual": "The actor walks off the ledge, lands in a roll and stands up unhurt."
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "agility.untouchable.fall-damage-prevented"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "the fall ends in a roll that absorbs the damage"
+      },
+      {
+        "probe": "command",
+        "command": "data get entity {actor} Health",
+        "op": "match",
+        "value": "20\\.0f$",
+        "text": "the eight block drop leaves the actor at full health"
+      }
+    ]
+  }
+}

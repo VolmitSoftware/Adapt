@@ -88,7 +88,7 @@ public final class RecallTheBlink extends Signature<RecallTheBlink.Config> {
     }
     Loc back = departure.from();
     if (!back.sameWorld(player.location()) || !canInteract(player, back) || !checkRegion(player, back)) {
-      ChronosSoundFX.playClockReject(player);
+      ChronosSoundFX.playClockReject(this, player);
       SignatureKit.refuse(player);
       return Outcome.MISSED;
     }
@@ -106,9 +106,9 @@ public final class RecallTheBlink extends Signature<RecallTheBlink.Config> {
         return;
       }
       player.setHealth(Math.min(player.maxHealth(), Math.max(player.health(), departure.health())));
-      ChronosRewind.departFx(this, left, back);
+      ChronosRewind.departFx(this, player, left, back);
       ChronosRewind.arriveFx(this, player);
-      ChronosSoundFX.playRewindFinish(player);
+      ChronosSoundFX.playRewindFinish(this, player);
     }));
     return Outcome.INSTANT;
   }

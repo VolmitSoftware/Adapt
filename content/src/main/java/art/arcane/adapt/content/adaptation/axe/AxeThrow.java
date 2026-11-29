@@ -5,6 +5,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -112,17 +113,17 @@ public final class AxeThrow {
     }
 
     /** Effects as the axe leaves the hand at {@code spawn} heading along {@code direction}, and along its flight. */
-    void launchFx(Loc spawn, Vec3 direction, ProjectileRef axe, int flightTicks);
+    void launchFx(PlayerRef owner, Loc spawn, Vec3 direction, ProjectileRef axe, int flightTicks);
 
     /** Effects where an axe broke on its throw. */
-    void breakFx(Loc impact);
+    void breakFx(PlayerRef owner, Loc impact);
 
     /** Effects on a target a thrown axe damaged. */
-    void hitFx(LivingRef target);
+    void hitFx(PlayerRef owner, LivingRef target);
 
     /** Runs on the target's thread after {@code thrown} damaged it; effects by default. */
     default void struck(PlayerRef owner, LivingRef target, ItemRef thrown) {
-      hitFx(target);
+      hitFx(owner, target);
     }
 
     /** Whether a throw by {@code ownerId} may damage {@code target}; read on the target's thread before each hit. */
@@ -131,11 +132,11 @@ public final class AxeThrow {
     }
 
     /** Effects as a flung block leaves {@code spawn} and along its flight. */
-    default void flingFx(Loc spawn, ProjectileRef ball, BlockStateRef block, int flightTicks) {
+    default void flingFx(PlayerRef owner, Loc spawn, ProjectileRef ball, BlockStateRef block, int flightTicks) {
     }
 
     /** Effects where a flung block landed. */
-    default void impactFx(Loc impact, BlockStateRef block) {
+    default void impactFx(PlayerRef owner, Loc impact, BlockStateRef block) {
     }
 
     /** Ticks a returning fling takes to fly back before it reaches the owner; 0 returns it at once. */
@@ -289,16 +290,16 @@ public final class AxeThrow {
         return false;
       }
       inFlight.put(ballId, state);
-      flung.put(ballId, new Flung(ball, fling.block(), spawnLook(ball, fling.block(), flightTicks)));
+      flung.put(ballId, new Flung(ball, fling.block(), spawnLook(p, ball, fling.block(), flightTicks)));
     }
-    rules.flingFx(spawn, ball, fling.block(), flightTicks);
+    rules.flingFx(p, spawn, ball, fling.block(), flightTicks);
     if (!scheduleThrowExpiry(ballId, ball, state)) {
       resolveThrow(ballId, ball, null, false);
     }
     return true;
   }
 
-  private BlockDisplayRef spawnLook(ProjectileRef ball, BlockStateRef block, int flightTicks) {
+  private BlockDisplayRef spawnLook(PlayerRef cause, ProjectileRef ball, BlockStateRef block, int flightTicks) {
     if (block == null) {
       return null;
     }
@@ -325,7 +326,7 @@ public final class AxeThrow {
       look.remove();
       return null;
     }
-    FxTimeline.follow(owner, ball)
+    FxTimeline.follow(owner, ball, FxKind.AESTHETIC, cause)
         .duration(flightTicks)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(64)
@@ -353,7 +354,7 @@ public final class AxeThrow {
     return v.add(t.multiply(q.w())).add(axis.cross(t));
   }
 
-  private void endFling(UUID ballId, Loc impact, boolean landed) {
+  private void endFling(UUID ballId, Loc impact, boolean landed, PlayerRef thrower) {
     Flung ended = flung.remove(ballId);
     if (ended == null) {
       return;
@@ -368,7 +369,7 @@ public final class AxeThrow {
       }
     }
     if (landed && impact != null && ended.block() != null) {
-      rules.impactFx(impact, ended.block());
+      rules.impactFx(thrower, impact, ended.block());
     }
   }
 
@@ -406,7 +407,7 @@ public final class AxeThrow {
       ThrownAxe thrown = entry.getValue();
       ProjectileReplacements.unregister(projectileId);
       removeProjectile(projectileId);
-      endFling(projectileId, null, false);
+      endFling(projectileId, null, false, null);
       recoverRetiredAxe(thrown);
     }
   }
@@ -561,7 +562,7 @@ public final class AxeThrow {
     p.setCooldown(thrown.type(), (int) Math.max(1L, cooldown / 50L));
     rules.thrown(p);
 
-    rules.launchFx(spawn, dir, ball, flightTicks);
+    rules.launchFx(p, spawn, dir, ball, flightTicks);
 
     if (!scheduleThrowExpiry(ballId, ball, state)) {
       resolveThrow(ballId, ball, null, false);
@@ -627,7 +628,7 @@ public final class AxeThrow {
     }
 
     boolean wasFlung = flung.containsKey(ballId);
-    endFling(ballId, impact, false);
+    endFling(ballId, impact, false, null);
     if (wasFlung && cause == EntityRemoveEvent.Cause.UNLOAD) {
       recoverRetiredAxe(thrown);
       return;
@@ -689,7 +690,7 @@ public final class AxeThrow {
     if (landed && thrower != null && impact != null) {
       AdaptApi.scheduler().runAt(impact, () -> rules.landed(thrower, impact));
     }
-    endFling(ballId, impact, landed);
+    endFling(ballId, impact, landed, thrower);
 
     if (ball.isValid()) {
       ball.remove();
@@ -701,7 +702,7 @@ public final class AxeThrow {
   private void finishThrow(Loc impact, ThrownAxe thrown) {
     if (thrown.broken()) {
       if (impact != null) {
-        rules.breakFx(impact);
+        rules.breakFx(host().player(thrown.ownerId()), impact);
       }
       return;
     }
@@ -961,7 +962,7 @@ public final class AxeThrow {
     }
     boolean landed = attempt.successful() || target.isDead() || target.health() < before;
     if (landed) {
-      rules.hitFx(target);
+      rules.hitFx(thrower, target);
     }
     return landed;
   }
@@ -1039,7 +1040,7 @@ public final class AxeThrow {
       }
       ProjectileReplacements.unregister(entry.getKey());
       removeProjectile(entry.getKey());
-      endFling(entry.getKey(), null, false);
+      endFling(entry.getKey(), null, false, null);
       if (thrown.recoverable()) {
         recoverStampedAxe(player, thrown.recoveryKey());
       }

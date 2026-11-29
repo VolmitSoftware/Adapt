@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Arrow and stepper glyphs read as ink on their tabs, tabs stand out from the page, and checkboxes differ on and off. */
 class GlyphReadabilityTest {
-    private static final UiTheme THEME = UiTheme.DEFAULT;
+    private static final UiTheme THEME = UiTheme.LIGHT;
     private static final UiRect BOX = new UiRect(0, 0, 16, 16);
 
     private static int color(String fill) {

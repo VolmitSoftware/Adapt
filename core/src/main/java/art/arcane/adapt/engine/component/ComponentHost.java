@@ -7,6 +7,7 @@ import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.SimpleComponent;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.internal.ComponentHooks;
@@ -353,13 +354,13 @@ public abstract class ComponentHost extends TickedObject implements ComponentRun
   @Override
   public boolean particlesEnabled() {
     AdaptConfig.Effects effects = AdaptConfig.get().getEffects();
-    return effects == null || effects.isParticlesEnabled();
+    return effects == null || effects.isAestheticParticles();
   }
 
   @Override
   public boolean soundsEnabled() {
     AdaptConfig.Effects effects = AdaptConfig.get().getEffects();
-    return effects == null || effects.isSoundsEnabled();
+    return effects == null || effects.isAestheticSounds();
   }
 
   @Override
@@ -469,28 +470,28 @@ public abstract class ComponentHost extends TickedObject implements ComponentRun
   }
 
   @Override
-  public FxEmitter fx(Loc location, FxPriority priority) {
-    return Fx.now(component, location, priority);
+  public FxEmitter fx(Loc location, FxPriority priority, FxKind kind, @Nullable PlayerRef cause) {
+    return Fx.now(component, location, priority, kind, cause);
   }
 
   @Override
-  public FxEmitter fx(EntityRef entity, FxPriority priority) {
-    return Fx.now(component, entity, priority);
+  public FxEmitter fx(EntityRef entity, FxPriority priority, FxKind kind, @Nullable PlayerRef cause) {
+    return Fx.now(component, entity, priority, kind, cause);
   }
 
   @Override
-  public FxTimeline timeline(Loc location) {
-    return art.arcane.adapt.engine.fx.FxTimeline.at(component, location);
+  public FxTimeline timeline(Loc location, FxKind kind, @Nullable PlayerRef cause) {
+    return art.arcane.adapt.engine.fx.FxTimeline.at(component, location, kind, cause);
   }
 
   @Override
-  public FxTimeline timeline(EntityRef entity) {
-    return art.arcane.adapt.engine.fx.FxTimeline.follow(component, entity);
+  public FxTimeline timeline(EntityRef entity, FxKind kind, @Nullable PlayerRef cause) {
+    return art.arcane.adapt.engine.fx.FxTimeline.follow(component, entity, kind, cause);
   }
 
   @Override
-  public void sfx(Loc location, Id sound, float volume, float pitch) {
-    fx(location, FxPriority.GAMEPLAY).sound(sound, volume, pitch);
+  public void sfx(Loc location, Id sound, float volume, float pitch, FxKind kind, @Nullable PlayerRef cause) {
+    fx(location, FxPriority.GAMEPLAY, kind, cause).sound(sound, volume, pitch);
   }
 
   static boolean overridesTick(Class<?> type) {

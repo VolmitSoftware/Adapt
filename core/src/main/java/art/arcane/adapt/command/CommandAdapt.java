@@ -9,7 +9,9 @@ import art.arcane.adapt.api.player.LearnOptions;
 import art.arcane.adapt.api.player.LearnResult;
 import art.arcane.adapt.api.player.MutationResult;
 import art.arcane.adapt.api.player.SkillProgress;
+import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.client.protocol.ClientCapability;
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.server.AdaptScreens;
 import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.engine.gui.ConfigGui;
@@ -19,6 +21,8 @@ import art.arcane.adapt.engine.item.KnowledgeOrb;
 import art.arcane.adapt.engine.adaptation.AdaptationRequirements;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.player.EnginePlayerProfile;
+import art.arcane.adapt.engine.preference.AestheticEffects;
+import art.arcane.adapt.engine.preference.DarkMode;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -35,6 +39,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.command.FConst;
 import art.arcane.adapt.util.director.context.AdaptationListingHandler;
+import art.arcane.adapt.util.director.handlers.PageToneHandler;
 import art.arcane.adapt.util.director.specialhandlers.NullablePlayerHandler;
 import art.arcane.volmlib.util.director.DirectorOrigin;
 import art.arcane.volmlib.util.director.annotations.Director;
@@ -365,7 +370,7 @@ public class CommandAdapt {
     )));
   }
 
-  @Director(name = "effects", origin = DirectorOrigin.PLAYER, description = "Toggle Adapt effect visibility for yourself", descriptionKey = "adapt.command.help.toggle_adapt_effect_visibility_for_yourself")
+  @Director(name = "effects", origin = DirectorOrigin.PLAYER, description = "Turn the aesthetic effects of your abilities on or off", descriptionKey = "adapt.command.help.toggle_aesthetic_effects")
   @CommandPermission("adapt.effects")
   public void effects(
       @Param(aliases = "enabled", description = "Explicit on/off state, omit to toggle", defaultValue = "toggle", descriptionKey = "adapt.command.help.explicit_on_off_state_omit_to_toggle")
@@ -383,10 +388,10 @@ public class CommandAdapt {
     if (profile == null) {
       return;
     }
-    PlayerData playerData = profile.runtime().getData();
+    AdaptPlayer adaptPlayer = profile.runtime();
     String normalized = enabled == null ? "toggle" : enabled.trim().toLowerCase(Locale.ROOT);
     Boolean target = switch (normalized) {
-      case "toggle" -> !playerData.isEffectsEnabled();
+      case "toggle" -> !AestheticEffects.isOn(adaptPlayer.getData());
       case "true", "on", "yes", "enabled" -> Boolean.TRUE;
       case "false", "off", "no", "disabled" -> Boolean.FALSE;
       default -> null;
@@ -397,12 +402,41 @@ public class CommandAdapt {
       return;
     }
 
-    playerData.setEffectsEnabled(target);
+    if (!AestheticEffects.set(adaptPlayer, target ? CommonPreferences.Toggle.ON : CommonPreferences.Toggle.OFF)) {
+      FConst.error(AdaptLanguage.text(SnippetsMessages.EFFECTS_LOCKED)).send(CommandContext.source());
+      return;
+    }
     if (target) {
       FConst.success(AdaptLanguage.text(SnippetsMessages.EFFECTS_ENABLED)).send(CommandContext.source());
     } else {
       FConst.success(AdaptLanguage.text(SnippetsMessages.EFFECTS_DISABLED)).send(CommandContext.source());
     }
+  }
+
+  @Director(name = "theme", origin = DirectorOrigin.PLAYER, description = "Show the Adapt book on light or dark paper", descriptionKey = "adapt.command.help.theme")
+  @CommandPermission("adapt.theme")
+  public void theme(
+      @Param(aliases = "tone", description = "light or dark, omit to switch", defaultValue = PageToneHandler.TOGGLE, customHandler = PageToneHandler.class, descriptionKey = "adapt.command.help.theme_tone")
+      PageTone tone
+  ) {
+    if (!CommandContext.hasPermission("adapt.theme")) {
+      FConst.error(AdaptLanguage.text(CommandRuntimeMessages.MISSING_PERMISSION, trusted("permission", "adapt.theme")))
+          .send(CommandContext.source());
+      return;
+    }
+    CommandSource sender = CommandContext.source();
+    EnginePlayerProfile profile = resolveReadyTarget(CommandContext.player(), sender);
+    if (profile == null) {
+      return;
+    }
+    AdaptPlayer adaptPlayer = profile.runtime();
+    PageTone target = tone != null ? tone
+        : DarkMode.SETTING.resolve(adaptPlayer.getData()) == PageTone.DARK ? PageTone.LIGHT : PageTone.DARK;
+    if (!DarkMode.SETTING.set(adaptPlayer, target)) {
+      FConst.error(AdaptLanguage.text(SnippetsMessages.THEME_LOCKED)).send(sender);
+      return;
+    }
+    FConst.success(AdaptLanguage.text(target == PageTone.DARK ? SnippetsMessages.THEME_DARK : SnippetsMessages.THEME_LIGHT)).send(sender);
   }
 
   @Director(name = "mutate", origin = DirectorOrigin.PLAYER, description = "Merge two of your skills into one mutated skill. This cannot be undone.", descriptionKey = "adapt.command.help.merge_two_of_your_skills")

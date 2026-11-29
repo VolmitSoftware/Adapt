@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.brewing.blocks;
 
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -43,7 +44,7 @@ public class BrewingFightStrike extends StrikeBlock<BrewingFightStrike.Config> {
     }
     BrewingDoses.take(player, dose);
     addStat(player, "brewing.mutated.splashes", 1);
-    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT)
+    fx(target.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .particle(Particles.WITCH, 12, 0D, 0D, 0D, 0.5D, 0.05D)
         .particle(Particles.SPLASH, 8, 0D, 0D, 0D, 0.4D, 0.05D);
     return Outcome.INSTANT;

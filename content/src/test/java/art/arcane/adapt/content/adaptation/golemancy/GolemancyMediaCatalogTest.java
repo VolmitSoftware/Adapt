@@ -99,7 +99,7 @@ class GolemancyMediaCatalogTest extends AdaptTestBase {
     assertThat(items.getAsJsonObject("golemancy:core/guardian").get("name").getAsString()).isEqualTo("Guardian Core");
     assertThat(items.getAsJsonObject("golemancy:blank_node").get("base").getAsString()).isEqualTo("CLAY_BALL");
     assertThat(items.getAsJsonObject("golemancy:node/guard").get("base").getAsString()).isEqualTo("BRICK");
-    assertThat(items.getAsJsonObject("golemancy:blank_rune").get("base").getAsString()).isEqualTo("SCRAPE_POTTERY_SHERD");
+    assertThat(items.getAsJsonObject("golemancy:blank_rune").get("base").getAsString()).isEqualTo("PLENTY_POTTERY_SHERD");
     assertThat(items.getAsJsonObject("golemancy:masterwork_heart").get("base").getAsString()).isEqualTo("HEART_OF_THE_SEA");
     assertThat(items.getAsJsonObject("golemancy:node/guard").get("tint").isJsonNull()).isTrue();
   }
@@ -108,7 +108,7 @@ class GolemancyMediaCatalogTest extends AdaptTestBase {
   void everyRuneAspectResolvesToItsOwnPotterySherdAtEveryTier() {
     JsonObject items = catalog.getAsJsonObject("items");
     Map<String, String> bases = Map.of(
-        "swiftness", "GUSTER_POTTERY_SHERD",
+        "swiftness", "EXPLORER_POTTERY_SHERD",
         "might", "ARMS_UP_POTTERY_SHERD",
         "ember", "BURN_POTTERY_SHERD",
         "tide", "ANGLER_POTTERY_SHERD",

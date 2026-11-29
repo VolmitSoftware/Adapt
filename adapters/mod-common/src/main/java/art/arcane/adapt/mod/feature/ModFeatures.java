@@ -29,7 +29,7 @@ public final class ModFeatures {
             return;
         }
         installed = true;
-        HostMenus menus = new ClientAwareMenuHost(new ModMenuHost(), PanelLink.of(ClientUiService::activeSessions));
+        HostMenus menus = new ClientAwareMenuHost(ModPacks.menus(new ModMenuHost()), PanelLink.of(ClientUiService::activeSessions));
         ModHosts.fx(new ModFxHost());
         ModHosts.menus(menus);
         ModHosts.viewers(new ModViewerHost());

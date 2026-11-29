@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -133,7 +134,7 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
     }
 
     Loc at = broker.location().add(0D, 1.0D, 0D);
-    FxEmitter emit = Fx.now(owner, at, FxPriority.TRANSITION)
+    FxEmitter emit = Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, broker)
         .particle(Particles.HAPPY_VILLAGER, 10, 0D, 0.5D, 0D, 0.4D, 0.1D)
         .particle(Particles.WAX_ON, 6, 0D, 0.5D, 0D, 0.3D, 0.05D)
         .burst(Particles.CRIT, 4, 0.3D)

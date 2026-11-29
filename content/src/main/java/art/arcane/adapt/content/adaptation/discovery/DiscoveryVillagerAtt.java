@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -139,7 +140,7 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
     int cost = getXpTaken(level);
     if (p.level() - cost < preference(p, XP_RESERVE).amount()) {
       AdaptApi.platform().host().animals().shakeHead(villager);
-      fx(villager.location().add(0, 1.0, 0), FxPriority.TRANSITION)
+      fx(villager.location().add(0, 1.0, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
           .sound(Sounds.ENTITY_VILLAGER_NO, 1F, 1F);
       return;
@@ -239,7 +240,7 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
   }
 
   private void playActivationFx(PlayerRef player, EntityRef villager) {
-    timeline(villager)
+    timeline(villager, FxKind.AESTHETIC, player)
         .duration(8)
         .priority(FxPriority.TRANSITION)
         .cullRadius(24)
@@ -252,7 +253,7 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
             f.chord(Sounds.ENTITY_VILLAGER_CELEBRATE, 1F, 1F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 1F, 1.3F);
           }
         })
-        .onComplete(() -> AdaptApi.scheduler().runEntity(player, () -> fx(player.location(), FxPriority.TRANSITION)
+        .onComplete(() -> AdaptApi.scheduler().runEntity(player, () -> fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
             .dustRing(new Rgb(80, 200, 120), 1.0D, 12, 1.0F)
             .dome(Particles.VILLAGER_HAPPY, 1.5D, 24)
             .chord(Sounds.BLOCK_BEACON_POWER_SELECT, 0.3F, 1.4F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F)))

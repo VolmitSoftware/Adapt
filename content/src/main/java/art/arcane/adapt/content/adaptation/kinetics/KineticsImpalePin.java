@@ -9,6 +9,7 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -72,7 +73,7 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
     targetCooldowns.mark(target.uuid());
     int duration = getDurationTicks(combat.level());
     int tier = getSlowTier(combat.level());
-    pin.pin(target, duration, tier);
+    pin.pin(p, target, duration, tier);
   }
 
   private double getSweetMax(int level) {
@@ -120,8 +121,8 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
     return Math.max(10, (int) Math.round(base + (levelPercent * factor)));
   }
 
-  static void pinFx(Adaptation<?> owner, Loc at) {
-    Fx.now(owner, at, FxPriority.COMBAT)
+  static void pinFx(Adaptation<?> owner, PlayerRef p, Loc at) {
+    Fx.now(owner, at, FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
         .ring(Particles.CRIT, 0.45D, 8, 0D)
         .dustBurst(PIN, 4, 0.3D, 1F)
         .sound(Sounds.BLOCK_CHAIN_PLACE, 0.45F, 0.65F);

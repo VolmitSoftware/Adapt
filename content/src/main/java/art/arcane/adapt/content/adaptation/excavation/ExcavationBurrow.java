@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -168,7 +169,7 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
 
     if (!ExcavationShaft.canApplyDurability(hand, plan.size() * getConfig().durabilityCostPerBlock
         + (preferenceEnabled(p, DURABILITY_RESERVE) ? ExcavationShaft.maxDurability(hand) / 4 : 0))) {
-      fx(p.location(), FxPriority.TRANSITION)
+      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
           .particle(Particles.SMOKE, 4, 0, 1.0D, 0, 0.15D, 0.01D)
           .chord(Sounds.BLOCK_ANVIL_PLACE, 0.5f, 0.65f, Sounds.ITEM_SHIELD_BLOCK, 0.3f, 1.4f);
       return;
@@ -185,7 +186,7 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
     e.setCancelled(true);
 
-    timeline(p.location())
+    timeline(p.location(), FxKind.AESTHETIC, p)
         .duration(6)
         .priority(FxPriority.GAMEPLAY)
         .cullRadius(24)
@@ -201,15 +202,15 @@ public class ExcavationBurrow extends SimpleAdaptation<ExcavationBurrow.Config> 
     addStat(p, "excavation.burrow.burrows-dug", 1);
   }
 
-  static void bottomOutFx(Adaptation<?> owner, Loc floor, BlockStateRef floorData) {
-    Fx.now(owner, floor, FxPriority.GAMEPLAY)
+  static void bottomOutFx(Adaptation<?> owner, Loc floor, BlockStateRef floorData, PlayerRef cause) {
+    Fx.now(owner, floor, FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause)
         .dome(Particles.CLOUD, 0.6D, 12)
         .particle(Particles.blockCrack(floorData), 6, 0, 0.2D, 0, 0.15D, 0.15D)
         .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.8f, 0.6f, Sounds.ITEM_SHOVEL_FLATTEN, 0.4f, 0.5f);
   }
 
-  static void digFx(Adaptation<?> owner, Loc center, BlockStateRef data, float pitch) {
-    Fx.now(owner, center, FxPriority.TRAIL)
+  static void digFx(Adaptation<?> owner, Loc center, BlockStateRef data, float pitch, PlayerRef cause) {
+    Fx.now(owner, center, FxPriority.TRAIL, FxKind.AESTHETIC, cause)
         .particle(Particles.blockCrack(data), 4, 0, 0, 0, 0.15D, 0.02D)
         .particle(Particles.CLOUD, 1, 0, 0, 0, 0.05D, 0.01D)
         .sound(Sounds.ITEM_SHOVEL_FLATTEN, 0.45f, pitch);

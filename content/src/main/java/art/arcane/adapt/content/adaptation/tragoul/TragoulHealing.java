@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -101,7 +102,7 @@ public class TragoulHealing extends SimpleAdaptation<TragoulHealing.Config> {
     double dy = (playerLocation.y() + 1.0D) - from.y();
     double dz = playerLocation.z() - from.z();
     ParticleData.DustTransition transition = new ParticleData.DustTransition(HEAL_CRIMSON, HEAL_PINK, 1.0F);
-    FxTimeline.at(owner, from)
+    FxTimeline.at(owner, from, FxKind.AESTHETIC, defender)
         .duration(5)
         .priority(FxPriority.TRAIL)
         .cullRadius(24)
@@ -112,7 +113,7 @@ public class TragoulHealing extends SimpleAdaptation<TragoulHealing.Config> {
           }
         })
         .start();
-    Fx.now(owner, defender.location().add(0, 1.0D, 0), FxPriority.TRANSITION)
+    Fx.now(owner, defender.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, defender)
         .dustBurst(HEAL_PINK, 3, 0.18D, 0.8F)
         .sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.25F, 1.6F);
   }

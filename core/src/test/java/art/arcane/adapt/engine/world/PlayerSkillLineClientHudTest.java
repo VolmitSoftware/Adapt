@@ -1,5 +1,6 @@
 package art.arcane.adapt.engine.world;
 
+import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.asset.Icon;
 import art.arcane.adapt.api.content.Skill;
@@ -20,11 +21,13 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.testkit.MockedHosts;
 import art.arcane.adapt.util.common.format.C;
 import art.arcane.adapt.util.common.misc.CustomModel;
+import art.arcane.adapt.util.config.TomlCodec;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.UUID;
 
@@ -34,6 +37,7 @@ import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -135,6 +139,26 @@ class PlayerSkillLineClientHudTest extends AdaptTestBase {
     verify(actionBarNotifications).queue(queued.capture());
     assertThat(queued.getValue()[2]).isInstanceOfSatisfying(ActionBarNotification.class,
         (ActionBarNotification bar) -> assertThat(bar.getTitle()).isEqualTo("Mining 11"));
+  }
+
+  @Test
+  void levelUpSoundsFollowTheProgressionSoundsSwitch() throws Exception {
+    Field configField = AdaptConfig.class.getDeclaredField("config");
+    configField.setAccessible(true);
+    Object previous = configField.get(null);
+    try {
+      configField.set(null, TomlCodec.fromToml("progressionSoundsEnabled = false\n", AdaptConfig.class));
+      notifyLevel(11);
+      configField.set(null, TomlCodec.fromToml("progressionSoundsEnabled = true\n", AdaptConfig.class));
+      notifyLevel(11);
+    } finally {
+      configField.set(null, previous);
+    }
+
+    ArgumentCaptor<Notification[]> queued = ArgumentCaptor.forClass(Notification[].class);
+    verify(actionBarNotifications, times(2)).queue(queued.capture());
+    assertThat(queued.getAllValues().get(0)).noneMatch(SoundNotification.class::isInstance);
+    assertThat(queued.getAllValues().get(1)).filteredOn(SoundNotification.class::isInstance).hasSize(2);
   }
 
   private void notifyLevel(int level) throws Exception {

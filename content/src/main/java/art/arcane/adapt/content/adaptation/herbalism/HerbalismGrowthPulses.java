@@ -322,7 +322,7 @@ public final class HerbalismGrowthPulses {
     }
     XpProvenance.recordBonemeal(block);
     BlockStateRef finalData = block.state();
-    HerbalismGrowthAura.growFx(owner, block, finalData.age() >= 0 && finalData.age() >= finalData.maxAge());
+    HerbalismGrowthAura.growFx(owner, p, block, finalData.age() >= 0 && finalData.age() >= finalData.maxAge());
     completeGrowthSample(mutation.pulse, grown);
   }
 

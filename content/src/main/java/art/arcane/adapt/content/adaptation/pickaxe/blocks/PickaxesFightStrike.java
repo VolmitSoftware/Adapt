@@ -5,6 +5,7 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -49,7 +50,7 @@ public class PickaxesFightStrike extends StrikeBlock<PickaxesFightStrike.Config>
           AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
       target.setVelocity(Vec3.ZERO);
       if (rock != null) {
-        fx(target.location().add(0D, 0.6D, 0D), FxPriority.COMBAT)
+        fx(target.location().add(0D, 0.6D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
             .particle(Particles.blockCrack(rock), 18, 0D, 0D, 0D, 0.45D, 0.1D);
       }
     });

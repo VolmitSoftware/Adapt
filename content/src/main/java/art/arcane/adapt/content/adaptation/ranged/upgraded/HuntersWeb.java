@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.LingeringSound;
@@ -99,7 +100,7 @@ public class HuntersWeb extends SkillUpgrade<HuntersWeb.Config> {
     RangedSnares.pin(this, target, getConfig().pinAmplifier, durationTicks);
     RangedSnares.dampen(target, getConfig().horizontalVelocityFactor);
     RangedSnares.levitate(target, durationTicks, getConfig().liftAmplifier);
-    fx(target.location().add(0, target.height() * 0.5D, 0), FxPriority.COMBAT)
+    fx(target.location().add(0, target.height() * 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .burst(Particles.WHITE_ASH, 12, 0.5D)
         .dustRing(WEB_WHITE, 0.8D, 12, 1.0F);
     LingeringSound lingering = linger(target);

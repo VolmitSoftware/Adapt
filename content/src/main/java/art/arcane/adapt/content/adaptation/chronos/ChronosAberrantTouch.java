@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
@@ -169,7 +170,7 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     targetStacks.put(target.uuid(), new StackState(stacks, now));
 
     if (getConfig().playClockSounds && preferenceEnabled(attacker, CLOCK_SOUNDS)) {
-      ChronosSoundFX.playTouchProc(attacker, target.location());
+      ChronosSoundFX.playTouchProc(this, attacker, target.location());
     }
     emitTouchFx(target, Math.max(0, newAmplifier), rooted, chargeStacks);
     xp(attacker, attacker.location(), getConfig().xpPerProc + (getConfig().xpPerLevel * level));
@@ -178,8 +179,8 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
 
   /** The flash and collapsing ring of a root. */
   public static void rootFx(Adaptation<?> owner, LivingRef target) {
-    Fx.now(owner, target.location(), FxPriority.COMBAT).particle(Particles.FLASH, 1, 0, 0.1D, 0, 0, 0);
-    FxTimeline.follow(owner, target)
+    Fx.now(owner, target.location(), FxPriority.COMBAT, FxKind.FUNCTIONAL, null).particle(Particles.FLASH, 1, 0, 0.1D, 0, 0, 0);
+    FxTimeline.follow(owner, target, FxKind.FUNCTIONAL, null)
         .duration(4)
         .priority(FxPriority.COMBAT)
         .cullRadius(40)
@@ -203,7 +204,7 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     float ratio = Math.min(1F, (float) stacks / rootAt);
     Rgb charge = new Rgb((int) (90 + (165 * ratio)), (int) (120 + (135 * ratio)), 255);
     Loc body = target.location().add(0, target.height() * 0.55D, 0);
-    fx(body, FxPriority.COMBAT)
+    fx(body, FxPriority.COMBAT, FxKind.FUNCTIONAL, null)
         .particle(Particles.SCULK_SOUL, motes, 0, 0.15D, 0, 0.3D, 0.02D)
         .dustRing(charge, 0.5D, 6, 0.8F);
   }

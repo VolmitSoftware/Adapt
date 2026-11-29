@@ -59,6 +59,11 @@ public final class KitBake {
             held = List.copyOf(held);
         }
 
+        /** This page under the layout name {@code name}. */
+        public Page as(String name) {
+            return new Page(name, mode, left, top, still, tiles, motions, originX, originY, hosts, held);
+        }
+
         /** Texture pixels the moving regions on hosts need. */
         public long motionArea() {
             long area = 0;

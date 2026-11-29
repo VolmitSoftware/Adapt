@@ -2,6 +2,7 @@ package art.arcane.adapt.client.server.panel;
 
 import art.arcane.adapt.client.protocol.FrameLimits;
 import art.arcane.adapt.client.protocol.HintKind;
+import art.arcane.adapt.client.protocol.PanelDress;
 import art.arcane.adapt.client.protocol.PanelLayout;
 import art.arcane.adapt.client.protocol.PanelPaging;
 import art.arcane.adapt.client.protocol.PanelTile;
@@ -27,6 +28,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 
 /**
  * Turns a {@link ChestMenu} into the {@link PanelView} the native panel draws. Text that would break
@@ -82,6 +84,18 @@ public final class PanelViews {
     return new PanelView(sessionId, revision, title, menu.rows(), layout(menu, tiles), pages, breadcrumb, tiles);
   }
 
+  /** The menu's theme and the bars of its buttons. */
+  public static PanelDress dress(ChestMenu menu) {
+    Map<Integer, Double> progress = new TreeMap<>();
+    for (Map.Entry<Integer, MenuButton> entry : menu.buttons().entrySet()) {
+      Double fraction = entry.getValue().meta().progress();
+      if (fraction != null) {
+        progress.put(entry.getKey(), fraction);
+      }
+    }
+    return new PanelDress(menu.theme() == null ? "" : clip(menu.theme().toString(), FrameLimits.MAX_ID_BYTES), progress);
+  }
+
   /** The menu's own layout, or one inferred from its tiles. */
   static PanelLayout layout(ChestMenu menu, List<PanelTile> tiles) {
     if (menu.layout() != null) {
@@ -114,7 +128,7 @@ public final class PanelViews {
     return CHROME_TARGETS.contains(target) ? target : null;
   }
 
-  static TileRole role(MenuButton button, String name, List<String> lore) {
+  public static TileRole role(MenuButton button, String name, List<String> lore) {
     MenuMeta meta = button.meta();
     if (meta.role() != null) {
       return switch (meta.role()) {

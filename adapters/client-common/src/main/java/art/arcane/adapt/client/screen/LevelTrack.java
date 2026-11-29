@@ -151,13 +151,13 @@ final class LevelTrack extends UiNode {
      * the skill's colour.
      */
     static Look look(LevelState state, UiTheme theme) {
-        int learned = UiContrast.darkenFor(theme.accent(), theme.textInverse(), UiContrast.TEXT);
+        int learned = UiContrast.against(theme.accent(), theme.textInverse(), UiContrast.TEXT);
         return switch (state.pip()) {
             case LEARNED -> state.offered()
-                    ? new Look(UiEase.mix(theme.tile(), Palette.BAD, 0.12F), Palette.BAD, theme.text())
+                    ? new Look(UiEase.mix(theme.tile(), Palette.bad(), 0.12F), Palette.bad(), theme.text())
                     : new Look(learned, UiEase.mix(learned, 0xFF000000, 0.3F), theme.textInverse());
             case KEPT -> {
-                int kept = UiContrast.darkenFor(Palette.GOOD, theme.textInverse(), UiContrast.TEXT);
+                int kept = UiContrast.against(Palette.good(), theme.textInverse(), UiContrast.TEXT);
                 yield new Look(kept, UiEase.mix(kept, 0xFF000000, 0.3F), theme.textInverse());
             }
             case EMPTY -> state.offered() ? new Look(UiEase.mix(theme.panel(), theme.accent(), 0.3F), theme.accent(), theme.text())

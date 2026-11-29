@@ -6,6 +6,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.event.SkillUnmutateEvent;
 import art.arcane.adapt.api.mutation.BarterGesture;
 import art.arcane.adapt.api.mutation.BlockKey;
 import art.arcane.adapt.api.mutation.BlockSlot;
@@ -596,6 +597,18 @@ public final class MutationEngine extends TickedObject {
     Long previous = lastSneakPress.put(player.uuid(), now);
     if (previous != null && barter(player, BarterGesture.DOUBLE_SNEAK, now - previous)) {
       lastSneakPress.remove(player.uuid());
+    }
+  }
+
+  /** A split mutation's recipes start ready again if the player merges the pair anew. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(SkillUnmutateEvent e) {
+    Map<String, Long> times = readyAt.get(e.player().uuid());
+    if (times == null) {
+      return;
+    }
+    for (Recipe recipe : Recipe.values()) {
+      times.remove(MutationAdaptation.id(e.pair(), recipe).toString());
     }
   }
 

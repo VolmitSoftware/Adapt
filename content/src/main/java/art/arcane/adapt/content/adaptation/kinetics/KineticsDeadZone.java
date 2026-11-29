@@ -8,6 +8,7 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -144,7 +145,7 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
     long now = System.currentTimeMillis();
     riposteUntil.put(defender.uuid(), now + (getConfig().riposteWindowTicks * 50L));
     HudStatus.duration(defender.uuid(), this, now, getConfig().riposteWindowTicks * 50L);
-    fx(defender.location().add(0, 1, 0), FxPriority.COMBAT)
+    fx(defender.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, defender)
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
         .dustBurst(ZONE, 5, 0.4D, 1.0F)
         .chord(Sounds.ITEM_SHIELD_BLOCK, 0.4F, 1.5F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.5F, 0.8F);
@@ -169,7 +170,7 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
     riposteUntil.remove(combat.attacker().uuid());
     HudStatus.clear(combat.attacker().uuid(), this, HudGlyph.DURATION);
     e.setDamage(e.damage() * (1D + getRiposteBonus(combat.level())));
-    fx(combat.target().location().add(0, 1, 0), FxPriority.COMBAT)
+    fx(combat.target().location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, attacker)
         .particle(Particles.CRIT, 8, 0, 0, 0, 0.25D, 0.05D)
         .dustBurst(ZONE, 3, 0.3D, 1.0F)
         .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.6F, 1.3F);

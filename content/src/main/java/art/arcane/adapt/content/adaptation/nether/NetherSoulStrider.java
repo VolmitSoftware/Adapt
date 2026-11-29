@@ -26,6 +26,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -138,7 +139,7 @@ public class NetherSoulStrider extends SimpleAdaptation<NetherSoulStrider.Config
       if (getStorageLong(p, "soulStriderXpNext", 0L) <= now) {
         setStorage(p, "soulStriderXpNext", now + getConfig().xpIntervalMillis);
         xp(p, getConfig().xpPerStride);
-        fx(p.location(), FxPriority.TRAIL)
+        fx(p.location(), FxPriority.TRAIL, FxKind.AESTHETIC, p)
             .particle(Particles.SOUL_FIRE_FLAME, 2, 0D, 0.05D, 0D, 0.12D, 0.01D)
             .particle(Particles.SMOKE, 1, 0D, 0.05D, 0D, 0.1D, 0.0D);
       }
@@ -146,7 +147,7 @@ public class NetherSoulStrider extends SimpleAdaptation<NetherSoulStrider.Config
   }
 
   private void applyBurst(PlayerRef p) {
-    fx(p.location(), FxPriority.TRANSITION)
+    fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .dustRing(BURST_COLOR, 0.7D, 10, 1.0F)
         .helix(Particles.SOUL_FIRE_FLAME, 0.45D, 1.6D, 8, 0D)
         .chord(Sounds.PARTICLE_SOUL_ESCAPE, 0.35F, 1.3F, Sounds.BLOCK_SOUL_SAND_STEP, 0.5F, 0.8F);

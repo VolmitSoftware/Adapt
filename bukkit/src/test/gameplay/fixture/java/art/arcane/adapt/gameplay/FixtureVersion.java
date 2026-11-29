@@ -46,6 +46,7 @@ public final class FixtureVersion {
         world.setGameRule(GameRules.FALL_DAMAGE, false);
         world.setGameRule(GameRules.RANDOM_TICK_SPEED, randomTickSpeed);
         world.setGameRule(GameRules.MOB_GRIEFING, true);
+        world.setGameRule(GameRules.IMMEDIATE_RESPAWN, true);
     }
 
     public static Integer timeUntilBite(FishHook hook) {

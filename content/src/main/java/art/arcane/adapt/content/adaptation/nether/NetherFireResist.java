@@ -26,6 +26,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -99,7 +100,7 @@ public class NetherFireResist extends SimpleAdaptation<NetherFireResist.Config> 
 
 
   static void fizzleFx(Adaptation<?> owner, PlayerRef p, boolean warded) {
-    FxEmitter emit = Fx.now(owner, p.location(), FxPriority.TRANSITION)
+    FxEmitter emit = Fx.now(owner, p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .particle(Particles.SMOKE, 5, 0D, 0.2D, 0D, 0.3D, 0.02D)
         .particle(Particles.SPLASH, 3, 0D, 0.1D, 0D, 0.3D, 0.0D)
         .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.3F, 1.5F);

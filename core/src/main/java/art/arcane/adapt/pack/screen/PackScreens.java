@@ -3,6 +3,7 @@ package art.arcane.adapt.pack.screen;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.client.protocol.Route;
+import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.MutationSpreadView;
@@ -83,6 +84,13 @@ public final class PackScreens {
   /** The installed screens, or null when the platform runs none. */
   public static PackScreens current() {
     return AdaptPorts.get(PackScreens.class, null);
+  }
+
+  /** The paper {@code viewer} reads on: their own tone from the installed screens' views, light when unknown. */
+  public static PageTone tone(PlayerRef viewer) {
+    PackScreens screens = current();
+    PlayerView player = screens == null || viewer == null ? null : screens.views.player(viewer);
+    return player == null ? PageTone.LIGHT : player.tone();
   }
 
   /** True when {@code viewer} gets pack screens. */
@@ -261,7 +269,7 @@ public final class PackScreens {
   }
 
   void unmutate(PlayerRef viewer, String skillId, PackSlot slot) {
-    armed(viewer, PackSkillScreen.SPLIT, slot, GuiMessages.PACK_CONFIRM_SPLIT, () -> unmutateNow(viewer, skillId));
+    armed(viewer, PackSkillScreen.SPLIT, slot, GuiMessages.PACK_CONFIRM_UNMUTATE, () -> unmutateNow(viewer, skillId));
   }
 
   private void unmutateNow(PlayerRef viewer, String skillId) {
@@ -490,35 +498,42 @@ public final class PackScreens {
       if (catalog == null || player == null) {
         return false;
       }
-      boolean lower = host.lowerSlots(viewer);
-      PackFrame frame = new PackFrame(this, viewer, state, resources, lower, catalog, player);
-      PackPage page = switch (state.screen) {
-        case SKILLS -> PackSkillsScreen.render(frame);
-        case SKILL -> PackSkillScreen.render(frame);
-        case ADAPTATION -> PackAdaptationScreen.render(frame);
-        case MUTATE -> PackMutateScreen.render(frame);
-      };
-      if (page == null) {
-        if (state.session != null && state.session == host.window(viewer)) {
-          close(viewer);
-        }
-        return false;
+      try (PageTone.Scope tone = PageTone.open(player.tone())) {
+        return show(viewer, state, resources, catalog, player);
       }
-      state.fingerprint = views.fingerprint(viewer);
-      state.catalogRevision = catalog.catalog().revision();
-      if (!state.notice.isEmpty()) {
-        viewer.sendActionBar(state.notice);
-      }
-      ChestMenu menu = page.menu().toBuilder().onClose((MenuSession closing) -> closed(viewer, state, closing)).build();
-      PackSession open = host.window(viewer);
-      if (open != null && open == state.session) {
-        host.updatePage(viewer, menu, page.surface());
-      } else {
-        state.session = host.openPage(viewer, menu, page.surface());
-        viewers.put(viewer.uuid(), state);
-      }
-      return true;
     }
+  }
+
+  /** Draws the page for {@code state} in the viewer's language and tone, already open. */
+  private boolean show(PlayerRef viewer, PackViewer state, PackResources resources, CatalogIndex catalog, PlayerView player) {
+    boolean lower = host.lowerSlots(viewer);
+    PackFrame frame = new PackFrame(this, viewer, state, resources, lower, catalog, player);
+    PackPage page = switch (state.screen) {
+      case SKILLS -> PackSkillsScreen.render(frame);
+      case SKILL -> PackSkillScreen.render(frame);
+      case ADAPTATION -> PackAdaptationScreen.render(frame);
+      case MUTATE -> PackMutateScreen.render(frame);
+    };
+    if (page == null) {
+      if (state.session != null && state.session == host.window(viewer)) {
+        close(viewer);
+      }
+      return false;
+    }
+    state.fingerprint = views.fingerprint(viewer);
+    state.catalogRevision = catalog.catalog().revision();
+    if (!state.notice.isEmpty()) {
+      viewer.sendActionBar(state.notice);
+    }
+    ChestMenu menu = page.menu().toBuilder().onClose((MenuSession closing) -> closed(viewer, state, closing)).build();
+    PackSession open = host.window(viewer);
+    if (open != null && open == state.session) {
+      host.updatePage(viewer, menu, page.surface());
+    } else {
+      state.session = host.openPage(viewer, menu, page.surface());
+      viewers.put(viewer.uuid(), state);
+    }
+    return true;
   }
 
   private void closed(PlayerRef viewer, PackViewer state, MenuSession closing) {

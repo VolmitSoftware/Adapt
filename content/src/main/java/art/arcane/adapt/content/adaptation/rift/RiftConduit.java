@@ -28,10 +28,12 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.item.ItemArt;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
@@ -207,7 +209,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
       case NEED_CONTAINER -> {
         e.setCancelled(true);
         p.sendMessage(TextFormat.GRAY + Text.key("adapt.rift.conduit.msg_need_container").resolve());
-        fx(p.eyeLocation(), FxPriority.TRANSITION)
+        fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
             .burst(Particles.SMOKE, 2, 0.15)
             .sound(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.5f, 0.7f);
       }
@@ -321,7 +323,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     deliverCreatedTaglock(p, taglock, defaultConsumed.get());
     markCaptureFollowUp(p);
 
-    fx(loc.add(0.5, 0.5, 0.5), FxPriority.TRANSITION)
+    fx(loc.add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .ring(Particles.REVERSE_PORTAL, 0.7, 10, 0.0)
         .particle(Particles.END_ROD, 6, 0, 0.6, 0, 0.05, 0.02)
         .chord(Sounds.BLOCK_BEACON_POWER_SELECT, 0.5f, 1.2f, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.5f);
@@ -520,7 +522,9 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     p.sendMessage(TextFormat.LIGHT_PURPLE + Text.key("adapt.rift.conduit.msg_linked").resolve());
     AdaptApi.scheduler().runAt(operation.partner(), () -> fx(
         operation.partner().add(0.5, 0.5, 0.5),
-        FxPriority.TRANSITION
+        FxPriority.TRANSITION,
+        FxKind.AESTHETIC,
+        p
     )
         .ring(Particles.END_ROD, 0.8, 12, 0.1)
         .particle(Particles.REVERSE_PORTAL, 8, 0, 0.6, 0, 0.2, 0.03)
@@ -533,7 +537,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
       return;
     }
     p.sendMessage(TextFormat.RED + messageKey.resolve());
-    fx(p.eyeLocation(), FxPriority.TRANSITION)
+    fx(p.eyeLocation(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
         .burst(Particles.SMOKE, 3, 0.2)
         .sound(Sounds.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.6f, 0.6f);
   }
@@ -956,7 +960,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
       return;
     }
 
-    fx(partnerLoc.add(0.5, 0.9, 0.5), FxPriority.AMBIENT)
+    fx(partnerLoc.add(0.5, 0.9, 0.5), FxPriority.AMBIENT, FxKind.AESTHETIC, p)
         .particle(Particles.REVERSE_PORTAL, 6, 0, 0.3, 0, 0.2, 0.03)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4f, 1.6f);
     int delivered = moved;
@@ -1096,7 +1100,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
         && decoded.z() == sourceLoc.blockZ();
   }
 
-  private ItemRef makeTaglock(Loc loc, String linkId) {
+  ItemRef makeTaglock(Loc loc, String linkId) {
     ItemRef item = items().create(ENDER_PEARL, 1);
     item.setDisplayName(TextFormat.LIGHT_PURPLE + Text.key("adapt.rift.conduit.taglock_name").resolve());
     List<String> lore = new ArrayList<>();
@@ -1107,6 +1111,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     item.data().set(taglockLocKey,
         encodeLocation(loc.world().key().toString(), loc.blockX(), loc.blockY(), loc.blockZ()));
     item.data().set(taglockIdKey, linkId);
+    ItemArt.applyLook(item, "rift-conduit-taglock");
     return item;
   }
 

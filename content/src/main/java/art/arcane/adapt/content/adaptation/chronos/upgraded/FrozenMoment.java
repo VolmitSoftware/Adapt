@@ -114,7 +114,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     e.setCancelled(true);
     long cooldownMillis = getConfig().throwCooldownMillis;
     if (!stasis.isAccepting() || !throwCooldowns.isReady(p.uuid(), cooldownMillis)) {
-      ChronosSoundFX.playClockReject(p);
+      ChronosSoundFX.playClockReject(this, p);
       return;
     }
     if (!payItemCost(p, "shard", AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1), 1, () -> {
@@ -129,7 +129,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     ProjectileRef thrown = p.launchProjectile(SNOWBALL, (ProjectileRef projectile) -> projectile.setItem(
         AdaptApi.platform().host().items().create(AMETHYST_SHARD, 1)));
     armedThrows.arm(thrown.uuid(), p.uuid(), level, System.currentTimeMillis());
-    ChronosSoundFX.playTimeBombArm(p);
+    ChronosSoundFX.playTimeBombArm(this, p);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -154,7 +154,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
       return;
     }
     stasis.castFx(bubble);
-    ChronosSoundFX.playTimeBombDetonate(center);
+    ChronosSoundFX.playTimeBombDetonate(this, owner, center);
     addStat(owner, "chronos.frozen-moment.fields", 1);
     cue(owner, MutationCue.FIGHT);
     LingeringSound lingering = linger(owner);

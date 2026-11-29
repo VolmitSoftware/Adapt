@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -151,7 +152,7 @@ public class EnchantingGrindstoneRecovery extends SimpleAdaptation<EnchantingGri
   private void recoverySuccessFx(PlayerRef p, int level) {
     int rods = 2 + (int) Math.round(getLevelPercent(level) * 3.0D);
     boolean bright = getLevelPercent(level) > 0.66D;
-    timeline(p)
+    timeline(p, FxKind.AESTHETIC, p)
         .duration(8)
         .priority(FxPriority.TRANSITION)
         .cullRadius(16.0D)

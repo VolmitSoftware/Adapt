@@ -32,6 +32,9 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
+import art.arcane.adapt.platform.menu.MenuButton;
+import art.arcane.adapt.platform.menu.MenuLayout;
+import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.value.BlockFace;
@@ -351,6 +354,28 @@ class RiftAnchorsRuntimeTest {
     assertThat(owner.isCancelled()).isTrue();
     assertThat(menus.opened).hasSize(1);
     assertThat(menus.opened.getFirst().buttons().values()).filteredOn(button -> button.clickable()).hasSize(1);
+  }
+
+  @Test
+  void theAnchorListIsAThemedListWhoseEntriesCarryTheirPlaceAndMarkWhereYouStand() {
+    mutate(1);
+    player.holding(anchorItem(2));
+    place(2);
+    place(30);
+    player.holding(FakeItem.empty());
+    adapt.post(rightClick(player, platform.world().blockAt(2, 61, 0)));
+
+    ChestMenu menu = menus.opened.getFirst();
+
+    assertThat(menu.theme()).isEqualTo(Id.adapt("rift"));
+    assertThat(menu.layout()).isEqualTo(MenuLayout.LIST);
+    List<MenuButton> entries = menu.buttons().values().stream()
+        .filter((MenuButton button) -> button.meta().role() == MenuRole.ENTRY).toList();
+    assertThat(entries).hasSize(2);
+    assertThat(entries).filteredOn((MenuButton button) -> button.icon().glint()).hasSize(1)
+        .allSatisfy((MenuButton button) -> assertThat(button.meta().value()).isEqualTo("Here"));
+    assertThat(entries).filteredOn((MenuButton button) -> !button.icon().glint()).hasSize(1)
+        .allSatisfy((MenuButton button) -> assertThat(button.meta().value()).matches(".+ 30, \\d+, \\d+"));
   }
 
   @Test

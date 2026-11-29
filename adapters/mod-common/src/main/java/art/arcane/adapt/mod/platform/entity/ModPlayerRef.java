@@ -22,6 +22,7 @@ import art.arcane.adapt.platform.fx.SoundCategory;
 import art.arcane.adapt.platform.permission.PermissionHost;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -233,6 +234,12 @@ public final class ModPlayerRef extends ModLivingRef implements PlayerRef {
         holder.adapt$setFixedPose(false);
         player.setPose(vanillaPose(pose));
         holder.adapt$setFixedPose(fixed);
+    }
+
+    /** The server clears the known movement at each client tick end that carried no move. */
+    @Override
+    public Vec3 movement() {
+        return ModConversions.vec(handle().getKnownMovement());
     }
 
     @Override

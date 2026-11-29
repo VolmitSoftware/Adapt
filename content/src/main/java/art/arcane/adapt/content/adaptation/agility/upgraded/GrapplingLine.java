@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.agility.upgraded;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -129,7 +130,7 @@ public final class GrapplingLine extends MutationTool<CustomItem.Plain> {
       return;
     }
     reel.task = task;
-    Fx.now(owner, new Loc(p.world(), hook.x(), hook.y(), hook.z()), FxPriority.GAMEPLAY)
+    Fx.now(owner, new Loc(p.world(), hook.x(), hook.y(), hook.z()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
         .ring(Particles.CRIT, 0.4D, 8, 0.05D)
         .chord(Sounds.ENTITY_FISHING_BOBBER_THROW, 0.7F, 1.4F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.4F, 1.8F);
     owner.grappled(p);
