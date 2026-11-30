@@ -1,4 +1,5 @@
-import art.arcane.volmit.packaging.JarCompactor
+import art.arcane.volmit.packaging.PackagingArtifact
+import art.arcane.volmit.packaging.PluginPackagingPlugin
 import groovy.json.JsonOutput
 
 buildscript {
@@ -31,7 +32,6 @@ java {
 tasks.withType(JavaCompile).configureEach {
     options.release.set(compileRelease)
     options.encoding = 'UTF-8'
-    options.compilerArgs.add('-parameters')
     if (targetProperties.obfuscated) {
         options.compilerArgs.addAll(['-Xmaxerrs', '100000', '-XDshould-stop.ifError=FLOW'])
         options.fork = true
@@ -233,7 +233,7 @@ public final class AdaptModIdentity {
 """, 'UTF-8')
     }
 }
-sourceSets.main.java.srcDir(identityDirectory)
+sourceSets.main.java.srcDir(identity)
 
 // Item looks: every look's model and the vanilla materials it draws on, generated from ItemLooks in this target's
 // asset format (ItemLookFiles: item models with overrides on 1.20.1 and 1.21.1, item definitions on 26.x).
@@ -249,9 +249,7 @@ TaskProvider<JavaExec> itemLooks = tasks.register('generateItemLooks', JavaExec)
 }
 
 apply from: '../../gradle/language-source.gradle'
-apply from: '../../gradle/parameter-names.gradle'
 TaskProvider<WriteProperties> languageSourceManifest = (TaskProvider<WriteProperties>) ext.languageSourceManifestTask
-tasks.named('compileJava').configure { dependsOn(identity) }
 
 // Fabric finds the viewer plugins through entry points; Forge and NeoForge viewers scan their plugin annotations.
 Map<String, List<String>> fabricViewerEntrypoints = [:]
@@ -332,7 +330,7 @@ tasks.named('shadowJar').configure {
         exclude(dependency('com.google.code.gson:.*:.*'))
         exclude(dependency('com.moandjiezana.toml:.*:.*'))
     }
-    exclude('META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/maven/**', 'module-info.class')
+    exclude('META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'module-info.class')
     // Only DirectorMiniMenu's Bukkit-sender delivery reaches it; the mod renders help pages and sends them itself.
     exclude('art/arcane/volmlib/util/plugin/ComponentMessenger*.class', 'art/arcane/adapt/util/arcane/volmlib/util/plugin/ComponentMessenger*.class')
     // No class in the mod jar loads VolmLib's native noise libraries.
@@ -340,35 +338,21 @@ tasks.named('shadowJar').configure {
     from(new File(adaptRoot, 'LICENSE.md'))
     archiveClassifier.set('')
     archiveFileName.set(distributionName)
-    File compressionCache = new File(gradle.gradleUserHomeDir, 'caches/volmit-packaging/compression')
-    doLast {
-        File archive = archiveFile.get().asFile
-        long before = archive.length()
-        stripParameterNames(archive)
-        JarCompactor.compact(archive, new JarCompactor.CompactionOptions(Collections.<String>emptySet(), false, true, true, compressionCache.toPath()))
-        logger.lifecycle("${archive.name}: ${before} -> ${archive.length()} bytes")
-    }
 }
 tasks.named('jar').configure { enabled = false }
 tasks.named('assemble').configure { dependsOn('shadowJar') }
 if ((int) targetProperties.javaVersion < compileRelease) {
     apply from: '../../gradle/mod-downgrade.gradle'
 }
-// JvmDowngrader, the Fabric remapper and the Forge reobfuscator rewrite the shipped jar at the default deflate level.
+// The loader scripts pick the last task that rewrites the jar (remapJar, reobf, shadeDowngradedApi or shadowJar) after
+// this script, so the artifact is declared in a hook registered before the plugin's own afterEvaluate.
 afterEvaluate {
-    TaskProvider<AbstractArchiveTask> distributionTask = (TaskProvider<AbstractArchiveTask>) project.ext.distributionTask
-    if (distributionTask.name != 'shadowJar') {
-        File compressionCache = new File(gradle.gradleUserHomeDir, 'caches/volmit-packaging/compression')
-        distributionTask.configure { AbstractArchiveTask task ->
-            task.doLast {
-                File archive = task.archiveFile.get().asFile
-                long before = archive.length()
-                JarCompactor.compact(archive, new JarCompactor.CompactionOptions(Collections.<String>emptySet(), false, false, true, compressionCache.toPath()))
-                logger.lifecycle("${archive.name}: ${before} -> ${archive.length()} bytes")
-            }
-        }
+    pluginPackaging.artifacts.create('distribution') { PackagingArtifact artifact ->
+        artifact.modded = true
+        artifact.taskName = ((TaskProvider<AbstractArchiveTask>) project.ext.distributionTask).name
     }
 }
+apply plugin: PluginPackagingPlugin
 
 apply from: '../../gradle/mod-verify-artifact.gradle'
 apply from: '../../gradle/mod-gameplay-fixture.gradle'

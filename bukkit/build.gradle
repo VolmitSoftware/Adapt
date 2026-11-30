@@ -15,7 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import art.arcane.volmit.packaging.PackagingMode
 import io.github.slimjar.resolver.data.Mirror
 import org.gradle.api.tasks.WriteProperties
 import org.gradle.api.tasks.compile.JavaCompile
@@ -34,7 +33,6 @@ plugins {
 evaluationDependsOn(':core')
 
 apply plugin: 'art.arcane.volmit-packaging'
-apply from: rootProject.file('gradle/parameter-names.gradle')
 
 tasks.withType(JavaCompile).configureEach {
     options.debugOptions.debugLevel = 'none'
@@ -366,7 +364,6 @@ shadowJarTask.configure {
         exclude(project(':bukkit-native'))
     }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    exclude('META-INF/maven/**')
     exclude('net/kyori/**')
     exclude('com/google/gson/**')
     exclude('com/fren_gor/ultimateAdvancementAPI/nms/v*/**')
@@ -378,9 +375,6 @@ shadowJarTask.configure {
         }
         String relative = path.substring(nativePrefix.length())
         return relative.contains('/') && !relative.matches('(?:common/|v26_[23]_R1/)?(?:(?:player|entity|advancement)/.*|chunk/(?:GeneratedChunkStructures|ChunkPosition).*)')
-    }
-    doLast {
-        stripParameterNames(archiveFile.get().asFile)
     }
 }
 
@@ -467,10 +461,7 @@ pluginPackaging {
     nativeImplementationPackages.add('art.arcane.adapt.bukkit.packet')
     artifacts {
         create('distribution') {
-            stripDirectories = true
-            stripLocalVariables = true
-            releaseCompression = providers.gradleProperty('compactRelease').map { it.toBoolean() }
-                    .getOrElse(!PackagingMode.resolve(providers).development())
+            policyName = 'Adapt'
             packed = true
             packedJarAccessors = ['art/arcane/adapt/Adapt#getJarFile']
             packedMaximumBootstrapClasses = 130
@@ -481,8 +472,6 @@ pluginPackaging {
                                          'art/arcane/adapt/pack/kits/', 'art/arcane/adapt/pack/layout/layout',
                                          'art/arcane/adapt/pack/shader/', 'art/arcane/adapt/pack/text/condensed/',
                                          'art/arcane/adapt/pack/text/vanilla-']
-            taskName = 'shadowJar'
-            policyName = 'Adapt'
             prunePrefixes = ['art/arcane/adapt/util/arcane/volmlib/']
             keepPrefixes = ['art/arcane/adapt/util/arcane/volmlib/util/matter/slices/',
                             'art/arcane/adapt/util/arcane/volmlib/nativelib/']

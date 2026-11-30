@@ -32,6 +32,7 @@ if (localVolmLibDirectory != null) {
         name = 'VolmLib'
         dependencySubstitution {
             substitute(module('com.github.VolmitSoftware:VolmLib')).using(project(':shared'))
+            substitute(module('com.github.VolmitSoftware.VolmLib:packaging')).using(project(':packaging'))
         }
     }
 }
