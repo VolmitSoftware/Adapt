@@ -42,6 +42,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
@@ -55,7 +56,8 @@ import static art.arcane.volmlib.util.localization.MessageArgument.untrusted;
 /**
  * Watches adapt.toml, models.toml, the skill and adaptation configs and the language files, reloads whatever changed on
  * the global server context and reopens the Adapt menus players have open. Writes Adapt makes itself go through
- * {@link #write(File, ConfigHotloadEngine.FileWrite)} so they are not reloaded back.
+ * {@link #write(File, ConfigHotloadEngine.FileWrite)} so they are not reloaded back. With {@code hotload} off no
+ * watcher, worker or poll runs; the files are only read at startup and by {@link #reload()}.
  */
 public final class ConfigHotload {
   private static final long WATCHER_POLL_MS = 500L;
@@ -80,6 +82,7 @@ public final class ConfigHotload {
   private File skillsFolder;
   private File adaptationsFolder;
   private File localeLanguageFolder;
+  private boolean watching;
 
   /** The running core's hotload, or null when Adapt is not running. */
   public static ConfigHotload current() {
@@ -113,6 +116,65 @@ public final class ConfigHotload {
     skillsFolder = dataFolder("skills");
     adaptationsFolder = dataFolder("adaptations");
     localeLanguageFolder = AdaptLanguage.languageFolder();
+    hotloadGeneration.incrementAndGet();
+    if (AdaptConfig.get().isHotload()) {
+      startWatching();
+    } else {
+      rememberWithoutWatching();
+      AdaptLog.info("Config hotload is off; /adapt reload applies config edits.");
+    }
+  }
+
+  public void stop() {
+    stopWatching();
+    hotloadEngine.clear();
+  }
+
+  /**
+   * Applies every config file whose content changed since Adapt last loaded it, in the order the watcher uses, on the
+   * global server context; completes with the number of files applied. Works whether or not hotload is on, and starts
+   * or stops the watcher when adapt.toml changed {@code hotload}.
+   */
+  public CompletableFuture<Integer> reload() {
+    CompletableFuture<Integer> applied = new CompletableFuture<>();
+    AdaptScheduler scheduler = Tasks.scheduler();
+    Runnable task = () -> {
+      try {
+        applied.complete(reloadChangedFiles());
+      } catch (Throwable failure) {
+        applied.completeExceptionally(failure);
+      }
+    };
+    if (scheduler == null || !scheduler.runGlobal(task)) {
+      applied.completeExceptionally(new IllegalStateException("The global server context is unavailable"));
+    }
+    return applied;
+  }
+
+  private int reloadChangedFiles() {
+    List<File> files = listKnownConfigFiles();
+    files.sort(Comparator.comparingInt(this::filePriority).thenComparing(File::getAbsolutePath));
+    int applied = 0;
+    for (File file : files) {
+      boolean changed = hotloadEngine.processFileChange(file,
+          (File changedFile) -> applyConfigChange(changedFile, normalizeContent(readFileContent(changedFile))),
+          (ConfigHotloadEngine.ContentDelta delta) -> {
+            if (!isModelsConfigFile(file)) {
+              notifyOps(file, delta.before(), delta.after());
+            }
+          });
+      if (changed) {
+        applied++;
+      }
+    }
+    if (applied > 0) {
+      refreshOpenAdaptGuis();
+    }
+    syncWatching();
+    return applied;
+  }
+
+  private void startWatching() {
     List<File> folders = new ArrayList<>(List.of(skillsFolder, adaptationsFolder, localeLanguageFolder));
     addSubfolders(skillsFolder, folders);
     addSubfolders(adaptationsFolder, folders);
@@ -122,7 +184,6 @@ public final class ConfigHotload {
         List.of(adaptConfigFile, modelsFile),
         folders
     );
-    hotloadGeneration.incrementAndGet();
     hotloadIo = worker("Adapt-Config-Hotload-IO");
     operatorDiffs = worker("Adapt-Config-Hotload-Diff");
     AdaptLog.info("Config hotload watcher enabled for Adapt configs and language files.");
@@ -134,9 +195,15 @@ public final class ConfigHotload {
       }
     };
     configTicker.activateRuntime();
+    watching = true;
   }
 
-  public void stop() {
+  /** Records what every config file holds now, so {@link #reload()} applies only later edits; opens no watcher. */
+  private void rememberWithoutWatching() {
+    hotloadEngine.configure(WATCHER_POLL_MS, HOTLOAD_COOLDOWN_MS, List.of(), List.of());
+  }
+
+  private void stopWatching() {
     if (configTicker != null) {
       configTicker.unregister();
       configTicker = null;
@@ -149,7 +216,21 @@ public final class ConfigHotload {
     drain(io, "Config hotload IO worker");
     drain(diffs, "Config hotload diff worker");
     hotloadPollInFlight.set(false);
-    hotloadEngine.clear();
+    watching = false;
+  }
+
+  private void syncWatching() {
+    boolean wanted = AdaptConfig.get().isHotload();
+    if (wanted == watching) {
+      return;
+    }
+    if (wanted) {
+      startWatching();
+    } else {
+      stopWatching();
+      rememberWithoutWatching();
+      AdaptLog.info("Config hotload is off; /adapt reload applies config edits.");
+    }
   }
 
   private static ExecutorService worker(String name) {
@@ -260,6 +341,9 @@ public final class ConfigHotload {
       if (refreshedSomething) {
         refreshOpenAdaptGuis();
       }
+      if (watching && !AdaptConfig.get().isHotload()) {
+        syncWatching();
+      }
     } finally {
       hotloadPollInFlight.set(false);
     }
@@ -279,7 +363,9 @@ public final class ConfigHotload {
       return false;
     }
 
-    return hotloadEngine.processSnapshotChange(snapshot, this::applyConfigChange, (ConfigHotloadEngine.ContentDelta delta) -> {
+    return hotloadEngine.processSnapshotChange(snapshot,
+        (ConfigHotloadEngine.StableContentSnapshot changed) -> applyConfigChange(changed.file(), changed.normalizedContent()),
+        (ConfigHotloadEngine.ContentDelta delta) -> {
       if (isModelsConfigFile(file)) {
         return;
       }
@@ -288,9 +374,7 @@ public final class ConfigHotload {
     });
   }
 
-  private boolean applyConfigChange(ConfigHotloadEngine.StableContentSnapshot snapshot) {
-    File file = snapshot.file();
-    String raw = snapshot.normalizedContent();
+  private boolean applyConfigChange(File file, String raw) {
     try {
       if (isAdaptConfigFile(file)) {
         boolean ok = AdaptConfig.reloadSnapshot(raw, file);
@@ -405,7 +489,10 @@ public final class ConfigHotload {
   }
 
   private int hotloadPriority(ConfigHotloadEngine.StableContentSnapshot snapshot) {
-    File file = snapshot.file();
+    return filePriority(snapshot.file());
+  }
+
+  private int filePriority(File file) {
     if (isAdaptConfigFile(file)) {
       return 0;
     }

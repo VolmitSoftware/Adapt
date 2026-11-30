@@ -6,17 +6,18 @@ import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
-import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.entity.ProjectileSnapshot;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Extra bounces for thrown pearls and potions. A bounce cancels the block hit and sends the same projectile back off
- * the struck face, so its data and its thrower stay with it. Each ability counts its bounces in a cooperative key.
+ * Extra bounces for thrown pearls and potions. A bounce cancels the block hit, removes the projectile and throws a copy
+ * back off the struck face that keeps its data, item and thrower. Each ability counts its bounces in a cooperative key.
  */
 public final class RiftPearlRicochets {
   public static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
@@ -60,15 +61,27 @@ public final class RiftPearlRicochets {
     return reflected.normalize().multiply(Math.max(MIN_SPEED, incoming.length()));
   }
 
-  /** Cancels the hit and sends the projectile off the struck face at {@code velocity}; counts one bounce under {@code key}. */
-  public static void rebound(ProjectileHitEvent e, Vec3 velocity, DataKey<Integer> key) {
+  /**
+   * Cancels the hit and throws a copy of the projectile from {@code from} at {@code velocity}, one bounce more under
+   * {@code key}. The struck projectile is removed, so its own landing never happens. Returns the copy, or null when
+   * the projectile cannot be copied and the hit is left alone.
+   */
+  public static @Nullable ProjectileRef rebound(ProjectileHitEvent e, PlayerRef thrower, Loc from, Vec3 velocity,
+                                                DataKey<Integer> key) {
     ProjectileRef projectile = e.projectile();
-    BlockFace face = e.hitFace();
+    ProjectileSnapshot snapshot = projectile.snapshot();
+    if (snapshot == null) {
+      return null;
+    }
+    int bounced = bounces(projectile.data(), key) + 1;
     e.setCancelled(true);
-    projectile.data().set(key, bounces(projectile.data(), key) + 1);
-    projectile.teleport(projectile.location().add(face.dx() * NUDGE, face.dy() * NUDGE, face.dz() * NUDGE),
-        TeleportCause.PLUGIN);
-    projectile.setVelocity(velocity);
+    projectile.remove();
+    return snapshot.spawn(from, velocity, thrower, (ProjectileRef copy) -> copy.data().set(key, bounced));
+  }
+
+  /** Just off the face the projectile hit, where a bounced copy starts. */
+  public static Loc offFace(ProjectileRef projectile, BlockFace face) {
+    return projectile.location().add(face.dx() * NUDGE, face.dy() * NUDGE, face.dz() * NUDGE);
   }
 
   /** Whether a projectile that hit {@code block} on {@code face} is sitting in lava. */

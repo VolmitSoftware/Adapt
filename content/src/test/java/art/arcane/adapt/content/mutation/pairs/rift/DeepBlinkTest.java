@@ -91,6 +91,21 @@ class DeepBlinkTest {
   }
 
   @Test
+  void aPearlNotYetInTheWorldAtItsLaunchStillLosesItsGravity() {
+    bench.ability("rift", "seaborne", AbilitySlot.FIRST, 1);
+    bench.player.setInWater(true);
+    FakeProjectile pearl = new FakeProjectile(Id.minecraft("ender_pearl"), bench.player.eyeLocation());
+    pearl.setShooter(bench.player);
+    pearl.setInWater(true);
+    pearl.setVelocity(new Vec3(1D, 0D, 0D));
+    pearl.remove();
+
+    bench.adapt.post(new ProjectileLaunchEvent(pearl));
+
+    assertThat(pearl.hasGravity()).isFalse();
+  }
+
+  @Test
   void aPlayerWhoHasNotLearnedItBlinksAsUsual() {
     bench.kit.mutate("rift", "seaborne");
 

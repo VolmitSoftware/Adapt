@@ -5,6 +5,7 @@ import art.arcane.adapt.content.adaptation.taming.upgraded.OneMind;
 import art.arcane.adapt.content.skill.SkillHunter;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeItemEntity;
@@ -48,6 +49,32 @@ class LongFetchTest {
     pets.bench.advance(3);
 
     assertThat(wolf.pathedTo()).isEqualTo(spot);
+  }
+
+  @Test
+  void aWolfOnAFarTripStopsFollowingYouUntilItIsBack() {
+    pets.learn(3);
+    pets.upgrade("taming", OneMind.class, 1);
+    PetMob wolf = pets.wolf(2.5D, 0.5D);
+    PetMob deer = pets.animal("cow", 20.5D, 0.5D);
+    Loc spot = new Loc(pets.bench.world, 20.5D, 61D, 0.5D);
+    FakeItemEntity drop = pets.bench.world.add(new FakeItemEntity(spot, FakeItem.of("diamond")));
+    Id follow = Id.minecraft("follow_owner");
+
+    pets.bench.adapt.post(new EntityDeathEvent(deer, pets.player, pets.player, pets.player, DamageCause.PROJECTILE, List.of(), 0));
+    pets.bench.advance(3);
+    assertThat(wolf.goals().has(follow)).isFalse();
+    wolf.stopPathing();
+    pets.bench.advance(6);
+    assertThat(wolf.pathedTo()).isEqualTo(spot);
+
+    wolf.moveTo(spot);
+    pets.bench.advance(6);
+    wolf.moveTo(new Loc(pets.bench.world, 1.5D, 61D, 0.5D));
+    pets.bench.advance(6);
+
+    assertThat(drop.isValid()).isFalse();
+    assertThat(wolf.goals().has(follow)).isTrue();
   }
 
   @Test

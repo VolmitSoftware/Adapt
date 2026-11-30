@@ -51,7 +51,7 @@ public final class RunningBench extends PairAbility<RunningBench.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    if (PortableUse.opens(e) && getActiveLevel(e.player()) > 0) {
+    if (PortableUse.opens(e) && e.player().isSprinting() && getActiveLevel(e.player()) > 0) {
       crafting.add(e.player().uuid());
     }
   }
@@ -64,7 +64,7 @@ public final class RunningBench extends PairAbility<RunningBench.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(CraftItemEvent e) {
     PlayerRef player = e.player();
-    if (crafting.contains(player.uuid()) && player.isSprinting() && Refunds.takes(e)
+    if (crafting.contains(player.uuid()) && Refunds.takes(e)
         && Parents.learned(player, AgilityArmorUp.ID)) {
       fire(player, null, player.location(), false);
     }

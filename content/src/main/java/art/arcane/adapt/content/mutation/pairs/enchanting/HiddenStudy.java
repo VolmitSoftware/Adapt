@@ -10,7 +10,6 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -38,7 +37,7 @@ public final class HiddenStudy extends PairAbility<HiddenStudy.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerExpChangeEvent e) {
     PlayerRef player = e.player();
-    if (e.amount() <= 0 || !StealthShadowmeld.isMelded(player) || getActiveLevel(player) <= 0
+    if (e.amount() <= 0 || !EnchantingPairKit.melded(player) || getActiveLevel(player) <= 0
         || EnchantingPairKit.bookHand(player, false, true) == null) {
       return;
     }

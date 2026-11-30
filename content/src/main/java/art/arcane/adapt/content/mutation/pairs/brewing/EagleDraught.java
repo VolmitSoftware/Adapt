@@ -30,6 +30,7 @@ import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
@@ -112,10 +113,11 @@ public final class EagleDraught extends PairAbility<EagleDraught.Config> {
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR)
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (!e.action().isRightClick() || e.item() == null || !Id.minecraft("bow").equals(e.item().type()) || !active(player)) {
+    if (!e.action().isRightClick() || e.useItem() == UseResult.DENY || e.item() == null
+        || !Id.minecraft("bow").equals(e.item().type()) || !active(player)) {
       return;
     }
     RangedHeartseeker seeker = PairAbility.owned(RangedHeartseeker.ID, RangedHeartseeker.class);

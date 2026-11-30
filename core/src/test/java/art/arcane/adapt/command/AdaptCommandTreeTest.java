@@ -37,7 +37,7 @@ import static org.mockito.Mockito.doAnswer;
 class AdaptCommandTreeTest extends AdaptTestBase {
   private static final List<String> COMMANDS = List.of(
       "boost", "claim-adaptation", "claim-skill", "client", "determine", "effects", "experience", "global-boost", "gui", "knowledge", "mutate", "mutation-reset", "theme", "unmutate",
-      "language", "version", "configure",
+      "language", "version", "configure", "reload",
       "clear adaptations", "clear all", "clear discoveries", "clear knowledge", "clear stats", "clear xp",
       "debug dump", "debug mode", "debug pap", "debug particle", "debug perf", "debug psp", "debug sound", "debug verbose", "debug version",
       "default adaptation", "default all", "default skill",
@@ -157,6 +157,7 @@ class AdaptCommandTreeTest extends AdaptTestBase {
         Map.entry("unmutate Viewer swords", "adapt.mutate.reset"),
         Map.entry("mutation-reset", "adapt.mutate.reset"),
         Map.entry("configure", "adapt.configurator"),
+        Map.entry("reload", "adapt.configurator"),
         Map.entry("default all", "adapt.configurator"),
         Map.entry("clear all", "adapt.clear"),
         Map.entry("reset confirm", "adapt.clear"),

@@ -39,8 +39,7 @@ class FrozenBoltTest {
     sea.inWater(false);
     SeaMob mob = sea.bench.world.add(new SeaMob(Id.minecraft("zombie"), new Loc(sea.bench.world, 1.5D, SignatureBench.Y, 0.5D)));
 
-    sea.punch(mob, 1D);
-    sea.lightning(mob);
+    sea.stormPunch(mob, 1D);
     sea.bench.advance(1);
     boolean held = !mob.hasAi();
     sea.bench.advance(20);

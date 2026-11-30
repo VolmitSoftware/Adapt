@@ -32,12 +32,13 @@ class RunningBenchTest {
   }
 
   @Test
-  void aCraftMidSprintAddsArmor() {
+  void aCraftFromATableOpenedMidSprintAddsArmorThoughTheScreenStoppedTheSprint() {
     craft.ability(AbilitySlot.THIRD, 1, RunningBench.class);
     craft.learn("agility", "agility/armor_up", 1, AgilityArmorUp.class);
     double before = craft.bench.player.attributeValue(Attributes.ARMOR);
-    PortableBench.open(craft);
     craft.bench.player.setSprinting(true);
+    PortableBench.open(craft);
+    craft.bench.player.setSprinting(false);
 
     craft.craft(CraftingBench.item("stick", 4), Id.minecraft("stick"), CraftingBench.item("oak_planks"));
 

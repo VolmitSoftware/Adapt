@@ -81,6 +81,26 @@ public class CommandAdapt {
     debug.version(sender);
   }
 
+  @Director(description = "Apply config files edited on disk", descriptionKey = "adapt.command.help.apply_config_files_edited_on_disk")
+  @CommandPermission("adapt.configurator")
+  public void reload() {
+    CommandSource sender = CommandContext.source();
+    if (!sender.hasPermission("adapt.configurator")) {
+      FConst.error(AdaptLanguage.text(CommandRuntimeMessages.MISSING_PERMISSION, trusted("permission", "adapt.configurator")))
+          .send(sender);
+      return;
+    }
+    AdaptCore.get().getHotload().reload().whenComplete((Integer applied, Throwable failure) -> {
+      if (failure != null) {
+        CommandTargetExecutor.send(sender, FConst.error(AdaptLanguage.text(
+            CommandRuntimeMessages.CONFIG_RELOAD_FAILED, untrusted("reason", String.valueOf(failure.getMessage())))));
+        return;
+      }
+      CommandTargetExecutor.send(sender, FConst.success(AdaptLanguage.text(
+          CommandRuntimeMessages.CONFIG_RELOADED, trusted("count", applied))));
+    });
+  }
+
   @Director(description = "Choose your language or the server default")
   @CommandPermission("adapt.language.self")
   public void language() {

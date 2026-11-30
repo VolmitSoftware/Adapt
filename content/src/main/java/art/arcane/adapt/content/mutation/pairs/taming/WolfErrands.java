@@ -5,11 +5,16 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.entity.ai.GoalEntry;
+import art.arcane.adapt.platform.entity.ai.MobGoalsRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -20,13 +25,20 @@ import java.util.function.Predicate;
 /**
  * Wolf trips for the fetch abilities: a wolf runs to a spot, takes the {@link Load} its {@link Pickup} yields there and
  * carries it back to its owner, where the load is delivered. One trip per wolf at a time; a trip that fails or passes
- * its deadline drops what the wolf carries where it stands.
+ * its deadline drops what the wolf carries where it stands. While on a trip the wolf does not follow its owner: the
+ * game's follow goal would walk it home, and teleport it home past 12 blocks.
  */
 final class WolfErrands {
   private static final Id WOLF = Id.minecraft("wolf");
   private static final double ARRIVE_SQUARED = 2.25D;
   private static final double DELIVER_SQUARED = 4D;
   private static final long STEP_TICKS = 5L;
+  private static final Id FOLLOW_OWNER = Id.minecraft("follow_owner");
+  /** The wolf's follow goal priority in vanilla, for platforms that cannot read it back. */
+  private static final int FOLLOW_OWNER_PRIORITY = 6;
+  private static final Id LAVA = Id.minecraft("lava");
+  private static final double STALLED_SQUARED = 0.04D;
+  private static final double WADE_STEP = 1D;
   private final Map<UUID, Errand> running = new ConcurrentHashMap<>();
   private final Set<UUID> claimed = ConcurrentHashMap.newKeySet();
 
@@ -92,10 +104,19 @@ final class WolfErrands {
    */
   boolean send(PlayerRef owner, MobRef wolf, Loc spot, @Nullable UUID goal, double speed, long deadlineMillis,
                Pickup pickup) {
+    return send(owner, wolf, spot, goal, speed, deadlineMillis, pickup, false);
+  }
+
+  /**
+   * {@link #send(PlayerRef, MobRef, Loc, UUID, double, long, Pickup)}; with {@code wade} a wolf that stalls at a lava
+   * shore steps through the lava itself, since the game's pathfinding never leads into lava.
+   */
+  boolean send(PlayerRef owner, MobRef wolf, Loc spot, @Nullable UUID goal, double speed, long deadlineMillis,
+               Pickup pickup, boolean wade) {
     if (goal != null && !claimed.add(goal)) {
       return false;
     }
-    Errand errand = new Errand(owner, wolf, spot, goal, speed, System.currentTimeMillis() + deadlineMillis, pickup);
+    Errand errand = new Errand(owner, wolf, spot, goal, speed, System.currentTimeMillis() + deadlineMillis, pickup, wade);
     if (running.putIfAbsent(wolf.uuid(), errand) != null) {
       release(errand);
       return false;
@@ -163,8 +184,12 @@ final class WolfErrands {
   }
 
   private void begin(Errand errand) {
-    if (!running.containsKey(errand.wolf.uuid())) {
+    if (running.get(errand.wolf.uuid()) != errand) {
       return;
+    }
+    MobGoalsRef goals = errand.wolf.goals();
+    if (goals != null) {
+      errand.follow.addAll(goals.removeAll(FOLLOW_OWNER));
     }
     errand.wolf.pathTo(errand.spot, errand.speed);
     step(errand);
@@ -187,6 +212,9 @@ final class WolfErrands {
       return;
     }
     Loc at = wolf.location();
+    boolean wading = errand.wade && (inLava(at)
+        || (errand.lastAt != null && at.sameWorld(errand.lastAt) && at.distanceSquared(errand.lastAt) <= STALLED_SQUARED));
+    errand.lastAt = at;
     if (errand.carried == null) {
       if (at.sameWorld(errand.spot) && at.distanceSquared(errand.spot) <= ARRIVE_SQUARED) {
         errand.carried = errand.pickup.take(wolf);
@@ -196,7 +224,7 @@ final class WolfErrands {
           return;
         }
         wolf.pathTo(owner.location(), errand.speed);
-      } else if (!wolf.hasPath()) {
+      } else if (!(wading && wade(wolf, at, errand.spot))) {
         wolf.pathTo(errand.spot, errand.speed);
       }
       step(errand);
@@ -208,16 +236,66 @@ final class WolfErrands {
       errand.carried = null;
       running.remove(wolf.uuid(), errand);
       wolf.stopPathing();
+      follow(errand);
       carried.deliver(owner, wolf);
       return;
     }
-    wolf.pathTo(home, errand.speed);
+    if (!(wading && wade(wolf, at, home))) {
+      wolf.pathTo(home, errand.speed);
+    }
     step(errand);
+  }
+
+  /**
+   * Steps {@code wolf} one block through lava toward {@code toward}, past the pathfinding that would lead it back to
+   * the shore; false when neither here nor there is lava.
+   */
+  private static boolean wade(MobRef wolf, Loc at, Loc toward) {
+    double dx = toward.x() - at.x();
+    double dz = toward.z() - at.z();
+    double distance = Math.sqrt(dx * dx + dz * dz);
+    if (!at.sameWorld(toward) || distance < 1.0E-3D) {
+      return false;
+    }
+    double step = Math.min(WADE_STEP, distance);
+    Loc next = at.add(dx / distance * step, 0D, dz / distance * step);
+    BlockRef ahead = next.world().blockAt(next);
+    if ((!inLava(at) && !LAVA.equals(ahead.type())) || ahead.isSolid()) {
+      return false;
+    }
+    wolf.stopPathing();
+    wolf.teleport(next, TeleportCause.PLUGIN);
+    return true;
+  }
+
+  private static boolean inLava(Loc at) {
+    return LAVA.equals(at.world().blockAt(at).type());
+  }
+
+  /** Gives the wolf back its follow goal once its trip is over. */
+  private static void follow(Errand errand) {
+    if (errand.follow.isEmpty()) {
+      return;
+    }
+    List<GoalEntry> removed = List.copyOf(errand.follow);
+    errand.follow.clear();
+    AdaptApi.scheduler().runEntity(errand.wolf, () -> restore(errand.wolf, removed));
+  }
+
+  private static void restore(MobRef wolf, List<GoalEntry> removed) {
+    MobGoalsRef goals = wolf.isValid() ? wolf.goals() : null;
+    if (goals == null) {
+      return;
+    }
+    for (GoalEntry entry : removed) {
+      goals.restore(entry, entry.priority() >= 0 ? entry.priority() : FOLLOW_OWNER_PRIORITY);
+    }
   }
 
   private void finish(Errand errand) {
     running.remove(errand.wolf.uuid(), errand);
     release(errand);
+    follow(errand);
     Load carried = errand.carried;
     errand.carried = null;
     if (carried != null) {
@@ -257,10 +335,13 @@ final class WolfErrands {
     private final double speed;
     private final long deadline;
     private final Pickup pickup;
+    private final boolean wade;
+    private final List<GoalEntry> follow = new ArrayList<>();
     private volatile @Nullable Load carried;
+    private @Nullable Loc lastAt;
 
     private Errand(PlayerRef owner, MobRef wolf, Loc spot, @Nullable UUID goal, double speed, long deadline,
-                   Pickup pickup) {
+                   Pickup pickup, boolean wade) {
       this.owner = owner;
       this.wolf = wolf;
       this.spot = spot;
@@ -268,6 +349,7 @@ final class WolfErrands {
       this.speed = speed;
       this.deadline = deadline;
       this.pickup = pickup;
+      this.wade = wade;
     }
   }
 }

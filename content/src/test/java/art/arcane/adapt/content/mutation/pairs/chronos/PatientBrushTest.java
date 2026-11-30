@@ -51,6 +51,16 @@ class PatientBrushTest {
   }
 
   @Test
+  void aFindDroppedOnTheBrushedFaceStillCounts() {
+    bench.ability("chronos", "discovery", AbilitySlot.SECOND, 3);
+    WatchBench.learnTimeLord(bench);
+
+    brushAndFind(new Loc(bench.world, 1.5D, SignatureBench.Y + 1.1D, 0.5D));
+
+    assertThat(bench.count(art.arcane.adapt.platform.value.Id.minecraft("emerald"))).isPositive();
+  }
+
+  @Test
   void withoutATimeAuraTheFindIsSingle() {
     bench.ability("chronos", "discovery", AbilitySlot.SECOND, 3);
 
@@ -60,10 +70,13 @@ class PatientBrushTest {
   }
 
   private void brushAndFind() {
+    brushAndFind(new Loc(bench.world, 1.5D, SignatureBench.Y + 0.2D, 0.5D));
+  }
+
+  private void brushAndFind(Loc at) {
     bench.world.set(new BlockPos(1, SignatureBench.Y, 0), FakeBlockState.of("suspicious_sand"));
     BlockRef block = bench.world.blockAt(1, SignatureBench.Y, 0);
     bench.adapt.post(new BlockBrushEvent(bench.player, block, FakeBlockState.of("sand")));
-    Loc at = new Loc(bench.world, 1.5D, SignatureBench.Y + 0.2D, 0.5D);
     bench.adapt.post(new ItemSpawnEvent(new FakeItemEntity(at, FakeItem.of("emerald")), at));
   }
 }

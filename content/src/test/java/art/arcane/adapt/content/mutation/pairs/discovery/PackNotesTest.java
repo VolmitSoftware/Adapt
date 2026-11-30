@@ -6,6 +6,7 @@ import art.arcane.adapt.content.adaptation.discovery.upgraded.ExplorersLuck;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.content.skill.SkillTaming;
+import art.arcane.adapt.engine.platform.EngineLastDamage;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
@@ -50,6 +51,25 @@ class PackNotesTest {
   }
 
   @Test
+  void aPetKillTheServerCreditsToTheOwnerStillBanksThroughPackNotes() {
+    learn(3);
+
+    killedByWolfCreditedToOwner();
+
+    assertThat(SpeciesNotes.bankedBonus(PlayerApi.profile(bench.profile), zombie.type(), 99D)).isPositive();
+  }
+
+  @Test
+  void aPetKillCreditedToTheOwnerBanksNothingWithoutPackNotes() {
+    bench.kit.mutate("discovery", "taming");
+    bench.upgrade("discovery", ExplorersLuck.class, 1);
+
+    killedByWolfCreditedToOwner();
+
+    assertThat(SpeciesNotes.bankedBonus(PlayerApi.profile(bench.profile), zombie.type(), 99D)).isZero();
+  }
+
+  @Test
   void theFirstLevelCountsHalfThePetKills() {
     PackNotes notes = learn(1);
 
@@ -71,6 +91,13 @@ class PackNotesTest {
     bench.ability("discovery", "taming", AbilitySlot.THIRD, level);
     bench.upgrade("discovery", ExplorersLuck.class, 1);
     return bench.handler("discovery", "taming", AbilitySlot.THIRD, PackNotes.class);
+  }
+
+  private void killedByWolfCreditedToOwner() {
+    zombie.setKiller(bench.player);
+    zombie.setLastDamage(new EngineLastDamage(DamageCause.ENTITY_ATTACK, wolf, 4D));
+    bench.adapt.post(new EntityDeathEvent(zombie, bench.player, wolf, wolf, DamageCause.ENTITY_ATTACK, List.of(), 0));
+    bench.advance(2);
   }
 
   private void killedByWolf() {

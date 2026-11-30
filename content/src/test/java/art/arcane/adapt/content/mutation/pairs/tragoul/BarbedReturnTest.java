@@ -62,6 +62,18 @@ class BarbedReturnTest {
   }
 
   @Test
+  void theExtraLandsThroughTheHurtCooldownTheReflectionStarted() {
+    hits.learn(AbilitySlot.THIRD, 3);
+    hits.tide(1);
+    hits.struck(hits.zombie(-6.5D), 6D);
+    FakeLiving shooter = hits.guardedZombie(20.5D);
+
+    shoot(shooter);
+
+    assertThat(shooter.damageTaken()).isCloseTo(1D + 3D, within(1.0E-9D));
+  }
+
+  @Test
   void aMeleeHitGetsNoExtra() {
     hits.learn(AbilitySlot.THIRD, 3);
     hits.tide(1);

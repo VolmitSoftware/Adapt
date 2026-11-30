@@ -18,7 +18,7 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.PlayerItemBreakEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -43,25 +43,31 @@ public final class SalvagedEnchant extends PairAbility<SalvagedEnchant.Config> {
     return true;
   }
 
+  /**
+   * Read as the last durability point goes, while the pickaxe is still whole: the stack the break event carries can
+   * already be spent.
+   */
   @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerItemBreakEvent e) {
+  public void on(PlayerItemDamageEvent e) {
     PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0 || !ItemKinds.isPickaxe(e.item()) || salvageable(e.item()).isEmpty()) {
+    ItemRef pickaxe = e.item();
+    if (e.damage() <= 0 || pickaxe.maxDamage() <= 0 || pickaxe.damage() + e.damage() < pickaxe.maxDamage()
+        || getActiveLevel(player) <= 0 || !ItemKinds.isPickaxe(pickaxe)) {
       return;
     }
-    fire(player, null, player.location(), false, e);
+    List<Map.Entry<Id, Integer>> enchants = salvageable(pickaxe);
+    if (!enchants.isEmpty()) {
+      fire(player, null, player.location(), false, new Breaking(enchants));
+    }
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    PlayerItemBreakEvent e = context(PlayerItemBreakEvent.class);
-    if (e == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
+    Breaking breaking = context(Breaking.class);
+    if (breaking == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
       return Outcome.MISSED;
     }
-    List<Map.Entry<Id, Integer>> enchants = salvageable(e.item());
-    if (enchants.isEmpty()) {
-      return Outcome.MISSED;
-    }
+    List<Map.Entry<Id, Integer>> enchants = breaking.enchants();
     Map.Entry<Id, Integer> picked = enchants.get(ThreadLocalRandom.current().nextInt(enchants.size()));
     ItemRef book = EnchantingGrindstones.book(picked.getKey(), picked.getValue());
     if (book == null) {
@@ -83,6 +89,9 @@ public final class SalvagedEnchant extends PairAbility<SalvagedEnchant.Config> {
       }
     }
     return enchants;
+  }
+
+  private record Breaking(List<Map.Entry<Id, Integer>> enchants) {
   }
 
   @ConfigDescription("A pickaxe that breaks can leave one of its enchantments as a book at your feet.")

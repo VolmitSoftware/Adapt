@@ -45,6 +45,7 @@ class TinkeredRepairsTest extends GolemAbilityTest {
     learn(1);
     assertThat(handler(TinkeredRepairs.class)).isNotNull();
     GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 1.5D, 0.5D);
+    rig.noKillReward(golem);
     ItemRef crafted = craft(FakeItem.of("iron_ingot"));
     bench.player.holding(crafted);
 

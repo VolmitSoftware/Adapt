@@ -81,7 +81,7 @@ public final class BlinkBurrow extends PairAbility<BlinkBurrow.Config> {
     if (bottom == null) {
       return Outcome.MISSED;
     }
-    Loc floor = new Loc(e.to().world(), e.to().x(), bottom.y(), e.to().z());
+    Loc floor = new Loc(e.to().world(), bottom.x() + 0.5D, bottom.y(), bottom.z() + 0.5D, e.to().yaw(), e.to().pitch());
     if (RiftBlinkPath.isSafeDestination(floor, player.height())) {
       RiftBlinkShifts.redirect(e, floor);
     }

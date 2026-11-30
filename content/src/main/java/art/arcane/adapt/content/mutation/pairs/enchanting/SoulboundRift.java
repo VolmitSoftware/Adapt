@@ -39,7 +39,7 @@ public final class SoulboundRift extends PairAbility<SoulboundRift.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerDeathEvent e) {
     PlayerRef player = e.player();
-    if (e.platformCancelled() || e.keepInventory() || getActiveLevel(player) <= 0 || linked(e.drops()) == 0) {
+    if (e.platformCancelled() || e.keepInventory() || getActiveDeathLevel(player) <= 0 || linked(e.drops()) == 0) {
       return;
     }
     fire(player, null, player.location(), false, e);

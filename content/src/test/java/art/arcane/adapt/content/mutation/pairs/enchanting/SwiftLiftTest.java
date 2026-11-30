@@ -8,6 +8,7 @@ import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -81,6 +82,21 @@ class SwiftLiftTest {
         new Loc(bench.world, 3.5D, SignatureBench.Y + 1, 0.5D, 0F, 0F), TeleportCause.PLUGIN));
 
     assertThat(Moves.hurt(bench, bench.player, DamageCause.FALL, "fall", 6D).isCancelled()).isTrue();
+  }
+
+  @Test
+  void aNewElevatorWhereASoftenedOneWasBrokenTakesAnotherFeatherFallingBook() {
+    bench.ability("enchanting", "architect", AbilitySlot.THIRD, 1);
+    BlockRef first = elevator(SignatureBench.Y + 10);
+    use(first, Moves.book("feather_falling", 1));
+    bench.adapt.post(new BlockBreakEvent(bench.player, first, true, 0));
+    first.data().remove(ELEVATOR);
+    bench.world.set(3, SignatureBench.Y + 10, 0, "air");
+
+    BlockRef second = elevator(SignatureBench.Y + 10);
+    use(second, Moves.book("feather_falling", 1));
+
+    assertThat(bench.player.inventory().mainHand().isEmpty()).isTrue();
   }
 
   private BlockRef elevator(int y) {

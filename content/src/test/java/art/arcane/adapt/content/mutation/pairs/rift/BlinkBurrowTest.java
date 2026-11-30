@@ -58,6 +58,24 @@ class BlinkBurrowTest {
   }
 
   @Test
+  void aBlinkLandingOffTheBlockCentreStillDropsIntoTheShaftCentre() {
+    bench.ability("rift", "excavation", AbilitySlot.SECOND, 3);
+    for (int x = -1; x <= 1; x++) {
+      for (int z = 3; z <= 5; z++) {
+        for (int y = Y - 10; y < Y; y++) {
+          bench.world.set(new BlockPos(x, y, z), FakeBlockState.of("dirt"));
+        }
+      }
+    }
+
+    PlayerTeleportEvent e = blink(new Loc(bench.world, 0.1D, Y, 4.1D));
+
+    assertThat(e.to().y()).isCloseTo(Y - 7D, within(1.0E-9D));
+    assertThat(e.to().x()).isCloseTo(0.5D, within(1.0E-9D));
+    assertThat(e.to().z()).isCloseTo(4.5D, within(1.0E-9D));
+  }
+
+  @Test
   void theTopLevelDigsSevenBlocks() {
     bench.ability("rift", "excavation", AbilitySlot.SECOND, 3);
 
@@ -88,7 +106,10 @@ class BlinkBurrowTest {
   }
 
   private PlayerTeleportEvent blink() {
-    Loc to = new Loc(bench.world, 0.5D, Y, 4.5D);
+    return blink(new Loc(bench.world, 0.5D, Y, 4.5D));
+  }
+
+  private PlayerTeleportEvent blink(Loc to) {
     RiftTeleports.phasing(bench.player, to);
     return bench.adapt.post(new PlayerTeleportEvent(bench.player, bench.player.location(), to, TeleportCause.PLUGIN));
   }

@@ -87,6 +87,20 @@ class ShaftFoxholeTest {
   }
 
   @Test
+  void theTopLevelMeldsOnceTheServerHasSetTheSneakTheEventAnnounced() {
+    learn(3);
+    Ground.sink(bench);
+    toBottom();
+    bench.player.setSneaking(false);
+
+    bench.adapt.post(new art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent(bench.player, true));
+    bench.player.setSneaking(true);
+    bench.advance(1);
+
+    assertThat(bench.player.hasEffect(Id.minecraft("invisibility"))).isTrue();
+  }
+
+  @Test
   void outsideTheShaftNothingHides() {
     learn(3);
     Ground.sink(bench);

@@ -62,6 +62,7 @@ TaskProvider<Jar> reobfuscated = obfuscation.reobfuscate(packagedJar, sourceSets
 }
 tasks.named('reobfJar').configure { enabled = false }
 tasks.named('assemble').configure { dependsOn(reobfuscated) }
+ext.distributionTask = reobfuscated
 ext.distributionJar = reobfuscated.flatMap { Jar task -> task.archiveFile }
 
 dependencies {

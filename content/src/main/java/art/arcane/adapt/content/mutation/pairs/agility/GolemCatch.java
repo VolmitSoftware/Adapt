@@ -59,7 +59,7 @@ public final class GolemCatch extends PairAbility<GolemCatch.Config> {
     double share = e.damage() * byLevel(getConfig().golemShareByLevel, use.level());
     e.setCancelled(true);
     if (share > 0D) {
-      golem.damage(share, Id.minecraft("fall"));
+      golem.damage(share, Id.minecraft("generic"));
     }
     fx(golem.location().add(0D, golem.height(), 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
         .burst(Particles.CLOUD, 6, 0.4D)

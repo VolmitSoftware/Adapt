@@ -55,4 +55,5 @@ tasks.named('downgradeJar', Jar).configure { Jar task -> retryDowngradeTimeouts(
 downgradedJar.configure { Jar task -> retryDowngradeTimeouts(task) }
 tasks.named('assemble').configure { dependsOn(downgradedJar) }
 ext.packagedJar = downgradedJar
+ext.distributionTask = downgradedJar
 ext.distributionJar = downgradedJar.flatMap { Jar task -> task.archiveFile }

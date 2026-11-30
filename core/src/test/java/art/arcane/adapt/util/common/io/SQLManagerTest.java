@@ -97,7 +97,7 @@ class SQLManagerTest {
     when(sqlSettings.getDatabase()).thenReturn("profiles");
     when(sqlSettings.getConnectionTimeout()).thenReturn(Long.MAX_VALUE);
 
-    assertThat(new SQLManager().assembleUrl(config)).isEqualTo(
+    assertThat(MySqlDialect.url(config)).isEqualTo(
         "jdbc:mysql://database:3307/profiles?connectTimeout=5000&socketTimeout=5000&rewriteBatchedStatements=true");
   }
 

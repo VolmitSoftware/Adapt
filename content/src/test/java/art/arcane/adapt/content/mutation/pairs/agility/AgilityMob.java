@@ -12,6 +12,7 @@ import art.arcane.adapt.testkit.FakeLiving;
 
 /** A mob for the agility ability tests that records its target. */
 final class AgilityMob extends FakeLiving implements MobRef {
+  private static final Id FALL = Id.minecraft("fall");
   private LivingRef target;
 
   AgilityMob(Id type, Loc at) {
@@ -25,6 +26,15 @@ final class AgilityMob extends FakeLiving implements MobRef {
     mob.setHealth(20D);
     bench.platform.host().track(mob);
     return mob;
+  }
+
+  /** Golems ignore the fall damage type, as the game's fall_damage_immune tag makes them. */
+  @Override
+  public void damage(double amount, Id damageType) {
+    if (FALL.equals(damageType) && type().path().endsWith("golem")) {
+      return;
+    }
+    super.damage(amount, damageType);
   }
 
   @Override

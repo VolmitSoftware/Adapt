@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -52,6 +54,25 @@ class SafeHouseTest {
     }
 
     assertThat(bench.player.attributeValue(Attributes.ARMOR)).isGreaterThan(before);
+  }
+
+  @Test
+  void forgettingTheAbilityTakesItsLayerOff() {
+    bench.ability("stealth", "architect", AbilitySlot.THIRD, 1);
+    SafeHouse house = bench.handler("stealth", "architect", AbilitySlot.THIRD, SafeHouse.class);
+    Id layer = AdaptAttributeService.get().modifierKey(house.getId().toString(), "armor");
+    bench.world.set(0, SignatureBench.Y + 3, 0, "oak_planks");
+    PairTests.meld(bench);
+    try (MockedStatic<XpProvenance> provenance = mockStatic(XpProvenance.class, CALLS_REAL_METHODS)) {
+      provenance.when(() -> XpProvenance.isPlayerPlaced(any(BlockRef.class))).thenReturn(true);
+      PairTests.move(bench, 0D);
+    }
+    assertThat(bench.player.modifier(Attributes.ARMOR, layer)).isNotNull();
+
+    bench.kit.learn("stealth", "architect", AbilitySlot.THIRD, 0);
+    PairTests.move(bench, 0D);
+
+    assertThat(bench.player.modifier(Attributes.ARMOR, layer)).isNull();
   }
 
   @Test

@@ -62,7 +62,7 @@ public final class BriarBlood extends PairAbility<BriarBlood.Config> {
   }
 
   private static boolean inField(PlayerRef player) {
-    return FIELD.contains(player.world().blockAt(player.location()).type());
+    return FIELD.contains(player.world().blockAt(player.location().add(0D, 0.1D, 0D)).type());
   }
 
   @ConfigDescription("Mobs that hit you while you stand in crops or a berry bush take more back from Thorns.")

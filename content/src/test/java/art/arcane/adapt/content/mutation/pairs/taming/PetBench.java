@@ -109,4 +109,10 @@ final class PetBench {
     return bench.adapt.post(new EntityDeathEvent(victim, null, pet, pet, DamageCause.ENTITY_ATTACK,
         new ArrayList<>(List.of(drops)), 0));
   }
+
+  /** Posts {@code victim}'s death by {@code pet}'s bite with the owner as the killer, as the server credits a pet kill. */
+  EntityDeathEvent ownerCreditedKill(LivingRef victim, LivingRef pet, ItemRef... drops) {
+    return bench.adapt.post(new EntityDeathEvent(victim, player, pet, pet, DamageCause.ENTITY_ATTACK,
+        new ArrayList<>(List.of(drops)), 0));
+  }
 }

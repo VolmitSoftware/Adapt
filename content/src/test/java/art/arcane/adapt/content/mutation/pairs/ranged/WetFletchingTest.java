@@ -43,13 +43,11 @@ class WetFletchingTest {
   @Test
   void aWetArrowUnderwaterKeepsHalfItsLostSpeedAtTheFirstLevel() {
     bench.ability("ranged", "seaborne", AbilitySlot.FIRST, 1);
-    WetFletching wet = bench.handler("ranged", "seaborne", AbilitySlot.FIRST, WetFletching.class);
     FakeProjectile arrow = archery.loose();
     arrow.setInWater(true);
     arrow.setVelocity(arrow.velocity().multiply(0.6D));
 
-    wet.onTick();
-    bench.advance(1);
+    bench.adapt.awaitTicks(() -> arrow.velocity().length() > 1.8D + 1.0E-6D, 5_000L);
 
     assertThat(arrow.velocity().length()).isCloseTo(2.4D, within(1.0E-6D));
   }

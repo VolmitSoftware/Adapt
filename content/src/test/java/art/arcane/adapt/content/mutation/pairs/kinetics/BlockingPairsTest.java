@@ -11,8 +11,10 @@ import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakeProjectile;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -82,6 +84,40 @@ class BlockingPairsTest {
     double shielded = k.bench.kit.hit(k.bench.player, k.zombie(0.5D, 2.5D), 10D, false).damage();
 
     assertThat(shielded).isGreaterThan(open * 1.3D);
+  }
+
+  @Test
+  void shieldedChargeCountsAChargedSpearWithAShieldInTheOffHand() {
+    k.learn(AbilitySlot.SECOND, 3, ShieldedCharge.class);
+    k.bench.upgrade("kinetics", Lancer.class, 1);
+    k.holdSpear();
+    run(0.06D);
+    double open = k.bench.kit.hit(k.bench.player, k.zombie(0.5D, 2.5D), 10D, false).damage();
+    k.bench.player.inventory().setOffHand(new FakeItem(Id.minecraft("shield"), 1));
+    k.bench.player.setActiveItem(k.bench.player.inventory().mainHand());
+    k.bench.player.setHandRaised(true);
+    run(0.06D);
+
+    double shielded = k.bench.kit.hit(k.bench.player, k.zombie(0.5D, 2.5D), 10D, false).damage();
+
+    assertThat(shielded).isGreaterThan(open * 1.3D);
+  }
+
+  @Test
+  void shieldedChargeGlancesFrontalArrowsOffAChargedSpear() {
+    k.learn(AbilitySlot.SECOND, 3, ShieldedCharge.class);
+    k.holdSpear();
+    k.bench.player.inventory().setOffHand(new FakeItem(Id.minecraft("shield"), 1));
+    k.bench.player.setActiveItem(k.bench.player.inventory().mainHand());
+    k.bench.player.setHandRaised(true);
+    run(0.06D);
+    FakeProjectile arrow = k.bench.world.add(new FakeProjectile(Id.minecraft("arrow"), k.bench.player.location().add(0D, 1D, 3D)));
+    arrow.setVelocity(new Vec3(0D, 0D, -2D));
+
+    EntityDamageByEntityEvent hit = k.bench.adapt.post(new EntityDamageByEntityEvent(k.bench.player, arrow, null,
+        DamageCause.PROJECTILE, Id.minecraft("arrow"), 4D, false, FinalDamage.IDENTITY));
+
+    assertThat(hit.isCancelled()).isTrue();
   }
 
   @Test

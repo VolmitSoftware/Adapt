@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.tragoul.ServantTestRaise;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.content.skill.SkillTragOul;
@@ -50,6 +52,19 @@ class FieldHandsTest {
 
     assertThat(bench.world.blockAt(13, Y, 0).state().age()).isZero();
     assertThat(bench.world.items()).isNotEmpty();
+  }
+
+  @Test
+  void aServantWithItsFeetInsideTheFarmlandHarvests() {
+    bench.ability("tragoul", "herbalism", AbilitySlot.SECOND, 1);
+    FieldHands hands = bench.handler("tragoul", "herbalism", AbilitySlot.SECOND, FieldHands.class);
+    bench.world.set(new BlockPos(10, Y, 0), FakeBlockState.of("farmland"));
+    bench.world.set(new BlockPos(13, Y + 1, 0), new FakeBlockState(Id.minecraft("wheat"), Map.of("age", "7")));
+    ServantTestRaise.raise(servants.pack, bench.player, new Loc(bench.world, 10.5D, Y + 0.9375D, 0.5D), 600);
+
+    hands.onTick();
+
+    assertThat(bench.world.blockAt(13, Y + 1, 0).state().age()).isZero();
   }
 
   @Test

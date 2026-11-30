@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.golemancy;
 
+import art.arcane.adapt.engine.xp.MobOrigin;
+import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
@@ -91,6 +93,16 @@ final class GolemRig implements AutoCloseable {
     when(handle.workStatus()).thenReturn(GolemWorkStatus.WORKING);
     golems.add(handle);
     return new Golem(mob, handle, state);
+  }
+
+  /** Marks the golem as a mob that never pays a kill reward, as a live bound golem is (a minion). */
+  void noKillReward(Golem golem) {
+    MobOrigin.record(golem.mob(), CreatureSpawnEvent.Reason.SPAWNER);
+  }
+
+  /** Drops the golem from the registry, as the registry's own death handler does at HIGHEST. */
+  void retire(Golem golem) {
+    golems.remove(golem.handle());
   }
 
   /** Sets the ordinary adaptation or upgrade of {@code type} in {@code skill} to {@code level}, as if learned. */

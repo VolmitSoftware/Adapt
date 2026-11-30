@@ -5,6 +5,7 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -59,6 +60,30 @@ class LapisSeamTest {
     Moves.enchant(bench, FakeItem.tool("iron_pickaxe", 250), 2, 3, Map.of(Id.minecraft("efficiency"), 3));
 
     assertThat(inventoryLapis()).isEqualTo(6);
+  }
+
+  @Test
+  void lapisAnotherFeatureTakesFromTheDropsStillCounts() {
+    bench.ability("enchanting", "pickaxe", AbilitySlot.THIRD, 3);
+    bench.adapt.bus().register(this, BlockDropItemEvent.class, EventPriority.HIGH,
+        (BlockDropItemEvent e) -> e.items().clear());
+    mineLapis(6);
+
+    Moves.enchant(bench, FakeItem.tool("iron_pickaxe", 250), 2, 3, Map.of(Id.minecraft("efficiency"), 3));
+
+    assertThat(inventoryLapis()).isEqualTo(3);
+  }
+
+  @Test
+  void aCancelledDropCountsNothing() {
+    bench.ability("enchanting", "pickaxe", AbilitySlot.THIRD, 3);
+    bench.adapt.bus().register(this, BlockDropItemEvent.class, EventPriority.HIGH,
+        (BlockDropItemEvent e) -> e.setCancelled(true));
+    mineLapis(6);
+
+    Moves.enchant(bench, FakeItem.tool("iron_pickaxe", 250), 2, 3, Map.of(Id.minecraft("efficiency"), 3));
+
+    assertThat(inventoryLapis()).isZero();
   }
 
   @Test

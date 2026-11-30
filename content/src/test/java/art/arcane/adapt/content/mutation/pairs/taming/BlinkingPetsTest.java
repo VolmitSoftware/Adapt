@@ -48,6 +48,19 @@ class BlinkingPetsTest {
   }
 
   @Test
+  void aPetLaggingInsideVanillaTeleportRangeBlinks() {
+    pets.learn(1);
+    pets.upgrade("rift", PhaseStep.class, 1);
+    floor();
+    PetMob wolf = pets.wolf(10.5D, 0.5D);
+
+    pets.handler(BlinkingPets.class).onTick();
+    pets.bench.advance(2);
+
+    assertThat(wolf.location().x()).isLessThan(10.5D);
+  }
+
+  @Test
   void aPetBesideYouStays() {
     pets.learn(3);
     pets.upgrade("rift", PhaseStep.class, 1);

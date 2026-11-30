@@ -67,6 +67,21 @@ class PlantedCloudTest {
   }
 
   @Test
+  void theHoldOutlastsTheCloudVanillaShrankAway() {
+    bench.ability("brewing", "blocking", AbilitySlot.SECOND, 3);
+    FakeEntity cloud = plant();
+    FakeLiving zombie = MutationKit.zombie(bench.world, 3.0D, 61D, 0.5D);
+    stance(true);
+    bench.advance(21);
+    cloud.remove();
+    zombie.removeEffect(BrewTestKit.POISON);
+
+    bench.advance(21);
+
+    assertThat(zombie.effect(BrewTestKit.POISON)).isNotNull();
+  }
+
+  @Test
   void droppingTheStanceStopsTheHold() {
     bench.ability("brewing", "blocking", AbilitySlot.SECOND, 3);
     plant();

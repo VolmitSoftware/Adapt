@@ -84,6 +84,7 @@ class TrophyEdgeTest {
 
   /** Rotten flesh the kill gave: in its drops, the inventory or on the ground. */
   private int kill() {
+    prey.setHealth(0D);
     EntityDeathEvent death = bench.adapt.post(new EntityDeathEvent(prey, bench.player, bench.player, bench.player,
         DamageCause.ENTITY_ATTACK, new ArrayList<>(), 0));
     bench.advance(1);

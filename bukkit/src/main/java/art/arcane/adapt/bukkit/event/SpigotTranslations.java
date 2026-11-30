@@ -22,6 +22,11 @@ final class SpigotTranslations {
   private SpigotTranslations() {
   }
 
+  /** Whether this server has Spigot's brush event; without it the brush is read from Paper's entity change. */
+  static boolean hasBrushEvent() {
+    return brush(BRUSH_EVENT) != null;
+  }
+
   static List<Translation<?>> all() {
     Translation<?> brush = brush(BRUSH_EVENT);
     return brush == null ? List.of() : List.of(brush);

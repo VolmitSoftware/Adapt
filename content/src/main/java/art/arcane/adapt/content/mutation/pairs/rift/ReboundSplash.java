@@ -17,6 +17,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Set;
 
@@ -53,8 +54,12 @@ public final class ReboundSplash extends PairAbility<ReboundSplash.Config> {
       return Outcome.MISSED;
     }
     ProjectileRef potion = e.projectile();
-    RiftPearlRicochets.rebound(e, RiftPearlRicochets.reflect(potion.velocity(), e.hitFace()), BOUNCES);
-    fx(potion.location(), FxPriority.TRAIL, FxKind.AESTHETIC, use.player())
+    Loc from = RiftPearlRicochets.offFace(potion, e.hitFace());
+    if (RiftPearlRicochets.rebound(e, use.player(), from, RiftPearlRicochets.reflect(potion.velocity(), e.hitFace()),
+        BOUNCES) == null) {
+      return Outcome.MISSED;
+    }
+    fx(from, FxPriority.TRAIL, FxKind.AESTHETIC, use.player())
         .burst(Particles.SPLASH, 6, 0.15D)
         .particle(Particles.REVERSE_PORTAL, 4, 0, 0.1D, 0, 0.2D, 0.02D);
     return Outcome.INSTANT;

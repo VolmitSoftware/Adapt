@@ -1,5 +1,6 @@
 package art.arcane.adapt.engine.mutation.engine;
 
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
@@ -17,6 +18,7 @@ import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.MutatedText;
 import art.arcane.adapt.localization.AdaptLanguage;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.volmlib.util.format.Form;
 
@@ -86,7 +88,19 @@ public final class MutationAdaptation extends SimpleAdaptation<MutationAdaptatio
     return List.copyOf(preferences);
   }
 
-  /** How long after a run this ability waits: its signature's cooldown. */
+  /**
+   * Passes the change to the signature. The signature applies its attribute modifiers under its own id, which the
+   * skill line's unlearn cleanup (keyed by this ability's id) does not reach, so an unlearn removes them here.
+   */
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    if (level <= 0) {
+      AdaptAttributeService.get().removeAll(player, signature.getId().toString());
+    }
+    signature.onLevelChanged(player, level);
+  }
+
+    /** How long after a run this ability waits: its signature's cooldown. */
   public long getCooldownMillis(int level) {
     return signature.cooldownMillis(level);
   }

@@ -4,6 +4,8 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
@@ -50,22 +52,25 @@ class MoltenReboundTest {
     ProjectileHitEvent hit = hit(pearl);
 
     assertThat(hit.isCancelled()).isTrue();
-    assertThat(pearl.isValid()).isTrue();
-    assertThat(pearl.location().y()).isGreaterThanOrEqualTo(Y);
-    assertThat(pearl.velocity().y()).isGreaterThan(0D);
+    assertThat(pearl.isValid()).isFalse();
+    FakeProjectile bounced = flying();
+    assertThat(bounced.shooter()).isSameAs(bench.player);
+    assertThat(bounced.location().y()).isGreaterThanOrEqualTo(Y);
+    assertThat(bounced.velocity().y()).isGreaterThan(0D);
   }
 
   @Test
   void spentBouncesDropYouOnTheNearestSolidBlock() {
     bench.ability("rift", "nether", AbilitySlot.THIRD, 1);
     pool();
-    FakeProjectile pearl = pearl();
-    hit(pearl);
+    hit(pearl());
+    FakeProjectile pearl = flying();
 
     ProjectileHitEvent last = hit(pearl);
 
     assertThat(last.isCancelled()).isTrue();
     assertThat(pearl.isValid()).isFalse();
+    assertThat(bench.world.entities()).noneMatch((EntityRef entity) -> entity instanceof FakeProjectile && entity.isValid());
     BlockRef feet = bench.world.blockAt(bench.player.location());
     assertThat(feet.y()).isEqualTo(Y);
     assertThat(feet.relative(BlockFace.DOWN).type()).isEqualTo(Id.minecraft("stone"));
@@ -80,7 +85,8 @@ class MoltenReboundTest {
 
     for (int bounce = 0; bounce < 3; bounce++) {
       assertThat(hit(pearl).isCancelled()).isTrue();
-      assertThat(pearl.isValid()).isTrue();
+      assertThat(pearl.isValid()).isFalse();
+      pearl = flying();
     }
   }
 
@@ -116,6 +122,15 @@ class MoltenReboundTest {
   }
 
   private ProjectileHitEvent hit(FakeProjectile pearl) {
+    pearl.teleport(new Loc(bench.world, 3.5D, Y - 2.5D, 0.5D), TeleportCause.PLUGIN);
     return bench.adapt.post(new ProjectileHitEvent(pearl, null, bench.world.blockAt(3, Y - 4, 0), BlockFace.UP));
+  }
+
+  private FakeProjectile flying() {
+    return bench.world.entities().stream()
+        .filter((EntityRef entity) -> entity instanceof FakeProjectile && entity.isValid())
+        .map((EntityRef entity) -> (FakeProjectile) entity)
+        .reduce((FakeProjectile first, FakeProjectile second) -> second)
+        .orElseThrow();
   }
 }

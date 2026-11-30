@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.content.mutation.pairs.BridgedPost;
 import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillSeaborne;
@@ -12,6 +13,8 @@ import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Subscription;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
@@ -149,6 +152,25 @@ final class SeaBench {
   LightningStrikeEvent lightning(EntityRef target) {
     FakeProjectile bolt = new FakeProjectile(Id.minecraft("lightning_bolt"), target.location());
     return bench.adapt.post(new LightningStrikeEvent(bench.world, bolt, target.location(), LightningStrikeEvent.Cause.CUSTOM));
+  }
+
+  /**
+   * A melee hit of the player on {@code target} posted through every priority, with Storm Strike's bolt raising its
+   * lightning inside the HIGHEST handler as it does in game.
+   */
+  EntityDamageByEntityEvent stormPunch(FakeLiving target, double damage) {
+    Subscription bolt = bench.adapt.bus().register(this, EntityDamageByEntityEvent.class,
+        EventPriority.HIGHEST, (EntityDamageByEntityEvent e) -> {
+          if (e.entity() == target) {
+            lightning(target);
+          }
+        });
+    try {
+      return BridgedPost.post(bench.adapt.bus(), () -> new EntityDamageByEntityEvent(target, bench.player,
+          bench.player, DamageCause.ENTITY_ATTACK, Id.minecraft("player_attack"), damage, false, FinalDamage.IDENTITY));
+    } finally {
+      bolt.unregister();
+    }
   }
 
   /** A melee hit of the player on {@code target}. */

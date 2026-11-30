@@ -18,6 +18,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 /**
  * Rift leading Ranged, third ability: with Ricochet Bolt learned, a thrown pearl banks off more blocks after Pearl
@@ -50,8 +51,12 @@ public final class BankedPearl extends PairAbility<BankedPearl.Config> {
       return Outcome.MISSED;
     }
     ProjectileRef pearl = e.projectile();
-    RiftPearlRicochets.rebound(e, RiftPearlRicochets.reflect(pearl.velocity(), e.hitFace()), BANKED);
-    RiftPearlRebound.bounceFx(this, use.player(), pearl.location());
+    Loc from = RiftPearlRicochets.offFace(pearl, e.hitFace());
+    if (RiftPearlRicochets.rebound(e, use.player(), from, RiftPearlRicochets.reflect(pearl.velocity(), e.hitFace()),
+        BANKED) == null) {
+      return Outcome.MISSED;
+    }
+    RiftPearlRebound.bounceFx(this, use.player(), from);
     return Outcome.INSTANT;
   }
 

@@ -23,6 +23,8 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Enchanting leading Pickaxe, third ability: lapis you mine yourself is remembered, and each enchant you pay hands
@@ -31,6 +33,7 @@ import java.util.List;
 public final class LapisSeam extends PairAbility<LapisSeam.Config> {
   private static final Id LAPIS = Id.minecraft("lapis_lazuli");
   private static final DataKey<Integer> SEAM = DataKey.adapt("enchanting-lapis-seam", DataCodecs.INT);
+  private final Map<UUID, Dropping> dropping = playerState();
 
   public LapisSeam(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
@@ -51,8 +54,9 @@ public final class LapisSeam extends PairAbility<LapisSeam.Config> {
     return Math.max(0, player.data().getOrDefault(SEAM, 0));
   }
 
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(BlockDropItemEvent e) {
+  /** Counts the lapis before other features take the drops, such as Drop to Inventory sending them to the inventory. */
+  @Handle(priority = EventPriority.LOWEST)
+  public void count(BlockDropItemEvent e) {
     PlayerRef player = e.player();
     if (player == null || getActiveLevel(player) <= 0) {
       return;
@@ -65,7 +69,17 @@ public final class LapisSeam extends PairAbility<LapisSeam.Config> {
       }
     }
     if (mined > 0) {
-      player.data().set(SEAM, Math.min(getConfig().maximumStored, seam(player) + mined));
+      dropping.put(player.uuid(), new Dropping(e.dispatchId(), mined));
+    }
+  }
+
+  /** Remembers the counted lapis once the drop went through uncancelled. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockDropItemEvent e) {
+    PlayerRef player = e.player();
+    Dropping counted = player == null ? null : dropping.remove(player.uuid());
+    if (counted != null && counted.dispatchId() == e.dispatchId()) {
+      player.data().set(SEAM, Math.min(getConfig().maximumStored, seam(player) + counted.lapis()));
     }
   }
 
@@ -93,6 +107,9 @@ public final class LapisSeam extends PairAbility<LapisSeam.Config> {
     fx(use.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
         .particle(Particles.ENCHANT, 6, 0, 0.3D, 0, 0.3D, 0.05D);
     return Outcome.INSTANT;
+  }
+
+  private record Dropping(long dispatchId, int lapis) {
   }
 
   @ConfigDescription("Lapis you mine yourself is paid back at the enchanting table, so it pays twice.")

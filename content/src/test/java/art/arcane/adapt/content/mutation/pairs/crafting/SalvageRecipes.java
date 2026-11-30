@@ -23,4 +23,11 @@ final class SalvageRecipes {
         .serverRecipe(new EngineRecipeView(Id.minecraft("iron_block"), RecipeView.Kind.SHAPED, List.of("III", "III", "III"),
             Map.of('I', RecipeChoice.ofTypes(List.of(Id.minecraft("iron_ingot")))), List.of(), FakeItem.of("iron_block")));
   }
+
+  /** A shapeless recipe that takes {@code item} and a bone and gives {@code item} back, as a repair or a crate does. */
+  static void addPackedAround(TestPlatform platform, String item) {
+    platform.recipes().serverRecipe(new EngineRecipeView(Id.adapt("packed-" + item), RecipeView.Kind.SHAPELESS, List.of(),
+        Map.of(), List.of(RecipeChoice.ofTypes(List.of(Id.minecraft(item))), RecipeChoice.ofTypes(List.of(Id.minecraft("bone")))),
+        FakeItem.of(item)));
+  }
 }

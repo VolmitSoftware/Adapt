@@ -19,13 +19,18 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Golemancy leading Trag'oul, second ability: when one of your golems falls, a skeletal servant climbs out of the
  * wreck and takes over its shift, fighting there for a while. It counts toward your servant cap.
  */
 public final class BoneShift extends PairAbility<BoneShift.Config> {
+  private final Map<UUID, PlayerRef> fallen = new ConcurrentHashMap<>();
+
   public BoneShift(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wither_skeleton_skull"));
   }
@@ -35,14 +40,20 @@ public final class BoneShift extends PairAbility<BoneShift.Config> {
     statLore(v, Format.duration(byLevel(getConfig().shiftTicksByLevel, level) * 50D, 0), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(EntityDeathEvent e) {
-    if (e.platformCancelled()) {
-      return;
-    }
+  /** Notes the owner while the golem is still indexed: the golem registry retires its handle at HIGHEST. */
+  @Handle(priority = EventPriority.HIGH)
+  public void fell(EntityDeathEvent e) {
     Optional<GolemHandle> golem = GolemancyRuntime.handle(e.entity());
     PlayerRef owner = golem.map(Golems::owner).orElse(null);
-    if (owner == null || !owner.isOnline() || getActiveLevel(owner) <= 0
+    if (owner != null && getActiveLevel(owner) > 0) {
+      fallen.put(e.entity().uuid(), owner);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDeathEvent e) {
+    PlayerRef owner = fallen.remove(e.entity().uuid());
+    if (owner == null || e.platformCancelled() || !owner.isOnline() || getActiveLevel(owner) <= 0
         || Golems.level(TragoulSkeletalServant.ID, owner) <= 0) {
       return;
     }
@@ -51,6 +62,12 @@ public final class BoneShift extends PairAbility<BoneShift.Config> {
     if (at.sameWorld(owner.location()) && at.distanceSquared(owner.location()) <= reach * reach) {
       fire(owner, null, at, false);
     }
+  }
+
+  @Override
+  public void unregister() {
+    fallen.clear();
+    super.unregister();
   }
 
   @Override

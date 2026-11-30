@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -21,6 +22,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityChangeBlockEvent;
 import art.arcane.adapt.platform.event.entity.EntityInsideBlockEvent;
+import art.arcane.adapt.platform.event.player.PlayerInput;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -102,8 +104,8 @@ public final class SureHooves extends PairAbility<SureHooves.Config> {
     if (!mount.isOnGround() || PetEvents.level(AgilityVault.ID, player) <= 0) {
       return false;
     }
-    Vec3 heading = mount.velocity().withY(0);
-    if (heading.lengthSquared() < getConfig().minSpeed * getConfig().minSpeed) {
+    Vec3 heading = heading(player, mount);
+    if (heading == null) {
       return false;
     }
     Vec3 step = heading.normalize();
@@ -115,6 +117,24 @@ public final class SureHooves extends PairAbility<SureHooves.Config> {
     mount.setVelocity(step.multiply(getConfig().forward).withY(height == 1 ? getConfig().hopOne : getConfig().hopTwo));
     fx(mount.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.CLOUD, 4, 0.3D);
     return true;
+  }
+
+  /**
+   * Where the mount is going: its own motion when the server moves it, else the rider's facing while they hold
+   * forward. The client moves a ridden mount, so its server-side velocity stays zero, and a mount held at a fence does
+   * not move at all.
+   */
+  private @Nullable Vec3 heading(PlayerRef rider, LivingRef mount) {
+    Vec3 motion = mount.velocity().withY(0);
+    if (motion.lengthSquared() >= getConfig().minSpeed * getConfig().minSpeed) {
+      return motion;
+    }
+    PlayerInput input = Integrations.input(rider).orElse(null);
+    if (input == null || !input.forward() || input.backward()) {
+      return null;
+    }
+    Vec3 facing = rider.location().direction().withY(0);
+    return facing.lengthSquared() < 1.0E-6D ? null : facing;
   }
 
   /** Height in blocks of the fence or wall at {@code at} with free space on top, 0 when there is none. */
@@ -151,7 +171,7 @@ public final class SureHooves extends PairAbility<SureHooves.Config> {
     int[] vaultHeightByLevel = {1, 1, 2};
     @ConfigDoc(value = "Blocks ahead of the mount checked for a fence.", impact = "Higher values hop earlier.")
     double lookAhead = 1.2D;
-    @ConfigDoc(value = "Slowest the mount must move to hop, in blocks per tick.", impact = "Lower values hop from a walk.")
+    @ConfigDoc(value = "Slowest the server must move the mount to hop, in blocks per tick; a ridden mount hops while its rider holds forward.", impact = "Lower values hop from a walk.")
     double minSpeed = 0.08D;
     @ConfigDoc(value = "Forward push of the hop.", impact = "Higher values carry the mount farther over.")
     double forward = 0.35D;

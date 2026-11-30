@@ -66,7 +66,7 @@ public final class DeepBlink extends PairAbility<DeepBlink.Config> {
       return deepen(use, blink);
     }
     ProjectileRef pearl = context(ProjectileRef.class);
-    if (pearl == null || !pearl.isValid()) {
+    if (pearl == null || pearl.isDead()) {
       return Outcome.MISSED;
     }
     Vec3 launch = pearl.velocity();

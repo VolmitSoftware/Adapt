@@ -36,7 +36,7 @@ public final class SnareFence extends PairAbility<SnareFence.Config> {
     statLore(v, byLevel(getConfig().snaresByLevel, level), 1);
   }
 
-  @Handle(priority = EventPriority.HIGH)
+  @Handle(priority = EventPriority.LOW)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     ItemRef hand = player.inventory().mainHand();

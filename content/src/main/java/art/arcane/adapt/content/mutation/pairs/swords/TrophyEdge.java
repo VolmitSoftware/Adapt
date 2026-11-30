@@ -88,7 +88,7 @@ public final class TrophyEdge extends PairAbility<TrophyEdge.Config> {
       return;
     }
     focus.remove(killer.uuid());
-    fire(killer, victim, victim.location(), Mutations.farmed(killer, victim), e);
+    fire(killer, null, victim.location(), Mutations.farmed(killer, victim), e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -99,7 +99,7 @@ public final class TrophyEdge extends PairAbility<TrophyEdge.Config> {
   @Override
   public Outcome run(BlockUse use) {
     EntityDeathEvent e = context(EntityDeathEvent.class);
-    LivingRef victim = use.target();
+    LivingRef victim = e == null ? null : e.entity();
     PlayerRef player = use.player();
     StalkersTrail trail = stalkersTrail(player);
     if (e == null || victim == null || trail == null) {

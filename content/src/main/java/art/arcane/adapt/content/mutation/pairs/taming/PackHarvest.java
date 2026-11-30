@@ -38,12 +38,12 @@ public final class PackHarvest extends PairAbility<PackHarvest.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDeathEvent e) {
-    if (e.platformCancelled() || !WITHER_SKELETON.equals(e.entity().type()) || e.killer() != null) {
+    if (e.platformCancelled() || !WITHER_SKELETON.equals(e.entity().type())) {
       return;
     }
     LivingRef pet = PetEvents.killer(e);
     PlayerRef owner = PetEvents.owner(pet);
-    if (owner == null || getActiveLevel(owner) <= 0 || harvestLevel(owner) <= 0) {
+    if (owner == null || !PetEvents.petKill(e, owner) || getActiveLevel(owner) <= 0 || harvestLevel(owner) <= 0) {
       return;
     }
     fire(owner, e.entity(), e.entity().location(), Mutations.farmed(owner, e.entity()), e);

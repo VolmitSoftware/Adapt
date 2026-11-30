@@ -74,7 +74,7 @@ public final class ShaftFoxhole extends PairAbility<ShaftFoxhole.Config> {
       if (still != null && player.isSneaking() && still.atBottom(player.location())) {
         fire(player, null, player.location(), false);
       }
-    }, Math.max(0, delay));
+    }, Math.max(1, delay));
   }
 
   @Handle(priority = EventPriority.HIGH)

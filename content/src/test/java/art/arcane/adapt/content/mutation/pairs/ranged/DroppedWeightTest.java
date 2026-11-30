@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.ranged.upgraded.HuntersWeb;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillKinetics;
 import art.arcane.adapt.content.skill.SkillRanged;
@@ -12,6 +13,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -67,6 +69,17 @@ class DroppedWeightTest {
   }
 
   @Test
+  void aCreatureCagedByHuntersWebIsTornFreeToRiseAndLandsHard() {
+    bench.ability("ranged", "kinetics", AbilitySlot.THIRD, 3);
+
+    snare();
+
+    assertThat(zombie.hasEffect(Id.minecraft("levitation"))).isTrue();
+    assertThat(webbed()).isFalse();
+    assertThat(land().damage()).isCloseTo(8D, within(1.0E-9D));
+  }
+
+  @Test
   void aFallWithoutTheLiftIsOrdinary() {
     bench.ability("ranged", "kinetics", AbilitySlot.THIRD, 3);
     archery.hit(archery.loose(), zombie, 2D);
@@ -83,5 +96,25 @@ class DroppedWeightTest {
 
   private EntityDamageEvent land() {
     return bench.adapt.post(new EntityDamageEvent(zombie, DamageCause.FALL, Id.minecraft("fall"), 4D, FinalDamage.IDENTITY));
+  }
+
+  private void snare() {
+    bench.upgrade("ranged", HuntersWeb.class, 3);
+    FakeProjectile arrow = archery.loose();
+    HuntersWeb.WEB_LEVEL.set(arrow, 3);
+    archery.hit(arrow, zombie, 2D);
+    bench.advance(1);
+    assertThat(bench.world.blockAt(0, SignatureBench.Y + 1, 8).type()).as("caged").isEqualTo(Id.minecraft("cobweb"));
+    bench.advance(2);
+  }
+
+  private boolean webbed() {
+    for (int y = SignatureBench.Y; y <= SignatureBench.Y + 2; y++) {
+      if (bench.world.blockAt(0, y, 8).type().equals(Id.minecraft("cobweb"))) {
+        return true;
+      }
+    }
+    return bench.world.blockAt(1, SignatureBench.Y + 1, 8).type().equals(Id.minecraft("cobweb"))
+        || bench.world.blockAt(0, SignatureBench.Y + 1, 9).type().equals(Id.minecraft("cobweb"));
   }
 }

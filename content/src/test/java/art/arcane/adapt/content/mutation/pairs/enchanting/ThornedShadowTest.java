@@ -2,10 +2,12 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
+import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
@@ -66,6 +68,17 @@ class ThornedShadowTest {
   }
 
   @Test
+  void umbralFormsVeilCountsAsMelded() throws Exception {
+    bench.ability("enchanting", "stealth", AbilitySlot.THIRD, 1);
+    TestMob zombie = hidden(false);
+    veiled();
+
+    Moves.hit(bench, zombie, bench.player, 2D);
+
+    assertThat(zombie.damageTaken()).isCloseTo(4D, within(1.0E-9D));
+  }
+
+  @Test
   void inTheOpenNothingHappens() throws Exception {
     bench.ability("enchanting", "stealth", AbilitySlot.THIRD, 3);
     TestMob zombie = hidden(false);
@@ -88,5 +101,11 @@ class ThornedShadowTest {
     Field field = StealthShadowmeld.class.getDeclaredField("MELDED");
     field.setAccessible(true);
     return (Set<UUID>) field.get(null);
+  }
+
+  private void veiled() {
+    bench.upgrade("stealth", UmbralForm.class, 3);
+    bench.player.setSneaking(true);
+    bench.player.addEffect(EffectInstance.of(Id.minecraft("invisibility"), 200, 0));
   }
 }

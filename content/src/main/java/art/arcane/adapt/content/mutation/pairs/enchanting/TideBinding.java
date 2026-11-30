@@ -42,7 +42,7 @@ public final class TideBinding extends PairAbility<TideBinding.Config> {
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, getConfig().baseCost + byLevel(getConfig().extraCostByLevel, level), 1);
+    statLore(v, getConfig().levelCost + byLevel(getConfig().extraCostByLevel, level), 1);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -66,7 +66,7 @@ public final class TideBinding extends PairAbility<TideBinding.Config> {
     ItemRef base = top.item(0);
     ItemRef source = top.item(1);
     Id transfer = ItemKinds.isTrident(base) && ItemKinds.isItem(source) ? pairable(base, source, use.level()) : null;
-    int cost = getConfig().baseCost + byLevel(getConfig().extraCostByLevel, use.level());
+    int cost = getConfig().levelCost + byLevel(getConfig().extraCostByLevel, use.level());
     if (transfer == null || player.level() < cost) {
       return Outcome.MISSED;
     }
@@ -103,7 +103,7 @@ public final class TideBinding extends PairAbility<TideBinding.Config> {
   @ConfigDescription("Under water, Infusion Transfer can join Riptide with Loyalty or Channeling on one trident.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Levels a tide pairing always costs.", impact = "Higher values make pairings dearer.")
-    int baseCost = 5;
+    int levelCost = 5;
     @ConfigDoc(value = "Extra levels on top of the base cost at levels 1, 2 and 3.", impact = "Higher values make pairings dearer.")
     int[] extraCostByLevel = {2, 1, 0};
     @ConfigDoc(value = "Level from which Riptide and Channeling may pair.", impact = "Lower values allow it sooner.")

@@ -49,6 +49,21 @@ class BookboundRunesTest extends GolemAbilityTest {
   }
 
   @Test
+  void aClickAtTheSkyWorksThoughTheServerDeniesTheMissingBlock() {
+    learn(1);
+    bench.player.holding(GolemItems.rune(new GolemRune(GolemRuneType.SWIFTNESS, 1)));
+    bench.player.inventory().setOffHand(book(3));
+    bench.player.setSneaking(true);
+
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bench.player.inventory().mainHand(),
+        null, null, null, UseResult.DENY, UseResult.DEFAULT));
+    bench.advance(1);
+
+    assertThat(GolemItems.runeOf(bench.player.inventory().mainHand()).orElseThrow().tier()).isEqualTo(2);
+    assertThat(bench.player.inventory().offHand().isEmpty()).isTrue();
+  }
+
+  @Test
   void aWeakBookIsRefusedAtTheFirstLevel() {
     learn(1);
     bench.player.holding(GolemItems.rune(new GolemRune(GolemRuneType.SWIFTNESS, 1)));

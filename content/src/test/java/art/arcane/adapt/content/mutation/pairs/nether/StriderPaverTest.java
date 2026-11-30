@@ -7,6 +7,7 @@ import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,19 @@ class StriderPaverTest {
     ability.ride(nether.riding(strider));
 
     assertThat(nether.bench.world.blockAt(new BlockPos(0, SignatureBench.Y - 1, 0)).type()).isEqualTo(Id.minecraft("basalt"));
+  }
+
+  @Test
+  void aStriderFloatingInTheSurfaceLavaPavesTheSurfaceAheadAndNotBelow() {
+    StriderPaver ability = nether.learn(AbilitySlot.THIRD, 1, StriderPaver.class);
+    FakeLiving strider = overLava();
+    strider.moveTo(new Loc(nether.bench.world, 0.5D, SignatureBench.Y - 0.5D, 0.5D));
+
+    ability.ride(nether.riding(strider));
+
+    assertThat(nether.bench.world.blockAt(new BlockPos(0, SignatureBench.Y - 1, 1)).type()).isEqualTo(Id.minecraft("basalt"));
+    assertThat(nether.bench.world.blockAt(new BlockPos(0, SignatureBench.Y - 1, 0)).type()).isEqualTo(Id.minecraft("lava"));
+    assertThat(nether.bench.world.blockAt(new BlockPos(0, SignatureBench.Y - 2, 1)).type()).isNotEqualTo(Id.minecraft("basalt"));
   }
 
   @Test

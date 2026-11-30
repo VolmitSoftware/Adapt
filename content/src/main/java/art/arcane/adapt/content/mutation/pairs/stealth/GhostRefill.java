@@ -86,6 +86,14 @@ abstract class GhostRefill<C extends PairAbility.Config> extends PairAbility<C> 
     StealthArmorLayer.clear(this, e.player());
   }
 
+  /** An unlearned ability drops its layer, so a relearned one builds and lands from empty. */
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    if (level <= 0 && layers.remove(player.uuid()) != null) {
+      StealthArmorLayer.clear(this, player);
+    }
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     fx(use.player().location().add(0, 1, 0), FxPriority.TRAIL, FxKind.AESTHETIC, use.player())

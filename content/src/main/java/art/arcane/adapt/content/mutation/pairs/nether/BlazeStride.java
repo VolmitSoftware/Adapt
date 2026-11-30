@@ -90,12 +90,15 @@ public final class BlazeStride extends PairAbility<BlazeStride.Config> {
       plates.armor = 0;
     }
     plates.until = now + getConfig().plateMillis;
-    if (plates.armor >= cap) {
-      return Outcome.MISSED;
+    boolean full = plates.armor >= cap;
+    if (!full) {
+      plates.armor++;
     }
-    plates.armor++;
     AdaptAttributeService.get().applyTimed(player, getId().toString(), ARMOR_SLOT, Attributes.ARMOR, plates.armor,
         AttributeOperation.ADD_VALUE, getConfig().plateMillis / 50L);
+    if (full) {
+      return Outcome.MISSED;
+    }
     fx(player.location().add(0D, 1D, 0D), FxPriority.TRAIL, FxKind.FUNCTIONAL, player)
         .ring(Particles.FLAME, 0.6D, 6 + plates.armor, 0D);
     return Outcome.INSTANT;

@@ -49,6 +49,20 @@ class CursedCommunionTest {
   }
 
   @Test
+  void theCurseDrainAndThornsLandThroughTheHurtCooldown() {
+    hits.learn(AbilitySlot.FIRST, 1);
+    hits.tide(1);
+    curse(EquipmentSlot.HEAD);
+    curse(EquipmentSlot.CHEST);
+    FakeLiving attacker = hits.guardedZombie(2.5D);
+
+    hits.struck(attacker, 6D);
+
+    // Crimson Tide's own drain lands inside the cooldown its Thorns started, so only its 3 Thorns count here.
+    assertThat(attacker.damageTaken()).isCloseTo(3D + (1D * 0.2D * 2D) + (0.5D * 2D), within(1.0E-9D));
+  }
+
+  @Test
   void theTopLevelAddsMorePerCurse() {
     hits.learn(AbilitySlot.FIRST, 3);
     hits.tide(1);

@@ -2,10 +2,12 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
+import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.event.player.PlayerExpChangeEvent;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,6 +71,17 @@ class HiddenStudyTest {
   }
 
   @Test
+  void umbralFormsVeilCountsAsMelded() {
+    bench.ability("enchanting", "stealth", AbilitySlot.SECOND, 3);
+    bench.player.inventory().setOffHand(Moves.book("sharpness", 1));
+    veiled();
+
+    collect(3);
+
+    assertThat(level()).isEqualTo(2);
+  }
+
+  @Test
   void inTheOpenNothingCharges() {
     bench.ability("enchanting", "stealth", AbilitySlot.SECOND, 3);
     bench.player.inventory().setOffHand(Moves.book("sharpness", 1));
@@ -93,5 +106,11 @@ class HiddenStudyTest {
 
   private int level() {
     return bench.player.inventory().offHand().storedEnchantments().get(SHARPNESS);
+  }
+
+  private void veiled() {
+    bench.upgrade("stealth", UmbralForm.class, 3);
+    bench.player.setSneaking(true);
+    bench.player.addEffect(EffectInstance.of(Id.minecraft("invisibility"), 200, 0));
   }
 }

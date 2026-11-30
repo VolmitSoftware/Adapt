@@ -78,6 +78,14 @@ final class PetEvents {
     return pet;
   }
 
+  /**
+   * Whether the pet kill {@code e} counts as the pet's and not a player's: the server credits the owner as the killer
+   * of their pet's kill, so a kill credited to the owner or to no one is the pet's.
+   */
+  static boolean petKill(EntityDeathEvent e, PlayerRef owner) {
+    return e.killer() == null || e.killer().uuid().equals(owner.uuid());
+  }
+
   private static @Nullable LivingRef petOf(@Nullable EntityRef entity) {
     return owner(entity) != null ? (LivingRef) entity : null;
   }

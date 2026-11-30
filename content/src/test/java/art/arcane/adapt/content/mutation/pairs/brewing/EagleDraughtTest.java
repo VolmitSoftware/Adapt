@@ -7,11 +7,18 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBrewingStand;
+import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,6 +71,21 @@ class EagleDraughtTest {
 
     assertThat(Brews.effects(draught)).containsExactly(EffectInstance.of(BrewTestKit.NIGHT_VISION, 9600, 0));
     assertThat(ability.active(bench.player)).isTrue();
+  }
+
+  @Test
+  void drawingTheBowOnAirSpotsTheMobItAimsAt() {
+    bench.ability("brewing", "ranged", AbilitySlot.SECOND, 3);
+    EagleDraught ability = bench.handler("brewing", "ranged", AbilitySlot.SECOND, EagleDraught.class);
+    BrewTestKit.drink(bench, finish(ability.getBrewingRecipes().get(0)));
+    FakeLiving husk = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 8.5D);
+    ItemRef bow = FakeItem.of("bow");
+    bench.player.holding(bow);
+
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, bow, null, null,
+        null, UseResult.DENY, UseResult.DEFAULT));
+
+    assertThat(husk.effect(Id.minecraft("glowing"))).isNotNull();
   }
 
   @Test

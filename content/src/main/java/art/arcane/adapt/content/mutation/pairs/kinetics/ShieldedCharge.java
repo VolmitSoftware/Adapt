@@ -25,8 +25,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Kinetics leading Blocking, second ability: charging with a spear behind a raised shield keeps Charge Lance's speed,
- * and from level 2 frontal arrows glance off.
+ * Kinetics leading Blocking, second ability: charging with a spear behind a shield keeps Charge Lance's speed, and
+ * from level 2 frontal arrows glance off.
  */
 public final class ShieldedCharge extends PairAbility<ShieldedCharge.Config> {
   private final Map<UUID, KineticsKit.Run> runs = playerState();
@@ -62,7 +62,7 @@ public final class ShieldedCharge extends PairAbility<ShieldedCharge.Config> {
       return;
     }
     MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSpear);
-    if (combat == null || !combat.attacker().isBlocking() || KineticsKit.learned(KineticsChargeLance.ID, combat.attacker()) <= 0) {
+    if (combat == null || !shielded(combat.attacker()) || KineticsKit.learned(KineticsChargeLance.ID, combat.attacker()) <= 0) {
       return;
     }
     double speed = KineticsKit.speed(runs, combat.attacker());
@@ -89,7 +89,7 @@ public final class ShieldedCharge extends PairAbility<ShieldedCharge.Config> {
 
   private void glance(PlayerRef defender, ProjectileRef arrow, EntityDamageByEntityEvent e) {
     int level = getActiveLevel(defender);
-    if (level < 2 || !defender.isBlocking() || !ItemKinds.isSpear(defender.inventory().mainHand())
+    if (level < 2 || !shielded(defender) || !ItemKinds.isSpear(defender.inventory().mainHand())
         || KineticsKit.speed(runs, defender) < getConfig().minChargeSpeed * getConfig().blockingSlow) {
       return;
     }
@@ -99,6 +99,15 @@ public final class ShieldedCharge extends PairAbility<ShieldedCharge.Config> {
         && facing.normalize().dot(incoming.normalize()) < -getConfig().frontCone) {
       e.setCancelled(true);
     }
+  }
+
+  /**
+   * Behind a shield: raising it, or charging the spear (holding its use) with the shield in the off hand. With a spear
+   * in the main hand the use key charges the spear, so the off hand shield never rises on its own.
+   */
+  private static boolean shielded(PlayerRef p) {
+    return p.isBlocking() || (p.isHandRaised() && ItemKinds.isSpear(p.activeItem())
+        && ItemKinds.isShield(p.inventory().offHand()));
   }
 
   private record Charge(EntityDamageByEntityEvent hit, double speed) {

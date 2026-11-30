@@ -60,6 +60,20 @@ class HorseArcherTest {
   }
 
   @Test
+  void aPlayerSteeredGallopWithNoServerVelocityIsReadFromTheGroundCovered() {
+    bench.ability("ranged", "taming", AbilitySlot.SECOND, 3);
+    HorseArcher archer = bench.handler("ranged", "taming", AbilitySlot.SECOND, HorseArcher.class);
+    RangedMob horse = horseOf("horse", Vec3.ZERO);
+    doReturn(horse).when(rider).vehicle();
+    archer.sample(rider);
+
+    bench.advance(5);
+    horse.moveTo(horse.location().add(3D, 0D, 0D));
+
+    assertThat(hit(shoot()).damage()).isCloseTo(10D * 1.35D, within(1.0E-9D));
+  }
+
+  @Test
   void atHalfSpeedTheFirstLevelAddsHalfItsBonus() {
     bench.ability("ranged", "taming", AbilitySlot.SECOND, 1);
     doReturn(horseOf("horse", new Vec3(0.25D, 0D, 0D))).when(rider).vehicle();

@@ -68,12 +68,7 @@ public final class EnderCreel extends PairAbility<EnderCreel.Config> {
   }
 
   private static boolean fits(PlayerRef player, ItemRef item) {
-    for (ItemRef slot : player.inventory().contents()) {
-      if (slot == null || slot.isEmpty() || (slot.isSimilar(item) && slot.amount() + item.amount() <= slot.maxStackSize())) {
-        return true;
-      }
-    }
-    return false;
+    return player.inventory().remainingAfterAdd(item) < item.amount();
   }
 
   @ConfigDescription("When your inventory is full, catches go into your ender chest instead of the water.")

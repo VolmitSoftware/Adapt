@@ -61,6 +61,15 @@ class SoulBurrowTest {
   }
 
   @Test
+  void feetSunkIntoASoulSandFloorStillCount() {
+    learn(3);
+    Ground.sink(bench);
+    bench.player.teleport(new Loc(bench.world, 0.5D, 54.875D, 0.5D), TeleportCause.PLUGIN);
+
+    assertThat(burn().isCancelled()).isTrue();
+  }
+
+  @Test
   void climbingOutEndsTheCover() {
     learn(3);
     Ground.sink(bench);

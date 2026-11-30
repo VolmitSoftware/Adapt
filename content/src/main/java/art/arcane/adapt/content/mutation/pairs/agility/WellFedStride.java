@@ -45,8 +45,12 @@ public final class WellFedStride extends PairAbility<WellFedStride.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
+    if (!player.isSprinting()) {
+      fed.remove(player.uuid());
+      return;
+    }
     long now = AgilityMoves.now();
-    if (!player.isSprinting() || player.foodLevel() < getConfig().fullFood
+    if (player.foodLevel() < getConfig().fullFood
         || now - sampledAt.getOrDefault(player.uuid(), Long.MIN_VALUE / 2) < getConfig().sampleTicks) {
       return;
     }

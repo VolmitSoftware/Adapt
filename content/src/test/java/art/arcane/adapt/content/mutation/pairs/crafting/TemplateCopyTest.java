@@ -6,7 +6,10 @@ import art.arcane.adapt.content.item.MasonsTemplate;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.recipe.Ingredient;
+import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,6 +59,16 @@ class TemplateCopyTest {
 
     assertThat(e.isCancelled()).isFalse();
     assertThat(templates()).isEqualTo(3);
+  }
+
+  @Test
+  void theRecipeMatchesItsPlainPaperRatherThanListingItsType() {
+    craft.ability(AbilitySlot.SECOND, 1, TemplateCopy.class);
+
+    RecipeSpec.Shapeless recipe = (RecipeSpec.Shapeless) craft.bench.platform.recipes().spec(TemplateCopy.RECIPE);
+
+    assertThat(recipe.ingredients()).allMatch((Ingredient ingredient) -> ingredient instanceof Ingredient.Matching);
+    assertThat(((Ingredient.Matching) recipe.ingredients().get(1)).matches().test(FakeItem.of("paper"))).isTrue();
   }
 
   @Test

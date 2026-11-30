@@ -54,6 +54,18 @@ class UndoTheCraftTest {
   }
 
   @Test
+  void aRepairRecipeForTheItemIsNotTakenForItsCraft() {
+    craft.ability(AbilitySlot.FIRST, 3, UndoTheCraft.class);
+    SalvageRecipes.addPackedAround(craft.bench.platform, "oak_boat");
+    craft.dropAhead(craft.prepare(FakeItem.tool("oak_boat", 1), Id.minecraft("oak_boat")).result());
+
+    craft.sneakUse(FakeItem.tool("shears", 238));
+
+    assertThat(craft.bench.count(Id.minecraft("oak_planks"))).isEqualTo(5);
+    assertThat(craft.bench.count(Id.minecraft("bone"))).isZero();
+  }
+
+  @Test
   void aBoatSomeoneElseMadeIsLeftToDeconstruction() {
     craft.ability(AbilitySlot.FIRST, 3, UndoTheCraft.class);
     craft.dropAhead(FakeItem.tool("oak_boat", 1));

@@ -45,6 +45,11 @@ final class ThornsHitsBench {
     return MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, z);
   }
 
+  /** A zombie that keeps the vanilla hurt cooldown between hits. */
+  HurtCooldownMob guardedZombie(double z) {
+    return HurtCooldownMob.zombie(bench.world, 0.5D, SignatureBench.Y, z);
+  }
+
   EntityDamageByEntityEvent struck(FakeLiving attacker, double damage) {
     return struck(attacker, damage, 0D);
   }

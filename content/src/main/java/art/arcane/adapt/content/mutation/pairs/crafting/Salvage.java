@@ -46,8 +46,9 @@ final class Salvage {
   /**
    * The materials {@code source} breaks into, as Deconstruction picks them: the main ingredient of its recipe, scaled
    * so {@code share} 1 gives back all of it (Deconstruction itself gives half). Where an item has several recipes the
-   * one returning the least is used, so a take apart never pays more than the cheapest way to craft it. Empty when it
-   * does not break down.
+   * one returning the least is used, so a take apart never pays more than the cheapest way to craft it. A recipe that
+   * takes the item itself, such as a repair or a crate packed around it, is no way to make it and is skipped. Empty
+   * when it does not break down.
    */
   static List<ItemRef> materials(ItemRef source, double share) {
     if (deconstruction() == null || source == null || source.isEmpty() || GolemItems.isGolemItem(source)
@@ -57,8 +58,12 @@ final class Salvage {
     Id best = null;
     int bestFull = Integer.MAX_VALUE;
     for (RecipeView recipe : AdaptApi.platform().recipes().recipesFor(lookup(source))) {
+      Map<Id, Integer> counts = ingredients(recipe);
+      if (counts.containsKey(source.type())) {
+        continue;
+      }
       Map.Entry<Id, Integer> main = null;
-      for (Map.Entry<Id, Integer> ingredient : ingredients(recipe).entrySet()) {
+      for (Map.Entry<Id, Integer> ingredient : counts.entrySet()) {
         if (main == null || ingredient.getValue() > main.getValue()) {
           main = ingredient;
         }

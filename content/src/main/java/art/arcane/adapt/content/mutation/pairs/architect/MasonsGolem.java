@@ -53,11 +53,6 @@ public final class MasonsGolem extends PairAbility<MasonsGolem.Config> {
   }
 
   @Override
-  public boolean paysOut() {
-    return true;
-  }
-
-  @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().damageReductionByLevel, level), 0), 1);
     statLore(v, Format.pc(byLevel(getConfig().repairByLevel, level), 0), 2);

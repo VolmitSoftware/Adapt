@@ -60,13 +60,14 @@ public final class ChiselFeed extends PairAbility<ChiselFeed.Config> {
     GolemHandle golem = OwnedGolems.nearest(player, ore.center(), byLevel(getConfig().golemRadiusByLevel, getActiveLevel(player)),
         ChiselFeed::hurt);
     if (golem != null) {
-      fire(player, golem.entity(), ore.center(), Mutations.farmed(ore));
+      fire(player, null, ore.center(), Mutations.farmed(ore), golem.entity());
     }
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    if (!(use.target() instanceof MobRef body) || !body.isValid()) {
+    MobRef body = context(MobRef.class);
+    if (body == null || !body.isValid()) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();

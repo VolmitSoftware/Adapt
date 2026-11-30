@@ -1,7 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.seaborne;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,6 +47,20 @@ class EchoTridentTest {
   }
 
   @Test
+  void theEchoLandsThroughTheHurtCooldownTheThrowLeft() {
+    sea.ability(AbilitySlot.FIRST, 3, EchoTrident.class);
+    HurtCooldownZombie zombie = sea.bench.world.add(new HurtCooldownZombie(
+        new Loc(sea.bench.world, 3.5D, SignatureBench.Y, 0.5D)));
+
+    sea.tridentHit(sea.throwTrident(), zombie, 8D);
+    zombie.hurtBy(8D);
+    double before = zombie.health();
+    sea.bench.advance(10);
+
+    assertThat(before - zombie.health()).isEqualTo(4D, within(1.0E-6D));
+  }
+
+  @Test
   void withoutTheAbilityNoEchoFollows() {
     sea.mutateOnly();
     FakeLiving zombie = sea.zombie(3D);
@@ -52,5 +70,29 @@ class EchoTridentTest {
     sea.bench.advance(10);
 
     assertThat(zombie.health()).isEqualTo(before);
+  }
+
+  /** A zombie that drops a hit inside its hurt cooldown unless it beats the last one, as the server does. */
+  private static final class HurtCooldownZombie extends FakeLiving {
+    private double lastHurt;
+
+    HurtCooldownZombie(Loc location) {
+      super(Id.minecraft("zombie"), location);
+    }
+
+    /** The hit the server just applied: health taken off and the cooldown started. */
+    void hurtBy(double amount) {
+      setHealth(health() - amount);
+      lastHurt = amount;
+      setNoDamageTicks(maxNoDamageTicks());
+    }
+
+    @Override
+    public void damage(double amount, EntityRef source) {
+      if (noDamageTicks() > maxNoDamageTicks() / 2 && amount <= lastHurt) {
+        return;
+      }
+      super.damage(amount, source);
+    }
   }
 }

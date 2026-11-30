@@ -41,8 +41,7 @@ class ThunderPyreTest {
     FakeLiving zombie = sea.zombie(1D);
     FakeLiving neighbour = sea.zombie(2.5D);
 
-    sea.punch(zombie, 1D);
-    sea.lightning(zombie);
+    sea.stormPunch(zombie, 1D);
     sea.bench.adapt.post(new EntityDeathEvent(zombie, sea.bench.player, sea.bench.player, sea.bench.player,
         DamageCause.ENTITY_ATTACK, List.of(), 0));
     sea.bench.advance(1);

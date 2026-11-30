@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.golem.item.GolemItemGuard;
 import art.arcane.adapt.content.golem.item.GolemItems;
+import art.arcane.adapt.engine.item.AdaptItems;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -11,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -51,6 +54,15 @@ class BenchRunesTest {
   }
 
   @Test
+  void theGolemItemGuardsLetTheBlankRuneIntoABenchRune() {
+    craft.ability(AbilitySlot.FIRST, 3, BenchRunes.class);
+    Id key = runeRecipe();
+
+    assertThat(new GolemItemGuard(GolemItems.recipeBook()).blocksRecipe(key, List.of(GolemItems.blankRune()))).isFalse();
+    assertThat(AdaptItems.refusedBy(key, List.of(GolemItems.blankRune()))).isFalse();
+  }
+
+  @Test
   void tooFewLevelsRefuseTheRune() {
     craft.ability(AbilitySlot.FIRST, 1, BenchRunes.class);
     craft.bench.player.setLevel(0);
@@ -66,8 +78,11 @@ class BenchRunesTest {
   }
 
   private CraftItemEvent runeCraft() {
-    Id key = craft.bench.platform.recipes().registered().stream()
+    return craft.craft(CraftingBench.item("paper"), runeRecipe(), GolemItems.blankRune());
+  }
+
+  private Id runeRecipe() {
+    return craft.bench.platform.recipes().registered().stream()
         .filter((Id recipe) -> recipe.path().startsWith(BenchRunes.RECIPE_PREFIX)).findFirst().orElseThrow();
-    return craft.craft(CraftingBench.item("paper"), key, GolemItems.blankRune());
   }
 }

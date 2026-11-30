@@ -87,6 +87,7 @@ public final class StonebackedPets extends PairAbility<StonebackedPets.Config> {
     }
   }
 
+  /** Fires on the hit, but {@link #run} heals a tick later, once the hit has come off the pet's health. */
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.isCancelled() || e.finalDamage() <= 0D) {
@@ -116,8 +117,14 @@ public final class StonebackedPets extends PairAbility<StonebackedPets.Config> {
     if (healedAt.size() > 512) {
       healedAt.values().removeIf((Long at) -> now - at > 60_000L);
     }
-    pet.heal(alpha.getRegeneration(alphaLevel) * (byLevel(getConfig().healMultiplierByLevel, use.level()) - 1D));
-    fx(pet.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).burst(Particles.CLOUD, 3, 0.2D);
+    double heal = alpha.getRegeneration(alphaLevel) * (byLevel(getConfig().healMultiplierByLevel, use.level()) - 1D);
+    PlayerRef owner = use.player();
+    AdaptApi.scheduler().runEntity(pet, () -> {
+      if (pet.isValid() && !pet.isDead()) {
+        pet.heal(heal);
+        fx(pet.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner).burst(Particles.CLOUD, 3, 0.2D);
+      }
+    }, 1L);
     return Outcome.INSTANT;
   }
 

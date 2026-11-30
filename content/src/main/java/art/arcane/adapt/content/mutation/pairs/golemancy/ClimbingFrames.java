@@ -4,6 +4,9 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -18,13 +21,20 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Golemancy leading Agility, third ability: your golems climb ladders, vines and scaffolding, and step down short
  * drops without harm.
  */
 public final class ClimbingFrames extends PairAbility<ClimbingFrames.Config> {
+  private final Set<UUID> climbing = ConcurrentHashMap.newKeySet();
+
   public ClimbingFrames(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ladder"));
     setInterval(250);
@@ -51,7 +61,10 @@ public final class ClimbingFrames extends PairAbility<ClimbingFrames.Config> {
     }
   }
 
-  /** Lifts the player's golems that stand in a climbable block on their way somewhere. */
+  /**
+   * Lifts the player's golems that stand in a climbable block on their way somewhere. A golem starting a climb lands
+   * the ability once; it lands again only after that golem has left the climb.
+   */
   void climb(PlayerRef player) {
     int level = getActiveLevel(player);
     if (level <= 0) {
@@ -61,9 +74,15 @@ public final class ClimbingFrames extends PairAbility<ClimbingFrames.Config> {
     for (GolemHandle golem : Golems.near(player, getConfig().radius, (GolemHandle h) -> true)) {
       MobRef body = golem.entity();
       AdaptApi.scheduler().runEntity(body, () -> {
-        if (body.isClimbing() && body.hasPath()) {
-          Vec3 velocity = body.velocity();
-          body.setVelocity(new Vec3(velocity.x(), Math.max(velocity.y(), speed), velocity.z()));
+        if (!body.isClimbing() || !body.hasPath()) {
+          climbing.remove(body.uuid());
+          return;
+        }
+        Vec3 velocity = body.velocity();
+        body.setVelocity(new Vec3(velocity.x(), Math.max(velocity.y(), speed), velocity.z()));
+        if (climbing.add(body.uuid())) {
+          Loc at = body.location();
+          AdaptApi.scheduler().runEntity(player, () -> fire(player, null, at, false));
         }
       });
     }
@@ -85,7 +104,11 @@ public final class ClimbingFrames extends PairAbility<ClimbingFrames.Config> {
   public Outcome run(BlockUse use) {
     EntityDamageEvent e = context(EntityDamageEvent.class);
     if (e == null) {
-      return Outcome.MISSED;
+      if (use.at() == null) {
+        return Outcome.MISSED;
+      }
+      fx(use.at(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).burst(Particles.CLOUD, 4, 0.3D);
+      return Outcome.INSTANT;
     }
     double safe = byLevel(getConfig().safeDropByLevel, use.level());
     double fall = e.entity().fallDistance();
@@ -95,6 +118,12 @@ public final class ClimbingFrames extends PairAbility<ClimbingFrames.Config> {
       e.setDamage(Math.max(0D, e.damage() - safe));
     }
     return Outcome.INSTANT;
+  }
+
+  @Override
+  public void unregister() {
+    climbing.clear();
+    super.unregister();
   }
 
   @ConfigDescription("Your golems climb ladders, vines and scaffolding and step down short drops without harm.")

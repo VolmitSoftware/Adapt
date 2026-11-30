@@ -78,7 +78,7 @@ public final class TinkeredRepairs extends PairAbility<TinkeredRepairs.Config> {
     }
     GolemHandle golem = Golems.of(body).orElse(null);
     if (golem != null && player.uuid().equals(golem.owner())) {
-      fire(player, body, body.location(), Mutations.farmed(player, null));
+      fire(player, null, body.location(), Mutations.farmed(player, null), body);
     }
   }
 
@@ -92,14 +92,15 @@ public final class TinkeredRepairs extends PairAbility<TinkeredRepairs.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    if (use.target() == null) {
+    MobRef body = context(MobRef.class);
+    if (body == null) {
       return Outcome.MISSED;
     }
     if (pending.size() > 256) {
       long now = System.currentTimeMillis();
       pending.values().removeIf((Pending mend) -> mend.until() < now);
     }
-    pending.put(use.target().uuid(), new Pending(byLevel(getConfig().healMultiplierByLevel, use.level()),
+    pending.put(body.uuid(), new Pending(byLevel(getConfig().healMultiplierByLevel, use.level()),
         System.currentTimeMillis() + getConfig().windowMillis));
     return Outcome.INSTANT;
   }

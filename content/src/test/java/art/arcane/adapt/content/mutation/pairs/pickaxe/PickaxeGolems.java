@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
+import art.arcane.adapt.engine.xp.MobOrigin;
+import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
@@ -45,6 +47,7 @@ final class PickaxeGolems implements AutoCloseable {
                    @Nullable GolemAnchor homeChest) {
     PickaxeMob entity = world.add(new PickaxeMob(Id.minecraft("iron_golem"), new Loc(world, x, 61D, 0.5D)));
     entity.setHealth(health);
+    MobOrigin.record(entity, CreatureSpawnEvent.Reason.SPAWNER);
     GolemState state = mock(GolemState.class);
     when(state.runes()).thenReturn(runes);
     when(state.cores()).thenReturn(cores);

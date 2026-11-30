@@ -9,6 +9,7 @@
     "BoneMealItemEvents",
     "BrewingStandAccess",
     "BrewingStandEvents",
+    "BrushEvents",
     "CampfireEvents",
     "CartographyResultEvents",
     "ChunkMapAccess",

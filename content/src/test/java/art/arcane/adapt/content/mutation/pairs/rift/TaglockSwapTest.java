@@ -3,12 +3,15 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.mutation.pairs.BridgedPost;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -90,6 +93,23 @@ class TaglockSwapTest {
     bench.kit.learn("rift", "golemancy", AbilitySlot.SECOND, 3);
     toss();
     assertThat(bench.player.location().z()).isCloseTo(28.5D, within(1.0E-9D));
+  }
+
+  @Test
+  void aHitTheGolemGuardAlreadyCancelledStillTagsTheGolem() {
+    bench.ability("rift", "golemancy", AbilitySlot.SECOND, 1);
+    FakeLiving golem = golem(bench.player.uuid(), 3.5D);
+    bench.player.setSneaking(true);
+    bench.player.holding(new FakeItem(PEARL, 1));
+
+    BridgedPost.post(bench.adapt.bus(), () -> {
+      EntityDamageByEntityEvent hit = new EntityDamageByEntityEvent(golem, bench.player, bench.player,
+          DamageCause.ENTITY_ATTACK, Id.minecraft("player_attack"), 1D, false, FinalDamage.IDENTITY);
+      hit.setCancelled(true);
+      return hit;
+    });
+
+    assertThat(RiftTaglockMarks.target(bench.player.inventory().mainHand(), "golem")).isEqualTo(golem.uuid().toString());
   }
 
   @Test

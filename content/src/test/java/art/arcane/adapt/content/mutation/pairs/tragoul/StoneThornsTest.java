@@ -51,6 +51,20 @@ class StoneThornsTest {
   }
 
   @Test
+  void theStackBonusLandsThroughTheHurtCooldownTheReflectionStarted() {
+    hits.learn(AbilitySlot.SECOND, 1);
+    hits.tide(1);
+    hits.bench.upgrade("pickaxe", EternalPick.class, 1);
+    hits.bench.player.addEffect(EffectInstance.of(RESISTANCE, 100, 2).withParticles(false));
+    FakeLiving attacker = hits.guardedZombie(2.5D);
+
+    hits.struck(attacker, 6D);
+
+    // Crimson Tide's own drain lands inside the cooldown its Thorns started, so only its 3 Thorns count here.
+    assertThat(attacker.damageTaken()).isCloseTo(3D + 2D, within(1.0E-9D));
+  }
+
+  @Test
   void theTopLevelLetsMoreStacksCount() {
     hits.learn(AbilitySlot.SECOND, 3);
     hits.tide(1);

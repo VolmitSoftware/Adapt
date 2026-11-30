@@ -4,6 +4,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
@@ -47,9 +48,14 @@ class ReboundSplashTest {
     ProjectileHitEvent first = hit(potion, BlockFace.WEST);
 
     assertThat(first.isCancelled()).isTrue();
-    assertThat(potion.velocity().x()).isLessThan(0D);
-    assertThat(potion.velocity().length()).isCloseTo(0.8D, within(1.0E-9D));
-    assertThat(hit(potion, BlockFace.WEST).isCancelled()).isFalse();
+    assertThat(potion.isValid()).isFalse();
+    FakeProjectile bounced = flying();
+    assertThat(bounced.type()).isEqualTo(Id.minecraft("splash_potion"));
+    assertThat(bounced.shooter()).isSameAs(bench.player);
+    assertThat(bounced.location().x()).isLessThan(potion.location().x());
+    assertThat(bounced.velocity().x()).isLessThan(0D);
+    assertThat(bounced.velocity().length()).isCloseTo(0.8D, within(1.0E-9D));
+    assertThat(hit(bounced, BlockFace.WEST).isCancelled()).isFalse();
   }
 
   @Test
@@ -58,8 +64,8 @@ class ReboundSplashTest {
     FakeProjectile potion = potion();
 
     assertThat(hit(potion, BlockFace.WEST).isCancelled()).isTrue();
-    assertThat(hit(potion, BlockFace.EAST).isCancelled()).isTrue();
-    assertThat(hit(potion, BlockFace.WEST).isCancelled()).isFalse();
+    assertThat(hit(flying(), BlockFace.EAST).isCancelled()).isTrue();
+    assertThat(hit(flying(), BlockFace.WEST).isCancelled()).isFalse();
   }
 
   @Test
@@ -88,5 +94,13 @@ class ReboundSplashTest {
   private ProjectileHitEvent hit(FakeProjectile projectile, BlockFace face) {
     bench.world.set(2, 62, 0, "stone");
     return bench.adapt.post(new ProjectileHitEvent(projectile, null, bench.world.blockAt(2, 62, 0), face));
+  }
+
+  private FakeProjectile flying() {
+    return bench.world.entities().stream()
+        .filter((EntityRef entity) -> entity instanceof FakeProjectile && entity.isValid())
+        .map((EntityRef entity) -> (FakeProjectile) entity)
+        .reduce((FakeProjectile first, FakeProjectile second) -> second)
+        .orElseThrow();
   }
 }

@@ -1,6 +1,8 @@
 package art.arcane.adapt.bukkit.event;
 
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
+import art.arcane.adapt.platform.event.AdaptEvent;
+import art.arcane.adapt.platform.event.block.BlockBrushEvent;
 import art.arcane.adapt.platform.event.block.BlockBurnEvent;
 import art.arcane.adapt.platform.event.block.BlockCookEvent;
 import art.arcane.adapt.platform.event.block.BlockDispenseEvent;
@@ -20,8 +22,10 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BrewingStand;
+import org.bukkit.entity.Player;
 import org.bukkit.event.block.EntityBlockFormEvent;
 import org.bukkit.inventory.BrewerInventory;
 import org.bukkit.inventory.ItemStack;
@@ -68,15 +72,46 @@ final class BlockGapTranslations {
     cancel(event, cancelled, core);
   }
 
-  static final Translation<org.bukkit.event.entity.EntityChangeBlockEvent> CHANGE_BLOCK = BukkitTranslations.simple(
-      org.bukkit.event.entity.EntityChangeBlockEvent.class, EntityChangeBlockEvent.class, (event, poster) -> {
-        boolean cancelled = event.isCancelled();
-        EntityChangeBlockEvent core = new EntityChangeBlockEvent(entity(event.getEntity()), block(event.getBlock()),
+  private static final boolean BRUSH_FROM_CHANGE = !SpigotTranslations.hasBrushEvent();
+
+  /**
+   * Entity block changes. Paper has no brush event; it reports a finished brush as the brushing player changing the
+   * suspicious block into its plain block, which is posted as the brush instead.
+   */
+  static final Translation<org.bukkit.event.entity.EntityChangeBlockEvent> CHANGE_BLOCK = new Translation<>(
+      org.bukkit.event.entity.EntityChangeBlockEvent.class, List.of(EntityChangeBlockEvent.class, BlockBrushEvent.class)) {
+    @Override
+    public Class<? extends AdaptEvent> target(org.bukkit.event.entity.EntityChangeBlockEvent event) {
+      return brush(event) ? BlockBrushEvent.class : EntityChangeBlockEvent.class;
+    }
+
+    @Override
+    public void bridge(org.bukkit.event.entity.EntityChangeBlockEvent event, Poster poster) {
+      boolean cancelled = event.isCancelled();
+      if (brush(event)) {
+        BlockBrushEvent brushed = new BlockBrushEvent(player((Player) event.getEntity()), block(event.getBlock()),
             BukkitRefs.blockState(event.getBlockData()));
-        core.setCancelled(cancelled);
-        poster.post(core);
-        cancel(event, cancelled, core);
-      });
+        brushed.setCancelled(cancelled);
+        poster.post(brushed);
+        cancel(event, cancelled, brushed);
+        return;
+      }
+      EntityChangeBlockEvent core = new EntityChangeBlockEvent(entity(event.getEntity()), block(event.getBlock()),
+          BukkitRefs.blockState(event.getBlockData()));
+      core.setCancelled(cancelled);
+      poster.post(core);
+      cancel(event, cancelled, core);
+    }
+  };
+
+  static boolean brush(org.bukkit.event.entity.EntityChangeBlockEvent event) {
+    return BRUSH_FROM_CHANGE && event.getEntity() instanceof Player && suspicious(event.getBlock().getType())
+        && !suspicious(event.getTo());
+  }
+
+  private static boolean suspicious(Material type) {
+    return type == Material.SUSPICIOUS_SAND || type == Material.SUSPICIOUS_GRAVEL;
+  }
 
   static final Translation<org.bukkit.event.block.BlockFadeEvent> FADE = BukkitTranslations.simple(
       org.bukkit.event.block.BlockFadeEvent.class, BlockFadeEvent.class, (event, poster) -> {

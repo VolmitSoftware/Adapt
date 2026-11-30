@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.testkit.RecordingFx;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -48,6 +50,24 @@ class WellFedStrideTest {
   }
 
   @Test
+  void aSecondFedSprintLandsAgain() {
+    learn(1);
+    bench.player.setFoodLevel(20);
+    partRamp();
+    AgilityParents.move(bench);
+    int first = sparks();
+    bench.player.setSprinting(false);
+    AgilityParents.move(bench);
+    bench.advance(10);
+
+    partRamp();
+    AgilityParents.move(bench);
+
+    assertThat(first).isPositive();
+    assertThat(sparks()).isGreaterThan(first);
+  }
+
+  @Test
   void aHungryRunnerGetsNothing() {
     learn(3);
     bench.player.setFoodLevel(10);
@@ -56,6 +76,14 @@ class WellFedStrideTest {
     AgilityParents.move(bench);
 
     assertThat(extra()).isZero();
+  }
+
+  private int sparks() {
+    int count = 0;
+    for (RecordingFx.Particle particle : bench.platform.fx().particles()) {
+      count += particle.spec().equals(Particles.HAPPY_VILLAGER) ? 1 : 0;
+    }
+    return count;
   }
 
   private void partRamp() {

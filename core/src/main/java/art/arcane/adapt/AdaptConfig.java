@@ -69,6 +69,8 @@ public class AdaptConfig {
   private String language = "en_US";
   @ConfigDoc(value = "Enables anonymous bStats usage reporting for Adapt.", impact = "Set to false to disable Adapt's bStats submissions entirely. Requires a restart to take effect.")
   private boolean metrics = true;
+  @ConfigDoc(value = "Reloads adapt.toml, models.toml, skill and adaptation configs and language files when they change on disk.", impact = "False starts no file watcher; edits then apply on /adapt reload or a restart. A change to this key applies like any other edit.")
+  private boolean hotload = true;
   @ConfigDoc(value = "Maximum distinct metrics retained for integration snapshot demand.", impact = "Clamped to 1 through 65536. Changes clear cached publications on the next one-second collection cycle.")
   private int integrationSnapshotMaxMetrics = 65_536;
   public boolean debug = false;
@@ -601,9 +603,15 @@ public class AdaptConfig {
 
   @Getter
   public static class SqlSettings {
-    @ConfigDoc(value = "Stores player data in a MySQL-compatible database instead of local json files.", impact = "When disabled Adapt reads and writes data/players/<uuid>.json; when enabled the settings below must point at reachable InnoDB tables or Adapt fails closed without loading a local fallback.")
+    @ConfigDoc(value = "Stores player data in a database instead of local json files.", impact = "When disabled Adapt reads and writes data/players/<uuid>.json; when enabled the database chosen by sql.type must open or Adapt fails closed without loading a local fallback.")
     private boolean enabled = false;
-    @ConfigDoc(value = "Hostname or address of the SQL server.", impact = "Used to build the jdbc:mysql url; only read while sql.enabled is true.")
+    @ConfigDoc(value = "Database used while sql.enabled is true: MYSQL or SQLITE.", impact = "MYSQL uses the host, port, database and account below. SQLITE keeps the same tables in the local file named by sql.file and ignores the server settings.")
+    private Type type = Type.MYSQL;
+    @ConfigDoc(value = "SQLite database file, relative to the Adapt folder unless absolute.", impact = "Only read while sql.type is SQLITE. Missing folders are created.")
+    private String file = "data/adapt.db";
+    @ConfigDoc(value = "SQLite journal mode: WAL, DELETE or TRUNCATE.", impact = "WAL keeps adapt.db-wal and adapt.db-shm beside the database and needs a local disk. DELETE and TRUNCATE use a rollback journal and work on network and container file systems. Every mode syncs each commit to disk.")
+    private JournalMode journalMode = JournalMode.WAL;
+    @ConfigDoc(value = "Hostname or address of the SQL server.", impact = "Used to build the jdbc:mysql url; only read while sql.enabled is true and sql.type is MYSQL.")
     private String host = "localhost";
     @ConfigDoc(value = "TCP port the SQL server listens on.", impact = "Must match the server; 3306 is the MySQL default.")
     private int port = 3306;
@@ -619,6 +627,29 @@ public class AdaptConfig {
     private long connectionTimeout = 5000;
     @ConfigDoc(value = "Seconds passed to Connection.isValid when probing the SQL link.", impact = "Startup and reconnect validation clamp this to 1-5 seconds, and successful probes are reused for five seconds.")
     private int secondsCheckverify = 30;
+
+    public Type getType() {
+      return type == null ? Type.MYSQL : type;
+    }
+
+    public String getFile() {
+      return file == null || file.isBlank() ? "data/adapt.db" : file.trim();
+    }
+
+    public JournalMode getJournalMode() {
+      return journalMode == null ? JournalMode.WAL : journalMode;
+    }
+
+    public enum Type {
+      MYSQL,
+      SQLITE
+    }
+
+    public enum JournalMode {
+      WAL,
+      DELETE,
+      TRUNCATE
+    }
   }
 
   @Getter

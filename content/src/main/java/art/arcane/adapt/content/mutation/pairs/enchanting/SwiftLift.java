@@ -18,6 +18,8 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
@@ -141,6 +143,25 @@ public final class SwiftLift extends PairAbility<SwiftLift.Config> {
     Long until = landing.remove(player.uuid());
     if (until != null && until >= System.currentTimeMillis()) {
       e.setCancelled(true);
+    }
+  }
+
+  /** Block data outlives the block, so a broken elevator's softening is dropped and a new elevator there starts plain. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBreakEvent e) {
+    unsoften(e.block());
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
+  public void on(BlockPlaceEvent e) {
+    if (!e.protectionProbe()) {
+      unsoften(e.block());
+    }
+  }
+
+  private static void unsoften(BlockRef block) {
+    if (block.hasData() && block.data().has(SOFT)) {
+      block.data().remove(SOFT);
     }
   }
 

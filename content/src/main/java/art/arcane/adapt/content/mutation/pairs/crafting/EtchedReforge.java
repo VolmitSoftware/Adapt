@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.GrandArtisan;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -19,18 +20,24 @@ import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.PrepareResultEvent;
 import art.arcane.adapt.platform.event.inventory.SlotKind;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.recipe.Ingredient;
+import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
  * Crafting leading Enchanting, first ability: a smithing table reforge with an enchanted book in the template slot
  * writes the book's enchantments onto the gear; at level 3 a Masterwork piece also raises its lowest enchantment.
+ * The smithing table lets only recipe ingredients into its slots, so the ability registers a smithing recipe that takes
+ * any enchanted book, reforgeable gear and its material; the result it would make is always replaced or cleared.
  */
 public final class EtchedReforge extends PairAbility<EtchedReforge.Config> {
   private static final int TEMPLATE_SLOT = 0;
@@ -38,10 +45,56 @@ public final class EtchedReforge extends PairAbility<EtchedReforge.Config> {
   private static final int MATERIAL_SLOT = 2;
   private static final int RESULT_SLOT = 3;
   private static final Id BOOK = Id.minecraft("enchanted_book");
+  static final Id RECIPE = Id.adapt("crafting-etched-reforge");
+  private static final List<String> TIERS = List.of("wooden", "stone", "iron", "golden", "diamond", "netherite", "copper",
+      "leather", "chainmail");
+  private static final List<String> PIECES = List.of("sword", "pickaxe", "axe", "shovel", "hoe", "spear", "helmet",
+      "chestplate", "leggings", "boots");
+  private static final List<String> MATERIALS = List.of("oak_planks", "spruce_planks", "birch_planks", "jungle_planks",
+      "acacia_planks", "dark_oak_planks", "mangrove_planks", "cherry_planks", "pale_oak_planks", "bamboo_planks",
+      "crimson_planks", "warped_planks", "cobblestone", "cobbled_deepslate", "blackstone", "iron_ingot", "gold_ingot",
+      "diamond", "netherite_ingot", "copper_ingot", "leather", "turtle_scute", "scute");
   private final Map<UUID, ItemRef> previews = playerState();
 
   public EtchedReforge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bookshelf"));
+    ItemRef book = AdaptApi.platform().host().items().create(BOOK, 1);
+    registerRecipe(RecipeSpec.smithing(RECIPE, new Ingredient.Matching(BOOK, book, (ItemRef item) -> !item.storedEnchantments().isEmpty()),
+        new Ingredient.AnyOf(gear()), new Ingredient.AnyOf(materials()), book));
+  }
+
+  /** Every piece of gear a reforge material belongs to. */
+  static Set<Id> gear() {
+    Set<Id> gear = new LinkedHashSet<>();
+    for (String tier : TIERS) {
+      for (String piece : PIECES) {
+        Id id = Id.minecraft(tier + "_" + piece);
+        for (String material : MATERIALS) {
+          if (GrandArtisan.reforgeMaterial(id, Id.minecraft(material))) {
+            gear.add(id);
+            break;
+          }
+        }
+      }
+    }
+    gear.add(Id.minecraft("turtle_helmet"));
+    gear.removeIf((Id id) -> !known(id));
+    return gear;
+  }
+
+  private static Set<Id> materials() {
+    Set<Id> materials = new LinkedHashSet<>();
+    for (String material : MATERIALS) {
+      Id id = Id.minecraft(material);
+      if (known(id)) {
+        materials.add(id);
+      }
+    }
+    return materials;
+  }
+
+  private static boolean known(Id item) {
+    return AdaptApi.platform().host().registries().exists(RegistryKind.ITEM, item);
   }
 
   @Override
@@ -53,14 +106,17 @@ public final class EtchedReforge extends PairAbility<EtchedReforge.Config> {
   public void on(PrepareResultEvent e) {
     PlayerRef player = e.player();
     previews.remove(player.uuid());
-    int level = getActiveLevel(player);
-    if (e.kind() != InventoryKind.SMITHING || e.inputs().size() <= MATERIAL_SLOT || level <= 0) {
+    if (e.kind() != InventoryKind.SMITHING || e.inputs().size() <= MATERIAL_SLOT) {
       return;
     }
-    ItemRef etched = etched(e.inputs().get(TEMPLATE_SLOT), e.inputs().get(GEAR_SLOT), e.inputs().get(MATERIAL_SLOT), level);
+    ItemRef book = e.inputs().get(TEMPLATE_SLOT);
+    int level = getActiveLevel(player);
+    ItemRef etched = level <= 0 ? null : etched(book, e.inputs().get(GEAR_SLOT), e.inputs().get(MATERIAL_SLOT), level);
     if (etched != null) {
       e.setResult(etched);
       previews.put(player.uuid(), etched);
+    } else if (book != null && BOOK.equals(book.type())) {
+      e.setResult(AdaptApi.platform().host().items().empty());
     }
   }
 

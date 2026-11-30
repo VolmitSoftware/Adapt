@@ -44,7 +44,7 @@ public final class ThunderPyre extends PairAbility<ThunderPyre.Config> {
     statLore(v, "x" + Format.f(byLevel(getConfig().radiusMultiplierByLevel, level), 2), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  @Handle(priority = EventPriority.LOWEST, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     storms.hit(e);
   }

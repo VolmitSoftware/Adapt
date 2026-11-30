@@ -10,6 +10,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingThriftyHands;
+import art.arcane.adapt.content.golem.item.GolemItemGuard;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.plinth.InfusionRecipe;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -28,14 +29,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.Predicate;
 
 /**
  * Crafting leading Golemancy, first ability: tier 1 runes craft at a crafting table from their four plinth items
  * around a blank rune, for fewer levels than the ritual and no ritual at all.
  */
 public final class BenchRunes extends PairAbility<BenchRunes.Config> {
-  static final String RECIPE_PREFIX = "crafting-bench-rune-";
+  static final String RECIPE_PREFIX = GolemItemGuard.RECIPE_PREFIX + "bench-rune-";
   private final Map<Id, Rune> runes = new LinkedHashMap<>();
 
   public BenchRunes(MutationSlot slot) {
@@ -44,6 +44,7 @@ public final class BenchRunes extends PairAbility<BenchRunes.Config> {
       Rune rune = rune(spec.getKey(), spec.getValue());
       if (rune != null) {
         runes.put(rune.recipe().key(), rune);
+        GolemItems.recipeBook().set(rune.recipe().key(), List.of(rune.blank()));
         registerRecipe(rune.recipe());
       }
     }
@@ -73,7 +74,7 @@ public final class BenchRunes extends PairAbility<BenchRunes.Config> {
       key.put(letter++, Ingredient.of(material));
     }
     RecipeSpec recipe = RecipeSpec.shaped(Id.adapt(RECIPE_PREFIX + name.replace('_', '-')), List.of(" A ", "BXC", " D "), key, result);
-    return new Rune(recipe, pedestals, spec.getEssenceLevels(), blank.matches());
+    return new Rune(recipe, pedestals, spec.getEssenceLevels(), blank);
   }
 
   @Override
@@ -122,14 +123,14 @@ public final class BenchRunes extends PairAbility<BenchRunes.Config> {
 
   private static boolean blankIn(List<ItemRef> matrix, Rune rune) {
     for (ItemRef cell : matrix) {
-      if (cell != null && !cell.isEmpty() && rune.blank().test(cell)) {
+      if (cell != null && !cell.isEmpty() && rune.blank().matches().test(cell)) {
         return true;
       }
     }
     return false;
   }
 
-  private record Rune(RecipeSpec recipe, List<Id> pedestals, int levels, Predicate<ItemRef> blank) {
+  private record Rune(RecipeSpec recipe, List<Id> pedestals, int levels, ExactIngredient blank) {
   }
 
   @ConfigDescription("Tier 1 runes craft at a table from their plinth items around a blank rune, for part of the ritual's levels.")

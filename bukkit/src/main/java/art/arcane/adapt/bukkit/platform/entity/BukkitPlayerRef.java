@@ -26,6 +26,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.block.DoubleChest;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -538,7 +539,11 @@ public final class BukkitPlayerRef extends BukkitLivingRef implements PlayerRef 
 
   @Override
   public InventoryRef openBlockInventory(BlockRef block) {
-    if (!(BukkitRefs.block(block).getState() instanceof InventoryHolder holder)) {
+    Block target = BukkitRefs.block(block);
+    if (target.getType() == Material.ENCHANTING_TABLE) {
+      return topInventory(player().openEnchanting(target.getLocation(), true));
+    }
+    if (!(target.getState() instanceof InventoryHolder holder)) {
       return null;
     }
     return topInventory(player().openInventory(holder.getInventory()));

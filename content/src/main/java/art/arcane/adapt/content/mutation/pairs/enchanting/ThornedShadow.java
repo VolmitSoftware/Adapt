@@ -10,7 +10,6 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -44,7 +43,7 @@ public final class ThornedShadow extends PairAbility<ThornedShadow.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof LivingRef attacker) || attacker instanceof PlayerRef
-        || !StealthShadowmeld.isMelded(player) || getActiveLevel(player) <= 0 || thorns(player) <= 0) {
+        || !EnchantingPairKit.melded(player) || getActiveLevel(player) <= 0 || thorns(player) <= 0) {
       return;
     }
     fire(player, null, attacker.location(), false, e);

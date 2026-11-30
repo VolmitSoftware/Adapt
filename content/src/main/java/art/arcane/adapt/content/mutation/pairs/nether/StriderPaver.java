@@ -20,6 +20,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -108,13 +109,16 @@ public final class StriderPaver extends PairAbility<StriderPaver.Config> {
     }
     ahead = ahead.normalize();
     int width = Math.max(1, byLevel(getConfig().widthByLevel, use.level()));
-    BlockRef center = strider.world().blockAt(strider.location()).relative(0, -1, 0);
+    BlockRef floating = strider.world().blockAt(strider.location());
+    BlockRef center = LAVA.equals(floating.type()) ? floating : floating.relative(0, -1, 0);
+    Box body = strider.boundingBox();
     int laid = 0;
     for (int forward = 0; forward <= getConfig().lead; forward++) {
       for (int side = -((width - 1) / 2); side <= width / 2; side++) {
         int dx = (int) Math.round((ahead.x() * forward) - (ahead.z() * side));
         int dz = (int) Math.round((ahead.z() * forward) + (ahead.x() * side));
-        if (pave(player, center.relative(dx, 0, dz))) {
+        BlockRef block = center.relative(dx, 0, dz);
+        if (!blockBox(block).overlaps(body) && pave(player, block)) {
           laid++;
         }
       }
@@ -139,6 +143,10 @@ public final class StriderPaver extends PairAbility<StriderPaver.Config> {
     }
     paved.clear();
     super.unregister();
+  }
+
+  private static Box blockBox(BlockRef block) {
+    return new Box(block.x(), block.y(), block.z(), block.x() + 1D, block.y() + 1D, block.z() + 1D);
   }
 
   private boolean pave(PlayerRef player, BlockRef block) {

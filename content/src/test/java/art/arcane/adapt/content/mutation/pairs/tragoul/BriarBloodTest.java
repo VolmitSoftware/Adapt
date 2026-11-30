@@ -4,6 +4,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
@@ -44,6 +45,33 @@ class BriarBloodTest {
     hits.struck(attacker, 6D);
 
     assertThat(attacker.damageTaken()).isCloseTo(4D + 1.5D, within(1.0E-9D));
+  }
+
+  @Test
+  void wheatOnFarmlandCountsWithTheFeetInsideTheFarmland() {
+    hits.learn(AbilitySlot.THIRD, 1);
+    hits.tide(1);
+    hits.bench.world.set(new BlockPos(0, SignatureBench.Y, 0), FakeBlockState.of("farmland"));
+    hits.bench.world.set(new BlockPos(0, SignatureBench.Y + 1, 0), FakeBlockState.of("wheat"));
+    hits.bench.player.moveTo(new Loc(hits.bench.world, 0.5D, SignatureBench.Y + 0.9375D, 0.5D));
+    FakeLiving attacker = hits.zombie(2.5D);
+
+    hits.struck(attacker, 6D);
+
+    assertThat(attacker.damageTaken()).isCloseTo(4D + 1.5D, within(1.0E-9D));
+  }
+
+  @Test
+  void theExtraLandsThroughTheHurtCooldownTheReflectionStarted() {
+    hits.learn(AbilitySlot.THIRD, 1);
+    hits.tide(1);
+    stand("wheat");
+    FakeLiving attacker = hits.guardedZombie(2.5D);
+
+    hits.struck(attacker, 6D);
+
+    // Crimson Tide's own drain lands inside the cooldown its Thorns started, so only its 3 Thorns count here.
+    assertThat(attacker.damageTaken()).isCloseTo(3D + 1.5D, within(1.0E-9D));
   }
 
   @Test

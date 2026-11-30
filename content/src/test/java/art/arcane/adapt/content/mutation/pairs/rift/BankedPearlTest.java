@@ -7,6 +7,7 @@ import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
@@ -49,10 +50,13 @@ class BankedPearlTest {
     FakeProjectile pearl = pearl();
 
     assertThat(hit(pearl).isCancelled()).isTrue();
-    assertThat(pearl.isValid()).isTrue();
-    assertThat(pearl.velocity().x()).isLessThan(0D);
-    assertThat(pearl.velocity().length()).isCloseTo(1.2D, within(1.0E-9D));
-    assertThat(hit(pearl).isCancelled()).isFalse();
+    assertThat(pearl.isValid()).isFalse();
+    FakeProjectile banked = flying();
+    assertThat(banked.type()).isEqualTo(Id.minecraft("ender_pearl"));
+    assertThat(banked.shooter()).isSameAs(bench.player);
+    assertThat(banked.velocity().x()).isLessThan(0D);
+    assertThat(banked.velocity().length()).isCloseTo(1.2D, within(1.0E-9D));
+    assertThat(hit(banked).isCancelled()).isFalse();
   }
 
   @Test
@@ -63,8 +67,8 @@ class BankedPearlTest {
     pearl.data().set(DataKey.adapt("rift_pearl_rebounded", DataCodecs.BYTE), (byte) 1);
 
     assertThat(hit(pearl).isCancelled()).isTrue();
-    assertThat(hit(pearl).isCancelled()).isTrue();
-    assertThat(hit(pearl).isCancelled()).isFalse();
+    assertThat(hit(flying()).isCancelled()).isTrue();
+    assertThat(hit(flying()).isCancelled()).isFalse();
   }
 
   @Test
@@ -84,5 +88,13 @@ class BankedPearlTest {
   private ProjectileHitEvent hit(FakeProjectile pearl) {
     bench.world.set(2, 62, 0, "stone");
     return bench.adapt.post(new ProjectileHitEvent(pearl, null, bench.world.blockAt(2, 62, 0), BlockFace.WEST));
+  }
+
+  private FakeProjectile flying() {
+    return bench.world.entities().stream()
+        .filter((EntityRef entity) -> entity instanceof FakeProjectile && entity.isValid())
+        .map((EntityRef entity) -> (FakeProjectile) entity)
+        .reduce((FakeProjectile first, FakeProjectile second) -> second)
+        .orElseThrow();
   }
 }

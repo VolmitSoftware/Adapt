@@ -91,7 +91,7 @@ public final class LavaFetch extends PairAbility<LavaFetch.Config> {
       item.setInvulnerable(true);
       wolf.addEffect(EffectInstance.of(FIRE_RESISTANCE, (int) (getConfig().tripMillis / 50L), 0).withParticles(false));
       if (errands.send(player, wolf, item.location(), item.uuid(), getConfig().walkSpeed, getConfig().tripMillis,
-          WolfErrands.item(item, WolfErrands.toOwner()))) {
+          WolfErrands.item(item, WolfErrands.toOwner()), true)) {
         fx(item.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.LAVA, 4, 0.3D);
         sent++;
       }

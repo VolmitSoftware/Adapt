@@ -78,11 +78,12 @@ public final class PlantedCloud extends PairAbility<PlantedCloud.Config> {
     AtomicInteger pulses = new AtomicInteger((int) (byLevel(getConfig().holdMillisByLevel, use.level()) / 50L / PULSE_TICKS));
     AtomicReference<TaskHandle> task = new AtomicReference<>();
     task.set(AdaptApi.scheduler().repeatAt(center, () -> {
-      if (!cloud.isValid() || pulses.get() <= 0) {
+      boolean held = holding(player, center);
+      if (pulses.get() <= 0 || (!held && !cloud.isValid())) {
         task.get().cancel();
         return;
       }
-      if (!holding(player, center)) {
+      if (!held) {
         return;
       }
       pulses.decrementAndGet();

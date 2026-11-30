@@ -46,11 +46,11 @@ public final class PackNotes extends PairAbility<PackNotes.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityDeathEvent e) {
     LivingRef victim = e.entity();
-    if (e.platformCancelled() || victim instanceof PlayerRef || e.killer() != null) {
+    if (e.platformCancelled() || victim instanceof PlayerRef) {
       return;
     }
     PlayerRef owner = petOwner(e.causingEntity() != null ? e.causingEntity() : e.directDamager());
-    if (owner != null && getActiveLevel(owner) > 0) {
+    if (owner != null && (e.killer() == null || e.killer().uuid().equals(owner.uuid())) && getActiveLevel(owner) > 0) {
       fire(owner, victim, victim.location(), Mutations.farmed(owner, victim), victim.type());
     }
   }

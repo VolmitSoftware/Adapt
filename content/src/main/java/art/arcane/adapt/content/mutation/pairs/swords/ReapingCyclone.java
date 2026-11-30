@@ -82,7 +82,7 @@ public final class ReapingCyclone extends PairAbility<ReapingCyclone.Config> {
     }
     PlayerRef player = mark.player();
     if (player.isOnline() && !player.isDead()) {
-      fire(player, victim, victim.location(), false);
+      fire(player, null, victim.location(), false, victim);
     }
   }
 
@@ -96,7 +96,7 @@ public final class ReapingCyclone extends PairAbility<ReapingCyclone.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    LivingRef victim = use.target();
+    LivingRef victim = context(LivingRef.class);
     TragoulSkeletalServant servants = servants();
     if (victim == null || servants == null) {
       return Outcome.MISSED;

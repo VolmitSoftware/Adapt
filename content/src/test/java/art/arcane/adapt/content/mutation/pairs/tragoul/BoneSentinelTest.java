@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.tragoul.ServantTestRaise;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
+import art.arcane.adapt.content.minion.ServantOrder;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillTragOul;
@@ -57,6 +59,18 @@ class BoneSentinelTest {
     servants.raise();
 
     assertThat(sentinelRequests()).isEqualTo(1);
+  }
+
+  @Test
+  void aServantThatNeverExpiresHoldsYourBuildAsASentinel() {
+    bench.ability("tragoul", "architect", AbilitySlot.THIRD, 1);
+    servants.permanent = true;
+    standOnPlaced(true);
+
+    ServantTestRaise.ServantTestMob servant = servants.raise();
+
+    assertThat(servants.pack.order(servant).mode()).isEqualTo(ServantOrder.Mode.HOLD);
+    assertThat(servant.isValid()).isTrue();
   }
 
   @Test

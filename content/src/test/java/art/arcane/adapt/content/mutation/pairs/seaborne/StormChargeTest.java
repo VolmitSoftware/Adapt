@@ -51,8 +51,7 @@ class StormChargeTest {
     FakeLiving zombie = sea.zombie(1D);
 
     try (MockedStatic<GolemancyRuntime> runtime = owned(golem)) {
-      sea.punch(zombie, 1D);
-      sea.lightning(zombie);
+      sea.stormPunch(zombie, 1D);
       sea.bench.advance(1);
     }
 
@@ -67,8 +66,7 @@ class StormChargeTest {
     SeaMob golem = copperGolem();
     FakeLiving zombie = sea.zombie(1D);
 
-    sea.punch(zombie, 1D);
-    sea.lightning(zombie);
+    sea.stormPunch(zombie, 1D);
     sea.bench.advance(1);
 
     assertThat(golem.hasEffect(Id.minecraft("speed"))).isFalse();

@@ -56,6 +56,7 @@ if (targetProperties.obfuscated) {
         addNestedDependencies.set(false)
     }
     tasks.named('assemble').configure { dependsOn(remapped) }
+    ext.distributionTask = remapped
     ext.distributionJar = remapped.flatMap { AbstractArchiveTask task -> task.archiveFile }
     TaskProvider<Jar> fixturePackaged = (TaskProvider<Jar>) project.ext.gameplayFixturePackagedJar
     tasks.register('remapGameplayFixtureJar', net.fabricmc.loom.task.RemapJarTask) { AbstractArchiveTask task ->

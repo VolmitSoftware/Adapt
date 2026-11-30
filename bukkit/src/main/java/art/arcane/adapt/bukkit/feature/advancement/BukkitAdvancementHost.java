@@ -45,7 +45,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Advancement tabs through UltimateAdvancementAPI, built the way {@code AdaptAdvancement} builds them: one tab per
  * root named by {@link AdvancementCatalog#tabName}, the root grant shows the tab, children follow Adapt's visibility rules. The
  * host owns the {@link AdvancementMain} lifecycle: a catalog restarts an enabled UAAPI, a non-empty one then opens
- * its database (MySQL when Adapt's SQL is enabled, SQLite in {@code data/advancements.db} otherwise) and registers
+ * its database (MySQL when Adapt stores player data in MySQL, SQLite in {@code data/advancements.db} otherwise) and registers
  * the tabs, and {@link #shutdown()} disables it. Grants and toasts retry while UAAPI has not loaded the player.
  */
 public final class BukkitAdvancementHost implements AdvancementHost {
@@ -105,7 +105,7 @@ public final class BukkitAdvancementHost implements AdvancementHost {
 
   private static void openConfiguredDatabase(AdvancementMain main) {
     AdaptConfig.SqlSettings sql = AdaptConfig.get().getSql();
-    if (sql.isEnabled()) {
+    if (sql.isEnabled() && sql.getType() == AdaptConfig.SqlSettings.Type.MYSQL) {
       main.enableMySQL(sql.getUsername(), sql.getPassword(), sql.getDatabase(), sql.getHost(), sql.getPort(),
           sql.getPoolSize(), sql.getConnectionTimeout());
     } else {

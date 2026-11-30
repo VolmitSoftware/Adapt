@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.testkit.FakeProjectile;
@@ -47,6 +48,20 @@ class MirroredMasonryTest {
 
     assertThat(hit.isCancelled()).isTrue();
     assertThat(hit.projectile().velocity().z()).isPositive();
+  }
+
+  @Test
+  void aShotThatSankIntoTheGlassIsLiftedBackOutBeforeItFlies() {
+    MirroredMasonry mirror = rig.learn(AbilitySlot.FIRST, 3, MirroredMasonry.class);
+    mirror.getConfig().chanceByLevel = new double[]{1D, 1D, 1D};
+    BlockRef glass = rig.place(0, SignatureBench.Y, 3, "glass");
+    FakeProjectile arrow = arrow();
+    arrow.teleport(new Loc(rig.bench.world, 0.5D, SignatureBench.Y + 0.5D, 3.95D), TeleportCause.PLUGIN);
+
+    rig.bench.adapt.post(new ProjectileHitEvent(arrow, null, glass, BlockFace.SOUTH));
+
+    assertThat(arrow.location().blockZ()).isEqualTo(4);
+    assertThat(arrow.velocity().z()).isPositive();
   }
 
   @Test

@@ -55,6 +55,20 @@ class BlazeStrideTest {
   }
 
   @Test
+  void burnsTurnedAwayAtTheCapKeepThePlatesOn() {
+    BlazeStride ability = nether.learn(AbilitySlot.FIRST, 1, BlazeStride.class);
+    double base = nether.bench.player.attributeBase(Attributes.ARMOR);
+    for (int i = 0; i < 2; i++) {
+      warded();
+    }
+    nether.bench.advance(60);
+    warded();
+    nether.bench.advance(60);
+
+    assertThat(nether.bench.player.attributeValue(Attributes.ARMOR) - base).isEqualTo(ability.getConfig().maxArmorByLevel[0]);
+  }
+
+  @Test
   void aBurnThatLandsGivesNoPlate() {
     nether.learn(AbilitySlot.FIRST, 3, BlazeStride.class);
     NetherBench.disable(Id.adapt("nether/fire_resist"));

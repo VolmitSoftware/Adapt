@@ -56,6 +56,17 @@ class SoulboundRiftTest {
   }
 
   @Test
+  void aPlayerAlreadyDeadWhenTheDeathIsPostedStillSavesTheItem() {
+    bench.ability("enchanting", "rift", AbilitySlot.SECOND, 1);
+    bench.player.setDead(true);
+
+    PlayerDeathEvent death = die(linked("diamond_pickaxe"));
+
+    assertThat(death.drops()).isEmpty();
+    assertThat(bench.player.enderChest().item(0).type().path()).isEqualTo("diamond_pickaxe");
+  }
+
+  @Test
   void unlinkedItemsStillDrop() {
     bench.ability("enchanting", "rift", AbilitySlot.SECOND, 3);
 

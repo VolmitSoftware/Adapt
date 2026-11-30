@@ -47,6 +47,7 @@ public final class CommandMessages {
   public static final TextKey HELP_RESET_A_SKILL_CONFIG_TO_DEFAULTS = AdaptKeys.text("command.help.reset_a_skill_config_to_defaults", "Reset a skill config to defaults");
   public static final TextKey HELP_RESET_ALL_CONFIGS_TO_DEFAULTS_AND_ARCHIVE_THE_OLD_SETTINGS = AdaptKeys.text("command.help.reset_all_configs_to_defaults_and_archive_the_old_settings", "Reset ALL configs to defaults and archive the old settings");
   public static final TextKey HELP_RESET_AN_ADAPTATION_CONFIG_TO_DEFAULTS = AdaptKeys.text("command.help.reset_an_adaptation_config_to_defaults", "Reset an adaptation config to defaults");
+  public static final TextKey HELP_APPLY_CONFIG_FILES_EDITED_ON_DISK = AdaptKeys.text("command.help.apply_config_files_edited_on_disk", "Apply config files edited on disk");
   public static final TextKey HELP_RESET_CONFIGS_TO_DEFAULTS = AdaptKeys.text("command.help.reset_configs_to_defaults", "Reset configs to defaults");
   public static final TextKey HELP_RESET_METRICS_AFTER_PRINTING = AdaptKeys.text("command.help.reset_metrics_after_printing", "Reset metrics after printing");
   public static final TextKey HELP_SET_A_PLAYER_S_SKILL_LINE_LEVEL_BETWEEN_0_AND_100_FOR_CUSTOM_UI_INTEGRATION = AdaptKeys.text("command.help.set_a_player_s_skill_line_level_between_0_and_100_for_custom_ui_integration", "Set a player's skill line level between 0 and 100 for custom UI integration.");
@@ -149,6 +150,7 @@ public final class CommandMessages {
     builder.add(HELP_RESET_A_SKILL_CONFIG_TO_DEFAULTS);
     builder.add(HELP_RESET_ALL_CONFIGS_TO_DEFAULTS_AND_ARCHIVE_THE_OLD_SETTINGS);
     builder.add(HELP_RESET_AN_ADAPTATION_CONFIG_TO_DEFAULTS);
+    builder.add(HELP_APPLY_CONFIG_FILES_EDITED_ON_DISK);
     builder.add(HELP_RESET_CONFIGS_TO_DEFAULTS);
     builder.add(HELP_RESET_METRICS_AFTER_PRINTING);
     builder.add(HELP_SET_A_PLAYER_S_SKILL_LINE_LEVEL_BETWEEN_0_AND_100_FOR_CUSTOM_UI_INTEGRATION);

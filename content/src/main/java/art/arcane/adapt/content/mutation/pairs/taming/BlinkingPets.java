@@ -142,8 +142,8 @@ public final class BlinkingPets extends PairAbility<BlinkingPets.Config> {
     long[] petGapMillisByLevel = {10_000L, 7_000L, 5_000L};
     @ConfigDoc(value = "Distance from its target past which a pet blinks toward it, in blocks.", impact = "Lower values blink sooner.")
     double targetGap = 6D;
-    @ConfigDoc(value = "Distance from you past which a pet blinks after you, in blocks.", impact = "Lower values blink sooner.")
-    double lagGap = 12D;
+    @ConfigDoc(value = "Distance from you past which a pet blinks after you, in blocks. Keep it under 12, where the game already teleports a following pet to you.", impact = "Lower values blink sooner.")
+    double lagGap = 8D;
     @ConfigDoc(value = "Blocks a blink stops short of its goal.", impact = "Higher values land the pet farther from the goal.")
     double stopShort = 2D;
     @ConfigDoc(value = "Radius around you in which pets are watched, in blocks.", impact = "Higher values watch farther pets.")

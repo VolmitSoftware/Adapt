@@ -4,6 +4,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.skill.SkillHunter;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -62,6 +63,22 @@ class HoundsQuarryTest {
     for (int i = 0; i < 20; i++) {
       EntityDeathEvent death = pets.kill(pets.animal("cow", 3.5D, 0.5D), wolf);
       drops += death.drops().size();
+    }
+
+    assertThat(drops).isPositive();
+  }
+
+  @Test
+  void theTopLevelRollsTrophiesOnPetKillsCreditedToYou() {
+    pets.learn(3);
+    pets.upgrade("hunter", StalkersTrail.class, 3);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    int drops = 0;
+    for (int i = 0; i < 20; i++) {
+      drops += pets.ownerCreditedKill(pets.animal("cow", 3.5D, 0.5D), wolf).drops().size();
+    }
+    for (ItemRef stack : pets.player.inventory().contents()) {
+      drops += stack == null || stack.isEmpty() ? 0 : 1;
     }
 
     assertThat(drops).isPositive();

@@ -34,7 +34,7 @@ public final class FrozenBolt extends PairAbility<FrozenBolt.Config> {
     statLore(v, Format.duration(byLevel(getConfig().holdTicksByLevel, level) * 50L, 1), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  @Handle(priority = EventPriority.LOWEST, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     storms.hit(e);
   }

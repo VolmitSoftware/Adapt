@@ -50,8 +50,12 @@ public final class TailoredStride extends PairAbility<TailoredStride.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
+    if (!player.isSprinting()) {
+      tailored.remove(player.uuid());
+      return;
+    }
     long now = AgilityMoves.now();
-    if (!player.isSprinting() || now - sampledAt.getOrDefault(player.uuid(), Long.MIN_VALUE / 2) < getConfig().sampleTicks) {
+    if (now - sampledAt.getOrDefault(player.uuid(), Long.MIN_VALUE / 2) < getConfig().sampleTicks) {
       return;
     }
     int level = getActiveLevel(player);

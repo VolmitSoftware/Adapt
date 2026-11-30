@@ -43,6 +43,19 @@ class EnderCreelTest {
   }
 
   @Test
+  void emptyArmorAndOffHandSlotsAreNoRoomForTheCatch() {
+    sea.ability(AbilitySlot.THIRD, 3, EnderCreel.class);
+    for (int slot = 0; slot < 36; slot++) {
+      sea.bench.player.inventory().setItem(slot, new FakeItem(Id.minecraft("cobblestone"), 64));
+    }
+
+    sea.catchFish("enchanted_book", 3D, SignatureBench.Y, 0.5D);
+
+    assertThat(sea.bench.player.enderChest().contains(Id.minecraft("enchanted_book"), 1)).isTrue();
+    assertThat(sea.dropped("enchanted_book")).isZero();
+  }
+
+  @Test
   void theFirstLevelLeavesJunkInTheWater() {
     sea.ability(AbilitySlot.THIRD, 1, EnderCreel.class);
     fill();

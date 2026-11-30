@@ -45,6 +45,8 @@ public final class TameFetcher {
   private static final long MIN_DEADLINE_MILLIS = 1000L;
   private static final long MAX_DEADLINE_MILLIS = 60000L;
   private static final Id WOLF = Id.minecraft("wolf");
+  /** A wolf wearing a Saddlebag Pets bag fetches into the bag, so plain Fetch leaves it alone. */
+  private static final Id SADDLEBAG = Id.adapt("taming_saddlebag_slots");
 
   private final Adaptation<?> adaptation;
   private final Consumer<PlayerRef> onFetched;
@@ -181,7 +183,7 @@ public final class TameFetcher {
     }
     for (EntityRef entity : owner.nearbyEntities(radius, radius, radius)) {
       if (!(entity instanceof MobRef wolf) || !WOLF.equals(wolf.type()) || !wolf.isValid() || wolf.isDead()
-          || !animals().isTamed(wolf) || !isOwnedBy(wolf, ownerId)) {
+          || !animals().isTamed(wolf) || !isOwnedBy(wolf, ownerId) || wolf.data().hasAny(SADDLEBAG)) {
         continue;
       }
 

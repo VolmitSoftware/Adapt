@@ -17,7 +17,7 @@ import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -43,12 +43,16 @@ public final class ForgedFooting extends PairAbility<ForgedFooting.Config> {
     statLore(v, Format.pc(byLevel(getConfig().perPieceByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(ItemCraftedEvent e) {
-    ItemRef crafted = e.crafted();
-    if (getActiveLevel(e.player()) > 0 && isArmor(crafted)) {
-      crafted.data().set(FORGED_BY, e.player().uuid());
+  /** Marks the result before it is taken; the stack ItemCraftedEvent reports is a copy of what the player receives. */
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(CraftItemEvent e) {
+    ItemRef result = e.currentItem();
+    if (!isArmor(result) || getActiveLevel(e.player()) <= 0) {
+      return;
     }
+    ItemRef forged = result.copy();
+    forged.data().set(FORGED_BY, e.player().uuid());
+    e.setCurrentItem(forged);
   }
 
   @Handle(priority = EventPriority.MONITOR)

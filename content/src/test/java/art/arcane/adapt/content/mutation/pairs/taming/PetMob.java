@@ -16,6 +16,7 @@ import art.arcane.adapt.testkit.TestPlatform;
 final class PetMob extends FakeLiving implements MobRef {
   private LivingRef target;
   private Loc pathedTo;
+  private MobGoalsRef goals;
 
   PetMob(Id type, Loc at) {
     super(type, at);
@@ -26,6 +27,7 @@ final class PetMob extends FakeLiving implements MobRef {
     PetMob wolf = animal(platform, Id.minecraft("wolf"), x, z);
     wolf.trait(EntityTrait.TAMEABLE);
     wolf.setTameOwner(owner.uuid());
+    wolf.goals = PetGoals.wolf();
     return wolf;
   }
 
@@ -125,6 +127,6 @@ final class PetMob extends FakeLiving implements MobRef {
 
   @Override
   public MobGoalsRef goals() {
-    return null;
+    return goals;
   }
 }

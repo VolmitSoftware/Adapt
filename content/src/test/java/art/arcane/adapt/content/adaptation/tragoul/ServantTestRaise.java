@@ -26,13 +26,18 @@ public final class ServantTestRaise {
   }
 
   public static ServantTestMob raise(TragoulSkeletalServant pack, PlayerRef owner, Loc at, int ticks) {
+    return raise(pack, owner, at, ticks, false);
+  }
+
+  /** Raises a servant that never expires when {@code permanent}, as Skeletal Servant does at its top level. */
+  public static ServantTestMob raise(TragoulSkeletalServant pack, PlayerRef owner, Loc at, int ticks, boolean permanent) {
     ServantTestMob servant = ((FakeWorld) at.world()).add(new ServantTestMob(Id.minecraft("skeleton"), at));
     servant.trait(EntityTrait.MONSTER);
     servant.trait(EntityTrait.UNDEAD);
     servant.setHealth(20D);
     servant.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("bow"));
     servant.data().set(OWNER, owner.uuid().toString());
-    pack.track(owner, servant, 0, ServantRole.GUARD, ServantLifetime.of(ticks, false, 72_000, 0D),
+    pack.track(owner, servant, 0, ServantRole.GUARD, ServantLifetime.of(ticks, permanent, 72_000, 0D),
         System.currentTimeMillis());
     return servant;
   }

@@ -26,16 +26,14 @@ import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Crafting leading Brewing, first ability: a food crafted with a potion comes out as several portions, each giving
  * the potion's first effect when eaten.
  */
 public final class BrewedRations extends PairAbility<BrewedRations.Config> {
-  static final Id RECIPE = Id.adapt("crafting-brewed-ration");
+  static final String RECIPE_PREFIX = "crafting-brewed-ration-";
   private static final DataKey<String> BREW = DataKey.adapt("brewed_ration", DataCodecs.STRING);
   private static final Id POTION = Id.minecraft("potion");
   static final List<String> FOODS = List.of("bread", "cooked_beef", "cooked_porkchop", "cooked_chicken", "cooked_mutton",
@@ -44,14 +42,25 @@ public final class BrewedRations extends PairAbility<BrewedRations.Config> {
 
   public BrewedRations(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("honey_bottle"));
-    Set<Id> foods = new LinkedHashSet<>();
-    for (String food : FOODS) {
-      foods.add(Id.minecraft(food));
-    }
     ItemRef potion = AdaptApi.platform().host().items().create(POTION, 1);
-    registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(new Ingredient.AnyOf(foods),
-            new Ingredient.Matching(POTION, potion, (ItemRef item) -> !FoodMarks.effects(item).isEmpty())),
-        AdaptApi.platform().host().items().create(Id.minecraft("bread"), 1)));
+    Ingredient brewed = new Ingredient.Matching(POTION, potion, (ItemRef item) -> !FoodMarks.effects(item).isEmpty());
+    for (String food : FOODS) {
+      ItemRef shown = AdaptApi.platform().host().items().create(Id.minecraft(food), 1);
+      registerRecipe(RecipeSpec.shapeless(recipe(food), List.of(new Ingredient.Matching(Id.minecraft(food), shown,
+          (ItemRef item) -> true), brewed), shown));
+    }
+  }
+
+  /**
+   * The recipe for one food. Each food has its own recipe of two matched ingredients, the shape Potion Splice crafts
+   * with, since a type list beside a matched potion never showed a result on Paper.
+   */
+  static Id recipe(String food) {
+    return Id.adapt(RECIPE_PREFIX + food.replace('_', '-'));
+  }
+
+  private static boolean isRation(@Nullable Id recipe) {
+    return recipe != null && "adapt".equals(recipe.namespace()) && recipe.path().startsWith(RECIPE_PREFIX);
   }
 
   @Override
@@ -67,7 +76,7 @@ public final class BrewedRations extends PairAbility<BrewedRations.Config> {
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
   public void on(PrepareItemCraftEvent e) {
-    if (!RECIPE.equals(e.recipeKey())) {
+    if (!isRation(e.recipeKey())) {
       return;
     }
     int level = getActiveLevel(e.player());
@@ -77,7 +86,7 @@ public final class BrewedRations extends PairAbility<BrewedRations.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(CraftItemEvent e) {
-    if (!RECIPE.equals(e.recipeKey()) || rations(e.matrix(), 1) == null) {
+    if (!isRation(e.recipeKey()) || rations(e.matrix(), 1) == null) {
       return;
     }
     if (!Refunds.takes(e) || Refunds.batch(e) || !fire(e.player(), null, e.player().location(), false, e)) {

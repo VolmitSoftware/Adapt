@@ -9,7 +9,7 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.List;
 
 public final class BlockingPreferences {
-  static final PlayerPreference<CommonPreferences.Toggle> SNEAK = CommonPreferences.toggle("require-sneak", key("require_sneak"), CommonPreferences.Toggle.OFF);
+  public static final PlayerPreference<CommonPreferences.Toggle> SNEAK = CommonPreferences.toggle("require-sneak", key("require_sneak"), CommonPreferences.Toggle.OFF);
   static final PlayerPreference<CommonPreferences.Toggle> SNEAK_STANCE = CommonPreferences.toggle("sneak-stance", key("sneak_stance"));
   public static final PlayerPreference<CommonPreferences.Toggle> PLAYERS = CommonPreferences.toggle("player-targets", key("player_targets"));
   static final PlayerPreference<CommonPreferences.Toggle> PASSIVE = CommonPreferences.toggle("ignore-passive", key("ignore_passive"), CommonPreferences.Toggle.OFF);

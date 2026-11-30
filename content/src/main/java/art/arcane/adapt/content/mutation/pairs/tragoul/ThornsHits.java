@@ -77,6 +77,7 @@ final class ThornsHits {
         return;
       }
       double before = target.health();
+      target.setNoDamageTicks(0);
       AbilityDamage.deal(target, damage, player);
       double drained = Math.max(0D, before - (target.isDead() ? 0D : target.health()));
       if (drained > 0D) {
@@ -94,7 +95,11 @@ final class ThornsHits {
     player.setHealth(Math.min(max, player.health() + amount));
   }
 
-  /** Deals {@code damage} to {@code target} in the player's name on the target's thread, when it may be hurt. */
+  /**
+   * Deals {@code damage} to {@code target} in the player's name on the target's thread, when it may be hurt. The
+   * target's hurt cooldown is cleared first: the Thorns reflection it answers has just started it, and a smaller hit
+   * inside it would be lost.
+   */
   static void strike(Adaptation<?> owner, PlayerRef player, LivingRef target, double damage) {
     if (!(damage > 0D)) {
       return;
@@ -102,6 +107,7 @@ final class ThornsHits {
     AdaptApi.scheduler().runEntity(target, () -> {
       if (target.isValid() && !target.isDead() && AdaptationDamageTargets.allows(target, false)
           && owner.canDamageTarget(player, target)) {
+        target.setNoDamageTicks(0);
         AbilityDamage.deal(target, damage, player);
       }
     });

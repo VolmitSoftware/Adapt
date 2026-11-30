@@ -4,7 +4,6 @@ import art.arcane.adapt.AdaptEnvironment;
 import art.arcane.adapt.AdaptConfig;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -30,31 +29,10 @@ import java.util.function.Supplier;
 
 public class SQLManager {
 
-  private static final String TABLE_NAME = "ADAPT_DATA";
-  private static final String FENCE_TABLE_NAME = "ADAPT_DATA_FENCE";
-  private static final String ZERO_OWNER_TOKEN = "00000000-0000-0000-0000-000000000000";
-  private static final String CREATE_TABLE_QUERY = "CREATE TABLE IF NOT EXISTS " + TABLE_NAME
-      + " (UUID CHAR(36) NOT NULL UNIQUE, DATA MEDIUMTEXT NOT NULL) ENGINE=InnoDB";
-  private static final String CREATE_FENCE_TABLE_QUERY = "CREATE TABLE IF NOT EXISTS " + FENCE_TABLE_NAME
-      + " (UUID CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,"
-      + " OWNER_TOKEN CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,"
-      + " FENCE_EPOCH BIGINT NOT NULL, COMMITTED_SEQUENCE BIGINT NOT NULL,"
-      + " OWNER_ADOPTED BOOLEAN NOT NULL,"
-      + " ADOPT_FROM_TOKEN CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,"
-      + " ADOPT_FROM_EPOCH BIGINT NULL) ENGINE=InnoDB";
-  private static final String VALIDATE_TABLE_ENGINES_QUERY =
-      "SELECT TABLE_NAME, ENGINE FROM information_schema.TABLES"
-          + " WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('"
-          + TABLE_NAME + "', '" + FENCE_TABLE_NAME + "')";
-  private static final String UPDATE_QUERY = "INSERT INTO " + TABLE_NAME
-      + " (UUID, DATA) VALUES(?, ?) ON DUPLICATE KEY UPDATE DATA=?";
+  private static final String TABLE_NAME = SqlDialect.TABLE_NAME;
+  private static final String FENCE_TABLE_NAME = SqlDialect.FENCE_TABLE_NAME;
   private static final String FETCH_QUERY = "SELECT DATA FROM " + TABLE_NAME + " WHERE UUID=?";
   private static final String DELETE_QUERY = "DELETE FROM " + TABLE_NAME + " WHERE UUID=?";
-  private static final String ENSURE_FENCE_QUERY = "INSERT INTO " + FENCE_TABLE_NAME
-      + " (UUID, OWNER_TOKEN, FENCE_EPOCH, COMMITTED_SEQUENCE, OWNER_ADOPTED,"
-      + " ADOPT_FROM_TOKEN, ADOPT_FROM_EPOCH)"
-      + " VALUES(?, '" + ZERO_OWNER_TOKEN + "', 0, 0, TRUE, NULL, NULL)"
-      + " ON DUPLICATE KEY UPDATE UUID=VALUES(UUID)";
   private static final String UPDATE_CLAIM_QUERY = "UPDATE " + FENCE_TABLE_NAME
       + " SET OWNER_TOKEN=?, FENCE_EPOCH=?, OWNER_ADOPTED=FALSE,"
       + " ADOPT_FROM_TOKEN=?, ADOPT_FROM_EPOCH=?"
@@ -81,6 +59,7 @@ public class SQLManager {
   private final LongSupplier nanoTime;
   private final Supplier<UUID> tokenSupplier;
   private final ClaimScheduler claimScheduler;
+  private final SqlDialect dialect;
   private final Object claimLock = new Object();
   private final Map<UUID, ClaimGroup> pendingClaims = new LinkedHashMap<>();
   private final Map<UUID, ClaimGroup> inFlightClaims = new HashMap<>();
@@ -106,6 +85,7 @@ public class SQLManager {
     nanoTime = required.nanoTime();
     tokenSupplier = required.tokenSupplier();
     claimScheduler = required.claimScheduler();
+    dialect = SqlDialect.of(AdaptConfig.get().getSql().getType());
   }
 
   public synchronized boolean establishConnection() {
@@ -118,11 +98,7 @@ public class SQLManager {
 
     AdaptConfig config = AdaptConfig.get();
     try {
-      connection = DriverManager.getConnection(
-          assembleUrl(config),
-          config.getSql().getUsername(),
-          config.getSql().getPassword()
-      );
+      connection = dialect.open(config);
       int verifySeconds = clampValidationSeconds(config.getSql().getSecondsCheckverify());
       if (!connection.isValid(verifySeconds)) {
         throw new SQLException("Connection timed out");
@@ -149,29 +125,9 @@ public class SQLManager {
   private void setupDatabase() throws SQLException {
     try (Statement statement = connection.createStatement()) {
       statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-      statement.executeUpdate(CREATE_TABLE_QUERY);
-      statement.executeUpdate(CREATE_FENCE_TABLE_QUERY);
-      validateTableEngines(statement);
-    }
-  }
-
-  private void validateTableEngines(Statement statement) throws SQLException {
-    Set<String> transactionalTables = new HashSet<>();
-    try (ResultSet tables = statement.executeQuery(VALIDATE_TABLE_ENGINES_QUERY)) {
-      while (tables.next()) {
-        String tableName = tables.getString("TABLE_NAME");
-        String engine = tables.getString("ENGINE");
-        if ("InnoDB".equalsIgnoreCase(engine)) {
-          transactionalTables.add(tableName);
-        }
-      }
-    }
-    if (!transactionalTables.contains(TABLE_NAME)
-        || !transactionalTables.contains(FENCE_TABLE_NAME)) {
-      throw new SQLException("Adapt SQL fencing requires InnoDB for ADAPT_DATA and"
-          + " ADAPT_DATA_FENCE. Stop the server, back up the database, run"
-          + " `ALTER TABLE ADAPT_DATA ENGINE=InnoDB;` and"
-          + " `ALTER TABLE ADAPT_DATA_FENCE ENGINE=InnoDB;`, then restart Adapt.");
+      statement.executeUpdate(dialect.createDataTable());
+      statement.executeUpdate(dialect.createFenceTable());
+      dialect.verifyTables(statement);
     }
   }
 
@@ -489,7 +445,7 @@ public class SQLManager {
       List<IndexedFencedUpdate> winners = classifyFencedUpdates(
           indexedUpdates, states, committedData, classified);
       if (!winners.isEmpty()) {
-        try (PreparedStatement dataStatement = prepare(transactionConnection, UPDATE_QUERY);
+        try (PreparedStatement dataStatement = prepare(transactionConnection, dialect.upsertData());
              PreparedStatement sequenceStatement = prepare(
                  transactionConnection, UPDATE_COMMITTED_SEQUENCE_QUERY)) {
           for (IndexedFencedUpdate winner : winners) {
@@ -638,7 +594,7 @@ public class SQLManager {
 
   private void ensureFenceRows(Connection transactionConnection, List<UUID> sortedIds)
       throws SQLException {
-    try (PreparedStatement statement = prepare(transactionConnection, ENSURE_FENCE_QUERY)) {
+    try (PreparedStatement statement = prepare(transactionConnection, dialect.ensureFence())) {
       for (UUID uuid : sortedIds) {
         statement.setString(1, uuid.toString());
         statement.addBatch();
@@ -655,7 +611,7 @@ public class SQLManager {
     List<UUID> sortedIds = ids.stream().distinct().sorted(UUID_COMPARATOR).toList();
     String query = "SELECT UUID, OWNER_TOKEN, FENCE_EPOCH, COMMITTED_SEQUENCE,"
         + " OWNER_ADOPTED, ADOPT_FROM_TOKEN, ADOPT_FROM_EPOCH FROM " + FENCE_TABLE_NAME
-        + " WHERE UUID IN (" + placeholders(sortedIds.size()) + ") ORDER BY UUID FOR UPDATE";
+        + " WHERE UUID IN (" + placeholders(sortedIds.size()) + ") ORDER BY UUID" + dialect.lockClause();
     Map<UUID, FenceState> states = new LinkedHashMap<>();
     try (PreparedStatement statement = prepare(transactionConnection, query)) {
       bindUuids(statement, sortedIds);
@@ -703,7 +659,7 @@ public class SQLManager {
 
   private void upsertData(Connection transactionConnection, UUID uuid, String data)
       throws SQLException {
-    try (PreparedStatement statement = prepare(transactionConnection, UPDATE_QUERY)) {
+    try (PreparedStatement statement = prepare(transactionConnection, dialect.upsertData())) {
       bindDataUpdate(statement, uuid, data);
       statement.executeUpdate();
     }
@@ -982,19 +938,6 @@ public class SQLManager {
     AdaptEnvironment.error("\t" + error.getClass().getSimpleName()
         + (error.getMessage() != null ? ": " + error.getMessage() : ""));
     AdaptEnvironment.error(error);
-  }
-
-  String assembleUrl(AdaptConfig config) {
-    long connectTimeout = clampJdbcTimeout(config.getSql().getConnectionTimeout());
-    long socketTimeout = clampJdbcTimeout(saturatingDouble(connectTimeout));
-    return String.format(
-        "jdbc:mysql://%s:%d/%s?connectTimeout=%d&socketTimeout=%d&rewriteBatchedStatements=true",
-        config.getSql().getHost(),
-        config.getSql().getPort(),
-        config.getSql().getDatabase(),
-        connectTimeout,
-        socketTimeout
-    );
   }
 
   @FunctionalInterface

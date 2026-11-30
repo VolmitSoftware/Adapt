@@ -32,7 +32,16 @@ public final class TemplateCopy extends PairAbility<TemplateCopy.Config> {
     super(slot, Config.class, PAPER);
     ItemRef paper = AdaptApi.platform().host().items().create(PAPER, 1);
     Ingredient template = new Ingredient.Matching(PAPER, paper, (ItemRef item) -> shape(item) != null);
-    registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(template, Ingredient.of(PAPER)), paper));
+    registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(template, new Ingredient.Matching(PAPER, paper, TemplateCopy::blank)), paper));
+  }
+
+  /**
+   * Plain paper, matched rather than listed by type: Paper's shapeless matching sets aside every stack of an item type
+   * once one stack of it fills a matched slot, so a listed plain paper beside the matched template never matched.
+   */
+  static boolean blank(ItemRef item) {
+    MasonsTemplate tool = MasonsTemplate.find();
+    return tool == null || tool.read(item).isEmpty();
   }
 
   @Override

@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.discovery;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LastDamage;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -13,13 +14,26 @@ public final class SpeciesNotes {
   private SpeciesNotes() {
   }
 
-  /** The player credited with a kill Field Notes counts, or null for player victims, golem kills and kills with no player. */
+  /**
+   * The player credited with a kill Field Notes counts, or null for player victims, golem and pet kills and kills with
+   * no player.
+   */
   public static PlayerRef notedKiller(LivingRef victim) {
     PlayerRef killer = victim.killer();
-    if (killer == null || victim instanceof PlayerRef || GolemKillCredit.isGolemKill(victim)) {
+    if (killer == null || victim instanceof PlayerRef || GolemKillCredit.isGolemKill(victim) || petKill(victim)) {
       return null;
     }
     return killer;
+  }
+
+  /** Whether a tamed pet dealt the killing blow; the platform credits those kills to the pet's owner. */
+  public static boolean petKill(LivingRef victim) {
+    LastDamage last = victim.lastDamage();
+    EntityRef damager = last == null ? null : last.damager();
+    if (damager instanceof ProjectileRef projectile) {
+      damager = projectile.shooter();
+    }
+    return damager != null && !(damager instanceof PlayerRef) && damager.tameOwner() != null;
   }
 
   public static PlayerRef attacker(EntityRef damager) {

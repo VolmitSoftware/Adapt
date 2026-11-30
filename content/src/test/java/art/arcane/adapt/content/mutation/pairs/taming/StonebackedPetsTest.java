@@ -42,8 +42,23 @@ class StonebackedPetsTest {
     wolf.setHealth(10D);
 
     pets.bite(pets.enemy("zombie", 3.5D, 0.5D), wolf, 2D);
+    pets.bench.advance(3);
 
     assertThat(wolf.health()).isGreaterThan(10D);
+  }
+
+  @Test
+  void aPetHitFromFullHealthHealsOnceTheHitHasLanded() {
+    pets.learn(3);
+    pets.upgrade("taming", Alpha.class, 1);
+    pets.bench.world.set(new BlockPos(1, 60, 0), FakeBlockState.of("stone"));
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+
+    pets.bite(pets.enemy("zombie", 3.5D, 0.5D), wolf, 8D);
+    wolf.setHealth(12D);
+    pets.bench.advance(3);
+
+    assertThat(wolf.health()).isGreaterThan(12D);
   }
 
   @Test
@@ -68,6 +83,7 @@ class StonebackedPetsTest {
     wolf.setHealth(10D);
 
     pets.bite(pets.enemy("zombie", 3.5D, 0.5D), wolf, 2D);
+    pets.bench.advance(3);
 
     assertThat(wolf.health()).isEqualTo(10D);
   }

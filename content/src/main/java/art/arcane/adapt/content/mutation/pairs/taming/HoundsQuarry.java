@@ -68,12 +68,12 @@ public final class HoundsQuarry extends PairAbility<HoundsQuarry.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDeathEvent e) {
-    if (e.platformCancelled() || e.killer() != null || e.entity() instanceof PlayerRef) {
+    if (e.platformCancelled() || e.entity() instanceof PlayerRef) {
       return;
     }
     LivingRef pet = PetEvents.killer(e);
     PlayerRef owner = PetEvents.owner(pet);
-    if (owner == null || getActiveLevel(owner) <= 0 || trail(owner) == null) {
+    if (owner == null || !PetEvents.petKill(e, owner) || getActiveLevel(owner) <= 0 || trail(owner) == null) {
       return;
     }
     fire(owner, e.entity(), e.entity().location(), Mutations.farmed(owner, e.entity()), e);

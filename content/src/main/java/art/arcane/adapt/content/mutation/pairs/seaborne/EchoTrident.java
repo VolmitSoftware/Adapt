@@ -65,6 +65,7 @@ public final class EchoTrident extends PairAbility<EchoTrident.Config> {
     if (!player.isOnline() || target.isDead() || !target.isValid()) {
       return;
     }
+    target.setNoDamageTicks(0);
     AbilityDamage.deal(target, damage, player);
     fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .particle(Particles.END_ROD, 8, 0D, 0D, 0D, 0.3D, 0.02D)

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -9,6 +10,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -21,7 +23,9 @@ import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Ranged leading Taming, second ability: arrows loosed while your own horse gallops take some of its speed and hit
@@ -31,9 +35,47 @@ public final class HorseArcher extends PairAbility<HorseArcher.Config> {
   private static final Set<Id> MOUNTS = Set.of(Id.minecraft("horse"), Id.minecraft("donkey"), Id.minecraft("mule"),
       Id.minecraft("skeleton_horse"), Id.minecraft("zombie_horse"), Id.minecraft("camel"));
   private static final ProjectileMemo<Double> BONUS = ProjectileMemo.create();
+  private static final long STALE_SAMPLE_TICKS = 20L;
+  private final Map<UUID, Sample> samples = playerState();
 
   public HorseArcher(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("saddle"));
+    setInterval(100);
+  }
+
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
+  }
+
+  @Override
+  public void onTick() {
+    for (PlayerProfile profile : learnedCandidates(System.currentTimeMillis())) {
+      PlayerRef player = profile.player();
+      if (player != null) {
+        AdaptApi.scheduler().runEntity(player, () -> sample(player));
+      }
+    }
+  }
+
+  /**
+   * Records where the player's mount stands. A player-steered mount moves on the client, so its server velocity
+   * stays near zero; its speed is read from how far it moved between samples instead.
+   */
+  void sample(PlayerRef player) {
+    EntityRef mount = player.vehicle();
+    if (mount == null || !MOUNTS.contains(mount.type()) || getActiveLevel(player) <= 0) {
+      samples.remove(player.uuid());
+      return;
+    }
+    long tick = AdaptApi.clock().tick();
+    Vec3 position = mount.location().position();
+    Sample last = samples.get(player.uuid());
+    Vec3 velocity = Vec3.ZERO;
+    if (last != null && last.mount().equals(mount.uuid())) {
+      velocity = tick > last.tick() ? position.subtract(last.position()).multiply(1D / (tick - last.tick())) : last.velocity();
+    }
+    samples.put(player.uuid(), new Sample(mount.uuid(), position, tick, velocity));
   }
 
   @Override
@@ -49,7 +91,7 @@ public final class HorseArcher extends PairAbility<HorseArcher.Config> {
     }
     EntityRef mount = player.vehicle();
     if (mount == null || !MOUNTS.contains(mount.type()) || !player.uuid().equals(mount.tameOwner())
-        || horizontal(mount.velocity()) < getConfig().gallopSpeed) {
+        || horizontal(ride(player, mount)) < getConfig().gallopSpeed) {
       return;
     }
     fire(player, null, player.location(), false, e);
@@ -70,7 +112,7 @@ public final class HorseArcher extends PairAbility<HorseArcher.Config> {
     if (shot == null || mount == null) {
       return Outcome.MISSED;
     }
-    Vec3 ride = mount.velocity();
+    Vec3 ride = ride(use.player(), mount);
     double share = Math.min(1D, horizontal(ride) / Math.max(0.01D, getConfig().fullSpeed));
     BONUS.set(ArrowShots.arrow(shot), share * byLevel(getConfig().maxBonusByLevel, use.level()));
     ArrowShots.arrow(shot).setVelocity(ArrowShots.arrow(shot).velocity().add(ride.withY(0D).multiply(getConfig().carriedSpeed)));
@@ -78,8 +120,30 @@ public final class HorseArcher extends PairAbility<HorseArcher.Config> {
     return Outcome.INSTANT;
   }
 
+  /** The faster of the mount's server velocity and its sampled speed over the ground. */
+  private Vec3 ride(PlayerRef player, EntityRef mount) {
+    Vec3 server = mount.velocity();
+    Sample sample = samples.get(player.uuid());
+    if (sample == null || !sample.mount().equals(mount.uuid())) {
+      return server;
+    }
+    long elapsed = AdaptApi.clock().tick() - sample.tick();
+    Vec3 sampled;
+    if (elapsed > STALE_SAMPLE_TICKS) {
+      sampled = Vec3.ZERO;
+    } else if (elapsed <= 0L) {
+      sampled = sample.velocity();
+    } else {
+      sampled = mount.location().position().subtract(sample.position()).multiply(1D / elapsed);
+    }
+    return horizontal(sampled) > horizontal(server) ? sampled : server;
+  }
+
   private static double horizontal(Vec3 v) {
     return Math.sqrt((v.x() * v.x()) + (v.z() * v.z()));
+  }
+
+  private record Sample(UUID mount, Vec3 position, long tick, Vec3 velocity) {
   }
 
   @ConfigDescription("Arrows loosed while your own horse gallops take some of its speed and hit harder the faster you ride.")

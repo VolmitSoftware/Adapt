@@ -380,6 +380,37 @@ class BukkitTranslationsTest {
     assertThat(event.isCancelled()).isTrue();
   }
 
+  @Test
+  void aPlayerTurningASuspiciousBlockPlainPostsTheBrush() {
+    when(block.getType()).thenReturn(Material.SUSPICIOUS_SAND);
+    org.bukkit.block.data.BlockData sand = mock(org.bukkit.block.data.BlockData.class);
+    when(sand.getMaterial()).thenReturn(Material.SAND);
+    org.bukkit.event.entity.EntityChangeBlockEvent event = new org.bukkit.event.entity.EntityChangeBlockEvent(player, block, sand);
+    List<art.arcane.adapt.platform.event.block.BlockBrushEvent> seen = new ArrayList<>();
+    bus.register(this, art.arcane.adapt.platform.event.block.BlockBrushEvent.class, EventPriority.HIGHEST, core -> {
+      seen.add(core);
+      core.setCancelled(true);
+    });
+
+    assertThat(BlockGapTranslations.CHANGE_BLOCK.target(event))
+        .isEqualTo(art.arcane.adapt.platform.event.block.BlockBrushEvent.class);
+    BlockGapTranslations.CHANGE_BLOCK.bridge(event, core -> bus.post(core, EventPriority.HIGHEST));
+
+    assertThat(seen).hasSize(1);
+    assertThat(seen.getFirst().player()).isSameAs(refs.wrap(player, PlayerRef.class));
+    assertThat(event.isCancelled()).isTrue();
+  }
+
+  @Test
+  void aMobChangingASuspiciousBlockIsNoBrush() {
+    when(block.getType()).thenReturn(Material.SUSPICIOUS_GRAVEL);
+    org.bukkit.block.data.BlockData gravel = mock(org.bukkit.block.data.BlockData.class);
+    when(gravel.getMaterial()).thenReturn(Material.GRAVEL);
+
+    assertThat(BlockGapTranslations.CHANGE_BLOCK.target(new org.bukkit.event.entity.EntityChangeBlockEvent(
+        mock(org.bukkit.entity.Zombie.class), block, gravel))).isEqualTo(art.arcane.adapt.platform.event.entity.EntityChangeBlockEvent.class);
+  }
+
   @SuppressWarnings("unchecked")
   private <B extends Event> void bridgeUnchecked(Translation<B> translation, Event event) {
     translation.bridge((B) event, core -> bus.post(core, EventPriority.HIGHEST));

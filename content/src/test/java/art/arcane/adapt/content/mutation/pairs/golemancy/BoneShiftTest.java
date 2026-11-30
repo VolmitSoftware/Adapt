@@ -4,9 +4,11 @@ import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.golem.GolemBody;
+import art.arcane.adapt.content.mutation.pairs.BridgedPost;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Box;
@@ -42,6 +44,21 @@ class BoneShiftTest extends GolemAbilityTest {
     GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 4.5D, 0.5D);
 
     fall(golem);
+
+    assertThat(skeletons()).isEqualTo(1);
+  }
+
+  @Test
+  void aGolemTheRegistryRetiresAtHighestStillLeavesAServant() {
+    learn(1);
+    rig.learn("tragoul", TragoulSkeletalServant.class, 1);
+    GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 4.5D, 0.5D);
+    bench.adapt.bus().register(this, EntityDeathEvent.class, EventPriority.HIGHEST,
+        (EntityDeathEvent e) -> rig.retire(golem));
+
+    BridgedPost.post(bench.adapt.bus(),
+        () -> new EntityDeathEvent(golem.mob(), null, null, null, DamageCause.ENTITY_ATTACK, List.of(), 0));
+    bench.advance(2);
 
     assertThat(skeletons()).isEqualTo(1);
   }

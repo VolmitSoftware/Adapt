@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
+import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -64,6 +65,23 @@ class BreachBashTest {
     strike();
 
     assertThat(stoneLeft()).isZero();
+  }
+
+  @Test
+  void crouchingOutOfTheSprintBeforeTheJumpStillBreaches() {
+    shield.ability(AbilitySlot.SECOND, 1, BreachBash.class);
+    wall();
+    shield.shield();
+    shield.bench.player.setSprinting(true);
+    shield.bench.adapt.post(new PlayerToggleSprintEvent(shield.bench.player, true));
+    shield.bench.player.setSprinting(false);
+    shield.bench.player.setSneaking(true);
+    shield.bench.player.setOnGround(false);
+    shield.bench.player.setFallDistance(1F);
+
+    strike();
+
+    assertThat(stoneLeft()).isEqualTo(7);
   }
 
   @Test

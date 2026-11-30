@@ -8,9 +8,13 @@ import art.arcane.adapt.content.adaptation.kinetics.upgraded.Comet;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
+import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -22,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -101,9 +106,11 @@ class CraftingPairsTest {
   void forgedFootingSteadiesYouInArmorYouCrafted() {
     ForgedFooting ability = k.learn(AbilitySlot.THIRD, 1, ForgedFooting.class);
     k.holdMace();
-    FakeItem chest = new FakeItem(CHESTPLATE, 1);
-    k.bench.adapt.post(new ItemCraftedEvent(k.bench.player, chest, CHESTPLATE));
-    k.bench.player.inventory().setArmor(EquipmentSlot.CHEST, chest);
+    CraftItemEvent craft = k.bench.adapt.post(new CraftItemEvent(k.bench.player, InventoryKind.WORKBENCH, 0, 0,
+        ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1, new FakeItem(CHESTPLATE, 1), FakeItem.empty(), CHESTPLATE,
+        CraftItemEvent.RecipeKind.SHAPED, List.of()));
+    k.bench.adapt.post(new ItemCraftedEvent(k.bench.player, new FakeItem(CHESTPLATE, 1), CHESTPLATE));
+    k.bench.player.inventory().setArmor(EquipmentSlot.CHEST, craft.currentItem());
 
     move();
 

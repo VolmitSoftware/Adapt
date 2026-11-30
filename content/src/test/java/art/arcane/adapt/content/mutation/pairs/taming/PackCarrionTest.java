@@ -45,6 +45,18 @@ class PackCarrionTest {
   }
 
   @Test
+  void aPetKillCreditedToYouStillBlasts() {
+    pets.learn(1);
+    pets.upgrade("tragoul", PlagueNova.class, 1);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    PetMob near = pets.enemy("zombie", 4.5D, 0.5D);
+
+    pets.ownerCreditedKill(pets.enemy("zombie", 3.5D, 0.5D), wolf);
+
+    assertThat(near.health()).isLessThan(20D);
+  }
+
+  @Test
   void withoutCorpseExplosionNothingBlasts() {
     pets.learn(3);
     PetMob wolf = pets.wolf(1.5D, 0.5D);

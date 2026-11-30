@@ -42,7 +42,7 @@ public final class StormCharge extends PairAbility<StormCharge.Config> {
     statLore(v, Format.duration(byLevel(getConfig().overdriveTicksByLevel, level) * 50L, 0), 3);
   }
 
-  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  @Handle(priority = EventPriority.LOWEST, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     storms.hit(e);
   }

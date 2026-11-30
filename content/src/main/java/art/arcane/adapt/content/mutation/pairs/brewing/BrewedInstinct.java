@@ -70,11 +70,11 @@ public final class BrewedInstinct extends PairAbility<BrewedInstinct.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    EffectInstance longer = Brews.stretched(effect, 1D + byLevel(getConfig().longerByLevel, use.level()));
+    int ticks = Brews.stretched(effect, 1D + byLevel(getConfig().longerByLevel, use.level())).durationTicks();
     AdaptApi.scheduler().runEntity(player, () -> {
       EffectInstance current = player.effect(effect.type());
-      if (current != null && current.amplifier() == effect.amplifier() && current.durationTicks() <= effect.durationTicks()) {
-        player.addEffect(longer);
+      if (current != null && current.amplifier() == effect.amplifier() && current.durationTicks() < ticks) {
+        player.addEffect(Brews.withDuration(current, ticks));
       }
     }, 1L);
     return Outcome.INSTANT;

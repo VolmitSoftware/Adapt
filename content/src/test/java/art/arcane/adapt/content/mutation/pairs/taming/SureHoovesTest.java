@@ -1,8 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillAgility;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityChangeBlockEvent;
+import art.arcane.adapt.platform.event.player.PlayerInput;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.util.common.math.PlayerInputPort;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeBlockState;
@@ -30,6 +35,32 @@ class SureHoovesTest {
   @AfterEach
   void stop() {
     pets.close();
+    AdaptPorts.uninstall(PlayerInputPort.class);
+  }
+
+  @Test
+  void aRiddenMountHeldAtAFenceHopsItWhileTheRiderPressesForward() {
+    pets.learn(1);
+    PetMob horse = ride("horse");
+    horse.setOnGround(true);
+    pets.player.moveTo(new Loc(pets.bench.world, 0.5D, 62D, 0.5D, -90F, 0F));
+    AdaptPorts.install(PlayerInputPort.class, (PlayerRef rider) -> new PlayerInput(true, false, false, false, false, false, false));
+    pets.bench.world.set(new BlockPos(1, 61, 0), FakeBlockState.of("oak_fence"));
+
+    assertThat(pets.handler(SureHooves.class).vault(pets.player, horse, 1)).isTrue();
+    assertThat(horse.velocity().x()).isPositive();
+  }
+
+  @Test
+  void aStillMountWithNoForwardKeyDoesNotHop() {
+    pets.learn(1);
+    PetMob horse = ride("horse");
+    horse.setOnGround(true);
+    pets.player.moveTo(new Loc(pets.bench.world, 0.5D, 62D, 0.5D, -90F, 0F));
+    AdaptPorts.install(PlayerInputPort.class, (PlayerRef rider) -> new PlayerInput(false, false, false, false, false, false, false));
+    pets.bench.world.set(new BlockPos(1, 61, 0), FakeBlockState.of("oak_fence"));
+
+    assertThat(pets.handler(SureHooves.class).vault(pets.player, horse, 1)).isFalse();
   }
 
   @Test

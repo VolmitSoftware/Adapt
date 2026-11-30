@@ -46,12 +46,12 @@ public final class PackCarrion extends PairAbility<PackCarrion.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
-    if (e.platformCancelled() || e.killer() != null) {
+    if (e.platformCancelled()) {
       return;
     }
     LivingRef pet = PetEvents.killer(e);
     PlayerRef owner = PetEvents.owner(pet);
-    if (owner == null || getActiveLevel(owner) <= 0 || novaLevel(owner) <= 0) {
+    if (owner == null || !PetEvents.petKill(e, owner) || getActiveLevel(owner) <= 0 || novaLevel(owner) <= 0) {
       return;
     }
     fire(owner, null, e.entity().location(), Mutations.farmed(owner, e.entity()), e);

@@ -28,7 +28,10 @@ final class StormWatch {
 
   private final Map<UUID, Hit> hits = new LinkedHashMap<>();
 
-  /** Remembers {@code e} when it is a hit Storm Strike could strike; call it from a HIGH or MONITOR handler. */
+  /**
+   * Remembers {@code e} when it is a hit Storm Strike could strike. Call it from a LOWEST handler: Storm Strike raises
+   * its lightning inside its own HIGHEST handler, so a later record would miss its bolt.
+   */
   synchronized void hit(EntityDamageByEntityEvent e) {
     PlayerRef attacker = attacker(e);
     if (attacker == null || !(e.entity() instanceof LivingRef target) || !SeaborneKit.wet(attacker)

@@ -12,6 +12,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.BlockingBulwarkBash;
+import art.arcane.adapt.content.adaptation.blocking.BlockingPreferences;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -20,18 +22,25 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Blocking leading Pickaxe, second ability: a Bulwark Bash into a stone wall instead of a creature breaks a face of
  * stone ahead of you, as Tunnel Bore does, and the stone goes to your inventory.
  */
 public final class BreachBash extends PairAbility<BreachBash.Config> {
+  private final Map<UUID, Long> sprintedAt = new ConcurrentHashMap<>();
+
   public BreachBash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_pickaxe"));
   }
@@ -48,15 +57,48 @@ public final class BreachBash extends PairAbility<BreachBash.Config> {
   }
 
   @Handle(priority = EventPriority.MONITOR)
+  public void sprint(PlayerToggleSprintEvent e) {
+    if (e.isSprinting() && getActiveLevel(e.player()) > 0) {
+      sprintedAt.put(e.player().uuid(), System.currentTimeMillis());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void left(PlayerQuitEvent e) {
+    sprintedAt.remove(e.player().uuid());
+  }
+
+  /**
+   * Bulwark Bash's rule: sprinting now or a moment ago (the client drops sprint on crouch), and sneaking only when the
+   * player's Bulwark Bash asks for it.
+   */
+  @Handle(priority = EventPriority.MONITOR)
   public void struck(PlayerInteractEvent e) {
     PlayerRef p = e.player();
     BlockRef block = e.clickedBlock();
     if (e.action() != InteractAction.LEFT_CLICK_BLOCK || block == null || !PickaxeBore.STONE.contains(block.type())
         || !BlockingShields.SHIELD.equals(p.inventory().offHand().type()) || p.hasCooldown(BlockingShields.SHIELD)
-        || !p.isSneaking() || !p.isSprinting() || p.isOnGround() || p.fallDistance() <= 0.08F || getActiveLevel(p) <= 0) {
+        || !sneakingAsAsked(p) || !recentlySprinting(p) || p.isOnGround() || p.fallDistance() <= 0.08F
+        || getActiveLevel(p) <= 0) {
       return;
     }
     fire(p, null, block.location(), Mutations.farmed(block), e);
+  }
+
+  private boolean recentlySprinting(PlayerRef p) {
+    Long at = sprintedAt.get(p.uuid());
+    return p.isSprinting() || (at != null && System.currentTimeMillis() - at <= getConfig().recentSprintMillis);
+  }
+
+  private static boolean sneakingAsAsked(PlayerRef p) {
+    BlockingBulwarkBash bash = PairAbility.owned(BlockingBulwarkBash.ID, BlockingBulwarkBash.class);
+    return p.isSneaking() || bash == null || !bash.preferenceEnabled(p, BlockingPreferences.SNEAK);
+  }
+
+  @Override
+  public void unregister() {
+    sprintedAt.clear();
+    super.unregister();
   }
 
   @Override
@@ -106,5 +148,7 @@ public final class BreachBash extends PairAbility<BreachBash.Config> {
     int[] faceHeightByLevel = {2, 2, 3};
     @ConfigDoc(value = "Ticks the shield waits after a breach, as after a Bulwark Bash.", impact = "Higher values breach less often.")
     int shieldCooldownTicks = 160;
+    @ConfigDoc(value = "How long after sprinting a breach still counts as a sprinting one, in milliseconds.", impact = "Higher values forgive crouching out of the sprint for longer.")
+    long recentSprintMillis = 900L;
   }
 }

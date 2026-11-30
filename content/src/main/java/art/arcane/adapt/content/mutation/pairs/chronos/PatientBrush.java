@@ -18,6 +18,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
@@ -28,6 +30,7 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class PatientBrush extends PairAbility<PatientBrush.Config> {
   private static final long FIND_WINDOW_MILLIS = 500L;
+  private static final double FIND_REACH = 1.5D;
   private final Map<Loc, Brushed> brushed = new ConcurrentHashMap<>();
 
   public PatientBrush(MutationSlot slot) {
@@ -62,7 +65,7 @@ public final class PatientBrush extends PairAbility<PatientBrush.Config> {
     if (brushed.isEmpty() || e.isCancelled()) {
       return;
     }
-    Brushed brush = brushed.remove(key(e.location()));
+    Brushed brush = takeNear(e.location());
     if (brush != null && System.currentTimeMillis() - brush.at() <= FIND_WINDOW_MILLIS && brush.player().isOnline()) {
       fire(brush.player(), null, e.location(), false, e.item());
     }
@@ -78,6 +81,18 @@ public final class PatientBrush extends PairAbility<PatientBrush.Config> {
     Loc at = find.location();
     at.world().dropItem(at.position(), find.item().copy());
     return Outcome.INSTANT;
+  }
+
+  /** The brush whose block the find spawned beside: vanilla drops it on the brushed face, one block out. */
+  private @Nullable Brushed takeNear(Loc spawned) {
+    for (Map.Entry<Loc, Brushed> entry : brushed.entrySet()) {
+      Loc block = entry.getKey();
+      if (block.sameWorld(spawned) && block.add(0.5D, 0.5D, 0.5D).distanceSquared(spawned) <= FIND_REACH * FIND_REACH
+          && brushed.remove(block, entry.getValue())) {
+        return entry.getValue();
+      }
+    }
+    return null;
   }
 
   private static Loc key(Loc at) {

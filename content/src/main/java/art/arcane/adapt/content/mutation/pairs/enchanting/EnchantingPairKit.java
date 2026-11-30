@@ -6,6 +6,9 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoes;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingGrindstones;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
+import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
+import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -26,8 +29,22 @@ import java.util.function.Predicate;
 final class EnchantingPairKit {
   /** Echo of Knowledge's default charge for one enchantment level. */
   static final int ECHO_THRESHOLD = 120;
+  private static final Id INVISIBILITY = Id.minecraft("invisibility");
 
   private EnchantingPairKit() {
+  }
+
+  /**
+   * Whether Shadowmeld hides the player. With Stealth mutated Shadowmeld only runs fused into Umbral Form, whose veil
+   * (sneaking and invisible while Umbral Form is learned) never enters Shadowmeld's own meld set.
+   */
+  static boolean melded(PlayerRef player) {
+    if (StealthShadowmeld.isMelded(player)) {
+      return true;
+    }
+    UmbralForm umbral = PairAbility.owned(UmbralForm.ID, UmbralForm.class);
+    return umbral != null && umbral.isEnabled() && player.isSneaking() && player.hasEffect(INVISIBILITY)
+        && umbral.getActiveLevel(player) > 0;
   }
 
   /** An enchanted book holding at least one stored enchantment. */

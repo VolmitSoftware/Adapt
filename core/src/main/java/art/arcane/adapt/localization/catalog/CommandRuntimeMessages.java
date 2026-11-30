@@ -84,6 +84,8 @@ public final class CommandRuntimeMessages {
   public static final TextKey SKILL_RESET_UNSUPPORTED = AdaptKeys.text("command.runtime.skill_reset_unsupported", "Skill {skill} does not support config reset.");
   public static final TextKey ADAPTATION_RESET_UNSUPPORTED = AdaptKeys.text("command.runtime.adaptation_reset_unsupported", "Adaptation {adaptation} does not support config reset.");
   public static final TextKey DEFAULT_CONFIG_RELOAD_FAILED = AdaptKeys.text("command.runtime.default_config_reload_failed", "Failed to reload the default config for {target}.");
+  public static final TextKey CONFIG_RELOADED = AdaptKeys.text("command.runtime.config_reloaded", "Applied {count} changed config files.");
+  public static final TextKey CONFIG_RELOAD_FAILED = AdaptKeys.text("command.runtime.config_reload_failed", "Config reload failed: {reason}");
   public static final TextKey SKILL_RESET = AdaptKeys.text("command.runtime.skill_reset", "Reset config for skill {skill} to defaults.");
   public static final TextKey ADAPTATION_RESET = AdaptKeys.text("command.runtime.adaptation_reset", "Reset config for adaptation {adaptation} to defaults.");
   public static final TextKey CONFIGS_ARCHIVED = AdaptKeys.text("command.runtime.configs_archived", "Archived {count} config files to config-archive/{timestamp}/.");
@@ -210,6 +212,8 @@ public final class CommandRuntimeMessages {
     builder.add(SKILL_RESET_UNSUPPORTED);
     builder.add(ADAPTATION_RESET_UNSUPPORTED);
     builder.add(DEFAULT_CONFIG_RELOAD_FAILED);
+    builder.add(CONFIG_RELOADED);
+    builder.add(CONFIG_RELOAD_FAILED);
     builder.add(SKILL_RESET);
     builder.add(ADAPTATION_RESET);
     builder.add(CONFIGS_ARCHIVED);

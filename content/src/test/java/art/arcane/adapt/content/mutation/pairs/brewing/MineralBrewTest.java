@@ -8,6 +8,7 @@ import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.inventory.BrewEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -54,6 +55,22 @@ class MineralBrewTest {
     BrewEvent brew = brew(mined());
 
     assertThat(Brews.effects(brew.results().get(0))).contains(EffectInstance.of(BrewTestKit.SPEED, 10500, 0));
+  }
+
+  @Test
+  void redstoneIsMarkedBeforeAMonitorCatcherTakesIt() {
+    List<String> caught = new ArrayList<>();
+    bench.adapt.bus().register(this, BlockDropItemEvent.class, EventPriority.MONITOR, false, (BlockDropItemEvent e) -> {
+      for (ItemEntityRef drop : e.items()) {
+        caught.add(drop.item().data().get(MineralBrew.MINER));
+      }
+      e.items().clear();
+    });
+    bench.ability("brewing", "pickaxe", AbilitySlot.THIRD, 3);
+
+    mined();
+
+    assertThat(caught).containsExactly(bench.player.uuid().toString());
   }
 
   @Test

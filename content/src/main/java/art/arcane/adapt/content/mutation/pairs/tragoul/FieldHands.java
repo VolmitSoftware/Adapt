@@ -87,8 +87,8 @@ public final class FieldHands extends PairAbility<FieldHands.Config> {
         continue;
       }
       Loc at = servant.location();
-      BlockRef ground = at.world().blockAt(at).relative(0, -1, 0);
-      if (!FARMLAND.equals(ground.type())) {
+      BlockRef feet = at.world().blockAt(at);
+      if (!FARMLAND.equals(feet.type()) && !FARMLAND.equals(feet.relative(0, -1, 0).type())) {
         continue;
       }
       BlockRef crop = ripe(player, at.world(), at, reach);

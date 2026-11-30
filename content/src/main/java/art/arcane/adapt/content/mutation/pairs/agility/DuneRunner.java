@@ -49,8 +49,12 @@ public final class DuneRunner extends PairAbility<DuneRunner.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
     PlayerRef player = e.player();
+    if (!player.isSprinting()) {
+      running.remove(player.uuid());
+      return;
+    }
     long now = AgilityMoves.now();
-    if (!player.isSprinting() || !player.isOnGround()
+    if (!player.isOnGround()
         || now - sampledAt.getOrDefault(player.uuid(), Long.MIN_VALUE / 2) < getConfig().sampleTicks) {
       return;
     }

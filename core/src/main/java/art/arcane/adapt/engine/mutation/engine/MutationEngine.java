@@ -110,7 +110,7 @@ public final class MutationEngine extends TickedObject {
     if (adaptation == null || adaptation.getSignature() != signature) {
       return false;
     }
-    int level = adaptation.getActiveLevel(player);
+    int level = player.isDead() ? adaptation.getActiveDeathLevel(player) : adaptation.getActiveLevel(player);
     if (!signature.usable() || level <= 0 || !ready(player, adaptation)) {
       return false;
     }

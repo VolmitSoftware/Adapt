@@ -26,6 +26,7 @@ final class Burrows {
   private static final Id WATER = Id.minecraft("water");
   static final int SETTLE_TICKS = 40;
   static final int MAX_DEPTH = 32;
+  private static final double LOW_FLOOR = 0.5D;
 
   private Burrows() {
   }
@@ -36,9 +37,12 @@ final class Burrows {
       return (topY - bottomY) + 1;
     }
 
-    /** Whether {@code at} stands inside the shaft, its feet anywhere from the floor to the top. */
+    /**
+     * Whether {@code at} stands inside the shaft, its feet anywhere from the floor to the top. Feet on a floor lower
+     * than a full block, such as soul sand or mud, sit inside the floor block and still count.
+     */
     boolean holds(Loc at) {
-      return at.world().uid().equals(world) && at.blockX() == x && at.blockZ() == z && at.blockY() >= bottomY
+      return at.world().uid().equals(world) && at.blockX() == x && at.blockZ() == z && at.y() > bottomY - LOW_FLOOR
           && at.blockY() <= topY + 1;
     }
 

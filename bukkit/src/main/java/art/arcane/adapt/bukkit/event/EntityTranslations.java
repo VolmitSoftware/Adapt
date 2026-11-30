@@ -26,6 +26,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.common.compat.PaperApi;
 import art.arcane.adapt.util.common.compat.PaperCompat;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -317,11 +318,28 @@ final class EntityTranslations {
       core.setCancelled(cancelled);
       poster.post(core);
       cancel(event, cancelled, core);
+      if (!cancelled && core.isCancelled() && consume) {
+        refundArrow(event);
+      }
       if (core.consumeItem() != consume) {
         event.setConsumeItem(core.consumeItem());
       }
     }
   };
+
+  /** Hands back the arrow a bow already drew when a handler cancels the shot, as the mod loaders do. */
+  private static void refundArrow(org.bukkit.event.entity.EntityShootBowEvent event) {
+    ItemStack ammo = event.getConsumable();
+    if (!(event.getEntity() instanceof Player player) || ammo == null || PaperApi.isEmpty(ammo)
+        || event.getBow() == null || event.getBow().getType() != Material.BOW) {
+      return;
+    }
+    ItemStack back = ammo.clone();
+    back.setAmount(1);
+    for (ItemStack left : player.getInventory().addItem(back).values()) {
+      player.getWorld().dropItem(player.getLocation(), left);
+    }
+  }
 
   static final Translation<org.bukkit.event.entity.EntityTameEvent> TAME = new Translation<>(
       org.bukkit.event.entity.EntityTameEvent.class, List.of(EntityTameEvent.class)) {

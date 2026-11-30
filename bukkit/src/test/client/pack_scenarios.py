@@ -6,10 +6,10 @@ when the server or client lacks what it exercises. Profiles group the scenarios 
 from __future__ import annotations
 
 import hashlib
-import io
 import json
 import lzma
 import re
+import struct
 import shutil
 import subprocess
 import time
@@ -21,7 +21,7 @@ from typing import Callable
 import uiclient
 
 PLAYER: str = uiclient.PLAYER
-PACKED_RUNTIME: str = 'META-INF/volmit/runtime.jar.xz'
+PACKED_RUNTIME: str = 'META-INF/volmit/runtime.xz'
 DEFAULT_FONTS: tuple[str, ...] = ('minecraft:default', 'minecraft:uniform', 'None', 'null')
 SKILL_PAGES: tuple[str, ...] = ('herbalism', 'hunter', 'chronos', 'stealth')
 RECIPE_ADAPTATION: str = 'herbalism/cobweb'
@@ -44,6 +44,18 @@ PERMANENT: str = 'Permanent'
 MOTION_TICKS: tuple[int, ...] = (40, 100)
 MOTION_PIXELS: int = 20
 NATIVE_DIG_TICKS: int = 12
+
+
+def runtime_names(container: bytes) -> list[str]:
+    """Entry names of a VolmLib compact runtime container: magic, count, then a UTF name and an int size per entry."""
+    count: int = struct.unpack_from('>i', container, 4)[0]
+    offset: int = 8
+    names: list[str] = []
+    for _ in range(count):
+        length: int = struct.unpack_from('>H', container, offset)[0]
+        names.append(container[offset + 2:offset + 2 + length].decode('utf-8'))
+        offset += 2 + length + 4
+    return names
 
 
 class Skip(Exception):
@@ -70,8 +82,7 @@ class Features:
         with zipfile.ZipFile(jar) as archive:
             names: list[str] = archive.namelist()
             if PACKED_RUNTIME in names:
-                with zipfile.ZipFile(io.BytesIO(lzma.decompress(archive.read(PACKED_RUNTIME)))) as runtime:
-                    names += runtime.namelist()
+                names += runtime_names(lzma.decompress(archive.read(PACKED_RUNTIME)))
         return Features(adapt=any(name.startswith('art/arcane/adapt/') for name in names),
                         delivery=any(name.endswith('/pack/link/PackDelivery.class') for name in names),
                         screens=any('/adapt/pack/screen/' in name for name in names),

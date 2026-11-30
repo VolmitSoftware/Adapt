@@ -23,6 +23,8 @@ final class ServantBench {
   final SignatureBench bench;
   final TragoulSkeletalServant pack;
   final List<ServantTestRaise.ServantTestMob> raised = new ArrayList<>();
+  /** Whether servants raised by the gesture never expire, as at Skeletal Servant's top level. */
+  boolean permanent;
 
   ServantBench(SignatureBench bench) {
     this.bench = bench;
@@ -30,7 +32,7 @@ final class ServantBench {
     bench.adapt.bus().register(this, PlayerInteractEvent.class, EventPriority.NORMAL, true,
         (PlayerInteractEvent e) -> {
           if (ServantRaises.raiseGesture(e)) {
-            raised.add(ServantTestRaise.raise(pack, e.player(), e.player().location(), 600));
+            raised.add(ServantTestRaise.raise(pack, e.player(), e.player().location(), 600, permanent));
           }
         });
   }

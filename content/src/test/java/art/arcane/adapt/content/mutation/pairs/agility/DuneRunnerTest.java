@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.testkit.RecordingFx;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -48,6 +50,24 @@ class DuneRunnerTest {
   }
 
   @Test
+  void aSecondSprintOnSandLandsAgain() {
+    learn(1);
+    bench.world.set(0, SignatureBench.Y - 1, 0, "sand");
+    partRamp();
+    AgilityParents.move(bench);
+    int first = clouds();
+    bench.player.setSprinting(false);
+    AgilityParents.move(bench);
+    bench.advance(10);
+
+    partRamp();
+    AgilityParents.move(bench);
+
+    assertThat(first).isPositive();
+    assertThat(clouds()).isGreaterThan(first);
+  }
+
+  @Test
   void sprintingOnStoneAddsNothing() {
     learn(3);
     bench.world.set(0, SignatureBench.Y - 1, 0, "stone");
@@ -56,6 +76,14 @@ class DuneRunnerTest {
     AgilityParents.move(bench);
 
     assertThat(extra()).isZero();
+  }
+
+  private int clouds() {
+    int count = 0;
+    for (RecordingFx.Particle particle : bench.platform.fx().particles()) {
+      count += particle.spec().equals(Particles.CLOUD) && particle.count() == 4 ? 1 : 0;
+    }
+    return count;
   }
 
   private void partRamp() {

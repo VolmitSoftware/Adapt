@@ -45,7 +45,7 @@ public final class BookboundRunes extends PairAbility<BookboundRunes.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    if (e.isCancelled() || e.hand() != Hand.MAIN_HAND || !e.action().isRightClick() || !player.isSneaking()
+    if (e.isUseDenied() || e.hand() != Hand.MAIN_HAND || !e.action().isRightClick() || !player.isSneaking()
         || getActiveLevel(player) <= 0 || GolemItems.runeOf(player.inventory().mainHand()).isEmpty()) {
       return;
     }

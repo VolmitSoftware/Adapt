@@ -11,6 +11,8 @@ import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.MutationKit;
+import art.arcane.adapt.content.mutation.pairs.BridgedPost;
+import art.arcane.adapt.platform.event.EventPriority;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,6 +57,24 @@ class TippedRecoveryTest {
 
     assertThat(bench.count(Id.minecraft("tipped_arrow"))).isEqualTo(1);
     assertThat(bench.count(Id.minecraft("arrow"))).isZero();
+  }
+
+  @Test
+  void anArrowRecoveryHandsBackInTheSameHitStillComesBackTipped() {
+    bench.ability("brewing", "ranged", AbilitySlot.THIRD, 3);
+    TippedRecovery ability = bench.handler("brewing", "ranged", AbilitySlot.THIRD, TippedRecovery.class);
+    ability.getConfig().chanceByLevel = new double[]{1D, 1D, 1D};
+    FakeLiving zombie = MutationKit.zombie(bench.world, 4.5D, SignatureBench.Y, 0.5D);
+    BrewTestKit.splash(bench, BrewTestKit.brewed(bench.player, Potions.Type.SPLASH, "poison"), zombie.location(), zombie);
+    bench.adapt.bus().register(this, ProjectileHitEvent.class, EventPriority.NORMAL, false,
+        (ProjectileHitEvent e) -> bench.player.inventory().addItem(FakeItem.of("arrow")));
+
+    FakeProjectile arrow = new FakeProjectile(Id.minecraft("arrow"), zombie.location());
+    arrow.setShooter(bench.player);
+    BridgedPost.post(bench.adapt.bus(), () -> new ProjectileHitEvent(arrow, zombie, null, null));
+    bench.advance(3);
+
+    assertThat(bench.count(Id.minecraft("tipped_arrow"))).isEqualTo(1);
   }
 
   @Test

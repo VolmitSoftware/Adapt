@@ -20,6 +20,7 @@ import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -28,7 +29,8 @@ import java.util.UUID;
 
 /**
  * TragOul leading Architect, third ability: a servant raised while you stand on a block you placed becomes a sentinel.
- * It rises again in place with a longer lifetime and holds that spot as a guard instead of following you.
+ * It rises again in place with a longer lifetime and holds that spot as a guard instead of following you; a servant
+ * that never expires keeps its body and only takes the guard order.
  */
 public final class BoneSentinel extends ServantRaiseAbility<BoneSentinel.Config> {
   private final Map<UUID, Deque<MobRef>> sentinels = playerState();
@@ -57,19 +59,15 @@ public final class BoneSentinel extends ServantRaiseAbility<BoneSentinel.Config>
     }
     PlayerRef player = use.player();
     long expiresAt = pack.expiresAt(servant);
-    if (expiresAt == ServantPack.NEVER_EXPIRES || expiresAt <= 0L) {
+    if (expiresAt != ServantPack.NEVER_EXPIRES && expiresAt <= 0L) {
       return Outcome.MISSED;
     }
-    long remainingTicks = Math.max(20L, (expiresAt - System.currentTimeMillis()) / 50L);
-    int ticks = (int) Math.min(Integer.MAX_VALUE,
-        Math.round(remainingTicks * byLevel(getConfig().lifetimeFactorByLevel, use.level())));
     Loc anchor = servant.location();
-    MobRef sentinel = pack.raise(player, anchor, ServantRaises.servantLevel(player), ticks);
+    MobRef sentinel = expiresAt == ServantPack.NEVER_EXPIRES ? servant
+        : outlast(player, servant, anchor, expiresAt, use.level());
     if (sentinel == null) {
       return Outcome.MISSED;
     }
-    pack.surrender(servant);
-    servant.remove();
     pack.order(sentinel, ServantOrder.hold(anchor));
     Deque<MobRef> posted = sentinels.computeIfAbsent(player.uuid(), (UUID id) -> new ArrayDeque<>());
     synchronized (posted) {
@@ -84,6 +82,21 @@ public final class BoneSentinel extends ServantRaiseAbility<BoneSentinel.Config>
         .ring(Particles.WHITE_ASH, 1D, 12, 0.1D)
         .sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 0.8F, 0.7F);
     return Outcome.INSTANT;
+  }
+
+  /** Raises the sentinel again in place with the longer lifetime and retires {@code servant}, or null when it fails. */
+  private @Nullable MobRef outlast(PlayerRef player, MobRef servant, Loc anchor, long expiresAt, int level) {
+    TragoulSkeletalServant pack = ServantRaises.pack();
+    long remainingTicks = Math.max(20L, (expiresAt - System.currentTimeMillis()) / 50L);
+    int ticks = (int) Math.min(Integer.MAX_VALUE,
+        Math.round(remainingTicks * byLevel(getConfig().lifetimeFactorByLevel, level)));
+    MobRef sentinel = pack.raise(player, anchor, ServantRaises.servantLevel(player), ticks);
+    if (sentinel == null) {
+      return null;
+    }
+    pack.surrender(servant);
+    servant.remove();
+    return sentinel;
   }
 
   @ConfigDescription("A servant raised on your own build rises again as a longer lived sentinel that guards that spot.")

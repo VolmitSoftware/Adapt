@@ -55,13 +55,14 @@ public final class DroppedWeight extends PairAbility<DroppedWeight.Config> {
     }
     AdaptApi.scheduler().runEntity(target, () -> {
       if (target.isValid() && target.hasEffect(LEVITATION)) {
+        WebLift.free(target);
         if (lifted.size() > TARGET_LIMIT) {
           long now = AdaptApi.clock().tick();
           lifted.values().removeIf((Lifted mark) -> mark.untilTick() < now);
         }
         lifted.put(target.uuid(), new Lifted(player.uuid(), AdaptApi.clock().tick() + getConfig().landingTicks));
       }
-    }, 1L);
+    }, WebLift.CAGE_SPUN_TICKS);
   }
 
   @Handle(priority = EventPriority.HIGH)

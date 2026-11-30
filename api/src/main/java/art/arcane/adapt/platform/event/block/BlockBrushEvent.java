@@ -10,7 +10,7 @@ import java.util.Objects;
 
 /**
  * A player finished brushing a suspicious block, which is about to become {@link #newState()}. Mutable: cancelled.
- * Only platforms with a brush event post it (Spigot); elsewhere the brushed block's change is observed directly.
+ * Cancelling leaves the block and its find in place.
  */
 @ApiStatus.AvailableSince("1.0.0")
 public class BlockBrushEvent extends PlayerEvent {

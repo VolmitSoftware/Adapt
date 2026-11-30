@@ -52,6 +52,17 @@ class HewnSalvageTest {
   }
 
   @Test
+  void aRecipeThatTakesTheItemItselfDoesNotHideItsPlanks() {
+    craft.ability(AbilitySlot.FIRST, 3, HewnSalvage.class);
+    SalvageRecipes.addPackedAround(craft.bench.platform, "oak_boat");
+    craft.dropAhead(CraftingBench.item("oak_boat"));
+
+    craft.sneakUse(FakeItem.tool("iron_axe", 250));
+
+    assertThat(craft.bench.count(Id.minecraft("oak_planks"))).isEqualTo(5);
+  }
+
+  @Test
   void metalComesBackAtHalf() {
     craft.ability(AbilitySlot.FIRST, 3, HewnSalvage.class);
     craft.dropAhead(CraftingBench.item("iron_block"));

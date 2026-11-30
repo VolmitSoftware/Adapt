@@ -59,6 +59,7 @@ final class LungeBench {
 
   /** Reports {@code victim} dead at the player's sword. */
   void kill(LivingRef victim) {
+    victim.setHealth(0D);
     bench.adapt.post(new EntityDeathEvent(victim, bench.player, bench.player, bench.player, DamageCause.ENTITY_ATTACK,
         List.of(), 0));
   }

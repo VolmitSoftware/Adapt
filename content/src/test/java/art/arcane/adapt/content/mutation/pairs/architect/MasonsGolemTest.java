@@ -9,6 +9,9 @@ import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.engine.xp.MobOrigin;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,6 +49,20 @@ class MasonsGolemTest {
     EntityDamageEvent hit = rig.bench.adapt.post(new EntityDamageEvent(golem, DamageCause.ENTITY_ATTACK, Id.minecraft("mob_attack"), 10D, FinalDamage.IDENTITY));
 
     assertThat(hit.damage()).isEqualTo(9D);
+  }
+
+  @Test
+  void aBuiltGolemMarkedAsFarmedStillWakesBoundToItsBuilder() {
+    rig.learn(AbilitySlot.FIRST, 3, MasonsGolem.class);
+    rig.place(5, SignatureBench.Y + 2, 5, "carved_pumpkin");
+    RigMob golem = golem();
+    MobOrigin.record(golem, CreatureSpawnEvent.Reason.BUILD_SNOWMAN);
+
+    rig.bench.adapt.post(new CreatureSpawnEvent(golem, golem.location(), CreatureSpawnEvent.Reason.BUILD_SNOWMAN));
+    rig.bench.advance(1);
+
+    assertThat(golem.data().get(DataKey.adapt("masons-golem-builder", DataCodecs.STRING)))
+        .isEqualTo(rig.bench.player.uuid().toString());
   }
 
   @Test

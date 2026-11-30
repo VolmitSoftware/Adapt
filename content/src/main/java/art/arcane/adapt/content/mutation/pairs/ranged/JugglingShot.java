@@ -49,13 +49,14 @@ public final class JugglingShot extends PairAbility<JugglingShot.Config> {
     if (player != null && e.entity() instanceof LivingRef target && !target.hasEffect(LEVITATION) && getActiveLevel(player) > 0) {
       AdaptApi.scheduler().runEntity(target, () -> {
         if (target.isValid() && target.hasEffect(LEVITATION)) {
+          WebLift.free(target);
           long now = AdaptApi.clock().tick();
           if (lifted.size() > LIFT_LIMIT) {
             lifted.values().removeIf((Long until) -> until < now);
           }
           lifted.put(new Lift(player.uuid(), target.uuid()), now + getConfig().liftTicks);
         }
-      }, 1L);
+      }, WebLift.CAGE_SPUN_TICKS);
       return;
     }
     if (e.isCancelled() || !e.isCritical() || e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef swinger)

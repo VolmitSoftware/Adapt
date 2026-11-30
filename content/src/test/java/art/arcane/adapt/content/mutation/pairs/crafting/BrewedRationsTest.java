@@ -5,6 +5,8 @@ import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.recipe.Ingredient;
+import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
@@ -52,6 +54,19 @@ class BrewedRationsTest {
   }
 
   @Test
+  void eachFoodCraftsFromTwoMatchedIngredientsAsPotionSpliceDoes() {
+    craft.ability(AbilitySlot.FIRST, 1, BrewedRations.class);
+
+    RecipeSpec.Shapeless recipe = (RecipeSpec.Shapeless) craft.bench.platform.recipes().spec(BrewedRations.recipe("bread"));
+
+    assertThat(recipe.ingredients()).allMatch((Ingredient ingredient) -> ingredient instanceof Ingredient.Matching);
+    assertThat(((Ingredient.Matching) recipe.ingredients().get(0)).matches().test(CraftingBench.item("bread"))).isTrue();
+    assertThat(((Ingredient.Matching) recipe.ingredients().get(1)).matches().test(Potions.of("speed", 3600))).isTrue();
+    assertThat(craft.bench.platform.recipes().registered().stream()
+        .filter((Id key) -> key.path().startsWith(BrewedRations.RECIPE_PREFIX)).count()).isEqualTo(BrewedRations.FOODS.size());
+  }
+
+  @Test
   void withoutTheAbilityTheGridShowsNothing() {
     craft.mutateOnly();
 
@@ -59,7 +74,7 @@ class BrewedRationsTest {
   }
 
   private ItemRef ration() {
-    return craft.prepare(CraftingBench.item("bread"), BrewedRations.RECIPE, CraftingBench.item("bread"),
+    return craft.prepare(CraftingBench.item("bread"), BrewedRations.recipe("bread"), CraftingBench.item("bread"),
         Potions.of("speed", 3600)).result();
   }
 }

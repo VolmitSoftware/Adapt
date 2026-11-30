@@ -6,12 +6,12 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBlockMarks;
+import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -19,7 +19,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockExplodeEvent;
 import art.arcane.adapt.platform.event.block.BlockPistonEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
-import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -49,10 +49,10 @@ public final class BracedBlock extends PairAbility<BracedBlock.Config> {
     statLore(v, Format.duration(byLevel(getConfig().bracedMillisByLevel, level), 0), 2);
   }
 
-  @Handle(priority = EventPriority.LOWEST)
-  public void on(EntityDamageByEntityEvent e) {
-    if (e.damager() instanceof PlayerRef player && ItemKinds.isMace(player.inventory().mainHand())
-        && player.fallDistance() >= getConfig().smashFall && getActiveLevel(player) > 0) {
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityAttemptSmashAttackEvent e) {
+    if (e.entity() instanceof PlayerRef player && KineticsWindburst.smashLands(e.originalResult(), e.result())
+        && getActiveLevel(player) > 0) {
       windows.put(player.uuid(), new Window(System.currentTimeMillis() + getConfig().windowMillis,
           byLevel(getConfig().blocksByLevel, getActiveLevel(player))));
     }
@@ -109,7 +109,5 @@ public final class BracedBlock extends PairAbility<BracedBlock.Config> {
     long[] bracedMillisByLevel = {20_000L, 30_000L, 40_000L};
     @ConfigDoc(value = "How long after a smash placed blocks are braced, in milliseconds.", impact = "Higher values give more time to build.")
     long windowMillis = 3_000L;
-    @ConfigDoc(value = "Least fall height in blocks that makes a mace hit a smash.", impact = "Higher values need a bigger drop.")
-    double smashFall = 1.5D;
   }
 }

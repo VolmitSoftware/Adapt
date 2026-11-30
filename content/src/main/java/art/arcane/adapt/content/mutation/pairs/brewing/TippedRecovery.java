@@ -75,7 +75,7 @@ public final class TippedRecovery extends PairAbility<TippedRecovery.Config> {
     dose(brewer, e.affected(), effects);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
+  @Handle(priority = EventPriority.LOWEST)
   public void on(ProjectileHitEvent e) {
     if (doses.isEmpty() || !(e.hitEntity() instanceof LivingRef target) || !ARROW.equals(e.projectile().type())
         || !(e.projectile().shooter() instanceof PlayerRef shooter) || getActiveLevel(shooter) <= 0) {

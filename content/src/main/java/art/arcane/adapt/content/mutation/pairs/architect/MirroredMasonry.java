@@ -19,6 +19,7 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
@@ -35,6 +36,7 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class MirroredMasonry extends PairAbility<MirroredMasonry.Config> {
   private static final DataKey<Byte> MIRRORED = DataKey.adapt("mirrored-masonry", DataCodecs.BYTE);
+  private static final double CLEARANCE = 0.3D;
   private final PlacedBlocks glass = new PlacedBlocks(512);
 
   public MirroredMasonry(MutationSlot slot) {
@@ -89,6 +91,9 @@ public final class MirroredMasonry extends PairAbility<MirroredMasonry.Config> {
     double speed = Math.max(getConfig().minSpeed, Math.sqrt(projectile.velocity().lengthSquared()));
     e.setCancelled(true);
     projectile.data().set(MIRRORED, (byte) 1);
+    Vec3 out = e.hitFace() == null ? back.normalize()
+        : new Vec3(e.hitFace().dx(), e.hitFace().dy(), e.hitFace().dz());
+    projectile.teleport(projectile.location().add(out.multiply(CLEARANCE)), TeleportCause.PLUGIN);
     projectile.setVelocity(back.normalize().multiply(speed));
     BlockingMirrorBlock.reflectTrail(this, projectile, use.player());
     fx(e.hitBlock().center(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())

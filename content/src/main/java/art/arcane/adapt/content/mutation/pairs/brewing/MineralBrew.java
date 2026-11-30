@@ -47,7 +47,7 @@ public final class MineralBrew extends PairAbility<MineralBrew.Config> {
     statLore(v, Format.f(byLevel(getConfig().addedMultiplierByLevel, level), 2) + "x", 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
+  @Handle(priority = EventPriority.HIGH)
   public void on(BlockDropItemEvent e) {
     PlayerRef player = e.player();
     if (e.isCancelled() || getActiveLevel(player) <= 0 || !e.brokenState().type().path().contains("redstone_ore")) {

@@ -64,8 +64,9 @@ public final class MoltenRebound extends PairAbility<MoltenRebound.Config> {
       }
       Vec3 incoming = pearl.velocity();
       Vec3 velocity = new Vec3(incoming.x(), Math.max(getConfig().minLift, Math.abs(incoming.y())), incoming.z());
-      RiftPearlRicochets.rebound(e, velocity, BOUNCES);
-      pearl.teleport(surface, TeleportCause.PLUGIN);
+      if (RiftPearlRicochets.rebound(e, player, surface, velocity, BOUNCES) == null) {
+        return Outcome.MISSED;
+      }
       fx(surface, FxPriority.TRAIL, FxKind.AESTHETIC, player)
           .particle(Particles.LAVA, 4, 0, 0.1D, 0, 0.2D, 0D);
       RiftPearlRebound.bounceFx(this, player, surface);

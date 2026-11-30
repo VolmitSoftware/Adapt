@@ -19,6 +19,7 @@ import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.content.golem.GolemRuneType;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -26,6 +27,7 @@ import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,16 +67,17 @@ public final class EmberSmelter extends PairAbility<EmberSmelter.Config> {
     GolemHandle golem = OwnedGolems.nearest(player, e.block().center(), byLevel(getConfig().golemRadiusByLevel, level),
         EmberSmelter::ember);
     if (golem != null) {
-      fire(player, golem.entity(), e.block().center(), Mutations.farmed(e.block()), e);
+      fire(player, null, e.block().center(), Mutations.farmed(e.block()), new Smelt(e, golem.entity()));
     }
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    BlockDropItemEvent e = context(BlockDropItemEvent.class);
-    if (e == null) {
+    Smelt smelt = context(Smelt.class);
+    if (smelt == null) {
       return Outcome.MISSED;
     }
+    BlockDropItemEvent e = smelt.event();
     PlayerRef player = use.player();
     int autosmelt = Math.max(1, PickaxeSignals.level(PickaxeSignals.AUTOSMELT, player));
     int boosted = (int) Math.max(1, Math.round(autosmelt * byLevel(getConfig().extraChanceFactorByLevel, use.level())));
@@ -93,11 +96,15 @@ public final class EmberSmelter extends PairAbility<EmberSmelter.Config> {
       e.items().remove(item);
       item.remove();
     }
-    if (use.target() != null) {
-      Loc golem = use.target().location().add(0, 1.5D, 0);
+    if (smelt.golem() != null) {
+      Loc golem = smelt.golem().location().add(0, 1.5D, 0);
       fx(golem, FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.FLAME, 8, 0, 0.3D, 0, 0.3D, 0.02D);
     }
     return Outcome.INSTANT;
+  }
+
+  /** The drop event a nearby Ember golem smelts, and that golem. */
+  private record Smelt(BlockDropItemEvent event, @Nullable MobRef golem) {
   }
 
   static boolean metal(Id ore) {
