@@ -21,8 +21,6 @@ public final class MutationSoundPlayer {
   public static final long COOLDOWN_MILLIS = 150L;
   public static final long TICK_INTERVAL_MILLIS = 1_000L;
   public static final long MUTATION_STEP_MILLIS = 400L;
-  /** The low hit every Convergence adds under its two strike cues. */
-  public static final Id CONVERGENCE_HIT = Id.minecraft("entity.player.attack.knockback");
 
   static final float[] PITCHES = {1.0F, 1.12F, 0.89F};
   static final float LEAD_VOLUME = 0.8F;
@@ -30,7 +28,6 @@ public final class MutationSoundPlayer {
   static final float TICK_VOLUME = 0.2F;
   static final float TAIL_VOLUME = 0.4F;
   static final float TAIL_PITCH = 0.75F;
-  static final float CONVERGENCE_HIT_PITCH = 0.5F;
   static final float[] MUTATION_RISE = {0.6F, 0.75F, 0.9F, 1.05F};
   static final float MUTATION_CHORD_LEAD = 1.2F;
   static final float MUTATION_CHORD_PARTNER = 1.5F;
@@ -52,7 +49,7 @@ public final class MutationSoundPlayer {
     return true;
   }
 
-  /** A mutated adaptation: the lead skill's cue now, the partner's 80 ms later at the next pitch variant. */
+  /** An ability: the lead skill's cue now, the partner's 80 ms later at the next pitch variant. */
   public boolean cue(UUID player, String adaptation, SoundPalette lead, SoundPalette partner, MutationCue cue, SoundStage stage) {
     int variant = claim(player, adaptation);
     if (variant < 0) {
@@ -62,18 +59,6 @@ public final class MutationSoundPlayer {
     Id partnerSound = partner.cue(cue);
     float partnerPitch = PITCHES[(variant + 1) % PITCHES.length];
     stage.later(VOICE_GAP_MILLIS, () -> stage.sound(partnerSound, PARTNER_VOLUME, partnerPitch));
-    return true;
-  }
-
-  /** Both fight cues at once over the low hit shared by every Convergence. */
-  public boolean convergence(UUID player, String adaptation, SoundPalette lead, SoundPalette partner, SoundStage stage) {
-    int variant = claim(player, adaptation);
-    if (variant < 0) {
-      return false;
-    }
-    stage.sound(lead.fight(), LEAD_VOLUME, PITCHES[variant]);
-    stage.sound(partner.fight(), PARTNER_VOLUME, PITCHES[(variant + 1) % PITCHES.length]);
-    stage.sound(CONVERGENCE_HIT, LEAD_VOLUME, CONVERGENCE_HIT_PITCH);
     return true;
   }
 

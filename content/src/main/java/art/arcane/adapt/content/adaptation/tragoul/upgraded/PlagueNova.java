@@ -192,11 +192,11 @@ public class PlagueNova extends SkillUpgrade<PlagueNova.Config> {
     }
   }
 
-  double getNovaRadius(int level) {
+  public double getNovaRadius(int level) {
     return Math.min(TragoulNova.MAX_RADIUS, Math.max(1D, getConfig().novaRadiusBase + (level * getConfig().novaRadiusPerLevel)));
   }
 
-  double getVictimHealthFraction(int level) {
+  public double getVictimHealthFraction(int level) {
     return Math.max(0D, getConfig().victimHealthFractionBase + (level * getConfig().victimHealthFractionPerLevel));
   }
 
@@ -213,15 +213,15 @@ public class PlagueNova extends SkillUpgrade<PlagueNova.Config> {
     @ConfigDoc(value = "Nova radius added per level, in blocks.", impact = "Higher values widen the nova at higher levels; capped at 16.")
     double novaRadiusPerLevel = 1.5;
     @ConfigDoc(value = "Flat nova damage to every mob hit.", impact = "Higher values make every burst hit harder.")
-    double novaBaseDamage = 3.0;
+    public double novaBaseDamage = 3.0;
     @ConfigDoc(value = "Share of the corpse's maximum health added to nova damage, before level scaling.", impact = "Higher values make tough kills burst harder.")
     double victimHealthFractionBase = 0.15;
     @ConfigDoc(value = "Corpse health share added per level.", impact = "Higher values reward higher levels more.")
     double victimHealthFractionPerLevel = 0.10;
     @ConfigDoc(value = "Most nova damage dealt to one mob.", impact = "Stops boss kills from one-shotting crowds.")
-    double novaMaxDamage = 24.0;
+    public double novaMaxDamage = 24.0;
     @ConfigDoc(value = "Most mobs one nova hits; at most 16.", impact = "Lower values cap work and damage in crowds.")
-    int novaMaxTargets = 12;
+    public int novaMaxTargets = 12;
     @ConfigDoc(value = "Time a nova-struck mob cannot burst again, in milliseconds.", impact = "Higher values stop chain reactions sooner.")
     long novaChainSuppressionMillis = 5000;
     @ConfigDoc(value = "Plague spread radius before level scaling, in blocks.", impact = "Higher values infect mobs farther from the corpse.")

@@ -9,6 +9,9 @@ import art.arcane.adapt.platform.menu.MenuIcon;
 import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.value.Id;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryView;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -89,6 +92,45 @@ class MenuClickRoutingTest {
     assertThat(MenuWindow.position(17)).isEqualTo(4);
     assertThat(MenuWindow.row(17)).isEqualTo(1);
     assertThat(MenuWindow.row(53)).isEqualTo(5);
+  }
+
+  @Test
+  void anInventoryShiftReachesTheMenusHandlerWithTheInventorySlot() {
+    List<Integer> shifted = new ArrayList<>();
+    MenuSession session = session(mock(PlayerRef.class), ChestMenu.builder("Test", 3)
+        .onInventoryShift((MenuSession clicked, int slot) -> shifted.add(slot)).build());
+    MenuSession without = session(mock(PlayerRef.class), ChestMenu.builder("Test", 3).build());
+
+    BukkitMenuHost.shifted(session, 12);
+    BukkitMenuHost.shifted(session, -1);
+    BukkitMenuHost.shifted(without, 12);
+
+    assertThat(shifted).containsExactly(12);
+  }
+
+  @Test
+  void onlyShiftClicksInTheViewersOwnRowsCountAsInventoryShifts() {
+    Inventory top = mock(Inventory.class);
+    when(top.getSize()).thenReturn(27);
+    Inventory bottom = mock(Inventory.class);
+
+    assertThat(MenuClicks.shiftedInventorySlot(click(top, bottom, bottom, 27, true))).isEqualTo(9);
+    assertThat(MenuClicks.shiftedInventorySlot(click(top, bottom, bottom, 62, true))).isEqualTo(8);
+    assertThat(MenuClicks.shiftedInventorySlot(click(top, bottom, top, 4, true))).isEqualTo(-1);
+    assertThat(MenuClicks.shiftedInventorySlot(click(top, bottom, bottom, 27, false))).isEqualTo(-1);
+    assertThat(MenuClicks.shiftedInventorySlot(click(top, bottom, null, -999, true))).isEqualTo(-1);
+  }
+
+  private static InventoryClickEvent click(Inventory top, Inventory bottom, Inventory clicked, int raw, boolean shift) {
+    InventoryView view = mock(InventoryView.class);
+    when(view.getTopInventory()).thenReturn(top);
+    when(view.getBottomInventory()).thenReturn(bottom);
+    InventoryClickEvent event = mock(InventoryClickEvent.class);
+    when(event.getView()).thenReturn(view);
+    when(event.getClickedInventory()).thenReturn(clicked);
+    when(event.getRawSlot()).thenReturn(raw);
+    when(event.isShiftClick()).thenReturn(shift);
+    return event;
   }
 
   private static MenuSession session(PlayerRef viewer, ChestMenu menu) {

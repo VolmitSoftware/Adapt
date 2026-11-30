@@ -106,11 +106,19 @@ public final class InventoryHooks {
         if (event.cursor() != cursor) {
             menu.setCarried(ModRefs.item(event.cursor()));
         }
-        if (!event.isCancelled() || adaptMenu(menu) && !ownInventory) {
+        if (!event.isCancelled() || adaptMenu(menu) && !ownInventory || chestShift(menu, input, ownInventory)) {
             return false;
         }
         menu.sendAllDataToRemote();
         return true;
+    }
+
+    /**
+     * A shift-click in the viewer's own rows under an Adapt chest menu, which the menu takes over without moving the
+     * stack, so it reaches the menu even when a handler cancelled it.
+     */
+    static boolean chestShift(AbstractContainerMenu menu, String input, boolean ownInventory) {
+        return ownInventory && menu instanceof AdaptChestMenu && "QUICK_MOVE".equals(input);
     }
 
     /**

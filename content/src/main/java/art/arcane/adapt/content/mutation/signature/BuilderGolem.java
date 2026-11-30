@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -50,7 +52,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 
 /**
- * Golemancy and Architect, either leading, replacing Convergence: the Mason. Preview a Mason's Template stamp, then
+ * Golemancy leading Architect, first ability: the Mason. Preview a Mason's Template stamp, then
  * right-click one of your golems with the template, and it builds that stamp block by block at golem pace, paid only
  * from your nearest Deposit Node, protection-checked as you, and only while you stay near it.
  */
@@ -70,6 +72,11 @@ public final class BuilderGolem extends Signature<BuilderGolem.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, blocks(level), 1);
     statLore(v, perSecond(level), 2);
+  }
+
+  @Override
+  public long cooldownMillis(int level) {
+    return Math.max(0L, getConfig().cooldownMillis);
   }
 
   @Handle(priority = EventPriority.LOW, ignoreCancelled = false)
@@ -183,12 +190,12 @@ public final class BuilderGolem extends Signature<BuilderGolem.Config> {
   }
 
   int blocks(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().blocksAtFirstLevel,
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().blocksAtFirstLevel,
         getConfig().blocksAtTopLevel));
   }
 
   double perSecond(int level) {
-    return Math.max(0.05D, SignatureKit.scaled(level, getMaxLevel(), getConfig().blocksPerSecondAtFirstLevel,
+    return Math.max(0.05D, PairAbility.scaled(level, getMaxLevel(), getConfig().blocksPerSecondAtFirstLevel,
         getConfig().blocksPerSecondAtTopLevel));
   }
 
@@ -320,6 +327,8 @@ public final class BuilderGolem extends Signature<BuilderGolem.Config> {
 
   @ConfigDescription("A golem given a Mason's Template builds the previewed stamp from your Deposit Node while you stay near.")
   public static class Config extends Signature.Config {
+    @ConfigDoc(value = "Cooldown after the ability fires, in milliseconds.", impact = "Higher values make it fire less often.")
+    long cooldownMillis = 45_000L;
     @ConfigDoc(value = "Most blocks one golem lays for one order at level 1.", impact = "Higher values let golems finish larger stamps.")
     int blocksAtFirstLevel = 216;
     @ConfigDoc(value = "Most blocks one golem lays for one order at the top level.", impact = "Higher values let golems finish larger stamps.")

@@ -3,9 +3,7 @@ package art.arcane.adapt.content.adaptation.crafting;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationRequirement;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.api.mutation.Mutations;
-import art.arcane.adapt.content.adaptation.crafting.blocks.CraftingTrigger;
 import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -98,12 +96,6 @@ public final class LedgerWorkbench {
     boolean[] committed = {false};
     if (!owner.payItemCost(p, "materials", null, crafts, () -> committed[0] = commit(p, bench, made)) || !committed[0]) {
       return new Result(0, Map.of());
-    }
-    List<MutationBlock<?>> blocks = owner.getSkill() == null ? List.of() : owner.getSkill().getBlocks();
-    for (MutationBlock<?> block : blocks) {
-      if (block instanceof CraftingTrigger trigger) {
-        trigger.crafted(p, result);
-      }
     }
     CraftingThriftyHands thrifty = original(CraftingThriftyHands.class);
     if (thrifty != null) {

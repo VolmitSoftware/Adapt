@@ -240,7 +240,7 @@ public final class RiftVoidEscape {
     return best != null ? best : plan.spawnFallback() ? RiftVoidSkin.worldSpawnFallback(p.world()) : null;
   }
 
-  private static Loc resolveStandable(BlockRef base, int vertical) {
+  public static Loc resolveStandable(BlockRef base, int vertical) {
     for (int dy = 0; dy <= vertical; dy++) {
       BlockRef up = base.relative(0, dy, 0);
       if (isStandable(up)) {

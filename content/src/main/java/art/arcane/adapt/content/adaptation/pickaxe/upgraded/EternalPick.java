@@ -35,7 +35,7 @@ public class EternalPick extends SkillUpgrade<EternalPick.Config> {
 
   private final PickaxeRepair repair = new PickaxeRepair(playerState(),
       (PlayerRef p, int restored) -> addStat(p, "pickaxe.eternal-pick.durability-restored", restored));
-  private final PickaxeHardening hardening = new PickaxeHardening(this, playerState());
+  public final PickaxeHardening hardening = new PickaxeHardening(this, playerState());
 
   public EternalPick() {
     super(ID);
@@ -75,6 +75,19 @@ public class EternalPick extends SkillUpgrade<EternalPick.Config> {
     if (step.reachedCap()) {
       cue(player, MutationCue.BOON);
     }
+  }
+
+  /** Adds one Stone Skin stack to the player, as mining a full stack's worth of blocks does; false without this upgrade. */
+  public boolean hardenStack(PlayerRef player) {
+    int level = getActiveLevel(player);
+    if (level <= 0) {
+      return false;
+    }
+    for (int block = 0; block < Math.max(1, getConfig().blocksPerStack); block++) {
+      hardening.harden(player, getTierCap(level), getConfig().blocksPerStack, getConfig().stackDurationMs,
+          getConfig().effectDurationTicks);
+    }
+    return true;
   }
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)

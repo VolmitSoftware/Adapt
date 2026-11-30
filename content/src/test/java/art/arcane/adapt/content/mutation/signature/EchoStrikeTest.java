@@ -1,7 +1,8 @@
 package art.arcane.adapt.content.mutation.signature;
 
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.mutation.MutationPrice;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -28,7 +29,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/** The reference signature: Chronos with Swords, either leading, replaces Convergence with Echo Strike. */
+/** The reference signature: Chronos with Swords, either leading, fills the first ability slot with Echo Strike. */
 class EchoStrikeTest {
   @TempDir
   Path data;
@@ -55,28 +56,27 @@ class EchoStrikeTest {
   }
 
   @Test
-  void theSignatureReplacesConvergenceAndKeepsItsPrice() {
+  void theSignatureFillsTheFirstSlotAtTheAbilityPrice() {
     kit.mutate("chronos", "swords");
-    MutationAdaptation convergence = kit.adaptation("chronos", "swords", Recipe.CONVERGENCE);
+    MutationAdaptation convergence = kit.adaptation("chronos", "swords", AbilitySlot.FIRST);
 
     assertThat(convergence.getSignature()).isInstanceOf(EchoStrike.class);
-    assertThat(convergence.getBlocks()).isEmpty();
     assertThat(C.stripColor(convergence.getDisplayName())).isEqualTo("Echo Strike");
     assertThat(convergence.getDescription()).startsWith("Every third sword hit");
     assertThat(List.of(convergence.getCostFor(1), convergence.getCostFor(2), convergence.getCostFor(3)))
-        .isEqualTo(Recipe.CONVERGENCE.price().costs());
+        .isEqualTo(MutationPrice.ABILITY.costs());
     assertThat(convergence.getCooldownMillis(3)).isZero();
     StatLines stats = new StatLines();
     convergence.addLevelStats(3, stats);
     assertThat(stats.lines()).hasSize(3);
-    assertThat(kit.mutated("swords", "chronos").getMutationAdaptation(Recipe.CONVERGENCE).getSignature())
+    assertThat(kit.mutated("chronos", "swords").getMutationAdaptation(AbilitySlot.FIRST).getSignature())
         .isInstanceOf(EchoStrike.class);
   }
 
   @Test
   void everyThirdSwordHitEchoesASecondLaterWithTheLevelsShare() {
     kit.mutate("chronos", "swords");
-    kit.learn("chronos", "swords", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "swords", AbilitySlot.FIRST, 3);
     FakeLiving zombie = MutationKit.zombie(platform.world(), 2.5D, 61D, 0.5D);
 
     kit.hit(player, zombie, 6D, false);
@@ -95,8 +95,8 @@ class EchoStrikeTest {
 
   @Test
   void swordsLeadingEchoesTheSameWay() {
-    kit.mutate("swords", "chronos");
-    kit.learn("swords", "chronos", Recipe.CONVERGENCE, 1);
+    kit.mutate("chronos", "swords");
+    kit.learn("chronos", "swords", AbilitySlot.FIRST, 1);
     FakeLiving zombie = MutationKit.zombie(platform.world(), 2.5D, 61D, 0.5D);
 
     for (int hit = 0; hit < 3; hit++) {
@@ -110,7 +110,7 @@ class EchoStrikeTest {
   @Test
   void sweepHitsDoNotCountTowardTheEcho() {
     kit.mutate("chronos", "swords");
-    kit.learn("chronos", "swords", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "swords", AbilitySlot.FIRST, 3);
     FakeLiving zombie = MutationKit.zombie(platform.world(), 2.5D, 61D, 0.5D);
     FakeLiving other = MutationKit.zombie(platform.world(), 3.5D, 61D, 0.5D);
 

@@ -15,6 +15,7 @@ import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.KeptView;
 import art.arcane.adapt.client.view.CatalogView;
+import art.arcane.adapt.client.view.GuideView;
 import art.arcane.adapt.client.view.SkillView;
 
 import java.util.HashMap;
@@ -24,7 +25,7 @@ import java.util.Objects;
 
 /**
  * Opens the Adapt pages: the skills list, a skill and an adaptation. The pages form a path (skills, then a skill, then
- * one of its adaptations); going back opens the parent page and closes from the skills list. The leaf each page
+ * one of its adaptations, or its guide's index and then one of the guide's pages); going back opens the parent page and closes from the skills list. The leaf each page
  * was turned to, and where its scrolling list rested, is remembered for the session. Server routes and feedback arrive here on the client thread; feedback with no
  * Adapt page open goes to {@code fallback} (the HUD in game). A session end closes the open page.
  */
@@ -138,6 +139,11 @@ public final class ScreenRouter implements RouteSink, FeedbackSink {
                 yield view == null ? List.of(skills, adaptation) : List.of(skills, new Route.Skill(view.skillId()), adaptation);
             }
             case Route.Mutate mutate -> List.of(skills, new Route.Skill(mutate.skillId()), mutate);
+            case Route.Guide guide -> {
+                Route.Guide index = new Route.Guide(guide.skillId(), "");
+                yield guide.pageId().isEmpty() ? List.of(skills, new Route.Skill(guide.skillId()), index)
+                        : List.of(skills, new Route.Skill(guide.skillId()), index, guide);
+            }
         };
     }
 
@@ -166,7 +172,21 @@ public final class ScreenRouter implements RouteSink, FeedbackSink {
                 yield view == null ? adaptation.adaptationId() : view.name();
             }
             case Route.Mutate ignored -> ScreenText.MUTATE.text();
+            case Route.Guide guide -> guideLabel(guide);
         };
+    }
+
+    /** A guide's index is named with the server's word for a guide, a page with its title. */
+    private String guideLabel(Route.Guide route) {
+        GuideView guide = state.skillGuide(route.skillId());
+        if (!route.pageId().isEmpty() && guide != null) {
+            for (GuideView.Entry entry : guide.entries()) {
+                if (entry.id().equals(route.pageId())) {
+                    return entry.title();
+                }
+            }
+        }
+        return route.pageId().isEmpty() ? state.skillGuideTitle() : route.pageId();
     }
 
     /** The leaf {@code route}'s page was last turned to, 0 at first. */
@@ -208,6 +228,7 @@ public final class ScreenRouter implements RouteSink, FeedbackSink {
             case Route.Skill skill -> new SkillScreen(this, skill);
             case Route.Adaptation adaptation -> new AdaptationScreen(this, adaptation);
             case Route.Mutate mutate -> new MutateScreen(this, mutate);
+            case Route.Guide guide -> new GuideScreen(this, guide);
         };
     }
 }

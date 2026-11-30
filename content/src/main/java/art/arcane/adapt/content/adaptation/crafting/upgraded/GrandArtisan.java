@@ -191,7 +191,7 @@ public class GrandArtisan extends SkillUpgrade<GrandArtisan.Config> {
   }
 
   /** Whether {@code material} is the base material {@code gear} is made from. */
-  static boolean reforgeMaterial(Id gear, Id material) {
+  public static boolean reforgeMaterial(Id gear, Id material) {
     if (!gear.isMinecraft() || !material.isMinecraft()) {
       return false;
     }

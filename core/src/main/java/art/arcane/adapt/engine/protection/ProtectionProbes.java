@@ -2,10 +2,8 @@ package art.arcane.adapt.engine.protection;
 
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptPorts;
-import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
-import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockChange;
 import art.arcane.adapt.platform.value.Id;
@@ -26,7 +24,6 @@ import java.util.Set;
  */
 
 public final class ProtectionProbes {
-  private static final int PLAYER_STORAGE_SLOTS = 36;
   private static final Id CHEST = Id.minecraft("chest");
   private static final Id TRAPPED_CHEST = Id.minecraft("trapped_chest");
 
@@ -154,46 +151,6 @@ public final class ProtectionProbes {
       return false;
     }
     return port().probeEntityPickup(entity, item, normalizedRemaining);
-  }
-
-  /** Items of {@code stack} that would not fit into the player's storage slots. */
-  public static int remainingAfterPickup(PlayerInventoryRef inventory, ItemRef stack) {
-    int remaining = stack.amount();
-    int maxStackSize = stack.maxStackSize();
-    int slots = Math.min(PLAYER_STORAGE_SLOTS, inventory.size());
-    for (int slot = 0; slot < slots; slot++) {
-      ItemRef current = inventory.item(slot);
-      if (current == null || current.isEmpty()) {
-        remaining -= maxStackSize;
-      } else if (current.isSimilar(stack)) {
-        remaining -= Math.max(0, maxStackSize - current.amount());
-      }
-      if (remaining <= 0) {
-        return 0;
-      }
-    }
-    return remaining;
-  }
-
-  /** Items of {@code stack} that would not fit into the storage slots of {@code inventory}. */
-  public static int remainingAfterPickup(InventoryRef inventory, ItemRef stack) {
-    if (inventory instanceof PlayerInventoryRef playerInventory) {
-      return remainingAfterPickup(playerInventory, stack);
-    }
-    int remaining = stack.amount();
-    int maxStackSize = Math.min(stack.maxStackSize(), inventory.maxStackSize());
-    for (int slot = 0; slot < inventory.size(); slot++) {
-      ItemRef current = inventory.item(slot);
-      if (current == null || current.isEmpty()) {
-        remaining -= maxStackSize;
-      } else if (current.isSimilar(stack)) {
-        remaining -= Math.max(0, maxStackSize - current.amount());
-      }
-      if (remaining <= 0) {
-        return 0;
-      }
-    }
-    return remaining;
   }
 
   /**

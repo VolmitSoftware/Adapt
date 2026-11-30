@@ -1,0 +1,133 @@
+package art.arcane.adapt.content.mutation.pairs.agility;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Agility leading Architect, first ability: running off an edge at Slipstream's top speed lays a tinted glass path
+ * under each step, and each pane cracks away a few seconds after you pass.
+ */
+public final class RunningBridge extends PairAbility<RunningBridge.Config> {
+  private static final Id GLASS = Id.minecraft("tinted_glass");
+  private static final Id AIR = Id.minecraft("air");
+  private final Map<UUID, Boolean> wasOnGround = playerState();
+  private final Map<UUID, Bridge> bridges = playerState();
+
+  public RunningBridge(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("tinted_glass"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().panesByLevel, level)), 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    PlayerRef player = e.player();
+    UUID id = player.uuid();
+    Bridge bridge = bridges.get(id);
+    if (bridge != null) {
+      lay(player, bridge);
+      return;
+    }
+    boolean ground = player.isOnGround();
+    Boolean before = wasOnGround.put(id, ground);
+    if (before == null || !before || ground || player.velocity().y() > getConfig().maxLeaveVelocity
+        || getActiveLevel(player) <= 0 || !AgilityMoves.atTopSpeed(player) || !below(player).isAir()) {
+      return;
+    }
+    fire(player, null, player.location(), false);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    Bridge bridge = new Bridge(byLevel(getConfig().panesByLevel, use.level()), AgilityMoves.now());
+    bridges.put(player.uuid(), bridge);
+    lay(player, bridge);
+    if (bridge.laid == 0) {
+      bridges.remove(player.uuid());
+      return Outcome.MISSED;
+    }
+    return Outcome.INSTANT;
+  }
+
+  private void lay(PlayerRef player, Bridge bridge) {
+    if (bridge.laid >= bridge.panes || AgilityMoves.now() - bridge.startedAt > getConfig().maxBridgeTicks
+        || (player.isOnGround() && !GLASS.equals(below(player).type()))) {
+      bridges.remove(player.uuid());
+      return;
+    }
+    BlockRef under = below(player);
+    if (!under.isAir() || getActiveBlockPlaceLevel(player, under.location()) <= 0) {
+      return;
+    }
+    under.setType(GLASS, false);
+    bridge.laid++;
+    fx(under.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_GLASS_PLACE, 0.4F, 1.4F);
+    AdaptApi.scheduler().runAt(under.location(), () -> crack(under, player), Math.max(1L, getConfig().paneTicks));
+  }
+
+  private void crack(BlockRef pane, PlayerRef player) {
+    if (!GLASS.equals(pane.type())) {
+      return;
+    }
+    pane.setType(AIR, false);
+    fx(pane.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+        .burst(Particles.CLOUD, 4, 0.3D)
+        .sound(Sounds.BLOCK_GLASS_BREAK, 0.5F, 1.2F);
+  }
+
+  private static BlockRef below(PlayerRef player) {
+    return player.world().blockAt(player.location()).relative(BlockFace.DOWN);
+  }
+
+  private static final class Bridge {
+    private final int panes;
+    private final long startedAt;
+    private int laid;
+
+    private Bridge(int panes, long startedAt) {
+      this.panes = panes;
+      this.startedAt = startedAt;
+    }
+  }
+
+  @ConfigDescription("Running off an edge at top speed lays a short tinted glass path that cracks away behind you.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Glass panes one bridge can lay at levels 1, 2 and 3.", impact = "Higher values let a bridge span wider gaps.")
+    int[] panesByLevel = {6, 9, 12};
+    @ConfigDoc(value = "Ticks each pane stays before it cracks away.", impact = "Higher values leave the path longer for anyone following.")
+    long paneTicks = 60L;
+    @ConfigDoc(value = "Ticks a bridge keeps laying glass at most.", impact = "Higher values let one bridge run longer.")
+    long maxBridgeTicks = 100L;
+    @ConfigDoc(value = "Most upward speed leaving the edge may have and still count, in blocks per tick.", impact = "Higher values let jumps off an edge start a bridge too.")
+    double maxLeaveVelocity = 0.05D;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{30_000L, 24_000L, 18_000L};
+    }
+  }
+}

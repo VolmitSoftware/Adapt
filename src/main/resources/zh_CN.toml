@@ -4463,8 +4463,10 @@ rune_remove = "点击取回这枚符文"
 rune_active = "生效中"
 rune_over_tier = "无效：阶级 {tier} 需要符文强化等级 {level}"
 rune_slot_locked = "无效：此槽需要符文强化等级 {level}"
-rune_blocked = "无效：{aspect}符文在{body}傀儡上不起作用"
-rune_duplicate = "无效：这个傀儡已有{aspect}符文"
+rune_blocked = "无效：{aspect}符文在{body}傀儡上不起作用。{fits}"
+rune_share = "强度：{value}%"
+rune_total = "{aspect} ×{count}"
+rune_next = "下一枚{tier}阶符文"
 rune_unpowered = "无效：你的符文强化不足以驱动这枚符文"
 channels = "频道：{channels}"
 channels_lore = "点击选择最多 {count} 个频道"
@@ -4544,8 +4546,7 @@ rune_needed = "请先拿起一枚符文"
 equipment_needed = "请先拿起一件物品"
 equipment_refused = "该物品不适合{slot}槽"
 rune_no_slot = "这个傀儡没有空的符文槽"
-rune_duplicate = "这个傀儡已有{aspect}符文"
-rune_blocked = "{aspect}符文在{body}傀儡上不起作用"
+rune_blocked = "{aspect}符文在{body}傀儡上不起作用。{fits}"
 channels_full = "这个傀儡最多只能使用 {count} 个频道"
 crook_channel = "你的巧匠之杖现在向此发出信号：{channel}"
 crook_needed = "将巧匠之杖握在主手以设置其频道"
@@ -4557,7 +4558,7 @@ not_owner = "那个骸骨仆从属于另一名玩家"
 village = "只能缚约玩家建造的傀儡"
 builder = "目前只有建造这个傀儡的玩家可以缚约它"
 body_locked = "你还不能缚约{body}傀儡"
-core_not_allowed = "{body}傀儡无法接受{core}核心"
+core_not_allowed = "{body}傀儡无法接受{core}核心。{fits}"
 core_locked = "你还没学会缚约{core}核心"
 protected = "你不能在这里缚约傀儡"
 unavailable = "你的傀儡名册尚未准备好"
@@ -4630,7 +4631,6 @@ rune_tier = "以阶级 {tier} 作用于你的仆从"
 channel = "仆从频道：{channel}"
 channel_set = "你的仆从现在使用{channel}频道"
 refused_aspect = "{aspect}符文不适合骨之格栅"
-duplicate = "你的骨之格栅已有{aspect}符文"
 no_slot = "你的骨之格栅没有空槽"
 time_left = "剩余{seconds}秒"
 no_expiry = "永不过期"
@@ -4968,6 +4968,177 @@ lore4 = "节点优先级1-5"
 lore5 = "红石控制"
 lore6 = "黑名单与标签过滤"
 lore = ["可拥有的节点数量", "工作区域半径（方块）", "过滤槽位", "节点优先级1-5", "红石控制", "黑名单与标签过滤"]
+
+[adapt.golemancy.guide]
+fits = "适用于"
+rune_tier = "{aspect}符文，{tier}阶"
+golem = "{body}傀儡"
+
+[adapt.golemancy.guide.section]
+start = "入门"
+work = "工作与节点"
+runes = "符文与升级"
+items = "物品"
+
+[adapt.golemancy.guide.build]
+title = "制造傀儡"
+line = "按原版方式搭好身体，最后放头。"
+snow = "雪傀儡：两个雪块，顶上放一个雕刻过的南瓜。"
+iron = "铁傀儡：四个铁块摆成T形，顶上放一个雕刻过的南瓜。"
+copper = "铜傀儡：一个铜块，顶上放一个雕刻过的南瓜。"
+bone = "骨傀儡是你自己的血魔法骸骨仆从之一。"
+
+[adapt.golemancy.guide.bind]
+title = "绑定傀儡"
+core = "合成一个空白灵魂核心。"
+frame = "铜、铁、骨傀儡需要先掌握各自的骨架适应能力。雪傀儡不需要。"
+ritual = "手持核心，潜行并右键点击傀儡。仪式结束前请留在4格范围内。"
+tithe = "绑定会消耗少量经验等级，在仪式结束时扣除。"
+example = "示例：用空白灵魂核心绑定一个雪傀儡。它会跟随你并为你战斗。"
+
+[adapt.golemancy.guide.crook]
+title = "使用巧匠之杖"
+window = "右键点击傀儡：打开它的窗口。"
+roster = "潜行并右键点击空气：打开你的名册。"
+node = "右键点击节点：打开它的设置。"
+channel = "左键点击节点：切换到下一个频道。"
+remove = "潜行并左键点击节点：拾起它。"
+signal = "左键点击空气：发送监工信号。潜行可切换信号。"
+
+[adapt.golemancy.guide.role]
+title = "为傀儡分配角色"
+line = "傀儡会担任绑定它所用核心的角色。"
+learn = "学会一项核心适应能力，然后用空白灵魂核心合成对应的核心。"
+bind = "用角色核心绑定一个新傀儡。"
+change = "要更换角色，在傀儡窗口中解除绑定，再重新绑定。"
+roles = "角色"
+guardian = "与你周围、它的家或它的守卫节点附近的怪物战斗。"
+gatherer = "拾取物品并送到箱子。"
+harvester = "收割并重新种植收割节点中的作物。"
+lumber = "砍伐伐木节点中的树木并重新种植。"
+breaker = "挖掘采掘节点列出的方块。"
+rancher = "对牧场节点中的动物繁殖、剪毛和挤奶。"
+sorter = "清空输入节点上的箱子，把物品放进存有同类物品的箱子。"
+angler = "在钓鱼节点处钓鱼。"
+
+[adapt.golemancy.guide.care]
+title = "治疗傀儡"
+line = "用其身体材料对应的物品右键点击傀儡。"
+iron = "铁"
+copper = "铜"
+frost = "雪"
+bone = "骨"
+
+[adapt.golemancy.guide.pack]
+title = "打包傀儡"
+pack = "手持巧匠之杖，潜行并右键点击傀儡。"
+wake = "放置休眠傀儡即可唤醒它。"
+keeps = "它会保留核心、符文、物品和家。"
+
+[adapt.golemancy.guide.nodes]
+title = "放置节点"
+line = "节点告诉傀儡去哪里工作、往哪里送货。"
+craft = "用空白节点合成你需要的节点。"
+place = "手持节点，潜行并右键点击方块的一面。"
+edit = "用巧匠之杖右键点击节点，设置区域、频道和过滤。"
+containers = "存放、输入和过滤节点放在箱子或木桶上。"
+
+[adapt.golemancy.guide.channels]
+title = "频道"
+none = "没有频道的节点与你所有的傀儡协作。"
+colour = "带颜色的节点只与同色频道的傀儡协作。"
+golem = "在傀儡窗口中设置它的频道。"
+node = "设置节点频道：手持染料，另一只手拿巧匠之杖，右键点击节点。"
+order = "秩序符文可让一个傀儡使用更多频道。"
+
+[adapt.golemancy.guide.gather]
+title = "示例：收集到箱子"
+bind = "用采集者核心绑定一个铁傀儡。"
+area = "放置一个收集节点，用巧匠之杖调整它的区域大小。"
+chest = "在箱子上放置一个存放节点。"
+channel = "给傀儡和两个节点设置相同频道，或三者都不设频道。"
+result = "傀儡会拾取区域内的物品并送到箱子。"
+
+[adapt.golemancy.guide.sort]
+title = "示例：分拣箱子"
+bind = "用分拣者核心绑定一个铜傀儡。"
+input = "在要清空的箱子上放置一个输入节点。"
+filter = "在目标箱子上放置一个过滤节点，并向它的过滤中添加物品。"
+plain = "没有过滤时，物品会进入附近已存有该物品的箱子。"
+
+[adapt.golemancy.guide.guard]
+title = "示例：守卫区域"
+bind = "用守护者核心绑定一个铁傀儡。"
+node = "在需要它警戒的位置放置一个守卫节点。"
+line = "傀儡处于工作模式时，守卫节点才生效。"
+
+[adapt.golemancy.guide.plinth]
+title = "建造灵魂基座"
+center = "放置一块磁石。"
+pedestals = "放置四个雕纹铜块，分别位于磁石北、东、南、西两格处。"
+load = "潜行并用中心物品右键点击磁石，然后用一份材料依次右键点击每个基座。"
+start = "用巧匠之杖右键点击磁石。结束前请留在8格范围内。"
+cost = "每次灌注都会消耗经验等级，在结束时扣除。"
+
+[adapt.golemancy.guide.runes]
+title = "符文"
+craft = "合成空白符文。"
+infuse = "在灵魂基座上灌注空白符文。"
+slot = "打开傀儡窗口，把符文拿在光标上，点击符文槽。"
+slots = "铁傀儡的符文槽最多，雪傀儡最少。符文强化可增加更多。"
+tiers = "再次灌注符文可提升它的阶级。"
+stack = "同类符文可叠加。最强的按全额计算，之后每个按前一个的{share}%计算。"
+example = "示例：三个同阶的迅捷符文，提供单个符文速度的100%、{second}%和{third}%。"
+
+[adapt.golemancy.guide.masterwork]
+title = "杰作傀儡"
+line = "杰作之心能让傀儡成为杰作：多一个符文槽，生命更高。杰作等级越高，还会增加第二个核心和更强的符文。"
+slot = "打开傀儡窗口，把杰作之心拿在光标上，点击杰作槽。"
+remove = "再次点击杰作之心即可取回。"
+
+[adapt.golemancy.guide.item]
+crook = "打开傀儡和节点窗口、发送信号并开始灌注。"
+blank_core = "把傀儡绑定为伙伴。所有角色核心都由它合成。"
+blank_node = "所有节点都由它合成。"
+blank_rune = "所有符文都由它在灵魂基座上灌注而成。"
+
+[adapt.golemancy.guide.shattered]
+title = "破碎核心"
+line = "傀儡死亡后会留下破碎核心，里面保存着它的核心和符文。"
+rebuild = "用相同的身体造一个新傀儡，然后潜行并手持破碎核心右键点击它。"
+same = "傀儡立即复活，无需仪式，也没有消耗。"
+
+[adapt.golemancy.guide.node]
+guard = "标记一片由守护者看守的区域。"
+collection = "标记一片由采集者拾取物品的区域。"
+deposit = "放在箱子上。傀儡会把物品送到这里。"
+harvest = "为收割者标记作物。"
+lumber = "为伐木者傀儡标记树木。"
+breaker = "为破坏者标记方块。在它的过滤中列出方块。"
+pasture = "为牧场主标记畜栏。"
+input = "放在分拣者要清空的箱子上。"
+filter = "放在分拣者要填充的箱子上。它的过滤决定放入哪些物品。"
+fishing = "放在水边方块的侧面，供垂钓者使用。"
+
+[adapt.golemancy.guide.rune]
+tier = "{tier}阶：在灵魂基座上灌注，需{levels}级。"
+effect = "{tier}阶：{effect}"
+
+[adapt.golemancy.guide.heart]
+title = "杰作之心"
+infuse = "在灵魂基座上灌注：{levels}级。"
+line = "点击放入傀儡的杰作槽。"
+
+[adapt.golemancy.guide.dormant]
+title = "休眠傀儡"
+line = "已打包的傀儡。放置它即可唤醒。"
+bodies = "外观"
+
+[adapt.golemancy.fits]
+any = "适用于：任何傀儡"
+none = "适用于：没有傀儡"
+some = "适用于：{bodies}"
+list = "{first}、{rest}"
 
 [adapt.golemancy.plinth]
 loading = "这个基座仍在加载"
@@ -33610,50 +33781,16 @@ raised_state = "保留于等级 {kept}，提升至等级 {level}"
 [adapt.mutated.stat]
 strength = "强度"
 cooldown = "冷却时间"
-interval = "间隔"
 
 [adapt.mutated.name]
 mutation = "{adjective}{noun}"
-adaptation = "{adjective}{recipe}"
-block = "{skill}·{slot}"
+fuel = "{skill}·代价"
 
 [adapt.mutated.template]
-triggered = "当你{trigger}时，{strike}。"
-either = "如果 6 格内有敌对生物，{fight}；否则，{work}"
-barter = "{gesture}，消耗{fuel}，获得{boon}。"
-barter_unavailable = "不可用：这两个技能占用了所有交易手势。"
-attunement = "当{condition}时，每 20 秒获得{boon}。"
-convergence = "当你{trigger}时，若{condition}：{strike}。此外，{also}。冷却时间 {seconds} 秒。"
 skill = "{lead}与{partner}合为一项技能：由{lead}主导，{partner}与之结合，两者都带来各自的升级。"
 
 [adapt.mutated.default]
-trigger = "获得{skill}经验"
-strike_fight = "目标短暂被虚弱并减速"
-strike_work = "你获得短暂的急迫"
-boon = "少量生命恢复与饱和"
 fuel = "少量饥饿"
-state = "你在最近几秒内获得过{skill}经验"
-
-[adapt.mutated.recipe]
-graft = "嫁接"
-echo = "回响"
-barter = "交易"
-attunement = "调谐"
-convergence = "汇聚"
-
-[adapt.mutated.slot]
-trigger = "触发"
-strike_fight = "战斗效果"
-strike_work = "工作效果"
-boon = "增益"
-fuel = "代价"
-state = "状态"
-
-[adapt.mutated.gesture]
-sneak_swap = "潜行并交换双手物品"
-double_sneak = "双击潜行键"
-sneak_left_click = "潜行并左键点击空气"
-sneak_scroll = "潜行并滚动快捷栏"
 
 [adapt.mutated.noun]
 swords = "决斗者"
@@ -33733,1586 +33870,286 @@ golemancy = "傀儡术"
 seaborne = "海洋"
 nether = "下界"
 
-[adapt.mutated.block.swords.trigger]
-description = "用剑打出暴击"
-
-[adapt.mutated.block.swords.strike_fight]
-description = "目标流血 4 秒"
-
-[adapt.mutated.block.swords.strike_work]
-description = "3 格弧形范围内的草、树叶和作物被割下并收集"
-
-[adapt.mutated.block.swords.boon]
-description = "持续 5 秒的 +15% 攻击速度"
-
-[adapt.mutated.block.swords.fuel]
+[adapt.mutated.fuel.swords]
 description = "剑的 5 点耐久度"
 
-[adapt.mutated.block.swords.state]
-description = "你在过去 4 秒内用剑击中过敌人"
-
-[adapt.mutated.block.axes.trigger]
-description = "用斧打出一次满蓄力攻击"
-
-[adapt.mutated.block.axes.strike_fight]
-description = "目标的护甲降低 15%，持续 6 秒"
-
-[adapt.mutated.block.axes.strike_work]
-description = "你砍倒的下一棵树会掉落去皮原木或木板，并自动补种"
-
-[adapt.mutated.block.axes.boon]
-description = "持续 6 秒的 2 颗心伤害吸收"
-
-[adapt.mutated.block.axes.fuel]
+[adapt.mutated.fuel.axes]
 description = "斧的 5 点耐久度"
 
-[adapt.mutated.block.axes.state]
-description = "你在过去 4 秒内砍过木头或用斧击中过目标"
-
-[adapt.mutated.block.unarmed.trigger]
-description = "连续第三次徒手命中"
-
-[adapt.mutated.block.unarmed.strike_fight]
-description = "目标被击退并虚弱 3 秒"
-
-[adapt.mutated.block.unarmed.strike_work]
-description = "30 秒内保持潜行不动 3 秒即可获得伤害吸收生命值"
-
-[adapt.mutated.block.unarmed.boon]
-description = "持续 3 秒的生命恢复，且 15 秒内徒手击杀可恢复饱食度"
-
-[adapt.mutated.block.unarmed.fuel]
+[adapt.mutated.fuel.unarmed]
 description = "1 点饥饿值"
 
-[adapt.mutated.block.unarmed.state]
-description = "你双手空空且处于战斗中"
-
-[adapt.mutated.block.ranged.trigger]
-description = "在 15 格或更远处用弹射物命中目标"
-
-[adapt.mutated.block.ranged.strike_fight]
-description = "一支光灵箭射向目标"
-
-[adapt.mutated.block.ranged.strike_work]
-description = "8 格内的掉落物飞向你"
-
-[adapt.mutated.block.ranged.boon]
-description = "下一次射击的瞬间满弓"
-
-[adapt.mutated.block.ranged.fuel]
+[adapt.mutated.fuel.ranged]
 description = "1 支箭"
 
-[adapt.mutated.block.ranged.state]
-description = "你处于满弓状态"
-
-[adapt.mutated.block.blocking.trigger]
-description = "用盾牌格挡一次攻击"
-
-[adapt.mutated.block.blocking.strike_fight]
-description = "目标陷入踉跄，2 秒内无法格挡"
-
-[adapt.mutated.block.blocking.strike_work]
-description = "你在 10 秒内受到的下一次攻击伤害减半"
-
-[adapt.mutated.block.blocking.boon]
-description = "持续 5 秒的 30% 击退与弹射物抗性"
-
-[adapt.mutated.block.blocking.fuel]
+[adapt.mutated.fuel.blocking]
 description = "盾牌的 10 点耐久度"
 
-[adapt.mutated.block.blocking.state]
-description = "你举着盾牌"
-
-[adapt.mutated.block.stealth.trigger]
-description = "攻击未注视你的目标"
-
-[adapt.mutated.block.stealth.strike_fight]
-description = "8 格内的生物丢失你的踪迹 3 秒"
-
-[adapt.mutated.block.stealth.strike_work]
-description = "5 秒内你的脚步声与方块声消失，且生物会无视你"
-
-[adapt.mutated.block.stealth.boon]
-description = "持续 3 秒的隐身"
-
-[adapt.mutated.block.stealth.fuel]
+[adapt.mutated.fuel.stealth]
 description = "你的隐蔽状态和 2 点饥饿值（你会暴露）"
 
-[adapt.mutated.block.stealth.state]
-description = "你正在潜行且没有生物以你为目标"
-
-[adapt.mutated.block.hunter.trigger]
-description = "击杀一只自然生成的生物"
-
-[adapt.mutated.block.hunter.strike_fight]
-description = "目标被标记，6 秒内受到你造成的伤害提高 15%"
-
-[adapt.mutated.block.hunter.strike_work]
-description = "16 格内的动物和生物发光 5 秒（仅你可见）"
-
-[adapt.mutated.block.hunter.boon]
-description = "持续 5 秒的迅捷"
-
-[adapt.mutated.block.hunter.fuel]
+[adapt.mutated.fuel.hunter]
 description = "2 点饥饿值"
 
-[adapt.mutated.block.hunter.state]
-description = "你的生命值低于一半"
-
-[adapt.mutated.block.tragoul.trigger]
-description = "单次受击失去至少 2 颗心"
-
-[adapt.mutated.block.tragoul.strike_fight]
-description = "你从目标身上吸取 1 颗心"
-
-[adapt.mutated.block.tragoul.strike_work]
-description = "1 点饥饿值转化为半颗心"
-
-[adapt.mutated.block.tragoul.boon]
-description = "1.5 颗心的治疗"
-
-[adapt.mutated.block.tragoul.fuel]
+[adapt.mutated.fuel.tragoul]
 description = "自身 1 颗心的生命值"
 
-[adapt.mutated.block.tragoul.state]
-description = "你的生命值不超过 3 颗心"
-
-[adapt.mutated.block.agility.trigger]
-description = "疾跑跳跃"
-
-[adapt.mutated.block.agility.strike_fight]
-description = "你朝视线方向冲刺 3 格"
-
-[adapt.mutated.block.agility.strike_work]
-description = "你获得 4 秒的迅捷 II"
-
-[adapt.mutated.block.agility.boon]
-description = "持续 4 秒的跳跃提升与安全落地"
-
-[adapt.mutated.block.agility.fuel]
+[adapt.mutated.fuel.agility]
 description = "你的冲刺惯性和 2 点饥饿值（你会停下）"
 
-[adapt.mutated.block.agility.state]
-description = "你已持续疾跑 3 秒未停"
-
-[adapt.mutated.block.kinetics.trigger]
-description = "从至少 4 格高处落地"
-
-[adapt.mutated.block.kinetics.strike_fight]
-description = "目标被向上击飞"
-
-[adapt.mutated.block.kinetics.strike_work]
-description = "你在 5 秒内的下一次跳跃可达 3 格高"
-
-[adapt.mutated.block.kinetics.boon]
-description = "持续 3 秒的缓降"
-
-[adapt.mutated.block.kinetics.fuel]
+[adapt.mutated.fuel.kinetics]
 description = "你的下落高度和 2 点饥饿值（取消本次落地）"
 
-[adapt.mutated.block.kinetics.state]
-description = "你处于空中"
-
-[adapt.mutated.block.rift.trigger]
-description = "通过末影珍珠、闪烁或紫颂果传送"
-
-[adapt.mutated.block.rift.strike_fight]
-description = "目标被传送到距你 4 格远的位置"
-
-[adapt.mutated.block.rift.strike_work]
-description = "6 格内的掉落物被送入你的末影箱"
-
-[adapt.mutated.block.rift.boon]
-description = "持续 3 秒的抗性提升"
-
-[adapt.mutated.block.rift.fuel]
+[adapt.mutated.fuel.rift]
 description = "1 颗末影珍珠"
 
-[adapt.mutated.block.rift.state]
-description = "你在过去 5 秒内传送过"
-
-[adapt.mutated.block.chronos.trigger]
-description = "在携带时钟的情况下潜行并交换双手物品"
-
-[adapt.mutated.block.chronos.strike_fight]
-description = "目标被减速 2 秒"
-
-[adapt.mutated.block.chronos.strike_work]
-description = "4 格内的作物、熔炉和酿造台推进 10 秒"
-
-[adapt.mutated.block.chronos.boon]
-description = "当前药水效果额外 5 秒时长"
-
-[adapt.mutated.block.chronos.fuel]
+[adapt.mutated.fuel.chronos]
 description = "时钟（进入 20 秒冷却时间）"
 
-[adapt.mutated.block.chronos.state]
-description = "你的副手持有时钟"
-
-[adapt.mutated.block.pickaxe.trigger]
-description = "开采一块矿石"
-
-[adapt.mutated.block.pickaxe.strike_fight]
-description = "目标被碎石冲击眩晕 1 秒"
-
-[adapt.mutated.block.pickaxe.strike_work]
-description = "6 格内的矿石发光 5 秒（仅你可见）"
-
-[adapt.mutated.block.pickaxe.boon]
-description = "持续 6 秒的急迫"
-
-[adapt.mutated.block.pickaxe.fuel]
+[adapt.mutated.fuel.pickaxe]
 description = "镐的 5 点耐久度"
 
-[adapt.mutated.block.pickaxe.state]
-description = "你在过去 4 秒内挖掘过方块"
-
-[adapt.mutated.block.excavation.trigger]
-description = "在 5 秒内挖掘 8 个松软方块"
-
-[adapt.mutated.block.excavation.strike_fight]
-description = "目标脚下的地面化为泥浆，使其减速 3 秒"
-
-[adapt.mutated.block.excavation.strike_work]
-description = "你上次挖掘处周围 3×3 的松软方块被破坏并掉落"
-
-[adapt.mutated.block.excavation.boon]
-description = "下一次摔落的安全落地"
-
-[adapt.mutated.block.excavation.fuel]
+[adapt.mutated.fuel.excavation]
 description = "8 个泥土、沙子或沙砾"
 
-[adapt.mutated.block.excavation.state]
-description = "你在过去 4 秒内挖过松软方块"
-
-[adapt.mutated.block.herbalism.trigger]
-description = "收获一株成熟作物"
-
-[adapt.mutated.block.herbalism.strike_fight]
-description = "目标被藤蔓缠住 2 秒"
-
-[adapt.mutated.block.herbalism.strike_work]
-description = "4 格内的作物和树苗生长一个阶段"
-
-[adapt.mutated.block.herbalism.boon]
-description = "2 点饥饿值"
-
-[adapt.mutated.block.herbalism.fuel]
+[adapt.mutated.fuel.herbalism]
 description = "3 颗种子或作物"
 
-[adapt.mutated.block.herbalism.state]
-description = "你站在作物、草或花丛中"
-
-[adapt.mutated.block.architect.trigger]
-description = "在 5 秒内放置 8 个方块"
-
-[adapt.mutated.block.architect.strike_fight]
-description = "你与目标之间升起一道临时的 2 格高墙"
-
-[adapt.mutated.block.architect.strike_work]
-description = "5 秒内你的放置距离增加 3 格，且放置会对齐你的粉笔辅助线"
-
-[adapt.mutated.block.architect.boon]
-description = "接下来放置的 8 个方块持续 60 秒的防爆与防火效果"
-
-[adapt.mutated.block.architect.fuel]
+[adapt.mutated.fuel.architect]
 description = "手中的 4 个方块"
 
-[adapt.mutated.block.architect.state]
-description = "你在过去 4 秒内放置过方块"
-
-[adapt.mutated.block.crafting.trigger]
-description = "合成一件工具、武器或护甲"
-
-[adapt.mutated.block.crafting.strike_fight]
-description = "你在 5 秒内的下一次攻击无视目标 20% 的护甲"
-
-[adapt.mutated.block.crafting.strike_work]
-description = "你手中的工具获得效率 +1，持续 20 秒"
-
-[adapt.mutated.block.crafting.boon]
-description = "手中物品的 6 点耐久度修复"
-
-[adapt.mutated.block.crafting.fuel]
+[adapt.mutated.fuel.crafting]
 description = "1 个铁粒"
 
-[adapt.mutated.block.crafting.state]
-description = "你在过去 10 秒内合成过物品"
-
-[adapt.mutated.block.enchanting.trigger]
-description = "附魔一件物品，或一次性获得 10 点原版经验"
-
-[adapt.mutated.block.enchanting.strike_fight]
-description = "目标发光，且 5 秒内被击杀的自然生成生物掉落的经验增加一半"
-
-[adapt.mutated.block.enchanting.strike_work]
-description = "你下一次破坏方块时，时运等级按高一级计算"
-
-[adapt.mutated.block.enchanting.boon]
-description = "持续 8 秒的幸运"
-
-[adapt.mutated.block.enchanting.fuel]
+[adapt.mutated.fuel.enchanting]
 description = "1 级原版经验"
 
-[adapt.mutated.block.enchanting.state]
-description = "你身上有至少 20 级原版经验"
-
-[adapt.mutated.block.brewing.trigger]
-description = "饮用或投掷一瓶药水"
-
-[adapt.mutated.block.brewing.strike_fight]
-description = "炼金术士的药剂带或副手中的药水泼溅到目标身上，消耗四分之一瓶"
-
-[adapt.mutated.block.brewing.strike_work]
-description = "炼金术士的药剂带或副手中的药水以减半的时长对你生效，消耗四分之一瓶"
-
-[adapt.mutated.block.brewing.boon]
-description = "持续 6 秒的随机有益药水效果"
-
-[adapt.mutated.block.brewing.fuel]
+[adapt.mutated.fuel.brewing]
 description = "炼金术士的药剂带或副手中药水的四分之一"
 
-[adapt.mutated.block.brewing.state]
-description = "你喝下的药水正在生效"
-
-[adapt.mutated.block.discovery.trigger]
-description = "发现新事物"
-
-[adapt.mutated.block.discovery.strike_fight]
-description = "目标的属性被揭示，你对其的下一次攻击伤害提高 20%"
-
-[adapt.mutated.block.discovery.strike_work]
-description = "24 格内最近的箱子、刷怪笼或结构向你发出提示"
-
-[adapt.mutated.block.discovery.boon]
-description = "持续 8 秒的夜视与箱子发光"
-
-[adapt.mutated.block.discovery.fuel]
+[adapt.mutated.fuel.discovery]
 description = "1 张纸或地图"
 
-[adapt.mutated.block.discovery.state]
-description = "你身处从未进入过的区块"
-
-[adapt.mutated.block.taming.trigger]
-description = "让宠物命中目标"
-
-[adapt.mutated.block.taming.strike_fight]
-description = "你最近的宠物扑向目标"
-
-[adapt.mutated.block.taming.strike_work]
-description = "8 格内的宠物恢复 1 颗心，并在 5 秒内跟上你的步伐"
-
-[adapt.mutated.block.taming.boon]
-description = "每只附近宠物提供的 2 颗心治疗，最多 3 颗心"
-
-[adapt.mutated.block.taming.fuel]
+[adapt.mutated.fuel.taming]
 description = "1 根骨头或 1 块肉"
 
-[adapt.mutated.block.taming.state]
-description = "你的宠物正在战斗"
-
-[adapt.mutated.block.golemancy.trigger]
-description = "让自己的傀儡完成一项任务"
-
-[adapt.mutated.block.golemancy.strike_fight]
-description = "你最近的傀儡转而攻击目标"
-
-[adapt.mutated.block.golemancy.strike_work]
-description = "你最近的傀儡在下一个匹配的方块上重复你刚完成的工作"
-
-[adapt.mutated.block.golemancy.boon]
-description = "持续 10 秒的 50% 傀儡工作加速"
-
-[adapt.mutated.block.golemancy.fuel]
+[adapt.mutated.fuel.golemancy]
 description = "1 个铜粒或铁粒"
 
-[adapt.mutated.block.golemancy.state]
-description = "你的傀儡正在 16 格内工作"
-
-[adapt.mutated.block.seaborne.trigger]
-description = "潜入水中，或在潮湿状态下受到攻击"
-
-[adapt.mutated.block.seaborne.strike_fight]
-description = "一股水流将目标推开并扑灭火焰"
-
-[adapt.mutated.block.seaborne.strike_work]
-description = "4 格内的火焰熄灭，且 4 格内的耕地被湿润"
-
-[adapt.mutated.block.seaborne.boon]
-description = "持续 6 秒的水下呼吸与快速游泳"
-
-[adapt.mutated.block.seaborne.fuel]
+[adapt.mutated.fuel.seaborne]
 description = "3 个氧气泡和 2 点饥饿值"
 
-[adapt.mutated.block.seaborne.state]
-description = "你处于潮湿状态"
-
-[adapt.mutated.block.nether.trigger]
-description = "受到火焰伤害"
-
-[adapt.mutated.block.nether.strike_fight]
-description = "目标燃烧 4 秒"
-
-[adapt.mutated.block.nether.strike_work]
-description = "你破坏的接下来 3 个方块会被熔炼"
-
-[adapt.mutated.block.nether.boon]
-description = "持续 6 秒的抗火"
-
-[adapt.mutated.block.nether.fuel]
+[adapt.mutated.fuel.nether]
 description = "1 份烈焰粉"
 
-[adapt.mutated.block.nether.state]
-description = "你身处下界或正在燃烧"
-
-[adapt.mutated.override.swords.unarmed]
-convergence = "当你用剑打出暴击时，若你在过去 4 秒内完成过一次徒手命中：目标流血 4 秒。此外，目标被击退并虚弱 3 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.swords.ranged]
-convergence = "当你用剑打出暴击时，若你在过去 4 秒内射出过一次满弓射击：目标流血 4 秒。此外，一支光灵箭射向目标。冷却时间 45 秒。"
-
-[adapt.mutated.override.swords.blocking]
-convergence = "当你用剑打出暴击时，若你在过去 4 秒内用盾牌格挡过攻击：目标流血 4 秒。此外，目标陷入踉跄，2 秒内无法格挡。冷却时间 45 秒。"
-
-[adapt.mutated.override.swords.hunter]
-echo = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物流血 4 秒。"
-
-[adapt.mutated.override.swords.agility]
-convergence = "当你用剑打出暴击时，若你在过去 4 秒内结束过一次至少 3 秒的疾跑：目标流血 4 秒。此外，你朝视线方向冲刺 3 格。冷却时间 45 秒。"
-
-[adapt.mutated.override.swords.herbalism]
-echo = "当你收获一株成熟作物时，3 格弧形范围内的草、树叶和成熟作物被割下并收集。"
-
-[adapt.mutated.override.swords.taming]
-echo = "当你的宠物命中目标时，目标流血 4 秒。"
-
-[adapt.mutated.override.swords.golemancy]
-echo = "当你拥有的傀儡完成一项任务时，3 格弧形范围内的草、树叶和作物被割下并收集。"
-
-[adapt.mutated.signature.swords.chronos.convergence]
-name = "回响斩"
-description = "每第三次剑击命中后 1 秒，残影会再次攻击；残影不会暴击，也不会触发其他效果。"
-lore1 = "回响伤害"
-lore2 = "每次回响所需剑击次数"
-
-[adapt.mutated.signature.swords.stealth.convergence]
+[adapt.mutated.signature.swords.stealth.first]
 name = "无影之刃"
 description = "对看不见你的生物打出剑暴击时，会使其无法回复生命并大量流血。若它在 3 秒内死亡，只要没有其他生物在追猎你，你就会隐身 2 秒。冷却时间 20 秒。"
 lore1 = "无法回复"
 lore2 = "流血伤害"
 lore3 = "隐身"
 
-[adapt.mutated.override.axes.unarmed]
-convergence = "当你用斧打出一次满蓄力攻击时，若你在过去 4 秒内完成过一次徒手命中：目标的护甲降低 15%，持续 6 秒。此外，目标被击退并虚弱 3 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.axes.ranged]
-convergence = "当你用斧打出一次满蓄力攻击时，若你在过去 4 秒内射出过一次满弓射击：目标的护甲降低 15%，持续 6 秒。此外，一支光灵箭射向目标。冷却时间 45 秒。"
-
-[adapt.mutated.override.axes.blocking]
-convergence = "当你用斧打出一次满蓄力攻击时，若你在过去 4 秒内用盾牌格挡过攻击：目标的护甲降低 15%，持续 6 秒。此外，目标陷入踉跄，2 秒内无法格挡。冷却时间 45 秒。"
-
-[adapt.mutated.override.axes.hunter]
-echo = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物的护甲降低 15%，持续 6 秒。"
-
-[adapt.mutated.override.axes.taming]
-echo = "当你的宠物命中目标时，目标的护甲降低 15%，持续 6 秒。"
-
-[adapt.mutated.override.axes.golemancy]
-echo = "当你拥有的傀儡完成一项任务时，你砍倒的下一棵树会掉落去皮原木或木板，并自动补种。"
-
-[adapt.mutated.signature.axes.herbalism.convergence]
+[adapt.mutated.signature.axes.herbalism.first]
 name = "护林人"
 description = "伐木倾倒砍倒的每棵天然树都会用你携带的树苗重新种下，周围的树苗生长一个阶段。"
 lore1 = "每棵树催长的树苗"
 lore2 = "树苗搜索半径"
 
-[adapt.mutated.signature.axes.architect.convergence]
+[adapt.mutated.signature.axes.architect.first]
 name = "木构架"
 description = "伐木倾倒砍下的原木会以去皮原木掉落；从2级起，你的砍伐原木选项可改为把每根切成4块木板。"
 lore1 = "每棵树加工的原木"
 lore2 = "每根原木的木板"
 
-[adapt.mutated.override.unarmed.ranged]
-convergence = "当你连续第三次徒手命中时，若你在过去 4 秒内射出过一次满弓射击：目标被击退并虚弱 3 秒。此外，一支光灵箭射向目标。冷却时间 45 秒。"
-
-[adapt.mutated.signature.unarmed.blocking.convergence]
+[adapt.mutated.signature.unarmed.blocking.first]
 name = "铁卫"
 description = "在受击前一刻空着双手右键方块或生物即可不用盾牌招架：此次伤害被抵消，一半返还给攻击者，攻击者踉跄，且你在 3 秒内的下一次空手攻击伤害更高。"
 lore1 = "招架窗口"
 lore2 = "返还伤害"
 lore3 = "反击伤害"
 
-[adapt.mutated.override.unarmed.stealth]
-convergence = "当你连续第三次徒手命中时，若你在过去 4 秒内曾未被发现地潜行：目标被击退并虚弱 3 秒。此外，8 格内的生物丢失你的踪迹 3 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.unarmed.hunter]
-echo = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物被击退并虚弱 3 秒。"
-
-[adapt.mutated.override.unarmed.crafting]
-attunement = "当你双手空空且处于战斗中时，每 20 秒获得损耗最严重护甲的 6 点耐久度修复。"
-
-[adapt.mutated.override.unarmed.taming]
-echo = "当你的宠物命中目标时，目标被击退并虚弱 3 秒。"
-
-[adapt.mutated.override.unarmed.golemancy]
-echo = "当你拥有的傀儡完成一项任务时，30 秒内保持潜行不动 3 秒即可获得伤害吸收生命值。"
-
-[adapt.mutated.signature.unarmed.tragoul.convergence]
-name = "血拳"
-description = "连击中对敌对生物或玩家的每次空手攻击按层数为你回复生命，每秒上限与猩红浪潮相同；不断连击的终结技回复其伤害的一半。"
-lore1 = "每层回复"
-lore2 = "每秒最多回复"
-lore3 = "终结技伤害回复"
-
-[adapt.mutated.override.ranged.unarmed]
-convergence = "当你在 15 格或更远处用弹射物命中目标时，若你在过去 4 秒内完成过一次徒手命中：一支光灵箭射向目标。此外，目标被击退并虚弱 3 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.ranged.hunter]
-echo = "当你击杀一只自然生成的生物时，一支光灵箭射向6 格内最近的另一个敌对生物。"
-
-[adapt.mutated.signature.ranged.agility.convergence]
+[adapt.mutated.signature.ranged.agility.first]
 name = "空中拉弓"
 description = "在空中拉弓会减缓你的下落，在空中至少拉开一半射出的箭会像拉满一样飞行，你在空中的第一次箭矢命中会补满天空行者的充能，每次腾空一次。"
 lore1 = "每次腾空的缓降时间"
 
-[adapt.mutated.override.ranged.taming]
-echo = "当你的宠物命中目标时，一支光灵箭射向目标。"
-
-[adapt.mutated.override.ranged.golemancy]
-echo = "当你拥有的傀儡完成一项任务时，8 格内的掉落物飞向你。"
-
-[adapt.mutated.signature.ranged.chronos.convergence]
+[adapt.mutated.signature.ranged.chronos.first]
 name = "重放之箭"
 description = "满弦的弓箭射击会在 1.5 秒后从射出的位置沿同一路径再射一次，不消耗箭矢。重放不会触发远程效果。"
 lore1 = "重放伤害"
 
-[adapt.mutated.signature.ranged.hunter.convergence]
-name = "点名射击"
-description = "追踪者罗盘物种中最近的自然生物会远超罗盘范围地只为你发光，朝它拉弓即可锁定，箭矢会追踪它。"
-lore1 = "发光范围"
-lore2 = "锁定范围"
-
-[adapt.mutated.override.blocking.unarmed]
-convergence = "当你用盾牌格挡一次攻击时，若你在过去 4 秒内完成过一次徒手命中：目标陷入踉跄，2 秒内无法格挡。此外，目标被击退并虚弱 3 秒。冷却时间 45 秒。"
-
-[adapt.mutated.signature.blocking.unarmed.convergence]
-name = "铁卫"
-description = "在受击前一刻空着双手右键方块或生物即可不用盾牌招架：此次伤害被抵消，一半返还给攻击者，攻击者踉跄，且你在 3 秒内的下一次空手攻击伤害更高。"
-lore1 = "招架窗口"
-lore2 = "返还伤害"
-lore3 = "反击伤害"
-
-[adapt.mutated.override.blocking.ranged]
-convergence = "当你用盾牌格挡一次攻击时，若你在过去 4 秒内射出过一次满弓射击：目标陷入踉跄，2 秒内无法格挡。此外，一支光灵箭射向目标。冷却时间 45 秒。"
-
-[adapt.mutated.override.blocking.stealth]
-convergence = "当你用盾牌格挡一次攻击时，若你在过去 4 秒内曾未被发现地潜行：目标陷入踉跄，2 秒内无法格挡。此外，8 格内的生物丢失你的踪迹 3 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.blocking.hunter]
-echo = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物陷入踉跄，2 秒内无法格挡。"
-
-[adapt.mutated.override.blocking.agility]
-convergence = "当你用盾牌格挡一次攻击时，若你在过去 4 秒内结束过一次至少 3 秒的疾跑：目标陷入踉跄，2 秒内无法格挡。此外，你朝视线方向冲刺 3 格。冷却时间 45 秒。"
-
-[adapt.mutated.override.blocking.brewing]
-graft = "当你用盾牌格挡一次攻击时，快捷栏中的第一瓶药水泼溅到目标身上，消耗四分之一瓶。"
-convergence = "当你用盾牌格挡一次攻击时，若你喝下的药水正在生效：目标陷入踉跄，2 秒内无法格挡。此外，快捷栏中的第一瓶药水泼溅到目标身上，消耗四分之一瓶。冷却时间 45 秒。"
-
-[adapt.mutated.override.blocking.taming]
-echo = "当你的宠物命中目标时，目标陷入踉跄，2 秒内无法格挡。"
-
-[adapt.mutated.override.blocking.golemancy]
-echo = "当你拥有的傀儡完成一项任务时，你在 10 秒内受到的下一次攻击伤害减半。"
-
-[adapt.mutated.signature.blocking.taming.convergence]
+[adapt.mutated.signature.blocking.taming.first]
 name = "持盾者之群"
 description = "站在你举起的盾牌或你插下的盾墙后方的自有宠物不会受到弹射物伤害，并会缓慢恢复生命。"
 lore1 = "掩护深度"
 lore2 = "宠物每秒恢复"
 
-[adapt.mutated.override.stealth.ranged]
-convergence = "当你攻击未注视你的目标时，若你在过去 4 秒内射出过一次满弓射击：8 格内的生物丢失你的踪迹 3 秒。此外，一支光灵箭射向目标。冷却时间 45 秒。"
-
-[adapt.mutated.override.stealth.blocking]
-convergence = "当你攻击未注视你的目标时，若你在过去 4 秒内用盾牌格挡过攻击：8 格内的生物丢失你的踪迹 3 秒。此外，目标陷入踉跄，2 秒内无法格挡。冷却时间 45 秒。"
-
-[adapt.mutated.override.stealth.taming]
-echo = "当你的宠物命中目标时，8 格内的生物丢失你的踪迹 3 秒。"
-
-[adapt.mutated.override.stealth.golemancy]
-echo = "当你拥有的傀儡完成一项任务时，5 秒内你的脚步声与方块声消失，且生物会无视你。"
-
-[adapt.mutated.signature.stealth.swords.convergence]
+[adapt.mutated.signature.stealth.swords.first]
 name = "暗影反击"
 description = "潜行且没有其他生物追猎你时，你受到的近战攻击会被部分格挡，并免费以暗影步移到攻击者身后；你对它的下一击会成为死亡印记的先手。需要暗影步就绪且身后有空间。冷却时间 15 秒。"
 lore1 = "格挡"
 
-[adapt.mutated.signature.stealth.rift.convergence]
+[adapt.mutated.signature.stealth.rift.first]
 name = "虚空步"
 description = "闪现后不久，空手右键点击看不见你的生物，即可不消耗烟雾弹、按你暗影步的距离和冷却时间以暗影步移到它身后。没有生物追猎你时，相位步的闪现不会留下粒子或声音。"
 lore1 = "闪现后时限"
 
-[adapt.mutated.override.hunter.swords]
-graft = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物流血 4 秒。"
-convergence = "当你击杀一只自然生成的生物时，若你在过去 4 秒内用剑击中过敌人：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，6 格内最近的另一个敌对生物流血 4 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.axes]
-graft = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物的护甲降低 15%，持续 6 秒。"
-convergence = "当你击杀一只自然生成的生物时，若你在过去 4 秒内砍过木头或用斧击中过目标：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，6 格内最近的另一个敌对生物的护甲降低 15%，持续 6 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.unarmed]
-graft = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物被击退并虚弱 3 秒。"
-convergence = "当你击杀一只自然生成的生物时，若你双手空空且处于战斗中：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，6 格内最近的另一个敌对生物被击退并虚弱 3 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.ranged]
-graft = "当你击杀一只自然生成的生物时，一支光灵箭射向6 格内最近的另一个敌对生物。"
-
-[adapt.mutated.override.hunter.blocking]
-graft = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物陷入踉跄，2 秒内无法格挡。"
-convergence = "当你击杀一只自然生成的生物时，若你举着盾牌：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，6 格内最近的另一个敌对生物陷入踉跄，2 秒内无法格挡。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.stealth]
-convergence = "当你击杀一只自然生成的生物时，若你正在潜行且没有生物以你为目标：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，8 格内的生物丢失你的踪迹 3 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.tragoul]
-graft = "当你击杀一只自然生成的生物时，你从6 格内最近的另一个敌对生物身上吸取 1 颗心。"
-convergence = "当你击杀一只自然生成的生物时，若你的生命值不超过 3 颗心：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，你从6 格内最近的另一个敌对生物身上吸取 1 颗心。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.agility]
-convergence = "当你击杀一只自然生成的生物时，若你已持续疾跑 3 秒未停：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，你朝视线方向冲刺 3 格。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.kinetics]
-graft = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物被向上击飞。"
-convergence = "当你击杀一只自然生成的生物时，若你处于空中：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，6 格内最近的另一个敌对生物被向上击飞。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.rift]
-graft = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物被传送到距你 4 格远的位置。"
-convergence = "当你击杀一只自然生成的生物时，若你在过去 5 秒内传送过：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，6 格内最近的另一个敌对生物被传送到距你 4 格远的位置。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.chronos]
-graft = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物被减速 2 秒。"
-convergence = "当你击杀一只自然生成的生物时，若你的副手持有时钟：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，6 格内最近的另一个敌对生物被减速 2 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.pickaxe]
-graft = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物被碎石冲击眩晕 1 秒。"
-convergence = "当你击杀一只自然生成的生物时，若你在过去 4 秒内挖掘过方块：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，6 格内最近的另一个敌对生物被碎石冲击眩晕 1 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.excavation]
-graft = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物脚下的地面化为泥浆，使其减速 3 秒。"
-convergence = "当你击杀一只自然生成的生物时，若你在过去 4 秒内挖过松软方块：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，6 格内最近的另一个敌对生物脚下的地面化为泥浆，使其减速 3 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.herbalism]
-graft = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物被藤蔓缠住 2 秒。"
-convergence = "当你击杀一只自然生成的生物时，若你站在作物、草或花丛中：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，6 格内最近的另一个敌对生物被藤蔓缠住 2 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.architect]
-graft = "当你击杀一只自然生成的生物时，你与6 格内最近的另一个敌对生物之间升起一道临时的 2 格高墙。"
-convergence = "当你击杀一只自然生成的生物时，若你在过去 4 秒内放置过方块：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，你与6 格内最近的另一个敌对生物之间升起一道临时的 2 格高墙。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.crafting]
-convergence = "当你击杀一只自然生成的生物时，若你在过去 10 秒内合成过物品：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，你在 5 秒内的下一次攻击无视目标 20% 的护甲。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.enchanting]
-graft = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物发光，且 5 秒内被击杀的自然生成生物掉落的经验增加一半。"
-convergence = "当你击杀一只自然生成的生物时，若你身上有至少 20 级原版经验：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，6 格内最近的另一个敌对生物发光，且 5 秒内被击杀的自然生成生物掉落的经验增加一半。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.brewing]
-graft = "当你击杀一只自然生成的生物时，炼金术士的药剂带或副手中的药水泼溅到6 格内最近的另一个敌对生物身上，消耗四分之一瓶。"
-convergence = "当你击杀一只自然生成的生物时，若你喝下的药水正在生效：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，炼金术士的药剂带或副手中的药水泼溅到6 格内最近的另一个敌对生物身上，消耗四分之一瓶。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.discovery]
-graft = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物的属性被揭示，你对其的下一次攻击伤害提高 20%。"
-convergence = "当你击杀一只自然生成的生物时，若你身处从未进入过的区块：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，6 格内最近的另一个敌对生物的属性被揭示，你对其的下一次攻击伤害提高 20%。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.taming]
-graft = "当你击杀一只自然生成的生物时，你最近的宠物扑向6 格内最近的另一个敌对生物。"
-echo = "当你的宠物命中目标时，目标被标记，6 秒内受到你造成的伤害提高 15%。"
-
-[adapt.mutated.override.hunter.golemancy]
-graft = "当你击杀一只自然生成的生物时，你最近的傀儡转而攻击6 格内最近的另一个敌对生物。"
-echo = "当你拥有的傀儡完成一项任务时，16 格内的动物和生物发光 5 秒（仅你可见）。"
-convergence = "当你击杀一只自然生成的生物时，若你的傀儡正在 16 格内工作：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，你最近的傀儡转而攻击6 格内最近的另一个敌对生物。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.seaborne]
-graft = "当你击杀一只自然生成的生物时，一股水流将6 格内最近的另一个敌对生物推开并扑灭火焰。"
-convergence = "当你击杀一只自然生成的生物时，若你处于潮湿状态：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，一股水流将6 格内最近的另一个敌对生物推开并扑灭火焰。冷却时间 45 秒。"
-
-[adapt.mutated.override.hunter.nether]
-graft = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物燃烧 4 秒。"
-convergence = "当你击杀一只自然生成的生物时，若你身处下界或正在燃烧：6 格内最近的另一个敌对生物被标记，6 秒内受到你造成的伤害提高 15%。此外，6 格内最近的另一个敌对生物燃烧 4 秒。冷却时间 45 秒。"
-
-[adapt.mutated.signature.hunter.ranged.convergence]
+[adapt.mutated.signature.hunter.ranged.first]
 name = "点名射击"
 description = "追踪者罗盘物种中最近的自然生物会远超罗盘范围地只为你发光，朝它拉弓即可锁定，箭矢会追踪它。"
 lore1 = "发光范围"
 lore2 = "锁定范围"
 
-[adapt.mutated.signature.hunter.taming.convergence]
+[adapt.mutated.signature.hunter.taming.first]
 name = "群狩"
 description = "你的宠物会自行追踪你的血迹或追踪者罗盘的物种，绝不离开你超过32格，它们对该猎物的撕咬会累积并使用你的顶级掠食者叠层。"
 lore1 = "狩猎范围"
 lore2 = "每次狩猎的宠物数"
 lore3 = "每层叠加的宠物伤害"
 
-[adapt.mutated.override.tragoul.stealth]
-convergence = "当你单次受击失去至少 2 颗心时，若你在过去 4 秒内曾未被发现地潜行：你从目标身上吸取 1 颗心。此外，8 格内的生物丢失你的踪迹 3 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.tragoul.hunter]
-echo = "当你击杀一只自然生成的生物时，你从6 格内最近的另一个敌对生物身上吸取 1 颗心。"
-
-[adapt.mutated.override.tragoul.taming]
-echo = "当你的宠物命中目标时，你从目标身上吸取 1 颗心。"
-
-[adapt.mutated.override.tragoul.golemancy]
-echo = "当你拥有的傀儡完成一项任务时，1 点饥饿值转化为半颗心。"
-
-[adapt.mutated.signature.tragoul.golemancy.convergence]
-name = "白骨军团"
-description = "把傀儡核心交给你的一名骷髅仆从，它就会作为骨傀儡工作。它的寿命只在闲置时流逝；耗尽后它会碎裂并掉落核心。军团兵仍计入你的仆从上限。"
-lore1 = "军团兵"
-lore2 = "闲置寿命"
-
-[adapt.mutated.signature.agility.ranged.convergence]
-name = "空中拉弓"
-description = "在空中拉弓会减缓你的下落，在空中至少拉开一半射出的箭会像拉满一样飞行，你在空中的第一次箭矢命中会补满天空行者的充能，每次腾空一次。"
-lore1 = "每次腾空的缓降时间"
-
-[adapt.mutated.signature.tragoul.unarmed.convergence]
+[adapt.mutated.signature.tragoul.unarmed.first]
 name = "血拳"
 description = "连击中对敌对生物或玩家的每次空手攻击按层数为你回复生命，每秒上限与猩红浪潮相同；不断连击的终结技回复其伤害的一半。"
 lore1 = "每层回复"
 lore2 = "每秒最多回复"
 lore3 = "终结技伤害回复"
 
-[adapt.mutated.signature.tragoul.nether.convergence]
+[adapt.mutated.signature.tragoul.nether.first]
 name = "凋零之血"
 description = "每次击杀都会让尸体周围的敌对生物获得凋零 I，击杀凋零骷髅会填充你的血之储备。"
 lore1 = "扩散半径"
 lore2 = "最多凋零目标"
 lore3 = "凋零骷髅提供的血"
 
-[adapt.mutated.override.agility.ranged]
-convergence = "当你疾跑跳跃时，若你在过去 4 秒内射出过一次满弓射击：如果 6 格内有敌对生物，你朝视线方向冲刺 3 格；否则，你获得 4 秒的迅捷 II。此外，如果 6 格内有敌对生物，一支光灵箭射向目标；否则，8 格内的掉落物飞向你。冷却时间 45 秒。"
-
-[adapt.mutated.override.agility.blocking]
-convergence = "当你疾跑跳跃时，若你在过去 4 秒内用盾牌格挡过攻击：如果 6 格内有敌对生物，你朝视线方向冲刺 3 格；否则，你获得 4 秒的迅捷 II。此外，如果 6 格内有敌对生物，目标陷入踉跄，2 秒内无法格挡；否则，你在 10 秒内受到的下一次攻击伤害减半。冷却时间 45 秒。"
-
-[adapt.mutated.override.agility.stealth]
-convergence = "当你疾跑跳跃时，若你在过去 4 秒内曾未被发现地潜行：如果 6 格内有敌对生物，你朝视线方向冲刺 3 格；否则，你获得 4 秒的迅捷 II。此外，如果 6 格内有敌对生物，8 格内的生物丢失你的踪迹 3 秒；否则，5 秒内你的脚步声与方块声消失，且生物会无视你。冷却时间 45 秒。"
-
-[adapt.mutated.override.agility.excavation]
-graft = "当你疾跑跳跃时，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-convergence = "当你疾跑跳跃时，若你在过去 4 秒内挖过松软方块：如果 6 格内有敌对生物，你朝视线方向冲刺 3 格；否则，你获得 4 秒的迅捷 II。此外，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。冷却时间 45 秒。"
-
-[adapt.mutated.override.agility.taming]
-echo = "当你的宠物命中目标时，你朝视线方向冲刺 3 格。"
-
-[adapt.mutated.override.agility.golemancy]
-graft = "当你疾跑跳跃时，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-echo = "当你拥有的傀儡完成一项任务时，你获得 4 秒的迅捷 II。"
-convergence = "当你疾跑跳跃时，若你的傀儡正在 16 格内工作：如果 6 格内有敌对生物，你朝视线方向冲刺 3 格；否则，你获得 4 秒的迅捷 II。此外，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。冷却时间 45 秒。"
-
-[adapt.mutated.signature.agility.kinetics.convergence]
+[adapt.mutated.signature.kinetics.agility.first]
 name = "动量储备"
 description = "你带入重锤俯冲的奔跑速度会被储存：彗星的冲击波借此最多增强 50%，落地后你仍保有这份速度。"
 lore1 = "冲击波最大加成"
 lore2 = "落地后保留的速度"
 
-[adapt.mutated.override.kinetics.hunter]
-echo = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物被向上击飞。"
-
-[adapt.mutated.override.kinetics.excavation]
-graft = "当你从至少 4 格高处落地时，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-convergence = "当你从至少 4 格高处落地时，若你在过去 4 秒内挖过松软方块：如果 6 格内有敌对生物，目标被向上击飞；否则，你在 5 秒内的下一次跳跃可达 3 格高。此外，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。冷却时间 45 秒。"
-
-[adapt.mutated.override.kinetics.taming]
-echo = "当你的宠物命中目标时，目标被向上击飞。"
-
-[adapt.mutated.override.kinetics.golemancy]
-graft = "当你从至少 4 格高处落地时，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-echo = "当你拥有的傀儡完成一项任务时，你在 5 秒内的下一次跳跃可达 3 格高。"
-convergence = "当你从至少 4 格高处落地时，若你的傀儡正在 16 格内工作：如果 6 格内有敌对生物，目标被向上击飞；否则，你在 5 秒内的下一次跳跃可达 3 格高。此外，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。冷却时间 45 秒。"
-
-[adapt.mutated.signature.kinetics.agility.convergence]
-name = "动量储备"
-description = "你带入重锤俯冲的奔跑速度会被储存：彗星的冲击波借此最多增强 50%，落地后你仍保有这份速度。"
-lore1 = "冲击波最大加成"
-lore2 = "落地后保留的速度"
-
-[adapt.mutated.override.rift.hunter]
-echo = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物被传送到距你 4 格远的位置。"
-
-[adapt.mutated.override.rift.excavation]
-graft = "当你通过末影珍珠、闪烁或紫颂果传送时，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-convergence = "当你通过末影珍珠、闪烁或紫颂果传送时，若你在过去 4 秒内挖过松软方块：如果 6 格内有敌对生物，目标被传送到距你 4 格远的位置；否则，6 格内的掉落物被送入你的末影箱。此外，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。冷却时间 45 秒。"
-
-[adapt.mutated.override.rift.taming]
-echo = "当你的宠物命中目标时，目标被传送到距你 4 格远的位置。"
-
-[adapt.mutated.override.rift.golemancy]
-graft = "当你通过末影珍珠、闪烁或紫颂果传送时，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-echo = "当你拥有的傀儡完成一项任务时，6 格内的掉落物被送入你的末影箱。"
-convergence = "当你通过末影珍珠、闪烁或紫颂果传送时，若你的傀儡正在 16 格内工作：如果 6 格内有敌对生物，目标被传送到距你 4 格远的位置；否则，6 格内的掉落物被送入你的末影箱。此外，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。冷却时间 45 秒。"
-
-[adapt.mutated.signature.rift.chronos.convergence]
-name = "召回闪现"
-description = "在末影珍珠、紫颂果或闪现后的 3 到 5 秒内，手持时钟潜行并交换双手，即可回到出发的位置，生命值至少恢复为当时的数值。绝不会进入你无权进入的地方。"
-lore1 = "可返回时间"
-
-[adapt.mutated.signature.rift.stealth.convergence]
-name = "虚空步"
-description = "闪现后不久，空手右键点击看不见你的生物，即可不消耗烟雾弹、按你暗影步的距离和冷却时间以暗影步移到它身后。没有生物追猎你时，相位步的闪现不会留下粒子或声音。"
-lore1 = "闪现后时限"
-
-[adapt.mutated.signature.rift.herbalism.convergence]
+[adapt.mutated.signature.rift.herbalism.first]
 name = "紫颂果园"
 description = "你每收获一株成熟作物，附近的紫颂花就会生长一步，记为强制生长。紫颂果会把你送到你注视的位置，而不是随机位置。"
 lore1 = "紫颂距离"
 lore2 = "每次收获的花数"
 
-[adapt.mutated.signature.rift.discovery.convergence]
+[adapt.mutated.signature.rift.discovery.first]
 name = "路石"
 description = "把地图集中的一处结构设为路石：一个没有方块的裂隙锚点，计入你的锚点上限，可像其他锚点一样从锚点菜单前往，消耗末影珍珠并需引导。"
 lore1 = "路石"
 
-[adapt.mutated.signature.chronos.swords.convergence]
+[adapt.mutated.signature.chronos.swords.first]
 name = "回响斩"
 description = "每第三次剑击命中后 1 秒，残影会再次攻击；残影不会暴击，也不会触发其他效果。"
 lore1 = "回响伤害"
 lore2 = "每次回响所需剑击次数"
 
-[adapt.mutated.override.chronos.axes]
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你在过去 4 秒内砍过木头或用斧击中过目标：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，目标的护甲降低 15%，持续 6 秒；否则，你砍倒的下一棵树会掉落去皮原木或木板，并自动补种。冷却时间 45 秒。"
-
-[adapt.mutated.override.chronos.unarmed]
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你在过去 4 秒内完成过一次徒手命中：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，目标被击退并虚弱 3 秒；否则，30 秒内保持潜行不动 3 秒即可获得伤害吸收生命值。冷却时间 45 秒。"
-
-[adapt.mutated.signature.chronos.ranged.convergence]
-name = "重放之箭"
-description = "满弦的弓箭射击会在 1.5 秒后从射出的位置沿同一路径再射一次，不消耗箭矢。重放不会触发远程效果。"
-lore1 = "重放伤害"
-
-[adapt.mutated.override.chronos.blocking]
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你在过去 4 秒内用盾牌格挡过攻击：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，目标陷入踉跄，2 秒内无法格挡；否则，你在 10 秒内受到的下一次攻击伤害减半。冷却时间 45 秒。"
-
-[adapt.mutated.override.chronos.stealth]
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你正在潜行且没有生物以你为目标：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，8 格内的生物丢失你的踪迹 3 秒；否则，5 秒内你的脚步声与方块声消失，且生物会无视你。冷却时间 45 秒。"
-
-[adapt.mutated.override.chronos.hunter]
-echo = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物被减速 2 秒。"
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你的生命值低于一半：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，目标被标记，6 秒内受到你造成的伤害提高 15%；否则，16 格内的动物和生物发光 5 秒（仅你可见）。冷却时间 45 秒。"
-
-[adapt.mutated.override.chronos.tragoul]
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你的生命值不超过 3 颗心：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，你从目标身上吸取 1 颗心；否则，1 点饥饿值转化为半颗心。冷却时间 45 秒。"
-
-[adapt.mutated.override.chronos.agility]
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你在过去 4 秒内结束过一次至少 3 秒的疾跑：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，你朝视线方向冲刺 3 格；否则，你获得 4 秒的迅捷 II。冷却时间 45 秒。"
-
-[adapt.mutated.override.chronos.kinetics]
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你处于空中：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，目标被向上击飞；否则，你在 5 秒内的下一次跳跃可达 3 格高。冷却时间 45 秒。"
-
-[adapt.mutated.signature.chronos.rift.convergence]
+[adapt.mutated.signature.chronos.rift.first]
 name = "召回闪现"
 description = "在末影珍珠、紫颂果或闪现后的 3 到 5 秒内，手持时钟潜行并交换双手，即可回到出发的位置，生命值至少恢复为当时的数值。绝不会进入你无权进入的地方。"
 lore1 = "可返回时间"
 
-[adapt.mutated.override.chronos.pickaxe]
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你在过去 4 秒内挖掘过方块：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，目标被碎石冲击眩晕 1 秒；否则，6 格内的矿石发光 5 秒（仅你可见）。冷却时间 45 秒。"
-
-[adapt.mutated.override.chronos.excavation]
-graft = "当你在携带时钟的情况下潜行并交换双手物品时，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你在过去 4 秒内挖过松软方块：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。冷却时间 45 秒。"
-
-[adapt.mutated.signature.chronos.herbalism.convergence]
+[adapt.mutated.signature.chronos.herbalism.first]
 name = "季节轮转"
 description = "每个游戏日一次，手持时钟潜行并交换双手，使你周围的每株作物生长一个阶段。此生长视为骨粉催熟。"
 lore1 = "田地半径"
 
-[adapt.mutated.signature.chronos.architect.convergence]
+[adapt.mutated.signature.chronos.architect.first]
 name = "长久撤销"
 description = "手持时钟潜行并交换双手，撤销你最新的粉笔填充、模板盖印、魔杖面或替换，可追溯到拆毁之手所及的十倍之前。每个仍然存在的方块都会返还其花费。10 分钟内，在附近使用时间领主的复原会重新放回该建筑，并再次付费。"
 lore1 = "撤销范围"
 
-[adapt.mutated.override.chronos.crafting]
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你在过去 10 秒内合成过物品：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，你在 5 秒内的下一次攻击无视目标 20% 的护甲；否则，你手中的工具获得效率 +1，持续 20 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.chronos.enchanting]
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你身上有至少 20 级原版经验：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，目标发光，且 5 秒内被击杀的自然生成生物掉落的经验增加一半；否则，你下一次破坏方块时，时运等级按高一级计算。冷却时间 45 秒。"
-
-[adapt.mutated.signature.chronos.brewing.convergence]
+[adapt.mutated.signature.chronos.brewing.first]
 name = "暂停药水"
 description = "手持时钟潜行并交换双手，暂停你身上的有益药水效果。再次交换或暂停时间结束时，它们会带着剩余时间回来。"
 lore1 = "最长暂停"
 
-[adapt.mutated.override.chronos.discovery]
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你身处从未进入过的区块：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，目标的属性被揭示，你对其的下一次攻击伤害提高 20%；否则，24 格内最近的箱子、刷怪笼或结构向你发出提示。冷却时间 45 秒。"
-
-[adapt.mutated.override.chronos.taming]
-echo = "当你的宠物命中目标时，目标被减速 2 秒。"
-
-[adapt.mutated.signature.chronos.taming.convergence]
+[adapt.mutated.signature.chronos.taming.first]
 name = "回溯伙伴"
 description = "将要死亡的宠物会改为回溯 4 秒，回到当时所在的位置并恢复当时的生命值。每只宠物每 5 到 10 分钟最多回溯一次。"
 lore1 = "回溯"
 lore2 = "每只宠物的等待"
 
-[adapt.mutated.override.chronos.golemancy]
-graft = "当你在携带时钟的情况下潜行并交换双手物品时，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-echo = "当你拥有的傀儡完成一项任务时，4 格内的作物、熔炉和酿造台推进 10 秒。"
-
-[adapt.mutated.signature.chronos.golemancy.convergence]
+[adapt.mutated.signature.chronos.golemancy.first]
 name = "超频"
 description = "在你的傀儡附近手持时钟潜行并交换双手，消耗时间之瓶中储存的 60 秒，让它们以三倍速度工作。"
 lore1 = "傀儡速度"
 lore2 = "持续时间"
 lore3 = "瓶中时间"
 
-[adapt.mutated.override.chronos.seaborne]
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你处于潮湿状态：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。冷却时间 45 秒。"
-
-[adapt.mutated.override.chronos.nether]
-convergence = "当你在携带时钟的情况下潜行并交换双手物品时，若你身处下界或正在燃烧：如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。此外，如果 6 格内有敌对生物，目标燃烧 4 秒；否则，你破坏的接下来 3 个方块会被熔炼。冷却时间 45 秒。"
-
-[adapt.mutated.override.pickaxe.unarmed]
-convergence = "当你开采一块矿石时，若你在过去 4 秒内完成过一次徒手命中：6 格内的矿石发光 5 秒（仅你可见）。此外，30 秒内保持潜行不动 3 秒即可获得伤害吸收生命值。冷却时间 45 秒。"
-
-[adapt.mutated.override.pickaxe.ranged]
-convergence = "当你开采一块矿石时，若你在过去 4 秒内射出过一次满弓射击：6 格内的矿石发光 5 秒（仅你可见）。此外，8 格内的掉落物飞向你。冷却时间 45 秒。"
-
-[adapt.mutated.override.pickaxe.blocking]
-convergence = "当你开采一块矿石时，若你在过去 4 秒内用盾牌格挡过攻击：6 格内的矿石发光 5 秒（仅你可见）。此外，你在 10 秒内受到的下一次攻击伤害减半。冷却时间 45 秒。"
-
-[adapt.mutated.override.pickaxe.hunter]
-echo = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物被碎石冲击眩晕 1 秒。"
-
-[adapt.mutated.override.pickaxe.agility]
-convergence = "当你开采一块矿石时，若你在过去 4 秒内结束过一次至少 3 秒的疾跑：6 格内的矿石发光 5 秒（仅你可见）。此外，你获得 4 秒的迅捷 II。冷却时间 45 秒。"
-
-[adapt.mutated.override.pickaxe.excavation]
-graft = "当你开采一块矿石时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-
-[adapt.mutated.override.pickaxe.taming]
-echo = "当你的宠物命中目标时，目标被碎石冲击眩晕 1 秒。"
-
-[adapt.mutated.override.pickaxe.golemancy]
-echo = "当你拥有的傀儡完成一项任务时，6 格内的矿石发光 5 秒（仅你可见）。"
-
-[adapt.mutated.signature.pickaxe.excavation.convergence]
-name = "混合掌子面"
-description = "撼地者钻掘或塑地者挖掘后，3×3面剩下的部分，无论石头还是松软土地，都会用快捷栏中合适的工具破坏；每级多深入一层。"
-lore1 = "掌子面深度"
-lore2 = "每次挥击额外方块"
-
-[adapt.mutated.signature.pickaxe.architect.convergence]
+[adapt.mutated.signature.pickaxe.architect.first]
 name = "隧道工匠"
 description = "撼地者挖掘水平隧道时，周围的石头会换成你副手的方块，先是地面，然后是墙壁，再是顶部，每隔8格放一支背包里的火把。"
 lore1 = "每次钻掘铺设的方块"
 lore2 = "火把间隔方块"
 
-[adapt.mutated.override.excavation.ranged]
-convergence = "当你在 5 秒内挖掘 8 个松软方块时，若你在过去 4 秒内射出过一次满弓射击：你上次挖掘处周围 3×3 的松软方块被破坏并掉落。此外，8 格内的掉落物飞向你。冷却时间 45 秒。"
-
-[adapt.mutated.override.excavation.blocking]
-convergence = "当你在 5 秒内挖掘 8 个松软方块时，若你在过去 4 秒内用盾牌格挡过攻击：你上次挖掘处周围 3×3 的松软方块被破坏并掉落。此外，你在 10 秒内受到的下一次攻击伤害减半。冷却时间 45 秒。"
-
-[adapt.mutated.override.excavation.hunter]
-echo = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物脚下的地面化为泥浆，使其减速 3 秒。"
-
-[adapt.mutated.override.excavation.agility]
-echo = "当你疾跑跳跃时，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-convergence = "当你在 5 秒内挖掘 8 个松软方块时，若你在过去 4 秒内结束过一次至少 3 秒的疾跑：你上次挖掘处周围 3×3 的松软方块被破坏并掉落。此外，你获得 4 秒的迅捷 II。冷却时间 45 秒。"
-
-[adapt.mutated.override.excavation.kinetics]
-echo = "当你从至少 4 格高处落地时，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-convergence = "当你在 5 秒内挖掘 8 个松软方块时，若你在过去 4 秒内跳跃或摔落后着地：你上次挖掘处周围 3×3 的松软方块被破坏并掉落。此外，你在 5 秒内的下一次跳跃可达 3 格高。冷却时间 45 秒。"
-
-[adapt.mutated.override.excavation.rift]
-echo = "当你通过末影珍珠、闪烁或紫颂果传送时，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-
-[adapt.mutated.override.excavation.chronos]
-echo = "当你在携带时钟的情况下潜行并交换双手物品时，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-
-[adapt.mutated.override.excavation.pickaxe]
-echo = "当你开采一块矿石时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-
-[adapt.mutated.override.excavation.herbalism]
-echo = "当你收获一株成熟作物时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-
-[adapt.mutated.override.excavation.architect]
-echo = "当你在 5 秒内放置 8 个方块时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-
-[adapt.mutated.override.excavation.crafting]
-echo = "当你合成一件工具、武器或护甲时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-
-[adapt.mutated.override.excavation.enchanting]
-echo = "当你附魔一件物品，或一次性获得 10 点原版经验时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-
-[adapt.mutated.override.excavation.brewing]
-echo = "当你饮用或投掷一瓶药水时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-
-[adapt.mutated.override.excavation.discovery]
-echo = "当你发现新事物时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-
-[adapt.mutated.override.excavation.taming]
-echo = "当你的宠物命中目标时，目标脚下的地面化为泥浆，使其减速 3 秒。"
-
-[adapt.mutated.override.excavation.golemancy]
-echo = "当你拥有的傀儡完成一项任务时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-
-[adapt.mutated.override.excavation.seaborne]
-echo = "当你潜入水中，或在潮湿状态下受到攻击时，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-
-[adapt.mutated.override.excavation.nether]
-echo = "当你受到火焰伤害时，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-
-[adapt.mutated.signature.excavation.pickaxe.convergence]
+[adapt.mutated.signature.excavation.pickaxe.first]
 name = "混合掌子面"
 description = "撼地者钻掘或塑地者挖掘后，3×3面剩下的部分，无论石头还是松软土地，都会用快捷栏中合适的工具破坏；每级多深入一层。"
 lore1 = "掌子面深度"
 lore2 = "每次挥击额外方块"
 
-[adapt.mutated.signature.excavation.architect.convergence]
+[adapt.mutated.signature.excavation.architect.first]
 name = "浇筑地基"
 description = "手持平整桩左键，挖开粉笔参考线的直线或圆，并用副手方块填满作为地基，每级加深一格。"
 lore1 = "地基深度"
 lore2 = "每次浇筑的方块"
 
-[adapt.mutated.override.herbalism.swords]
-graft = "当你收获一株成熟作物时，3 格弧形范围内的草、树叶和成熟作物被割下并收集。"
-convergence = "当你收获一株成熟作物时，若你在过去 4 秒内用剑击中过敌人：4 格内的作物和树苗生长一个阶段。此外，3 格弧形范围内的草、树叶和成熟作物被割下并收集。冷却时间 45 秒。"
-
-[adapt.mutated.override.herbalism.unarmed]
-barter = "{gesture}，消耗1 点饥饿值：4 格内的作物和树苗生长一个阶段。"
-
-[adapt.mutated.override.herbalism.ranged]
-convergence = "当你收获一株成熟作物时，若你在过去 4 秒内射出过一次满弓射击：4 格内的作物和树苗生长一个阶段。此外，8 格内的掉落物飞向你。冷却时间 45 秒。"
-
-[adapt.mutated.override.herbalism.blocking]
-convergence = "当你收获一株成熟作物时，若你在过去 4 秒内用盾牌格挡过攻击：4 格内的作物和树苗生长一个阶段。此外，你在 10 秒内受到的下一次攻击伤害减半。冷却时间 45 秒。"
-
-[adapt.mutated.override.herbalism.hunter]
-echo = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物被藤蔓缠住 2 秒。"
-barter = "{gesture}，消耗2 点饥饿值：4 格内的作物和树苗生长一个阶段。"
-
-[adapt.mutated.override.herbalism.excavation]
-graft = "当你收获一株成熟作物时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-convergence = "当你收获一株成熟作物时，若你在过去 4 秒内挖过松软方块：4 格内的作物和树苗生长一个阶段。此外，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。冷却时间 45 秒。"
-
-[adapt.mutated.override.herbalism.taming]
-echo = "当你的宠物命中目标时，目标被藤蔓缠住 2 秒。"
-
-[adapt.mutated.override.herbalism.golemancy]
-echo = "当你拥有的傀儡完成一项任务时，4 格内的作物和树苗生长一个阶段。"
-
-[adapt.mutated.signature.herbalism.chronos.convergence]
-name = "季节轮转"
-description = "每个游戏日一次，手持时钟潜行并交换双手，使你周围的每株作物生长一个阶段。此生长视为骨粉催熟。"
-lore1 = "田地半径"
-
-[adapt.mutated.signature.herbalism.axes.convergence]
-name = "护林人"
-description = "伐木倾倒砍倒的每棵天然树都会用你携带的树苗重新种下，周围的树苗生长一个阶段。"
-lore1 = "每棵树催长的树苗"
-lore2 = "树苗搜索半径"
-
-[adapt.mutated.signature.herbalism.taming.convergence]
+[adapt.mutated.signature.herbalism.taming.first]
 name = "牧人之田"
 description = "收获自然长成的作物时，会用你自己的一份收成喂食野性生长范围内的宠物和你喂过的动物：它们恢复生命，并在原地吃草而不踩坏农田，且绝不会因此繁殖。"
 lore1 = "每次收获喂食的动物数"
 lore2 = "每次喂食恢复"
 lore3 = "吃草时间"
 
-[adapt.mutated.signature.herbalism.seaborne.convergence]
-name = "海带园"
-description = "游泳时，你周围的海带、海泡菜和珊瑚扇会像野性生长中的作物一样生长，你附近的潮汐神龛也算作田地。用锄头点击海带或海泡菜会收割周围的海床，并留下每个根部重新生长。"
-lore1 = "生长半径"
-lore2 = "每秒尝试的位置"
-lore3 = "收割半径"
-
-[adapt.mutated.signature.herbalism.rift.convergence]
+[adapt.mutated.signature.herbalism.rift.first]
 name = "裂隙收获"
 description = "每次丰收之月横扫收获的作物会送进你所选裂隙锚点旁的容器，没有锚点时送进末影箱；种子留在你身上。潜行时用锄右键点击你的一个锚点即可选择它。"
 lore1 = "每次横扫的组数"
 
-[adapt.mutated.override.architect.unarmed]
-convergence = "当你在 5 秒内放置 8 个方块时，若你在过去 4 秒内完成过一次徒手命中：5 秒内你的放置距离增加 3 格，且放置会对齐你的粉笔辅助线。此外，30 秒内保持潜行不动 3 秒即可获得伤害吸收生命值。冷却时间 45 秒。"
-
-[adapt.mutated.override.architect.ranged]
-convergence = "当你在 5 秒内放置 8 个方块时，若你在过去 4 秒内射出过一次满弓射击：5 秒内你的放置距离增加 3 格，且放置会对齐你的粉笔辅助线。此外，8 格内的掉落物飞向你。冷却时间 45 秒。"
-
-[adapt.mutated.override.architect.blocking]
-convergence = "当你在 5 秒内放置 8 个方块时，若你在过去 4 秒内用盾牌格挡过攻击：5 秒内你的放置距离增加 3 格，且放置会对齐你的粉笔辅助线。此外，你在 10 秒内受到的下一次攻击伤害减半。冷却时间 45 秒。"
-
-[adapt.mutated.override.architect.hunter]
-echo = "当你击杀一只自然生成的生物时，你与6 格内最近的另一个敌对生物之间升起一道临时的 2 格高墙。"
-
-[adapt.mutated.override.architect.excavation]
-graft = "当你在 5 秒内放置 8 个方块时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-
-[adapt.mutated.override.architect.taming]
-echo = "当你的宠物命中目标时，你与目标之间升起一道临时的 2 格高墙。"
-
-[adapt.mutated.override.architect.golemancy]
-graft = "当你在 5 秒内放置 8 个方块时，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-echo = "当你拥有的傀儡完成一项任务时，5 秒内你的放置距离增加 3 格，且放置会对齐你的粉笔辅助线。"
-
-[adapt.mutated.signature.architect.axes.convergence]
-name = "木构架"
-description = "伐木倾倒砍下的原木会以去皮原木掉落；从2级起，你的砍伐原木选项可改为把每根切成4块木板。"
-lore1 = "每棵树加工的原木"
-lore2 = "每根原木的木板"
-
-[adapt.mutated.signature.architect.pickaxe.convergence]
-name = "隧道工匠"
-description = "撼地者挖掘水平隧道时，周围的石头会换成你副手的方块，先是地面，然后是墙壁，再是顶部，每隔8格放一支背包里的火把。"
-lore1 = "每次钻掘铺设的方块"
-lore2 = "火把间隔方块"
-
-[adapt.mutated.signature.architect.excavation.convergence]
-name = "浇筑地基"
-description = "手持平整桩左键，挖开粉笔参考线的直线或圆，并用副手方块填满作为地基，每级加深一格。"
-lore1 = "地基深度"
-lore2 = "每次浇筑的方块"
-
-[adapt.mutated.signature.architect.crafting.convergence]
+[adapt.mutated.signature.architect.crafting.first]
 name = "随手切割"
 description = "粉笔填充或模板建造缺少楼梯、台阶、墙或其他形状时，会从你携带的基础方块按切石机或工作台的产量切出更多。"
 lore1 = "每次建造切割件数"
 lore2 = "携带容器中的基础方块"
 
-[adapt.mutated.signature.architect.golemancy.convergence]
-name = "建筑傀儡"
-description = "预览模板印记后，手持模板右键你的一个傀儡：只要你留在32格内，它就会从你最近的存放节点取方块建造该印记。"
-lore1 = "每单方块"
-lore2 = "每秒方块"
-
-[adapt.mutated.signature.architect.chronos.convergence]
-name = "长久撤销"
-description = "手持时钟潜行并交换双手，撤销你最新的粉笔填充、模板盖印、魔杖面或替换，可追溯到拆毁之手所及的十倍之前。每个仍然存在的方块都会返还其花费。10 分钟内，在附近使用时间领主的复原会重新放回该建筑，并再次付费。"
-lore1 = "撤销范围"
-
-[adapt.mutated.override.crafting.swords]
-barter = "{gesture}，消耗剑的 5 点耐久度：你穿戴的每件护甲恢复 6 点耐久度。"
-
-[adapt.mutated.override.crafting.axes]
-barter = "{gesture}，消耗斧的 5 点耐久度：你穿戴的每件护甲恢复 6 点耐久度。"
-
-[adapt.mutated.override.crafting.ranged]
-convergence = "当你合成一件工具、武器或护甲时，若你在过去 4 秒内射出过一次满弓射击：你手中的工具获得效率 +1，持续 20 秒。此外，8 格内的掉落物飞向你。冷却时间 45 秒。"
-
-[adapt.mutated.override.crafting.blocking]
-convergence = "当你合成一件工具、武器或护甲时，若你在过去 4 秒内用盾牌格挡过攻击：你手中的工具获得效率 +1，持续 20 秒。此外，你在 10 秒内受到的下一次攻击伤害减半。冷却时间 45 秒。"
-
-[adapt.mutated.override.crafting.agility]
-convergence = "当你合成一件工具、武器或护甲时，若你在过去 4 秒内结束过一次至少 3 秒的疾跑：你手中的工具获得效率 +1，持续 20 秒。此外，你获得 4 秒的迅捷 II。冷却时间 45 秒。"
-
-[adapt.mutated.override.crafting.kinetics]
-convergence = "当你合成一件工具、武器或护甲时，若你在过去 4 秒内跳跃或摔落后着地：你手中的工具获得效率 +1，持续 20 秒。此外，你在 5 秒内的下一次跳跃可达 3 格高。冷却时间 45 秒。"
-
-[adapt.mutated.override.crafting.pickaxe]
-barter = "{gesture}，消耗镐的 5 点耐久度：你穿戴的每件护甲恢复 6 点耐久度。"
-
-[adapt.mutated.override.crafting.excavation]
-graft = "当你合成一件工具、武器或护甲时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-convergence = "当你合成一件工具、武器或护甲时，若你在过去 4 秒内挖过松软方块：你手中的工具获得效率 +1，持续 20 秒。此外，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。冷却时间 45 秒。"
-
-[adapt.mutated.override.crafting.taming]
-echo = "当你的宠物命中目标时，你在 5 秒内的下一次攻击无视目标 20% 的护甲。"
-
-[adapt.mutated.override.crafting.golemancy]
-graft = "当你合成一件工具、武器或护甲时，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-echo = "当你拥有的傀儡完成一项任务时，你手中的工具获得效率 +1，持续 20 秒。"
-convergence = "当你合成一件工具、武器或护甲时，若你的傀儡正在 16 格内工作：你手中的工具获得效率 +1，持续 20 秒。此外，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。冷却时间 45 秒。"
-
-[adapt.mutated.signature.crafting.architect.convergence]
+[adapt.mutated.signature.crafting.architect.first]
 name = "预制箱"
 description = "石匠模板和箱子合成一个装有副本所需全部方块的预制箱。右键一个位置查看建筑，左键旋转，再次右键即在该处展开。"
 lore1 = "每箱方块"
 lore2 = "每刻展开方块"
 
-[adapt.mutated.signature.crafting.enchanting.convergence]
+[adapt.mutated.signature.enchanting.crafting.first]
 name = "符文重铸"
 description = "主手拿符文书、副手拿大师之作装备时右键，把其大师之作加成压入书中；拿着满的书、副手是没有加成的装备时右键，把加成放上去。每件物品一个加成。"
 lore1 = "保留的加成"
 lore2 = "锋刃所需等级"
 
-[adapt.mutated.override.enchanting.swords]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你在过去 4 秒内用剑击中过敌人：你下一次破坏方块时，时运等级按高一级计算。此外，3 格弧形范围内的草、树叶和作物被割下并收集。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.axes]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你在过去 4 秒内砍过木头或用斧击中过目标：你下一次破坏方块时，时运等级按高一级计算。此外，你砍倒的下一棵树会掉落去皮原木或木板，并自动补种。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.unarmed]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你双手空空且处于战斗中：你下一次破坏方块时，时运等级按高一级计算。此外，30 秒内保持潜行不动 3 秒即可获得伤害吸收生命值。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.ranged]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你处于满弓状态：你下一次破坏方块时，时运等级按高一级计算。此外，8 格内的掉落物飞向你。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.blocking]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你举着盾牌：你下一次破坏方块时，时运等级按高一级计算。此外，你在 10 秒内受到的下一次攻击伤害减半。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.stealth]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你正在潜行且没有生物以你为目标：你下一次破坏方块时，时运等级按高一级计算。此外，5 秒内你的脚步声与方块声消失，且生物会无视你。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.hunter]
-echo = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物发光，且 5 秒内被击杀的自然生成生物掉落的经验增加一半。"
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你的生命值低于一半：你下一次破坏方块时，时运等级按高一级计算。此外，16 格内的动物和生物发光 5 秒（仅你可见）。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.tragoul]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你的生命值不超过 3 颗心：你下一次破坏方块时，时运等级按高一级计算。此外，1 点饥饿值转化为半颗心。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.agility]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你已持续疾跑 3 秒未停：你下一次破坏方块时，时运等级按高一级计算。此外，你获得 4 秒的迅捷 II。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.kinetics]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你处于空中：你下一次破坏方块时，时运等级按高一级计算。此外，你在 5 秒内的下一次跳跃可达 3 格高。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.rift]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你在过去 5 秒内传送过：你下一次破坏方块时，时运等级按高一级计算。此外，6 格内的掉落物被送入你的末影箱。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.chronos]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你的副手持有时钟：你下一次破坏方块时，时运等级按高一级计算。此外，4 格内的作物、熔炉和酿造台推进 10 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.pickaxe]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你在过去 4 秒内挖掘过方块：你下一次破坏方块时，时运等级按高一级计算。此外，6 格内的矿石发光 5 秒（仅你可见）。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.excavation]
-graft = "当你附魔一件物品，或一次性获得 10 点原版经验时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你在过去 4 秒内挖过松软方块：你下一次破坏方块时，时运等级按高一级计算。此外，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.herbalism]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你站在作物、草或花丛中：你下一次破坏方块时，时运等级按高一级计算。此外，4 格内的作物和树苗生长一个阶段。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.architect]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你在过去 4 秒内放置过方块：你下一次破坏方块时，时运等级按高一级计算。此外，5 秒内你的放置距离增加 3 格，且放置会对齐你的粉笔辅助线。冷却时间 45 秒。"
-
-[adapt.mutated.signature.enchanting.crafting.convergence]
-name = "符文重铸"
-description = "主手拿符文书、副手拿大师之作装备时右键，把其大师之作加成压入书中；拿着满的书、副手是没有加成的装备时右键，把加成放上去。每件物品一个加成。"
-lore1 = "保留的加成"
-lore2 = "锋刃所需等级"
-
-[adapt.mutated.override.enchanting.brewing]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你喝下的药水正在生效：你下一次破坏方块时，时运等级按高一级计算。此外，炼金术士的药剂带或副手中的药水以减半的时长对你生效，消耗四分之一瓶。冷却时间 45 秒。"
-
-[adapt.mutated.signature.enchanting.discovery.convergence]
-name = "知识守护者"
-description = "当你首次打开结构箱子并生成战利品时，其中一本附魔书上的每项附魔提升一级，但不会超过原版上限。"
-lore1 = "提升的附魔数"
-
-[adapt.mutated.override.enchanting.taming]
-echo = "当你的宠物命中目标时，目标发光，且 5 秒内被击杀的自然生成生物掉落的经验增加一半。"
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你的宠物正在战斗：你下一次破坏方块时，时运等级按高一级计算。此外，8 格内的宠物恢复 1 颗心，并在 5 秒内跟上你的步伐。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.golemancy]
-graft = "当你附魔一件物品，或一次性获得 10 点原版经验时，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-echo = "当你拥有的傀儡完成一项任务时，你下一次破坏方块时，时运等级按高一级计算。"
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你的傀儡正在 16 格内工作：你下一次破坏方块时，时运等级按高一级计算。此外，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.seaborne]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你处于潮湿状态：你下一次破坏方块时，时运等级按高一级计算。此外，4 格内的火焰熄灭，且 4 格内的耕地被湿润。冷却时间 45 秒。"
-
-[adapt.mutated.override.enchanting.nether]
-convergence = "当你附魔一件物品，或一次性获得 10 点原版经验时，若你身处下界或正在燃烧：你下一次破坏方块时，时运等级按高一级计算。此外，你破坏的接下来 3 个方块会被熔炼。冷却时间 45 秒。"
-
-[adapt.mutated.override.brewing.unarmed]
-convergence = "当你饮用或投掷一瓶药水时，若你在过去 4 秒内完成过一次徒手命中：炼金术士的药剂带或副手中的药水以减半的时长对你生效，消耗四分之一瓶。此外，30 秒内保持潜行不动 3 秒即可获得伤害吸收生命值。冷却时间 45 秒。"
-
-[adapt.mutated.override.brewing.ranged]
-convergence = "当你饮用或投掷一瓶药水时，若你在过去 4 秒内射出过一次满弓射击：炼金术士的药剂带或副手中的药水以减半的时长对你生效，消耗四分之一瓶。此外，8 格内的掉落物飞向你。冷却时间 45 秒。"
-
-[adapt.mutated.override.brewing.blocking]
-echo = "当你用盾牌格挡一次攻击时，快捷栏中的第一瓶药水泼溅到目标身上，消耗四分之一瓶。"
-convergence = "当你饮用或投掷一瓶药水时，若你在过去 4 秒内用盾牌格挡过攻击：炼金术士的药剂带或副手中的药水以减半的时长对你生效，消耗四分之一瓶。此外，你在 10 秒内受到的下一次攻击伤害减半。冷却时间 45 秒。"
-
-[adapt.mutated.override.brewing.hunter]
-echo = "当你击杀一只自然生成的生物时，炼金术士的药剂带或副手中的药水泼溅到6 格内最近的另一个敌对生物身上，消耗四分之一瓶。"
-
-[adapt.mutated.signature.brewing.chronos.convergence]
-name = "暂停药水"
-description = "手持时钟潜行并交换双手，暂停你身上的有益药水效果。再次交换或暂停时间结束时，它们会带着剩余时间回来。"
-lore1 = "最长暂停"
-
-[adapt.mutated.override.brewing.excavation]
-graft = "当你饮用或投掷一瓶药水时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-convergence = "当你饮用或投掷一瓶药水时，若你在过去 4 秒内挖过松软方块：炼金术士的药剂带或副手中的药水以减半的时长对你生效，消耗四分之一瓶。此外，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。冷却时间 45 秒。"
-
-[adapt.mutated.override.brewing.taming]
-echo = "当你的宠物命中目标时，炼金术士的药剂带或副手中的药水泼溅到目标身上，消耗四分之一瓶。"
-
-[adapt.mutated.override.brewing.golemancy]
-graft = "当你饮用或投掷一瓶药水时，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-echo = "当你拥有的傀儡完成一项任务时，炼金术士的药剂带或副手中的药水以减半的时长对你生效，消耗四分之一瓶。"
-convergence = "当你饮用或投掷一瓶药水时，若你的傀儡正在 16 格内工作：炼金术士的药剂带或副手中的药水以减半的时长对你生效，消耗四分之一瓶。此外，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。冷却时间 45 秒。"
-
-[adapt.mutated.signature.brewing.nether.convergence]
+[adapt.mutated.signature.brewing.nether.first]
 name = "灵魂火蒸馏坊"
 description = "位于灵魂火或熔岩上方的酿造台酿出的力量、抗火、迅捷与再生药水提升一级，最高 III，持续时间为三分之二。"
 lore1 = "每次酿造强化的药水"
 lore2 = "保留的持续时间"
 
-[adapt.mutated.override.discovery.hunter]
-echo = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物的属性被揭示，你对其的下一次攻击伤害提高 20%。"
-
-[adapt.mutated.override.discovery.excavation]
-graft = "当你发现新事物时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-convergence = "当你发现新事物时，若你在过去 4 秒内挖过松软方块：24 格内最近的箱子、刷怪笼或结构向你发出提示。此外，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。冷却时间 45 秒。"
-
-[adapt.mutated.override.discovery.taming]
-echo = "当你的宠物命中目标时，目标的属性被揭示，你对其的下一次攻击伤害提高 20%。"
-
-[adapt.mutated.override.discovery.golemancy]
-graft = "当你发现新事物时，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-echo = "当你拥有的傀儡完成一项任务时，24 格内最近的箱子、刷怪笼或结构向你发出提示。"
-convergence = "当你发现新事物时，若你的傀儡正在 16 格内工作：24 格内最近的箱子、刷怪笼或结构向你发出提示。此外，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。冷却时间 45 秒。"
-
-[adapt.mutated.signature.discovery.enchanting.convergence]
+[adapt.mutated.signature.discovery.enchanting.first]
 name = "知识守护者"
 description = "当你首次打开结构箱子并生成战利品时，其中一本附魔书上的每项附魔提升一级，但不会超过原版上限。"
 lore1 = "提升的附魔数"
 
-[adapt.mutated.signature.discovery.rift.convergence]
-name = "路石"
-description = "把地图集中的一处结构设为路石：一个没有方块的裂隙锚点，计入你的锚点上限，可像其他锚点一样从锚点菜单前往，消耗末影珍珠并需引导。"
-lore1 = "路石"
-
-[adapt.mutated.override.taming.swords]
-graft = "当你的宠物命中目标时，目标流血 4 秒。"
-convergence = "当你的宠物命中目标时，若你在过去 4 秒内用剑击中过敌人：你最近的宠物扑向目标。此外，目标流血 4 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.axes]
-graft = "当你的宠物命中目标时，目标的护甲降低 15%，持续 6 秒。"
-convergence = "当你的宠物命中目标时，若你在过去 4 秒内砍过木头或用斧击中过目标：你最近的宠物扑向目标。此外，目标的护甲降低 15%，持续 6 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.unarmed]
-graft = "当你的宠物命中目标时，目标被击退并虚弱 3 秒。"
-convergence = "当你的宠物命中目标时，若你双手空空且处于战斗中：你最近的宠物扑向目标。此外，目标被击退并虚弱 3 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.ranged]
-graft = "当你的宠物命中目标时，一支光灵箭射向目标。"
-convergence = "当你的宠物命中目标时，若你处于满弓状态：你最近的宠物扑向目标。此外，一支光灵箭射向目标。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.blocking]
-graft = "当你的宠物命中目标时，目标陷入踉跄，2 秒内无法格挡。"
-
-[adapt.mutated.override.taming.stealth]
-graft = "当你的宠物命中目标时，8 格内的生物丢失你的踪迹 3 秒。"
-convergence = "当你的宠物命中目标时，若你正在潜行且没有生物以你为目标：你最近的宠物扑向目标。此外，8 格内的生物丢失你的踪迹 3 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.hunter]
-graft = "当你的宠物命中目标时，目标被标记，6 秒内受到你造成的伤害提高 15%。"
-echo = "当你击杀一只自然生成的生物时，你最近的宠物扑向6 格内最近的另一个敌对生物。"
-
-[adapt.mutated.override.taming.tragoul]
-graft = "当你的宠物命中目标时，你从目标身上吸取 1 颗心。"
-convergence = "当你的宠物命中目标时，若你的生命值不超过 3 颗心：你最近的宠物扑向目标。此外，你从目标身上吸取 1 颗心。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.agility]
-graft = "当你的宠物命中目标时，你朝视线方向冲刺 3 格。"
-convergence = "当你的宠物命中目标时，若你已持续疾跑 3 秒未停：你最近的宠物扑向目标。此外，你朝视线方向冲刺 3 格。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.kinetics]
-graft = "当你的宠物命中目标时，目标被向上击飞。"
-convergence = "当你的宠物命中目标时，若你处于空中：你最近的宠物扑向目标。此外，目标被向上击飞。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.rift]
-graft = "当你的宠物命中目标时，目标被传送到距你 4 格远的位置。"
-convergence = "当你的宠物命中目标时，若你在过去 5 秒内传送过：你最近的宠物扑向目标。此外，目标被传送到距你 4 格远的位置。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.chronos]
-graft = "当你的宠物命中目标时，目标被减速 2 秒。"
-
-[adapt.mutated.signature.taming.chronos.convergence]
-name = "回溯伙伴"
-description = "将要死亡的宠物会改为回溯 4 秒，回到当时所在的位置并恢复当时的生命值。每只宠物每 5 到 10 分钟最多回溯一次。"
-lore1 = "回溯"
-lore2 = "每只宠物的等待"
-
-[adapt.mutated.override.taming.pickaxe]
-graft = "当你的宠物命中目标时，目标被碎石冲击眩晕 1 秒。"
-convergence = "当你的宠物命中目标时，若你在过去 4 秒内挖掘过方块：你最近的宠物扑向目标。此外，目标被碎石冲击眩晕 1 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.excavation]
-graft = "当你的宠物命中目标时，目标脚下的地面化为泥浆，使其减速 3 秒。"
-convergence = "当你的宠物命中目标时，若你在过去 4 秒内挖过松软方块：你最近的宠物扑向目标。此外，目标脚下的地面化为泥浆，使其减速 3 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.herbalism]
-graft = "当你的宠物命中目标时，目标被藤蔓缠住 2 秒。"
-
-[adapt.mutated.override.taming.architect]
-graft = "当你的宠物命中目标时，你与目标之间升起一道临时的 2 格高墙。"
-convergence = "当你的宠物命中目标时，若你在过去 4 秒内放置过方块：你最近的宠物扑向目标。此外，你与目标之间升起一道临时的 2 格高墙。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.crafting]
-graft = "当你的宠物命中目标时，你在 5 秒内的下一次攻击无视目标 20% 的护甲。"
-convergence = "当你的宠物命中目标时，若你在过去 10 秒内合成过物品：你最近的宠物扑向目标。此外，你在 5 秒内的下一次攻击无视目标 20% 的护甲。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.enchanting]
-graft = "当你的宠物命中目标时，目标发光，且 5 秒内被击杀的自然生成生物掉落的经验增加一半。"
-convergence = "当你的宠物命中目标时，若你身上有至少 20 级原版经验：你最近的宠物扑向目标。此外，目标发光，且 5 秒内被击杀的自然生成生物掉落的经验增加一半。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.brewing]
-graft = "当你的宠物命中目标时，炼金术士的药剂带或副手中的药水泼溅到目标身上，消耗四分之一瓶。"
-convergence = "当你的宠物命中目标时，若你喝下的药水正在生效：你最近的宠物扑向目标。此外，炼金术士的药剂带或副手中的药水泼溅到目标身上，消耗四分之一瓶。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.discovery]
-graft = "当你的宠物命中目标时，目标的属性被揭示，你对其的下一次攻击伤害提高 20%。"
-convergence = "当你的宠物命中目标时，若你身处从未进入过的区块：你最近的宠物扑向目标。此外，目标的属性被揭示，你对其的下一次攻击伤害提高 20%。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.golemancy]
-graft = "当你的宠物命中目标时，你最近的傀儡转而攻击目标。"
-echo = "当你拥有的傀儡完成一项任务时，8 格内的宠物恢复 1 颗心，并在 5 秒内跟上你的步伐。"
-
-[adapt.mutated.override.taming.seaborne]
-graft = "当你的宠物命中目标时，一股水流将目标推开并扑灭火焰。"
-convergence = "当你的宠物命中目标时，若你处于潮湿状态：你最近的宠物扑向目标。此外，一股水流将目标推开并扑灭火焰。冷却时间 45 秒。"
-
-[adapt.mutated.override.taming.nether]
-graft = "当你的宠物命中目标时，目标燃烧 4 秒。"
-convergence = "当你的宠物命中目标时，若你身处下界或正在燃烧：你最近的宠物扑向目标。此外，目标燃烧 4 秒。冷却时间 45 秒。"
-
-[adapt.mutated.signature.taming.blocking.convergence]
-name = "持盾者之群"
-description = "站在你举起的盾牌或你插下的盾墙后方的自有宠物不会受到弹射物伤害，并会缓慢恢复生命。"
-lore1 = "掩护深度"
-lore2 = "宠物每秒恢复"
-
-[adapt.mutated.signature.taming.golemancy.convergence]
+[adapt.mutated.signature.taming.golemancy.first]
 name = "钢铁之群"
 description = "你的傀儡视为宠物：头狼的增益在其光环内作用于它们，借助血之羁绊它们分担你受到的伤害，驯兽大师之哨可派它们攻击目标或召回它们。"
 lore1 = "傀儡伤害与生命"
 lore2 = "与傀儡分担的伤害"
 lore3 = "哨子范围"
 
-[adapt.mutated.signature.taming.herbalism.convergence]
-name = "牧人之田"
-description = "收获自然长成的作物时，会用你自己的一份收成喂食野性生长范围内的宠物和你喂过的动物：它们恢复生命，并在原地吃草而不踩坏农田，且绝不会因此繁殖。"
-lore1 = "每次收获喂食的动物数"
-lore2 = "每次喂食恢复"
-lore3 = "吃草时间"
-
-[adapt.mutated.signature.taming.hunter.convergence]
-name = "群狩"
-description = "你的宠物会自行追踪你的血迹或追踪者罗盘的物种，绝不离开你超过32格，它们对该猎物的撕咬会累积并使用你的顶级掠食者叠层。"
-lore1 = "狩猎范围"
-lore2 = "每次狩猎的宠物数"
-lore3 = "每层叠加的宠物伤害"
-
-[adapt.mutated.override.golemancy.swords]
-graft = "当你拥有的傀儡完成一项任务时，3 格弧形范围内的草、树叶和作物被割下并收集。"
-convergence = "当你拥有的傀儡完成一项任务时，若你在过去 4 秒内用剑击中过敌人：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，3 格弧形范围内的草、树叶和作物被割下并收集。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.axes]
-graft = "当你拥有的傀儡完成一项任务时，你砍倒的下一棵树会掉落去皮原木或木板，并自动补种。"
-convergence = "当你拥有的傀儡完成一项任务时，若你在过去 4 秒内砍过木头或用斧击中过目标：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，你砍倒的下一棵树会掉落去皮原木或木板，并自动补种。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.unarmed]
-graft = "当你拥有的傀儡完成一项任务时，30 秒内保持潜行不动 3 秒即可获得伤害吸收生命值。"
-convergence = "当你拥有的傀儡完成一项任务时，若你双手空空且处于战斗中：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，30 秒内保持潜行不动 3 秒即可获得伤害吸收生命值。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.ranged]
-graft = "当你拥有的傀儡完成一项任务时，8 格内的掉落物飞向你。"
-convergence = "当你拥有的傀儡完成一项任务时，若你处于满弓状态：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，8 格内的掉落物飞向你。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.blocking]
-graft = "当你拥有的傀儡完成一项任务时，你在 10 秒内受到的下一次攻击伤害减半。"
-convergence = "当你拥有的傀儡完成一项任务时，若你举着盾牌：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，你在 10 秒内受到的下一次攻击伤害减半。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.stealth]
-graft = "当你拥有的傀儡完成一项任务时，5 秒内你的脚步声与方块声消失，且生物会无视你。"
-convergence = "当你拥有的傀儡完成一项任务时，若你正在潜行且没有生物以你为目标：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，5 秒内你的脚步声与方块声消失，且生物会无视你。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.hunter]
-graft = "当你拥有的傀儡完成一项任务时，16 格内的动物和生物发光 5 秒（仅你可见）。"
-echo = "当你击杀一只自然生成的生物时，你最近的傀儡转而攻击6 格内最近的另一个敌对生物。"
-convergence = "当你拥有的傀儡完成一项任务时，若你的生命值低于一半：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，16 格内的动物和生物发光 5 秒（仅你可见）。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.tragoul]
-graft = "当你拥有的傀儡完成一项任务时，1 点饥饿值转化为半颗心。"
-
-[adapt.mutated.override.golemancy.agility]
-graft = "当你拥有的傀儡完成一项任务时，你获得 4 秒的迅捷 II。"
-echo = "当你疾跑跳跃时，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-convergence = "当你拥有的傀儡完成一项任务时，若你已持续疾跑 3 秒未停：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，你获得 4 秒的迅捷 II。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.kinetics]
-graft = "当你拥有的傀儡完成一项任务时，你在 5 秒内的下一次跳跃可达 3 格高。"
-echo = "当你从至少 4 格高处落地时，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-convergence = "当你拥有的傀儡完成一项任务时，若你处于空中：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，你在 5 秒内的下一次跳跃可达 3 格高。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.rift]
-graft = "当你拥有的傀儡完成一项任务时，6 格内的掉落物被送入你的末影箱。"
-echo = "当你通过末影珍珠、闪烁或紫颂果传送时，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-convergence = "当你拥有的傀儡完成一项任务时，若你在过去 5 秒内传送过：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，6 格内的掉落物被送入你的末影箱。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.chronos]
-graft = "当你拥有的傀儡完成一项任务时，4 格内的作物、熔炉和酿造台推进 10 秒。"
-echo = "当你在携带时钟的情况下潜行并交换双手物品时，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-
-[adapt.mutated.signature.golemancy.chronos.convergence]
-name = "超频"
-description = "在你的傀儡附近手持时钟潜行并交换双手，消耗时间之瓶中储存的 60 秒，让它们以三倍速度工作。"
-lore1 = "傀儡速度"
-lore2 = "持续时间"
-lore3 = "瓶中时间"
-
-[adapt.mutated.override.golemancy.pickaxe]
-graft = "当你拥有的傀儡完成一项任务时，6 格内的矿石发光 5 秒（仅你可见）。"
-convergence = "当你拥有的傀儡完成一项任务时，若你在过去 4 秒内挖掘过方块：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，6 格内的矿石发光 5 秒（仅你可见）。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.excavation]
-graft = "当你拥有的傀儡完成一项任务时，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-convergence = "当你拥有的傀儡完成一项任务时，若你在过去 4 秒内挖过松软方块：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.herbalism]
-graft = "当你拥有的傀儡完成一项任务时，4 格内的作物和树苗生长一个阶段。"
-convergence = "当你拥有的傀儡完成一项任务时，若你站在作物、草或花丛中：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，4 格内的作物和树苗生长一个阶段。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.architect]
-graft = "当你拥有的傀儡完成一项任务时，5 秒内你的放置距离增加 3 格，且放置会对齐你的粉笔辅助线。"
-echo = "当你在 5 秒内放置 8 个方块时，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-
-[adapt.mutated.override.golemancy.crafting]
-graft = "当你拥有的傀儡完成一项任务时，你手中的工具获得效率 +1，持续 20 秒。"
-echo = "当你合成一件工具、武器或护甲时，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-convergence = "当你拥有的傀儡完成一项任务时，若你在过去 10 秒内合成过物品：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，你手中的工具获得效率 +1，持续 20 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.enchanting]
-graft = "当你拥有的傀儡完成一项任务时，你下一次破坏方块时，时运等级按高一级计算。"
-echo = "当你附魔一件物品，或一次性获得 10 点原版经验时，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-convergence = "当你拥有的傀儡完成一项任务时，若你身上有至少 20 级原版经验：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，你下一次破坏方块时，时运等级按高一级计算。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.brewing]
-graft = "当你拥有的傀儡完成一项任务时，炼金术士的药剂带或副手中的药水以减半的时长对你生效，消耗四分之一瓶。"
-echo = "当你饮用或投掷一瓶药水时，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-convergence = "当你拥有的傀儡完成一项任务时，若你喝下的药水正在生效：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，炼金术士的药剂带或副手中的药水以减半的时长对你生效，消耗四分之一瓶。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.discovery]
-graft = "当你拥有的傀儡完成一项任务时，24 格内最近的箱子、刷怪笼或结构向你发出提示。"
-echo = "当你发现新事物时，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-convergence = "当你拥有的傀儡完成一项任务时，若你身处从未进入过的区块：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，24 格内最近的箱子、刷怪笼或结构向你发出提示。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.taming]
-graft = "当你拥有的傀儡完成一项任务时，8 格内的宠物恢复 1 颗心，并在 5 秒内跟上你的步伐。"
-echo = "当你的宠物命中目标时，你最近的傀儡转而攻击目标。"
-
-[adapt.mutated.override.golemancy.seaborne]
-graft = "当你拥有的傀儡完成一项任务时，4 格内的火焰熄灭，且 4 格内的耕地被湿润。"
-echo = "当你潜入水中，或在潮湿状态下受到攻击时，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-convergence = "当你拥有的傀儡完成一项任务时，若你处于潮湿状态：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，4 格内的火焰熄灭，且 4 格内的耕地被湿润。冷却时间 45 秒。"
-
-[adapt.mutated.override.golemancy.nether]
-graft = "当你拥有的傀儡完成一项任务时，你破坏的接下来 3 个方块会被熔炼。"
-echo = "当你受到火焰伤害时，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-convergence = "当你拥有的傀儡完成一项任务时，若你身处下界或正在燃烧：你最近的傀儡在下一个匹配的方块上重复它上一次的工作。此外，你破坏的接下来 3 个方块会被熔炼。冷却时间 45 秒。"
-
-[adapt.mutated.signature.golemancy.architect.convergence]
+[adapt.mutated.signature.golemancy.architect.first]
 name = "建筑傀儡"
 description = "预览模板印记后，手持模板右键你的一个傀儡：只要你留在32格内，它就会从你最近的存放节点取方块建造该印记。"
 lore1 = "每单方块"
 lore2 = "每秒方块"
 
-[adapt.mutated.signature.golemancy.taming.convergence]
+[adapt.mutated.signature.golemancy.taming.first]
 name = "犬舍核心"
 description = "你的牧场主傀儡成为看护者：每一轮它们会治疗住所周围的宠物和你喂过或繁殖的动物，并把走失的动物带回。"
 lore1 = "看护范围"
@@ -35320,123 +34157,26 @@ lore2 = "每轮治疗"
 lore3 = "每轮动物数"
 lore4 = "每轮间隔"
 
-[adapt.mutated.signature.golemancy.tragoul.convergence]
+[adapt.mutated.signature.golemancy.tragoul.first]
 name = "白骨军团"
 description = "把傀儡核心交给你的一名骷髅仆从，它就会作为骨傀儡工作。它的寿命只在闲置时流逝；耗尽后它会碎裂并掉落核心。军团兵仍计入你的仆从上限。"
 lore1 = "军团兵"
 lore2 = "闲置寿命"
 
-[adapt.mutated.override.seaborne.swords]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你在过去 4 秒内用剑击中过敌人：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，目标流血 4 秒；否则，3 格弧形范围内的草、树叶和作物被割下并收集。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.axes]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你在过去 4 秒内砍过木头或用斧击中过目标：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，目标的护甲降低 15%，持续 6 秒；否则，你砍倒的下一棵树会掉落去皮原木或木板，并自动补种。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.unarmed]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你双手空空且处于战斗中：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，目标被击退并虚弱 3 秒；否则，30 秒内保持潜行不动 3 秒即可获得伤害吸收生命值。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.ranged]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你处于满弓状态：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，一支光灵箭射向目标；否则，8 格内的掉落物飞向你。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.blocking]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你举着盾牌：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，目标陷入踉跄，2 秒内无法格挡；否则，你在 10 秒内受到的下一次攻击伤害减半。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.stealth]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你正在潜行且没有生物以你为目标：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，8 格内的生物丢失你的踪迹 3 秒；否则，5 秒内你的脚步声与方块声消失，且生物会无视你。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.hunter]
-echo = "当你击杀一只自然生成的生物时，一股水流将6 格内最近的另一个敌对生物推开并扑灭火焰。"
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你的生命值低于一半：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，目标被标记，6 秒内受到你造成的伤害提高 15%；否则，16 格内的动物和生物发光 5 秒（仅你可见）。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.tragoul]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你的生命值不超过 3 颗心：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，你从目标身上吸取 1 颗心；否则，1 点饥饿值转化为半颗心。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.agility]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你已持续疾跑 3 秒未停：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，你朝视线方向冲刺 3 格；否则，你获得 4 秒的迅捷 II。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.kinetics]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你处于空中：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，目标被向上击飞；否则，你在 5 秒内的下一次跳跃可达 3 格高。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.rift]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你在过去 5 秒内传送过：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，目标被传送到距你 4 格远的位置；否则，6 格内的掉落物被送入你的末影箱。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.chronos]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你的副手持有时钟：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，目标被减速 2 秒；否则，4 格内的作物、熔炉和酿造台推进 10 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.pickaxe]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你在过去 4 秒内挖掘过方块：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，目标被碎石冲击眩晕 1 秒；否则，6 格内的矿石发光 5 秒（仅你可见）。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.excavation]
-graft = "当你潜入水中，或在潮湿状态下受到攻击时，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你在过去 4 秒内挖过松软方块：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。冷却时间 45 秒。"
-
-[adapt.mutated.signature.seaborne.herbalism.convergence]
+[adapt.mutated.signature.seaborne.herbalism.first]
 name = "海带园"
 description = "游泳时，你周围的海带、海泡菜和珊瑚扇会像野性生长中的作物一样生长，你附近的潮汐神龛也算作田地。用锄头点击海带或海泡菜会收割周围的海床，并留下每个根部重新生长。"
 lore1 = "生长半径"
 lore2 = "每秒尝试的位置"
 lore3 = "收割半径"
 
-[adapt.mutated.override.seaborne.architect]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你在过去 4 秒内放置过方块：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，你与目标之间升起一道临时的 2 格高墙；否则，5 秒内你的放置距离增加 3 格，且放置会对齐你的粉笔辅助线。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.crafting]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你在过去 10 秒内合成过物品：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，你在 5 秒内的下一次攻击无视目标 20% 的护甲；否则，你手中的工具获得效率 +1，持续 20 秒。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.enchanting]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你身上有至少 20 级原版经验：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，目标发光，且 5 秒内被击杀的自然生成生物掉落的经验增加一半；否则，你下一次破坏方块时，时运等级按高一级计算。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.brewing]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你喝下的药水正在生效：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，炼金术士的药剂带或副手中的药水泼溅到目标身上，消耗四分之一瓶；否则，炼金术士的药剂带或副手中的药水以减半的时长对你生效，消耗四分之一瓶。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.discovery]
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你身处从未进入过的区块：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，目标的属性被揭示，你对其的下一次攻击伤害提高 20%；否则，24 格内最近的箱子、刷怪笼或结构向你发出提示。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.taming]
-echo = "当你的宠物命中目标时，一股水流将目标推开并扑灭火焰。"
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你的宠物正在战斗：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，你最近的宠物扑向目标；否则，8 格内的宠物恢复 1 颗心，并在 5 秒内跟上你的步伐。冷却时间 45 秒。"
-
-[adapt.mutated.override.seaborne.golemancy]
-graft = "当你潜入水中，或在潮湿状态下受到攻击时，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-echo = "当你拥有的傀儡完成一项任务时，4 格内的火焰熄灭，且 4 格内的耕地被湿润。"
-convergence = "当你潜入水中，或在潮湿状态下受到攻击时，若你的傀儡正在 16 格内工作：如果 6 格内有敌对生物，一股水流将目标推开并扑灭火焰；否则，4 格内的火焰熄灭，且 4 格内的耕地被湿润。此外，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。冷却时间 45 秒。"
-
-[adapt.mutated.signature.seaborne.nether.convergence]
-name = "蒸汽行者"
-description = "身体潮湿时踏上熔岩，脚下的熔岩会短暂冷却凝固，随后重新熔化。你可以在下界使用水桶，倒出的水不会流动，并在 30 秒后蒸发。"
-lore1 = "蒸汽行走"
-lore2 = "路径宽度"
-lore3 = "同时存在的水源"
-
-[adapt.mutated.override.nether.hunter]
-echo = "当你击杀一只自然生成的生物时，6 格内最近的另一个敌对生物燃烧 4 秒。"
-
-[adapt.mutated.override.nether.excavation]
-graft = "当你受到火焰伤害时，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。"
-convergence = "当你受到火焰伤害时，若你在过去 4 秒内挖过松软方块：如果 6 格内有敌对生物，目标燃烧 4 秒；否则，你破坏的接下来 3 个方块会被熔炼。此外，如果 6 格内有敌对生物，目标脚下的地面化为泥浆，使其减速 3 秒；否则，你在 10 秒内挖掘的下一个松软方块会连同周围 3×3 范围一起破坏，并全部掉落。冷却时间 45 秒。"
-
-[adapt.mutated.override.nether.taming]
-echo = "当你的宠物命中目标时，目标燃烧 4 秒。"
-
-[adapt.mutated.override.nether.golemancy]
-graft = "当你受到火焰伤害时，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。"
-echo = "当你拥有的傀儡完成一项任务时，你破坏的接下来 3 个方块会被熔炼。"
-convergence = "当你受到火焰伤害时，若你的傀儡正在 16 格内工作：如果 6 格内有敌对生物，目标燃烧 4 秒；否则，你破坏的接下来 3 个方块会被熔炼。此外，如果 6 格内有敌对生物，你最近的傀儡转而攻击目标；否则，你最近的傀儡在下一个匹配的方块上重复它上一次的工作。冷却时间 45 秒。"
-
-[adapt.mutated.signature.nether.brewing.graft]
+[adapt.mutated.signature.nether.brewing.first]
 name = "硫磺药瓶"
 description = "你投掷的喷溅药水会留下一圈持续 4 秒的无害灵魂火，再次给予踏入其中的一切药水效果。同一时间只有一圈。"
 lore1 = "火圈半径"
 lore2 = "第二剂持续时间"
 
-[adapt.mutated.signature.nether.tragoul.convergence]
-name = "凋零之血"
-description = "每次击杀都会让尸体周围的敌对生物获得凋零 I，击杀凋零骷髅会填充你的血之储备。"
-lore1 = "扩散半径"
-lore2 = "最多凋零目标"
-lore3 = "凋零骷髅提供的血"
-
-[adapt.mutated.signature.nether.seaborne.convergence]
+[adapt.mutated.signature.nether.seaborne.first]
 name = "蒸汽行者"
 description = "身体潮湿时踏上熔岩，脚下的熔岩会短暂冷却凝固，随后重新熔化。你可以在下界使用水桶，倒出的水不会流动，并在 30 秒后蒸发。"
 lore1 = "蒸汽行走"
@@ -36022,9 +34762,6 @@ lore2 = "每个工作站页面的饥饿消耗"
 lore3 = "账册页数"
 lore4 = "账册连锁深度"
 
-[adapt.tool.crafting.runed_book]
-name = "符文书"
-
 [adapt.tool.crafting.artisans_ledger]
 name = "工匠账册"
 empty = "空白页"
@@ -36284,6 +35021,13 @@ lore4 = "以物易物额外抽取几率"
 granted_level = "{adaptation} 以 {level} 级生效"
 overcharge = "超载"
 
+[adapt.guide]
+title = "指南"
+unlock = "通过{adaptation}解锁"
+
+[adapt.guide.unlocks]
+section = "进度"
+title = "什么解锁什么"
 [adapt.xp_guide]
 title = "获取经验"
 mutation_title = "变异"

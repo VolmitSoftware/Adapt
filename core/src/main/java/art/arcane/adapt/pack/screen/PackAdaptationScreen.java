@@ -302,27 +302,7 @@ final class PackAdaptationScreen {
     int picked = Math.min(frame.state().recipe, groups.size() - 1);
     List<RecipeView> group = groups.get(picked);
     page.text("recipe.name", PackLabels.coloured(SkillInk.of(skill.color()), name(group.get(0).result())));
-    List<PackSlot> grid = page.layout().slots("recipe.grid");
-    for (PackSlot tile : grid) {
-      page.face(PackArt.TILE, tile);
-    }
-    PackSlot result = page.layout().slot("recipe.result");
-    page.face(PackArt.TILE_SELECTED, result);
-    if (result != null) {
-      page.paint(PackArt.arrow(page.resources().layout().grid().y(result)), page.resources().layout().grid().x(result));
-    }
-    for (int cell = 0; cell < grid.size(); cell++) {
-      List<MenuIcon> frames = new ArrayList<>(group.size());
-      for (RecipeView recipe : group) {
-        frames.add(item(cell(recipe, cell)));
-      }
-      place(page, grid.get(cell), frames);
-    }
-    List<MenuIcon> results = new ArrayList<>(group.size());
-    for (RecipeView recipe : group) {
-      results.add(item(recipe.result()));
-    }
-    place(page, page.layout().slot("recipe.result"), results);
+    recipe(page, page.layout().slots("recipe.grid"), page.layout().slot("recipe.result"), group);
     List<PackSlot> picks = groups.size() > 1 ? page.layout().slots("recipe.pick") : List.of();
     if (picked < picks.size()) {
       page.face(PackArt.TILE_SELECTED, picks.get(picked));
@@ -338,6 +318,32 @@ final class PackAdaptationScreen {
     if (groups.size() > 1) {
       page.text(FOOT_COUNT, AdaptLanguage.text(GuiMessages.PACK_RECIPE_COUNT, trusted("count", groups.size())));
     }
+  }
+
+  /**
+   * One recipe group on the page: a tile under each of the nine {@code grid} slots, the selected tile and the arrow at
+   * {@code result}, and the inputs and result as real items, cycling through the group's recipes.
+   */
+  static void recipe(PageBuilder page, List<PackSlot> grid, PackSlot result, List<RecipeView> group) {
+    for (PackSlot tile : grid) {
+      page.face(PackArt.TILE, tile);
+    }
+    page.face(PackArt.TILE_SELECTED, result);
+    if (result != null) {
+      page.paint(PackArt.arrow(page.resources().layout().grid().y(result)), page.resources().layout().grid().x(result));
+    }
+    for (int cell = 0; cell < grid.size(); cell++) {
+      List<MenuIcon> frames = new ArrayList<>(group.size());
+      for (RecipeView recipe : group) {
+        frames.add(item(cell(recipe, cell)));
+      }
+      place(page, grid.get(cell), frames);
+    }
+    List<MenuIcon> results = new ArrayList<>(group.size());
+    for (RecipeView recipe : group) {
+      results.add(item(recipe.result()));
+    }
+    place(page, result, results);
   }
 
   private static void place(PageBuilder page, PackSlot slot, List<MenuIcon> frames) {
@@ -364,7 +370,7 @@ final class PackAdaptationScreen {
     return index < 0 || index >= recipe.inputs().size() ? RecipeView.Item.NONE : recipe.inputs().get(index);
   }
 
-  private static MenuIcon item(RecipeView.Item item) {
+  static MenuIcon item(RecipeView.Item item) {
     if (item.empty()) {
       return MenuIcon.of(AIR, null, List.of());
     }

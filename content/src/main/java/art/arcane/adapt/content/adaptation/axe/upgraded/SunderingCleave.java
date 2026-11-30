@@ -128,19 +128,27 @@ public class SunderingCleave extends SkillUpgrade<SunderingCleave.Config> {
     super.unregister();
   }
 
-  double getHalfArcDegrees(int level) {
+  public double getRadius() {
+    return getConfig().radius;
+  }
+
+  public int getMaxTargets() {
+    return getConfig().maxTargets;
+  }
+
+  public double getHalfArcDegrees(int level) {
     return getConfig().halfArcDegreesBase + (level * getConfig().halfArcDegreesPerLevel);
   }
 
-  double getDamageShare(int level) {
+  public double getDamageShare(int level) {
     return getConfig().damageShareBase + (level * getConfig().damageSharePerLevel);
   }
 
-  double getShredPerStack(int level) {
+  public double getShredPerStack(int level) {
     return getConfig().shredPerStackBase + (level * getConfig().shredPerStackPerLevel);
   }
 
-  int getMaxStacks(int level) {
+  public int getMaxStacks(int level) {
     return Math.max(1, getConfig().maxStacksBase + level);
   }
 
@@ -153,9 +161,9 @@ public class SunderingCleave extends SkillUpgrade<SunderingCleave.Config> {
     @ConfigDoc(value = "Half-arc degrees added per level.", impact = "Higher values widen the arc faster with level.")
     double halfArcDegreesPerLevel = 10;
     @ConfigDoc(value = "Arc reach in blocks around the struck target.", impact = "Higher values reach enemies farther out.")
-    double radius = 4;
+    public double radius = 4;
     @ConfigDoc(value = "Most extra targets one swing can hit.", impact = "Lower values cap damage and work in large crowds.")
-    int maxTargets = 16;
+    public int maxTargets = 16;
     @ConfigDoc(value = "Fraction of the swing's damage dealt to each arc target, before level scaling.", impact = "Higher values make the arc hit harder.")
     double damageShareBase = 0.45;
     @ConfigDoc(value = "Damage fraction added per level.", impact = "Higher values reward higher levels more.")

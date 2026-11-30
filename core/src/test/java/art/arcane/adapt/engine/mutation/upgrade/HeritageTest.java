@@ -196,7 +196,7 @@ class HeritageTest {
     String lead = slot.pair().lead().path();
     String partner = slot.pair().partner().path();
     kit.mutate(lead, partner);
-    kit.learn(lead, partner, slot.recipe(), signature.getMaxLevel());
+    kit.learn(lead, partner, slot.ability(), signature.getMaxLevel());
     return player;
   }
 

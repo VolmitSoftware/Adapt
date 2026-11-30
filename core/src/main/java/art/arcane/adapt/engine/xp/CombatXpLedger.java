@@ -16,6 +16,9 @@ public final class CombatXpLedger {
         || !Double.isFinite(healthBudget) || healthBudget <= 0D) {
       return 0D;
     }
+    if (!XpTuning.of(skill).protects(XpProtection.COMBAT_BUDGET)) {
+      return damage;
+    }
     String key = skill + ":" + victim;
     DamageBudget budget = victims.get(key);
     if (budget == null || now - budget.startedAt >= WINDOW_MILLIS) {

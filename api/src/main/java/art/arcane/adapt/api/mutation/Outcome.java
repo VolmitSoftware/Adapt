@@ -5,10 +5,10 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What a Strike, Boon or signature did. A lasting effect names the entity it follows and how long it runs, so the
+ * What a signature did. A lasting effect names the entity it follows and how long it runs, so the
  * engine can play the quiet lingering tick for exactly that long.
  *
- * <p>A run in which nothing landed and no Fuel was paid starts no cooldown and plays no cue.
+ * <p>A run in which nothing landed starts no cooldown and plays no cue.
  *
  * @param landed       whether the effect did anything
  * @param lingerOn     the entity a lasting effect follows; null for an instant one

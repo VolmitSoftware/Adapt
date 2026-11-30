@@ -1,12 +1,15 @@
 package art.arcane.adapt.engine.bridge;
 
 import art.arcane.adapt.api.content.PlatformNeed;
+import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.internal.ProgressRuntime;
 import art.arcane.adapt.engine.adaptation.PlayerStateRegistry;
 import art.arcane.adapt.engine.support.PlatformSupport;
 import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.engine.world.PlayerDataAccess;
 import art.arcane.adapt.engine.xp.XpNovelty;
+import art.arcane.adapt.engine.xp.XpProtection;
+import art.arcane.adapt.engine.xp.XpTuning;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -38,8 +41,8 @@ final class ProgressBridge implements ProgressRuntime {
   }
 
   @Override
-  public double fieldCycleMultiplier(PlayerRef player, BlockRef crop) {
-    return XpNovelty.fieldCycleMultiplier(player, crop);
+  public double fieldCycleMultiplier(Skill<?> skill, PlayerRef player, BlockRef crop) {
+    return XpTuning.of(skill).protects(XpProtection.NOVELTY) ? XpNovelty.fieldCycleMultiplier(player, crop) : 1D;
   }
 
   @Override
@@ -50,9 +53,13 @@ final class ProgressBridge implements ProgressRuntime {
   }
 
   @Override
-  public double claimTransfer(PlayerRef player, String material, int amount, int stackSize, long windowMillis) {
+  public double claimTransfer(Skill<?> skill, PlayerRef player, String material, int amount, int stackSize,
+                              long windowMillis) {
     PlayerData data = PlayerDataAccess.data(player);
-    return data == null ? 0D
+    if (data == null) {
+      return 0D;
+    }
+    return !XpTuning.of(skill).protects(XpProtection.ITEM_TRANSFER) ? Math.max(0, amount)
         : data.getItemTransferXp().claim(material, amount, stackSize, windowMillis, System.currentTimeMillis());
   }
 

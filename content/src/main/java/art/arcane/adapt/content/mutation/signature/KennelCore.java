@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -43,7 +45,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Golemancy leading Taming, replacing Convergence: your Rancher golems become keepers. Each round they heal your pets
+ * Golemancy leading Taming, first ability: your Rancher golems become keepers. Each round they heal your pets
  * and the animals you fed or bred around their home, and walk those animals back home when they stray. Breeding stays
  * the Rancher's own work, to its keep cap and with food from its deposit nodes.
  */
@@ -197,19 +199,19 @@ public final class KennelCore extends Signature<KennelCore.Config> {
   }
 
   double radius(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().radiusAtFirstLevel, getConfig().radiusAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().radiusAtFirstLevel, getConfig().radiusAtTopLevel);
   }
 
   double heal(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().healAtFirstLevel, getConfig().healAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().healAtFirstLevel, getConfig().healAtTopLevel);
   }
 
   int animals(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().animalsAtFirstLevel, getConfig().animalsAtTopLevel));
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().animalsAtFirstLevel, getConfig().animalsAtTopLevel));
   }
 
   long roundMillis(int level) {
-    return Math.max(1000L, (long) SignatureKit.scaled(level, getMaxLevel(), getConfig().roundMillisAtFirstLevel,
+    return Math.max(1000L, (long) PairAbility.scaled(level, getMaxLevel(), getConfig().roundMillisAtFirstLevel,
         getConfig().roundMillisAtTopLevel));
   }
 

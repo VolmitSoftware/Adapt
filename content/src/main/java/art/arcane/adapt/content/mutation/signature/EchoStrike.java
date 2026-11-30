@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -26,7 +28,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Chronos leading Swords, replacing Convergence: every third sword hit strikes again a second later. */
+/** Chronos leading Swords, first ability: every third sword hit strikes again a second later. */
 public final class EchoStrike extends Signature<EchoStrike.Config> {
   private static final Id ECHO_DAMAGE = Id.minecraft("magic");
   private final Map<UUID, Integer> hits = new ConcurrentHashMap<>();
@@ -93,7 +95,7 @@ public final class EchoStrike extends Signature<EchoStrike.Config> {
   }
 
   double share(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().damageShareAtFirstLevel, getConfig().damageShareAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().damageShareAtFirstLevel, getConfig().damageShareAtTopLevel);
   }
 
   @ConfigDescription("Every third sword hit strikes again a second later as an after-image.")

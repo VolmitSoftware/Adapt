@@ -29,7 +29,7 @@ import java.util.function.Consumer;
 public final class FakePlayer extends FakeLiving implements PlayerRef {
   private int savedData;
   private final String name;
-  private final FakeInventory inventory = new FakeInventory();
+  private FakeInventory inventory = new FakeInventory();
   private final FakeInventory enderChest = new FakeInventory();
   private final Map<Id, Integer> cooldowns = new HashMap<>();
   private final Set<String> permissions = new HashSet<>();
@@ -325,6 +325,11 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   @Override
   public PlayerInventoryRef inventory() {
     return inventory;
+  }
+
+  /** Swaps in another inventory, such as a modded one with extra storage slots. */
+  public void setInventory(FakeInventory inventory) {
+    this.inventory = inventory;
   }
 
   @Override

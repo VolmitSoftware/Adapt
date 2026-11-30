@@ -1,5 +1,6 @@
 package art.arcane.adapt.pack.screen;
 
+import art.arcane.adapt.client.screen.GuideSamples;
 import art.arcane.adapt.client.skin.SkinPlan;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.engine.asset.AssetCatalog;
@@ -77,6 +78,8 @@ class PackArtCoverageTest {
   /** The GUI screens of common windows at auto scale: 2560x1440 and 1280x720, and 1920x1080. */
   private static final int[][] EVIDENCE_SCREENS = {{426, 240}, {480, 270}};
   private static final long[] FIT_TICKS = {0, 37, 113, 260, 517, 799};
+  /** The sample guide's index (empty) and pages drawn: how-to pages, a locked page, item pages, a long rune page and the unlocks page. */
+  private static final List<String> GUIDE_PAGES = List.of("", "build", "role", "gather", "crook", "blank-core", "blank-node", "rune", "unlocks");
 
   private record Built(Map<String, byte[]> files, PackManifest manifest, PackResources resources) {
   }
@@ -426,7 +429,8 @@ class PackArtCoverageTest {
     List<String> names = new ArrayList<>();
     screens(built.resources()).forEach((Screen screen) -> names.add(screen.name()));
     assertTrue(names.containsAll(List.of("skills", "skill-hunter", "skill-mutated", "adaptation-levels", "adaptation-recipes",
-        "adaptation-settings", "mutate", "mutate-armed", "ledger-6", "skin-golem", "skin-golem-dark", "skin-golem-carried", "skin-node", "skin-node-dark", "skills-top", "skill-hunter-top", "mutate-armed-top")), names.toString());
+        "adaptation-settings", "mutate", "mutate-armed", "ledger-6", "skin-golem", "skin-golem-dark", "skin-golem-carried", "skin-node", "skin-node-dark", "skills-top", "skill-hunter-top", "mutate-armed-top", "skill-golemancy", "guide-index", "guide-crook",
+        "guide-build-dark", "guide-gather-top")), names.toString());
   }
 
   /** Every sample screen, laid out over the player slots and again on the top rows only. */
@@ -497,6 +501,12 @@ class PackArtCoverageTest {
           (ScreenSamples samples) -> samples.screens.openMutateLeads(samples.viewer));
       shot(screens, resources, support, "skill-mutated-tooltip" + suffix, PackSlot.top(9),
           (ScreenSamples samples) -> samples.screens.openSkill(samples.viewer, ScreenSamples.MUTATED));
+      shot(screens, resources, support, ScreenSamples.golemancy(), "skill-golemancy" + suffix, null,
+          (ScreenSamples samples) -> samples.screens.openSkill(samples.viewer, GuideSamples.SKILL));
+      for (String guidePage : GUIDE_PAGES) {
+        shot(screens, resources, support, ScreenSamples.golemancy(), "guide-" + (guidePage.isEmpty() ? "index" : guidePage) + suffix, null,
+            (ScreenSamples samples) -> samples.screens.openGuide(samples.viewer, GuideSamples.SKILL, guidePage));
+      }
     }
     for (PackSupport support : List.of(PackSupport.FULL, PackSupport.NONE)) {
       for (PageTone tone : PageTone.values()) {

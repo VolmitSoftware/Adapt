@@ -20,6 +20,7 @@ package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.item.ShapedRecipeParser;
+import art.arcane.adapt.content.golem.GolemFit;
 import art.arcane.adapt.content.golem.GolemRoster;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -532,7 +533,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
       case VILLAGE_GOLEM -> warn(owner, Text.key("adapt.golemancy.binding.village"));
       case NOT_BUILDER -> warn(owner, Text.key("adapt.golemancy.binding.builder"));
       case BODY_LOCKED -> warn(owner, Text.key("adapt.golemancy.binding.body_locked").withMarkup("body", String.valueOf(body)));
-      case CORE_NOT_ALLOWED -> warn(owner, Text.key("adapt.golemancy.binding.core_not_allowed").withMarkup("body", String.valueOf(body)).withMarkup("core", String.valueOf(core)));
+      case CORE_NOT_ALLOWED -> warn(owner, GolemFit.coreRefusal(target.body(), target.core()));
       case CORE_LOCKED -> warn(owner, Text.key("adapt.golemancy.binding.core_locked").withMarkup("core", String.valueOf(core)));
       case PROTECTED -> warn(owner, Text.key("adapt.golemancy.binding.protected"));
       case UNAVAILABLE -> warn(owner, Text.key("adapt.golemancy.binding.unavailable"));

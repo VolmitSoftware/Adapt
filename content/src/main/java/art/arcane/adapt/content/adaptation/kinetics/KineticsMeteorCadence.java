@@ -125,7 +125,7 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
     return getConfig().dragCutBase + (getLevelPercent(level) * getConfig().dragCutFactor);
   }
 
-  private double getDownwardAcceleration(int level) {
+  public double getDownwardAcceleration(int level) {
     return scaledDownwardAcceleration(getConfig().downwardAccelerationBase,
         getConfig().downwardAccelerationFactor, getLevelPercent(level));
   }

@@ -2,10 +2,10 @@ package art.arcane.adapt.content.adaptation.stealth.blocks;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
+import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -26,18 +26,18 @@ public class StealthFuel extends FuelBlock<StealthFuel.Config> {
   }
 
   @Override
-  public boolean canPay(BlockUse use) {
+  public boolean canPay(FuelUse use) {
     PlayerRef player = use.player();
     StealthShadowDecoy decoy = StealthShadowDecoy.of(getSkill());
     if (decoy != null && decoy.hasActiveDecoy(player.uuid())) {
       return false;
     }
     return player.foodLevel() >= getConfig().hunger && (player.hasEffect(INVISIBILITY)
-        || (player.isSneaking() && !StealthState.hunted(player, getConfig().huntRadius)));
+        || (player.isSneaking() && !StealthSmoke.hunted(player, getConfig().huntRadius)));
   }
 
   @Override
-  public boolean pay(BlockUse use) {
+  public boolean pay(FuelUse use) {
     if (!payHunger(use, getConfig().hunger)) {
       return false;
     }
@@ -48,7 +48,7 @@ public class StealthFuel extends FuelBlock<StealthFuel.Config> {
   }
 
   @ConfigDescription("Your cover and 2 points of hunger (you are revealed).")
-  public static class Config extends MutationBlock.Config {
+  public static class Config extends FuelBlock.Config {
     @ConfigDoc(value = "How long you glow after spending your cover, in milliseconds.", impact = "Higher values leave you exposed longer.")
     long revealMillis = 5_000L;
     @ConfigDoc(value = "Reach in blocks within which a mob targeting you breaks your cover.", impact = "Higher values make cover harder to keep.")

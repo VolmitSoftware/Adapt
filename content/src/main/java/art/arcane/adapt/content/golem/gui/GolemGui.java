@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuClick;
+import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.menu.MenuHint;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuRole;
@@ -78,6 +79,9 @@ public final class GolemGui {
   static final int ESSENCE_SLOT = 2;
   static final int PACK_SLOT = 3;
   static final int RELEASE_SLOT = 4;
+  static final String HOME_CHEST_LOOK = "golemancy-home-chest";
+  static final String CARRIED_LOOK = "golemancy-carried";
+  static final int GUIDE_FALLBACK = -1;
   private static final int CHANNELS_PER_ROW = 8;
 
   private final PlayerRef player;
@@ -178,6 +182,9 @@ public final class GolemGui {
       case CARRIED -> CARRIED_ROWS;
     });
     next.setFreePlayerInventory(true);
+    if (page == Page.MAIN) {
+      next.onInventoryShift((MenuSession session, int slot) -> slotFromInventory(slot));
+    }
     next.setSkin(SKIN + (page == Page.MAIN ? "" : "/" + page.name().toLowerCase(Locale.ROOT)));
     Placer target = (int position, int row, GolemElement element) -> {
       if (element != null) {
@@ -345,7 +352,7 @@ public final class GolemGui {
       return;
     }
     GolemAnchor homeChest = view.anchors().chest();
-    GolemElement chest = GolemTheme.element("golem-chest", Id.minecraft("chest"), "gui", "golemancy", "chest")
+    GolemElement chest = GolemTheme.element("golem-chest", HOME_CHEST_LOOK, Id.minecraft("chest"), "gui", "golemancy", "chest")
         .setName(TextFormat.GREEN + Text.key("adapt.golemancy.gui.link_chest").resolve())
         .addLore(TextFormat.GRAY + (homeChest == null
             ? Text.key("adapt.golemancy.gui.no_home_chest").resolve()
@@ -481,12 +488,31 @@ public final class GolemGui {
     for (int index = 0; index < slots; index++) {
       target.place(GolemLayout.centeredPosition(index, slots), RUNE_ROW, runeElement(view, index));
     }
+    placeGuide(target, slots, before == null ? -1 : runeSlots(before));
     if (slots > 0) {
       window.addPanel("runes", GolemLayout.centeredPosition(0, slots), GolemLayout.centeredPosition(slots - 1, slots), RUNE_ROW, 1,
           Text.key("adapt.golemancy.gui.runes").resolve());
     } else {
       window.removePanel("runes");
     }
+  }
+
+  /** The guide button sits at the end of the rune row the runes leave free, else between the core and health labels. */
+  private void placeGuide(Placer target, int slots, int previousSlots) {
+    if (previousSlots >= 0) {
+      int previous = guideCell(previousSlots);
+      if (previous != guideCell(slots)) {
+        target.place(previous, previous == GUIDE_FALLBACK ? CORE_ROW - 1 : RUNE_ROW, null);
+      }
+    }
+    int cell = guideCell(slots);
+    target.place(cell, cell == GUIDE_FALLBACK ? CORE_ROW - 1 : RUNE_ROW,
+        GolemGuiActions.guideElement("golem-guide", player, "", () -> window.close()));
+  }
+
+  /** The rune row's right end when the runes stay a cell clear of it, else {@link #GUIDE_FALLBACK} in the row above the cores. */
+  static int guideCell(int slots) {
+    return slots == 0 || GolemLayout.centeredPosition(slots - 1, slots) < RIGHT_EDGE - 1 ? RIGHT_EDGE : GUIDE_FALLBACK;
   }
 
   private static int runeSlots(GolemView view) {
@@ -513,7 +539,7 @@ public final class GolemGui {
       lore.add(TextFormat.GRAY + Text.key("adapt.golemancy.item.rune.tier").withMarkup("tier", String.valueOf(rune.tier())).resolve());
       lore.add((note.active() ? TextFormat.GREEN : TextFormat.RED) + note.notice().resolve());
       if (note.active()) {
-        for (String line : GolemRunes.describe(rune, view.runes().perks())) {
+        for (String line : GolemRunes.describeSlotted(runes, layout, index, view.runes().perks())) {
           lore.add(TextFormat.GRAY + line);
         }
       }
@@ -521,6 +547,8 @@ public final class GolemGui {
       lore.add(TextFormat.GRAY + Text.key("adapt.golemancy.gui.rune_remove").resolve());
       item.setLore(lore);
       return itemElement("golem-rune-" + index, item).onLeftClick(clicked -> takeRune(index, rune))
+          .onShiftLeftClick(clicked -> takeRune(index, rune))
+          .onShiftRightClick(clicked -> takeRune(index, rune))
           .setCell(new MenuSkin.Cell(MenuSkin.Role.SOCKET, note.active() ? MenuSkin.Tone.PLAIN : MenuSkin.Tone.WARNING, ""))
           .setRole(MenuRole.ACTION)
           .setDescription(description)
@@ -741,6 +769,22 @@ public final class GolemGui {
     }
     GolemRune rune = held.get();
     ItemRef taken = takeOne(cursor);
+    GolemGuiItems.toGolem(handle.entity(), player, taken, () -> slot(rune, taken));
+  }
+
+  private void slotFromInventory(int slot) {
+    if (page != Page.MAIN) {
+      return;
+    }
+    ItemRef stack = player.inventory().item(slot);
+    Optional<GolemRune> held = GolemItems.runeOf(stack);
+    if (held.isEmpty()) {
+      return;
+    }
+    GolemRune rune = held.get();
+    ItemRef taken = stack.copyWithAmount(1);
+    stack.setAmount(stack.amount() - 1);
+    player.inventory().setItem(slot, stack.amount() > 0 ? stack : AdaptApi.platform().host().items().empty());
     GolemGuiItems.toGolem(handle.entity(), player, taken, () -> slot(rune, taken));
   }
 
@@ -1117,8 +1161,9 @@ public final class GolemGui {
   private GolemElement carriedTab(GolemView view) {
     boolean bone = view.body() == GolemBody.BONE;
     String name = carriedTitle(view);
-    GolemElement tab = GolemTheme.element("golem-carried", Id.minecraft(bone ? "iron_chestplate" : "chest"), "gui", "golemancy",
-            bone ? "equipment" : "carried")
+    GolemElement tab = (bone
+        ? GolemTheme.element("golem-carried", Id.minecraft("iron_chestplate"), "gui", "golemancy", "equipment")
+        : GolemTheme.element("golem-carried", CARRIED_LOOK, Id.minecraft("chest"), "gui", "golemancy", "carried"))
         .setName(TextFormat.YELLOW + name)
         .onLeftClick(clicked -> show(Page.CARRIED))
         .setRole(MenuRole.NAVIGATION)

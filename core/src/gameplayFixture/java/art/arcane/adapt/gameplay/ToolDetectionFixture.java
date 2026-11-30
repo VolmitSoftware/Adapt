@@ -21,10 +21,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Console checks of tool recognition: {@code toolqa probe <item> <block>} prints what every rule answers, {@code toolqa
- * spawn <name>} joins an in-process player where the platform can, {@code toolqa mine <player> <item> <block> [cube]} makes
- * that player break the block with the item through the platform break path, each time on fresh ground 64 blocks
+ * spawn <name>} joins an in-process player where the platform can, {@code toolqa mine <player> <item> <block> [cube] [again]}
+ * makes that player break the block with the item through the platform break path, each time on fresh ground 64 blocks
  * further along x so area farming rules do not cut the XP (with {@code cube}, the block sits in the middle of a 3x3x3 cube
- * of itself straight ahead of the player's eyes, so area tools find the face they hit), and prints the XP each tool skill asked for, {@code toolqa learn <player> <skill> <adaptation> <level>} sets an adaptation level, and {@code toolqa quit
+ * of itself straight ahead of the player's eyes, so area tools find the face they hit; with {@code again}, it is set
+ * and broken at the previous spot, so repeat rules for one spot apply), and prints the XP each tool skill asked for and was credited, {@code toolqa learn <player> <skill> <adaptation> <level>} sets an adaptation level, and {@code toolqa quit
  * <player>} removes the player again. Items are ids, a whole stack in the platform's string form, or {@code held} to keep the
  * stack the player holds, so a tool can be worn down over several breaks.
  */
@@ -51,7 +52,7 @@ public final class ToolDetectionFixture {
                     sender.send("ADAPT_QA TOOLS SPAWN " + player.name() + " " + player.uuid());
                 }
                 case "mine" -> GameplayFixture.sendJson(sender, "TOOLS MINE", mine(online(args[1]), args[2], args[3],
-                        args.length > 4 && args[4].equals("cube")));
+                        flag(args, "cube"), flag(args, "again")));
                 case "quit" -> {
                     platform.removeProbePlayer(online(args[1]));
                     sender.send("ADAPT_QA TOOLS QUIT " + args[1]);
@@ -82,9 +83,18 @@ public final class ToolDetectionFixture {
         return result;
     }
 
-    private static JsonObject mine(PlayerRef player, String item, String block, boolean cube) {
+    private static boolean flag(String[] args, String name) {
+        for (int index = 4; index < args.length; index++) {
+            if (args[index].equals(name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static JsonObject mine(PlayerRef player, String item, String block, boolean cube, boolean again) {
         Loc at = player.location();
-        int site = SITES.getAndIncrement();
+        int site = again ? Math.max(1, SITES.get() - 1) : SITES.getAndIncrement();
         Fixtures.teleport(player, player.world(), SITE_SPACING * site + 0.5D, at.y(), at.z());
         int x = SITE_SPACING * site + 2;
         int y = (int) Math.floor(at.y());
@@ -110,7 +120,8 @@ public final class ToolDetectionFixture {
             }
             player.inventory().setMainHand(item(item));
         }
-        JsonObject before = requested(player);
+        JsonObject before = requested(player, false);
+        JsonObject creditedBefore = requested(player, true);
         JsonObject result = probe(player.inventory().mainHand(), target.state());
         result.addProperty("player", player.name());
         result.addProperty("broken", AdaptCore.platform().protection().attemptBreak(player, target));
@@ -145,16 +156,21 @@ public final class ToolDetectionFixture {
             }
         }
         result.addProperty("groundItems", ground);
-        JsonObject after = requested(player);
+        result.add("xpRequested", gained(before, requested(player, false)));
+        result.add("xpCredited", gained(creditedBefore, requested(player, true)));
+        return result;
+    }
+
+    private static JsonObject gained(JsonObject before, JsonObject after) {
         JsonObject gained = new JsonObject();
         for (String skill : SKILLS) {
             gained.addProperty(skill, after.get(skill).getAsDouble() - before.get(skill).getAsDouble());
         }
-        result.add("xpRequested", gained);
-        return result;
+        return gained;
     }
 
-    private static JsonObject requested(PlayerRef player) {
+    /** XP each tool skill asked for so far, or with {@code credited} what the earning rules let through. */
+    private static JsonObject requested(PlayerRef player, boolean credited) {
         AdaptPlayer runtime = AdaptCore.get().getAdaptServer().getOnlineAdaptPlayer(player.uuid());
         JsonObject out = new JsonObject();
         for (String skill : SKILLS) {
@@ -163,7 +179,7 @@ public final class ToolDetectionFixture {
             if (runtime != null) {
                 for (XpEarnings.SourceSnapshot source : runtime.getData().getXpEarnings().snapshot()) {
                     if (source.source().startsWith(prefix)) {
-                        total += source.requested();
+                        total += credited ? source.credited() : source.requested();
                     }
                 }
             }

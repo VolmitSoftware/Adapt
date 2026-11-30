@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -34,7 +36,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Unarmed and Blocking, either leading, replacing Convergence: raising empty hands just before a hit parries it like
+ * Unarmed leading Blocking, first ability: raising empty hands just before a hit parries it like
  * Mirror Guard without a shield, sends half of it back, staggers the attacker and loads the next bare-hand hit.
  */
 public final class IronGuard extends Signature<IronGuard.Config> {
@@ -74,7 +76,7 @@ public final class IronGuard extends Signature<IronGuard.Config> {
 
   @Override
   public long cooldownMillis(int level) {
-    return Math.max(0L, Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().cooldownMillisAtFirstLevel, getConfig().cooldownMillisAtTopLevel)));
+    return Math.max(0L, Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().cooldownMillisAtFirstLevel, getConfig().cooldownMillisAtTopLevel)));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -185,15 +187,15 @@ public final class IronGuard extends Signature<IronGuard.Config> {
   }
 
   long windowMillis(int level) {
-    return Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().windowMillisAtFirstLevel, getConfig().windowMillisAtTopLevel));
+    return Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().windowMillisAtFirstLevel, getConfig().windowMillisAtTopLevel));
   }
 
   double riposteBonus(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().riposteBonusAtFirstLevel, getConfig().riposteBonusAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().riposteBonusAtFirstLevel, getConfig().riposteBonusAtTopLevel);
   }
 
   int staggerTicks(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().staggerTicksAtFirstLevel, getConfig().staggerTicksAtTopLevel));
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().staggerTicksAtFirstLevel, getConfig().staggerTicksAtTopLevel));
   }
 
   @ConfigDescription("Raising empty hands just before a hit parries it, sends half back and loads the next punch.")

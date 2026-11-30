@@ -146,7 +146,7 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
     }
   }
 
-  private ItemRef buildTrophyDrop(Id type, int level, boolean projectileKill) {
+  public ItemRef buildTrophyDrop(Id type, int level, boolean projectileKill) {
     int amount = Math.max(1, (int) Math.round(getConfig().trophyAmountBase + (getLevelPercent(level) * getConfig().trophyAmountFactor)));
     if (projectileKill) {
       amount += 1;
@@ -154,11 +154,11 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
     return HunterTrophies.trophyDrop(type, amount);
   }
 
-  private double getDropChance(int level) {
+  public double getDropChance(int level) {
     return Math.min(getConfig().maxDropChance, getConfig().dropChanceBase + (getLevelPercent(level) * getConfig().dropChanceFactor));
   }
 
-  private double getHeadChance(int level) {
+  public double getHeadChance(int level) {
     return Math.min(getConfig().maxHeadChance, getConfig().headChanceBase + (getLevelPercent(level) * getConfig().headChanceFactor));
   }
 

@@ -158,7 +158,7 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
     return activeLevel > 0 && (!playerVictim || activeLevel >= Math.max(1, maxLevel));
   }
 
-  static Map<Id, Integer> collectGearEnchants(LivingRef entity) {
+  public static Map<Id, Integer> collectGearEnchants(LivingRef entity) {
     Map<Id, Integer> enchants = new HashMap<>();
     if (entity == null) {
       return enchants;

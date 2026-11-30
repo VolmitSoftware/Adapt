@@ -3,7 +3,6 @@ package art.arcane.adapt.content.golem;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,29 +42,27 @@ class GolemRuneLayoutTest {
 
     assertThat(COPPER_LEVEL_THREE.status(runes, 0)).isEqualTo(GolemRuneLayout.Status.ACTIVE);
     assertThat(COPPER_LEVEL_THREE.status(runes, 1)).isEqualTo(GolemRuneLayout.Status.OVER_TIER);
-    assertThat(COPPER_LEVEL_THREE.status(runes, 2)).isEqualTo(GolemRuneLayout.Status.DUPLICATE);
+    assertThat(COPPER_LEVEL_THREE.status(runes, 2)).isEqualTo(GolemRuneLayout.Status.ACTIVE);
     assertThat(COPPER_LEVEL_THREE.status(runes, 3)).isEqualTo(GolemRuneLayout.Status.LOCKED_SLOT);
     assertThat(FROST_LEVEL_FIVE.status(List.of(rune(GolemRuneType.EMBER, 1)), 0)).isEqualTo(GolemRuneLayout.Status.BLOCKED);
   }
 
   @Test
-  void onlyActiveRunesCountTowardTheirAspect() {
+  void everyActiveRuneCountsTowardItsAspectInSlotOrder() {
     List<GolemRune> runes = List.of(rune(GolemRuneType.TIDE, 2), rune(GolemRuneType.MIGHT, 3), rune(GolemRuneType.TIDE, 1),
         rune(GolemRuneType.ORDER, 1));
 
-    Map<GolemRuneType, Integer> active = COPPER_LEVEL_THREE.active(runes);
-
-    assertThat(active).containsExactlyEntriesOf(Map.of(GolemRuneType.TIDE, 2));
+    assertThat(COPPER_LEVEL_THREE.active(runes)).containsExactly(rune(GolemRuneType.TIDE, 2), rune(GolemRuneType.TIDE, 1));
     assertThat(GolemRuneLayout.NONE.active(runes)).isEmpty();
   }
 
   @Test
-  void slottingNeedsAnOpenSlotANewAspectAndABodyThatAllowsIt() {
+  void slottingNeedsAnOpenSlotAndABodyThatAllowsTheAspect() {
     List<GolemRune> two = List.of(rune(GolemRuneType.SWIFTNESS, 1), rune(GolemRuneType.MIGHT, 1));
     List<GolemRune> three = List.of(rune(GolemRuneType.SWIFTNESS, 1), rune(GolemRuneType.MIGHT, 1), rune(GolemRuneType.TIDE, 1));
 
     assertThat(COPPER_LEVEL_THREE.refuse(two, GolemRuneType.ORDER)).isEmpty();
-    assertThat(COPPER_LEVEL_THREE.refuse(two, GolemRuneType.MIGHT)).contains(GolemRuneLayout.Refusal.DUPLICATE);
+    assertThat(COPPER_LEVEL_THREE.refuse(two, GolemRuneType.MIGHT)).isEmpty();
     assertThat(COPPER_LEVEL_THREE.refuse(three, GolemRuneType.ORDER)).contains(GolemRuneLayout.Refusal.NO_SLOT);
     assertThat(FROST_LEVEL_FIVE.refuse(List.of(), GolemRuneType.EMBER)).contains(GolemRuneLayout.Refusal.BLOCKED);
     assertThat(GolemRuneLayout.NONE.refuse(List.of(), GolemRuneType.ORDER)).contains(GolemRuneLayout.Refusal.NO_SLOT);

@@ -180,7 +180,7 @@ public class BlockingPerfectGuard extends SimpleAdaptation<BlockingPerfectGuard.
         .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 1.6F, Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.7F, 1.4F, Sounds.ITEM_TRIDENT_RETURN, 0.4F, 1.8F);
   }
 
-  private long getWindowMillis(int level) {
+  public long getWindowMillis(int level) {
     return Math.round(getConfig().windowMillisBase + (getLevelPercent(level) * getConfig().windowMillisFactor));
   }
 

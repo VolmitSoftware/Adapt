@@ -1,0 +1,117 @@
+package art.arcane.adapt.content.mutation.pairs.agility;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Agility leading Pickaxe, second ability: sneaking while you fall beside stone with a pickaxe in hand drags the pick
+ * down the rock, slowing the fall to a slide at a point of durability per block scraped.
+ */
+public final class PickBrake extends PairAbility<PickBrake.Config> {
+  private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+  private final Map<UUID, Double> scraped = playerState();
+
+  public PickBrake(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("stone_pickaxe"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.pc(byLevel(getConfig().fallShareByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    PlayerRef player = e.player();
+    if (!player.isSneaking() || player.isOnGround() || player.velocity().y() >= -getConfig().minFallSpeed) {
+      if (!scraped.isEmpty() && player.isOnGround()) {
+        scraped.remove(player.uuid());
+      }
+      return;
+    }
+    if (getActiveLevel(player) <= 0 || !ItemKinds.isPickaxe(player.inventory().mainHand())) {
+      return;
+    }
+    BlockRef wall = wall(player);
+    if (wall == null) {
+      return;
+    }
+    if (!scraped.containsKey(player.uuid())) {
+      fire(player, null, player.location(), false, wall);
+      return;
+    }
+    brake(player, getActiveLevel(player), wall);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    BlockRef wall = context(BlockRef.class);
+    if (wall == null) {
+      return Outcome.MISSED;
+    }
+    scraped.put(use.player().uuid(), 0D);
+    brake(use.player(), use.level(), wall);
+    fx(use.player().location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player())
+        .sound(Sounds.BLOCK_GRINDSTONE_USE, 0.5F, 1.4F);
+    return Outcome.INSTANT;
+  }
+
+  private void brake(PlayerRef player, int level, BlockRef wall) {
+    double fall = -player.velocity().y();
+    double held = fall * byLevel(getConfig().fallShareByLevel, level);
+    player.setVelocity(player.velocity().withY(-held));
+    player.setFallDistance(player.fallDistance() * (float) byLevel(getConfig().fallShareByLevel, level));
+    double distance = scraped.merge(player.uuid(), held, Double::sum);
+    if (distance >= 1D) {
+      scraped.put(player.uuid(), distance - 1D);
+      damageHand(player, 1);
+    }
+    fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
+        .particle(Particles.blockCrack(wall.state()), 2, 0D, 0.5D, 0D, 0.1D, 0.02D);
+  }
+
+  /** A stone block the pickaxe can bite beside the player, or null. */
+  private static @Nullable BlockRef wall(PlayerRef player) {
+    BlockRef feet = player.world().blockAt(player.location());
+    ItemRef pick = player.inventory().mainHand();
+    for (int[] side : SIDES) {
+      for (int dy = 0; dy <= 1; dy++) {
+        BlockRef block = feet.relative(side[0], dy, side[1]);
+        if (block.isSolid() && block.isPreferredTool(pick)) {
+          return block;
+        }
+      }
+    }
+    return null;
+  }
+
+  @ConfigDescription("Sneaking while falling beside stone with a pickaxe slows the fall to a slide.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Share of the fall speed kept while braking at levels 1, 2 and 3.", impact = "Lower values slow the fall harder.")
+    double[] fallShareByLevel = {0.6D, 0.5D, 0.4D};
+    @ConfigDoc(value = "Least downward speed that starts the brake, in blocks per tick.", impact = "Higher values only brake real falls.")
+    double minFallSpeed = 0.2D;
+  }
+}

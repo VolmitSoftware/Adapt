@@ -30,8 +30,8 @@ import art.arcane.adapt.engine.attribute.AdaptAttributeService;
 import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.mutation.upgrade.Lending;
-import art.arcane.adapt.engine.mutation.blocks.MutatedText;
-import art.arcane.adapt.api.mutation.MutationBlock;
+import art.arcane.adapt.engine.mutation.MutatedText;
+import art.arcane.adapt.api.mutation.FuelBlock;
 import art.arcane.adapt.engine.mutation.upgrade.UpgradeCaches;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
@@ -42,6 +42,7 @@ import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.AdaptServer;
 import art.arcane.adapt.engine.world.AdaptStatTracker;
+import art.arcane.adapt.engine.xp.XpTuning;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.RuntimeMessages;
 import art.arcane.adapt.localization.catalog.SnippetsMessages;
@@ -204,6 +205,12 @@ public final class AdaptationHost extends ComponentHost implements AdaptationRun
   public @Nullable Skill<?> skill() {
     SkillHost placed = skill;
     return placed == null ? null : placed.skill();
+  }
+
+  @Override
+  public XpTuning tuning() {
+    SkillHost placed = skill;
+    return placed == null ? XpTuning.GLOBAL : placed.tuning();
   }
 
   @Override
@@ -585,8 +592,8 @@ public final class AdaptationHost extends ComponentHost implements AdaptationRun
 
   @Override
   public @Nullable String localizedName() {
-    if (adaptation instanceof MutationBlock<?> block) {
-      return AdaptLanguage.render(MutatedText.blockName(MutatedText.VIEWER, block.getSkill(), block.getSlot()));
+    if (adaptation instanceof FuelBlock<?> fuel) {
+      return AdaptLanguage.render(MutatedText.fuelName(MutatedText.VIEWER, fuel.getSkill()));
     }
     String resolved = SkillHost.optionalText(adaptation.getLocalizationKey() + ".name");
     return resolved.isEmpty() ? null : resolved;
@@ -594,17 +601,14 @@ public final class AdaptationHost extends ComponentHost implements AdaptationRun
 
   @Override
   public @Nullable String localizedShortName() {
-    if (adaptation instanceof MutationAdaptation mutated) {
-      return mutated.mutatedShortName();
-    }
     String resolved = SkillHost.optionalText(adaptation.getLocalizationKey() + ".short_name");
     return resolved.isEmpty() ? null : resolved;
   }
 
   @Override
   public String description() {
-    if (adaptation instanceof MutationBlock<?> block) {
-      return AdaptLanguage.render(MutatedText.phrase(MutatedText.VIEWER, block.getSkill(), block.getSlot()));
+    if (adaptation instanceof FuelBlock<?> fuel) {
+      return AdaptLanguage.render(MutatedText.fuelPhrase(MutatedText.VIEWER, fuel.getSkill()));
     }
     String resolved = SkillHost.optionalText(adaptation.getLocalizationKey() + ".description");
     return resolved.isEmpty() ? AdaptLanguage.text(RuntimeMessages.NO_DESCRIPTION_PROVIDED) : resolved;

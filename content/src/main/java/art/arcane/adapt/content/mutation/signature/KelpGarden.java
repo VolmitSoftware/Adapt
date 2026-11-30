@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -39,7 +41,7 @@ import art.arcane.adapt.platform.world.WorldRef;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Seaborne and Herbalism, either leading, replacing Convergence: while you swim, Wildgrowth's pulse grows the kelp, sea
+ * Seaborne leading Herbalism, first ability: while you swim, Wildgrowth's pulse grows the kelp, sea
  * pickles and coral fans around you, and a hoe on kelp or sea pickles harvests the sea bed as Harvest Moon sweeps a
  * field, leaving each kelp root and one pickle to grow back. Your Tide Shrines near you are fields too: the pulse
  * tends the sea bed around each of them, wet or not.
@@ -286,15 +288,15 @@ public final class KelpGarden extends Signature<KelpGarden.Config> {
   }
 
   double growthRadius(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().growthRadiusAtFirstLevel, getConfig().growthRadiusAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().growthRadiusAtFirstLevel, getConfig().growthRadiusAtTopLevel);
   }
 
   int samples(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().samplesAtFirstLevel, getConfig().samplesAtTopLevel));
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().samplesAtFirstLevel, getConfig().samplesAtTopLevel));
   }
 
   double fieldRadius(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().fieldRadiusAtFirstLevel, getConfig().fieldRadiusAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().fieldRadiusAtFirstLevel, getConfig().fieldRadiusAtTopLevel);
   }
 
   @ConfigDescription("Wildgrowth and Harvest Moon work underwater on kelp, sea pickles and coral fans.")

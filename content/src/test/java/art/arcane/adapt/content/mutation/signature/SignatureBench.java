@@ -2,7 +2,7 @@ package art.arcane.adapt.content.mutation.signature;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -24,19 +24,19 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** One player, the pair's two skills, and the small steps every signature test repeats. */
-final class SignatureBench {
-  static final int Y = 61;
+/** One player, the pair's two skills, and the small steps every ability test repeats. */
+public final class SignatureBench {
+  public static final int Y = 61;
 
-  final TestPlatform platform;
-  final FakeWorld world;
-  final FakePlayer player;
-  final TestAdapt adapt;
-  final AdaptPlayer profile;
-  final MutationKit kit;
-  final SkillRegistry registry;
+  public final TestPlatform platform;
+  public final FakeWorld world;
+  public final FakePlayer player;
+  public final TestAdapt adapt;
+  public final AdaptPlayer profile;
+  public final MutationKit kit;
+  public final SkillRegistry registry;
 
-  SignatureBench(Path data, List<Class<? extends SimpleSkill<?>>> skills) {
+  public SignatureBench(Path data, List<Class<? extends SimpleSkill<?>>> skills) {
     platform = TestPlatform.builder(data).build();
     world = platform.world();
     player = platform.player("Builder", 0.5D, Y, 0.5D);
@@ -46,40 +46,52 @@ final class SignatureBench {
     registry = adapt.core().getAdaptServer().getSkillRegistry();
   }
 
-  void close() {
+  public void close() {
     adapt.close();
     assertThat(adapt.handlerFailures()).isEmpty();
   }
 
-  /** Mutates the pair and learns its Convergence at {@code level}; returns the adaptation it replaced. */
-  MutationAdaptation signature(String lead, String partner, int level) {
-    kit.mutate(lead, partner);
-    return kit.learn(lead, partner, Recipe.CONVERGENCE, level);
+  /** Mutates the pair and learns its first ability at {@code level}. */
+  public MutationAdaptation signature(String lead, String partner, int level) {
+    return ability(lead, partner, AbilitySlot.FIRST, level);
   }
 
-  <A extends Adaptation<?>> A upgrade(String skill, Class<A> type, int level) {
+  /** Mutates the pair and learns the ability in {@code slot} at {@code level}. */
+  public MutationAdaptation ability(String lead, String partner, AbilitySlot slot, int level) {
+    kit.mutate(lead, partner);
+    return kit.learn(lead, partner, slot, level);
+  }
+
+  /** Sets the parent upgrade of {@code type} to {@code level}, as if learned. */
+  public <A extends Adaptation<?>> A upgrade(String skill, Class<A> type, int level) {
     A upgrade = SkillHost.of(registry.getSkill(skill)).getUpgrades().stream().filter(type::isInstance).map(type::cast).findFirst()
         .orElseThrow();
     profile.getData().getSkillLine(skill).setAdaptation(upgrade, level);
     return upgrade;
   }
 
-  <S extends Signature<?>> S handler(String lead, String partner, Class<S> type) {
-    MutationAdaptation adaptation = kit.adaptation(lead, partner, Recipe.CONVERGENCE);
+  /** The signature filling the pair's first slot, checked to be a {@code type}. */
+  public <S extends Signature<?>> S handler(String lead, String partner, Class<S> type) {
+    return handler(lead, partner, AbilitySlot.FIRST, type);
+  }
+
+  /** The signature filling {@code slot} of the pair, checked to be a {@code type}. */
+  public <S extends Signature<?>> S handler(String lead, String partner, AbilitySlot slot, Class<S> type) {
+    MutationAdaptation adaptation = kit.adaptation(lead, partner, slot);
     assertThat(adaptation.getSignature()).isInstanceOf(type);
     return type.cast(adaptation.getSignature());
   }
 
-  BlockBreakEvent breakBlock(BlockRef block) {
+  public BlockBreakEvent breakBlock(BlockRef block) {
     return adapt.post(new BlockBreakEvent(player, block, true, 0));
   }
 
-  void advance(int ticks) {
+  public void advance(int ticks) {
     platform.scheduler().advance(ticks);
   }
 
   /** Items of {@code type} in the inventory, the off hand and on the ground. */
-  int count(Id type) {
+  public int count(Id type) {
     int count = 0;
     List<ItemRef> contents = player.inventory().contents();
     for (ItemRef item : contents) {
@@ -99,7 +111,7 @@ final class SignatureBench {
     return count;
   }
 
-  int placed(Id type, List<BlockRef> blocks) {
+  public int placed(Id type, List<BlockRef> blocks) {
     int placed = 0;
     for (BlockRef block : blocks) {
       placed += block.type().equals(type) ? 1 : 0;

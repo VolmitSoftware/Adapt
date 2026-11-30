@@ -259,7 +259,7 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
     return Math.min(getConfig().maxKnockbackReduction, getConfig().knockbackReductionBase + (getLevelPercent(level) * getConfig().knockbackReductionFactor));
   }
 
-  private double getProjectileReduction(int level) {
+  public double getProjectileReduction(int level) {
     return Math.min(getConfig().maxProjectileReduction, getConfig().projectileReductionBase + (getLevelPercent(level) * getConfig().projectileReductionFactor));
   }
 

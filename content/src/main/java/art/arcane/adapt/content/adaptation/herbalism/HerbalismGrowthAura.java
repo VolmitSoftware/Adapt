@@ -128,7 +128,7 @@ public class HerbalismGrowthAura extends SimpleAdaptation<HerbalismGrowthAura.Co
     statLore(v, TextFormat.YELLOW, "+ ", Format.f(getFoodCost(getLevelPercent(level)), 2), 3);
   }
 
-  private double getRadius(double factor) {
+  public double getRadius(double factor) {
     return factor * getConfig().radiusFactor;
   }
 

@@ -3,6 +3,7 @@ name = "Geologie"
 description = "Lies den Stein, den du abbaust, und lerne, was in ihm steckt."
 quip = "Jeder Stein hat eine Geschichte."
 xp_note = "Platzierte Bloecke bringen nichts."
+fuel = "einen Bissen Hunger zahlen"
 
 [skill.geology.unlock_quip]
 "1" = "Dein Blick fuer Stein wird schaerfer."
@@ -19,13 +20,15 @@ ore = "Erz abbauen"
 noun = "Schichten"
 adjective = "Geschichtet"
 
-[skill.geology.block]
-trigger = "natuerlichen Stein abbauen"
-strike_fight = "die Haut haerten"
-strike_work = "die Spitzhacke beschleunigen"
-boon = "ein wenig Erfahrung finden"
-fuel = "einen Bissen Hunger zahlen"
-state = "mit einer Spitzhacke in der Hand"
+[pair.example.geology.adapt.pickaxe.first]
+name = "Verwerfung"
+description = "Natuerlicher Stein, mit der Spitzhacke abgebaut, gibt Eile und ruht dann eine Weile."
+lore1 = "Eile"
+
+[pair.adapt.pickaxe.example.geology.first]
+name = "Adernleser"
+description = "Erz, das du mit der Spitzhacke abbaust, gibt zusaetzliche Erfahrung. Platziertes Erz gibt keine."
+lore1 = "Erfahrung pro Erz"
 
 [adaptation.geology.stone_skin]
 name = "Steinhaut"

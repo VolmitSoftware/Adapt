@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Upgrades pay skill XP only through the sourced helpers of {@link SkillUpgrade} ({@code xpOn}, {@code xpOnHarvest},
- * {@code xpFromAttacker}, {@code xpOnMobs}, {@code xpOnBlocks}), and mutation blocks pay none at all.
+ * {@code xpFromAttacker}, {@code xpOnMobs}, {@code xpOnBlocks}), and the Fuels in {@code blocks} pay none at all.
  */
 class UpgradeXpSourcesTest {
   private static final Path ADAPTATIONS = Path.of(System.getProperty("user.dir"))
@@ -28,7 +28,7 @@ class UpgradeXpSourcesTest {
   }
 
   @Test
-  void blocksPayNoSkillXp() throws IOException {
+  void fuelsPayNoSkillXp() throws IOException {
     assertThat(offenders("blocks")).isEmpty();
   }
 

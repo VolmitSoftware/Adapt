@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -44,7 +46,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Herbalism and Taming, either leading, replacing Convergence: harvesting a crop that grew on its own feeds your pets
+ * Herbalism leading Taming, first ability: harvesting a crop that grew on its own feeds your pets
  * and the animals you fed inside Wildgrowth's reach from your own produce, healing them and keeping them grazing in
  * place without trampling the field.
  */
@@ -66,6 +68,11 @@ public final class ShepherdsField extends Signature<ShepherdsField.Config> {
     statLore(v, animals(level), 1);
     statLore(v, Format.f(healPerFeed(level), 1), 2);
     statLore(v, Format.duration(grazeMillis(level), 0), 3);
+  }
+
+  @Override
+  public long cooldownMillis(int level) {
+    return Math.max(0L, getConfig().cooldownMillis);
   }
 
   @Override
@@ -140,7 +147,7 @@ public final class ShepherdsField extends Signature<ShepherdsField.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     int level = use.level();
-    Wildgrowth wildgrowth = PairParts.owned(Id.adapt("herbalism/upgrade/wildgrowth"), Wildgrowth.class);
+    Wildgrowth wildgrowth = PairAbility.owned(Id.adapt("herbalism/upgrade/wildgrowth"), Wildgrowth.class);
     int wildLevel = wildgrowth == null ? 0 : wildgrowth.getActiveLevel(player);
     if (wildLevel <= 0) {
       return Outcome.MISSED;
@@ -202,15 +209,15 @@ public final class ShepherdsField extends Signature<ShepherdsField.Config> {
   }
 
   int animals(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().animalsAtFirstLevel, getConfig().animalsAtTopLevel));
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().animalsAtFirstLevel, getConfig().animalsAtTopLevel));
   }
 
   double healPerFeed(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().healAtFirstLevel, getConfig().healAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().healAtFirstLevel, getConfig().healAtTopLevel);
   }
 
   long grazeMillis(int level) {
-    return (long) SignatureKit.scaled(level, getMaxLevel(), getConfig().grazeMillisAtFirstLevel, getConfig().grazeMillisAtTopLevel);
+    return (long) PairAbility.scaled(level, getMaxLevel(), getConfig().grazeMillisAtFirstLevel, getConfig().grazeMillisAtTopLevel);
   }
 
   private static AnimalOps animals() {
@@ -222,6 +229,8 @@ public final class ShepherdsField extends Signature<ShepherdsField.Config> {
 
   @ConfigDescription("Harvesting a crop that grew on its own feeds your animals inside Wildgrowth's reach from your produce; they heal and graze in place.")
   public static class Config extends Signature.Config {
+    @ConfigDoc(value = "Cooldown after the ability fires, in milliseconds.", impact = "Higher values make it fire less often.")
+    long cooldownMillis = 45_000L;
     @ConfigDoc(value = "Most animals fed per harvest at level 1.", impact = "Higher values feed bigger flocks, each for one item.")
     double animalsAtFirstLevel = 3;
     @ConfigDoc(value = "Most animals fed per harvest at the top level.", impact = "Higher values feed bigger flocks, each for one item.")

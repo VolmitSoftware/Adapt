@@ -88,7 +88,7 @@ public class EnchantingEchoOfKnowledge extends SimpleAdaptation<EnchantingEchoOf
     return base + (levelPercent * factor);
   }
 
-  private double getChargeRate(int level) {
+  public double getChargeRate(int level) {
     return echoChargeRate(getConfig().chargeRateBase, getConfig().chargeRateFactor, getLevelPercent(level));
   }
 

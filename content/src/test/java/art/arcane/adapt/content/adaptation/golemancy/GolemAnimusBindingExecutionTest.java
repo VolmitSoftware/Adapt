@@ -565,7 +565,7 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
       ritual.click(servant);
 
       verify(ritual.held, never()).setAmount(anyInt());
-      assertThat(ritual.shown).containsExactly("A Bone golem can't take a Gatherer core");
+      assertThat(ritual.shown).containsExactly("A Bone golem can't take a Gatherer core. Fits: Frost, Copper, Iron");
     }
   }
 

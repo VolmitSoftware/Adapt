@@ -3,7 +3,9 @@ package art.arcane.adapt.engine.mutation;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.SkillPair;
+import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.api.xp.XpAward;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogView;
@@ -86,7 +88,7 @@ class SkillMutationsTest {
     assertThat(skill.getIcon()).isEqualTo(registry.getSkill("adapt:swords").getIcon());
     assertThat(skill.getAdaptations()).containsExactlyElementsOf(Stream.of(SkillHost.of(registry.getSkill("adapt:swords")).getUpgrades(),
         SkillHost.of(registry.getSkill("adapt:stealth")).getUpgrades(), skill.getMutationAdaptations()).flatMap(List::stream).toList());
-    assertThat(skill.getMutationAdaptations()).hasSize(5);
+    assertThat(skill.getMutationAdaptations()).extracting(MutationAdaptation::getAbility).startsWith(AbilitySlot.FIRST);
     assertThat(registry.getSkill("adapt:swords+adapt:stealth")).isSameAs(skill);
     assertThat(registry.getSkills()).doesNotContain(skill);
     assertThat(registry.getMutatedSkill(PairKeys.parse("swords+swords"))).isNull();
@@ -455,8 +457,8 @@ class SkillMutationsTest {
     assertThat(view.access().rows(id)).containsExactly(
         List.of("adapt:swords/upgrade/witherblade", "adapt:swords/upgrade/tempest_flow", "adapt:swords/upgrade/duelists_verdict"),
         List.of("adapt:stealth/upgrade/umbral_form", "adapt:stealth/upgrade/death_mark", "adapt:stealth/upgrade/phantom_decoy"),
-        List.of("adapt:mutated/swords/adapt/stealth/graft", "adapt:mutated/swords/adapt/stealth/echo", "adapt:mutated/swords/adapt/stealth/barter",
-            "adapt:mutated/swords/adapt/stealth/attunement", "adapt:mutated/swords/adapt/stealth/convergence"));
+        registry.getMutatedSkill(PairKeys.parse("swords+stealth")).getMutationAdaptations().stream()
+            .map((MutationAdaptation adaptation) -> adaptation.getId().toString()).toList());
   }
 
   @Test

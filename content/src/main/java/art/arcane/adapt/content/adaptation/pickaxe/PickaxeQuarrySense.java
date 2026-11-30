@@ -450,7 +450,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
     return true;
   }
 
-  private int getScanRadius(int level) {
+  public int getScanRadius(int level) {
     return Math.min(MAX_SCAN_RADIUS, Math.max(4, (int) Math.round(getConfig().scanRadiusBase + (getLevelPercent(level) * getConfig().scanRadiusFactor))));
   }
 

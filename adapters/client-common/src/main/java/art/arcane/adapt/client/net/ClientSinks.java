@@ -62,7 +62,7 @@ public record ClientSinks(PanelSink panels, HudSink hud, RouteSink routes, ItemS
         if (routes != RouteSink.NONE) {
             mask |= ClientProtocol.SCREENS | ClientProtocol.KEPT | ClientProtocol.TOOLS | ClientProtocol.XP_GUIDE
                     | ClientProtocol.SPENDING | ClientProtocol.UNMUTATE | ClientProtocol.GROUP_LABELS
-                    | ClientProtocol.SHORT_NAMES | ClientProtocol.RECIPES;
+                    | ClientProtocol.SHORT_NAMES | ClientProtocol.RECIPES | ClientProtocol.GUIDES;
         }
         if (panels != PanelSink.NONE) {
             mask |= ClientProtocol.PANEL | ClientProtocol.THEMED_PANEL;

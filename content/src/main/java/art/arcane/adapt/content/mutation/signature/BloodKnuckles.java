@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -31,7 +33,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Unarmed and TragOul, either leading, replacing Convergence: every bare-hand hit of a streak on a hostile mob or a
+ * TragOul leading Unarmed, first ability: every bare-hand hit of a streak on a hostile mob or a
  * player siphons health per stack, capped per second as Crimson Tide is, and Unbroken Combo's finisher heals half the
  * damage it dealt.
  */
@@ -130,7 +132,7 @@ public final class BloodKnuckles extends Signature<BloodKnuckles.Config> {
   }
 
   private boolean finisher(PlayerRef p, EntityDamageByEntityEvent e) {
-    UnbrokenCombo combo = PairParts.owned(UNBROKEN_COMBO, UnbrokenCombo.class);
+    UnbrokenCombo combo = PairAbility.owned(UNBROKEN_COMBO, UnbrokenCombo.class);
     return combo != null && combo.finished(p, e);
   }
 
@@ -168,11 +170,11 @@ public final class BloodKnuckles extends Signature<BloodKnuckles.Config> {
   }
 
   double siphonPerStack(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().siphonPerStackAtFirstLevel, getConfig().siphonPerStackAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().siphonPerStackAtFirstLevel, getConfig().siphonPerStackAtTopLevel);
   }
 
   double siphonCapPerSecond(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().siphonCapPerSecondAtFirstLevel, getConfig().siphonCapPerSecondAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().siphonCapPerSecondAtFirstLevel, getConfig().siphonCapPerSecondAtTopLevel);
   }
 
   private static final class Streak {

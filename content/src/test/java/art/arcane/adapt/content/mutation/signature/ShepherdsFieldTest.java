@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.AdaptConfig;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.xp.XpProvenance;
@@ -75,7 +77,7 @@ class ShepherdsFieldTest {
   @Test
   void aNaturalHarvestFeedsAPetAndAFedCowFromYourProduceAndHealsThem() {
     kit.mutate("herbalism", "taming");
-    kit.learn("herbalism", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("herbalism", "taming", AbilitySlot.FIRST, 1);
     wildgrowth(1);
     PairMob wolf = PairMob.pet(platform, player, 3.5D, 0.5D);
     PairMob cow = fedCow(-3.5D);
@@ -99,8 +101,8 @@ class ShepherdsFieldTest {
 
   @Test
   void tamingAsLeadFeedsTheFlockToo() {
-    kit.mutate("taming", "herbalism");
-    kit.learn("taming", "herbalism", Recipe.CONVERGENCE, 1);
+    kit.mutate("herbalism", "taming");
+    kit.learn("herbalism", "taming", AbilitySlot.FIRST, 1);
     wildgrowth(1);
     player.inventory().addItem(new FakeItem(BEEF, 2));
     PairMob wolf = PairMob.pet(platform, player, 3.5D, 0.5D);
@@ -115,7 +117,7 @@ class ShepherdsFieldTest {
   @Test
   void fedAnimalsGrazeInPlaceWithoutTramplingAndWalkBackWhenTheyWander() {
     kit.mutate("herbalism", "taming");
-    kit.learn("herbalism", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("herbalism", "taming", AbilitySlot.FIRST, 1);
     wildgrowth(1);
     PairMob cow = fedCow(-3.5D);
     player.inventory().addItem(new FakeItem(WHEAT, 5));
@@ -136,7 +138,7 @@ class ShepherdsFieldTest {
   @Test
   void strangersAnimalsAndUnfedLivestockAreNeverFed() {
     kit.mutate("herbalism", "taming");
-    kit.learn("herbalism", "taming", Recipe.CONVERGENCE, 3);
+    kit.learn("herbalism", "taming", AbilitySlot.FIRST, 3);
     wildgrowth(1);
     player.inventory().addItem(new FakeItem(WHEAT, 5));
     player.inventory().addItem(new FakeItem(BEEF, 5));
@@ -157,7 +159,7 @@ class ShepherdsFieldTest {
   @Test
   void aBoneMealedHarvestFeedsNothingAndAnUnripeCropDoesNotCount() {
     kit.mutate("herbalism", "taming");
-    kit.learn("herbalism", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("herbalism", "taming", AbilitySlot.FIRST, 1);
     wildgrowth(1);
     player.inventory().addItem(new FakeItem(BEEF, 5));
     PairMob wolf = PairMob.pet(platform, player, 3.5D, 0.5D);
@@ -185,7 +187,7 @@ class ShepherdsFieldTest {
     platform.scheduler().advance(2);
     assertThat(wolf.health()).isEqualTo(10D);
 
-    kit.learn("herbalism", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("herbalism", "taming", AbilitySlot.FIRST, 1);
     wildgrowth(1);
     harvest(2, 7);
     harvest(2, 7);
@@ -197,7 +199,7 @@ class ShepherdsFieldTest {
   @Test
   void theFlockIsFedOnlyInsideWildgrowthsReach() {
     kit.mutate("herbalism", "taming");
-    kit.learn("herbalism", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("herbalism", "taming", AbilitySlot.FIRST, 1);
     player.inventory().addItem(new FakeItem(BEEF, 5));
     PairMob wolf = PairMob.pet(platform, player, 20.5D, 0.5D);
     wolf.setHealth(10D);
@@ -221,7 +223,7 @@ class ShepherdsFieldTest {
   @Test
   void withBoneMealTrackingOffNoHarvestFeeds() {
     kit.mutate("herbalism", "taming");
-    kit.learn("herbalism", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("herbalism", "taming", AbilitySlot.FIRST, 1);
     wildgrowth(1);
     player.inventory().addItem(new FakeItem(BEEF, 5));
     PairMob wolf = PairMob.pet(platform, player, 3.5D, 0.5D);
@@ -244,7 +246,7 @@ class ShepherdsFieldTest {
   @Test
   void higherLevelsFeedMoreAnimalsHealMoreAndGrazeLonger() {
     kit.mutate("herbalism", "taming");
-    MutationAdaptation convergence = kit.learn("herbalism", "taming", Recipe.CONVERGENCE, 1);
+    MutationAdaptation convergence = kit.learn("herbalism", "taming", AbilitySlot.FIRST, 1);
     ShepherdsField field = (ShepherdsField) convergence.getSignature();
 
     assertThat(field.animals(3)).isGreaterThan(field.animals(2)).isGreaterThan(field.animals(1));
@@ -253,7 +255,7 @@ class ShepherdsFieldTest {
   }
 
   private void wildgrowth(int level) {
-    Wildgrowth wildgrowth = PairParts.owned(Id.adapt("herbalism/upgrade/wildgrowth"), Wildgrowth.class);
+    Wildgrowth wildgrowth = PairAbility.owned(Id.adapt("herbalism/upgrade/wildgrowth"), Wildgrowth.class);
     profile.getData().getSkillLine("herbalism").setAdaptation(wildgrowth, level);
   }
 
@@ -266,7 +268,7 @@ class ShepherdsFieldTest {
   }
 
   private ShepherdsField signature(String lead, String partner) {
-    return (ShepherdsField) kit.adaptation(lead, partner, Recipe.CONVERGENCE).getSignature();
+    return (ShepherdsField) kit.adaptation(lead, partner, AbilitySlot.FIRST).getSignature();
   }
 
   private void harvest(int x, int age) {

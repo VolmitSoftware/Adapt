@@ -1,0 +1,91 @@
+package art.arcane.adapt.content.mutation.pairs.architect;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
+
+/**
+ * Architect leading Kinetics, second ability: a Brickbat thrown while you move fast hits harder, the way Charge Lance
+ * rewards a running spear. Standing throws are unchanged.
+ */
+public final class MomentumBrick extends PairAbility<MomentumBrick.Config> {
+  private static final double TICKS_PER_SECOND = 20D;
+  private final BrickbatHits hits = new BrickbatHits();
+
+  public MomentumBrick(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("piston"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().speedPerDamageByLevel, level), 1), 1);
+    statLore(v, Format.f(byLevel(getConfig().maxDamageByLevel, level), 0), 2);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(ProjectileHitEvent e) {
+    BrickbatHits.Throw hit = BrickbatHits.of(e);
+    if (hit != null && hit.target() != null && getActiveLevel(hit.thrower()) > 0 && bonus(hit.thrower(), getActiveLevel(hit.thrower())) > 0D) {
+      hits.expect(hit);
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDamageByEntityEvent e) {
+    BrickbatHits.Throw hit = hits.landing(e);
+    if (hit != null) {
+      fire(hit.thrower(), hit.target(), hit.impact(), false, e);
+    }
+  }
+
+  @Handle
+  public void on(PlayerQuitEvent e) {
+    hits.forget(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
+    double bonus = bonus(use.player(), use.level());
+    if (e == null || bonus <= 0D) {
+      return Outcome.MISSED;
+    }
+    e.setDamage(e.damage() + bonus);
+    fx(e.entity().location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 6, 0.3D);
+    return Outcome.INSTANT;
+  }
+
+  /** One damage per so many blocks a second of the thrower's speed, capped; 0 below one step. */
+  double bonus(PlayerRef player, int level) {
+    Vec3 movement = player.movement();
+    Vec3 motion = player.velocity();
+    double perTick = Math.max(Math.sqrt(movement.lengthSquared()), Math.sqrt(motion.lengthSquared()));
+    double speed = perTick * TICKS_PER_SECOND;
+    double steps = Math.floor(speed / byLevel(getConfig().speedPerDamageByLevel, level));
+    return Math.min(byLevel(getConfig().maxDamageByLevel, level), steps);
+  }
+
+  @ConfigDescription("Brickbat throws hit harder the faster you move.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Blocks a second of your speed per point of damage at levels 1, 2 and 3.", impact = "Lower values add damage at lower speeds.")
+    double[] speedPerDamageByLevel = {2D, 1.5D, 1D};
+    @ConfigDoc(value = "Most damage speed adds at levels 1, 2 and 3.", impact = "Higher values reward faster throws more.")
+    double[] maxDamageByLevel = {3D, 4D, 5D};
+  }
+}

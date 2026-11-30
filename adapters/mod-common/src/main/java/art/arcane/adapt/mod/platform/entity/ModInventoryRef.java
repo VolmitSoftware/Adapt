@@ -3,6 +3,7 @@ package art.arcane.adapt.mod.platform.entity;
 import art.arcane.adapt.mod.platform.ModConversions;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.entity.InventoryRoom;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /** Slots of a vanilla container. Slot numbers are the container's own indices. */
@@ -89,6 +91,28 @@ public class ModInventoryRef implements InventoryRef {
         }
         changed(target);
         return remaining.isEmpty() ? List.of() : List.of(ModRefs.item(remaining));
+    }
+
+    @Override
+    public int remainingAfterAdd(ItemRef item) {
+        if (item == null || item.isEmpty()) {
+            return 0;
+        }
+        ItemStack stack = ModRefs.item(item);
+        Container target = container();
+        return new InventoryRoom().remaining(storageSize(), stack.getCount(), (int slot, int amount) -> accepts(target, slot, stack));
+    }
+
+    /** Items of {@code stack} the slot takes on top of what it already holds. */
+    protected static int accepts(Container target, int slot, ItemStack stack) {
+        ItemStack present = target.getItem(slot);
+        if (present.isEmpty()) {
+            return target.canPlaceItem(slot, stack) ? Math.min(target.getMaxStackSize(stack), stack.getMaxStackSize()) : 0;
+        }
+        if (!ItemStack.isSameItemSameComponents(present, stack)) {
+            return 0;
+        }
+        return Math.min(target.getMaxStackSize(present), present.getMaxStackSize()) - present.getCount();
     }
 
     @Override
@@ -202,6 +226,35 @@ public class ModInventoryRef implements InventoryRef {
             }
         }
         return -1;
+    }
+
+    @Override
+    public int forEachType(int from, int to, Consumer<Id> action) {
+        Container target = container();
+        int end = Math.min(to, target.getContainerSize());
+        Item previous = null;
+        for (int slot = Math.max(0, from); slot < end; slot++) {
+            ItemStack stack = target.getItem(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            Item item = stack.getItem();
+            if (item != previous) {
+                previous = item;
+                action.accept(ModConversions.id(BuiltInRegistries.ITEM.getKey(item)));
+            }
+        }
+        return Math.max(from, end);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof ModInventoryRef that && container() == that.container();
+    }
+
+    @Override
+    public int hashCode() {
+        return System.identityHashCode(container());
     }
 
     @Override

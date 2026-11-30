@@ -36,7 +36,7 @@ public final class ChronosDebt {
   }
 
   private final DataKey<String> stamp;
-  private final Map<UUID, Deque<DeferredDamage>> deferred;
+  public final Map<UUID, Deque<DeferredDamage>> deferred;
   private final Map<UUID, Deque<PendingDamage>> pending;
   private final Hooks hooks;
   private final Set<UUID> settling = ConcurrentHashMap.newKeySet();
@@ -247,7 +247,7 @@ public final class ChronosDebt {
     }
   }
 
-  void whilePaying(Runnable damage) {
+  public void whilePaying(Runnable damage) {
     Boolean previous = PAYING.get();
     PAYING.set(true);
     try {
@@ -275,7 +275,7 @@ public final class ChronosDebt {
     }
   }
 
-  static double pendingPulseAmount(Deque<DeferredDamage> queue) {
+  public static double pendingPulseAmount(Deque<DeferredDamage> queue) {
     double amount = 0D;
     for (DeferredDamage chunk : queue) {
       amount += chunk.perPulse();
@@ -283,7 +283,7 @@ public final class ChronosDebt {
     return amount;
   }
 
-  static void commitDebtPulse(Deque<DeferredDamage> queue) {
+  public static void commitDebtPulse(Deque<DeferredDamage> queue) {
     Iterator<DeferredDamage> iterator = queue.iterator();
     while (iterator.hasNext()) {
       DeferredDamage chunk = iterator.next();
@@ -333,16 +333,16 @@ public final class ChronosDebt {
     private final double perPulse;
     private int pulsesRemaining;
 
-    DeferredDamage(double perPulse, int pulsesRemaining) {
+    public DeferredDamage(double perPulse, int pulsesRemaining) {
       this.perPulse = perPulse;
       this.pulsesRemaining = pulsesRemaining;
     }
 
-    double perPulse() {
+    public double perPulse() {
       return perPulse;
     }
 
-    int pulsesRemaining() {
+    public int pulsesRemaining() {
       return pulsesRemaining;
     }
 

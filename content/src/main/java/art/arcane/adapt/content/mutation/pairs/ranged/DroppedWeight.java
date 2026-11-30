@@ -1,0 +1,107 @@
+package art.arcane.adapt.content.mutation.pairs.ranged;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.AttributeOperation;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Ranged leading Kinetics, third ability: a creature your arrow lifts with Floaters lands hard, its fall damage
+ * growing and its armor cracking as Breachwright cracks it.
+ */
+public final class DroppedWeight extends PairAbility<DroppedWeight.Config> {
+  private static final Id LEVITATION = Id.minecraft("levitation");
+  private static final int TARGET_LIMIT = 256;
+  private final Map<UUID, Lifted> lifted = new ConcurrentHashMap<>();
+
+  public DroppedWeight(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("iron_block"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().fallMultiplierByLevel, level), 2), 1);
+    statLore(v, Format.f(byLevel(getConfig().armorStrippedByLevel, level), 0), 2);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void lift(EntityDamageByEntityEvent e) {
+    PlayerRef player = ArrowShots.archer(e);
+    if (player == null || !(e.entity() instanceof LivingRef target) || target.hasEffect(LEVITATION) || getActiveLevel(player) <= 0) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(target, () -> {
+      if (target.isValid() && target.hasEffect(LEVITATION)) {
+        if (lifted.size() > TARGET_LIMIT) {
+          long now = AdaptApi.clock().tick();
+          lifted.values().removeIf((Lifted mark) -> mark.untilTick() < now);
+        }
+        lifted.put(target.uuid(), new Lifted(player.uuid(), AdaptApi.clock().tick() + getConfig().landingTicks));
+      }
+    }, 1L);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void land(EntityDamageEvent e) {
+    if (e.isCancelled() || e.cause() != DamageCause.FALL || !(e.entity() instanceof LivingRef target)) {
+      return;
+    }
+    Lifted mark = lifted.remove(target.uuid());
+    PlayerRef player = mark == null || AdaptApi.clock().tick() > mark.untilTick() ? null : AdaptApi.platform().host().player(mark.owner());
+    if (player == null || !player.isOnline() || getActiveLevel(player) <= 0) {
+      return;
+    }
+    fire(player, target, target.location(), false, e);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    EntityDamageEvent e = context(EntityDamageEvent.class);
+    if (e == null || !(e.entity() instanceof LivingRef target)) {
+      return Outcome.MISSED;
+    }
+    e.setDamage(e.damage() * byLevel(getConfig().fallMultiplierByLevel, use.level()));
+    AdaptAttributeService.get().applyTimed(target, getId().toString(), "cracked", Attributes.ARMOR,
+        -byLevel(getConfig().armorStrippedByLevel, use.level()), AttributeOperation.ADD_VALUE, getConfig().crackTicks);
+    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 10, 0.5D);
+    return Outcome.INSTANT;
+  }
+
+  private record Lifted(UUID owner, long untilTick) {
+  }
+
+  @ConfigDescription("A creature your arrow lifts with Floaters lands hard and has its armor cracked.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "How many times its fall damage a lifted creature takes at levels 1, 2 and 3.", impact = "Higher values make the landing hurt more.")
+    double[] fallMultiplierByLevel = {1.5D, 1.75D, 2D};
+    @ConfigDoc(value = "Armor points the landing strips at levels 1, 2 and 3.", impact = "Higher values leave it softer for follow-up hits.")
+    double[] armorStrippedByLevel = {2D, 3D, 4D};
+    @ConfigDoc(value = "Ticks the armor stays cracked.", impact = "Higher values keep the armor down longer.")
+    int crackTicks = 100;
+    @ConfigDoc(value = "Ticks after the lift in which a landing still counts.", impact = "Higher values count later landings.")
+    int landingTicks = 400;
+  }
+}

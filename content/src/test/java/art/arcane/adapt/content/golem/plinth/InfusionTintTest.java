@@ -111,6 +111,6 @@ class InfusionTintTest {
 
   static Infusion infusion(String result, int durationTicks) {
     return new Infusion("test", Id.parse(result), () -> mock(ItemRef.class), item -> true, List.of(item -> true, item -> true,
-        item -> true, item -> true), 2, durationTicks, InfusionRecipe.RUNIC_AUGMENTS.toString(), 1);
+        item -> true, item -> true), Id.parse("golemancy:blank_rune"), List.of(), 2, durationTicks, InfusionRecipe.RUNIC_AUGMENTS.toString(), 1);
   }
 }

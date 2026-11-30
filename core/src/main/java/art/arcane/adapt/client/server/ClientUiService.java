@@ -37,11 +37,14 @@ import art.arcane.adapt.client.view.PlayerDelta;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.PlayerViewDiff;
 import art.arcane.adapt.client.view.PlayerViews;
+import art.arcane.adapt.client.view.GuideView;
+import art.arcane.adapt.client.view.GuideViews;
 import art.arcane.adapt.client.view.RecipeViews;
 import art.arcane.adapt.client.view.ToolViews;
 import art.arcane.adapt.client.view.SpendViews;
 import art.arcane.adapt.client.view.XpGuideViews;
 import art.arcane.adapt.localization.AdaptLanguage;
+import art.arcane.adapt.localization.catalog.GuideMessages;
 import art.arcane.adapt.localization.catalog.MutatedMessages;
 import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.pack.screen.PackScreens;
@@ -458,6 +461,7 @@ public final class ClientUiService implements ClientFrameHandler {
     mutationKept(player, adaptPlayer, viewer, registry, mutations);
     mutationTools(playerId, viewer, registry, texts);
     recipes(playerId, viewer, registry, texts);
+    guides(playerId, viewer, registry, texts);
     xpGuides(playerId, viewer, registry, mutations);
     groupLabels(playerId, viewer, registry);
     shortNames(playerId, viewer, registry, mutations);
@@ -552,6 +556,25 @@ public final class ClientUiService implements ClientFrameHandler {
       viewer.recipesRevision = revision;
       viewer.recipesLocale = locale;
       viewer.recipesTexts = texts;
+    }
+  }
+
+  /** Sends every skill's guide when the client negotiated GUIDES, some skill has one and the catalog or language changed. */
+  private void guides(UUID playerId, Viewer viewer, SkillRegistry registry, LocalizationSnapshot texts) {
+    if (!sessions.has(playerId, ClientProtocol.GUIDES)) {
+      return;
+    }
+    long revision = registry.getCatalogRevision();
+    String locale = AdaptLanguage.locale(playerId);
+    if (revision == viewer.skillGuidesRevision && locale.equals(viewer.skillGuidesLocale) && texts == viewer.skillGuidesTexts) {
+      return;
+    }
+    List<GuideView> guides = GuideViews.build(registry, playerId);
+    String title = LanguageAudience.call(playerId, () -> AdaptLanguage.text(GuideMessages.TITLE));
+    if (guides.isEmpty() || sessions.send(playerId, new ServerFrame.SkillGuides(title, guides))) {
+      viewer.skillGuidesRevision = revision;
+      viewer.skillGuidesLocale = locale;
+      viewer.skillGuidesTexts = texts;
     }
   }
 
@@ -743,6 +766,9 @@ public final class ClientUiService implements ClientFrameHandler {
     private volatile long recipesRevision = Long.MIN_VALUE;
     private volatile String recipesLocale = "";
     private volatile LocalizationSnapshot recipesTexts;
+    private volatile long skillGuidesRevision = Long.MIN_VALUE;
+    private volatile String skillGuidesLocale = "";
+    private volatile LocalizationSnapshot skillGuidesTexts;
     private volatile boolean guidesDue;
     private volatile boolean labelsDue;
     private volatile boolean shortNamesDue;

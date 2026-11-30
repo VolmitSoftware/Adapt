@@ -107,7 +107,7 @@ class MutationSpreadViewsTest {
     assertThat(stealth.lost().getFirst().level()).isEqualTo(2);
     assertThat(stealth.lost()).extracting(MutationEntry::id).doesNotContainAnyElementsOf(stealth.kept().stream()
         .filter((MutationEntry kept) -> !kept.id().equals(learned.getId().toString())).map(MutationEntry::id).toList());
-    assertThat(spread.mutated()).hasSize(5);
+    assertThat(spread.mutated()).extracting(MutationEntry::id).contains("adapt:mutated/swords/adapt/stealth/first");
   }
 
   @Test

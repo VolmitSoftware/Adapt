@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -34,7 +36,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Chronos with Golemancy, replacing Convergence: the clock gesture near your golems runs every one of them within reach
+ * Chronos leading Golemancy, first ability: the clock gesture near your golems runs every one of them within reach
  * at triple speed for a while, paid with stored time from a chrono bottle.
  */
 public final class Overclock extends Signature<Overclock.Config> {
@@ -139,7 +141,7 @@ public final class Overclock extends Signature<Overclock.Config> {
   }
 
   long durationMillis(int level) {
-    return (long) (SignatureKit.scaled(level, getMaxLevel(), getConfig().secondsAtFirstLevel,
+    return (long) (PairAbility.scaled(level, getMaxLevel(), getConfig().secondsAtFirstLevel,
         getConfig().secondsAtTopLevel) * 1000D);
   }
 

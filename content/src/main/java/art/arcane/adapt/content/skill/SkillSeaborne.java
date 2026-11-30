@@ -28,10 +28,8 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.mutation.BarterGesture;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -51,12 +49,7 @@ import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTidalWard;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTidecaller;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTridentMastery;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTurtlesMiningSpeed;
-import art.arcane.adapt.content.adaptation.seaborrne.blocks.SeaborneBoon;
-import art.arcane.adapt.content.adaptation.seaborrne.blocks.SeaborneFightStrike;
 import art.arcane.adapt.content.adaptation.seaborrne.blocks.SeaborneFuel;
-import art.arcane.adapt.content.adaptation.seaborrne.blocks.SeaborneState;
-import art.arcane.adapt.content.adaptation.seaborrne.blocks.SeaborneTrigger;
-import art.arcane.adapt.content.adaptation.seaborrne.blocks.SeaborneWorkStrike;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.DeepFortune;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Leviathan;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Maelstrom;
@@ -145,11 +138,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
     registerAdaptation(SeaborneRainFed.ID, SeaborneRainFed::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.seaborne"), Text.key("adapt.mutated.adjective.seaborne"))
-        .trigger(TriggerKind.EITHER, SeaborneTrigger::new)
-        .strikes(SeaborneFightStrike::new, SeaborneWorkStrike::new)
-        .boon(SeaborneBoon::new)
         .fuel(SeaborneFuel::new)
-        .state(SeaborneState::new)
         .toolUpgrade(Leviathan.ID, Leviathan::new,
             List.of(SeaborneOxygen.ID, SeaborneSpeed.ID, SeaborneTidalWard.ID, SeaborneBrineSkin.ID, SeaborneRainFed.ID), Set.of(SeaborneTidalWard.ID, SeaborneRainFed.ID))
         .upgrade(Maelstrom.ID, Maelstrom::new,
@@ -160,7 +149,6 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
             Id.minecraft("entity.generic.swim"), Id.minecraft("entity.puffer_fish.blow_up")))
         .tint(Rgb.of(0x6ab8f0))
         // Hydro Jet's double-tap preference; Tidecaller's and Maelstrom's swings.
-        .reserve(BarterGesture.DOUBLE_SNEAK, BarterGesture.SNEAK_LEFT_CLICK)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("turtle_helmet"))
@@ -348,7 +336,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
   public void on(BlockBreakEvent e) {
     PlayerRef p = e.player();
     shouldReturnForPlayer(p, e, () -> {
-      if ((!p.isSwimming() && !p.isInWater()) || XpProvenance.breakXpMultiplier(e.block()) <= 0D) {
+      if ((!p.isSwimming() && !p.isInWater()) || XpProvenance.breakXpMultiplier(this, e.block()) <= 0D) {
         return;
       }
 
@@ -384,7 +372,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
       }
 
       LivingRef victim = e.entity();
-      if (isSeaCreature(victim) && MobOrigin.paysKillReward(p, victim)) {
+      if (isSeaCreature(victim) && MobOrigin.paysKillReward(this, p, victim)) {
         seaCreatureKill.award(p, victim.location(), seaCreatureKillXp(getConfig().seaCreatureKillXp,
             getConfig().seaCreatureMaxHealthXpMultiplier, victim.maxHealth()));
       }

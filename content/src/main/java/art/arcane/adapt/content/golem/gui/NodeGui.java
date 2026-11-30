@@ -364,6 +364,8 @@ public final class NodeGui {
             .onLeftClick(clicked -> areas.toggle(player, key, record))
             .setRole(MenuRole.ACTION)
             .setActionLabel(ClickKind.LEFT, (selecting ? Text.key("adapt.golemancy.node_area.stop") : Text.key("adapt.golemancy.node.editor.shift_title")).resolve()));
+
+    target.setElement(RIGHT_EDGE, AREA_ROW, GolemGuiActions.guideElement("node-guide", player, "node-" + record.type().id(), target::close));
   }
 
   private void placeFilter(GolemWindow target, NodeRecord record, int slots) {

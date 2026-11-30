@@ -1,0 +1,364 @@
+# Abilities of the mutations nether leads: [mutated.signature.nether.<partner>.<first|second|third>]
+
+[mutated.signature.nether.architect.first]
+name = "Brickfired Quarry"
+description = "Nether stone you mine in the Nether can drop already dressed: netherrack as nether bricks, basalt as polished basalt, blackstone as polished blackstone bricks."
+lore1 = "Drops dressed"
+
+[mutated.signature.nether.axes.second]
+name = "Ember Lumber"
+description = "While you are on fire, logs your axe breaks can drop as charcoal, cooked by the flames on you."
+lore1 = "Logs charred"
+
+[mutated.signature.nether.brewing.third]
+name = "Piglin Apothecary"
+description = "Piglin barters credited to you can add a ghast tear, magma cream or blaze powder."
+lore1 = "Ingredient chance per barter"
+
+[mutated.signature.nether.crafting.first]
+name = "Brick Mason"
+description = "Nether stone you mine comes out already worked: netherrack as nether bricks, then basalt as polished basalt, then blackstone as polished blackstone."
+lore1 = "Nether stones worked"
+
+[mutated.signature.nether.crafting.second]
+name = "Double Barter"
+description = "Piglin barters credited to you can hand over their items twice."
+lore1 = "Double payout chance"
+
+[mutated.signature.nether.discovery.first]
+name = "Bastion Barter"
+description = "A piglin barter credited to you can pay from a bastion treasure list instead. Explorer's Luck raises the chance."
+lore1 = "Treasure chance per barter"
+lore2 = "More chance with Explorer's Luck"
+
+[mutated.signature.nether.discovery.second]
+name = "Rubble Finds"
+description = "Nether stone you break in the Nether can turn up archaeology finds: mostly gold nuggets and quartz, now and then a pottery sherd or a gold ingot."
+lore1 = "Breaks per find"
+
+[mutated.signature.nether.enchanting.third]
+name = "Bartered Lore"
+description = "Piglin barters credited to you can add an enchanted book of Soul Speed or Fire Protection."
+lore1 = "Book chance per barter"
+
+[mutated.signature.nether.excavation.second]
+name = "Ash Treasure"
+description = "Nether stone you break in the Nether can turn up Nether finds: gold nuggets, quartz, blaze powder and the odd ancient debris."
+lore1 = "Find chance per break"
+
+[mutated.signature.nether.hunter.second]
+name = "Lucky Barter"
+description = "Piglin barters credited to you can pay one more of an item they handed over."
+lore1 = "Extra item chance"
+
+[mutated.signature.nether.pickaxe.first]
+name = "Forge Hands"
+description = "While you are on fire, ore you mine comes out smelted. At the top level ancient debris comes out as netherite scrap."
+lore1 = "Ore smelted"
+
+[mutated.signature.nether.pickaxe.third]
+name = "Brimstone Skin"
+description = "Breaking Nether stone in the Nether builds Stone Skin's stacking resistance, so a long dig hardens you."
+lore1 = "Breaks per stack"
+lore2 = "Most resistance tiers"
+
+[mutated.signature.nether.stealth.second]
+name = "Gilded Shadow"
+description = "Piglins leave you alone while you sneak, and at the top level always. Piglin Broker also credits you with barters from further away."
+lore1 = "Level piglins ignore you unsneaking"
+lore2 = "Extra Piglin Broker reach"
+
+[mutated.signature.nether.seaborne.second]
+name = "Scalding Skin"
+description = "Soaked through, you count as burning for Magma Skin: your melee hits deal part of its bonus and scald the target without fire touching you."
+lore1 = "Of Magma Skin's bonus"
+lore2 = "Scald burn time"
+
+[mutated.signature.nether.agility.first]
+name = "Blaze Stride"
+description = "While you burn or stand on magma, sprinting runs at Wind Up's top speed at once. Each burn that fire protection turns away plates you with one point of armor."
+lore1 = "Sprint speed while hot"
+lore2 = "Most armor plates"
+
+[mutated.signature.nether.stealth.first]
+name = "Smoldering Veil"
+description = "While you are on fire you leave a smoke cloud now and then, with no gunpowder spent. Mobs inside it lose track of you."
+lore1 = "Time between clouds"
+lore2 = "Cloud time"
+
+[mutated.signature.nether.axes.first]
+name = "Burning Cleave"
+description = "Fight on fire and Magma Skin's ignite spreads to the mobs in your axe's cleave cone. Burning targets take an extra layer of Sunder."
+lore1 = "Mobs set alight"
+lore2 = "Sunder on burning targets"
+
+[mutated.signature.nether.swords.first]
+name = "Ember Bleed"
+description = "Sword hits while you burn open a Bloody Blade bleed. Its pulses set the target alight and can feed you as Blaze Leech does."
+lore1 = "Burn per pulse"
+lore2 = "Feed chance per pulse"
+
+[mutated.signature.nether.swords.third]
+name = "Hot Flow"
+description = "Sword hits while you burn build a Blade Flow that fire damage does not break, and each stack is worth more attack speed."
+lore1 = "Attack speed per stack"
+lore2 = "Most stacks"
+
+[mutated.signature.nether.golemancy.first]
+name = "Hellforge"
+description = "Catch fire and your golems near you burn with you, unharmed: fire and lava cannot hurt them, and their hits ignite and deal your Magma Skin bonus."
+lore1 = "Golem range"
+
+[mutated.signature.nether.taming.first]
+name = "Hounds of Hell"
+description = "While you are in the Nether or on fire, pets near you take no fire, lava or magma damage, and their bites can set targets alight."
+lore1 = "Pet range"
+lore2 = "Bite ignite chance"
+
+[mutated.signature.nether.enchanting.first]
+name = "Ash Lettering"
+description = "A mob that dies burning while you are on fire or wield Fire Aspect can leave the best enchantment on its gear as a book."
+lore1 = "Book chance"
+
+[mutated.signature.nether.enchanting.second]
+name = "Kindled Blade"
+description = "A hit with a Fire Aspect weapon makes you count as burning for Magma Skin for a few seconds, so its bonus damage lands without you being on fire."
+lore1 = "Time counted as burning"
+
+[mutated.signature.nether.ranged.first]
+name = "Burning Quiver"
+description = "While you are on fire, your arrows fly burning and set what they hit alight. From level 2, a burning arrow that lands feeds you as Blaze Leech does."
+lore1 = "Target burn time"
+
+[mutated.signature.nether.tragoul.second]
+name = "Burning Siphon"
+description = "While you are on fire, the damage you deal heals you as Soul Siphon does, and more."
+lore1 = "More than Soul Siphon heals"
+
+[mutated.signature.nether.unarmed.first]
+name = "Banked Embers"
+description = "Standing in fire or on magma banks heat charges. Your next bare-hand hit spends them all for fire damage and sets the target alight."
+lore1 = "Most charges"
+lore2 = "Fire damage per charge"
+
+[mutated.signature.nether.unarmed.second]
+name = "Burning Grip"
+description = "A creature you grab with a sneaking bare-hand hit while you are on fire catches fire and burns for as long as you hold on."
+lore1 = "Fire damage per second held"
+
+[mutated.signature.nether.agility.second]
+name = "Skull Launch"
+description = "A wither skull thrown at the ground while you are in the air bursts under you and throws you along your look like an Air Dash."
+lore1 = "Launch distance"
+
+[mutated.signature.nether.excavation.first]
+name = "Blasting Skull"
+description = "A wither skull you throw that hits the ground blasts out a 3 by 3 pocket of soft ground and netherrack, and the drops go to your inventory."
+lore1 = "Pocket depth"
+
+[mutated.signature.nether.hunter.first]
+name = "Trailing Skull"
+description = "A wither skull you throw seeks the creature your Blood Trail follows, one you wounded below half health. A kill with it can drop trophy materials and a head."
+lore1 = "Seek range"
+lore2 = "Trophy chance"
+
+[mutated.signature.nether.discovery.third]
+name = "Skull Seek"
+description = "A wither skull you throw curves gently toward a creature you studied a moment ago: one you clicked, or the one in your sights."
+lore1 = "Study kept for"
+
+[mutated.signature.nether.swords.second]
+name = "Skull Opener"
+description = "A wither skull you throw that hits a mob stops it healing, as Witherblade does, and your next sword hit on it within a few seconds cuts deeper."
+lore1 = "Open window"
+lore2 = "Follow-up sword hit"
+
+[mutated.signature.nether.pickaxe.second]
+name = "Skull Blast"
+description = "A wither skull you throw breaks the stone and netherrack around where it hits into your inventory, ore smelted as Autosmelt does."
+lore1 = "Blast radius"
+
+[mutated.signature.nether.ranged.second]
+name = "Sighted Skull"
+description = "Sneak with a wither skeleton skull in hand to see where a throw would fly, and Force Shot's speed carries into the skull you throw."
+lore1 = "Faster skull"
+
+[mutated.signature.nether.tragoul.first]
+name = "Skull Siphon"
+description = "A wither skull you throw drinks from what it hits: part of its damage heals you, and what you cannot use goes to your blood reservoir. At the top level, a mob the skull kills bursts in a plague nova."
+lore1 = "Of skull damage drunk"
+
+[mutated.signature.nether.brewing.second]
+name = "Skull Flask"
+description = "A wither skull thrown with a lingering potion in your off hand spends the potion and bursts into a cloud of it where it hits."
+lore1 = "Cloud radius"
+lore2 = "Of the potion's duration"
+
+[mutated.signature.nether.chronos.first]
+name = "Withering Hour"
+description = "A wither skull you throw opens a Time Bomb field where it hits. Mobs inside are slowed and withered, and arrows flying in stop dead."
+lore1 = "Field time"
+lore2 = "Field radius"
+
+[mutated.signature.nether.excavation.third]
+name = "Crater Salvage"
+description = "When a ghast fireball bursts near you, the blocks it knocks loose close to the blast come to you as drops instead of being lost."
+lore1 = "Salvage radius"
+
+[mutated.signature.nether.hunter.third]
+name = "Blast Adrenaline"
+description = "A ghast fireball or explosion that hurts you fills Adrenaline as if you were badly wounded, until the ringing fades."
+lore1 = "Acts as if at health"
+lore2 = "Rush time"
+
+[mutated.signature.nether.stealth.third]
+name = "Ash Cover"
+description = "Surviving a ghast fireball throws up ash around you. Ghasts and blazes lose sight of you."
+lore1 = "Hidden for"
+
+[mutated.signature.nether.axes.third]
+name = "Ghast Splitter"
+description = "Swing your axe at a ghast fireball close to you and it splits in the air, bursting harmlessly short of you."
+lore1 = "Split range"
+
+[mutated.signature.nether.taming.third]
+name = "Blast Cover"
+description = "Ghast Ward spreads over your pets near you, so ghast fireballs and other explosions hurt them less too."
+lore1 = "Pet range"
+lore2 = "Of your Ghast Ward"
+
+[mutated.signature.nether.blocking.second]
+name = "Ghast Shelter"
+description = "While you block, Ghast Ward also covers the players behind you, at part of its strength."
+lore1 = "Of your Ghast Ward"
+lore2 = "Cover range"
+
+[mutated.signature.nether.chronos.second]
+name = "Caught Fireball"
+description = "A ghast fireball that would hit you stops in the air for a moment, as if caught in a Stasis Field, giving you time to punch it back."
+lore1 = "Frozen for"
+
+[mutated.signature.nether.kinetics.second]
+name = "Ghast Launch"
+description = "Blasts that Ghast Ward softens throw you as a controlled launch along your look instead of knocking you about, and the landing does not hurt."
+lore1 = "Launch distance"
+lore2 = "Safe fall"
+
+[mutated.signature.nether.unarmed.third]
+name = "Hellfire Volley"
+description = "A ghast fireball you punch back flies faster and bursts harder."
+lore1 = "Fireball speed"
+lore2 = "Blast strength"
+
+[mutated.signature.nether.ranged.third]
+name = "Shrugged Wither"
+description = "When Wither Resistance stops Wither on you, your next arrows carry Wither I."
+lore1 = "Arrows charged"
+lore2 = "Wither on hit"
+
+[mutated.signature.nether.seaborne.third]
+name = "Hot Spring"
+description = "Swimming in water above magma or beside lava feeds you as Blaze Leech does, with Regeneration while you stay in it."
+lore1 = "Health every 4 seconds"
+
+[mutated.signature.nether.golemancy.second]
+name = "Ember Mending"
+description = "When Blaze Leech would feed you, as fire hurts you or you strike a burning target, your golems near you heal too."
+lore1 = "Health per golem"
+lore2 = "Golem range"
+
+[mutated.signature.nether.herbalism.third]
+name = "Leech Feast"
+description = "When Blaze Leech would feed you, as fire hurts you or you strike a burning target, you also get Herbalist's Hippo's bonus, so a fight in the fire keeps you fed."
+lore1 = "Of the Hippo bonus"
+
+[mutated.signature.nether.blocking.third]
+name = "Heat Tempered"
+description = "Blocking a fire hit or a blaze shot feeds you as Blaze Leech does and repairs your shield a little."
+lore1 = "Shield durability per block"
+
+[mutated.signature.nether.crafting.third]
+name = "Smelted Wounds"
+description = "When Blaze Leech would feed you, as fire hurts you or you strike a burning target, the heat smelts a few raw ores in your inventory into ingots."
+lore1 = "Ores smelted each time"
+
+[mutated.signature.nether.chronos.third]
+name = "Slow Burn"
+description = "Part of the fire and lava damage you take is deferred and paid back a little at a time. Each Blaze Leech moment pays off one heart of it."
+lore1 = "Fire damage deferred"
+
+[mutated.signature.nether.tragoul.third]
+name = "Hellfire Burial"
+description = "Mobs that die in lava or fire near you fill your blood reservoir."
+lore1 = "Hearts per mob"
+lore2 = "Reach"
+
+[mutated.signature.nether.golemancy.third]
+name = "Wither Recruit"
+description = "A wither skeleton you kill can rise again as your servant for a minute, sword and all. One recruit at a time."
+lore1 = "Rise chance"
+lore2 = "Serves for"
+
+[mutated.signature.nether.herbalism.first]
+name = "Fungal Diet"
+description = "Nether plants you eat with Crimson Feast count as food for Herbalist's Hippo, and each gives a short Fire Resistance in any world."
+lore1 = "Fire Resistance per plant"
+
+[mutated.signature.nether.agility.third]
+name = "Fungus Runner"
+description = "A meal from Crimson Feast fills your legs. For a while after, sprinting in the Nether costs no hunger, and you run fast on netherrack and basalt as on soul sand."
+lore1 = "Lasts"
+lore2 = "Speed on Nether stone"
+
+[mutated.signature.nether.rift.second]
+name = "Warped Step"
+description = "Warped fungus you eat with Crimson Feast sends you along your look in a short blink to a safe landing."
+lore1 = "Blink distance"
+
+[mutated.signature.nether.taming.second]
+name = "Lava Leash"
+description = "Lava Walker carries your pets with you. Pets close behind follow you across lava without sinking or burning."
+lore1 = "Pets carried"
+lore2 = "Pet range"
+
+[mutated.signature.nether.blocking.first]
+name = "Lava Plow"
+description = "Stride across lava with your shield raised and it pushes a wave ahead of you that sets mobs burning and throws them back. Each wave costs a little hunger."
+lore1 = "Wave length"
+lore2 = "Burn time"
+
+[mutated.signature.nether.kinetics.first]
+name = "Lava Skater"
+description = "Lava Walker carries your sprint: you skate across lava near sprint speed, and jumping off lava bounces you up as Rubber Soul does."
+lore1 = "Of sprint speed"
+lore2 = "Bounce height"
+
+[mutated.signature.nether.rift.first]
+name = "Ashen Return"
+description = "Lava never keeps you: fall into it, or burn low in it, and you blink out to the last solid block you stood on, spending one ender pearl."
+lore1 = "Blinks below health"
+
+[mutated.signature.nether.herbalism.second]
+name = "Fungus Rein"
+description = "A strider you ride eats a warped fungus from your inventory for a burst of speed."
+lore1 = "Burst time"
+
+[mutated.signature.nether.architect.second]
+name = "Soul Road"
+description = "Soul sand and soul soil laid by players carry you faster when you sprint, so a road you lay through the Nether becomes a fast lane."
+lore1 = "Of Soul Strider's speed"
+
+[mutated.signature.nether.architect.third]
+name = "Strider Paver"
+description = "While you ride a strider, a basalt path forms under it across lava, so the strider can bring others across. The path melts back after a while."
+lore1 = "Path width"
+
+[mutated.signature.nether.kinetics.third]
+name = "Strider Charge"
+description = "Spear hits from a strider's back carry its speed as Mounted Shock does, and add fire damage."
+lore1 = "Fire damage per hit"
+
+[mutated.signature.nether.rift.third]
+name = "Strider Gate"
+description = "A Rift Gate jump you make while riding a strider takes the strider along, and you land back in the saddle."
+lore1 = "Longest carried jump"

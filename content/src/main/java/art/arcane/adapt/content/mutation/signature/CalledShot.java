@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -42,7 +44,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Hunter and Ranged, either leading, replacing Convergence: the nearest wild creature of the kind your Tracker's
+ * Hunter leading Ranged, first ability: the nearest wild creature of the kind your Tracker's
  * Compass follows glows for you alone far past the compass's reach, and a bow drawn at it locks on from up to 64
  * blocks, so the arrow seeks it the way Trueflight's does.
  */
@@ -263,11 +265,11 @@ public final class CalledShot extends Signature<CalledShot.Config> {
   }
 
   double glowRange(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().glowRangeAtFirstLevel, getConfig().glowRangeAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().glowRangeAtFirstLevel, getConfig().glowRangeAtTopLevel);
   }
 
   double lockRange(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().lockRangeAtFirstLevel, getConfig().lockRangeAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().lockRangeAtFirstLevel, getConfig().lockRangeAtTopLevel);
   }
 
   private record Marked(Id kind, @Nullable LivingRef target, int pulsesLeft) {

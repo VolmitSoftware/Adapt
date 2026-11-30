@@ -89,7 +89,7 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
 
   private static final Rgb GLOBE_BLOOD = new Rgb(170, 0, 0);
   private static final Rgb GLOBE_BONE = new Rgb(230, 225, 205);
-  private static final DataKey<Byte> GLOBE_KEY = DataKey.adapt("tragoul-globe", DataCodecs.BYTE);
+  public static final DataKey<Byte> GLOBE_KEY = DataKey.adapt("tragoul-globe", DataCodecs.BYTE);
   private static final Id MAGMA_CREAM = Id.minecraft("magma_cream");
   private static final Id SNOWBALL = Id.minecraft("snowball");
   private static final long GLOBE_TRACK_GRACE_MILLIS = 5000L;
@@ -199,7 +199,7 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
   }
 
   /** The stack a blood or bone globe drops as. */
-  static ItemRef globe(boolean blood) {
+  public static ItemRef globe(boolean blood) {
     ItemRef item = AdaptApi.platform().host().items().create(blood ? MAGMA_CREAM : SNOWBALL);
     if (!item.isEmpty()) {
       item.setDisplayName((blood ? TextFormat.RED : TextFormat.WHITE) + (blood ? Text.key("adapt.tragoul.bone_harvest.blood_globe") : Text.key("adapt.tragoul.bone_harvest.bone_globe")).resolve());
@@ -209,6 +209,12 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
   }
 
   private void spawnGlobe(PlayerRef owner, EntityDeathEvent e, boolean blood, int level) {
+    dropGlobe(owner, e, blood, level);
+    xp(owner, getConfig().xpPerGlobeSpawned);
+  }
+
+  /** Drops a blood or bone globe from the corpse for {@code owner}, at Bone Harvest {@code level}, paying no XP. */
+  public void dropGlobe(PlayerRef owner, EntityDeathEvent e, boolean blood, int level) {
     ItemEntityRef dropped = e.entity().world().dropItemNaturally(e.entity().location().add(0, 0.35, 0).position(), globe(blood));
     dropped.setPickupDelay(10);
     dropped.setOwner(owner.uuid());
@@ -238,10 +244,9 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
         dropped.remove();
       }
     }, life);
-    xp(owner, getConfig().xpPerGlobeSpawned);
   }
 
-  private void applyBuff(PlayerRef p, boolean blood, int level) {
+  public void applyBuff(PlayerRef p, boolean blood, int level) {
     if (blood) {
       p.addEffect(EffectInstance.of(REGENERATION, getConfig().bloodBuffTicks, getConfig().bloodBuffAmplifier));
       playBloodPickup(p);

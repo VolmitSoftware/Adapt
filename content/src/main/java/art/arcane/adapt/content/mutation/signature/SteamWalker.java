@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -55,7 +57,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Seaborne and Nether, either leading, replacing Convergence: stepping onto lava while wet starts a steam walk that
+ * Nether leading Seaborne, first ability: stepping onto lava while wet starts a steam walk that
  * cools the lava under your feet for a moment, source lava to obsidian and flowing lava to cobblestone, which then melts
  * back to the lava it was and never drops. Water buckets also empty in the Nether for you; that water stays a still
  * pool that never spreads or hardens lava, and it evaporates after a while, after a restart at the latest.
@@ -90,6 +92,11 @@ public final class SteamWalker extends Signature<SteamWalker.Config> {
     statLore(v, Format.duration(walkTicks(level) * 50D, 0), 1);
     statLore(v, (radius(level) * 2) + 1, 2);
     statLore(v, maxWaters(level), 3);
+  }
+
+  @Override
+  public long cooldownMillis(int level) {
+    return Math.max(0L, getConfig().cooldownMillis);
   }
 
   @Override
@@ -452,15 +459,15 @@ public final class SteamWalker extends Signature<SteamWalker.Config> {
   }
 
   int walkTicks(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().walkTicksAtFirstLevel, getConfig().walkTicksAtTopLevel));
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().walkTicksAtFirstLevel, getConfig().walkTicksAtTopLevel));
   }
 
   int radius(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().radiusAtFirstLevel, getConfig().radiusAtTopLevel));
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().radiusAtFirstLevel, getConfig().radiusAtTopLevel));
   }
 
   int maxWaters(int level) {
-    return Math.max(1, (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().watersAtFirstLevel, getConfig().watersAtTopLevel)));
+    return Math.max(1, (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().watersAtFirstLevel, getConfig().watersAtTopLevel)));
   }
 
   /** Whether a journal entry stays: its block is still cooled or still a pool. */
@@ -480,6 +487,8 @@ public final class SteamWalker extends Signature<SteamWalker.Config> {
 
   @ConfigDescription("Lava you touch while wet cools under your feet for a moment, and water buckets work in the Nether.")
   public static class Config extends Signature.Config {
+    @ConfigDoc(value = "Cooldown after the ability fires, in milliseconds.", impact = "Higher values make it fire less often.")
+    long cooldownMillis = 45_000L;
     @ConfigDoc(value = "Length of a steam walk at level 1, in ticks.", impact = "Higher values cross wider lava.")
     double walkTicksAtFirstLevel = 120;
     @ConfigDoc(value = "Length of a steam walk at the top level, in ticks.", impact = "Higher values cross wider lava.")

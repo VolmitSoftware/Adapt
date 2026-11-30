@@ -200,7 +200,7 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
     fx(p, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
         .particle(Particles.PORTAL, 5, 0, 1.0, 0, 0.2, 0.03)
         .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.5f, 1.4f);
-    double credited = ItemTransferXp.claim(p, dropped.type().legacyName(),
+    double credited = ItemTransferXp.claim(getSkill(), p, dropped.type().legacyName(),
         dropped.amount(), dropped.maxStackSize(), getConfig().transferXpWindowMillis);
     if (credited > 0D) {
       addStat(p, "rift.inflated-pocket.items-stored", credited);

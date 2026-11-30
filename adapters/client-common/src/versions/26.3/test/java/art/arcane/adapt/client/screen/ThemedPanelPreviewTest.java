@@ -134,7 +134,12 @@ class ThemedPanelPreviewTest {
         PanelScreens screens = new PanelScreens(fixture.host, new ThemedPanelScreenTest.Recorder(), fixture.clock.motion(), fixture.router);
         screens.open(view);
         fixture.clock.advance(KitScreen.OPEN_MILLIS * 4);
-        KitScreen screen = (KitScreen) fixture.host.current();
+        png(file, tone, width, height, (KitScreen) fixture.host.current(), files, sprites);
+    }
+
+    /** Draws {@code screen} through the pack's raster with its text and item icons laid over, {@link #SCALE} times, as a PNG. */
+    static void png(Path file, PageTone tone, int width, int height, KitScreen screen, RasterTextures files, UiSpriteCache sprites)
+            throws IOException {
         Raster raster = new Raster(width, height);
         RasterDraw draw = new RasterDraw(raster, sprites, files);
         screen.render(draw, -1000, -1000, 0.0F);
@@ -188,7 +193,7 @@ class ThemedPanelPreviewTest {
         return 0xFF000000 | red << 16 | green << 8 | blue;
     }
 
-    private static byte[] read(String id) {
+    static byte[] read(String id) {
         try (InputStream stream = ThemedPanelPreviewTest.class.getResourceAsStream("/assets/" + id.replace(':', '/'))) {
             return stream == null ? null : stream.readAllBytes();
         } catch (IOException broken) {

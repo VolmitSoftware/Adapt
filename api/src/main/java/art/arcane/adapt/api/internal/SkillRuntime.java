@@ -6,7 +6,6 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.Cancellable;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -20,8 +19,6 @@ public interface SkillRuntime extends ComponentRuntime {
   List<Adaptation<?>> adaptations();
 
   List<Adaptation<?>> upgrades();
-
-  List<MutationBlock<?>> blocks();
 
   boolean hasUsePermission(PlayerRef player);
 
@@ -49,4 +46,7 @@ public interface SkillRuntime extends ComponentRuntime {
   String displayName(int level);
 
   String shortName();
+
+  /** Opens the skill's guide for {@code player} on {@code page}; see {@link art.arcane.adapt.api.content.Skill#openGuide}. */
+  void openGuide(PlayerRef player, String page);
 }

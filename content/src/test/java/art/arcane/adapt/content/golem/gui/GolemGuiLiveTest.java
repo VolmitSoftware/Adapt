@@ -39,6 +39,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ArmorStats;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.InventoryShift;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuClick;
@@ -204,7 +205,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
     scheduling.when(AdaptApi::scheduler).thenReturn(adaptScheduler);
     scheduler.install(adaptScheduler);
     themes = mockStatic(GolemTheme.class, invocation -> "element".equals(invocation.getMethod().getName())
-        ? new GolemElement(invocation.getArgument(0)).setMaterial(invocation.getArgument(1))
+        ? new GolemElement(invocation.getArgument(0)).setMaterial(invocation.getArgument(invocation.getMethod().getParameterCount() - 2))
         : null);
     items = mockStatic(GolemItems.class);
     items.when(() -> GolemItems.core(any(GolemCoreType.class))).thenAnswer(invocation -> GolemTestItems.stack(Id.minecraft("paper"), 1));
@@ -270,6 +271,14 @@ class GolemGuiLiveTest extends AdaptTestBase {
     verify(window, never()).setElement(anyInt(), eq(CARRIED_ROW), any(GolemElement.class));
     verify(window, never()).setElement(anyInt(), eq(EQUIPMENT_ROW), any(GolemElement.class));
     verify(window, never()).updateElement(anyInt(), anyInt(), any());
+  }
+
+  @Test
+  void theHomeChestAndCarriedControlsAskForTheirLooks() {
+    openAndDraw();
+
+    themes.verify(() -> GolemTheme.element(eq("golem-chest"), eq(GolemGui.HOME_CHEST_LOOK), eq(Id.minecraft("chest")), any(String[].class)));
+    themes.verify(() -> GolemTheme.element(eq("golem-carried"), eq(GolemGui.CARRIED_LOOK), eq(Id.minecraft("chest")), any(String[].class)));
   }
 
   @Test
@@ -491,7 +500,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
     openAndDraw();
     GolemWindow window = onlyWindow();
 
-    verify(window, times(BONE_LAYOUT.maxSlots())).setElement(anyInt(), eq(RUNE_ROW), any(GolemElement.class));
+    verify(window, times(BONE_LAYOUT.maxSlots() + 1)).setElement(anyInt(), eq(RUNE_ROW), any(GolemElement.class));
     for (int index = 0; index < BONE_LAYOUT.maxSlots(); index++) {
       verify(window).setElement(eq(GolemLayout.centeredPosition(index, BONE_LAYOUT.maxSlots())), eq(RUNE_ROW), any(GolemElement.class));
     }
@@ -507,8 +516,8 @@ class GolemGuiLiveTest extends AdaptTestBase {
 
     scheduler.advance(LiveRefresh.POLL_TICKS);
 
-    verify(window, times(BONE_LAYOUT.maxSlots())).updateElement(anyInt(), eq(RUNE_ROW), any(GolemElement.class));
-    verify(window, times(BONE_LAYOUT.maxSlots())).updateElement(anyInt(), anyInt(), any());
+    verify(window, times(BONE_LAYOUT.maxSlots() + 1)).updateElement(anyInt(), eq(RUNE_ROW), any(GolemElement.class));
+    verify(window, times(BONE_LAYOUT.maxSlots() + 1)).updateElement(anyInt(), anyInt(), any());
     verify(window).updateElement(eq(GolemLayout.centeredPosition(0, BONE_LAYOUT.maxSlots())), eq(RUNE_ROW), any(GolemElement.class));
   }
 
@@ -974,7 +983,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
 
   @ParameterizedTest
   @EnumSource(ClickKind.class)
-  void onlyALeftClickTakesAFilledRuneSocketBackAndOnlyOnce(ClickKind kind) {
+  void aLeftOrShiftClickTakesAFilledRuneSocketBackAndOnlyOnce(ClickKind kind) {
     GolemRune rune = new GolemRune(GolemRuneType.MIGHT, 1);
     runes.set(List.of(rune));
     stubRuneWrites();
@@ -987,9 +996,118 @@ class GolemGuiLiveTest extends AdaptTestBase {
       scheduler.advance(0);
     }
 
-    boolean left = kind == ClickKind.LEFT;
-    assertThat(runes.get()).isEqualTo(left ? List.of() : List.of(rune));
-    verify(inventory, times(left ? 1 : 0)).addItem(any(ItemRef.class));
+    boolean takes = kind == ClickKind.LEFT || kind.isShift();
+    assertThat(runes.get()).isEqualTo(takes ? List.of() : List.of(rune));
+    verify(inventory, times(takes ? 1 : 0)).addItem(any(ItemRef.class));
+  }
+
+  @Test
+  void aShiftClickedInventoryRuneMovesOneFromThatStackIntoAFreeSocket() {
+    ItemRef stack = GolemTestItems.stack(Id.minecraft("amethyst_shard"), 3);
+    GolemRune rune = new GolemRune(GolemRuneType.MIGHT, 1);
+    when(inventory.item(12)).thenReturn(stack);
+    items.when(() -> GolemItems.runeOf(stack)).thenReturn(Optional.of(rune));
+    stubRuneWrites();
+    try (MockedStatic<GolemStats> stats = mockStatic(GolemStats.class)) {
+      openAndDraw();
+      inventoryShift(onlyWindow()).shifted(null, 12);
+      scheduler.advance(0);
+    }
+
+    assertThat(runes.get()).containsExactly(rune);
+    assertThat(stack.amount()).isEqualTo(2);
+    verify(inventory).setItem(12, stack);
+    verify(inventory, never()).addItem(any(ItemRef.class));
+    verify(inventory, never()).setCursor(any());
+  }
+
+  @Test
+  void theLastRuneOfAShiftClickedStackEmptiesItsInventorySlot() {
+    ItemRef stack = GolemTestItems.stack(Id.minecraft("amethyst_shard"), 1);
+    GolemRune rune = new GolemRune(GolemRuneType.TIDE, 2);
+    when(inventory.item(3)).thenReturn(stack);
+    items.when(() -> GolemItems.runeOf(stack)).thenReturn(Optional.of(rune));
+    stubRuneWrites();
+    try (MockedStatic<GolemStats> stats = mockStatic(GolemStats.class)) {
+      openAndDraw();
+      inventoryShift(onlyWindow()).shifted(null, 3);
+      scheduler.advance(0);
+    }
+
+    ArgumentCaptor<ItemRef> left = ArgumentCaptor.forClass(ItemRef.class);
+    verify(inventory).setItem(eq(3), left.capture());
+    assertThat(left.getValue().isEmpty()).isTrue();
+    assertThat(runes.get()).containsExactly(rune);
+  }
+
+  @Test
+  void aShiftClickedItemThatIsNotARuneStaysWhereItIs() {
+    ItemRef stack = GolemTestItems.stack(Id.minecraft("cobblestone"), 5);
+    when(inventory.item(20)).thenReturn(stack);
+    items.when(() -> GolemItems.runeOf(stack)).thenReturn(Optional.empty());
+    stubRuneWrites();
+    openAndDraw();
+
+    inventoryShift(onlyWindow()).shifted(null, 20);
+    scheduler.advance(0);
+
+    assertThat(stack.amount()).isEqualTo(5);
+    assertThat(runes.get()).isEmpty();
+    verify(inventory, never()).setItem(anyInt(), any());
+    verify(inventory, never()).addItem(any(ItemRef.class));
+  }
+
+  @Test
+  void aShiftClickedRuneWithNoFreeSocketIsHandedBackWithNothingLostOrGained() {
+    GolemRune slotted = new GolemRune(GolemRuneType.SWIFTNESS, 1);
+    runes.set(List.of(slotted, slotted));
+    ItemRef stack = GolemTestItems.stack(Id.minecraft("amethyst_shard"), 4);
+    GolemRune rune = new GolemRune(GolemRuneType.MIGHT, 1);
+    when(inventory.item(9)).thenReturn(stack);
+    items.when(() -> GolemItems.runeOf(stack)).thenReturn(Optional.of(rune));
+    stubRuneWrites();
+    try (MockedStatic<GolemStats> stats = mockStatic(GolemStats.class)) {
+      openAndDraw();
+      inventoryShift(onlyWindow()).shifted(null, 9);
+      scheduler.advance(0);
+    }
+
+    ArgumentCaptor<ItemRef> returned = ArgumentCaptor.forClass(ItemRef.class);
+    verify(inventory).addItem(returned.capture());
+    assertThat(stack.amount() + returned.getValue().amount()).isEqualTo(4);
+    assertThat(runes.get()).containsExactly(slotted, slotted);
+    verify(handle, never()).setRunes(any());
+    hud.verify(() -> HudStatus.show(eq(player), anyString()), times(1));
+  }
+
+  @Test
+  void aShiftClickedRuneTheBodyCannotUseIsHandedBack() {
+    body.set(GolemBody.FROST);
+    runeEffects.when(() -> GolemRunes.layout(eq(GolemBody.FROST), any(UUID.class), anyBoolean()))
+        .thenReturn(new GolemRuneLayout(2, List.of(1, 2), 3, List.of(1, 2, 3), Set.of(GolemRuneType.EMBER)));
+    ItemRef stack = GolemTestItems.stack(Id.minecraft("amethyst_shard"), 2);
+    when(inventory.item(30)).thenReturn(stack);
+    items.when(() -> GolemItems.runeOf(stack)).thenReturn(Optional.of(new GolemRune(GolemRuneType.EMBER, 1)));
+    stubRuneWrites();
+    try (MockedStatic<GolemStats> stats = mockStatic(GolemStats.class)) {
+      openAndDraw();
+      inventoryShift(onlyWindow()).shifted(null, 30);
+      scheduler.advance(0);
+    }
+
+    ArgumentCaptor<ItemRef> returned = ArgumentCaptor.forClass(ItemRef.class);
+    verify(inventory).addItem(returned.capture());
+    assertThat(stack.amount() + returned.getValue().amount()).isEqualTo(2);
+    assertThat(runes.get()).isEmpty();
+    hud.verify(() -> HudStatus.show(eq(player), anyString()), times(1));
+  }
+
+  @Test
+  void onlyTheMainPageTakesRunesByShiftClick() {
+    GolemWindow carriedPage = openCarriedPage();
+
+    verify(carriedPage, never()).onInventoryShift(any());
+    assertThat(inventoryShift(onlyWindow())).isNotNull();
   }
 
   @ParameterizedTest
@@ -1113,6 +1231,12 @@ class GolemGuiLiveTest extends AdaptTestBase {
     ArgumentCaptor<GolemElement> placed = ArgumentCaptor.forClass(GolemElement.class);
     verify(page, times(GolemEquipmentSlot.values().length)).setElement(anyInt(), eq(EQUIPMENT_ROW), placed.capture());
     return placed.getAllValues().stream().filter(element -> id.equals(element.getId())).findFirst().orElseThrow();
+  }
+
+  private static InventoryShift inventoryShift(GolemWindow window) {
+    ArgumentCaptor<InventoryShift> shift = ArgumentCaptor.forClass(InventoryShift.class);
+    verify(window, atLeastOnce()).onInventoryShift(shift.capture());
+    return shift.getValue();
   }
 
   private GolemWindow onlyWindow() {

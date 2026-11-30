@@ -1,5 +1,6 @@
 package art.arcane.adapt.bukkit.feature.pack;
 
+import art.arcane.adapt.bukkit.feature.menu.MenuClicks;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -48,6 +49,11 @@ final class PackWindowListener implements Listener {
     event.setCancelled(true);
     if (chest) {
       window.clicked(raw, PackClicks.kind(event.getClick()));
+      return;
+    }
+    int shifted = MenuClicks.shiftedInventorySlot(event);
+    if (shifted >= 0) {
+      window.shifted(shifted);
     }
   }
 

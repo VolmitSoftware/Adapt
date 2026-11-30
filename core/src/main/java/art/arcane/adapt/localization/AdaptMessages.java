@@ -4,6 +4,7 @@ import art.arcane.adapt.localization.catalog.CommandMessages;
 import art.arcane.adapt.localization.catalog.CommandRuntimeMessages;
 import art.arcane.adapt.localization.catalog.ConfigFieldMessages;
 import art.arcane.adapt.localization.catalog.ConfigMessages;
+import art.arcane.adapt.localization.catalog.GuideMessages;
 import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.localization.catalog.MutatedMessages;
 import art.arcane.adapt.localization.catalog.MutationMessages;
@@ -72,6 +73,7 @@ public final class AdaptMessages {
     MutatedMessages.addTo(builder);
     MutationMessages.addTo(builder);
     XpGuideMessages.addTo(builder);
+    GuideMessages.addTo(builder);
     SeatMessages.addTo(builder);
     PackMessages.addTo(builder);
     CommandMessages.addTo(builder);

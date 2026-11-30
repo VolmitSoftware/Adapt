@@ -215,14 +215,14 @@ public final class GuiFrame {
    */
   public static <T> Layout<T> groups(List<List<T>> groups, boolean labelled) {
     int width = labelled ? LABELLED_WIDTH : COLUMNS;
-    List<List<Cell<T>>> rows = new ArrayList<>();
-    List<Integer> groupStarts = new ArrayList<>();
+    List<List<List<Cell<T>>>> blocks = new ArrayList<>();
     for (int group = 0; group < groups.size(); group++) {
       List<T> items = groups.get(group);
       if (items.isEmpty()) {
         continue;
       }
-      groupStarts.add(rows.size());
+      List<List<Cell<T>>> rows = new ArrayList<>();
+      blocks.add(rows);
       for (int from = 0; from < items.size(); from += width) {
         List<T> line = items.subList(from, Math.min(items.size(), from + width));
         List<Cell<T>> cells = new ArrayList<>(line.size() + 1);
@@ -236,16 +236,22 @@ public final class GuiFrame {
         rows.add(cells);
       }
     }
-    groupStarts.add(rows.size());
+    return blocks(blocks);
+  }
+
+  /**
+   * Blocks of rows, each row's cells on row 0; every block starts on a new row and stays on one page unless it alone is
+   * taller than a page. The cells are moved to their row on the page.
+   */
+  public static <T> Layout<T> blocks(List<List<List<Cell<T>>>> blocks) {
     List<Page<T>> pages = new ArrayList<>();
     List<List<Cell<T>>> current = new ArrayList<>();
-    for (int index = 0; index + 1 < groupStarts.size(); index++) {
-      List<List<Cell<T>>> groupRows = rows.subList(groupStarts.get(index), groupStarts.get(index + 1));
-      if (current.size() + groupRows.size() > MAX_BODY_ROWS && !current.isEmpty()) {
+    for (List<List<Cell<T>>> block : blocks) {
+      if (current.size() + block.size() > MAX_BODY_ROWS && !current.isEmpty()) {
         pages.add(page(current));
         current = new ArrayList<>();
       }
-      for (List<Cell<T>> row : groupRows) {
+      for (List<Cell<T>> row : block) {
         if (current.size() == MAX_BODY_ROWS) {
           pages.add(page(current));
           current = new ArrayList<>();

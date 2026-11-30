@@ -1,0 +1,111 @@
+package art.arcane.adapt.content.mutation.pairs.swords;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftBlink;
+import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
+import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Swords leading Rift, second ability: a sword kill readies a free blink for a few seconds; sneak to blink the way you
+ * look, landing as Rift Blink lands.
+ */
+public final class KillingStep extends PairAbility<KillingStep.Config> {
+  private final Map<UUID, Long> readyUntil = new ConcurrentHashMap<>();
+
+  public KillingStep(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("chorus_fruit"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(byLevel(getConfig().readyMillisByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDeathEvent e) {
+    PlayerRef killer = SwordsKit.swordKiller(e);
+    if (killer == null || getActiveLevel(killer) <= 0 || SwordsKit.level(killer, RiftBlink.ID) <= 0) {
+      return;
+    }
+    fire(killer, null, killer.location(), false);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerToggleSneakEvent e) {
+    PlayerRef player = e.player();
+    if (!e.isSneaking() || readyUntil.isEmpty()) {
+      return;
+    }
+    Long until = readyUntil.remove(player.uuid());
+    if (until == null || until < System.currentTimeMillis() || getActiveLevel(player) <= 0) {
+      return;
+    }
+    blink(player);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    readyUntil.remove(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    readyUntil.put(player.uuid(), System.currentTimeMillis() + byLevel(getConfig().readyMillisByLevel, use.level()));
+    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
+        .particle(Particles.PORTAL, 16, 0.3D, 0.6D, 0.3D, 0.4D, 0D);
+    return Outcome.INSTANT;
+  }
+
+  /** Blinks the player the way they look; false when no safe spot lies within reach. */
+  boolean blink(PlayerRef player) {
+    Loc destination = RiftBlinkPath.find(player, player.location().direction(), new RiftBlinkPath.Shape(
+        getConfig().blinkDistance, getConfig().minDistance, (double verticalAim) -> false, RiftBlink.Targeting.DISTANCE,
+        RiftBlink.Landing.SERVER, 3, 2));
+    if (destination == null) {
+      return false;
+    }
+    Loc origin = player.location();
+    RiftTeleports.blinking(player, destination);
+    player.teleport(destination, TeleportCause.PLUGIN);
+    RiftBlink.departFx(this, player, origin, destination);
+    return true;
+  }
+
+  @ConfigDescription("A sword kill readies a free blink for a few seconds; sneak to blink the way you look.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "How long the free blink stays ready after a kill, in milliseconds, at levels 1, 2 and 3.", impact = "Higher values give more time to pick the next target.")
+    long[] readyMillisByLevel = {3_000L, 4_000L, 5_000L};
+    @ConfigDoc(value = "Farthest the free blink carries you, in blocks.", impact = "Higher values close bigger gaps.")
+    double blinkDistance = 8D;
+    @ConfigDoc(value = "Shortest blink worth taking, in blocks.", impact = "Higher values skip short hops.")
+    double minDistance = 2D;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{10_000L, 10_000L, 10_000L};
+    }
+  }
+}

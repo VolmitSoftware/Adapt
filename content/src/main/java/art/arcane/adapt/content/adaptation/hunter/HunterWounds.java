@@ -69,6 +69,12 @@ public final class HunterWounds {
     }
   }
 
+  /** Whether {@code preyId} carries a live trail drawn for {@code hunterId}. */
+  public boolean trails(UUID hunterId, UUID preyId) {
+    Wound wound = wounds.get(preyId);
+    return wound != null && wound.hunterId.equals(hunterId) && wound.expiresAt > System.currentTimeMillis();
+  }
+
   /** The nearest live prey whose trail {@code hunter} can see, or null. */
   public EntityRef nearestPrey(PlayerRef hunter) {
     PlatformHost host = AdaptApi.platform().host();

@@ -141,11 +141,11 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
     return p.world().environment() == Environment.NETHER;
   }
 
-  private double getGhastProjectileReduction(int level) {
+  public double getGhastProjectileReduction(int level) {
     return Math.min(getConfig().maxGhastProjectileReduction, getConfig().ghastProjectileReductionBase + (getLevelPercent(level) * getConfig().ghastProjectileReductionFactor));
   }
 
-  private double getExplosionReduction(int level) {
+  public double getExplosionReduction(int level) {
     return Math.min(getConfig().maxExplosionReduction, getConfig().explosionReductionBase + (getLevelPercent(level) * getConfig().explosionReductionFactor));
   }
 

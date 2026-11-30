@@ -164,7 +164,7 @@ public class TamingWildEmpathy extends SimpleAdaptation<TamingWildEmpathy.Config
     }
   }
 
-  private void forceTame(PlayerRef p, UUID ownerId, LivingRef target, Id food) {
+  public void forceTame(PlayerRef p, UUID ownerId, LivingRef target, Id food) {
     if (!target.isValid() || target.isDead() || animals().isTamed(target)) {
       return;
     }
@@ -217,7 +217,7 @@ public class TamingWildEmpathy extends SimpleAdaptation<TamingWildEmpathy.Config
     return PACIFIABLE_NEUTRALS.contains(entity.type());
   }
 
-  private boolean isTameFood(Id type, Id material) {
+  public boolean isTameFood(Id type, Id material) {
     Set<Id> foods = TAME_FOODS.get(type);
     return foods != null && foods.contains(material);
   }
@@ -226,7 +226,7 @@ public class TamingWildEmpathy extends SimpleAdaptation<TamingWildEmpathy.Config
     return AdaptApi.platform().host().animals();
   }
 
-  private double getTamingOdds(int level) {
+  public double getTamingOdds(int level) {
     return Math.min(getConfig().maxTamingOdds, getConfig().tamingOddsBase + (getLevelPercent(level) * getConfig().tamingOddsFactor));
   }
 

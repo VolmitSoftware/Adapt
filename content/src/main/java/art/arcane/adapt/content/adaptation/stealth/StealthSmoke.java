@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -206,6 +207,35 @@ public final class StealthSmoke {
       return;
     }
     player.addEffect(EffectInstance.of(INVISIBILITY, INVISIBILITY_TICKS, 0).withParticles(false).withIcon(false));
+  }
+
+  /** Mobs within {@code radius} that hunt the player drop their aggression, as in a Smoke Pellet cloud; returns every mob there. */
+  public static Set<UUID> shakeOff(PlayerRef player, double radius) {
+    Set<UUID> mobs = new HashSet<>();
+    for (EntityRef entity : StealthCore.nearbyEntities(player.location(), radius,
+        (EntityRef candidate) -> candidate instanceof MobRef)) {
+      MobRef mob = (MobRef) entity;
+      mobs.add(mob.uuid());
+      AdaptApi.scheduler().runEntity(mob, () -> {
+        LivingRef current = mob.target();
+        if (current != null && current.uuid().equals(player.uuid())) {
+          clearAggroOwned(mob, player);
+        }
+      });
+    }
+    return mobs;
+  }
+
+  /** Whether a mob within {@code radius} is targeting the player. */
+  public static boolean hunted(PlayerRef player, double radius) {
+    for (EntityRef entity : StealthCore.nearbyEntities(player.location(), radius,
+        (EntityRef candidate) -> candidate instanceof MobRef)) {
+      LivingRef target = ((MobRef) entity).target();
+      if (target != null && target.uuid().equals(player.uuid())) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Makes the mob drop its target and aggression; a warden also forgets its anger at {@code currentTarget}. */

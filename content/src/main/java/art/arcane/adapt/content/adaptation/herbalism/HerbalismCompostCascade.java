@@ -671,7 +671,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     return type.legacyName().endsWith("_LEAVES");
   }
 
-  private boolean isCompostable(Id type) {
+  public boolean isCompostable(Id type) {
     String n = type.legacyName();
     return n.contains("SEEDS")
         || n.contains("SAPLING")
@@ -690,7 +690,7 @@ public class HerbalismCompostCascade extends SimpleAdaptation<HerbalismCompostCa
     return Math.max(1, (int) Math.round(getConfig().maxItemsBase + (getLevelPercent(level) * getConfig().maxItemsFactor)));
   }
 
-  private double getRadius(int level) {
+  public double getRadius(int level) {
     return Math.max(1, getConfig().radiusBase + (getLevelPercent(level) * getConfig().radiusFactor));
   }
 

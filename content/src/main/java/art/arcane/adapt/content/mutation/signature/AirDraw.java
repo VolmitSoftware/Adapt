@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -36,7 +38,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Ranged and Agility, either leading, replacing Convergence: drawing a bow in the air slows your fall, up to a budget
+ * Ranged leading Agility, first ability: drawing a bow in the air slows your fall, up to a budget
  * per airtime, an arrow loosed in the air from at least half a draw flies as if fully drawn, and the first arrow hit
  * you land while airborne refills Skyrunner's mid-air charges once per airtime.
  */
@@ -171,7 +173,7 @@ public final class AirDraw extends Signature<AirDraw.Config> {
     if (shooter.isOnGround() || !airborne(shooter) || refreshed.containsKey(shooter.uuid())) {
       return;
     }
-    Skyrunner skyrunner = PairParts.owned(Id.adapt("agility/upgrade/skyrunner"), Skyrunner.class);
+    Skyrunner skyrunner = PairAbility.owned(Id.adapt("agility/upgrade/skyrunner"), Skyrunner.class);
     if (skyrunner != null && skyrunner.refreshCharge(shooter)) {
       refreshed.put(shooter.uuid(), true);
       fx(shooter.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, shooter).burst(Particles.CLOUD, 4, 0.3D);
@@ -185,7 +187,7 @@ public final class AirDraw extends Signature<AirDraw.Config> {
   }
 
   int budgetTicks(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().slowFallTicksAtFirstLevel,
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().slowFallTicksAtFirstLevel,
         getConfig().slowFallTicksAtTopLevel));
   }
 

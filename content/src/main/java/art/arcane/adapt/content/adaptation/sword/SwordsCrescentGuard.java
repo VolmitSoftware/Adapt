@@ -129,15 +129,15 @@ public class SwordsCrescentGuard extends SimpleAdaptation<SwordsCrescentGuard.Co
     return absorptionPoints(getAbsorptionAmplifier(level)) / 2D;
   }
 
-  static double absorptionPoints(int amplifier) {
+  public static double absorptionPoints(int amplifier) {
     return 4D * (Math.max(0, amplifier) + 1);
   }
 
-  private int getAbsorptionAmplifier(int level) {
+  public int getAbsorptionAmplifier(int level) {
     return Math.max(0, (int) Math.round(getConfig().amplifierBase + (getLevelPercent(level) * getConfig().amplifierFactor)));
   }
 
-  private int getDurationTicks(int level) {
+  public int getDurationTicks(int level) {
     return Math.max(20, (int) Math.round(getConfig().durationTicksBase + (getLevelPercent(level) * getConfig().durationTicksFactor)));
   }
 

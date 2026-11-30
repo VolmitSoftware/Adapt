@@ -43,7 +43,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Rift leading Herbalism, replacing Convergence: each mature crop you harvest grows the chorus flowers around it one
+ * Rift leading Herbalism, first ability: each mature crop you harvest grows the chorus flowers around it one
  * step, recorded as forced growth, and chorus fruit sends you to the spot you look at instead of a random one.
  */
 public final class ChorusOrchard extends Signature<ChorusOrchard.Config> implements HarvestMoon.SweepHook {

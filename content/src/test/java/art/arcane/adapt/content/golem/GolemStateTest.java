@@ -117,6 +117,17 @@ class GolemStateTest {
   }
 
   @Test
+  void stackedRunesOfOneAspectSurviveTheJsonRoundTripInSlotOrder() {
+    GolemState state = populated();
+    List<GolemRune> stacked = List.of(new GolemRune(GolemRuneType.MIGHT, 1), new GolemRune(GolemRuneType.MIGHT, 3), new GolemRune(GolemRuneType.MIGHT, 3));
+    state.setRunes(stacked);
+
+    assertThat(reloaded(state).runes()).containsExactlyElementsOf(stacked);
+    assertThat(GolemSnapshot.fromJson(GolemSnapshot.capture(state, new GolemSnapshot.Traits(null, 1D, 0, false, true), 1L).toJson())
+        .orElseThrow().runes()).containsExactlyElementsOf(stacked);
+  }
+
+  @Test
   void snowTrailDefaultsOffAndSurvivesTheJsonRoundTrip() {
     GolemState state = GolemState.create(new GolemState.Seed(GOLEM, OWNER, GolemBody.FROST, GolemCoreType.BLANK, GolemAnchor.of(WORLD, 0, 70, 0)));
 

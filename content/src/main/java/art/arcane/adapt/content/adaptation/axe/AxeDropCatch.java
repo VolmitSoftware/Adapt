@@ -30,7 +30,7 @@ public final class AxeDropCatch {
         continue;
       }
       ItemRef stack = i.item().copy();
-      int remaining = ProtectionProbes.remainingAfterPickup(p.inventory(), stack);
+      int remaining = p.inventory().remainingAfterAdd(stack);
       if (!ProtectionProbes.attemptBlockDropPickup(p, i, remaining, e.block().location()) || i.isDead()) {
         continue;
       }

@@ -1,0 +1,93 @@
+package art.arcane.adapt.content.mutation.pairs.ranged;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingRerolls;
+import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+
+/**
+ * Ranged leading Enchanting, third ability: a fully drawn arrow that hits an enchanting table you can use reshuffles
+ * its offers for you, as Offer Reroll does, paying the same lapis and levels.
+ */
+public final class RerollShot extends PairAbility<RerollShot.Config> {
+  private static final ProjectileMemo<Boolean> FULL = ProjectileMemo.create();
+
+  public RerollShot(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("lapis_lazuli"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().rangeByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityShootBowEvent e) {
+    PlayerRef player = ArrowShots.archer(e);
+    if (player != null && ArrowShots.fullDraw(e) && getActiveLevel(player) > 0) {
+      FULL.set(ArrowShots.arrow(e), true);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ProjectileHitEvent e) {
+    PlayerRef player = ArrowShots.blockArcher(e);
+    if (player == null || !FULL.has(e.projectile()) || !EnchantingRerolls.ENCHANTING_TABLE.equals(e.hitBlock().type())
+        || getActiveLevel(player) <= 0) {
+      return;
+    }
+    FULL.remove(e.projectile());
+    fire(player, null, e.hitBlock().center(), false, e);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    ProjectileHitEvent e = context(ProjectileHitEvent.class);
+    PlayerRef player = use.player();
+    if (e == null) {
+      return Outcome.MISSED;
+    }
+    BlockRef table = e.hitBlock();
+    double range = byLevel(getConfig().rangeByLevel, use.level());
+    if (!table.world().uid().equals(player.world().uid()) || table.center().distanceSquared(player.location()) > range * range
+        || !canInteract(player, table.location()) || !EnchantingRerolls.hasLapis(player, getConfig().lapisCost)
+        || player.level() < getConfig().levelCost) {
+      return Outcome.MISSED;
+    }
+    if (EnchantingRerolls.reroll(this, player, getConfig().lapisCost, getConfig().levelCost) != EnchantingRerolls.Outcome.REROLLED) {
+      return Outcome.MISSED;
+    }
+    fx(table.location().add(0.5D, 1D, 0.5D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.ENCHANT, 20, 0.6D);
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("A fully drawn arrow into an enchanting table reshuffles its offers for you, as Offer Reroll does.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Farthest the table may be from you, in blocks, at levels 1, 2 and 3.", impact = "Higher values reroll from farther away.")
+    double[] rangeByLevel = {8D, 12D, 16D};
+    @ConfigDoc(value = "Lapis lazuli each reroll costs.", impact = "Higher values make rerolls dearer.")
+    int lapisCost = 1;
+    @ConfigDoc(value = "Experience levels each reroll costs.", impact = "Higher values make rerolls dearer.")
+    int levelCost = 1;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{30_000L, 20_000L, 10_000L};
+    }
+  }
+}

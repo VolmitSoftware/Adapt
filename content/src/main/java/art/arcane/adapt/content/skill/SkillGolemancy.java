@@ -33,7 +33,6 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -58,16 +57,12 @@ import art.arcane.adapt.content.adaptation.golemancy.GolemRunicAugments;
 import art.arcane.adapt.content.adaptation.golemancy.GolemSorterCore;
 import art.arcane.adapt.content.adaptation.golemancy.GolemStasis;
 import art.arcane.adapt.content.adaptation.golemancy.GolemTaskDoneEvent;
-import art.arcane.adapt.content.adaptation.golemancy.blocks.GolemancyBoon;
-import art.arcane.adapt.content.adaptation.golemancy.blocks.GolemancyFightStrike;
 import art.arcane.adapt.content.adaptation.golemancy.blocks.GolemancyFuel;
-import art.arcane.adapt.content.adaptation.golemancy.blocks.GolemancyState;
-import art.arcane.adapt.content.adaptation.golemancy.blocks.GolemancyTrigger;
-import art.arcane.adapt.content.adaptation.golemancy.blocks.GolemancyWorkStrike;
 import art.arcane.adapt.content.adaptation.golemancy.upgraded.Forgemaster;
 import art.arcane.adapt.content.adaptation.golemancy.upgraded.GrandOverseer;
 import art.arcane.adapt.content.adaptation.golemancy.upgraded.Runeforged;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
+import art.arcane.adapt.content.skill.golemancy.GolemancyGuide;
 import art.arcane.adapt.content.skill.golemancy.CopperCare;
 import art.arcane.adapt.content.skill.golemancy.GolemBuildAttribution;
 import art.arcane.adapt.content.skill.golemancy.GolemXpCooldowns;
@@ -203,11 +198,7 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     registerAdaptation(GolemMasterwork.ID, GolemMasterwork::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.golemancy"), Text.key("adapt.mutated.adjective.golemancy"))
-        .trigger(TriggerKind.WORK, GolemancyTrigger::new)
-        .strikes(GolemancyFightStrike::new, GolemancyWorkStrike::new)
-        .boon(GolemancyBoon::new)
         .fuel(GolemancyFuel::new)
-        .state(GolemancyState::new)
         .upgrade(GrandOverseer.ID, GrandOverseer::new, List.of(GolemOverseer.ID, GolemMending.ID, GolemStasis.ID), Set.of(GolemOverseer.ID, GolemMending.ID, GolemStasis.ID))
         .toolUpgrade(Forgemaster.ID, Forgemaster::new,
             List.of(GolemAnimusBinding.ID, GolemNodeWeaving.ID, GolemGuardianCore.ID, GolemGathererCore.ID, GolemHarvesterCore.ID, GolemLumberCore.ID, GolemBreakerCore.ID, GolemRancherCore.ID, GolemSorterCore.ID, GolemAnglerCore.ID, GolemFrostFrame.ID, GolemCopperFrame.ID, GolemIronFrame.ID, GolemBoneFrame.ID), Set.of(GolemAnimusBinding.ID, GolemNodeWeaving.ID, GolemGuardianCore.ID, GolemGathererCore.ID, GolemHarvesterCore.ID, GolemLumberCore.ID, GolemBreakerCore.ID, GolemRancherCore.ID, GolemSorterCore.ID, GolemAnglerCore.ID, GolemFrostFrame.ID, GolemCopperFrame.ID, GolemIronFrame.ID, GolemBoneFrame.ID))
@@ -331,6 +322,7 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     GolemRepairXp.setSink(this::payRepair);
     GolemWorkStats.setSink(new WorkStats());
     GolemItems.craftCounter().observe(this::rewardCraft);
+    registerGuide(() -> GolemancyGuide.pages(this));
     registerGroup(Text.key("adapt.skill.golemancy.group.binding"), List.of(Id.parseAdapt("adapt:golem/animus_binding"), Id.parseAdapt("adapt:golem/node_weaving")));
     registerGroup(Text.key("adapt.skill.golemancy.group.frames"), List.of(Id.parseAdapt("adapt:golem/frost_frame"), Id.parseAdapt("adapt:golem/copper_frame"), Id.parseAdapt("adapt:golem/iron_frame"), Id.parseAdapt("adapt:golem/bone_frame")));
     registerGroup(Text.key("adapt.skill.golemancy.group.cores"), List.of(Id.parseAdapt("adapt:golem/guardian_core"), Id.parseAdapt("adapt:golem/gatherer_core"), Id.parseAdapt("adapt:golem/harvester_core"), Id.parseAdapt("adapt:golem/lumber_core"), Id.parseAdapt("adapt:golem/breaker_core"), Id.parseAdapt("adapt:golem/rancher_core"), Id.parseAdapt("adapt:golem/sorter_core"), Id.parseAdapt("adapt:golem/angler_core")));
@@ -634,7 +626,7 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
       return;
     }
     double killValue = GolemXpRules.killValue(getConfig().golemKillXpBase, maxHealthOf(victim), getConfig().golemKillMaxHealthMultiplier);
-    double xp = MobOrigin.isFarmed(victim) ? 0D : GolemXpRules.witnessXp(killValue, getConfig().witnessXpMultiplier);
+    double xp = MobOrigin.isFarmed(this, victim) ? 0D : GolemXpRules.witnessXp(killValue, getConfig().witnessXpMultiplier);
     if (xp <= 0D) {
       return;
     }
@@ -743,7 +735,7 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     MobRef golem = handle.entity();
     AdaptApi.scheduler().runEntity(golem, () -> handle.addDamage(dealt));
     Config config = getConfig();
-    double xp = MobOrigin.isFarmed(victim) ? 0D
+    double xp = MobOrigin.isFarmed(this, victim) ? 0D
         : GolemXpRules.assistXp(dealt, config.assistDamageXpMultiplier, assistBodyMultiplier(config, handle.body()));
     Loc at = combatLocation(golem, victim);
     rewardOwner(handle.owner(), owner -> payAssist(owner, at, dealt, xp));
@@ -762,7 +754,7 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     AdaptApi.scheduler().runEntity(golem, () -> handle.addKills(1));
     Config config = getConfig();
     double killValue = GolemXpRules.killValue(config.golemKillXpBase, maxHealthOf(victim), config.golemKillMaxHealthMultiplier);
-    double xp = MobOrigin.isFarmed(victim) ? 0D
+    double xp = MobOrigin.isFarmed(this, victim) ? 0D
         : GolemXpRules.ownedKillXp(killValue, GolemXpRules.inActiveRaid(victim), config.raidXpMultiplier);
     String victimType = victim.type().path();
     Loc at = combatLocation(golem, victim);
@@ -777,7 +769,7 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     }
     Config config = getConfig();
     double killValue = GolemXpRules.killValue(config.golemKillXpBase, maxHealthOf(victim), config.golemKillMaxHealthMultiplier);
-    double xp = MobOrigin.isFarmed(victim) ? 0D
+    double xp = MobOrigin.isFarmed(this, victim) ? 0D
         : GolemXpRules.servantShareXp(share, GolemXpRules.ownedKillXp(killValue, GolemXpRules.inActiveRaid(victim), config.raidXpMultiplier));
     if (xp <= 0D) {
       return;
@@ -798,7 +790,7 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
       return;
     }
     double taken = GolemXpRules.effectiveDamage(damage, golem.health());
-    double xp = MobOrigin.isFarmed(attacker) ? 0D : GolemXpRules.tankXp(taken, getConfig().tankXpMultiplier);
+    double xp = MobOrigin.isFarmed(this, attacker) ? 0D : GolemXpRules.tankXp(taken, getConfig().tankXpMultiplier);
     if (xp <= 0D) {
       return;
     }

@@ -296,6 +296,50 @@ class XpAwardPolicyTest extends AdaptTestBase {
     }
   }
 
+  @Test
+  void defaultTuningPaysExactlyAsWithoutIt() {
+    double untuned = contextualFor(null, "adapt:mining:stone");
+    double tuned = contextualFor(new SkillConfig(), "adapt:mining:stone");
+    assertThat(tuned).isEqualTo(untuned).isEqualTo(50D);
+  }
+
+  @Test
+  void skillMultiplierScalesItsGameplayXp() {
+    SkillConfig config = new SkillConfig();
+    config.xpMultiplier = 3D;
+    assertThat(contextualFor(config, "adapt:mining:stone")).isEqualTo(150D);
+  }
+
+  @Test
+  void zeroedSourcePaysNothingWhileOtherSourcesStillPay() {
+    SkillConfig config = new SkillConfig();
+    config.xpSources.put("Stone", 0D);
+    config.xpSources.put("ore", 2D);
+    assertThat(contextualFor(config, "adapt:mining:stone:deepslate")).isZero();
+    assertThat(contextualFor(config, "adapt:mining:ore")).isEqualTo(100D);
+    assertThat(contextualFor(config, "adapt:mining:wood")).isEqualTo(50D);
+  }
+
+  private double contextualFor(SkillConfig config, String source) {
+    profile = new PlayerData();
+    line = new PlayerSkillLine();
+    line.setLine("adapt:mining");
+    when(runtime.getData()).thenReturn(profile);
+    when(runtime.getSkillLine("adapt:mining")).thenReturn(line);
+    XpTuning tuning = config == null ? null : XpTuning.apply("adapt:mining", config);
+    try (MockedStatic<Tasks> scheduler = ownedScheduler();
+         MockedStatic<AdaptationGate> gate = mockStatic(AdaptationGate.class);
+         MockedStatic<XpNovelty> novelty = mockStatic(XpNovelty.class)) {
+      novelty.when(() -> XpNovelty.noveltyMultiplier(any(PlayerRef.class), any(Loc.class), anyString())).thenReturn(1D);
+      grant(true, false, 100D, source);
+      return profile.getXpEarnings().snapshot().getFirst().contextual();
+    } finally {
+      if (tuning != null) {
+        XpTuning.forget("adapt:mining", tuning);
+      }
+    }
+  }
+
   private MockedStatic<Tasks> ownedScheduler() {
     MockedStatic<Tasks> scheduler = SchedulerForwarding.mockTasks();
     scheduler.when(() -> Tasks.isOwnedByCurrentRegion(player)).thenReturn(true);

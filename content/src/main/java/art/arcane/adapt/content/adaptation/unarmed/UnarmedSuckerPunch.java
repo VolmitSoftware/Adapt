@@ -80,7 +80,7 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
     v.addLore(TextFormat.GRAY + Text.key("adapt.unarmed.sucker_punch.lore2").resolve());
   }
 
-  private double getDamage(double f) {
+  public double getDamage(double f) {
     return getConfig().baseDamage + (f * getConfig().damageFactor);
   }
 

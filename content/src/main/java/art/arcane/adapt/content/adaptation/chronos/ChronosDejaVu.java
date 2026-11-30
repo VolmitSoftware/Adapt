@@ -71,7 +71,7 @@ public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
     v.addLore(TextFormat.GRAY + "* " + Text.key("adapt.chronos.deja_vu.lore3").resolve());
   }
 
-  private double getReductionFraction(int level) {
+  public double getReductionFraction(int level) {
     return Math.min(getConfig().maxReductionFraction,
         getConfig().baseReductionFraction + (Math.max(1, level) * getConfig().reductionFractionPerLevel));
   }

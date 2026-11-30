@@ -1,9 +1,8 @@
 package art.arcane.adapt.content.adaptation.discovery.blocks;
 
 import art.arcane.adapt.api.config.ConfigDescription;
-import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -22,12 +21,12 @@ public class DiscoveryFuel extends FuelBlock<DiscoveryFuel.Config> {
   }
 
   @Override
-  public boolean canPay(BlockUse use) {
+  public boolean canPay(FuelUse use) {
     return chart(use.player()) != null;
   }
 
   @Override
-  public boolean pay(BlockUse use) {
+  public boolean pay(FuelUse use) {
     PlayerRef player = use.player();
     ItemRef chart = chart(player);
     if (chart == null) {
@@ -51,6 +50,6 @@ public class DiscoveryFuel extends FuelBlock<DiscoveryFuel.Config> {
   }
 
   @ConfigDescription("1 paper or map.")
-  public static class Config extends MutationBlock.Config {
+  public static class Config extends FuelBlock.Config {
   }
 }

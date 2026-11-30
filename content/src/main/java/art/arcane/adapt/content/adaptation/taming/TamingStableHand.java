@@ -233,7 +233,7 @@ public class TamingStableHand extends SimpleAdaptation<TamingStableHand.Config> 
     }
   }
 
-  private double getBias(int level) {
+  public double getBias(int level) {
     return bias(getLevelPercent(level), getConfig().biasBase, getConfig().biasFactor, getConfig().maxBias);
   }
 

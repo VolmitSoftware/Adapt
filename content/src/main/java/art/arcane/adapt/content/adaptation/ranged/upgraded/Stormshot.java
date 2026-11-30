@@ -41,7 +41,7 @@ import java.util.UUID;
 public class Stormshot extends SkillUpgrade<Stormshot.Config> {
   public static final Id ID = Id.adapt("ranged/upgrade/stormshot");
 
-  private static final ProjectileMemo<Integer> STORM_LEVEL = ProjectileMemo.create();
+  public static final ProjectileMemo<Integer> STORM_LEVEL = ProjectileMemo.create();
   private static final ProjectileMemo<Integer> STORM_HITS = ProjectileMemo.create();
   private static final ProjectileMemo<Quiver.Kind> RETURNS = ProjectileMemo.create();
   private static final Id INFINITY = Id.minecraft("infinity");
@@ -176,7 +176,7 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
     return getConfig().speedBonusBase + (level * getConfig().speedBonusPerLevel);
   }
 
-  double getDamageBonus(int level) {
+  public double getDamageBonus(int level) {
     return getConfig().damageBonusBase + (level * getConfig().damageBonusPerLevel);
   }
 
@@ -188,7 +188,7 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
     return Math.max(1, getConfig().quiverStacksBase + level);
   }
 
-  int getPierce(int level) {
+  public int getPierce(int level) {
     return Math.max(0, getConfig().pierceBase + level);
   }
 

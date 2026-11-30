@@ -1479,7 +1479,7 @@ public final class GolemRegistry extends GolemService {
     missingWatch.forget(handle.id());
     platform.rosterChanged(owner);
     Loc at = handle.entity().location();
-    platform.dropOwnerBound(at, GolemItems.shatteredCore(new PackedGolem(handle.id(), owner, itemState)), owner);
+    platform.dropOwnerBound(at, GolemItems.shatteredCore(new PackedGolem(handle.id(), owner, itemState), handle.state().body()), owner);
     GolemMend.shattered(handle, at);
     return true;
   }

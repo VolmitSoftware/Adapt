@@ -127,7 +127,7 @@ public class ChronosOvertime extends SimpleAdaptation<ChronosOvertime.Config> {
     v.addLore(TextFormat.GRAY + "* " + Text.key("adapt.chronos.overtime.lore3").resolve());
   }
 
-  private double getExtensionPercent(int level) {
+  public double getExtensionPercent(int level) {
     return Math.min(getConfig().maxExtensionPercent,
         getConfig().baseExtensionPercent + (Math.max(1, level) * getConfig().extensionPercentPerLevel));
   }

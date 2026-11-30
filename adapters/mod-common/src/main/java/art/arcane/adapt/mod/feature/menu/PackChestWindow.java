@@ -40,7 +40,7 @@ final class PackChestWindow implements SurfaceWindow {
         boolean replacing = viewer.containerMenu instanceof AdaptChestMenu;
         BooleanSupplier show = () -> {
             viewer.openMenu(new SimpleMenuProvider((int containerId, Inventory inventory, Player who) -> {
-                AdaptChestMenu created = AdaptChestMenu.create(containerId, inventory, menu.rows(), window::clicked, window::closed);
+                AdaptChestMenu created = AdaptChestMenu.create(containerId, inventory, menu.rows(), window::clicked, window::shifted, window::closed);
                 created.setFreePlayerInventory(menu.freePlayerInventory());
                 window.menu = created;
                 for (Map.Entry<Integer, SlotFrame.Shown> entry : frame.entrySet()) {
@@ -83,6 +83,12 @@ final class PackChestWindow implements SurfaceWindow {
     private void clicked(AdaptChestMenu source, int slot, ClickKind kind) {
         if (source == menu && !retired) {
             owner.clicked(this, slot, kind);
+        }
+    }
+
+    private void shifted(AdaptChestMenu source, int inventorySlot) {
+        if (source == menu && !retired) {
+            owner.shifted(this, inventorySlot);
         }
     }
 

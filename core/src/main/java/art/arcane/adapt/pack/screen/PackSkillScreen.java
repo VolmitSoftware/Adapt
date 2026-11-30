@@ -14,6 +14,7 @@ import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.client.view.ToolView;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
+import art.arcane.adapt.localization.catalog.GuideMessages;
 import art.arcane.adapt.localization.catalog.MutatedMessages;
 import art.arcane.adapt.pack.layout.BarSpec;
 import art.arcane.adapt.pack.layout.Card;
@@ -26,6 +27,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuIcon;
+import art.arcane.adapt.util.common.misc.MenuSounds;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -38,7 +40,8 @@ import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
  * A skill's page for pack viewers, in the skill's kit. The identity row holds the icon, the name in the default font with
  * the level and XP bar at the right when Mutate leaves that place free, else on one line with them after it (the level
  * and a longer bar alone when the name does not fit, which the crumb then carries), the skill switch and Mutate
- * (Split on a mutated skill in debug mode, armed then confirmed). Below, the adaptations fill two columns left to right,
+ * (Split on a mutated skill in debug mode, armed then confirmed), and in the foot the guide control when the skill has a
+ * guide. Below, the adaptations fill two columns left to right,
  * each group under its heading and kept to one leaf (see {@link #leaves}); further groups turn to the next leaf, and a
  * last leaf holds the kept originals and the tools when there are any, on the page's still copy. A cell click opens the
  * adaptation, shift-click learns the next level (armed, then confirmed, when learning is permanent) and shift-right-click
@@ -52,6 +55,8 @@ final class PackSkillScreen {
   static final String ON = "ON";
   static final String OFF = "OFF";
   static final String SPLIT = "split";
+  /** The control that opens the skill's guide, on pages of skills that have one. */
+  static final String GUIDE = "guide";
   static final String LEARN = "learn:";
   /** Paper between the level and the XP bar after it. */
   static final int XP_GAP = 6;
@@ -118,7 +123,12 @@ final class PackSkillScreen {
         learned += CatalogIndex.level(player, adaptation.id()) > 0 ? 1 : 0;
       }
     }
-    TextSpec learnedSpec = page.layout().text("learned");
+    boolean guided = page.layout().slot(GUIDE) != null && screens.views().skillGuide(viewer, skill.id()) != null;
+    if (guided) {
+      page.control(page.layout().slot(GUIDE), PageBuilder.named(AdaptLanguage.text(GuideMessages.TITLE)),
+          (MenuClick click) -> screens.guide(viewer, skill.id(), "", MenuSounds.Action.OPEN), PackArt.GUIDE);
+    }
+    TextSpec learnedSpec = page.layout().text(guided ? "learned.guide" : "learned");
     if (learnedSpec != null) {
       String words = AdaptLanguage.text(GuiMessages.PACK_LEARNED_COUNT, trusted("learned", learned), trusted("total", total));
       boolean fits = page.resources().metrics().fits(LegacyText.plain(words), learnedSpec.width());

@@ -235,7 +235,7 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
     return null;
   }
 
-  double getAbsorbPercent(int level) {
+  public double getAbsorbPercent(int level) {
     return Math.min(getConfig().maxAbsorbPercent, Math.max(0D, getConfig().absorbPercentBase + (level * getConfig().absorbPercentPerLevel)));
   }
 

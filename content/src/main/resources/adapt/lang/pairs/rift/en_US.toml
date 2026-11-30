@@ -1,0 +1,353 @@
+# Abilities of the mutations rift leads: [mutated.signature.rift.<partner>.<first|second|third>]
+
+[mutated.signature.rift.excavation.third]
+name = "Earthbound Pearl"
+description = "Ender pearl landings on dirt, sand, gravel or other soft ground hurt you less."
+lore1 = "Less pearl damage"
+
+[mutated.signature.rift.blocking.second]
+name = "Shield Locker"
+description = "When your shield breaks, the next shield in your ender chest moves straight to your off hand."
+lore1 = "Shield moved from your ender chest per break"
+
+[mutated.signature.rift.blocking.third]
+name = "Arrow Hoard"
+description = "Arrows and tridents your shield stops are pulled into your ender chest instead of dropping, even while you are not sneaking."
+lore1 = "Blocks a stopped projectile can rest from you"
+lore2 = "Level from which tridents are pulled too"
+
+[mutated.signature.rift.crafting.first]
+name = "Void Compactor"
+description = "While Void Magnet is armed, materials that reach a full stack in your ender chest are compacted there, iron into blocks and so on."
+lore1 = "Units of one material before it is compacted"
+
+[mutated.signature.rift.crafting.third]
+name = "Void Return"
+description = "When a tool or piece of armor breaks, it is salvaged as Deconstruction would and the parts wait for you in your ender chest."
+lore1 = "Of its main material returned"
+
+[mutated.signature.rift.tragoul.second]
+name = "Void Ossuary"
+description = "With no bones in your inventory, Marrow Armor reaches into your ender chest for one."
+lore1 = "Of the usual share absorbed"
+
+[mutated.signature.rift.tragoul.third]
+name = "Banked Globes"
+description = "Bone Harvest globes you leave behind are not lost. After a short while they go to your ender chest; right-click a banked globe to take its buff."
+lore1 = "Before a globe goes to your ender chest"
+
+[mutated.signature.rift.brewing.second]
+name = "Void Refill"
+description = "When a potion effect runs out, a potion with the same effect is drunk from your ender chest if one is there."
+lore1 = "Potion drunk from your ender chest per refill"
+
+[mutated.signature.rift.enchanting.third]
+name = "Void Grind"
+description = "Enchanted tools and armor your armed Void Magnet reaches are ground down to experience, as a grindstone would, unless they are Soul Linked."
+lore1 = "Of the grindstone experience"
+[mutated.signature.rift.kinetics.second]
+name = "Slingshot Blink"
+description = "A blink adds your running speed to the blink's length, and you keep that speed when you come out."
+lore1 = "Most extra blocks"
+
+[mutated.signature.rift.ranged.second]
+name = "Blink Draw"
+description = "A blink while you draw a bow keeps the draw, and the arrow you loose within a second of landing locks on as a Heartseeker shot."
+lore1 = "Lock range"
+
+[mutated.signature.rift.unarmed.first]
+name = "Blink Jab"
+description = "A blink toward a mob close by ends right behind it, and your next punch within a second counts as a Sucker Punch."
+lore1 = "Mob range"
+lore2 = "Punch bonus"
+
+[mutated.signature.rift.unarmed.second]
+name = "Phase Dodge"
+description = "With empty hands, a melee hit can pass through you as you phase a step aside."
+lore1 = "Dodge chance"
+
+[mutated.signature.rift.seaborne.first]
+name = "Deep Blink"
+description = "A blink underwater goes further and refills part of your air bar, and a pearl thrown underwater flies straight instead of sinking."
+lore1 = "Distance multiplier"
+lore2 = "Bubbles refilled"
+
+[mutated.signature.rift.seaborne.third]
+name = "Surface Shift"
+description = "When your air runs out, you blink straight up to the nearest air above you instead of starting to drown."
+lore1 = "Most blocks up"
+
+[mutated.signature.rift.agility.first]
+name = "Running Blink"
+description = "A blink keeps your running speed instead of stopping you, and you arrive with your Skyrunner mid-air charges for wall jumps and air dashes refilled."
+lore1 = "Speed kept"
+
+[mutated.signature.rift.excavation.second]
+name = "Blink Burrow"
+description = "A blink aimed down into soft ground digs a Burrow shaft and drops you to its bottom."
+lore1 = "Shaft depth"
+
+[mutated.signature.rift.hunter.first]
+name = "Predator Blink"
+description = "After a blink, your next melee hit starts your Apex Predator ramp partway up. From level 2 it also starts a blood trail on that target whatever its health."
+lore1 = "Ramp start"
+lore2 = "Hit window"
+
+[mutated.signature.rift.stealth.first]
+name = "Ghost Wake"
+description = "A Phase Step blink leaves a Phantom Decoy where you stood, with no Smoke Pellet, and the mobs hunting you turn on it while you land somewhere else."
+lore1 = "Decoy lasts"
+
+[mutated.signature.rift.axes.second]
+name = "Axe Anchor"
+description = "A blink while your thrown axe is still in flight within range takes you to it and brings it back to your hand."
+lore1 = "Axe range"
+
+[mutated.signature.rift.swords.first]
+name = "Through Cut"
+description = "A blink that passes through creatures cuts each one with your held sword and starts a bleed."
+lore1 = "Sword damage"
+[mutated.signature.rift.taming.first]
+name = "Pack Step"
+description = "A thrown ender pearl or a Rift Blink brings your nearest pets along, landing beside you."
+lore1 = "Pets brought"
+lore2 = "Pet reach in blocks"
+
+[mutated.signature.rift.taming.second]
+name = "Void Rations"
+description = "Sneak right-click one of your hurt pets with an empty hand and Inflated Pocket Dimension pulls a food it likes out of your ender chest and feeds it, healing it as Tame Regeneration does."
+lore1 = "Health per bite"
+
+[mutated.signature.rift.blocking.first]
+name = "Blink Bulwark"
+description = "For a moment after a Rift Blink you block from every side, and projectiles that hit you go back to their shooters."
+lore1 = "Guard after a blink"
+lore2 = "Damage sent back"
+
+[mutated.signature.rift.tragoul.first]
+name = "Servant Gate"
+description = "When you Rift Blink or land an ender pearl, your Skeletal Servants nearby come with you and arrive around you."
+lore1 = "Servants brought"
+lore2 = "Servant reach in blocks"
+
+[mutated.signature.rift.architect.first]
+name = "Landing Pad"
+description = "An ender pearl that sets you down over a drop lays a tinted glass floor under your feet, so pearls off cliffs or over lava become safe crossings."
+lore1 = "Floor size"
+lore2 = "Floor lasts"
+
+[mutated.signature.rift.brewing.first]
+name = "Arrival Splash"
+description = "With a potion in your off hand, an ender pearl landing breaks it over the arrival. Helpful effects land on you and your allies, harmful ones on the mobs around you."
+lore1 = "Splash radius in blocks"
+
+[mutated.signature.rift.chronos.first]
+name = "Blink Wake"
+description = "Each Rift Blink or pearl landing leaves a Stasis bubble where you left, freezing projectiles aimed at you and pinning the mobs that chased you."
+lore1 = "Bubble lasts"
+lore2 = "Bubble radius in blocks"
+
+[mutated.signature.rift.enchanting.first]
+name = "Lapis Rift"
+description = "An enchanting table you use tops its lapis up from your ender chest through Inflated Pocket Dimension, enough for the cheapest offer at first and any offer at level 3. Lapis left in the table comes back to your inventory when you close it."
+lore1 = "Lapis kept in the table"
+
+[mutated.signature.rift.enchanting.second]
+name = "Orb Rift"
+description = "Experience orbs near where you leave come through the rift with you when you pearl or blink away, so you can leave a fight without leaving its experience."
+lore1 = "Orb reach in blocks"
+
+[mutated.signature.rift.kinetics.first]
+name = "Arrival Shock"
+description = "Landing from an ender pearl throws the mobs around you as Windburst does and braces you as Quake Guard does for a few seconds."
+lore1 = "Burst radius in blocks"
+lore2 = "Brace lasts"
+
+[mutated.signature.rift.excavation.first]
+name = "Crater Landing"
+description = "An ender pearl that lands on soft ground blows out a hollow under you, and the loose soil flies at nearby mobs as clods."
+lore1 = "Hollow size"
+lore2 = "Clods thrown"
+
+[mutated.signature.rift.axes.first]
+name = "Splitting Arrival"
+description = "With an axe in your main hand, an ender pearl or blink landing hits like Axe Ground Smash: creatures near you take its damage, get launched and gain one Sunder stack."
+lore1 = "Smash radius in blocks"
+lore2 = "Smash damage"
+
+[mutated.signature.rift.golemancy.first]
+name = "Retinue Rift"
+description = "Golems following you arrive beside you after a pearl, a blink or a Rift Gate trip, so they never fall behind."
+lore1 = "Golems brought"
+lore2 = "Golem reach in blocks"
+
+[mutated.signature.rift.pickaxe.second]
+name = "Ore Taglock"
+description = "Sneak-hit an ore with a plain ender pearl to tag it. Throwing the pearl mines the ore with your pickaxe from afar and pulls its drops into your inventory, smelted when Autosmelt works for you."
+lore1 = "Farthest tagged ore (blocks)"
+
+[mutated.signature.rift.chronos.third]
+name = "Frozen Arrival"
+description = "A mob you send away with Ender Taglock arrives held in time, pinned in place and unable to attack for a moment."
+lore1 = "Hold on arrival"
+
+[mutated.signature.rift.kinetics.third]
+name = "Anchor Rift"
+description = "When Anti-Levitation drops you with a mace in hand, the fall becomes a Meteor Cadence dive, and landing smashes the ground around you harder the farther you fell."
+lore1 = "Most blocks of fall counted"
+
+[mutated.signature.rift.axes.third]
+name = "Tree Taglock"
+description = "Sneak-hit a log with a plain ender pearl to tag it. Throwing the pearl fells the whole tree as Timberfall does and sends the logs to your inventory."
+lore1 = "Most logs felled"
+
+[mutated.signature.rift.discovery.second]
+name = "Tagged Study"
+description = "A creature you tag with Ender Taglock shows you its Insight readout and stays outlined for you through walls."
+lore1 = "Outline time"
+
+[mutated.signature.rift.golemancy.second]
+name = "Taglock Swap"
+description = "Ender Taglock works on your own golems. Sneak-hit one with a plain ender pearl to tag it, then throw the pearl to swap places with it."
+lore1 = "Farthest golem (blocks)"
+
+[mutated.signature.rift.chronos.second]
+name = "Quick Gate"
+description = "Your Rift Gate channels finish sooner, as if Accelerate were running on them, so you spend less time standing exposed."
+lore1 = "Shorter channel"
+
+[mutated.signature.rift.agility.second]
+name = "Gate Sprint"
+description = "Start a Rift Gate channel at full Wind Up, after an unbroken sprint, and the channel and its Blindness end sooner."
+lore1 = "Shorter channel"
+lore2 = "Sprint needed first"
+
+[mutated.signature.rift.nether.first]
+name = "Shortcut Through Hell"
+description = "A Rift Gate channel you start in the Nether takes less time, and at the top level leaves no Blindness when you arrive."
+lore1 = "Nether channel length"
+lore2 = "Blindness after arrival"
+
+[mutated.signature.rift.architect.second]
+name = "Conduit Supply"
+description = "The Rift Conduit container you last closed feeds your Supply Line from anywhere in its world. When your last block runs out and nothing on you can refill it, the stack comes from that chest."
+lore1 = "Supply Line budget from home"
+
+[mutated.signature.rift.crafting.second]
+name = "Conduit Crafter"
+description = "Crafters touching the far end of a Rift Conduit craft what you send. A crafter learns its recipe the first time it crafts, then works through each delivery and sends the results back to you."
+lore1 = "Crafts per second per crafter"
+lore2 = "Crafters that work"
+
+[mutated.signature.rift.seaborne.second]
+name = "Salvage Portkey"
+description = "Sneak and left-click the water with a Reliquary Portkey to bind the sunken chest or barrel you are looking at, then open it from the surface."
+lore1 = "Bind reach in blocks"
+
+[mutated.signature.rift.golemancy.third]
+name = "Remote Cargo"
+description = "Sneak and right-click one of your golems with a Reliquary Portkey to bind it, then use the Portkey anywhere in its world to open its cargo and take what it carries."
+lore1 = "Golems bound"
+title = "Golem Cargo"
+[mutated.signature.rift.ranged.first]
+name = "Quiver Rift"
+description = "While your Void Magnet is armed it also pulls your stuck and dropped arrows to you. Drawing a bow with no arrows on you takes some from your ender chest."
+lore1 = "Arrow pull radius"
+lore2 = "Arrows from the ender chest"
+
+[mutated.signature.rift.unarmed.third]
+name = "Knuckle Stash"
+description = "Drops from mobs you kill with bare hands go straight into your ender chest, as your Void Magnet would send them."
+lore1 = "Items stashed per kill"
+
+[mutated.signature.rift.stealth.second]
+name = "Hushed Magnet"
+description = "While your Void Magnet is armed, a silent pulse reaching a little past it pulls nearby drops into your inventory without breaking Shadowmeld. From level 2, what you cannot carry goes into your ender chest."
+lore1 = "Extra pull radius"
+
+[mutated.signature.rift.discovery.third]
+name = "Ruin Magnet"
+description = "Your Void Magnet reaches farther inside the kinds of structures you have found."
+lore1 = "Extra pull radius"
+
+[mutated.signature.rift.herbalism.second]
+name = "Seed Supply"
+description = "When Seed Sower runs out of seeds in a hotbar slot, Inflated Pocket Dimension refills it from your ender chest and the sowing keeps going."
+lore1 = "Seeds per refill"
+
+[mutated.signature.rift.nether.second]
+name = "Lava Catch"
+description = "Your Void Magnet catches items about to burn in lava or fire near you and sends them to your ender chest."
+lore1 = "Catch range"
+
+[mutated.signature.rift.swords.third]
+name = "Bleeding Pull"
+description = "While your Void Magnet is armed, each pulse drags the creatures your sword has bled a step toward you."
+lore1 = "Blocks dragged per pulse"
+
+[mutated.signature.rift.taming.third]
+name = "Pet Anchor"
+description = "When Void Skin blinks you to safety, you land beside your nearest pet instead of a random safe spot."
+lore1 = "Pet range in blocks"
+
+[mutated.signature.rift.pickaxe.first]
+name = "Burrowing Pearl"
+description = "An ender pearl that lands on stone bores a plug into it and you arrive inside. The stone goes to your inventory."
+lore1 = "Plug size"
+
+[mutated.signature.rift.pickaxe.third]
+name = "Petrified Escape"
+description = "When Void Skin saves you, you also gain Stone Skin stacks for a short while."
+lore1 = "Stone Skin stacks"
+lore2 = "Stack duration"
+
+[mutated.signature.rift.architect.third]
+name = "Panic Room"
+description = "When Void Skin blinks you away from a killing hit, tinted glass walls you in where you land, giving you a few seconds to drink or eat."
+lore1 = "Box duration"
+
+[mutated.signature.rift.brewing.third]
+name = "Rebound Splash"
+description = "A splash potion you throw rebounds off walls, as Pearl Rebound does, and breaks on the next impact. Bank a splash around a corner."
+lore1 = "Wall rebounds"
+
+[mutated.signature.rift.ranged.third]
+name = "Banked Pearl"
+description = "With Ricochet Bolt learned, thrown pearls rebound more times, and each bounce keeps its speed."
+lore1 = "Extra rebounds"
+
+[mutated.signature.rift.agility.third]
+name = "Void Kip"
+description = "Escaping a killing hit through Void Skin turns your next jump into a stronger Kip-Up launch, so you can get clear of where you landed."
+lore1 = "Launch strength"
+lore2 = "Jump window"
+
+[mutated.signature.rift.hunter.second]
+name = "Trail Pearl"
+description = "A pearl thrown while one of your blood trails shows lands you at the newest point of the trail instead of where it falls."
+lore1 = "Trail range in blocks"
+
+[mutated.signature.rift.hunter.third]
+name = "Cornered Void"
+description = "A Void Skin save sets off all of your Hunter hit reactions at once."
+lore1 = "Reaction strength"
+
+[mutated.signature.rift.stealth.third]
+name = "Void Fade"
+description = "When Void Skin blinks you away from a killing hit, you land in Shadowmeld, invisible and untargeted. Striking ends it."
+lore1 = "Meld duration"
+
+[mutated.signature.rift.herbalism.third]
+name = "Chorus Escape"
+description = "Void Skin can spend chorus fruit in place of an ender pearl when you have none."
+lore1 = "Chorus fruit per save"
+
+[mutated.signature.rift.nether.third]
+name = "Molten Rebound"
+description = "An ender pearl that lands in lava bounces off it instead of being lost. Once its bounces are spent, you land on the nearest solid block."
+lore1 = "Lava bounces per pearl"
+
+[mutated.signature.rift.swords.second]
+name = "Parting Cut"
+description = "Void Skin's escape blink leaves an after image where you stood, and it cuts the attacker once with your sword."
+lore1 = "Sword damage dealt"

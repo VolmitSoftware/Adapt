@@ -1,0 +1,191 @@
+package art.arcane.adapt.content.mutation.pairs.chronos;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.Minions;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.TaskHandle;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.value.Box;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Chronos leading Blocking, third ability: a field thrown with a shield in the off hand also raises a small bubble on
+ * the shield that walks with you, carrying the shots it stopped. The thrown bubble itself cannot move.
+ */
+public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
+  private static final int PULSE_TICKS = 2;
+  private static final int SLOWNESS = 4;
+  private static final int JUMP_LOCK = -6;
+  private static final double SHIELD_REACH = 0.8D;
+
+  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this);
+  private final Map<UUID, Carry> carries = new ConcurrentHashMap<>();
+
+  public ShieldBubble(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("glass"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(byLevel(getConfig().followTicksByLevel, level) * 50D, 1), 1);
+    statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 1), 2);
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
+  public void landing(ProjectileHitEvent e) {
+    fields.landing(e);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void landed(ProjectileHitEvent e) {
+    StasisKit.Field field = fields.landed(e);
+    PlayerRef owner = field == null ? null : AdaptApi.platform().host().player(field.owner());
+    if (owner != null && ItemKinds.isShield(owner.inventory().offHand())) {
+      fire(owner, null, owner.location(), false, field);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    fields.endAll(e.player().uuid());
+    Carry carry = carries.remove(e.player().uuid());
+    if (carry != null) {
+      carry.stop();
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    int followTicks = byLevel(getConfig().followTicksByLevel, use.level());
+    Carry carry = new Carry(player, byLevel(getConfig().radiusByLevel, use.level()), followTicks);
+    Carry previous = carries.put(player.uuid(), carry);
+    if (previous != null) {
+      previous.stop();
+    }
+    carry.task = AdaptApi.scheduler().repeatEntity(player, carry::pulse, 1L, PULSE_TICKS, carry::stop);
+    return Outcome.lasting(player, followTicks);
+  }
+
+  /** The shield bubble's middle: just in front of the player's chest. */
+  static Loc shieldCenter(PlayerRef player) {
+    Loc at = player.location();
+    Vec3 facing = Vec3.fromRotation(at.yaw(), 0F).multiply(SHIELD_REACH);
+    return at.add(facing.x(), 1D, facing.z());
+  }
+
+  private final class Carry {
+    private final PlayerRef player;
+    private final double radius;
+    private final Map<UUID, Held> held = new ConcurrentHashMap<>();
+    private int ticksLeft;
+    private Loc last;
+    private volatile TaskHandle task;
+
+    private Carry(PlayerRef player, double radius, int ticks) {
+      this.player = player;
+      this.radius = radius;
+      this.ticksLeft = ticks;
+      this.last = shieldCenter(player);
+    }
+
+    private void pulse() {
+      ticksLeft -= PULSE_TICKS;
+      if (ticksLeft < 0 || !player.isOnline() || player.isDead()) {
+        stop();
+        return;
+      }
+      Loc center = shieldCenter(player);
+      Vec3 moved = center.sameWorld(last) ? center.position().subtract(last.position()) : Vec3.ZERO;
+      last = center;
+      for (Held shot : held.values()) {
+        ProjectileRef projectile = shot.projectile();
+        if (!projectile.isValid() || projectile.isDead()) {
+          held.remove(projectile.uuid());
+          continue;
+        }
+        if (moved.lengthSquared() > 0D) {
+          projectile.teleport(projectile.location().add(moved), TeleportCause.PLUGIN);
+        }
+        projectile.setVelocity(Vec3.ZERO);
+      }
+      catchAround(center);
+      fx(center, FxPriority.TRAIL, FxKind.AESTHETIC, player).ring(Particles.END_ROD, radius, 8, 0D);
+    }
+
+    private void catchAround(Loc center) {
+      double reach = radius * radius;
+      for (EntityRef entity : center.world().entitiesIn(Box.around(center.position(), radius, radius, radius),
+          (EntityRef candidate) -> candidate instanceof ProjectileRef || candidate instanceof LivingRef)) {
+        if (entity.location().distanceSquared(center) > reach || entity.uuid().equals(player.uuid())) {
+          continue;
+        }
+        if (entity instanceof ProjectileRef projectile) {
+          if (held.size() < StasisKit.MAX_PINNED && !held.containsKey(projectile.uuid())
+              && !player.uuid().equals(projectile.shooterId())) {
+            held.put(projectile.uuid(), new Held(projectile, projectile.velocity(), projectile.hasGravity()));
+            projectile.setGravity(false);
+            projectile.setVelocity(Vec3.ZERO);
+          }
+        } else if (entity instanceof LivingRef living && !(living instanceof PlayerRef)
+            && !isProtectedFriendlyOwned(player.uuid(), living) && !Minions.isMinion(living)
+            && canPVE(player, living.location())) {
+          ChronosStasisField.applyStasis(ShieldBubble.this, living, SLOWNESS, JUMP_LOCK, PULSE_TICKS * 3);
+        }
+      }
+    }
+
+    private void stop() {
+      TaskHandle running = task;
+      if (running != null) {
+        running.cancel();
+      }
+      carries.remove(player.uuid(), this);
+      for (Held shot : held.values()) {
+        ProjectileRef projectile = shot.projectile();
+        if (projectile.isValid() && !projectile.isDead()) {
+          projectile.setGravity(shot.gravity());
+          projectile.setVelocity(shot.velocity());
+        }
+      }
+      held.clear();
+    }
+  }
+
+  private record Held(ProjectileRef projectile, Vec3 velocity, boolean gravity) {
+  }
+
+  @ConfigDescription("A field thrown with a shield in your off hand also raises a bubble on the shield that follows you.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Ticks the shield bubble follows you at levels 1, 2 and 3.", impact = "Higher values carry a frozen volley farther.")
+    int[] followTicksByLevel = {40, 60, 80};
+    @ConfigDoc(value = "Shield bubble radius in blocks at levels 1, 2 and 3.", impact = "Higher values stop more shots.")
+    double[] radiusByLevel = {2D, 2.5D, 3D};
+  }
+}

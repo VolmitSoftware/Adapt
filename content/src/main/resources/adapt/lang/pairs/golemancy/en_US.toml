@@ -1,0 +1,362 @@
+# Abilities of the mutations golemancy leads: [mutated.signature.golemancy.<partner>.<first|second|third>]
+
+[mutated.signature.golemancy.tragoul.second]
+name = "Bone Shift"
+description = "When one of your golems falls, a skeletal servant climbs out of the wreck and takes over its shift, fighting there for a while. It counts toward your servant cap."
+lore1 = "Servant fights for"
+
+[mutated.signature.golemancy.tragoul.third]
+name = "Painful Guard"
+description = "A mob that hits one of your Guardian golems loses health, and the golem heals for what it lost."
+lore1 = "Health drained per hit"
+
+[mutated.signature.golemancy.hunter.third]
+name = "Giant Killers"
+description = "Your golems deal part of your Big Game Hunter bonus against ravagers, wardens, iron golems and other big game."
+lore1 = "Of your Big Game Hunter bonus"
+
+[mutated.signature.golemancy.kinetics.second]
+name = "Ground Pound"
+description = "Your iron golems' punches throw what they hit, and the pack around it, away from you."
+lore1 = "Blocks thrown"
+lore2 = "Wait per golem"
+
+[mutated.signature.golemancy.swords.first]
+name = "Drilled Skeletons"
+description = "Bone golems that hold a sword fight with your sword skills: Bloody Blade bleeds, Poisoned Blade poisons and Hamstring slows."
+lore1 = "Of your sword levels"
+
+[mutated.signature.golemancy.swords.second]
+name = "Golem Riposte"
+description = "When a Guardian golem near you takes a hit, your Riposte Window opens on the attacker as if you had blocked it."
+lore1 = "Guardian reach in blocks"
+
+[mutated.signature.golemancy.excavation.second]
+name = "Golem Stomp"
+description = "When your iron golems slam a mob, the ground heaves like an Earth Mover: the mob is thrown up and slowed."
+lore1 = "Slowed for"
+lore2 = "Wait per golem"
+
+[mutated.signature.golemancy.axes.second]
+name = "Golem Cleave"
+description = "Iron golem punches leave Sunder on what they hit and, with your Cleave, sweep through a share of your Cleave cone."
+lore1 = "Most Sunder stacks"
+lore2 = "Of your Cleave cone"
+
+[mutated.signature.golemancy.unarmed.first]
+name = "Brawler Frame"
+description = "Your iron golems build a combo of their own punches, and the last punch of a run hurls the target as Grapple does."
+lore1 = "Punches per hurl"
+
+[mutated.signature.golemancy.unarmed.third]
+name = "Opening Bell"
+description = "When your iron golem takes a hit beside you, your next bare hand hit lands as a Sucker Punch without the sprint."
+lore1 = "Time to land the punch"
+
+[mutated.signature.golemancy.ranged.second]
+name = "Pinning Snow"
+description = "Your frost golems' snowballs carry your Pinning Shot slow."
+lore1 = "Of your Pinning Shot"
+
+[mutated.signature.golemancy.ranged.third]
+name = "Returned Fire"
+description = "An arrow a Guardian golem takes for you is thrown back into the shooter."
+lore1 = "Of the arrow's damage"
+
+[mutated.signature.golemancy.stealth.second]
+name = "Smoking Frame"
+description = "A golem that takes a heavy hit puffs out a smoke cloud. Mobs around it go blind, and you are hidden if you stand close."
+lore1 = "Cloud lasts"
+lore2 = "Wait per golem"
+
+[mutated.signature.golemancy.agility.second]
+name = "Sidestep Frames"
+description = "Your golems that follow you or stand guard can slide aside from arrows and tridents, turning toward the shooter."
+lore1 = "Dodge chance"
+lore2 = "Wait per golem"
+
+[mutated.signature.golemancy.blocking.first]
+name = "Shieldbearing Golems"
+description = "A Guardian golem with a shield in its home chest catches shots aimed at you near it and sends them back at the shooter, as Mirror Block does. Each one wears the shield."
+lore1 = "Guardian reach in blocks"
+lore2 = "Shots returned"
+
+[mutated.signature.golemancy.blocking.second]
+name = "Formation Wall"
+description = "Golems following you cut the damage of shots that pass them on the way to you, as Shield Wall does for players behind a shield."
+lore1 = "Less shot damage"
+
+[mutated.signature.golemancy.blocking.third]
+name = "Bastion Rally"
+description = "While you hold Bastion Stance, your golems nearby heal as they would at home and take less knockback."
+lore1 = "Rally reach in blocks"
+lore2 = "Less knockback"
+
+[mutated.signature.golemancy.nether.third]
+name = "Ghast Guard"
+description = "Guardian golems near you knock ghast fireballs back toward the ghast before they reach you."
+lore1 = "Guardian reach in blocks"
+lore2 = "Wait per golem"
+
+[mutated.signature.golemancy.unarmed.second]
+name = "Golem Clap"
+description = "When three or more hostiles close in on you, a Guardian golem near you claps them back, as Shockwave Clap does."
+lore1 = "Hostiles that start a clap"
+
+[mutated.signature.golemancy.hunter.first]
+name = "Trail Golems"
+description = "A mob you wound into a Blood Trail is chased by your Guardian golems nearby until the trail ends or the mob dies."
+lore1 = "Guardian reach in blocks"
+lore2 = "Guardians sent"
+
+[mutated.signature.golemancy.brewing.second]
+name = "Medic Golem"
+description = "A Guardian golem with splash potions in its home chest throws healing at you when you drop low and harmful brews at what it is fighting."
+lore1 = "Throw range in blocks"
+
+[mutated.signature.golemancy.chronos.third]
+name = "Golem Collateral"
+description = "While one of your golems is close, part of the debt Borrowed Time holds back is paid from its health instead of yours."
+lore1 = "Of the debt paid by the golem"
+lore2 = "Golem health always kept"
+
+[mutated.signature.golemancy.taming.second]
+name = "Pet Warden"
+description = "Guardian golems watch over your pets too. A mob that hurts one of your pets near a Guardian becomes that golem's target."
+lore1 = "Guardian reach in blocks"
+
+[mutated.signature.golemancy.taming.third]
+name = "Stasis Kennel"
+description = "Right-click one of your pets with the Artificer's Crook to hold it in stasis where it stands, as Stasis holds a golem. It cannot move, be hurt or wander off until you wake it the same way."
+lore1 = "Pets held at once"
+
+[mutated.signature.golemancy.stealth.first]
+name = "Silent Sentry"
+description = "Guardian golems stay invisible and silent until a mob targets you. Then one appears behind it, and its first hit lands with part of your Assassinate."
+lore1 = "Of the ambush bonus"
+lore2 = "Wait per golem"
+
+[mutated.signature.golemancy.stealth.third]
+name = "Shared Shadow"
+description = "While you are Shadowmelded, golems that follow you are hidden too, and mobs do not target them."
+lore1 = "Golems hidden"
+
+[mutated.signature.golemancy.ranged.first]
+name = "Archer Golems"
+description = "Your Guardian and iron golems shoot arrows from your inventory at hostile mobs, with your Force Shot and Arrow Piercing. Arrow Recovery sends some spent arrows back to you."
+lore1 = "Golems that shoot"
+lore2 = "Range in blocks"
+lore3 = "Time between volleys"
+
+[mutated.signature.golemancy.kinetics.first]
+name = "Golem Springboard"
+description = "Your own golem counts as a slime block for you: land on it to bounce back up with no fall damage. A mace smash from that bounce counts the arc as fall."
+lore1 = "Bounce height per fall"
+lore2 = "Of the arc counted"
+
+[mutated.signature.golemancy.seaborne.third]
+name = "Brine Golems"
+description = "Your golems standing in water or rain heal as Brine Skin heals you and take less damage. Frost golems are left out."
+lore1 = "Regeneration level"
+lore2 = "Less damage while wet"
+
+[mutated.signature.golemancy.herbalism.third]
+name = "Mossy Frame"
+description = "Your golems standing on grass or moss draw from the ground and slowly heal, as Rooted Footing roots you."
+lore1 = "Health every five seconds"
+
+[mutated.signature.golemancy.axes.third]
+name = "Timber Mending"
+description = "Your golems mend a little for every log you break with an axe near them. Chopping beside a hurt golem patches it up."
+lore1 = "Health per log"
+
+[mutated.signature.golemancy.discovery.third]
+name = "Stoneset Golems"
+description = "Golems standing among stone and deepslate gain World Armor from the blocks around them, as you do."
+lore1 = "Of your World Armor"
+
+[mutated.signature.golemancy.excavation.third]
+name = "Sinkhole Retreat"
+description = "A golem of yours that drops low on health on soft ground burrows in, heals there safely, then climbs back out."
+lore1 = "Time buried"
+lore2 = "Health healed each second"
+
+[mutated.signature.golemancy.agility.third]
+name = "Climbing Frames"
+description = "Your golems climb ladders, vines and scaffolding at Ladder Slide's speed and step down short drops without harm."
+lore1 = "Safe drop in blocks"
+lore2 = "Of your climbing speed"
+
+[mutated.signature.golemancy.agility.first]
+name = "Running Frames"
+description = "Golems following you match part of your sprint speed and hop fences and one block walls, so they keep up on a run. From level 2, frost golems lay snow as they go."
+lore1 = "Of your sprint speed"
+
+[mutated.signature.golemancy.pickaxe.third]
+name = "Tempered Frames"
+description = "Breaker golems harden as they mine, gaining Stone Skin stacks and the Resistance that comes with them while they keep working."
+lore1 = "Most stacks per golem"
+
+[mutated.signature.golemancy.chronos.first]
+name = "Tick Keeper"
+description = "Your golems at work carry a small Accelerate aura: crops, furnaces, smokers and brewing stands near a working golem advance as if you stood there."
+lore1 = "Aura radius in blocks"
+lore2 = "Of the full rate"
+
+[mutated.signature.golemancy.herbalism.first]
+name = "Green Hands"
+description = "Your Harvester golems carry your Growth Aura while they work. From level 2, spare seeds in their home chest are composted into bone meal."
+lore1 = "Of your Growth Aura"
+
+[mutated.signature.golemancy.rift.third]
+name = "Magnet Gatherers"
+description = "Gatherer golems pull nearby drops to them on a pulse, as Void Magnet pulls drops to you."
+lore1 = "Pull radius in blocks"
+
+[mutated.signature.golemancy.discovery.first]
+name = "Scout Golem"
+description = "A golem following you outlines chests and spawners all around itself, as Keen Eye does. At level 3 it waits at the first chest it finds until you catch up."
+lore1 = "Search radius in blocks"
+
+[mutated.signature.golemancy.kinetics.third]
+name = "Pocket Rider"
+description = "In Mass Shift's Pocket form you can ride your copper golem. It keeps working and moves faster with you aboard."
+lore1 = "Extra golem speed"
+
+[mutated.signature.golemancy.excavation.first]
+name = "Digger Golem"
+description = "A Breaker golem with a shovel in its home chest digs the soft ground around each block it breaks, as Tunneler spreads, and rolls Treasure Hunter finds on sand and gravel."
+lore1 = "Soft blocks dug per break"
+lore2 = "Of your Treasure Hunter chance"
+
+[mutated.signature.golemancy.pickaxe.first]
+name = "Miner's Core"
+description = "A Breaker golem with a pickaxe in its home chest vein-mines connected ore. From level 2 it smelts iron, gold and copper, and at level 3 its pickaxe never drops below 1 durability."
+lore1 = "Most ore per vein"
+
+[mutated.signature.golemancy.pickaxe.second]
+name = "Golem Survey"
+description = "When a Breaker golem finishes a break, it runs a Quarry Sense scan from where it stands and the ore it finds glows for you."
+lore1 = "Scan radius in blocks"
+lore2 = "Glow lasts"
+lore3 = "Wait per golem"
+
+[mutated.signature.golemancy.nether.second]
+name = "Basalt Breakers"
+description = "Your Breaker golems break basalt, blackstone and netherrack faster in the Nether."
+lore1 = "Faster breaks in the Nether"
+
+[mutated.signature.golemancy.discovery.second]
+name = "Dig Site Golem"
+description = "A Breaker golem with a brush in its home chest works the suspicious sand and gravel near it, rolling your Archaeologist bonus once for each one. The block is left for you to brush."
+lore1 = "Of your Archaeologist chance"
+
+[mutated.signature.golemancy.axes.first]
+name = "Woodsman Golem"
+description = "Lumber golems fell the whole tree at once, as Wood-Miner does. From level 2 they clear the crown as Leaf-Miner does, and at level 3 they throw their axe at hostile mobs between jobs."
+lore1 = "Most logs per felling"
+
+[mutated.signature.golemancy.herbalism.second]
+name = "Sowing Golems"
+description = "Harvester golems use Seed Sower: they plant empty farmland near their work with seeds from their home chest."
+lore1 = "Tiles planted per task"
+
+[mutated.signature.golemancy.seaborne.first]
+name = "Fortune Anglers"
+description = "Angler golems roll Fisher's Fantasy on their catches at part of your chance, and with Fish Whisperer fish come to their bobbers sooner."
+lore1 = "Of your Fisher's Fantasy"
+lore2 = "Shorter wait for a bite"
+
+[mutated.signature.golemancy.seaborne.second]
+name = "Swimming Gatherers"
+description = "Gatherer golems wade out for drops floating in water or sunk on the bottom near them, moving as Dolphin's Grace moves you."
+lore1 = "Reach into water in blocks"
+
+[mutated.signature.golemancy.hunter.second]
+name = "Clean Cull"
+description = "Animals your Rancher golems cull count as clean Trophy Skinner kills, so a pen pays out trophies and the odd head."
+lore1 = "Of your Trophy Skinner chance"
+
+[mutated.signature.golemancy.crafting.second]
+name = "Scrapper Golem"
+description = "A Gatherer golem with shears in its home chest takes apart damaged tools and armor it picks up, as Deconstruction does, and delivers the materials home."
+lore1 = "Items a minute"
+lore2 = "Of the materials back"
+
+[mutated.signature.golemancy.nether.first]
+name = "Golem Barterer"
+description = "A golem with gold ingots in its home chest tosses one to a piglin near it now and then, as if you had thrown it, so Piglin Broker credits you."
+lore1 = "Wait between tosses"
+lore2 = "Piglins at a time"
+
+[mutated.signature.golemancy.architect.second]
+name = "Demolition Golem"
+description = "Sneak and right click your Breaker golem with an empty hand to have it take down your build around it, as Mason's Eraser does. It removes only blocks you placed and carries them home."
+lore1 = "Reach in blocks"
+lore2 = "Blocks a second"
+
+[mutated.signature.golemancy.crafting.first]
+name = "Bench Golem"
+description = "A Sorter golem working beside a crafting table runs Compactor on its home chest: full stacks of a supported item become blocks."
+lore1 = "Stacks compacted per job"
+
+[mutated.signature.golemancy.crafting.third]
+name = "Tinkered Repairs"
+description = "Golem Mending heals more when the ingot or block you mend with was crafted by you. What you craft carries your stamp."
+lore1 = "Heal multiplier"
+
+[mutated.signature.golemancy.brewing.first]
+name = "Alchemist Golem"
+description = "A Sorter golem beside a brewing stand keeps it running from its home chest: it adds blaze powder, water bottles and nether wart, and carries finished potions home."
+lore1 = "Stands per golem"
+
+[mutated.signature.golemancy.brewing.third]
+name = "Brewed Rune"
+description = "Sneak and give one of your golems a potion to brew it into the golem. The golem keeps that effect while it is near you."
+lore1 = "Brews per golem"
+lore2 = "Effect level"
+
+[mutated.signature.golemancy.enchanting.first]
+name = "Essence Shelves"
+description = "A Gatherer golem holding essence near your enchanting table counts as bookshelves."
+lore1 = "Essence levels per power"
+lore2 = "Most table power"
+
+[mutated.signature.golemancy.enchanting.second]
+name = "Bookbound Runes"
+description = "Sneak and use a golem rune with an enchanted book in your off hand. The book is used up and the rune comes out a tier higher."
+lore1 = "Tiers gained"
+lore2 = "Lowest book level"
+
+[mutated.signature.golemancy.enchanting.third]
+name = "Orb Collector"
+description = "Gatherer golems pick up experience orbs too and hand the experience to you when you come near."
+lore1 = "Orb reach in blocks"
+lore2 = "Most experience held"
+
+[mutated.signature.golemancy.chronos.second]
+name = "Dormant Hours"
+description = "Each Dormant Golem you carry banks the time it sleeps into the Time in a Bottle you carry."
+lore1 = "Banked per hour asleep"
+lore2 = "Most time banked"
+
+[mutated.signature.golemancy.rift.first]
+name = "Void Deposit"
+description = "A golem whose home chest is an ender chest delivers what it carries into your own ender chest."
+lore1 = "Golems that deliver"
+
+[mutated.signature.golemancy.rift.second]
+name = "Pocket Stasis"
+description = "A golem you pack with Stasis goes straight into your ender chest. Take its Dormant Golem out anywhere and wake it there."
+lore1 = "Golems held in the ender chest"
+
+[mutated.signature.golemancy.swords.third]
+name = "Golem Whetstone"
+description = "Copper golems at home with a grindstone in reach sharpen swords in their home chest, as Whetstone Ritual does, so your spare blades are ready when you pick them up."
+lore1 = "Stays sharp for"
+lore2 = "Time per sword"
+
+[mutated.signature.golemancy.architect.third]
+name = "Runner Golem"
+description = "When the stack in your hand runs out while you build, a nearby Gatherer golem brings a matching stack from its home chest."
+lore1 = "Gatherer reach in blocks"

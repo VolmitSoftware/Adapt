@@ -51,7 +51,7 @@ import art.arcane.adapt.platform.value.Loc;
 
 public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config> {
   public static final Id ID = Id.adapt("unarmed/combo_chain");
-  private final UnarmedCombo combo = new UnarmedCombo(this, playerState());
+  public final UnarmedCombo combo = new UnarmedCombo(this, playerState());
 
   public UnarmedComboChain() {
     super(ID);
@@ -134,7 +134,7 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
     combo.missed(p, getConfig().missResetGraceMillis, System.currentTimeMillis());
   }
 
-  private int getMaxStacks(int level) {
+  public int getMaxStacks(int level) {
     return Math.max(1, (int) Math.round(getConfig().maxStacksBase + (getLevelPercent(level) * getConfig().maxStacksFactor)));
   }
 
@@ -142,7 +142,7 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
     return getConfig().damagePerStackBase + (getLevelPercent(level) * getConfig().damagePerStackFactor);
   }
 
-  private long getComboWindowMillis(int level) {
+  public long getComboWindowMillis(int level) {
     return Math.max(250, (long) Math.round(getConfig().comboWindowMillisBase + (getLevelPercent(level) * getConfig().comboWindowMillisFactor)));
   }
 

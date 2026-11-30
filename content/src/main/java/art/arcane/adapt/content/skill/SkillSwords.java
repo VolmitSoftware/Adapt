@@ -32,7 +32,6 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -50,12 +49,7 @@ import art.arcane.adapt.content.adaptation.sword.SwordsMachete;
 import art.arcane.adapt.content.adaptation.sword.SwordsPoisonedBlade;
 import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
 import art.arcane.adapt.content.adaptation.sword.SwordsWhetstoneRitual;
-import art.arcane.adapt.content.adaptation.sword.blocks.SwordsBoon;
-import art.arcane.adapt.content.adaptation.sword.blocks.SwordsFightStrike;
 import art.arcane.adapt.content.adaptation.sword.blocks.SwordsFuel;
-import art.arcane.adapt.content.adaptation.sword.blocks.SwordsState;
-import art.arcane.adapt.content.adaptation.sword.blocks.SwordsTrigger;
-import art.arcane.adapt.content.adaptation.sword.blocks.SwordsWorkStrike;
 import art.arcane.adapt.content.adaptation.sword.upgraded.DuelistsVerdict;
 import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
 import art.arcane.adapt.content.adaptation.sword.upgraded.Witherblade;
@@ -103,11 +97,7 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
     registerAdaptation(SwordsHeirloomEdge.ID, SwordsHeirloomEdge::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.swords"), Text.key("adapt.mutated.adjective.swords"))
-        .trigger(TriggerKind.FIGHT, SwordsTrigger::new)
-        .strikes(SwordsFightStrike::new, SwordsWorkStrike::new)
-        .boon(SwordsBoon::new)
         .fuel(SwordsFuel::new)
-        .state(SwordsState::new)
         .upgrade(Witherblade.ID, Witherblade::new, List.of(SwordsPoisonedBlade.ID, SwordsBloodyBlade.ID), Set.of())
         .toolUpgrade(TempestFlow.ID, TempestFlow::new, List.of(SwordsBladeFlow.ID, SwordsCrimsonCyclone.ID), Set.of())
         .upgrade(DuelistsVerdict.ID, DuelistsVerdict::new, List.of(SwordsDuelistsFocus.ID, SwordsExecutionersEdge.ID), Set.of())
@@ -253,7 +243,7 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
       ItemRef hand = p.inventory().mainHand();
       if (ItemKinds.isSword(hand)) {
         addStat(p, "sword.kills", 1);
-        if (!e.platformCancelled() && checkValidEntity(e.entity()) && MobOrigin.paysKillReward(p, e.entity())) {
+        if (!e.platformCancelled() && checkValidEntity(e.entity()) && MobOrigin.paysKillReward(this, p, e.entity())) {
           kill.award(p, e.entity().location(), getConfig().killXp);
         }
       }

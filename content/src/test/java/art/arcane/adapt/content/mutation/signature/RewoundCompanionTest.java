@@ -3,7 +3,7 @@ package art.arcane.adapt.content.mutation.signature;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillTaming;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.event.entity.DamageCause;
@@ -56,7 +56,7 @@ class RewoundCompanionTest {
   @Test
   void aKillingBlowRewindsThePetToItsEarlierPlaceAndHealth() {
     kit.mutate("chronos", "taming");
-    kit.learn("chronos", "taming", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "taming", AbilitySlot.FIRST, 3);
     FakeLiving wolf = wolf(-1.5D);
     FakeLiving zombie = MutationKit.zombie(platform.world(), 3.5D, 61D, 0.5D);
 
@@ -73,8 +73,8 @@ class RewoundCompanionTest {
 
   @Test
   void tamingLeadingWorksTheSameWay() {
-    kit.mutate("taming", "chronos");
-    kit.learn("taming", "chronos", Recipe.CONVERGENCE, 1);
+    kit.mutate("chronos", "taming");
+    kit.learn("chronos", "taming", AbilitySlot.FIRST, 1);
     FakeLiving wolf = wolf(-1.5D);
     wolf.setHealth(5D);
 
@@ -85,7 +85,7 @@ class RewoundCompanionTest {
   @Test
   void eachPetRewindsOncePerCooldownWhileOthersStillCan() {
     kit.mutate("chronos", "taming");
-    kit.learn("chronos", "taming", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "taming", AbilitySlot.FIRST, 3);
     FakeLiving first = wolf(-1.5D);
     FakeLiving second = wolf(-3.5D);
 
@@ -100,7 +100,7 @@ class RewoundCompanionTest {
     assertThat(fall(wolf, 40D).isCancelled()).isFalse();
 
     kit.mutate("chronos", "taming");
-    kit.learn("chronos", "taming", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "taming", AbilitySlot.FIRST, 3);
     FakeLiving stray = wolf(-2.5D);
     stray.setTameOwner(UUID.randomUUID());
 
@@ -110,7 +110,7 @@ class RewoundCompanionTest {
   @Test
   void aBlowThatLeavesThePetAliveIsNotTouched() {
     kit.mutate("chronos", "taming");
-    kit.learn("chronos", "taming", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "taming", AbilitySlot.FIRST, 3);
     FakeLiving wolf = wolf(-1.5D);
 
     assertThat(fall(wolf, 4D).isCancelled()).isFalse();

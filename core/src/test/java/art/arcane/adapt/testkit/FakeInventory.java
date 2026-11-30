@@ -1,6 +1,7 @@
 package art.arcane.adapt.testkit;
 
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.InventoryRoom;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -10,14 +11,36 @@ import java.util.List;
 
 /**
  * Player inventory with vanilla slot numbering: 0-35 storage (0-8 hotbar), 36-39 armour (feet to head), 40 off hand.
- * Slot reads return the live stack, like Bukkit mirrors.
+ * A modded inventory adds storage slots from 41 on, as inventory mods that append to the player container do. Slot
+ * reads return the live stack, like Bukkit mirrors.
  */
 public final class FakeInventory implements PlayerInventoryRef {
   private static final int STORAGE = 36;
+  private static final int EQUIPMENT = 5;
   private static final int OFF_HAND = 40;
-  private final ItemRef[] slots = new ItemRef[41];
+  private final ItemRef[] slots;
+  private final InventoryRoom room = new InventoryRoom();
   private int heldSlot;
   private ItemRef cursor = FakeItem.empty();
+
+  public FakeInventory() {
+    this(0);
+  }
+
+  /** A modded inventory with {@code extraStorage} storage slots after the off hand. */
+  public FakeInventory(int extraStorage) {
+    slots = new ItemRef[STORAGE + EQUIPMENT + extraStorage];
+  }
+
+  /** Storage slots in fill order, the vanilla 36 first. */
+  public int storageSlots() {
+    return slots.length - EQUIPMENT;
+  }
+
+  /** Inventory slot of the {@code index}th storage slot. */
+  public int storageSlot(int index) {
+    return index < STORAGE ? index : index + EQUIPMENT;
+  }
 
   @Override
   public int size() {
@@ -43,15 +66,17 @@ public final class FakeInventory implements PlayerInventoryRef {
   @Override
   public List<ItemRef> addItem(ItemRef item) {
     ItemRef remaining = item.copy();
-    for (int slot = 0; slot < STORAGE && remaining.amount() > 0; slot++) {
-      ItemRef current = slots[slot];
+    int storage = storageSlots();
+    for (int index = 0; index < storage && remaining.amount() > 0; index++) {
+      ItemRef current = slots[storageSlot(index)];
       if (current != null && current.isSimilar(remaining) && current.amount() < current.maxStackSize()) {
         int moved = Math.min(remaining.amount(), current.maxStackSize() - current.amount());
         current.setAmount(current.amount() + moved);
         remaining.setAmount(remaining.amount() - moved);
       }
     }
-    for (int slot = 0; slot < STORAGE && remaining.amount() > 0; slot++) {
+    for (int index = 0; index < storage && remaining.amount() > 0; index++) {
+      int slot = storageSlot(index);
       if (slots[slot] == null) {
         int moved = Math.min(remaining.amount(), remaining.maxStackSize());
         slots[slot] = remaining.copyWithAmount(moved);
@@ -59,6 +84,21 @@ public final class FakeInventory implements PlayerInventoryRef {
       }
     }
     return remaining.amount() > 0 ? List.of(remaining) : List.of();
+  }
+
+  @Override
+  public int remainingAfterAdd(ItemRef item) {
+    if (item == null || item.isEmpty()) {
+      return 0;
+    }
+    int limit = item.maxStackSize();
+    return room.remaining(storageSlots(), item.amount(), (int index, int amount) -> {
+      ItemRef current = slots[storageSlot(index)];
+      if (current == null) {
+        return limit;
+      }
+      return current.isSimilar(item) ? limit - current.amount() : 0;
+    });
   }
 
   @Override

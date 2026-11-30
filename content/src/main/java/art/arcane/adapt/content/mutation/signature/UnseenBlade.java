@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -8,7 +10,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.stealth.blocks.StealthFightStrike;
+import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.adaptation.sword.SwordPreferences;
 import art.arcane.adapt.content.adaptation.sword.upgraded.Witherblade;
@@ -34,7 +36,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Swords leading Stealth, replacing Convergence: a sword critical hit on a creature that cannot see you stops its
+ * Swords leading Stealth, first ability: a sword critical hit on a creature that cannot see you stops its
  * healing for twice Witherblade's time and bleeds it hard; if it dies within 3 s you vanish for 2 s.
  */
 public final class UnseenBlade extends Signature<UnseenBlade.Config> {
@@ -145,7 +147,7 @@ public final class UnseenBlade extends Signature<UnseenBlade.Config> {
     int ticks = (int) Math.max(1L, getConfig().vanishMillis / 50L);
     player.addEffect(EffectInstance.of(INVISIBILITY, ticks, 0).withParticles(false).withIcon(false));
     hiddenUntil.put(player.uuid(), System.currentTimeMillis() + getConfig().vanishMillis);
-    StealthFightStrike.shakeOff(player, getConfig().huntRadius);
+    StealthSmoke.shakeOff(player, getConfig().huntRadius);
     fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
         .burst(Particles.SMOKE, 12, 0.4D)
         .ring(Particles.SQUID_INK, 0.7D, 10, 0.05D);
@@ -153,7 +155,7 @@ public final class UnseenBlade extends Signature<UnseenBlade.Config> {
 
   /** Witherblade, whose no-healing the strike borrows; null when it is missing or disabled. */
   private @Nullable Witherblade witherblade() {
-    Witherblade witherblade = PairParts.owned(Id.adapt("swords/upgrade/witherblade"), Witherblade.class);
+    Witherblade witherblade = PairAbility.owned(Id.adapt("swords/upgrade/witherblade"), Witherblade.class);
     return witherblade != null && witherblade.isEnabled() ? witherblade : null;
   }
 
@@ -163,7 +165,7 @@ public final class UnseenBlade extends Signature<UnseenBlade.Config> {
   }
 
   double bleedPerPulse(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().bleedPerPulseAtFirstLevel,
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().bleedPerPulseAtFirstLevel,
         getConfig().bleedPerPulseAtTopLevel);
   }
 

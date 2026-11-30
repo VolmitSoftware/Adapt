@@ -49,7 +49,7 @@ final class RecipesSection {
     static final long TURN_MILLIS = 1200L;
     private static final int FADE = 0xA0;
     private final SectionHeading heading = new SectionHeading("heading:recipes", ScreenText.RECIPES.text());
-    private final Shelf shelf = new Shelf();
+    private final Shelf shelf = new Shelf("recipes", "recipe");
     private List<RecipeView> shown = List.of();
 
     /** Shows {@code recipes} against the shown {@code level}, rebuilding only when the list itself changes. */
@@ -88,6 +88,8 @@ final class RecipesSection {
     static final class Shelf extends UiGroup {
         private final List<Cell> cells = new ArrayList<>();
         private final List<Frame> frames = new ArrayList<>();
+        /** What the ids of the shelf's cells, frames and diagrams start with. */
+        private final String prefix;
         private List<RecipeView> recipes = List.of();
         private List<List<RecipeView>> groups = List.of();
         private boolean whole;
@@ -95,9 +97,19 @@ final class RecipesSection {
         private int level = 1;
         private int picked = -1;
         private int rowGap = MIN_ROW_GAP;
+        private boolean named = true;
 
-        private Shelf() {
-            super("recipes");
+        Shelf(String id, String prefix) {
+            super(id);
+            this.prefix = prefix;
+        }
+
+        /** Leaves the result's name off the frames, for a page whose title already names it. */
+        void unnamed() {
+            named = false;
+            for (Frame frame : frames) {
+                frame.named = false;
+            }
         }
 
         void fill(List<RecipeView> all) {
@@ -138,20 +150,20 @@ final class RecipesSection {
             frames.clear();
             if (whole) {
                 for (int index = 0; index < recipes.size(); index++) {
-                    frames.add(new Frame("recipe-frame:" + index, "recipe:" + index));
+                    frames.add(new Frame(prefix + "-frame:" + index, prefix + ":" + index, named));
                 }
             } else {
                 for (int group = 0; group < groups.size(); group++) {
                     List<RecipeView> members = groups.get(group);
                     if (folded) {
-                        cells.add(new Cell("recipe-cell:" + cells.size(), group, members));
+                        cells.add(new Cell(prefix + "-cell:" + cells.size(), group, members));
                         continue;
                     }
                     for (RecipeView member : members) {
-                        cells.add(new Cell("recipe-cell:" + cells.size(), group, List.of(member)));
+                        cells.add(new Cell(prefix + "-cell:" + cells.size(), group, List.of(member)));
                     }
                 }
-                frames.add(new Frame("recipe-frame:detail", "recipe:detail"));
+                frames.add(new Frame(prefix + "-frame:detail", prefix + ":detail", named));
             }
             for (Cell cell : cells) {
                 add(cell);
@@ -278,7 +290,7 @@ final class RecipesSection {
             for (RecipeView recipe : recipes) {
                 tallest = Math.max(tallest, RecipeDiagram.height(recipe));
             }
-            return Frame.chrome(metrics) + tallest;
+            return Frame.chrome(metrics, named) + tallest;
         }
 
         /** The width of every frame: the grid's, or the widest recipe's when that is wider, never wider than the page. */
@@ -509,25 +521,30 @@ final class RecipesSection {
         }
     }
 
-    /** A plate the size its owner gives it, the recipe's result named across its top and the diagram centred below. */
+    /**
+     * A plate the size its owner gives it, the recipe's result named across its top unless its page names it already,
+     * and the diagram centred below.
+     */
     static final class Frame extends UiGroup {
         private final RecipeDiagram diagram;
         private int labelHeight;
+        private boolean named;
 
-        private Frame(String id, String diagramId) {
+        private Frame(String id, String diagramId, boolean named) {
             super(id);
+            this.named = named;
             diagram = add(new RecipeDiagram(diagramId));
         }
 
         /** The height a frame adds round its diagram: the padding, the label, the padding, and the padding under it. */
-        static int chrome(UiDraw metrics) {
-            return FRAME_PAD + metrics.lineHeight() + FRAME_PAD + FRAME_PAD;
+        static int chrome(UiDraw metrics, boolean named) {
+            return FRAME_PAD + (named ? metrics.lineHeight() + FRAME_PAD : 0) + FRAME_PAD;
         }
 
         /** Where the diagram may go: under the label, inside the padding. */
         private UiRect stage() {
             UiRect box = bounds();
-            int top = box.y() + FRAME_PAD + labelHeight + FRAME_PAD;
+            int top = box.y() + FRAME_PAD + (named ? labelHeight + FRAME_PAD : 0);
             return UiRect.of(box.x() + FRAME_PAD, top, box.right() - FRAME_PAD, box.bottom() - FRAME_PAD);
         }
 
@@ -563,7 +580,7 @@ final class RecipesSection {
             UiRect box = bounds();
             UiTome.soft(draw, box.x(), box.y(), box.right(), box.bottom(), UiEase.mix(theme.backdrop(), theme.text(), AdaptationTile.PLATE));
             UiTome.softEdge(draw, box.x(), box.y(), box.width(), box.height(), frameEdge());
-            if (diagram.recipe() == null) {
+            if (diagram.recipe() == null || !named) {
                 return;
             }
             String name = LegacyText.truncate(draw, diagram.label(), box.width() - 2 * FRAME_PAD);

@@ -341,7 +341,7 @@ public final class GolemHandle {
     return platform;
   }
 
-  void setCarriedEncoded(List<String> encoded) {
+  public void setCarriedEncoded(List<String> encoded) {
     state.setCarried(encoded);
     flush();
   }

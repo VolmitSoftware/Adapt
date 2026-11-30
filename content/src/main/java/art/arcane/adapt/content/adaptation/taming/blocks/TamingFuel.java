@@ -2,9 +2,8 @@ package art.arcane.adapt.content.adaptation.taming.blocks;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.content.adaptation.taming.TamePackCommand;
 import art.arcane.adapt.content.skill.SkillTaming;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -27,12 +26,12 @@ public class TamingFuel extends FuelBlock<TamingFuel.Config> {
   }
 
   @Override
-  public boolean canPay(BlockUse use) {
+  public boolean canPay(FuelUse use) {
     return fuel(use.player()) != null;
   }
 
   @Override
-  public boolean pay(BlockUse use) {
+  public boolean pay(FuelUse use) {
     PlayerRef player = use.player();
     ItemRef held = fuel(player);
     if (held == null) {
@@ -56,7 +55,7 @@ public class TamingFuel extends FuelBlock<TamingFuel.Config> {
   }
 
   @ConfigDescription("1 bone or piece of meat.")
-  public static class Config extends MutationBlock.Config {
+  public static class Config extends FuelBlock.Config {
     @ConfigDoc(value = "Bones or pieces of meat taken per use, all of one kind.", impact = "Higher values cost more.")
     int amount = 1;
   }

@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -32,7 +34,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Chronos with Ranged, replacing Convergence: a fully drawn bow shot fires again a moment later from where it left, on
+ * Ranged leading Chronos, first ability: a fully drawn bow shot fires again a moment later from where it left, on
  * the same path, without an arrow. The replay has no shooter, so it sets off no Ranged effect and pays no XP; it never
  * hurts its archer or anything the archer may not hurt, and cannot be picked up.
  */
@@ -122,7 +124,7 @@ public final class ReplayedShot extends Signature<ReplayedShot.Config> {
   }
 
   double share(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().damageShareAtFirstLevel, getConfig().damageShareAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().damageShareAtFirstLevel, getConfig().damageShareAtTopLevel);
   }
 
   private record Shot(Id type, Loc from, Vec3 velocity, double damage) {

@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -31,7 +33,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Chronos with Brewing, replacing Convergence: the clock gesture takes your beneficial potion effects off you with
+ * Chronos leading Brewing, first ability: the clock gesture takes your beneficial potion effects off you with
  * their time left, and the next gesture, or the end of the longest pause, gives them back exactly as they were.
  */
 public final class PausedPotions extends Signature<PausedPotions.Config> {
@@ -47,6 +49,11 @@ public final class PausedPotions extends Signature<PausedPotions.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(pauseMillis(level), 0), 1);
+  }
+
+  @Override
+  public long cooldownMillis(int level) {
+    return Math.max(0L, getConfig().cooldownMillis);
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -120,7 +127,7 @@ public final class PausedPotions extends Signature<PausedPotions.Config> {
   }
 
   long pauseMillis(int level) {
-    return (long) (SignatureKit.scaled(level, getMaxLevel(), getConfig().pauseSecondsAtFirstLevel,
+    return (long) (PairAbility.scaled(level, getMaxLevel(), getConfig().pauseSecondsAtFirstLevel,
         getConfig().pauseSecondsAtTopLevel) * 1000D);
   }
 
@@ -139,6 +146,8 @@ public final class PausedPotions extends Signature<PausedPotions.Config> {
 
   @ConfigDescription("Hold your beneficial potion effects aside and give them back later with the time they had left.")
   public static class Config extends Signature.Config {
+    @ConfigDoc(value = "Cooldown after the ability fires, in milliseconds.", impact = "Higher values make it fire less often.")
+    long cooldownMillis = 45_000L;
     @ConfigDoc(value = "Longest pause at level 1, in seconds.", impact = "Higher values hold effects aside longer.")
     double pauseSecondsAtFirstLevel = 20;
     @ConfigDoc(value = "Longest pause at the top level, in seconds.", impact = "Higher values hold effects aside longer.")

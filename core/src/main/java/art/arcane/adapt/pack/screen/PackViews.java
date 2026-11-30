@@ -1,6 +1,7 @@
 package art.arcane.adapt.pack.screen;
 
 import art.arcane.adapt.client.view.CatalogIndex;
+import art.arcane.adapt.client.view.GuideView;
 import art.arcane.adapt.client.view.KeptView;
 import art.arcane.adapt.client.view.MutationSpreadView;
 import art.arcane.adapt.client.view.PlayerView;
@@ -27,6 +28,9 @@ public interface PackViews {
   List<RecipeView> recipes(PlayerRef viewer, String adaptationId);
 
   XpGuideView guide(PlayerRef viewer, String skillId);
+
+  /** {@code skillId}'s guide in the viewer's language, every page of it, or null when the skill has none. */
+  GuideView skillGuide(PlayerRef viewer, String skillId);
 
   List<KeptView> kept(PlayerRef viewer);
 

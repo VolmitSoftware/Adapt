@@ -1,0 +1,79 @@
+package art.arcane.adapt.content.mutation.pairs.herbalism;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+
+/**
+ * Herbalism leading Crafting, second ability: food you crafted yourself feeds you more when you eat it. Each craft adds
+ * to a per-player tally that eating spends.
+ */
+public final class HandBakedMeals extends PairAbility<HandBakedMeals.Config> {
+  private final HerbalismG1Parts.Tally tally = new HerbalismG1Parts.Tally();
+
+  public HandBakedMeals(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("pumpkin_pie"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, "+" + byLevel(getConfig().bonusByLevel, level), 1);
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ItemCraftedEvent e) {
+    PlayerRef player = e.player();
+    ItemRef crafted = e.crafted();
+    if (crafted == null || crafted.isEmpty() || getActiveLevel(player) <= 0
+        || !(HerbalismHungryHippo.isFood(crafted.type()) || AdaptApi.platform().host().items().isEdible(crafted.type()))) {
+      return;
+    }
+    tally.add(player, crafted.type(), crafted.amount());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerItemConsumeEvent e) {
+    PlayerRef player = e.player();
+    Id food = e.item().type();
+    if (getActiveLevel(player) > 0 && tally.of(player, food) > 0) {
+      fire(player, null, player.location(), false, e);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerItemConsumeEvent e = context(PlayerItemConsumeEvent.class);
+    if (e == null) {
+      return Outcome.MISSED;
+    }
+    PlayerRef player = use.player();
+    tally.add(player, e.item().type(), -1);
+    HerbalismHungryHippo.feed(player, byLevel(getConfig().bonusByLevel, use.level()));
+    HerbalismHungryHippo.mealFx(this, player, e.item().type(), use.level());
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("Food you crafted yourself feeds you more.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Extra food and saturation each meal gives at levels 1, 2 and 3.", impact = "Higher values make your cooking more filling.")
+    int[] bonusByLevel = {1, 2, 3};
+  }
+}

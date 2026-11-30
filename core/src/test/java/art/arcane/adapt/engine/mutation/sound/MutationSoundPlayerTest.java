@@ -92,15 +92,6 @@ class MutationSoundPlayerTest {
   }
 
   @Test
-  void aConvergenceStrikesBothFightCuesOverTheSharedHit() {
-    player.convergence(PLAYER, ADAPTATION, LEAD, PARTNER, stage);
-
-    assertThat(stage.played).extracting(Played::sound)
-        .containsExactly(LEAD.fight(), PARTNER.fight(), MutationSoundPlayer.CONVERGENCE_HIT);
-    assertThat(stage.played).extracting(Played::atMillis).containsOnly(0L);
-  }
-
-  @Test
   void aLingeringTickRunsUntilStoppedThenPlaysOneTail() {
     LingeringSound lingering = player.linger(PARTNER, stage);
     stage.advance(3 * MutationSoundPlayer.TICK_INTERVAL_MILLIS);

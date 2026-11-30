@@ -144,7 +144,7 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
     }
   }
 
-  private double getBonusDamage(int level) {
+  public double getBonusDamage(int level) {
     return getConfig().bonusDamageBase + (getLevelPercent(level) * getConfig().bonusDamageFactor);
   }
 

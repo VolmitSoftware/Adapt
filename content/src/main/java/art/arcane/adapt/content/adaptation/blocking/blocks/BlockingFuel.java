@@ -2,9 +2,8 @@ package art.arcane.adapt.content.adaptation.blocking.blocks;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,7 +19,7 @@ public class BlockingFuel extends FuelBlock<BlockingFuel.Config> {
   }
 
   @Override
-  public boolean canPay(BlockUse use) {
+  public boolean canPay(FuelUse use) {
     PlayerRef player = use.player();
     ItemRef shield = BlockingShields.preferred(player);
     return BlockingShields.held(this, player) && BlockingShields.SHIELD.equals(shield.type())
@@ -28,7 +27,7 @@ public class BlockingFuel extends FuelBlock<BlockingFuel.Config> {
   }
 
   @Override
-  public boolean pay(BlockUse use) {
+  public boolean pay(FuelUse use) {
     PlayerRef player = use.player();
     int durability = getConfig().durability;
     return use.payer().payDurabilityCost(player, "fuel", durability, () -> {
@@ -38,7 +37,7 @@ public class BlockingFuel extends FuelBlock<BlockingFuel.Config> {
   }
 
   @ConfigDescription("10 shield durability.")
-  public static class Config extends MutationBlock.Config {
+  public static class Config extends FuelBlock.Config {
     @ConfigDoc(value = "Durability taken from the shield.", impact = "Higher values wear the shield faster.")
     int durability = 10;
   }

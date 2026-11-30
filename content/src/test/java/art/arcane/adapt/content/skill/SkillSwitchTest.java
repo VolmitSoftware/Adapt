@@ -3,8 +3,7 @@ package art.arcane.adapt.content.skill;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
-import art.arcane.adapt.api.mutation.MutationBlock;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.FuelBlock;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -24,6 +23,7 @@ import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -97,6 +97,8 @@ class SkillSwitchTest {
         AdaptPlayer profile = adapt.join(player);
         MutatedSkill mutated = mutate(profile, lead, partner);
         assertSwitchGovernsPage(mutated, profile, player, learnMutatedPage(profile, mutated));
+        adapt.post(new PlayerQuitEvent(player));
+        platform.host().quit(player);
         mutations++;
       }
     }
@@ -208,7 +210,7 @@ class SkillSwitchTest {
   private static List<Adaptation<?>> learnMutatedPage(AdaptPlayer profile, MutatedSkill mutated) {
     List<Adaptation<?>> page = new ArrayList<>();
     for (Adaptation<?> adaptation : SkillHost.of(mutated).adaptations()) {
-      if (!adaptation.isEnabled() || adaptation instanceof MutationBlock<?> || adaptation instanceof Signature<?>) {
+      if (!adaptation.isEnabled() || adaptation instanceof FuelBlock<?> || adaptation instanceof Signature<?>) {
         continue;
       }
       PlayerSkillLine line = profile.getData().getSkillLine(mutated.lineKey());

@@ -103,11 +103,11 @@ public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
     xp(attacker, getConfig().xpPerStack);
   }
 
-  private double getShredPerStack(int level) {
+  public double getShredPerStack(int level) {
     return getConfig().shredPerStackBase + (getLevelPercent(level) * getConfig().shredPerStackFactor);
   }
 
-  private int getMaxStacks(int level) {
+  public int getMaxStacks(int level) {
     return Math.max(1, getConfig().maxStacksBase + (int) Math.round(getLevelPercent(level) * getConfig().maxStacksFactor));
   }
 

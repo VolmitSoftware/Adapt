@@ -2,7 +2,7 @@ package art.arcane.adapt.content.mutation.signature;
 
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -36,7 +36,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/** Stealth and Rift, either leading, replace Convergence with Void Step. */
+/** Stealth and Rift, either leading, fill the first ability slot with Void Step. */
 class VoidStepTest {
   @TempDir
   Path data;
@@ -69,10 +69,10 @@ class VoidStepTest {
   @Test
   void aBlinkThenAnEmptyHandedClickStepsBehindTheTargetWithEitherLead() {
     kit.mutate("stealth", "rift");
-    kit.learn("stealth", "rift", Recipe.CONVERGENCE, 1);
+    kit.learn("stealth", "rift", AbilitySlot.FIRST, 1);
     decoy(1);
-    assertThat(kit.adaptation("stealth", "rift", Recipe.CONVERGENCE).getSignature()).isInstanceOf(VoidStep.class);
-    assertThat(kit.mutated("rift", "stealth").getMutationAdaptation(Recipe.CONVERGENCE).getSignature())
+    assertThat(kit.adaptation("stealth", "rift", AbilitySlot.FIRST).getSignature()).isInstanceOf(VoidStep.class);
+    assertThat(kit.mutated("stealth", "rift").getMutationAdaptation(AbilitySlot.FIRST).getSignature())
         .isInstanceOf(VoidStep.class);
 
     blink();
@@ -84,8 +84,8 @@ class VoidStepTest {
 
   @Test
   void riftLeadingStealthStepsToo() {
-    kit.mutate("rift", "stealth");
-    kit.learn("rift", "stealth", Recipe.CONVERGENCE, 1);
+    kit.mutate("stealth", "rift");
+    kit.learn("stealth", "rift", AbilitySlot.FIRST, 1);
     decoy(1);
 
     blink();
@@ -101,7 +101,7 @@ class VoidStepTest {
     assertThat(player.location().x()).as("no mutation").isCloseTo(0.5D, within(1.0E-9D));
 
     kit.mutate("stealth", "rift");
-    kit.learn("stealth", "rift", Recipe.CONVERGENCE, 1);
+    kit.learn("stealth", "rift", AbilitySlot.FIRST, 1);
     decoy(1);
     click();
     assertThat(player.location().x()).as("no blink").isCloseTo(0.5D, within(1.0E-9D));
@@ -115,7 +115,7 @@ class VoidStepTest {
   @Test
   void aSecondStepWaitsOutTheCooldownEvenAfterAnotherBlink() {
     kit.mutate("stealth", "rift");
-    kit.learn("stealth", "rift", Recipe.CONVERGENCE, 1);
+    kit.learn("stealth", "rift", AbilitySlot.FIRST, 1);
     decoy(1);
 
     blink();
@@ -130,7 +130,7 @@ class VoidStepTest {
   @Test
   void aCreatureThatCanSeeYouCannotBeSteppedBehind() {
     kit.mutate("stealth", "rift");
-    kit.learn("stealth", "rift", Recipe.CONVERGENCE, 3);
+    kit.learn("stealth", "rift", AbilitySlot.FIRST, 3);
     decoy(1);
     player.setSneaking(false);
 
@@ -143,7 +143,7 @@ class VoidStepTest {
   @Test
   void aPelletStepAndAVoidStepShareOneCooldown() {
     kit.mutate("stealth", "rift");
-    kit.learn("stealth", "rift", Recipe.CONVERGENCE, 3);
+    kit.learn("stealth", "rift", AbilitySlot.FIRST, 3);
     PhantomDecoy decoy = upgrade("stealth", PhantomDecoy.class);
     profile.getData().getSkillLine("stealth").setAdaptation(decoy, 3);
     player.holding(pellets(decoy, 2));
@@ -162,7 +162,7 @@ class VoidStepTest {
   @Test
   void withoutPhantomDecoyThereIsNoStep() {
     kit.mutate("stealth", "rift");
-    kit.learn("stealth", "rift", Recipe.CONVERGENCE, 3);
+    kit.learn("stealth", "rift", AbilitySlot.FIRST, 3);
 
     blink();
     click();
@@ -173,7 +173,7 @@ class VoidStepTest {
   @Test
   void theStepRangeIsThePhantomDecoysAndTheBlinkWindowGrowsWithTheLevel() {
     kit.mutate("stealth", "rift");
-    VoidStep step = (VoidStep) kit.learn("stealth", "rift", Recipe.CONVERGENCE, 3).getSignature();
+    VoidStep step = (VoidStep) kit.learn("stealth", "rift", AbilitySlot.FIRST, 3).getSignature();
     PhantomDecoy decoy = decoy(1);
     target.moveTo(new Loc(platform.world(), decoy.getStepRange(1) + 1.5D, 61D, 0.5D));
 
@@ -189,7 +189,7 @@ class VoidStepTest {
   @Test
   void anUnhuntedPhaseStepBlinkLeavesNoParticles() {
     kit.mutate("stealth", "rift");
-    kit.learn("stealth", "rift", Recipe.CONVERGENCE, 1);
+    kit.learn("stealth", "rift", AbilitySlot.FIRST, 1);
 
     assertThat(phaseBlinkParticles()).isEmpty();
     assertThat(player.location().distance(new Loc(platform.world(), 0.5D, 61D, 0.5D))).isGreaterThan(2D);
@@ -204,7 +204,7 @@ class VoidStepTest {
   @Test
   void aHuntedBlinkKeepsItsParticles() {
     kit.mutate("stealth", "rift");
-    kit.learn("stealth", "rift", Recipe.CONVERGENCE, 1);
+    kit.learn("stealth", "rift", AbilitySlot.FIRST, 1);
     target.setTarget(player);
 
     assertThat(phaseBlinkParticles()).isNotEmpty();

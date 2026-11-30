@@ -4,6 +4,7 @@ import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.InventoryShift;
 import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.api.internal.HostMenus;
@@ -120,7 +121,7 @@ public final class ModMenuHost implements HostMenus {
             player = target;
             Component title = MenuIcons.plain(menu.title());
             target.openMenu(new SimpleMenuProvider((int id, Inventory inventory, Player who) -> {
-                AdaptChestMenu created = AdaptChestMenu.create(id, inventory, menu.rows(), this::clicked, this::closed);
+                AdaptChestMenu created = AdaptChestMenu.create(id, inventory, menu.rows(), this::clicked, this::shifted, this::closed);
                 window = created;
                 fill();
                 return created;
@@ -147,6 +148,13 @@ public final class ModMenuHost implements HostMenus {
                 return;
             }
             button.action().click(new MenuClick(viewer, this, slot, kind));
+        }
+
+        private void shifted(AdaptChestMenu clicked, int inventorySlot) {
+            InventoryShift handler = menu.inventoryShift();
+            if (clicked == window && handler != null) {
+                handler.shifted(this, inventorySlot);
+            }
         }
 
         private void closed(AdaptChestMenu closed) {

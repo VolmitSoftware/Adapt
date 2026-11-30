@@ -6,7 +6,6 @@ import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
-import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
@@ -24,7 +23,6 @@ import java.util.function.Predicate;
  * delivered on its own entity's thread, and put back where it lay when it cannot be delivered.
  */
 public final class RangedFetch {
-  private static final int PLAYER_STORAGE_SLOTS = 36;
 
   private final SimpleAdaptation<?> owner;
   private final Listener listener;
@@ -234,23 +232,7 @@ public final class RangedFetch {
   }
 
   private static int inventoryCapacity(PlayerRef player, ItemRef stack) {
-    int requested = stack.amount();
-    int capacity = 0;
-    int maxStackSize = stack.maxStackSize();
-    PlayerInventoryRef inventory = player.inventory();
-    int slots = Math.min(PLAYER_STORAGE_SLOTS, inventory.size());
-    for (int index = 0; index < slots; index++) {
-      ItemRef slot = inventory.item(index);
-      if (slot == null || slot.isEmpty()) {
-        capacity += maxStackSize;
-      } else if (slot.isSimilar(stack)) {
-        capacity += Math.max(0, maxStackSize - slot.amount());
-      }
-      if (capacity >= requested) {
-        return requested;
-      }
-    }
-    return Math.min(requested, capacity);
+    return stack.amount() - player.inventory().remainingAfterAdd(stack);
   }
 
   private static void restoreConsumedItemOwned(ItemEntityRef item, Loc location, ItemRef stack) {

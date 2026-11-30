@@ -1,0 +1,80 @@
+package art.arcane.adapt.content.mutation.pairs.unarmed;
+
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.SkillSwords;
+import art.arcane.adapt.content.skill.SkillUnarmed;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.MutationKit;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+/** Unarmed leading Swords, first ability: Catch Blade catches a disarmed sword. */
+class CatchBladeTest {
+  @TempDir
+  Path data;
+
+  private SignatureBench bench;
+  private UnarmedMoves moves;
+  private FakeLiving zombie;
+
+  @BeforeEach
+  void start() {
+    bench = new SignatureBench(data, List.of(SkillUnarmed.class, SkillSwords.class));
+    moves = new UnarmedMoves(bench);
+    bench.player.holding(FakeItem.empty());
+    zombie = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 2.5D);
+  }
+
+  @AfterEach
+  void stop() {
+    moves.close();
+    bench.close();
+  }
+
+  private CatchBlade learn(int level) {
+    bench.ability("unarmed", "swords", AbilitySlot.FIRST, level);
+    return bench.handler("unarmed", "swords", AbilitySlot.FIRST, CatchBlade.class);
+  }
+
+  @Test
+  void theTopLevelCatchesTheSwordAndItsFirstHitExecutes() {
+    learn(3);
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+
+    moves.finish(zombie, 1);
+
+    assertThat(bench.player.inventory().mainHand().type()).isEqualTo(Id.minecraft("iron_sword"));
+    double first = bench.kit.hit(bench.player, zombie, 10D, false).damage();
+    double second = bench.kit.hit(bench.player, zombie, 10D, false).damage();
+    assertThat(first).isCloseTo(second * 1.5D, within(0.6D));
+  }
+
+  @Test
+  void aShieldIsNotCaught() {
+    learn(3);
+    zombie.setEquipment(EquipmentSlot.OFF_HAND, FakeItem.of("shield"));
+
+    moves.finish(zombie, 1);
+
+    assertThat(bench.player.inventory().mainHand().isEmpty()).isTrue();
+  }
+
+  @Test
+  void theFirstLevelCatchesAboutOneInThree() {
+    CatchBlade blade = learn(1);
+
+    assertThat(blade.getConfig().chanceByLevel[0]).isEqualTo(0.33D);
+  }
+}

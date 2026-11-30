@@ -200,7 +200,7 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
     return computeHealthCap(getConfig().healthCapBase, getConfig().healthCapFactor, getLevelPercent(level));
   }
 
-  private double getMultiplier(int level) {
+  public double getMultiplier(int level) {
     return computeMultiplier(getConfig().damageMultiplierBase, getConfig().damageMultiplierFactor, getLevelPercent(level));
   }
 

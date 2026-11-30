@@ -1,0 +1,104 @@
+package art.arcane.adapt.content.mutation.pairs.tragoul;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
+import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.golem.item.GolemItemKind;
+import art.arcane.adapt.content.golem.item.GolemItems;
+import art.arcane.adapt.content.minion.ServantOrder;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.RayHit;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Optional;
+
+/**
+ * TragOul leading Golemancy, third ability: a servant raised with the Crook in your off hand rises beside the golem
+ * you look at and holds that spot, already at its post.
+ */
+public final class RaisedByIron extends ServantRaiseAbility<RaisedByIron.Config> {
+  public RaisedByIron(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("iron_ingot"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().reachByLevel, level), 0), 1);
+  }
+
+  @Override
+  protected boolean ready(PlayerRef player) {
+    ItemRef off = player.inventory().offHand();
+    return off != null && !off.isEmpty() && GolemItems.kindOf(off).orElse(null) == GolemItemKind.CROOK;
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    MobRef servant = context(MobRef.class);
+    PlayerRef player = use.player();
+    if (servant == null || !servant.isValid()) {
+      return Outcome.MISSED;
+    }
+    EntityRef golem = lookedGolem(player, byLevel(getConfig().reachByLevel, use.level()));
+    if (golem == null) {
+      return Outcome.MISSED;
+    }
+    Loc at = golem.location();
+    Loc from = player.location();
+    double dx = from.x() - at.x();
+    double dz = from.z() - at.z();
+    double length = Math.max(0.01D, Math.sqrt((dx * dx) + (dz * dz)));
+    Loc beside = at.add((dx / length) * getConfig().besideBlocks, 0D, (dz / length) * getConfig().besideBlocks);
+    servant.teleport(beside, TeleportCause.PLUGIN);
+    TragoulSkeletalServant pack = ServantRaises.pack();
+    if (pack != null) {
+      pack.order(servant, ServantOrder.hold(beside));
+    }
+    fx(beside.add(0, 1D, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+        .burst(Particles.SOUL, 10, 0.4D)
+        .sound(Sounds.ENTITY_IRON_GOLEM_STEP, 0.8F, 0.8F);
+    return Outcome.INSTANT;
+  }
+
+  /** The player's own golem their look rests on within {@code reach} blocks, or null. */
+  private static @Nullable EntityRef lookedGolem(PlayerRef player, double reach) {
+    Loc eye = player.eyeLocation();
+    RayHit hit = player.world().rayTraceEntityHit(eye.position(), eye.direction(), reach, 0.6D,
+        (EntityRef entity) -> owns(player, entity));
+    return hit == null ? null : hit.entity();
+  }
+
+  private static boolean owns(PlayerRef player, EntityRef entity) {
+    if (entity.uuid().equals(player.uuid())) {
+      return false;
+    }
+    Optional<GolemHandle> handle = GolemancyRuntime.handle(entity);
+    return handle.isPresent() && player.uuid().equals(handle.get().owner());
+  }
+
+  @ConfigDescription("A servant raised with the Crook in your off hand rises beside the golem you look at and holds there.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Farthest golem you can raise beside, in blocks, at levels 1, 2 and 3.", impact = "Higher values reach golems further away.")
+    double[] reachByLevel = {24D, 32D, 48D};
+    @ConfigDoc(value = "Blocks from the golem, toward you, the servant rises.", impact = "Higher values keep it further from the golem.")
+    double besideBlocks = 1.5D;
+  }
+}

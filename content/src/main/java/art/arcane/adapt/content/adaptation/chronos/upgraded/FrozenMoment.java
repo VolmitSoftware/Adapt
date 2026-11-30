@@ -49,7 +49,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
   private final Cooldowns throwCooldowns = cooldowns();
   private final Map<UUID, Long> rootReadyAt = new ConcurrentHashMap<>();
   private final ChronosArmedThrows armedThrows = new ChronosArmedThrows();
-  private final ChronosStasis stasis = new ChronosStasis(this, () -> new ChronosStasis.Tuning(false,
+  public final ChronosStasis stasis = new ChronosStasis(this, () -> new ChronosStasis.Tuning(false,
       getConfig().fieldSlownessAmplifier, getConfig().fieldJumpLockAmplifier, 20, 250L, 12, 400L));
 
   public FrozenMoment() {
@@ -177,11 +177,11 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     cue(combat.attacker(), MutationCue.FIGHT);
   }
 
-  double getRadius(int level) {
+  public double getRadius(int level) {
     return Math.min(12D, getConfig().radiusBase + (level * getConfig().radiusPerLevel));
   }
 
-  long getDurationMillis(int level) {
+  public long getDurationMillis(int level) {
     return Math.min(30000L, getConfig().durationMillisBase + (level * getConfig().durationMillisPerLevel));
   }
 

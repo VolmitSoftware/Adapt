@@ -41,7 +41,7 @@ public class SeismicThrow extends SkillUpgrade<SeismicThrow.Config> {
     xpOnMobs(player, hits, getConfig().xpPerTargetHit);
     addStat(player, "unarmed.seismic-throw.mobs-shaken", hits.size());
   });
-  private final UnarmedGrab grab = new UnarmedGrab(this, playerState(), playerState(), cooldowns(),
+  public final UnarmedGrab grab = new UnarmedGrab(this, playerState(), playerState(), cooldowns(),
       () -> getConfig().grabTimeoutMillis, this::getThrow, this::hurled);
 
   public SeismicThrow() {

@@ -3,9 +3,8 @@ package art.arcane.adapt.content.adaptation.crafting.blocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -22,12 +21,12 @@ public class CraftingFuel extends FuelBlock<CraftingFuel.Config> {
   }
 
   @Override
-  public boolean canPay(BlockUse use) {
+  public boolean canPay(FuelUse use) {
     return use.player().inventory().contains(IRON_NUGGET, getConfig().amount);
   }
 
   @Override
-  public boolean pay(BlockUse use) {
+  public boolean pay(FuelUse use) {
     PlayerRef player = use.player();
     int amount = getConfig().amount;
     ItemRef unit = AdaptApi.platform().host().items().create(IRON_NUGGET, 1);
@@ -36,7 +35,7 @@ public class CraftingFuel extends FuelBlock<CraftingFuel.Config> {
   }
 
   @ConfigDescription("1 iron nugget.")
-  public static class Config extends MutationBlock.Config {
+  public static class Config extends FuelBlock.Config {
     @ConfigDoc(value = "Iron nuggets taken per use.", impact = "Higher values cost more iron.")
     int amount = 1;
   }

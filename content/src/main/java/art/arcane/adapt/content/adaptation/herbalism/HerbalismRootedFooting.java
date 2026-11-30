@@ -53,7 +53,7 @@ import java.util.Set;
 public class HerbalismRootedFooting extends SimpleAdaptation<HerbalismRootedFooting.Config> {
   public static final Id ID = Id.adapt("herbalism/rooted_footing");
   private static final Id FARMLAND_BLOCK = Id.minecraft("farmland");
-  private static final Set<Id> NATURE_GROUND = Set.of(
+  public static final Set<Id> NATURE_GROUND = Set.of(
       FARMLAND_BLOCK,
       Id.minecraft("grass_block"),
       Id.minecraft("moss_block"),
@@ -176,7 +176,7 @@ public class HerbalismRootedFooting extends SimpleAdaptation<HerbalismRootedFoot
     return NATURE_GROUND.contains(p.world().blockAt(p.location().add(0, -1, 0)).type());
   }
 
-  private double getFallAbsorb(int level) {
+  public double getFallAbsorb(int level) {
     return Math.min(getConfig().maxAbsorbPercent, getConfig().absorbBase + (getLevelPercent(level) * getConfig().absorbFactor));
   }
 

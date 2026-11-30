@@ -1,0 +1,85 @@
+package art.arcane.adapt.content.mutation.pairs.unarmed;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.value.Id;
+
+/**
+ * Unarmed leading Chronos, first ability: every fourth combo punch lands again a second later as a Temporal Echo, which
+ * slows the target and keeps the chain alive.
+ */
+public final class EchoKnuckles extends PairAbility<EchoKnuckles.Config> {
+  private static final Id SLOWNESS = Id.minecraft("slowness");
+
+  public EchoKnuckles(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("echo_shard"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.pc(byLevel(getConfig().echoShareByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef victim)
+        || getActiveLevel(player) <= 0 || !UnarmedKit.bareHanded(player)) {
+      return;
+    }
+    int stacks = UnarmedKit.stacks(player);
+    if (stacks > 0 && stacks % getConfig().everyPunches == 0) {
+      fire(player, victim, victim.location(), false, e);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    EntityDamageByEntityEvent hit = context(EntityDamageByEntityEvent.class);
+    LivingRef victim = use.target();
+    PlayerRef player = use.player();
+    if (hit == null || victim == null) {
+      return Outcome.MISSED;
+    }
+    double echo = hit.damage() * byLevel(getConfig().echoShareByLevel, use.level());
+    AdaptApi.scheduler().runEntity(victim, () -> {
+      if (!victim.isValid() || victim.isDead()) {
+        return;
+      }
+      AbilityDamage.deal(victim, echo, player);
+      victim.addEffect(EffectInstance.of(SLOWNESS, getConfig().slowTicks, 0));
+      fx(victim.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+          .particle(Particles.REVERSE_PORTAL, 10, 0.2D, 0.4D, 0.2D, 0.05D, 0D);
+      AdaptApi.scheduler().runEntity(player, () -> UnarmedKit.holdCombo(player));
+    }, getConfig().delayTicks);
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("Every fourth combo punch lands again a second later for part of its damage, slowing the target.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Share of the punch's damage the echo deals at levels 1, 2 and 3.", impact = "Higher values make the echo hit harder.")
+    double[] echoShareByLevel = {0.3D, 0.4D, 0.5D};
+    @ConfigDoc(value = "Every how many combo stacks a punch echoes.", impact = "Lower values echo more often.")
+    int everyPunches = 4;
+    @ConfigDoc(value = "Ticks after the punch the echo lands.", impact = "Higher values delay the echo.")
+    int delayTicks = 20;
+    @ConfigDoc(value = "Ticks of Slowness the echo adds, as Aberrant Touch does.", impact = "Higher values slow the target longer.")
+    int slowTicks = 40;
+  }
+}

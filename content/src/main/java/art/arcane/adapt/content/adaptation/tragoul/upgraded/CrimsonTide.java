@@ -175,19 +175,19 @@ public class CrimsonTide extends SkillUpgrade<CrimsonTide.Config> implements Tra
     super.unregister();
   }
 
-  double getHealPercent(int level) {
+  public double getHealPercent(int level) {
     return Math.max(0D, getConfig().healPercentBase + (level * getConfig().healPercentPerLevel));
   }
 
-  double getHealCapPerSecond(int level) {
+  public double getHealCapPerSecond(int level) {
     return Math.max(0.5D, getConfig().healCapPerSecondBase + (level * getConfig().healCapPerSecondPerLevel));
   }
 
-  double getDrainDamage(int level) {
+  public double getDrainDamage(int level) {
     return Math.max(0D, getConfig().drainDamageBase + (level * getConfig().drainDamagePerLevel));
   }
 
-  double getReflectDamage(int level) {
+  public double getReflectDamage(int level) {
     return Math.max(0D, getConfig().reflectDamageBase + (level * getConfig().reflectDamagePerLevel));
   }
 

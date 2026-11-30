@@ -4,7 +4,7 @@ import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemWorkSpeed;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -75,7 +75,7 @@ class OverclockTest {
   @Test
   void nearbyGolemsRunAtTripleSpeedAndTheBottlePays() {
     kit.mutate("chronos", "golemancy");
-    kit.learn("chronos", "golemancy", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "golemancy", AbilitySlot.FIRST, 3);
     GolemHandle near = golem(6.5D);
     GolemHandle far = golem(40.5D);
     bottle(100D);
@@ -89,8 +89,8 @@ class OverclockTest {
 
   @Test
   void golemancyLeadingWorksTheSameWay() {
-    kit.mutate("golemancy", "chronos");
-    kit.learn("golemancy", "chronos", Recipe.CONVERGENCE, 1);
+    kit.mutate("chronos", "golemancy");
+    kit.learn("chronos", "golemancy", AbilitySlot.FIRST, 1);
     GolemHandle near = golem(3.5D);
     bottle(60D);
 
@@ -102,7 +102,7 @@ class OverclockTest {
   @Test
   void withoutBottleTimeOrGolemsNothingIsSpentOrSped() {
     kit.mutate("chronos", "golemancy");
-    kit.learn("chronos", "golemancy", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "golemancy", AbilitySlot.FIRST, 3);
     bottle(100D);
     assertThat(swap().isCancelled()).isTrue();
     assertThat(stored()).isCloseTo(100D, within(0.001D));
@@ -129,7 +129,7 @@ class OverclockTest {
   @Test
   void theCooldownStopsASecondOverclockAndItsBottleCharge() {
     kit.mutate("chronos", "golemancy");
-    kit.learn("chronos", "golemancy", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "golemancy", AbilitySlot.FIRST, 3);
     golem(4.5D);
     bottle(200D);
 

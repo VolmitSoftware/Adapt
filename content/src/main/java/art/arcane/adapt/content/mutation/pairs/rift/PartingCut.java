@@ -1,0 +1,128 @@
+package art.arcane.adapt.content.mutation.pairs.rift;
+
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.RiftVoidSkin;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Rift leading Swords, second ability: Void Skin's escape leaves an after image where you stood, and it cuts the
+ * attacker once with your sword.
+ */
+public final class PartingCut extends PairAbility<PartingCut.Config> {
+  private static final long ATTACKER_MEMORY_MILLIS = 1_000L;
+  private final Map<UUID, Attack> lethal = new ConcurrentHashMap<>();
+
+  public PartingCut(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("stone_sword"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.pc(byLevel(getConfig().damageShareByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDamageByEntityEvent e) {
+    if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0
+        || !RiftVoidSkin.isLethalDamage(player.health(), e.finalDamage())) {
+      return;
+    }
+    LivingRef attacker = attacker(e);
+    if (attacker != null && attacker != player) {
+      lethal.put(player.uuid(), new Attack(attacker, System.currentTimeMillis()));
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerTeleportEvent e) {
+    PlayerRef player = e.player();
+    Attack attack = lethal.remove(player.uuid());
+    if (attack == null || System.currentTimeMillis() - attack.at() > ATTACKER_MEMORY_MILLIS
+        || getActiveLevel(player) <= 0 || !RiftMoves.isVoidSave(e)) {
+      return;
+    }
+    fire(player, attack.attacker(), e.from(), false, e);
+  }
+
+  @Handle
+  public void on(PlayerQuitEvent e) {
+    lethal.remove(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerTeleportEvent e = context(PlayerTeleportEvent.class);
+    LivingRef attacker = use.target();
+    PlayerRef player = use.player();
+    if (e == null || attacker == null || !attacker.isValid() || attacker.isDead()
+        || !ItemKinds.isSword(player.inventory().mainHand())) {
+      return Outcome.MISSED;
+    }
+    Loc image = e.from();
+    double reach = getConfig().reach;
+    if (!attacker.location().sameWorld(image) || attacker.location().distanceSquared(image) > reach * reach
+        || !mayHurt(player, attacker)) {
+      return Outcome.MISSED;
+    }
+    double damage = player.attributeValue(Attributes.ATTACK_DAMAGE) * byLevel(getConfig().damageShareByLevel, use.level());
+    if (!(damage > 0D)) {
+      return Outcome.MISSED;
+    }
+    attacker.damage(damage, player);
+    Loc at = attacker.location();
+    fx(image, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+        .column(Particles.SQUID_INK, 10, 1.8D)
+        .line(Particles.SWEEP_ATTACK, at.x() - image.x(), at.y() + 1D - image.y(), at.z() - image.z(), 4)
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 0.7F);
+    return Outcome.INSTANT;
+  }
+
+  private boolean mayHurt(PlayerRef player, LivingRef attacker) {
+    return attacker instanceof PlayerRef ? canPVP(player, attacker.location()) : canPVE(player, attacker);
+  }
+
+  private static LivingRef attacker(EntityDamageByEntityEvent e) {
+    EntityRef causing = e.causingEntity();
+    if (causing instanceof LivingRef living) {
+      return living;
+    }
+    return e.damager() instanceof LivingRef living ? living : null;
+  }
+
+  private record Attack(LivingRef attacker, long at) {
+  }
+
+  @ConfigDescription("Void Skin's escape leaves an after image that cuts the attacker once with your sword.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Share of your sword's attack damage the cut deals, at levels 1, 2 and 3.", impact = "Higher values cut harder.")
+    double[] damageShareByLevel = {0.5D, 0.75D, 1D};
+    @ConfigDoc(value = "Farthest the attacker can be from where you stood for the cut to reach, in blocks.", impact = "Higher values let the after image cut ranged attackers farther away.")
+    double reach = 8D;
+  }
+}

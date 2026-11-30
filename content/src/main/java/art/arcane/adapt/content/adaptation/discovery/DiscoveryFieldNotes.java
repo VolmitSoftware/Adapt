@@ -126,7 +126,7 @@ public class DiscoveryFieldNotes extends SimpleAdaptation<DiscoveryFieldNotes.Co
     e.setDamage(e.damage() + bonus);
   }
 
-  private void recordKillOwned(PlayerRef killer, Id species, Loc where) {
+  public void recordKillOwned(PlayerRef killer, Id species, Loc where) {
     int level = getActiveLevel(killer);
     if (level <= 0) {
       return;

@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -29,7 +31,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Chronos with Rift, replacing Convergence: shortly after a pearl, chorus fruit or blink, the clock gesture takes you
+ * Chronos leading Rift, first ability: shortly after a pearl, chorus fruit or blink, the clock gesture takes you
  * back to where you left, with at least the health you had there. Never into a place you may not enter.
  */
 public final class RecallTheBlink extends Signature<RecallTheBlink.Config> {
@@ -114,7 +116,7 @@ public final class RecallTheBlink extends Signature<RecallTheBlink.Config> {
   }
 
   long windowMillis(int level) {
-    return (long) (SignatureKit.scaled(level, getMaxLevel(), getConfig().windowSecondsAtFirstLevel,
+    return (long) (PairAbility.scaled(level, getMaxLevel(), getConfig().windowSecondsAtFirstLevel,
         getConfig().windowSecondsAtTopLevel) * 1000D);
   }
 

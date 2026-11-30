@@ -36,14 +36,15 @@ public final class MobOrigin {
     return FARMED_REASONS.contains(reason);
   }
 
-  /** True when the mob came from a farmable source and the config does not reward kills of such mobs. */
-  public static boolean isFarmed(EntityRef entity) {
-    return !AdaptConfig.get().isRewardSpawnedMobKills() && entity.data().has(FARMED_KEY);
+  /** True when the mob came from a farmable source and neither the config nor {@code tuning} pays for such kills. */
+  public static boolean isFarmed(XpTuning tuning, EntityRef entity) {
+    return tuning.protects(XpProtection.SPAWNED_MOBS) && !AdaptConfig.get().isRewardSpawnedMobKills()
+        && entity.data().has(FARMED_KEY);
   }
 
   /** True when killing the victim may pay a kill reward: not farmed, not a minion or grave mob, not the killer's pet. */
-  public static boolean paysKillReward(PlayerRef killer, EntityRef victim) {
-    return !isFarmed(victim) && !MinionIdentity.isMinion(victim) && !CombatXp.isGraveMob(victim)
+  public static boolean paysKillReward(XpTuning tuning, PlayerRef killer, EntityRef victim) {
+    return !isFarmed(tuning, victim) && !MinionIdentity.isMinion(victim) && !CombatXp.isGraveMob(victim)
         && !killer.uuid().equals(victim.tameOwner());
   }
 }

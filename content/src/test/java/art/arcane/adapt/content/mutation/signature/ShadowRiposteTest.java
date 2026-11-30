@@ -1,9 +1,10 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
+import art.arcane.adapt.content.mutation.pairs.BridgedPost;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -27,7 +28,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/** Stealth leading Swords replaces Convergence with Shadow Riposte. */
+/** Stealth leading Swords fills the first ability slot with Shadow Riposte. */
 class ShadowRiposteTest {
   @TempDir
   Path data;
@@ -61,13 +62,13 @@ class ShadowRiposteTest {
   @Test
   void aHitTakenWhileSneakingIsHalfParriedAndStepsYouBehindTheAttacker() {
     kit.mutate("stealth", "swords");
-    kit.learn("stealth", "swords", Recipe.CONVERGENCE, 1);
+    kit.learn("stealth", "swords", AbilitySlot.FIRST, 1);
     decoy(1);
 
     EntityDamageByEntityEvent hit = struck(10D);
     platform.scheduler().advance(2);
 
-    assertThat(kit.adaptation("stealth", "swords", Recipe.CONVERGENCE).getSignature()).isInstanceOf(ShadowRiposte.class);
+    assertThat(kit.adaptation("stealth", "swords", AbilitySlot.FIRST).getSignature()).isInstanceOf(ShadowRiposte.class);
     assertThat(hit.damage()).isCloseTo(5D, within(1.0E-9D));
     assertThat(player.location().x()).isCloseTo(2.5D, within(1.0E-9D));
     assertThat(player.location().z()).isLessThan(attacker.location().z());
@@ -76,7 +77,7 @@ class ShadowRiposteTest {
   @Test
   void theTopLevelParriesMore() {
     kit.mutate("stealth", "swords");
-    kit.learn("stealth", "swords", Recipe.CONVERGENCE, 3);
+    kit.learn("stealth", "swords", AbilitySlot.FIRST, 3);
     decoy(1);
 
     assertThat(struck(10D).damage()).isCloseTo(3D, within(1.0E-9D));
@@ -86,7 +87,7 @@ class ShadowRiposteTest {
   void swordsLeadingStealthAndAPlayerWithoutTheMutationTakeTheFullHit() {
     assertThat(struck(10D).damage()).isEqualTo(10D);
     kit.mutate("swords", "stealth");
-    kit.learn("swords", "stealth", Recipe.CONVERGENCE, 3);
+    kit.learn("swords", "stealth", AbilitySlot.FIRST, 3);
 
     assertThat(struck(10D).damage()).isEqualTo(10D);
     assertThat(player.location().x()).isCloseTo(0.5D, within(1.0E-9D));
@@ -95,7 +96,7 @@ class ShadowRiposteTest {
   @Test
   void itIsAShadowStepAndWaitsOutTheSharedStepCooldown() {
     kit.mutate("stealth", "swords");
-    kit.learn("stealth", "swords", Recipe.CONVERGENCE, 1);
+    kit.learn("stealth", "swords", AbilitySlot.FIRST, 1);
     decoy(1);
 
     struck(10D);
@@ -108,7 +109,7 @@ class ShadowRiposteTest {
   @Test
   void itNeedsToBeUnhuntedSneakingAndRoomBehindTheAttacker() {
     kit.mutate("stealth", "swords");
-    kit.learn("stealth", "swords", Recipe.CONVERGENCE, 3);
+    kit.learn("stealth", "swords", AbilitySlot.FIRST, 3);
     decoy(1);
 
     StealthSignatureMob second = StealthSignatureMob.at(platform.world(), -2.5D, 61D, 0.5D);
@@ -128,7 +129,7 @@ class ShadowRiposteTest {
   @Test
   void withoutPhantomDecoyThereIsNoRiposte() {
     kit.mutate("stealth", "swords");
-    kit.learn("stealth", "swords", Recipe.CONVERGENCE, 3);
+    kit.learn("stealth", "swords", AbilitySlot.FIRST, 3);
 
     EntityDamageByEntityEvent hit = struck(10D);
     platform.scheduler().advance(2);
@@ -140,7 +141,7 @@ class ShadowRiposteTest {
   @Test
   void theStepUsesThePhantomDecoyLevelNotTheSignatureLevel() {
     kit.mutate("stealth", "swords");
-    kit.learn("stealth", "swords", Recipe.CONVERGENCE, 3);
+    kit.learn("stealth", "swords", AbilitySlot.FIRST, 3);
     PhantomDecoy decoy = decoy(1);
     attacker.moveTo(new Loc(platform.world(), decoy.getStepRange(1) + 1.5D, 61D, 0.5D));
 
@@ -155,7 +156,7 @@ class ShadowRiposteTest {
   @Test
   void aHitALaterHandlerCancelsNeitherStepsNorSpendsTheCooldown() {
     kit.mutate("stealth", "swords");
-    kit.learn("stealth", "swords", Recipe.CONVERGENCE, 1);
+    kit.learn("stealth", "swords", AbilitySlot.FIRST, 1);
     decoy(1);
     Object guard = new Object();
     adapt.bus().register(guard, EntityDamageByEntityEvent.class, EventPriority.HIGHEST,
@@ -181,7 +182,7 @@ class ShadowRiposteTest {
   }
 
   private EntityDamageByEntityEvent struck(double damage) {
-    return adapt.post(new EntityDamageByEntityEvent(player, attacker, attacker, DamageCause.ENTITY_ATTACK,
-        Id.minecraft("mob_attack"), damage, false, FinalDamage.IDENTITY));
+    return BridgedPost.post(adapt.bus(), () -> new EntityDamageByEntityEvent(player, attacker, attacker,
+        DamageCause.ENTITY_ATTACK, Id.minecraft("mob_attack"), damage, false, FinalDamage.IDENTITY));
   }
 }

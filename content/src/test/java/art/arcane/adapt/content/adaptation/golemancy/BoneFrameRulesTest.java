@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -85,18 +84,18 @@ class BoneFrameRulesTest {
     List<GolemRune> lattice = List.of(new GolemRune(GolemRuneType.MIGHT, 3), new GolemRune(GolemRuneType.TIDE, 2),
         new GolemRune(GolemRuneType.EMBER, 2));
 
-    assertThat(BoneFrameRules.active(lattice, 3, ALLOWED, 2)).containsExactlyInAnyOrderEntriesOf(Map.of(GolemRuneType.MIGHT, 2, GolemRuneType.EMBER, 2));
-    assertThat(BoneFrameRules.active(lattice, 2, ALLOWED, 3)).containsExactlyInAnyOrderEntriesOf(Map.of(GolemRuneType.MIGHT, 3));
+    assertThat(BoneFrameRules.active(lattice, 3, ALLOWED, 2)).containsExactly(new GolemRune(GolemRuneType.MIGHT, 2), new GolemRune(GolemRuneType.EMBER, 2));
+    assertThat(BoneFrameRules.active(lattice, 2, ALLOWED, 3)).containsExactly(new GolemRune(GolemRuneType.MIGHT, 3));
     assertThat(BoneFrameRules.active(lattice, 3, ALLOWED, 0)).isEmpty();
     assertThat(BoneFrameRules.active(lattice, 0, ALLOWED, 3)).isEmpty();
   }
 
   @Test
-  void insertingRefusesForeignAspectsDuplicatesAndAFullLattice() {
+  void insertingRefusesForeignAspectsAndAFullLatticeButStacksAnAspect() {
     List<GolemRune> lattice = List.of(new GolemRune(GolemRuneType.MIGHT, 1));
 
     assertThat(BoneFrameRules.refuse(lattice, new GolemRune(GolemRuneType.ORDER, 1), 2, ALLOWED)).contains(BoneFrameRules.Refusal.ASPECT);
-    assertThat(BoneFrameRules.refuse(lattice, new GolemRune(GolemRuneType.MIGHT, 3), 2, ALLOWED)).contains(BoneFrameRules.Refusal.DUPLICATE);
+    assertThat(BoneFrameRules.refuse(lattice, new GolemRune(GolemRuneType.MIGHT, 3), 2, ALLOWED)).isEmpty();
     assertThat(BoneFrameRules.refuse(lattice, new GolemRune(GolemRuneType.EMBER, 2), 1, ALLOWED)).contains(BoneFrameRules.Refusal.NO_SLOT);
     assertThat(BoneFrameRules.refuse(lattice, new GolemRune(GolemRuneType.EMBER, 2), 2, ALLOWED)).isEmpty();
   }

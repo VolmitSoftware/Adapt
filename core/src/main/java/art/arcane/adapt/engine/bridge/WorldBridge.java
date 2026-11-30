@@ -6,6 +6,7 @@ import art.arcane.adapt.engine.adaptation.BonusBlockBreaks;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.internal.WorldRuntime;
 import art.arcane.adapt.api.world.BlockScan;
 import art.arcane.adapt.engine.attribute.AdaptAttributeKey;
@@ -20,16 +21,14 @@ import art.arcane.adapt.engine.xp.CombatXp;
 import art.arcane.adapt.engine.xp.CombatXpLedger;
 import art.arcane.adapt.engine.xp.MobOrigin;
 import art.arcane.adapt.engine.xp.XpProvenance;
+import art.arcane.adapt.engine.xp.XpTuning;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
-import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockChange;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -96,16 +95,6 @@ final class WorldBridge implements WorldRuntime {
   }
 
   @Override
-  public int remainingAfterPickup(PlayerInventoryRef inventory, ItemRef stack) {
-    return ProtectionProbes.remainingAfterPickup(inventory, stack);
-  }
-
-  @Override
-  public int remainingAfterPickup(InventoryRef inventory, ItemRef stack) {
-    return ProtectionProbes.remainingAfterPickup(inventory, stack);
-  }
-
-  @Override
   public List<BlockRef> containerBlocks(BlockRef target, boolean includeInventoryHalves) {
     return ProtectionProbes.containerBlocks(target, includeInventoryHalves);
   }
@@ -151,28 +140,28 @@ final class WorldBridge implements WorldRuntime {
   }
 
   @Override
-  public double placeXpMultiplier(BlockRef block) {
-    return XpProvenance.placeXpMultiplier(block);
+  public double placeXpMultiplier(Skill<?> skill, BlockRef block) {
+    return XpProvenance.placeXpMultiplier(XpTuning.of(skill), block);
   }
 
   @Override
-  public double breakXpMultiplier(BlockRef block) {
-    return XpProvenance.breakXpMultiplier(block);
+  public double breakXpMultiplier(Skill<?> skill, BlockRef block) {
+    return XpProvenance.breakXpMultiplier(XpTuning.of(skill), block);
   }
 
   @Override
-  public double harvestXpMultiplier(BlockRef block) {
-    return XpProvenance.harvestXpMultiplier(block);
+  public double harvestXpMultiplier(Skill<?> skill, BlockRef block) {
+    return XpProvenance.harvestXpMultiplier(XpTuning.of(skill), block);
   }
 
   @Override
-  public boolean isFarmed(EntityRef entity) {
-    return MobOrigin.isFarmed(entity);
+  public boolean isFarmed(Skill<?> skill, EntityRef entity) {
+    return MobOrigin.isFarmed(XpTuning.of(skill), entity);
   }
 
   @Override
-  public boolean paysKillReward(PlayerRef killer, EntityRef victim) {
-    return MobOrigin.paysKillReward(killer, victim);
+  public boolean paysKillReward(Skill<?> skill, PlayerRef killer, EntityRef victim) {
+    return MobOrigin.paysKillReward(XpTuning.of(skill), killer, victim);
   }
 
   @Override

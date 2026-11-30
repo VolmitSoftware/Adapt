@@ -34,7 +34,7 @@ public final class TragoulNova {
   private static final int HARD_MAX_NOVA_CANDIDATES = 32;
   private static final int MAX_NOVAS_PER_TICK = 8;
   private static final int MAX_PENDING_NOVAS = 256;
-  private static final DataKey<Long> NOVA_KEY = DataKey.adapt("tragoul_nova_stamp", DataCodecs.LONG);
+  public static final DataKey<Long> NOVA_KEY = DataKey.adapt("tragoul_nova_stamp", DataCodecs.LONG);
 
   private final Adaptation<?> adaptation;
   private final Settings settings;

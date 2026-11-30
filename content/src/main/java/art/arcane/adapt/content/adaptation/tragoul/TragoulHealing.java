@@ -91,7 +91,7 @@ public class TragoulHealing extends SimpleAdaptation<TragoulHealing.Config> {
     super.unregister();
   }
 
-  private double getDrainDamage(int level) {
+  public double getDrainDamage(int level) {
     return TragoulDrain.drainDamage(getConfig().drainDamageStart, getConfig().drainDamageEnd, level, getMaxLevel());
   }
 

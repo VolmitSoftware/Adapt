@@ -21,7 +21,7 @@ public final class ModComponentPort implements ComponentPort {
         if (player == null || item == null || stack == null) {
             return false;
         }
-        return ProtectionProbes.attemptItemPickup(player, item, ProtectionProbes.remainingAfterPickup(player.inventory(), stack));
+        return ProtectionProbes.attemptItemPickup(player, item, player.inventory().remainingAfterAdd(stack));
     }
 
     @Override

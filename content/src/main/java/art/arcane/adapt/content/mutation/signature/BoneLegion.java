@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -41,7 +43,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * TragOul and Golemancy, either leading, replacing Convergence: a skeletal servant of yours takes the golem core you
+ * Golemancy leading TragOul, first ability: a skeletal servant of yours takes the golem core you
  * hand it and works as a bone golem. Its lifetime only runs while it is idle; when it runs out the servant crumbles and
  * drops its core. Legionnaires still count toward your servant cap.
  */
@@ -223,11 +225,11 @@ public final class BoneLegion extends Signature<BoneLegion.Config> {
   }
 
   int cap(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().capAtFirstLevel, getConfig().capAtTopLevel));
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().capAtFirstLevel, getConfig().capAtTopLevel));
   }
 
   long lifeMillis(int level) {
-    return (long) SignatureKit.scaled(level, getMaxLevel(), getConfig().lifeMillisAtFirstLevel, getConfig().lifeMillisAtTopLevel);
+    return (long) PairAbility.scaled(level, getMaxLevel(), getConfig().lifeMillisAtFirstLevel, getConfig().lifeMillisAtTopLevel);
   }
 
   private record Legionnaire(GolemHandle handle, UUID owner, long remaining, long checkedAt, long persisted) {

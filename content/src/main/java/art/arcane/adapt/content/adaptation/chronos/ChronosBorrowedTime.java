@@ -56,7 +56,7 @@ public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Co
   private static final DataKey<String> DEBT_STAMP = DataKey.adapt("chronos_borrowed_time_debt", DataCodecs.STRING);
 
   private final Map<UUID, Deque<ChronosDebt.DeferredDamage>> deferred = playerState();
-  private final ChronosDebt debt = new ChronosDebt(DEBT_STAMP, deferred, playerState(), new ChronosDebt.Hooks() {
+  public final ChronosDebt debt = new ChronosDebt(DEBT_STAMP, deferred, playerState(), new ChronosDebt.Hooks() {
     @Override
     public void pay(PlayerRef player, double damage) {
       applyPlayerDamage(player, damage);

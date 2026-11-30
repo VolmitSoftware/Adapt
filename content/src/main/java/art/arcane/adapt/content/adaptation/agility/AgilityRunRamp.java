@@ -22,7 +22,7 @@ public final class AgilityRunRamp {
   private static final String SLOT_WINDUP = "windup";
 
   private final Adaptation<?> owner;
-  private final Map<UUID, State> states;
+  public final Map<UUID, State> states;
   private final ObjDoubleConsumer<PlayerRef> atFullSpeed;
 
   /** {@code atFullSpeed} receives the ticks spent at or past full progress while moving. */
@@ -191,7 +191,7 @@ public final class AgilityRunRamp {
 
   public static final class State {
     private long lastUpdateAt;
-    private double runningTicks;
+    public double runningTicks;
     private boolean boosting;
     private double currentBonus;
     private int lastBracket;

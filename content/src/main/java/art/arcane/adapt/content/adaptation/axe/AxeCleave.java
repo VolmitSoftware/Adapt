@@ -138,19 +138,19 @@ public class AxeCleave extends SimpleAdaptation<AxeCleave.Config> {
     arc.prune(System.currentTimeMillis());
   }
 
-  private double getHalfArcDegrees(int level) {
+  public double getHalfArcDegrees(int level) {
     return getConfig().halfArcDegreesBase + (getLevelPercent(level) * getConfig().halfArcDegreesFactor);
   }
 
-  private double getRadius(int level) {
+  public double getRadius(int level) {
     return getConfig().radiusBase + (getLevelPercent(level) * getConfig().radiusFactor);
   }
 
-  private int getTargetCap(int level) {
+  public int getTargetCap(int level) {
     return getConfig().targetCapBase + (int) Math.floor(getLevelPercent(level) * getConfig().targetCapMaxBonus);
   }
 
-  private double getDamageShare(int level) {
+  public double getDamageShare(int level) {
     return getConfig().damageShareBase + (getLevelPercent(level) * getConfig().damageShareFactor);
   }
 

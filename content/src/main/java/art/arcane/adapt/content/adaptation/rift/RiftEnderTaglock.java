@@ -97,7 +97,7 @@ public class RiftEnderTaglock extends SimpleAdaptation<RiftEnderTaglock.Config> 
   private static final long TELEPORT_COMPLETION_TIMEOUT_MILLIS = 300_000L;
   private static final long MIN_SUPPRESSION_MILLIS = 50L;
   private static final long MAX_SUPPRESSION_MILLIS = 2000L;
-  static final String TARGET_KEY_NAME = "rift_taglock_target_uuid";
+  public static final String TARGET_KEY_NAME = "rift_taglock_target_uuid";
   /**
    * Taglocks ride on an ender pearl, so the throw cooldown lives in its own
    * group. A taglock on cooldown must never gray out or block plain pearls.

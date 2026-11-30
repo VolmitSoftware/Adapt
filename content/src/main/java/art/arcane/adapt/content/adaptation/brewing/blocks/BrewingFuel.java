@@ -1,9 +1,8 @@
 package art.arcane.adapt.content.adaptation.brewing.blocks;
 
 import art.arcane.adapt.api.config.ConfigDescription;
-import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.content.adaptation.brewing.BrewingDoses;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -18,12 +17,12 @@ public class BrewingFuel extends FuelBlock<BrewingFuel.Config> {
   }
 
   @Override
-  public boolean canPay(BlockUse use) {
+  public boolean canPay(FuelUse use) {
     return BrewingDoses.find(use.player()) != null;
   }
 
   @Override
-  public boolean pay(BlockUse use) {
+  public boolean pay(FuelUse use) {
     PlayerRef player = use.player();
     BrewingDoses.Dose dose = BrewingDoses.find(player);
     if (dose == null) {
@@ -36,6 +35,6 @@ public class BrewingFuel extends FuelBlock<BrewingFuel.Config> {
   }
 
   @ConfigDescription("A quarter of the potion in your off hand.")
-  public static class Config extends MutationBlock.Config {
+  public static class Config extends FuelBlock.Config {
   }
 }

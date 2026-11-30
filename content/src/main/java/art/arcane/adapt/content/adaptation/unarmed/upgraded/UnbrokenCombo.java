@@ -50,7 +50,7 @@ public class UnbrokenCombo extends SkillUpgrade<UnbrokenCombo.Config> {
 
   private static final int HOTBAR_SLOTS = 9;
   private static final int STORAGE_SLOTS = 36;
-  private final UnarmedCombo combo = new UnarmedCombo(this, playerState());
+  public final UnarmedCombo combo = new UnarmedCombo(this, playerState());
   private final Cooldowns finisherCooldown = cooldowns();
   private final Map<UUID, Long> finishers = playerState();
 
@@ -198,6 +198,19 @@ public class UnbrokenCombo extends SkillUpgrade<UnbrokenCombo.Config> {
     return slot == EquipmentSlot.OFF_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
   }
 
+  /** Builds {@code count} combo stacks for the player as that many bare-hand hits would; false without this upgrade. */
+  public boolean addStacks(PlayerRef p, int count) {
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return false;
+    }
+    long now = System.currentTimeMillis();
+    for (int stack = 0; stack < count; stack++) {
+      combo.build(p, getMaxStacks(level), getComboWindowMillis(level), now);
+    }
+    return true;
+  }
+
   /** Whether {@code hit} was {@code p}'s finisher, so no other sneak-punch effect takes it. */
   public boolean finished(PlayerRef p, EntityDamageByEntityEvent hit) {
     Long finisher = finishers.get(p.uuid());
@@ -212,7 +225,7 @@ public class UnbrokenCombo extends SkillUpgrade<UnbrokenCombo.Config> {
     return Math.max(0, Math.min(getConfig().finisherWeaknessMaxAmplifier, level - 1));
   }
 
-  int getMaxStacks(int level) {
+  public int getMaxStacks(int level) {
     return Math.max(1, getConfig().maxStacksBase + (level * getConfig().maxStacksPerLevel));
   }
 
@@ -220,7 +233,7 @@ public class UnbrokenCombo extends SkillUpgrade<UnbrokenCombo.Config> {
     return getConfig().damagePerStackBase + (level * getConfig().damagePerStackPerLevel);
   }
 
-  long getComboWindowMillis(int level) {
+  public long getComboWindowMillis(int level) {
     return Math.max(250L, (long) (getConfig().comboWindowMillisBase + (level * getConfig().comboWindowMillisPerLevel)));
   }
 

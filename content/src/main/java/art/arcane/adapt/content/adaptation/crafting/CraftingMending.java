@@ -28,7 +28,7 @@ public final class CraftingMending {
 
   /**
    * Repairs the item in the main hand, or the most damaged armor piece when the main hand holds nothing that takes
-   * durability, such as a Barter's fuel.
+   * durability, such as a Fuel's cost item.
    */
   public static int repairHeldOrArmor(PlayerRef player, int amount) {
     int restored = repair(player, EquipmentSlot.MAIN_HAND, amount);

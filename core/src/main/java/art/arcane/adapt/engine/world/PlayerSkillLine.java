@@ -44,7 +44,9 @@ import art.arcane.adapt.engine.xp.Curves;
 import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.engine.xp.XPMultiplier;
 import art.arcane.adapt.engine.xp.XpEarnings;
+import art.arcane.adapt.engine.xp.XpProtection;
 import art.arcane.adapt.engine.xp.XpReceipt;
+import art.arcane.adapt.engine.xp.XpTuning;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.RuntimeMessages;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -277,7 +279,9 @@ public class PlayerSkillLine {
     double eligible = accepted;
     double credited = accepted;
     if (award.kind() == XpAward.Kind.GAMEPLAY && accepted > 0D) {
-      freshness -= 0.012 + (accepted * 0.00025);
+      if (XpTuning.of(line).protects(XpProtection.FRESHNESS)) {
+        freshness -= 0.012 + (accepted * 0.00025);
+      }
       lastXpTimestamp = now;
       monotonyCounter++;
       monotonyMultiplier = computeStalenessMultiplier(accepted, award.source(), now);
@@ -358,7 +362,7 @@ public class PlayerSkillLine {
 
   public double recoverStaleness(long now) {
     AdaptConfig.FarmPrevention prevention = AdaptConfig.get().getFarmPrevention();
-    if (prevention == null || !prevention.isEnabled()) {
+    if (prevention == null || !prevention.isEnabled() || !XpTuning.of(line).protects(XpProtection.FRESHNESS)) {
       monotonyCounter = 0;
       monotonyMultiplier = 1.0;
       return 0.0D;
@@ -380,7 +384,7 @@ public class PlayerSkillLine {
     }
 
     AdaptConfig.FarmPrevention prevention = AdaptConfig.get().getFarmPrevention();
-    if (prevention == null || !prevention.isEnabled()) {
+    if (prevention == null || !prevention.isEnabled() || !XpTuning.of(line).protects(XpProtection.FRESHNESS)) {
       return 1.0;
     }
 

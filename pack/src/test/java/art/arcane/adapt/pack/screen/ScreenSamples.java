@@ -1,10 +1,12 @@
 package art.arcane.adapt.pack.screen;
 
 import art.arcane.adapt.client.protocol.Route;
+import art.arcane.adapt.client.screen.GuideSamples;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.CatalogView;
+import art.arcane.adapt.client.view.GuideView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.IconSprites;
 import art.arcane.adapt.client.view.KeptView;
@@ -46,6 +48,7 @@ import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.util.common.misc.ItemLooks;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -121,22 +124,56 @@ final class ScreenSamples implements PackViews, PackActions {
   final PlayerView player;
   /** Whether every skill of the catalog may lead a Mutate spread, not only Pickaxe. */
   private final boolean anyLead;
+  /** Whether the catalog has {@link GuideSamples}' Golemancy and its guide, and the player its progress. */
+  private final boolean guided;
   PackScreens screens;
   long now = 1_000L;
 
   ScreenSamples() {
-    this(catalog(), false, PageTone.LIGHT);
+    this(catalog(), false, PageTone.LIGHT, false);
   }
 
-  private ScreenSamples(CatalogIndex catalog, boolean anyLead, PageTone tone) {
+  private ScreenSamples(CatalogIndex catalog, boolean anyLead, PageTone tone, boolean guided) {
     this.catalog = catalog;
-    this.player = player(catalog, tone);
+    this.player = guided ? guided(player(catalog, tone)) : player(catalog, tone);
     this.anyLead = anyLead;
+    this.guided = guided;
   }
 
   /** These samples for a viewer who reads on {@code tone}'s paper. */
   ScreenSamples on(PageTone tone) {
-    return new ScreenSamples(catalog, anyLead, tone);
+    return new ScreenSamples(catalog, anyLead, tone, guided);
+  }
+
+  /** The samples with {@link GuideSamples}' Golemancy added, its guide, and the sample player's Golemancy progress. */
+  static ScreenSamples golemancy() {
+    CatalogIndex base = catalog();
+    List<SkillView> skills = new ArrayList<>(base.catalog().skills());
+    for (SkillView skill : GuideSamples.catalog().skills()) {
+      if (skill.id().equals(GuideSamples.SKILL)) {
+        skills.add(skill);
+      }
+    }
+    CatalogView view = base.catalog();
+    return new ScreenSamples(new CatalogIndex(new CatalogView(view.revision(), view.locale(), skills, view.preferences()), base.shortNames()),
+        false, PageTone.LIGHT, true);
+  }
+
+  /** {@code player} with {@link GuideSamples#player()}'s Golemancy levels, line and access added. */
+  private static PlayerView guided(PlayerView player) {
+    PlayerView golemancy = GuideSamples.player();
+    List<SkillLineView> lines = new ArrayList<>(player.skills());
+    lines.add(CatalogIndex.line(golemancy, GuideSamples.SKILL));
+    Map<String, Integer> levels = new HashMap<>(player.adaptationLevels());
+    levels.put(GuideSamples.BINDING, golemancy.adaptationLevels().get(GuideSamples.BINDING));
+    levels.put(GuideSamples.IRON, golemancy.adaptationLevels().get(GuideSamples.IRON));
+    PlayerAccess access = player.access();
+    List<String> skills = new ArrayList<>(access.skills());
+    skills.add(GuideSamples.SKILL);
+    Map<String, List<List<String>>> rows = new LinkedHashMap<>(access.adaptationRows());
+    rows.put(GuideSamples.SKILL, golemancy.access().adaptationRows().get(GuideSamples.SKILL));
+    return new PlayerView(player.header(), lines, levels, player.preferences(),
+        new PlayerAccess(access.debug(), access.refunds(), access.preferences(), skills, rows));
   }
 
   /**
@@ -160,7 +197,7 @@ final class ScreenSamples implements PackViews, PackActions {
           IconSprites.withSprite(IconRef.item("minecraft:iron_pickaxe"), MutationIcons.tile(PairKeys.parse(key))), 0x23406E, true,
           List.of(ids(kitAdaptationViews(lead)), ids(kitAdaptationViews(partner))), List.of(enabled()), both(lead, partner)));
     }
-    return new ScreenSamples(new CatalogIndex(new CatalogView(1L, "en_US", skills, List.of(darkMode())), Map.of()), true, PageTone.LIGHT);
+    return new ScreenSamples(new CatalogIndex(new CatalogView(1L, "en_US", skills, List.of(darkMode())), Map.of()), true, PageTone.LIGHT, false);
   }
 
   /** The one adaptation of built-in kit {@code kit}'s skill in {@link #everyKit()}. */
@@ -409,9 +446,8 @@ final class ScreenSamples implements PackViews, PackActions {
     MutationSide side = partner.isEmpty() ? MutationSide.NONE
         : new MutationSide(partner, 35, List.of(entry(adaptation("pickaxe", "veinminer"))), List.of(), List.of(),
         List.of(entry(adaptation("brewing", "darkness"))), "");
-    List<MutationEntry> own = List.of(new MutationEntry("convergence", IconSprites.withSprite(IconRef.item("minecraft:paper"),
-        IconSprites.stack(IconSprites.tinted(IconSprites.texture("glyph", "convergence-lead"), 0x23406E),
-            IconSprites.tinted(IconSprites.texture("glyph", "convergence-partner"), 0x763078), IconSprites.texture("glyph", "convergence"))), "Convergence", "Both halves at once.", 0));
+    List<MutationEntry> own = List.of(new MutationEntry("unseen_blade", IconSprites.withSprite(IconRef.item("minecraft:tinted_glass"),
+        IconSprites.texture("signature", "unseen-blade")), "Unseen Blade", "A critical hit from stealth bleeds hard.", 0));
     List<MutationCandidate> candidates = new ArrayList<>();
     for (Object[] seat : SEATS) {
       String id = skill((String) seat[0]);
@@ -465,6 +501,43 @@ final class ScreenSamples implements PackViews, PackActions {
   public XpGuideView guide(PlayerRef ignored, String skillId) {
     List<String> parents = skillId.equals(MUTATED) ? List.of(PICKAXE, BREWING) : List.of();
     return new XpGuideView(skillId, parents, List.of(new XpGuideView.Section(skillId, "Earn XP", List.of("Hunt animals"))));
+  }
+
+  @Override
+  public GuideView skillGuide(PlayerRef ignored, String skillId) {
+    if (!guided || !skillId.equals(GuideSamples.SKILL)) {
+      return null;
+    }
+    List<GuideView.Entry> entries = new ArrayList<>(GuideSamples.guide().entries());
+    entries.add(entries.size() - 1, rune());
+    return new GuideView(GuideSamples.SKILL, entries);
+  }
+
+  /** A rune page as long as Golemancy's: three infusion steps of three items and a result, six effect lines, a Fits row. */
+  static GuideView.Entry rune() {
+    RecipeView.Item blank = look("minecraft:plenty_pottery_sherd", "golemancy-rune-blank", "Blank Rune");
+    RecipeView.Item first = look("minecraft:explorer_pottery_sherd", "golemancy-rune-swiftness-1", "Swiftness Rune I");
+    RecipeView.Item second = look("minecraft:explorer_pottery_sherd", "golemancy-rune-swiftness-2", "Swiftness Rune II");
+    RecipeView.Item third = look("minecraft:explorer_pottery_sherd", "golemancy-rune-swiftness-3", "Swiftness Rune III");
+    RecipeView.Item sugar = new RecipeView.Item(IconRef.item("minecraft:sugar"), "", "", 8, List.of());
+    RecipeView.Item feather = new RecipeView.Item(IconRef.item("minecraft:feather"), "", "", 4, List.of());
+    RecipeView.Item rabbit = new RecipeView.Item(IconRef.item("minecraft:rabbit_foot"), "", "", 1, List.of());
+    List<GuideView.Block> blocks = new ArrayList<>(List.of(
+        new GuideView.Step(1, "Drop these on an infusion altar with a Blank Rune.", List.of(blank, sugar, feather), first),
+        new GuideView.Step(2, "Infuse the rune again.", List.of(first, sugar, rabbit), second),
+        new GuideView.Step(3, "Infuse it a last time.", List.of(second, feather, rabbit), third)));
+    for (String effect : List.of("Walks faster on paths.", "Runs back to you sooner.", "Climbs one block higher.",
+        "Keeps pace with a horse.", "Stacks with Swift Frame.", "Lost when the golem is released.")) {
+      blocks.add(new GuideView.Line(effect));
+    }
+    blocks.add(new GuideView.Row("Fits", List.of(look("minecraft:snow_block", "golemancy-dormant-frost", "Snow Golem"),
+        look("minecraft:copper_block", "golemancy-dormant-copper-0", "Copper Golem"), look("minecraft:iron_block", "golemancy-dormant-iron", "Iron Golem"),
+        look("minecraft:bone_block", "golemancy-dormant-bone", "Bone Golem"))));
+    return new GuideView.Entry("rune", "Items", first, "Swiftness Rune", "", 0, "", blocks);
+  }
+
+  private static RecipeView.Item look(String id, String look, String name) {
+    return new RecipeView.Item(new IconRef(id, ItemLooks.number(look), null, null), name, "", 1, List.of());
   }
 
   @Override

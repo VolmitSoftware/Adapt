@@ -32,7 +32,7 @@ import java.util.function.BooleanSupplier;
  */
 public final class EnchantingSoulVault {
   public static final Id ANVIL = Id.minecraft("anvil");
-  private static final DataKey<String> TOKEN_KEY = DataKey.adapt("soul-link-token", DataCodecs.STRING);
+  public static final DataKey<String> TOKEN_KEY = DataKey.adapt("soul-link-token", DataCodecs.STRING);
   private static final String TOKEN_STORAGE_KEY = "soul-link-token";
   private static final String LAST_MARK_STORAGE_KEY = "soul-link-last-mark";
   private static final String PENDING_STORAGE_KEY = "soul-link-pending";

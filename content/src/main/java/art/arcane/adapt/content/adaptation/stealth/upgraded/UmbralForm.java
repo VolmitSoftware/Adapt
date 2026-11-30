@@ -199,11 +199,11 @@ public class UmbralForm extends SkillUpgrade<UmbralForm.Config> {
     }
   }
 
-  double getMaxArmor(int level) {
+  public double getMaxArmor(int level) {
     return getConfig().maxArmorBase + (level * getConfig().maxArmorPerLevel);
   }
 
-  double getArmorPerPulse(int level) {
+  public double getArmorPerPulse(int level) {
     return getConfig().armorPerPulseBase + (level * getConfig().armorPerPulsePerLevel);
   }
 

@@ -15,20 +15,18 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
- * The hand-made effect of one mutation slot, replacing the adaptation its recipe would generate. Registered with
+ * One hand-made mutation ability, filling one {@link AbilitySlot} of a pair. Registered with
  * {@code ContentRegistrar.signature} by any addon, for a pair of any addons' skills.
  *
  * <p>A signature listens, ticks and loads config like an adaptation, but no player learns it: its level for a
- * player is their level in the mutated adaptation it replaces, which keeps the recipe's price and power slot.
+ * player is their level in the mutated adaptation that holds its slot, which keeps the slot's price and power slot.
  *
  * <p>A subclass has a constructor taking the {@link MutationSlot}, which it passes to {@code super}, registers a
  * config that extends {@link Config}, and calls {@link #fire} from its {@code @Handle} methods once its action
  * happened. The engine then checks the level, the cooldown and the farm rule, runs {@link #run} and plays the
- * pair's sounds. A Barter or Attunement signature needs no handler: the engine fires it on the pair's gesture or
- * on its interval.
+ * pair's sounds.
  *
  * <p>Its messages are in the registering addon's bundle under {@link TextKeys#pair}: {@code .name},
  * {@code .description} and the stat labels {@code .lore1}, {@code .lore2}.
@@ -41,7 +39,7 @@ public abstract class Signature<C extends Signature.Config> extends SimpleAdapta
   private final List<MutationTool<?>> tools = new ArrayList<>(1);
 
   /**
-   * @param slot the mutation slot whose generated adaptation this signature replaces
+   * @param slot the mutation slot this signature fills
    */
   protected Signature(MutationSlot slot) {
     super(id(slot));
@@ -50,14 +48,14 @@ public abstract class Signature<C extends Signature.Config> extends SimpleAdapta
   }
 
   /**
-   * The id a signature registers under: the mutated skill's id followed by {@code /signature/<recipe>}, such as
-   * {@code adapt:mutated/swords/adapt/stealth/signature/convergence}, whichever addon registers it.
+   * The id a signature registers under: the mutated skill's id followed by {@code /signature/<slot>}, such as
+   * {@code adapt:mutated/swords/adapt/stealth/signature/first}, whichever addon registers it.
    */
   public static Id id(MutationSlot slot) {
-    return slot.pair().child("signature/" + slot.recipe().name().toLowerCase(Locale.ROOT));
+    return slot.pair().child("signature/" + slot.adaptationKey());
   }
 
-  /** The effect. {@code use.adaptation()} is the mutated adaptation it replaces, {@code use.level()} its level. */
+  /** The effect. {@code use.adaptation()} is the mutated adaptation holding its slot, {@code use.level()} its level. */
   public abstract Outcome run(BlockUse use);
 
   /** Whether the effect gives items, XP, healing, repairs or growth; then it does not run for a farmed action. */
@@ -65,20 +63,15 @@ public abstract class Signature<C extends Signature.Config> extends SimpleAdapta
     return false;
   }
 
-  /**
-   * How long after a landed run it waits; by default the replaced recipe's cooldown from the server's mutation
-   * config: by level for Graft and Echo, fixed for Convergence and Barter, none for Attunement.
-   */
-  public long cooldownMillis(int level) {
-    return Engine.bridge().mutations().recipeCooldownMillis(slot.recipe(), level);
-  }
+  /** How long after a landed run at {@code level} it waits, in milliseconds; 0 for none. */
+  public abstract long cooldownMillis(int level);
 
   /** The sounds of the pair's lead skill. */
   public final SoundPalette getSoundPalette() {
     return Engine.bridge().mutations().kit(slot.pair().lead()).sounds();
   }
 
-  /** Stat lines shown on the mutated adaptation it replaces; label them with {@code statLore(lines, value, n)}. */
+  /** Stat lines shown on the mutated adaptation holding its slot; label them with {@code statLore(lines, value, n)}. */
   public void addSignatureStats(int level, StatLines lines) {
   }
 
@@ -99,10 +92,10 @@ public abstract class Signature<C extends Signature.Config> extends SimpleAdapta
     return slot;
   }
 
-  /** The replaced recipe's level count; a config cannot change it. */
+  /** {@link MutationPrice#ABILITY}'s level count; a config cannot change it. */
   @Override
   public final int getMaxLevel() {
-    return slot.recipe().price().maxLevel();
+    return MutationPrice.ABILITY.maxLevel();
   }
 
   /** Whether it may run now: enabled in its config and both parent skills registered and enabled. */

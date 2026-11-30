@@ -47,7 +47,8 @@ import java.util.function.ToIntFunction;
 
 /**
  * One skill. The left page is the skill: icon, name with its (i) and level over its experience bar, whose tooltip
- * tells the experience; then the adaptation under the pointer or keyboard focus, or until one is pointed at the first
+ * tells the experience, with the Mutate button under it when the server offers a mutation and the Guide button when the
+ * skill has a guide; then the adaptation under the pointer or keyboard focus, or until one is pointed at the first
  * the player can learn now: its name, level, what the next level costs or what blocks it, and its description; then a
  * mutation's kept originals as medallions with the mutation tools its adaptations hand out beside them
  * ({@link ToolShelf}); then, when the server lets players change settings, its preferences in a compact block. The
@@ -62,6 +63,8 @@ import java.util.function.ToIntFunction;
 public final class SkillScreen extends AdaptScreen {
     /** The id of the Mutate button, shown when the server offers a mutation led by this skill. */
     static final String MUTATE = "action:mutate";
+    /** The id of the button that opens the skill's guide, shown when the skill has one. */
+    static final String GUIDE = "guide:open";
     /** The id of the Unmutate hold control, shown on a mutation's page while the player is in debug mode. */
     static final String UNMUTATE = "action:unmutate";
     /** The columns of adaptation cards on a page, three so a parent's three upgrades make one row. */
@@ -93,7 +96,9 @@ public final class SkillScreen extends AdaptScreen {
     private GridScroll grid;
     private boolean railHeld;
     private final Toggle switchAll;
-    private final MutateRow mutateRow;
+    private final Button mutateButton;
+    private final Button guideButton;
+    private final ButtonRow buttonRow;
     private final HoldToConfirm unmutateGesture = new HoldToConfirm();
     private final UnmutateRow unmutateRow;
     private List<String> parents = List.of();
@@ -110,16 +115,18 @@ public final class SkillScreen extends AdaptScreen {
     SkillScreen(ScreenRouter router, Route.Skill route) {
         super(title(router, route.skillId()), route, router);
         skillId = route.skillId();
-        identity = new Identity(new InfoMark("info:" + route.skillId(), ScreenText.EARNING_XP.text(), this::openGuide));
+        identity = new Identity(new InfoMark("info:" + route.skillId(), ScreenText.EARNING_XP.text(), this::openXpGuide));
         notice = new Label("notice", "").setWrap(true);
         hint = new Label("hint", "").setWrap(true).setColor(Palette.muted());
-        mutateRow = new MutateRow(new Button(MUTATE, ScreenText.MUTATE.text(), Button.Style.PRIMARY, () -> {
+        mutateButton = new Button(MUTATE, ScreenText.MUTATE.text(), Button.Style.PRIMARY, () -> {
             if (router.state().has(ClientProtocol.MUTATE_SPREAD)) {
                 router.open(new Route.Mutate(route.skillId()));
             } else {
                 router.actions().mutate(route.skillId());
             }
-        }));
+        });
+        guideButton = new Button(GUIDE, "", () -> router.open(new Route.Guide(route.skillId(), "")));
+        buttonRow = new ButtonRow(mutateButton, guideButton);
         unmutateRow = new UnmutateRow(new SpreadSeal.Hold(UNMUTATE, unmutateGesture, () -> motion().now()));
         settingsHeading = new SectionHeading("heading:settings", ScreenText.SETTINGS.text());
         adaptationsHeading = new SectionHeading("heading:adaptations", ScreenText.ADAPTATIONS.text());
@@ -182,8 +189,9 @@ public final class SkillScreen extends AdaptScreen {
         flow.add(identity);
         flow.add(notice);
         flow.add(hint);
-        if (mutate) {
-            flow.add(mutateRow);
+        mutateButton.setVisible(mutate);
+        if (mutate || guideButton.visible()) {
+            flow.add(buttonRow);
         }
         if (unmutate) {
             flow.add(unmutateRow);
@@ -398,6 +406,11 @@ public final class SkillScreen extends AdaptScreen {
         if (guide != null && guide.mutated() && guide.parents().size() == 2) {
             parents = guide.parents();
         }
+        boolean guided = open && router().state().skillGuide(skillId) != null;
+        guideButton.setVisible(guided);
+        if (guided) {
+            guideButton.setText(router().state().skillGuideTitle());
+        }
         unmutate = open && !parents.isEmpty() && player.access().debug() && router().state().has(ClientProtocol.UNMUTATE);
         identity.setVisible(ready);
         notice.setVisible(!open);
@@ -476,7 +489,7 @@ public final class SkillScreen extends AdaptScreen {
     }
 
     /** Opens the skill's description and how it earns XP under the (i) beside its name. */
-    private void openGuide() {
+    private void openXpGuide() {
         XpGuideView guide = router().state().xpGuide(skillId);
         if (guide != null || !LegacyText.isBlank(skillDescription)) {
             openOverlay(XpGuidePopover.of(identity.label(), router().state().xpGuideTitle(), skillDescription, guide, router().index(),
@@ -644,25 +657,42 @@ public final class SkillScreen extends AdaptScreen {
         }
     }
 
-    /** The Mutate button at its own width on the left of the page, like the adaptation page's Learn button. */
-    private static final class MutateRow extends UiGroup {
-        private final Button button;
+    /**
+     * The Mutate and Guide buttons, those showing, each at its own width from the left of the page, like the adaptation
+     * page's Learn button.
+     */
+    private static final class ButtonRow extends UiGroup {
+        private static final int GAP = 4;
 
-        private MutateRow(Button button) {
+        private ButtonRow(Button... buttons) {
             super("mutate");
-            this.button = add(button);
+            for (Button button : buttons) {
+                add(button);
+            }
         }
 
         @Override
         public int preferredHeight(int width, UiDraw metrics) {
-            return button.preferredHeight(width, metrics);
+            int height = 0;
+            for (UiNode button : children()) {
+                height = Math.max(height, button.preferredHeight(width, metrics));
+            }
+            return height;
         }
 
         @Override
         protected void layout(UiDraw metrics) {
             UiRect box = bounds();
-            int height = button.preferredHeight(box.width(), metrics);
-            button.place(new UiRect(box.x(), box.y(), Math.min(box.width(), button.preferredWidth(metrics)), height), metrics);
+            int x = box.x();
+            for (UiNode button : children()) {
+                if (!button.visible()) {
+                    button.place(UiRect.EMPTY, metrics);
+                    continue;
+                }
+                int width = Math.min(box.right() - x, button.preferredWidth(metrics));
+                button.place(new UiRect(x, box.y(), Math.max(0, width), button.preferredHeight(box.width(), metrics)), metrics);
+                x += width + GAP;
+            }
         }
     }
 

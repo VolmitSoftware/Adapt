@@ -1,0 +1,115 @@
+package art.arcane.adapt.content.mutation.pairs.crafting;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.recipe.Ingredient;
+import art.arcane.adapt.platform.recipe.RecipeSpec;
+import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Crafting leading Discovery, second ability: a pottery sherd pressed into clay at the table makes a copy of it, the
+ * original coming back, a few copies a day.
+ */
+public final class SherdMold extends PairAbility<SherdMold.Config> {
+  static final Id RECIPE = Id.adapt("crafting-sherd-mold");
+  private static final Id CLAY = Id.minecraft("clay_ball");
+  private final Map<UUID, Day> pressed = playerState();
+
+  public SherdMold(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("brick"));
+    registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(new Ingredient.Tag(Id.minecraft("decorated_pot_sherds")),
+        Ingredient.of(CLAY)), AdaptApi.platform().host().items().create(Id.minecraft("brick"), 1)));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().clayByLevel, level)), 1);
+    statLore(v, Format.f(byLevel(getConfig().copiesPerDayByLevel, level)), 2);
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  public void on(PrepareItemCraftEvent e) {
+    if (RECIPE.equals(e.recipeKey())) {
+      ItemRef sherd = sherd(e.matrix());
+      e.setResult(sherd == null || getActiveLevel(e.player()) <= 0 ? AdaptApi.platform().host().items().empty() : sherd.copyWithAmount(1));
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(CraftItemEvent e) {
+    PlayerRef player = e.player();
+    if (RECIPE.equals(e.recipeKey()) && sherd(e.matrix()) != null
+        && (!Refunds.takes(e) || Refunds.batch(e) || !fire(player, null, player.location(), false, e))) {
+      e.setCancelled(true);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    CraftItemEvent e = context(CraftItemEvent.class);
+    ItemRef sherd = e == null ? null : sherd(e.matrix());
+    PlayerRef player = use.player();
+    if (sherd == null) {
+      return Outcome.MISSED;
+    }
+    LocalDate today = LocalDate.now();
+    Day day = pressed.get(player.uuid());
+    int made = day != null && day.date().equals(today) ? day.copies() : 0;
+    int extraClay = byLevel(getConfig().clayByLevel, use.level()) - 1;
+    if (made >= byLevel(getConfig().copiesPerDayByLevel, use.level())
+        || (extraClay > 0 && !player.inventory().contains(CLAY, extraClay))) {
+      return Outcome.MISSED;
+    }
+    if (extraClay > 0) {
+      player.inventory().removeItem(CLAY, extraClay);
+    }
+    pressed.put(player.uuid(), new Day(today, made + 1));
+    e.setCurrentItem(sherd.copyWithAmount(1));
+    Refunds.give(player, sherd.copyWithAmount(1));
+    return Outcome.INSTANT;
+  }
+
+  private static @Nullable ItemRef sherd(List<ItemRef> matrix) {
+    for (ItemRef cell : matrix) {
+      if (cell != null && !cell.isEmpty() && cell.type().path().endsWith("_pottery_sherd")) {
+        return cell;
+      }
+    }
+    return null;
+  }
+
+  private record Day(LocalDate date, int copies) {
+  }
+
+  @ConfigDescription("A pottery sherd pressed into clay at the table makes a copy of it, a few times a day.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Clay balls one copy costs at levels 1, 2 and 3, counting the one in the grid.", impact = "Lower values make copies cheaper.")
+    int[] clayByLevel = {4, 3, 2};
+    @ConfigDoc(value = "Copies a day at levels 1, 2 and 3.", impact = "Higher values allow more copies.")
+    int[] copiesPerDayByLevel = {1, 2, 3};
+  }
+}

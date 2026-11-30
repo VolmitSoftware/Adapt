@@ -9,6 +9,11 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.player.MutationResult;
 import art.arcane.adapt.api.player.OrphanedLine;
@@ -48,7 +53,7 @@ class SuspendedMutationTest {
   private static final Id SWORDS = Id.adapt("swords");
   private static final Id SMITHING = Id.of("forge", "smithing");
   private static final SkillPair PAIR = new SkillPair(SWORDS, SMITHING);
-  private static final Id GRAFT = PAIR.child("graft");
+  private static final Id ABILITY = PAIR.child("first");
 
   @TempDir
   Path data;
@@ -73,10 +78,10 @@ class SuspendedMutationTest {
     assertThat(profile.mutate(SWORDS, SMITHING).status()).isEqualTo(MutationResult.Status.MUTATED);
     PlayerSkillLine merged = runtime.getData().getSkillLine(PAIR.key());
     merged.setKnowledge(9L);
-    PlayerAdaptation graft = new PlayerAdaptation();
-    graft.setId(GRAFT.toString());
-    graft.setLevel(2);
-    merged.getAdaptations().put(GRAFT.toString(), graft);
+    PlayerAdaptation ability = new PlayerAdaptation();
+    ability.setId(ABILITY.toString());
+    ability.setLevel(2);
+    merged.getAdaptations().put(ABILITY.toString(), ability);
   }
 
   @AfterEach
@@ -102,7 +107,7 @@ class SuspendedMutationTest {
     assertThat(profile.skills()).isEmpty();
     assertThat(profile.power()).isZero();
     assertThat(profile.skill(SWORDS).isAvailable()).isFalse();
-    assertThat(runtime.getData().getSkillLineNullable(PAIR.key()).getAdaptationLevel(GRAFT.toString())).isEqualTo(2);
+    assertThat(runtime.getData().getSkillLineNullable(PAIR.key()).getAdaptationLevel(ABILITY.toString())).isEqualTo(2);
 
     forge = AdaptApi.addons().install(new Forge());
 
@@ -113,7 +118,7 @@ class SuspendedMutationTest {
     assertThat(resumed.getXp()).isEqualTo(xp);
     assertThat(resumed.getLevel()).isEqualTo(level);
     assertThat(resumed.getKnowledge()).isEqualTo(9L);
-    assertThat(AdaptApi.content().adaptation(GRAFT).orElseThrow().getLevel(player)).isEqualTo(2);
+    assertThat(AdaptApi.content().adaptation(ABILITY).orElseThrow().getLevel(player)).isEqualTo(2);
     assertThat(profile.power()).isPositive();
   }
 
@@ -161,8 +166,11 @@ class SuspendedMutationTest {
           .message("skill.smithing.description", "Shape metal.")
           .message("adaptation.smithing.temper.name", "Temper")
           .message("adaptation.smithing.temper.description", "Harden a blade.")
+          .message("pair.adapt.swords.forge.smithing.first.name", "Anvil Echo")
+          .message("pair.adapt.swords.forge.smithing.first.description", "A hit rings the anvil.")
           .build());
       registrar.skill(SMITHING, Smithing::new);
+      registrar.signature(SWORDS, SMITHING, AbilitySlot.FIRST, Anvil::new);
     }
   }
 
@@ -188,6 +196,23 @@ class SuspendedMutationTest {
 
     @Override
     public void addStats(int level, StatLines lines) {
+    }
+  }
+
+  public static final class Anvil extends Signature<Signature.Config> {
+    public Anvil(MutationSlot slot) {
+      super(slot);
+      registerConfiguration(Signature.Config.class);
+    }
+
+    @Override
+    public Outcome run(BlockUse use) {
+      return Outcome.INSTANT;
+    }
+
+    @Override
+    public long cooldownMillis(int level) {
+      return 0L;
     }
   }
 

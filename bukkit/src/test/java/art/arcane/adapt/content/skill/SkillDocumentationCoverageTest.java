@@ -39,11 +39,12 @@ class SkillDocumentationCoverageTest {
           + "\\s*(?:(?:private|protected|public)\\s+)?(?:static\\s+)?(?:final\\s+)?"
           + "[\\w.<>?,\\[\\] ]+\\s+(\\w+)\\s*="
   );
-  private static final List<String> SKILL_BASE_FIELDS = List.of("enabled", "skillColor");
+  private static final List<String> SKILL_BASE_FIELDS = List.of("enabled", "skillColor", "xpMultiplier", "xpSources",
+      "xpProtections");
   private static final Pattern BASE_INTERVAL_DEFAULT = Pattern.compile("(?m)^\\s*setInterval\\s*=");
   private static final Pattern TABLE_KEY = Pattern.compile("(?m)^\\| `([^`]+)` \\|");
   private static final Pattern SKILL_CONFIG_FILE = Pattern.compile(
-      "plugins/Adapt/skills/([a-z0-9-]+)\\.toml"
+      "plugins/Adapt/skills/adapt/([a-z0-9-]+)\\.toml"
   );
 
   private static void assumeDocs() {
@@ -91,8 +92,8 @@ class SkillDocumentationCoverageTest {
       documentedAdaptationFields += documentedFields.size();
     }
 
-    assertThat(documentedSkillFields).isEqualTo(460);
-    assertThat(documentedAdaptationFields).isEqualTo(2409);
+    assertThat(documentedSkillFields).isEqualTo(537);
+    assertThat(documentedAdaptationFields).isEqualTo(2410);
   }
 
   private static int assertSkillConfigTable(

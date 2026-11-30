@@ -1,0 +1,87 @@
+package art.arcane.adapt.content.mutation.pairs.chronos;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.chronos.ChronosAccelerate;
+import art.arcane.adapt.content.adaptation.chronos.ChronosAura;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.FurnaceRef;
+
+import java.util.List;
+
+/**
+ * Chronos leading Pickaxe, third ability: your time aura works harder on furnaces and blast furnaces that are
+ * smelting ore.
+ */
+public final class OreFurnace extends AuraPulse<OreFurnace.Config> {
+  public OreFurnace(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("blast_furnace"), 5000L);
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().speedupByLevel, level), 1), 1);
+  }
+
+  @Override
+  protected void pulse(PlayerRef player, double radius) {
+    List<BlockRef> furnaces = AuraKit.sample(player, radius, getConfig().samples, OreFurnace::smeltingOre);
+    if (!furnaces.isEmpty()) {
+      fire(player, null, player.location(), false, new Furnaces(furnaces));
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    Furnaces found = context(Furnaces.class);
+    if (found == null) {
+      return Outcome.MISSED;
+    }
+    double boost = getConfig().cookShare * byLevel(getConfig().speedupByLevel, use.level());
+    boolean worked = false;
+    for (BlockRef block : found.blocks()) {
+      FurnaceRef furnace = block.furnace().orElse(null);
+      if (furnace != null && smeltingOre(block) && ChronosAura.advanceFurnace(this, use.player(), block, furnace,
+          (int) Math.round(furnace.cookTimeTotal() * boost))) {
+        ChronosAccelerate.stationFx(this, block.world(), block.x(), block.y(), block.z(), true, use.player());
+        worked = true;
+      }
+    }
+    return worked ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  private static boolean smeltingOre(BlockRef block) {
+    if (!ChronosAccelerate.FURNACE_TYPES.contains(block.type())) {
+      return false;
+    }
+    FurnaceRef furnace = block.furnace().orElse(null);
+    if (furnace == null) {
+      return false;
+    }
+    ItemRef smelting = furnace.smelting();
+    String path = smelting.isEmpty() ? "" : smelting.type().path();
+    return path.startsWith("raw_") || path.endsWith("_ore") || "ancient_debris".equals(path);
+  }
+
+  private record Furnaces(List<BlockRef> blocks) {
+  }
+
+  @ConfigDescription("Your time aura smelts ore in furnaces faster.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "How many times the aura's usual speedup ore smelting gets at levels 1, 2 and 3.", impact = "Higher values smelt ore faster.")
+    double[] speedupByLevel = {1.5D, 2D, 2.5D};
+    @ConfigDoc(value = "Share of a smelt moved ahead per pulse at a speedup of 1.", impact = "Higher values smelt faster.")
+    double cookShare = 0.1D;
+    @ConfigDoc(value = "Blocks sampled around you per pulse.", impact = "Higher values find furnaces sooner but cost more work.")
+    int samples = 24;
+  }
+}

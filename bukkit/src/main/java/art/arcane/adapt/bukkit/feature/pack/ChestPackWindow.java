@@ -100,6 +100,12 @@ final class ChestPackWindow implements SurfaceWindow, InventoryHolder {
     }
   }
 
+  void shifted(int inventorySlot) {
+    if (!retired) {
+      owner.shifted(this, inventorySlot);
+    }
+  }
+
   void closedByViewer() {
     if (!retired) {
       retired = true;

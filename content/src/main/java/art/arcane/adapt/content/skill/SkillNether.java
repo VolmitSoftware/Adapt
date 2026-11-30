@@ -30,7 +30,6 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -49,12 +48,7 @@ import art.arcane.adapt.content.adaptation.nether.NetherSoulStrider;
 import art.arcane.adapt.content.adaptation.nether.NetherStriderBond;
 import art.arcane.adapt.content.adaptation.nether.NetherWitherHarvest;
 import art.arcane.adapt.content.adaptation.nether.NetherWitherResist;
-import art.arcane.adapt.content.adaptation.nether.blocks.NetherBoon;
-import art.arcane.adapt.content.adaptation.nether.blocks.NetherFightStrike;
 import art.arcane.adapt.content.adaptation.nether.blocks.NetherFuel;
-import art.arcane.adapt.content.adaptation.nether.blocks.NetherState;
-import art.arcane.adapt.content.adaptation.nether.blocks.NetherTrigger;
-import art.arcane.adapt.content.adaptation.nether.blocks.NetherWorkStrike;
 import art.arcane.adapt.content.adaptation.nether.upgraded.Brimstone;
 import art.arcane.adapt.content.adaptation.nether.upgraded.Hellwalker;
 import art.arcane.adapt.content.adaptation.nether.upgraded.WitherKing;
@@ -111,11 +105,7 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
     registerAdaptation(NetherWitherHarvest.ID, NetherWitherHarvest::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.nether"), Text.key("adapt.mutated.adjective.nether"))
-        .trigger(TriggerKind.EITHER, NetherTrigger::new)
-        .strikes(NetherFightStrike::new, NetherWorkStrike::new)
-        .boon(NetherBoon::new)
         .fuel(NetherFuel::new)
-        .state(NetherState::new)
         .upgrade(Hellwalker.ID, Hellwalker::new,
             List.of(NetherLavaWalker.ID, NetherFireResist.ID, NetherAshwalker.ID, NetherSoulStrider.ID), Set.of())
         .upgrade(WitherKing.ID, WitherKing::new,
@@ -243,7 +233,7 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
     if (oreXp > 0D) {
       PlayerRef miner = e.player();
       shouldReturnForPlayer(miner, e, () -> {
-        if (XpProvenance.breakXpMultiplier(e.block()) > 0D) {
+        if (XpProvenance.breakXpMultiplier(this, e.block()) > 0D) {
           ore.award(miner, e.block().center(), blockXP(e.block(), oreXp));
         }
       });
@@ -255,7 +245,7 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
 
     PlayerRef p = e.player();
     shouldReturnForPlayer(p, e, () -> {
-      if (XpProvenance.breakXpMultiplier(e.block()) <= 0D) {
+      if (XpProvenance.breakXpMultiplier(this, e.block()) <= 0D) {
         return;
       }
       long cooldownMillis = Math.max(0L, (long) getConfig().getWitherRoseBreakCooldown() * 50L);
@@ -301,7 +291,7 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
     shouldReturnForPlayer(p, () -> {
       if (NETHER_MOBS.contains(dead.type())) {
         addStat(p, "nether.kills", 1);
-        if (MobOrigin.paysKillReward(p, dead)) {
+        if (MobOrigin.paysKillReward(this, p, dead)) {
           kill.award(p, dead.location(), netherMobKillXp(getConfig().getNetherMobMaxHealthXpMultiplier(), dead.maxHealth()));
         }
       } else if (dead.type().equals(WITHER_SKELETON)) {

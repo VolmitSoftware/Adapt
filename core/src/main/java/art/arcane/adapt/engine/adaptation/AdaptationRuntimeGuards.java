@@ -25,7 +25,7 @@ import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleComponent;
 import art.arcane.adapt.api.item.ItemKinds;
-import art.arcane.adapt.api.mutation.MutationBlock;
+import art.arcane.adapt.api.mutation.FuelBlock;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.engine.mutation.engine.MutationEngine;
@@ -699,8 +699,8 @@ final class AdaptationRuntimeGuards {
       return 0;
     }
 
-    if (adaptation instanceof MutationBlock<?> block) {
-      return MutationEngine.blockLevel(block, data);
+    if (adaptation instanceof FuelBlock<?>) {
+      return 0;
     }
     if (adaptation instanceof Signature<?> signature) {
       return MutationEngine.signatureLevel(signature, data);

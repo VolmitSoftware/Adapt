@@ -230,7 +230,7 @@ final class RecipeDiagram extends UiGroup {
     }
 
     /** A right-pointing arrow {@link #ARROW_WIDTH} by {@link #ARROW_HEIGHT}: a {@link #SHAFT} thick shaft and a solid head. */
-    private static void arrow(UiDraw draw, int x, int y, int color) {
+    static void arrow(UiDraw draw, int x, int y, int color) {
         int head = (ARROW_HEIGHT + 1) / 2;
         int shaftTop = y + (ARROW_HEIGHT - SHAFT) / 2;
         draw.fill(x, shaftTop, x + ARROW_WIDTH - head, shaftTop + SHAFT, color);
@@ -300,7 +300,7 @@ final class RecipeDiagram extends UiGroup {
         return new IconRef(itemId, 0, null, namespace + ":textures/item/" + itemId.substring(colon + 1) + ".png");
     }
 
-    /** One slot: a sunken square {@link #SLOT} wide with the item and, past one, how many; or any potion. */
+    /** One slot: a sunken square {@link #SLOT} wide with the item and, past one, how many; or any potion. Shows faded while locked. */
     static final class Slot extends UiNode {
         private final RecipeView.Item item;
         private final boolean output;
@@ -322,6 +322,11 @@ final class RecipeDiagram extends UiGroup {
 
         RecipeView.Item item() {
             return item;
+        }
+
+        /** Veils the slot, as a recipe the shown level does not unlock is. */
+        void setLocked(boolean faded) {
+            locked = faded;
         }
 
         @Override
@@ -365,7 +370,7 @@ final class RecipeDiagram extends UiGroup {
                 paintAny(frame, box.x(), box.y(), item, locked);
                 return;
             }
-            paintSlot(frame, box.x(), box.y(), item, output, locked);
+            paintSlot(frame, box.x(), box.y(), item, locked);
             if (badge > 0) {
                 UiDraw draw = frame.draw();
                 UiTheme theme = frame.theme();
@@ -391,8 +396,8 @@ final class RecipeDiagram extends UiGroup {
         draw.popPose();
     }
 
-    /** A slot at (x, y) holding {@code item}; {@code count} shows how many past one; {@code faded} veils it. */
-    static void paintSlot(UiFrame frame, int x, int y, RecipeView.Item item, boolean count, boolean faded) {
+    /** A slot at (x, y) holding {@code item} and how many past one; {@code faded} veils it. */
+    static void paintSlot(UiFrame frame, int x, int y, RecipeView.Item item, boolean faded) {
         UiDraw draw = frame.draw();
         UiTheme theme = frame.theme();
         sunken(draw, theme, x, y);
@@ -400,7 +405,7 @@ final class RecipeDiagram extends UiGroup {
             return;
         }
         UiIcons.paint(draw, item.icon(), x + INSET, y + INSET, UiIcons.SIZE, false);
-        if (count && item.count() > 1) {
+        if (item.count() > 1) {
             String text = Integer.toString(item.count());
             draw.pushPose();
             draw.depth(200.0F);

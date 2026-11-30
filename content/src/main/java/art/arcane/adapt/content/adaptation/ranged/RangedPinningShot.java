@@ -209,11 +209,11 @@ public class RangedPinningShot extends SimpleAdaptation<RangedPinningShot.Config
     return Math.min(getConfig().maxProcChance, getConfig().procChanceBase + (getLevelPercent(level) * getConfig().procChanceFactor));
   }
 
-  private int getDurationTicks(int level) {
+  public int getDurationTicks(int level) {
     return Math.max(20, (int) Math.round(getConfig().durationTicksBase + (getLevelPercent(level) * getConfig().durationTicksFactor)));
   }
 
-  private int getAmplifier(int level) {
+  public int getAmplifier(int level) {
     return Math.max(0, (int) Math.floor(getConfig().amplifierBase + (getLevelPercent(level) * getConfig().amplifierFactor)));
   }
 

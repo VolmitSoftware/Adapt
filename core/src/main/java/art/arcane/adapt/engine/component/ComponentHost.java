@@ -20,6 +20,7 @@ import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.tick.TickedObject;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.AdaptServer;
+import art.arcane.adapt.engine.xp.XpTuning;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -417,8 +418,11 @@ public abstract class ComponentHost extends TickedObject implements ComponentRun
 
   @Override
   public double blockXpMultiplier(BlockRef block) {
-    return ComponentSupport.getBlockMultiplier(block);
+    return ComponentSupport.getBlockMultiplier(tuning(), block);
   }
+
+  /** The XP tuning of the skill line this component pays into. */
+  public abstract XpTuning tuning();
 
   @Override
   public double armorValue(PlayerRef player) {

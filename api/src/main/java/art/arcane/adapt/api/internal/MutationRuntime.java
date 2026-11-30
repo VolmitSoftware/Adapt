@@ -7,12 +7,10 @@ import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.MutationTool;
-import art.arcane.adapt.api.mutation.Recipe;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerBlock;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -27,12 +25,9 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
-/** What the mutation engine does for blocks, upgrades and signatures. */
+/** What the mutation engine does for upgrades and signatures. */
 @ApiStatus.Internal
 public interface MutationRuntime {
-  void fire(TriggerBlock<?> trigger, PlayerRef player, @Nullable EntityRef target, @Nullable Loc at, boolean slain,
-            boolean farmed);
-
   boolean fire(Signature<?> signature, PlayerRef player, @Nullable EntityRef target, @Nullable Loc at,
                boolean farmed);
 
@@ -74,20 +69,23 @@ public interface MutationRuntime {
   /** The server's overcharge multiplier. */
   double overchargeStrength();
 
-  /** The recipe's cooldown at {@code level}: by level for Graft and Echo, fixed for Convergence and Barter. */
-  long recipeCooldownMillis(Recipe recipe, int level);
-
   /** The stat line naming the level a fused original works at. */
   String grantedLine(Adaptation<?> original, int level);
 
   /** What of {@code amount} an upgrade may still pay the player this minute. */
   double claimXp(SkillUpgrade<?> upgrade, PlayerRef player, double amount);
 
-  /** A mob that is neither farmed nor a minion nor the player's pet, or another player. */
-  boolean naturalMob(PlayerRef player, EntityRef mob);
+  /** A mob that is neither farmed for {@code skill} nor a minion nor the player's pet, or another player. */
+  boolean naturalMob(Skill<?> skill, PlayerRef player, EntityRef mob);
 
   /** {@code damager}, or its shooter, is a natural mob or a player. */
-  boolean realAttacker(PlayerRef player, EntityRef damager);
+  boolean realAttacker(Skill<?> skill, PlayerRef player, EntityRef damager);
+
+  /** A block that pays upgrade XP: no player placed, replaced or bone-mealed it, or {@code skill} allows them. */
+  boolean naturalBlock(Skill<?> skill, BlockRef block);
+
+  /** A crop that pays upgrade XP: not grown with bone meal, or {@code skill} allows them. */
+  boolean naturalHarvest(Skill<?> skill, BlockRef crop);
 
   boolean cue(Adaptation<?> source, SoundPalette palette, PlayerRef player, MutationCue cue);
 

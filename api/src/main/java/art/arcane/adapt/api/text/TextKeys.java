@@ -1,12 +1,10 @@
 package art.arcane.adapt.api.text;
 
 import art.arcane.adapt.api.content.ContentIds;
-import art.arcane.adapt.api.mutation.BlockSlot;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.ApiStatus;
 
-import java.util.Locale;
 
 /**
  * The message keys content gets by convention, so that an author who names nothing still gets every string.
@@ -24,7 +22,7 @@ import java.util.Locale;
  * alchemist.skill.alchemy.xp.transmuting      "Earning XP" guide line of a declared source
  * alchemist.skill.alchemy.mutated.noun        mutation name when the skill leads
  * alchemist.skill.alchemy.mutated.adjective   mutation name when the skill is the partner
- * alchemist.skill.alchemy.block.trigger       what each mutation block does, one per {@link BlockSlot}
+ * alchemist.skill.alchemy.fuel                what the skill's mutation Fuel costs
  * alchemist.adaptation.alchemy.transmute.name
  * alchemist.adaptation.alchemy.transmute.description
  * alchemist.adaptation.alchemy.transmute.short_name    optional
@@ -88,18 +86,19 @@ public final class TextKeys {
         + requireField(field);
   }
 
-  /** {@code <skill key>.block.<slot>}, the phrase a mutation's generated description is built from. */
-  public static String block(Id skill, BlockSlot slot) {
-    return skill(skill) + ".block." + slot.name().toLowerCase(Locale.ROOT);
+  /** {@code <skill key>.fuel}, the phrase naming what the skill's Fuel costs. */
+  public static String fuel(Id skill) {
+    return skill(skill) + ".fuel";
   }
 
   /**
-   * {@code <namespace>.pair.<lead>.<partner>.<recipe>}, in the namespace of the addon that registered the signature
-   * or text for the pair. Lead and partner are written with dots: {@code adapt.swords}.
+   * {@code <namespace>.pair.<lead>.<partner>.<slot>}, in the namespace of the addon that registered the signature
+   * for the slot. Lead and partner are written with dots: {@code adapt.swords}; the slot is {@code first},
+   * {@code second} or {@code third}.
    */
   public static String pair(String namespace, MutationSlot slot) {
     return namespace + ".pair." + ContentIds.dotted(slot.pair().lead()) + "." + ContentIds.dotted(slot.pair().partner())
-        + "." + slot.recipe().name().toLowerCase(Locale.ROOT);
+        + "." + slot.adaptationKey();
   }
 
   private static String requireField(String field) {

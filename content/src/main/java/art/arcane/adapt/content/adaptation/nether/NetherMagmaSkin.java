@@ -145,11 +145,11 @@ public class NetherMagmaSkin extends SimpleAdaptation<NetherMagmaSkin.Config> {
     return reflectFireTicks(getLevelPercent(level), getConfig().reflectFireTicksBase, getConfig().reflectFireTicksFactor);
   }
 
-  private double getBonusDamage(int level) {
+  public double getBonusDamage(int level) {
     return bonusDamage(getLevelPercent(level), getConfig().bonusDamageBase, getConfig().bonusDamageFactor);
   }
 
-  private int getBonusFireTicks(int level) {
+  public int getBonusFireTicks(int level) {
     return reflectFireTicks(getLevelPercent(level), getConfig().bonusFireTicksBase, getConfig().bonusFireTicksFactor);
   }
 

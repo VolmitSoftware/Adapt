@@ -1,0 +1,86 @@
+package art.arcane.adapt.content.mutation.pairs.golemancy;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterTrophies;
+import art.arcane.adapt.content.adaptation.hunter.HunterTrophySkinner;
+import art.arcane.adapt.content.golem.GolemCoreType;
+import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Golemancy leading Hunter, second ability: animals your Rancher golems cull count as clean Trophy Skinner kills, so a
+ * full pen pays out trophies and the odd head.
+ */
+public final class CleanCull extends PairAbility<CleanCull.Config> {
+  public CleanCull(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("leather"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 1);
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Handle(priority = EventPriority.NORMAL)
+  public void on(EntityDeathEvent e) {
+    GolemHandle rancher = Golems.of(e.directDamager()).filter((GolemHandle h) -> Golems.runs(h, GolemCoreType.RANCHER)).orElse(null);
+    PlayerRef owner = rancher == null ? null : Golems.owner(rancher);
+    if (owner == null || e.entity() instanceof PlayerRef || getActiveLevel(owner) <= 0) {
+      return;
+    }
+    fire(owner, e.entity(), e.entity().location(), Mutations.farmed(owner, e.entity()), e);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    EntityDeathEvent e = context(EntityDeathEvent.class);
+    LivingRef victim = use.target();
+    HunterTrophySkinner skinner = PairAbility.owned(HunterTrophySkinner.ID, HunterTrophySkinner.class);
+    int level = Golems.level(skinner, use.player());
+    if (e == null || victim == null || level <= 0) {
+      return Outcome.MISSED;
+    }
+    double share = byLevel(getConfig().shareByLevel, use.level());
+    ThreadLocalRandom random = ThreadLocalRandom.current();
+    HunterTrophies.DropOutcome drops = HunterTrophies.decideDrops(random.nextDouble(), random.nextDouble(),
+        skinner.getDropChance(level) * share, skinner.getHeadChance(level) * share);
+    boolean paid = false;
+    if (drops.trophy()) {
+      e.drops().add(HunterTrophies.trophyDrop(victim.type(), 1 + random.nextInt(2)));
+      paid = true;
+    }
+    ItemRef head = drops.head() ? HunterTrophies.headDrop(victim.type()) : null;
+    if (head != null) {
+      e.drops().add(head);
+      paid = true;
+    }
+    return paid ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  @ConfigDescription("Animals your Rancher golems cull roll your Trophy Skinner drops.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Share of your Trophy Skinner chances a cull rolls at levels 1, 2 and 3.", impact = "Higher values pay out more trophies.")
+    double[] shareByLevel = {0.5D, 0.75D, 1D};
+  }
+}

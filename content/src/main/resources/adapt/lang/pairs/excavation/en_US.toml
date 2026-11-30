@@ -1,0 +1,365 @@
+# Abilities of the mutations excavation leads: [mutated.signature.excavation.<partner>.<first|second|third>]
+
+[mutated.signature.excavation.architect.second]
+name = "Laddered Burrow"
+description = "A Burrow shaft is lined with ladders from your inventory up one wall, so you can climb back out. At the top level a trapdoor from your inventory caps the hole."
+lore1 = "Ladders per shaft"
+lore2 = "Trapdoor cap"
+
+[mutated.signature.excavation.chronos.second]
+name = "Rooted Launch"
+description = "Mobs Earth Mover throws come down rooted in place."
+lore1 = "Root on landing"
+
+[mutated.signature.excavation.enchanting.second]
+name = "Enchanted Clods"
+description = "Clods from Clod Hurler hit harder for each Efficiency level on your shovel."
+lore1 = "Damage per Efficiency level"
+
+[mutated.signature.excavation.brewing.first]
+name = "Potion Clods"
+description = "With a splash potion in your off hand, clods from Clod Hurler carry it to what they hit. One potion coats a few clods."
+lore1 = "Clods per potion"
+lore2 = "Effect length"
+
+[mutated.signature.excavation.nether.first]
+name = "Burning Clods"
+description = "Clods of soul sand and soul soil from Clod Hurler burn and set what they hit on fire."
+lore1 = "Fire"
+
+[mutated.signature.excavation.swords.second]
+name = "Dirt in the Eyes"
+description = "Clod Hurler clods blind what they hit for a moment. Your next sword hit on a blinded creature lands as a focused duel strike, even in a crowd."
+lore1 = "Blindness"
+lore2 = "Focused hit bonus"
+
+[mutated.signature.excavation.axes.third]
+name = "Barbed Clods"
+description = "Clods from Clod Hurler carry splinters. Clod hits strip armor as Sunder stacks, so a few clods soften a mob before you close in."
+lore1 = "Clod hits per stack"
+lore2 = "Most stacks from clods"
+
+[mutated.signature.excavation.ranged.first]
+name = "Loaded Clods"
+description = "Clods from Clod Hurler hit like loaded shots: Force Shot's punch, then Pinning Shot's slow from level 2, then a Ricochet Bolt bounce onto the next hostile at level 3."
+lore1 = "Extra damage"
+lore2 = "Pinning slow"
+lore3 = "Ricochet damage"
+
+[mutated.signature.excavation.tragoul.second]
+name = "Plague Clods"
+description = "Clods from Clod Hurler carry rot. A clod that hits poisons the mob, and if it dies the poison jumps to the nearest hostile, as Plague Bearer spreads it."
+lore1 = "Poison"
+
+[mutated.signature.excavation.rift.second]
+name = "Sinkhole Clod"
+description = "A Clod Hurler clod that hits a mob blinks it back to the hole the clod came out of."
+lore1 = "Reach in blocks"
+
+[mutated.signature.excavation.unarmed.second]
+name = "Clod Combo"
+description = "Each Clod Hurler clod that lands on a mob builds a combo stack on it. Your first bare-handed punch on that mob cashes them in, so you open from range and close in built up."
+lore1 = "Most stacks"
+lore2 = "Punch damage per stack"
+
+[mutated.signature.excavation.blocking.first]
+name = "Trench Counter"
+description = "Digging soft ground with a shield in your off hand banks counter stacks. The next Clod Hurler clod spends them all for extra damage and a shove per stack."
+lore1 = "Blocks dug per stack"
+lore2 = "Damage per stack"
+
+[mutated.signature.excavation.crafting.third]
+name = "Brick Lobber"
+description = "Clod Hurler packs a brick or clay ball from your inventory into a clod's hit. Bricks hit hardest."
+lore1 = "Brick damage"
+
+[mutated.signature.excavation.taming.first]
+name = "Clod Call"
+description = "A clod thrown by Clod Hurler marks the mob it hits for your pets, as Alpha's Command does, with no bone spent."
+lore1 = "Mark"
+lore2 = "Pets that answer"
+
+[mutated.signature.excavation.hunter.third]
+name = "Mud Clod"
+description = "Clods of mud or clay from Clod Hurler stick to what they hit, slowing it and giving you Predator Focus stacks your next melee hit on it spends."
+lore1 = "Slowness"
+lore2 = "Focus stacks"
+
+[mutated.signature.excavation.kinetics.first]
+name = "Heavy Landing"
+description = "Mobs Earth Mover launches come down hard, taking fall damage as if from higher up. From level 2 they land with a Windburst that throws the mobs around them."
+lore1 = "Fall damage"
+lore2 = "Landing burst radius"
+
+[mutated.signature.excavation.stealth.third]
+name = "Ambush Launch"
+description = "Earth Mover used while you are undetected hits every mob it throws with Assassinate's multiplier."
+lore1 = "Launch damage"
+
+[mutated.signature.excavation.agility.third]
+name = "Ground Heave"
+description = "Aim Earth Mover at the ground under your own feet and it throws you up and forward like a Super Jump. Soft Fall covers the landing if you come down on soft ground."
+lore1 = "Launch height"
+
+[mutated.signature.excavation.ranged.second]
+name = "Hanging Launch"
+description = "Mobs thrown by Earth Mover hang at the top of the arc with Floaters' levitation, so they make easy targets for your bow."
+lore1 = "Hang"
+lore2 = "Mobs per wave"
+
+[mutated.signature.excavation.stealth.first]
+name = "Shaft Foxhole"
+description = "While you sneak at the bottom of a Burrow shaft you dug, hunting mobs lose you and you meld into the dark after a moment. Climb out and it ends."
+lore1 = "Meld after"
+
+[mutated.signature.excavation.agility.first]
+name = "Shaft Spring"
+description = "After Burrow digs a shaft, jump at the bottom within 5 s to shoot back up to the top, one block of lift for each block dug. The landing is cushioned as Roll Landing does."
+lore1 = "Most blocks of lift"
+
+[mutated.signature.excavation.pickaxe.third]
+name = "Deep Burrow"
+description = "Burrow keeps digging when it hits stone, using the pickaxe in your hotbar, so a shaft does not stop at the first rock."
+lore1 = "Stone blocks"
+
+[mutated.signature.excavation.blocking.third]
+name = "Shield Foxhole"
+description = "Burrow with a shield in your off hand makes the shaft a foxhole. While you stand in it, shots from above are blocked as if your shield were raised."
+lore1 = "Lasts"
+
+[mutated.signature.excavation.nether.second]
+name = "Soul Burrow"
+description = "Burrowing into soul sand or soul soil hides you in the ground. You take no fire damage there and ghasts lose track of you until you dig out."
+lore1 = "Lasts"
+
+[mutated.signature.excavation.ranged.third]
+name = "Foxhole Draw"
+description = "Standing in a shaft you dug with Burrow, your shots fly as if drawn further, and they do not give you away to mobs that cannot see you."
+lore1 = "Missing draw made up"
+
+[mutated.signature.excavation.seaborne.third]
+name = "Riverbed Burrow"
+description = "Burrow under water marks the chests and barrels buried around the shaft for you, as Deep Salvager marks them."
+lore1 = "Search radius"
+
+[mutated.signature.excavation.axes.second]
+name = "Undercut Trunk"
+description = "Burrow beside a tree trunk digs out its footing and the tree comes down as if felled by Timberfall, logs into your inventory and the stump left in the pit."
+lore1 = "Most logs"
+
+[mutated.signature.excavation.discovery.third]
+name = "Survey Burrow"
+description = "Burrow near an underground structure and the shaft runs on as a sloping tunnel toward it instead of stopping."
+lore1 = "Tunnel length"
+
+[mutated.signature.excavation.kinetics.third]
+name = "Dive Burrow"
+description = "A dive into dirt, sand or gravel from 8 or more blocks up digs a shaft where you land and takes the fall damage away."
+lore1 = "Blocks dug"
+
+[mutated.signature.excavation.rift.first]
+name = "Ender Spoil"
+description = "What your shovel digs that does not fit in your inventory goes into your ender chest. From level 2, sneak at the bottom of a deep Burrow shaft for one free blink back to the top."
+lore1 = "Blink in shafts deeper than"
+
+[mutated.signature.excavation.brewing.third]
+name = "Lucky Sieve"
+description = "With a potion you brewed on you, Treasure Hunter rolls more often, and a rare roll can turn up glowstone, nether wart or blaze powder."
+lore1 = "Find chance"
+
+[mutated.signature.excavation.brewing.second]
+name = "Brewed Spelunker"
+description = "Drinking a Night Vision potion burns it as Super-Seeing Spelunker's fuel, and the ores around you stay outlined while it lasts."
+lore1 = "Outline"
+
+[mutated.signature.excavation.chronos.first]
+name = "Held Gravel"
+description = "Sand, gravel and concrete powder next to a block you dig with a shovel hang frozen for a while instead of falling, so you can tunnel under a dune before it caves in."
+lore1 = "Hold"
+
+[mutated.signature.excavation.chronos.third]
+name = "Unbroken Dig"
+description = "Digging with a shovel without a pause keeps building break speed, the way Overtime stretches an effect. A short pause resets it."
+lore1 = "Speed per block"
+lore2 = "Most speed"
+
+[mutated.signature.excavation.enchanting.first]
+name = "Buried Library"
+description = "Digging sand, gravel, mud or clay can turn up an enchanted book. Standing in water or rain, as Mudlark counts it, doubles the chance."
+lore1 = "Highest book level"
+
+[mutated.signature.excavation.enchanting.third]
+name = "Buried Curse"
+description = "Drop a cursed item into a hole you dug and fill it in. After a while it works its way back up cleansed, as Curse Cleansing cleans it."
+lore1 = "Buried for"
+lore2 = "Items per hole"
+
+[mutated.signature.excavation.kinetics.second]
+name = "Titan Digger"
+description = "In Mass Shift's Titan form, a shovel dig takes more of the cells around it, and at level 3 it cuts one row deeper."
+lore1 = "Cells around the dig"
+lore2 = "Row deeper"
+
+[mutated.signature.excavation.stealth.second]
+name = "Quiet Digging"
+description = "Shovel digs made while you sneak do not draw mobs onto you, for a few digs each time you crouch."
+lore1 = "Quiet digs per crouch"
+
+[mutated.signature.excavation.swords.first]
+name = "Barrow Blade"
+description = "Earthen digs can open a grave. A sword kill on its dead can turn up a Treasure Hunter find and sharpens that sword as a Whetstone Ritual does, without a grindstone."
+lore1 = "Find chance"
+lore2 = "Edge damage"
+lore3 = "Edge lasts"
+
+[mutated.signature.excavation.swords.third]
+name = "Mud Coated Edge"
+description = "Breaking mud or clay with a shovel coats your sword. Your next few sword hits poison as Poisoned Blade does."
+lore1 = "Coated hits"
+lore2 = "Poison"
+
+[mutated.signature.excavation.agility.second]
+name = "Digging Stride"
+description = "Breaking soft blocks in front of you with a shovel while sprinting keeps your sprint and a burst of speed, so you come out of a dune still running."
+lore1 = "Speed kept"
+
+[mutated.signature.excavation.pickaxe.second]
+name = "Deep Ping"
+description = "Shovel digs ping the ground around them and color each ore they find the way Quarry Sense does, so you know iron from diamond before you dig."
+lore1 = "Ping range"
+
+[mutated.signature.excavation.taming.second]
+name = "Graveyard Dogs"
+description = "Earthen digs can open a grave, and your pets go for its zombie or skeleton at once. A kill they make there pays Grave Digger's bone loot as if you had made it."
+lore1 = "Pets sent"
+
+[mutated.signature.excavation.taming.third]
+name = "Soft Landing Pack"
+description = "Soft Fall covers your pets too, and a pet near you that falls onto dirt, grass, sand or mud takes less damage."
+lore1 = "Share of your Soft Fall cut"
+
+[mutated.signature.excavation.axes.first]
+name = "Root Spade"
+description = "Your shovel digs logs and roots at near axe speed, and from level 2 the dig spreads through the wood around it. Mangrove roots you dig out drop as mangrove logs."
+lore1 = "Axe speed"
+lore2 = "Wood spread"
+
+[mutated.signature.excavation.discovery.first]
+name = "Dig Site"
+description = "Dirt, sand and gravel you dig near a structure can roll Archaeologist's rewards, sherds included, as if they were suspicious blocks."
+lore1 = "Reach"
+lore2 = "Share of the suspicious chance"
+
+[mutated.signature.excavation.discovery.second]
+name = "Fossil Find"
+description = "Digging soft ground can turn up skulls, bone blocks and pottery sherds."
+lore1 = "Fossil chance"
+
+[mutated.signature.excavation.golemancy.first]
+name = "Spoil Cart"
+description = "Near one of your Gatherer golems, what you dig with a shovel goes to it instead of you and ends up in its home chest."
+lore1 = "Gatherer reach"
+
+[mutated.signature.excavation.golemancy.second]
+name = "Pitch to the Guard"
+description = "Earth Mover throws the mobs it launches toward your nearest Guardian golem, which strikes them as they land."
+lore1 = "Guardian reach"
+lore2 = "Golem strike"
+
+[mutated.signature.excavation.golemancy.third]
+name = "Rune Dirt"
+description = "Digging sand and gravel can turn up blank runes for Runic Augments, so digging feeds your workshop."
+lore1 = "Rune chance"
+
+[mutated.signature.excavation.tragoul.first]
+name = "Risen Graves"
+description = "Earthen digs can open a grave that rises on your side instead of against you, while you are under your limit of risen dead. It crumbles after a while."
+lore1 = "Risen for"
+
+[mutated.signature.excavation.tragoul.third]
+name = "Bone Dirt"
+description = "Digging dirt, soul sand and soul soil turns up old bones, feeding Marrow Armor and your Skeletal Servants."
+lore1 = "Bone chance"
+lore2 = "Bones per find"
+
+[mutated.signature.excavation.herbalism.first]
+name = "Furrow Digger"
+description = "Shovel digs in dirt and grass leave the floor below as farmland. From level 2 they plant seeds from your inventory as Seed Sower does, and at level 3 the farmland starts watered."
+lore1 = "Cells tilled"
+lore2 = "Plants seeds"
+lore3 = "Watered"
+
+[mutated.signature.excavation.herbalism.second]
+name = "Sifted Seeds"
+description = "Breaking grass blocks and dirt with a shovel rolls Herbalist's Luck, as breaking grass does, turning up seeds and saplings."
+lore1 = "Share of Herbalist's Luck"
+
+[mutated.signature.excavation.herbalism.third]
+name = "Mud Planter"
+description = "Mudlark rolls on mud and clay can also turn up sugar cane, kelp or a lily pad."
+lore1 = "Share of Mudlark rolls"
+
+[mutated.signature.excavation.rift.third]
+name = "Dirt Ballast"
+description = "With no ender pearl on you, a killing hit spends dirt from your ender chest to blink you clear of it, as Void Skin does with a pearl."
+lore1 = "Dirt per save"
+
+[mutated.signature.excavation.unarmed.first]
+name = "Mole Hands"
+description = "With both hands empty, dirt, sand, gravel and clay break at near a shovel's speed. From level 2 the dig spreads through the face around it, and at level 3 it rolls treasure and drops into your inventory."
+lore1 = "Shovel speed"
+lore2 = "Spread blocks"
+lore3 = "Treasure and pickup"
+
+[mutated.signature.excavation.unarmed.third]
+name = "Fistful of Dirt"
+description = "If a mob hits you while you dig soft ground, your next punch throws a fistful of dirt in its face and blinds it."
+lore1 = "Blindness"
+
+[mutated.signature.excavation.blocking.second]
+name = "Grave Guard"
+description = "Earthen digs can open a grave. The first swing its dead makes at you is always caught as a Perfect Guard while your shield is in your off hand."
+lore1 = "Parry slow"
+
+[mutated.signature.excavation.crafting.first]
+name = "Packed Spoil"
+description = "Your shovel's drops arrive already worked: four sand as sandstone, four clay balls as clay, mud as packed mud with a wheat from level 2, and gravel sometimes as flint."
+lore1 = "Packs mud"
+lore2 = "Gravel to flint"
+
+[mutated.signature.excavation.crafting.second]
+name = "Masterwork Merge"
+description = "OMNI T.O.O.L. makes room for more tools, and each merged tool keeps its own Masterwork bonus."
+lore1 = "Extra tool slots"
+
+[mutated.signature.excavation.hunter.first]
+name = "Pit Snare"
+description = "A block you dig with a shovel while a hostile is near becomes a pit. The first hostile to step in is held for a moment and glows with a Blood Trail."
+lore1 = "Hold"
+lore2 = "Open pits"
+
+[mutated.signature.excavation.hunter.second]
+name = "Ground Listener"
+description = "Seismic Ping also shows hostile mobs hidden in the rock and caves near you for 2 s."
+lore1 = "Hearing range"
+
+[mutated.signature.excavation.seaborne.first]
+name = "Dry Dig"
+description = "Blocks you dig with a shovel under water leave dry air the water cannot fill for a while, so a tunnel carves a breathable passage through a riverbed. Treasure Hunter rolls at level 3."
+lore1 = "Dry for"
+lore2 = "Treasure roll"
+
+[mutated.signature.excavation.seaborne.second]
+name = "Silt Cloud"
+description = "Digging sand or mud under water stirs up silt that blinds nearby monsters, as Ink Veil does."
+lore1 = "Blindness"
+
+[mutated.signature.excavation.architect.third]
+name = "Chalked Path"
+description = "Right-click one of your Chalk Line guides with a shovel and the whole guide is pressed into path blocks at once, each costing shovel durability."
+lore1 = "Path blocks per press"
+
+[mutated.signature.excavation.nether.third]
+name = "Ashen Landing"
+description = "Landings on soul sand, soul soil and magma are cut further, on top of what Soft Fall already takes from soul ground."
+lore1 = "Extra fall cut"

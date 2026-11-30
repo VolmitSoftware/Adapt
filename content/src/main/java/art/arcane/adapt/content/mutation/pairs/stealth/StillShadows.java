@@ -1,0 +1,181 @@
+package art.arcane.adapt.content.mutation.pairs.stealth;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.StealthCore;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/**
+ * Stealth leading Chronos, first ability: while Shadowmeld hides you, mobs near you move slower, as Stasis Field slows
+ * them. At level 3 projectiles near you hang in the air until the meld breaks.
+ */
+public final class StillShadows extends PairAbility<StillShadows.Config> {
+  private static final Id SLOWNESS = Id.minecraft("slowness");
+
+  private final Map<UUID, Long> nextPulse = new ConcurrentHashMap<>();
+  private final Map<UUID, List<EntityRef>> held = new ConcurrentHashMap<>();
+  private final Set<UUID> stilling = ConcurrentHashMap.newKeySet();
+
+  public StillShadows(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("cobweb"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
+    statLore(v, Format.pc((byLevel(getConfig().slownessAmplifierByLevel, level) + 1) * 0.15D, 0), 2);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    PlayerRef player = e.player();
+    if (!player.isSneaking()) {
+      release(player);
+      return;
+    }
+    long now = System.currentTimeMillis();
+    Long next = nextPulse.get(player.uuid());
+    if (next != null && now < next) {
+      return;
+    }
+    nextPulse.put(player.uuid(), now + getConfig().pulseMillis);
+    int level = getActiveLevel(player);
+    if (level <= 0 || !StealthKit.melded(player)) {
+      release(player);
+      return;
+    }
+    if (stilling.add(player.uuid())) {
+      fire(player, null, player.location(), false);
+    } else {
+      still(player, level);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerToggleSneakEvent e) {
+    if (!e.isSneaking()) {
+      release(e.player());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    release(e.player());
+    nextPulse.remove(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    return still(use.player(), use.level()) ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  private boolean still(PlayerRef player, int level) {
+    double radius = byLevel(getConfig().radiusByLevel, level);
+    int amplifier = byLevel(getConfig().slownessAmplifierByLevel, level);
+    boolean freeze = level >= getConfig().projectilesFromLevel;
+    int slowed = 0;
+    int checked = 0;
+    for (EntityRef entity : StealthCore.nearbyEntities(player.location(), radius, (EntityRef candidate) -> true)) {
+      if (++checked > getConfig().maxEntities) {
+        break;
+      }
+      if (entity instanceof MobRef mob && !mob.isDead()) {
+        mob.addEffect(EffectInstance.of(SLOWNESS, getConfig().slownessTicks, amplifier).withParticles(false));
+        slowed++;
+      }
+    }
+    if (freeze && (!AdaptApi.scheduler().isRegionized() || AdaptApi.scheduler().ownsArea(player.location(), radius, radius))) {
+      List<EntityRef> hanging = held.computeIfAbsent(player.uuid(), (UUID id) -> new CopyOnWriteArrayList<>());
+      for (EntityRef entity : player.world().entitiesIn(player.boundingBox().expand(radius),
+          (EntityRef candidate) -> candidate instanceof ProjectileRef)) {
+        if (hanging.size() >= getConfig().maxProjectiles) {
+          break;
+        }
+        if (!hanging.contains(entity) && !((ProjectileRef) entity).isInBlock()) {
+          entity.setVelocity(Vec3.ZERO);
+          entity.setGravity(false);
+          hanging.add(entity);
+        }
+      }
+    }
+    if (slowed == 0 && !held.containsKey(player.uuid())) {
+      return false;
+    }
+    fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player).ring(Particles.END_ROD, radius * 0.5D, 8, 0.1D);
+    return true;
+  }
+
+  private void release(PlayerRef player) {
+    stilling.remove(player.uuid());
+    List<EntityRef> hanging = held.remove(player.uuid());
+    if (hanging == null) {
+      return;
+    }
+    for (EntityRef projectile : hanging) {
+      if (projectile.isValid()) {
+        projectile.setGravity(true);
+      }
+    }
+  }
+
+  @Override
+  public void unregister() {
+    for (List<EntityRef> hanging : held.values()) {
+      for (EntityRef projectile : hanging) {
+        if (projectile.isValid()) {
+          projectile.setGravity(true);
+        }
+      }
+    }
+    held.clear();
+    nextPulse.clear();
+    stilling.clear();
+    super.unregister();
+  }
+
+  @ConfigDescription("While Shadowmeld hides you, mobs near you slow down; at level 3 projectiles near you hang still.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Reach in blocks of the slowing aura at levels 1, 2 and 3.", impact = "Higher values slow more mobs.")
+    double[] radiusByLevel = {4D, 6D, 8D};
+    @ConfigDoc(value = "Slowness amplifier at levels 1, 2 and 3; each step slows by 15%.", impact = "Higher values slow mobs more.")
+    int[] slownessAmplifierByLevel = {0, 1, 2};
+    @ConfigDoc(value = "Level from which projectiles near you hang in the air.", impact = "Lower values unlock it sooner.")
+    int projectilesFromLevel = 3;
+    @ConfigDoc(value = "How long each slowness pulse lasts, in ticks.", impact = "Higher values keep mobs slow a little after you leave.")
+    int slownessTicks = 30;
+    @ConfigDoc(value = "Time between two aura pulses, in milliseconds.", impact = "Lower values react faster but scan more.")
+    long pulseMillis = 1_000L;
+    @ConfigDoc(value = "Most entities checked on each pulse.", impact = "Bounds the work per pulse.")
+    int maxEntities = 32;
+    @ConfigDoc(value = "Most projectiles held at once.", impact = "Bounds the projectiles kept hanging.")
+    int maxProjectiles = 16;
+  }
+}

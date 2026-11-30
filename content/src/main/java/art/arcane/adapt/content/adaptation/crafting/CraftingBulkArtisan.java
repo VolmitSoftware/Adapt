@@ -194,7 +194,8 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
       return;
     }
 
-    int capacityItems = capacityFor(p, template);
+    int wanted = maxCrafts * resultAmount;
+    int capacityItems = wanted - p.inventory().remainingAfterAdd(template.copyWithAmount(wanted));
     maxCrafts = Math.min(maxCrafts, capacityItems / resultAmount);
     if (maxCrafts <= 0) {
       return;
@@ -260,19 +261,6 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
       }
     }
     return true;
-  }
-
-  private int capacityFor(PlayerRef p, ItemRef template) {
-    int maxStack = Math.max(1, template.maxStackSize());
-    int capacity = 0;
-    for (ItemRef slot : storageContents(p.inventory())) {
-      if (slot == null || slot.type().isAir()) {
-        capacity += maxStack;
-      } else if (slot.isSimilar(template)) {
-        capacity += Math.max(0, maxStack - slot.amount());
-      }
-    }
-    return capacity;
   }
 
   /** The 36 main storage slots in slot order, empty slots as null. */

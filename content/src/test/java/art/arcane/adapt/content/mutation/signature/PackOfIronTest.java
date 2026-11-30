@@ -12,7 +12,7 @@ import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemState;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -93,7 +93,7 @@ class PackOfIronTest {
   @Test
   void golemsInsideTheAuraTakeAlphasBuffsAndLoseThemOnceTheyLeave() {
     kit.mutate("taming", "golemancy");
-    kit.learn("taming", "golemancy", Recipe.CONVERGENCE, 1);
+    kit.learn("taming", "golemancy", AbilitySlot.FIRST, 1);
     upgrade(Alpha.class, 1);
     PairMob near = golem(4.5D);
     PairMob far = golem(30.5D);
@@ -115,7 +115,7 @@ class PackOfIronTest {
     lead();
     assertThat(near.attributeValue(Attributes.MAX_HEALTH)).isEqualTo(100D);
 
-    kit.learn("taming", "golemancy", Recipe.CONVERGENCE, 1);
+    kit.learn("taming", "golemancy", AbilitySlot.FIRST, 1);
     upgrade(Alpha.class, 0);
     lead();
     assertThat(near.attributeValue(Attributes.MAX_HEALTH)).isEqualTo(100D);
@@ -124,7 +124,7 @@ class PackOfIronTest {
   @Test
   void withBloodBondGolemsTakeAShareOfYourHitsDownToTheirFloor() {
     kit.mutate("taming", "golemancy");
-    kit.learn("taming", "golemancy", Recipe.CONVERGENCE, 1);
+    kit.learn("taming", "golemancy", AbilitySlot.FIRST, 1);
     upgrade(BloodBond.class, 1);
     PairMob golem = golem(4.5D);
 
@@ -143,7 +143,7 @@ class PackOfIronTest {
   @Test
   void golemsShareWhatLandsAfterArmourAndNeverFallsOrBurns() {
     kit.mutate("taming", "golemancy");
-    kit.learn("taming", "golemancy", Recipe.CONVERGENCE, 1);
+    kit.learn("taming", "golemancy", AbilitySlot.FIRST, 1);
     upgrade(BloodBond.class, 1);
     PairMob golem = golem(4.5D);
 
@@ -166,7 +166,7 @@ class PackOfIronTest {
   @Test
   void theWhistleSendsGolemsAtWhatYouClickOnlyWithOneMind() {
     kit.mutate("taming", "golemancy");
-    kit.learn("taming", "golemancy", Recipe.CONVERGENCE, 1);
+    kit.learn("taming", "golemancy", AbilitySlot.FIRST, 1);
     golem(4.5D);
     FakeLiving zombie = MutationKit.zombie(platform.world(), 6.5D, 61D, 0.5D);
     player.holding(whistle());
@@ -184,7 +184,7 @@ class PackOfIronTest {
   @Test
   void theWhistleNeverSendsGolemsAtYourOwnPets() {
     kit.mutate("taming", "golemancy");
-    kit.learn("taming", "golemancy", Recipe.CONVERGENCE, 3);
+    kit.learn("taming", "golemancy", AbilitySlot.FIRST, 3);
     upgrade(OneMind.class, 1);
     golem(4.5D);
     PairMob wolf = PairMob.pet(platform, player, 6.5D, 0.5D);
@@ -199,7 +199,7 @@ class PackOfIronTest {
   @Test
   void theReverseOrderHasNoSignature() {
     kit.mutate("golemancy", "taming");
-    assertThat(kit.adaptation("golemancy", "taming", Recipe.CONVERGENCE).getSignature()).isNotInstanceOf(PackOfIron.class);
+    assertThat(kit.adaptation("golemancy", "taming", AbilitySlot.FIRST).getSignature()).isNotInstanceOf(PackOfIron.class);
   }
 
   private void click(FakeLiving target) {
@@ -207,7 +207,7 @@ class PackOfIronTest {
   }
 
   private void lead() {
-    ((PackOfIron) kit.adaptation("taming", "golemancy", Recipe.CONVERGENCE).getSignature()).onTick();
+    ((PackOfIron) kit.adaptation("taming", "golemancy", AbilitySlot.FIRST).getSignature()).onTick();
     platform.scheduler().advance(2);
   }
 

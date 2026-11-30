@@ -2,10 +2,12 @@ package art.arcane.adapt.engine.bridge;
 
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
+import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.engine.xp.XpTuning;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -22,6 +24,8 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /** The public world faces answer what the engine classes behind them answer. */
 class WorldFacesTest {
@@ -31,6 +35,7 @@ class WorldFacesTest {
   private TestPlatform platform;
   private TestAdapt adapt;
   private FakePlayer player;
+  private final Skill<?> skill = skill();
 
   @BeforeEach
   void start() {
@@ -44,15 +49,21 @@ class WorldFacesTest {
     adapt.close();
   }
 
+  private static Skill<?> skill() {
+    Skill<?> skill = mock(Skill.class);
+    when(skill.getId()).thenReturn(Id.adapt("pickaxes"));
+    return skill;
+  }
+
   @Test
   void mobOriginAndDamageTargetsReadTheEngine() {
     FakeLiving cow = platform.world().add(new FakeLiving(Id.minecraft("cow"), player.location()));
 
-    assertThat(MobOrigin.isFarmed(cow)).isFalse();
-    assertThat(MobOrigin.paysKillReward(player, cow)).isTrue();
+    assertThat(MobOrigin.isFarmed(skill, cow)).isFalse();
+    assertThat(MobOrigin.paysKillReward(skill, player, cow)).isTrue();
     art.arcane.adapt.engine.xp.MobOrigin.record(cow, CreatureSpawnEvent.Reason.SPAWNER);
-    assertThat(MobOrigin.isFarmed(cow)).isTrue();
-    assertThat(MobOrigin.paysKillReward(player, cow)).isFalse();
+    assertThat(MobOrigin.isFarmed(skill, cow)).isTrue();
+    assertThat(MobOrigin.paysKillReward(skill, player, cow)).isFalse();
 
     assertThat(AdaptationDamageTargets.allows(player, true)).isTrue();
     assertThat(AdaptationDamageTargets.allows(cow, true)).isFalse();
@@ -69,8 +80,8 @@ class WorldFacesTest {
     XpProvenance.recordPlacement(chest);
     assertThat(XpProvenance.isPlayerPlaced(chest))
         .isEqualTo(art.arcane.adapt.engine.xp.XpProvenance.isPlayerPlaced(chest));
-    assertThat(XpProvenance.breakXpMultiplier(chest))
-        .isEqualTo(art.arcane.adapt.engine.xp.XpProvenance.breakXpMultiplier(chest));
+    assertThat(XpProvenance.breakXpMultiplier(skill, chest))
+        .isEqualTo(art.arcane.adapt.engine.xp.XpProvenance.breakXpMultiplier(XpTuning.GLOBAL, chest));
 
     assertThat(ProtectionProbes.containerBlocks(chest, false))
         .isEqualTo(art.arcane.adapt.engine.protection.ProtectionProbes.containerBlocks(chest, false))

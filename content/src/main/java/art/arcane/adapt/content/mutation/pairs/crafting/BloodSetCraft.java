@@ -1,0 +1,91 @@
+package art.arcane.adapt.content.mutation.pairs.crafting;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.item.Armor;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Crafting leading Trag'oul, first ability: a kept globe in your off hand is spent by the next tool or armor craft. A
+ * blood globe makes the craft roll Masterwork from the top of its range; a bone globe hands back one of each input.
+ */
+public final class BloodSetCraft extends PairAbility<BloodSetCraft.Config> {
+  public BloodSetCraft(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("magma_cream"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.pc(byLevel(getConfig().topShareByLevel, level), 0), 1);
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(CraftItemEvent e) {
+    PlayerRef player = e.player();
+    ItemRef result = e.currentItem();
+    if (!Refunds.takes(e) || Refunds.batch(e) || Globes.blood(player.inventory().offHand()) == null
+        || (!CraftingMasterwork.isTool(result.type()) && !Armor.is(result)) || getActiveLevel(player) <= 0) {
+      return;
+    }
+    fire(player, null, player.location(), false, e);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    CraftItemEvent e = context(CraftItemEvent.class);
+    PlayerRef player = use.player();
+    Boolean blood = Globes.blood(player.inventory().offHand());
+    if (e == null || blood == null) {
+      return Outcome.MISSED;
+    }
+    if (blood) {
+      ItemRef gear = e.currentItem();
+      boolean sure = use.level() >= 3 || Forging.isMasterwork(gear)
+          || ThreadLocalRandom.current().nextDouble() < Forging.chance(player);
+      if (!sure) {
+        return Outcome.MISSED;
+      }
+      ItemRef plain = Forging.isMasterwork(gear) ? CraftingMasterwork.strip(gear) : gear;
+      double top = byLevel(getConfig().topShareByLevel, use.level());
+      ItemRef forged = Forging.force(player, plain == null ? gear : plain, 1D - (top * ThreadLocalRandom.current().nextDouble()));
+      if (!Forging.isMasterwork(forged)) {
+        return Outcome.MISSED;
+      }
+      e.setCurrentItem(forged);
+    } else {
+      for (Id input : Refunds.counts(e.matrix()).keySet()) {
+        Refunds.give(player, input, 1);
+      }
+    }
+    ItemRef globe = player.inventory().offHand();
+    player.inventory().setOffHand(globe.amount() > 1 ? globe.copyWithAmount(globe.amount() - 1)
+        : AdaptApi.platform().host().items().empty());
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("A kept blood globe in the off hand makes a tool or armor craft roll Masterwork high; a bone globe hands back one of each input.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Top share of the Masterwork bonus range a blood globe rolls from at levels 1, 2 and 3.", impact = "Lower values roll closer to the best bonus.")
+    double[] topShareByLevel = {0.5D, 1D / 3D, 0.25D};
+  }
+}

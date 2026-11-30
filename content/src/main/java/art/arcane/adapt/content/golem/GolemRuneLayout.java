@@ -1,9 +1,8 @@
 package art.arcane.adapt.content.golem;
 
-import java.util.EnumMap;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -44,20 +43,14 @@ public record GolemRuneLayout(int unlockedSlots, List<Integer> slotUnlockLevels,
     if (blocks(rune.aspect())) {
       return Status.BLOCKED;
     }
-    for (int earlier = 0; earlier < index; earlier++) {
-      if (runes.get(earlier).aspect() == rune.aspect()) {
-        return Status.DUPLICATE;
-      }
-    }
     return rune.tier() > maxTier ? Status.OVER_TIER : Status.ACTIVE;
   }
 
-  public Map<GolemRuneType, Integer> active(List<GolemRune> runes) {
-    Map<GolemRuneType, Integer> active = new EnumMap<>(GolemRuneType.class);
+  public List<GolemRune> active(List<GolemRune> runes) {
+    List<GolemRune> active = new ArrayList<>(runes.size());
     for (int index = 0; index < runes.size(); index++) {
       if (status(runes, index) == Status.ACTIVE) {
-        GolemRune rune = runes.get(index);
-        active.put(rune.aspect(), rune.tier());
+        active.add(runes.get(index));
       }
     }
     return active;
@@ -67,11 +60,6 @@ public record GolemRuneLayout(int unlockedSlots, List<Integer> slotUnlockLevels,
     if (blocks(aspect)) {
       return Optional.of(Refusal.BLOCKED);
     }
-    for (GolemRune rune : runes) {
-      if (rune.aspect() == aspect) {
-        return Optional.of(Refusal.DUPLICATE);
-      }
-    }
     return runes.size() >= unlockedSlots ? Optional.of(Refusal.NO_SLOT) : Optional.empty();
   }
 
@@ -79,13 +67,11 @@ public record GolemRuneLayout(int unlockedSlots, List<Integer> slotUnlockLevels,
     ACTIVE,
     LOCKED_SLOT,
     BLOCKED,
-    DUPLICATE,
     OVER_TIER
   }
 
   public enum Refusal {
     NO_SLOT,
-    DUPLICATE,
     BLOCKED
   }
 }

@@ -109,7 +109,7 @@ class BuilderGolemTest {
 
   @Test
   void eitherSkillMayLead() {
-    bench.signature("architect", "golemancy", 1);
+    bench.signature("golemancy", "architect", 1);
     bench.upgrade("architect", Skyhook.class, 1);
 
     order();

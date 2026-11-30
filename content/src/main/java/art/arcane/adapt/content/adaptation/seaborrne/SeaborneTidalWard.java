@@ -39,7 +39,7 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
   private static final String ABSORPTION_SLOT = "tidal-ward";
   private static final long TICK_MILLIS = 500L;
 
-  private final Map<UUID, Ward> wards = playerState();
+  public final Map<UUID, Ward> wards = playerState();
 
   public SeaborneTidalWard() {
     super(ID);
@@ -141,7 +141,7 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
     }
   }
 
-  private void apply(PlayerRef player, Ward ward, double before) {
+  public void apply(PlayerRef player, Ward ward, double before) {
     AdaptAttributeService attributes = AdaptAttributeService.get();
     if (ward.points > 0D) {
       attributes.apply(player, getId().toString(), ABSORPTION_SLOT, Attributes.MAX_ABSORPTION, ward.points,
@@ -199,7 +199,7 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
         || AdaptAttributeService.get().isEmulated(Attributes.MAX_ABSORPTION);
   }
 
-  double getCap(int level) {
+  public double getCap(int level) {
     return Math.max(0D, getConfig().capAtLevelOne + progress(level) * (getConfig().capAtTopLevel - getConfig().capAtLevelOne));
   }
 
@@ -223,8 +223,8 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
     return max <= 1 ? 1D : Math.max(0D, Math.min(1D, (level - 1D) / (max - 1D)));
   }
 
-  private static final class Ward {
-    private double points;
+  public static final class Ward {
+    public double points;
     private long wetAt;
     private long hitAt;
   }

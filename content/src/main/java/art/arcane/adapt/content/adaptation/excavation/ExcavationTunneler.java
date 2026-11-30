@@ -122,7 +122,7 @@ public class ExcavationTunneler extends SimpleAdaptation<ExcavationTunneler.Conf
     return ExcavationBlocks.isShovelable(type);
   }
 
-  private int getBonusBlocks(int level) {
+  public int getBonusBlocks(int level) {
     return Math.max(1, Math.min(8, (int) Math.floor(getLevelPercent(level) * getConfig().bonusBlocksMax)));
   }
 

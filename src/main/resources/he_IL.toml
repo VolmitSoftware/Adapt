@@ -4463,8 +4463,10 @@ rune_remove = "לחץ כדי להחזיר את הרונה הזו"
 rune_active = "פעילה"
 rune_over_tier = "רדומה: דרגה {tier} דורשת רמה {level} של שיפורים רוניים"
 rune_slot_locked = "רדומה: המשבצת הזו דורשת רמה {level} של שיפורים רוניים"
-rune_blocked = "רדומה: רונות {aspect} לא פועלות בגולם {body}"
-rune_duplicate = "רדומה: לגולם הזה כבר יש רונת {aspect}"
+rune_blocked = "רדומה: רונות {aspect} לא פועלות בגולם {body}. {fits}"
+rune_share = "עוצמה: {value}%"
+rune_total = "{aspect} ×{count}"
+rune_next = "רונה נוספת מדרגה {tier}"
 rune_unpowered = "רדומה: השיפורים הרוניים שלך לא מספיקים לרונה הזו"
 channels = "ערוצים: {channels}"
 channels_lore = "לחץ כדי לבחור עד {count} ערוצים"
@@ -4544,8 +4546,7 @@ rune_needed = "הרם קודם רונה"
 equipment_needed = "הרם קודם פריט"
 equipment_refused = "הפריט הזה לא מתאים למשבצת {slot}"
 rune_no_slot = "לגולם הזה אין משבצת רונה פנויה"
-rune_duplicate = "לגולם הזה כבר יש רונת {aspect}"
-rune_blocked = "רונות {aspect} לא פועלות בגולם {body}"
+rune_blocked = "רונות {aspect} לא פועלות בגולם {body}. {fits}"
 channels_full = "הגולם הזה יכול להשתמש רק ב-{count} ערוצים"
 crook_channel = "המטה שלך מאותת עכשיו אל: {channel}"
 crook_needed = "החזק את המטה ביד הראשית כדי לקבוע את הערוץ שלו"
@@ -4557,7 +4558,7 @@ not_owner = "משרת השלד הזה שייך לשחקן אחר"
 village = "אפשר לכרוך רק גולמים שבנו שחקנים"
 builder = "רק השחקן שבנה את הגולם הזה יכול לכרוך אותו כרגע"
 body_locked = "אינך יכול לכרוך גולמי {body} עדיין"
-core_not_allowed = "גולם {body} לא יכול לקבל ליבת {core}"
+core_not_allowed = "גולם {body} לא יכול לקבל ליבת {core}. {fits}"
 core_locked = "עוד לא למדת לכרוך ליבות {core}"
 protected = "אי אפשר לכרוך גולמים כאן"
 unavailable = "רשימת הגולמים שלך עוד לא מוכנה"
@@ -4630,7 +4631,6 @@ rune_tier = "פועלת בדרגה {tier} על המשרתים שלך"
 channel = "ערוץ המשרתים: {channel}"
 channel_set = "המשרתים שלך משתמשים עכשיו בערוץ {channel}"
 refused_aspect = "רונות {aspect} לא מתאימות לסריג עצם"
-duplicate = "בסריג העצם שלך כבר יש רונת {aspect}"
 no_slot = "בסריג העצם שלך אין משבצת פנויה"
 time_left = "נותרו {seconds} שניות"
 no_expiry = "ללא תפוגה"
@@ -4968,6 +4968,177 @@ lore4 = "עדיפות צומת 1-5"
 lore5 = "בקרת רדסטון"
 lore6 = "מסנני רשימה שחורה ותגיות"
 lore = ["צמתים שאפשר להחזיק", "רדיוס אזור העבודה בבלוקים", "משבצות מסנן", "עדיפות צומת 1-5", "בקרת רדסטון", "מסנני רשימה שחורה ותגיות"]
+
+[adapt.golemancy.guide]
+fits = "מתאים ל"
+rune_tier = "רונת {aspect}, דרגה {tier}"
+golem = "גולם {body}"
+
+[adapt.golemancy.guide.section]
+start = "התחלה"
+work = "עבודה וצמתים"
+runes = "רונות ושדרוגים"
+items = "פריטים"
+
+[adapt.golemancy.guide.build]
+title = "בניית גולם"
+line = "בנה את הגוף כמו במשחק הרגיל. הראש מונח אחרון."
+snow = "גולם שלג: שני בלוקי שלג, ועליהם דלעת מגולפת."
+iron = "גולם ברזל: ארבעה בלוקי ברזל בצורת T, ועליהם דלעת מגולפת."
+copper = "גולם נחושת: בלוק נחושת אחד, ועליו דלעת מגולפת."
+bone = "גולם עצם הוא אחד ממשרתי השלד של TragOul שלך."
+
+[adapt.golemancy.guide.bind]
+title = "קשירת גולם"
+core = "צור ליבת אנימוס ריקה."
+frame = "גולמי נחושת, ברזל ועצם צריכים קודם את הסתגלות השלד שלהם. גולמי שלג לא צריכים."
+ritual = "החזק את הליבה, התכופף ולחץ קליק ימני על הגולם. הישאר בטווח של 4 בלוקים עד שהטקס יסתיים."
+tithe = "הקשירה עולה כמה רמות ניסיון, שנגבות כשהטקס מסתיים."
+example = "דוגמה: קשור גולם שלג עם ליבת אנימוס ריקה. הוא עוקב אחריך ולוחם בשבילך."
+
+[adapt.golemancy.guide.crook]
+title = "שימוש במטה"
+window = "קליק ימני על הגולם: פותח את החלון שלו."
+roster = "התכופף ולחץ קליק ימני באוויר: פותח את הרשימה שלך."
+node = "קליק ימני על צומת: פותח את ההגדרות שלו."
+channel = "קליק שמאלי על צומת: הערוץ הבא."
+remove = "התכופף ולחץ קליק שמאלי על צומת: מרים אותו."
+signal = "קליק שמאלי באוויר: שולח את אות המפקח שלך. התכופף כדי להחליף."
+
+[adapt.golemancy.guide.role]
+title = "מתן תפקיד לגולם"
+line = "גולם ממלא את תפקיד הליבה שבה נקשר."
+learn = "למד הסתגלות ליבה, ואז צור את אותה ליבה מליבת אנימוס ריקה."
+bind = "קשור גולם חדש עם ליבת התפקיד."
+change = "כדי לשנות תפקיד, שחרר את הגולם מהחלון שלו וקשור אותו מחדש."
+roles = "תפקידים"
+guardian = "נלחם במפלצות סביבך, ליד ביתו או ליד צמתי השמירה שלו."
+gatherer = "אוסף פריטים ומוביל אותם לתיבה."
+harvester = "קוצר ושותל מחדש יבולים בצמתי הקציר שלו."
+lumber = "כורת עצים בצמתי הכריתה שלו ושותל אותם מחדש."
+breaker = "כורה את הבלוקים שצומת הכרייה שלו מפרט."
+rancher = "מרבה, גוזז וחולב את החיות בצמתי המרעה שלו."
+sorter = "מרוקן תיבה של צומת קלט לתיבות שמחזיקות אותם פריטים."
+angler = "דג בצמתי הדיג שלו."
+
+[adapt.golemancy.guide.care]
+title = "ריפוי גולם"
+line = "לחץ קליק ימני על הגולם עם הפריט שהגוף שלו עשוי ממנו."
+iron = "ברזל"
+copper = "נחושת"
+frost = "שלג"
+bone = "עצם"
+
+[adapt.golemancy.guide.pack]
+title = "אריזת גולם"
+pack = "החזק את המטה, התכופף ולחץ קליק ימני על הגולם."
+wake = "הנח את הגולם הרדום כדי להעיר אותו."
+keeps = "הוא שומר על הליבות, הרונות, הפריטים והבית שלו."
+
+[adapt.golemancy.guide.nodes]
+title = "הנחת צומת"
+line = "צמתים אומרים לגולמים היכן לעבוד והיכן למסור."
+craft = "צור את הצומת שאתה צריך מצומת ריק."
+place = "החזק את הצומת, התכופף ולחץ קליק ימני על פאת בלוק."
+edit = "לחץ קליק ימני על הצומת עם המטה כדי להגדיר אזור, ערוץ ומסנן."
+containers = "צמתי הפקדה, קלט ומסנן מונחים על תיבה או חבית."
+
+[adapt.golemancy.guide.channels]
+title = "ערוצים"
+none = "צומת בלי ערוץ עובד עם כל הגולמים שלך."
+colour = "צומת עם צבע עובד רק עם גולמים בצבע הזה."
+golem = "הגדר את הערוץ של גולם בחלון שלו."
+node = "הגדר את הערוץ של צומת: החזק צבע, עם המטה ביד השנייה, ולחץ קליק ימני על הצומת."
+order = "רונות סדר מאפשרות לגולם אחד להשתמש ביותר ערוצים."
+
+[adapt.golemancy.guide.gather]
+title = "דוגמה: איסוף לתיבה"
+bind = "קשור גולם ברזל עם ליבת אוסף."
+area = "הנח צומת איסוף וקבע את האזור שלו עם המטה."
+chest = "הנח צומת הפקדה על תיבה."
+channel = "תן לגולם ולשני הצמתים את אותו ערוץ, או השאר את שלושתם בלי ערוץ."
+result = "הגולם אוסף את הפריטים באזור ומוביל אותם לתיבה."
+
+[adapt.golemancy.guide.sort]
+title = "דוגמה: מיון תיבה"
+bind = "קשור גולם נחושת עם ליבת ממיין."
+input = "הנח צומת קלט על התיבה שיש לרוקן."
+filter = "הנח צומת מסנן על תיבת יעד והוסף פריט למסנן שלו."
+plain = "בלי מסנן, פריט הולך לתיבה קרובה שכבר מחזיקה אותו."
+
+[adapt.golemancy.guide.guard]
+title = "דוגמה: שמירה על אזור"
+bind = "קשור גולם ברזל עם ליבת שומר."
+node = "הנח צומת שמירה במקום שבו הוא צריך לעמוד על המשמר."
+line = "צמתי שמירה פועלים כשהגולם במצב עבודה."
+
+[adapt.golemancy.guide.plinth]
+title = "בניית כן אנימוס"
+center = "הנח אבן מגנטית."
+pedestals = "הנח ארבעה בלוקי נחושת מגולפת, במרחק שני בלוקים צפונה, מזרחה, דרומה ומערבה ממנה."
+load = "התכופף ולחץ קליק ימני על האבן המגנטית עם הפריט המרכזי, ואז על כל כן עם מרכיב אחד."
+start = "לחץ קליק ימני על האבן המגנטית עם המטה. הישאר בטווח של 8 בלוקים עד הסוף."
+cost = "כל הזרקה עולה רמות ניסיון, שנגבות בסוף."
+
+[adapt.golemancy.guide.runes]
+title = "רונות"
+craft = "צור רונות ריקות."
+infuse = "הזרק רונה ריקה בכן האנימוס."
+slot = "פתח את חלון הגולם ולחץ על משבצת רונה כשהרונה על הסמן."
+slots = "לגולמי ברזל יש הכי הרבה משבצות רונה, ולגולמי שלג הכי מעט. שיפורים רוניים מוסיפים עוד."
+tiers = "הזרק רונה שוב כדי להעלות את הדרגה שלה."
+stack = "רונות מאותו סוג מצטברות. החזקה ביותר נספרת במלואה, וכל נוספת נספרת כ-{share}% מזו שלפניה."
+example = "דוגמה: שלוש רונות מהירות באותה דרגה נותנות 100%, {second}% ו-{third}% ממהירות רונה אחת."
+
+[adapt.golemancy.guide.masterwork]
+title = "גולמי יצירת מופת"
+line = "לב יצירת מופת הופך גולם ליצירת מופת: משבצת רונה אחת נוספת ויותר חיים. דרגות יצירת מופת גבוהות מוסיפות ליבה שנייה ורונות חזקות יותר."
+slot = "פתח את חלון הגולם ולחץ על משבצת יצירת מופת כשהלב על הסמן."
+remove = "לחץ על הלב שוב כדי לקחת אותו בחזרה."
+
+[adapt.golemancy.guide.item]
+crook = "פותח חלונות גולם וצומת, שולח אותות ומתחיל הזרקות."
+blank_core = "קושר גולם כמלווה. כל ליבת תפקיד מתחילה מאחת כזו."
+blank_node = "כל צומת מתחיל מאחד כזה."
+blank_rune = "כל רונה מתחילה מאחת כזו בכן האנימוס."
+
+[adapt.golemancy.guide.shattered]
+title = "ליבה מנופצת"
+line = "גולם שמת משאיר ליבה מנופצת עם הליבות והרונות שלו."
+rebuild = "בנה גולם חדש עם אותו גוף, ואז התכופף ולחץ עליו קליק ימני עם הליבה."
+same = "הגולם חוזר מיד, בלי טקס ובלי עלות."
+
+[adapt.golemancy.guide.node]
+guard = "מסמן אזור ששומר צופה בו."
+collection = "מסמן אזור שבו אוסף מרים פריטים."
+deposit = "מונח על תיבה. גולמים מוסרים לשם את הפריטים שלהם."
+harvest = "מסמן יבולים עבור קוצר."
+lumber = "מסמן עצים עבור גולם חוטב עצים."
+breaker = "מסמן בלוקים עבור שובר. פרט את הבלוקים במסנן שלו."
+pasture = "מסמן דיר עבור בוקר."
+input = "מונח על התיבה שממיין מרוקן."
+filter = "מונח על תיבה שממיין ממלא. המסנן שלו בוחר את הפריטים."
+fishing = "מונח בצד בלוק ליד מים, עבור דייג."
+
+[adapt.golemancy.guide.rune]
+tier = "דרגה {tier}: הזרקה בכן האנימוס תמורת {levels} רמות."
+effect = "דרגה {tier}: {effect}"
+
+[adapt.golemancy.guide.heart]
+title = "לב יצירת מופת"
+infuse = "הזרקה בכן האנימוס: {levels} רמות."
+line = "לחץ אותו על משבצת יצירת המופת של גולם."
+
+[adapt.golemancy.guide.dormant]
+title = "גולם רדום"
+line = "גולם ארוז. הנח אותו כדי להעיר אותו."
+bodies = "מראה"
+
+[adapt.golemancy.fits]
+any = "מתאים ל: כל גולם"
+none = "מתאים ל: אף גולם"
+some = "מתאים ל: {bodies}"
+list = "{first}, {rest}"
 
 [adapt.golemancy.plinth]
 loading = "הכן הזה עדיין נטען"
@@ -33610,50 +33781,16 @@ raised_state = "נשמר ברמה {kept}, הועלה לרמה {level}"
 [adapt.mutated.stat]
 strength = "עוצמה"
 cooldown = "זמן המתנה"
-interval = "מרווח"
 
 [adapt.mutated.name]
 mutation = "{noun} {adjective}"
-adaptation = "{recipe} {adjective}"
-block = "{slot} של {skill}"
+fuel = "דלק של {skill}"
 
 [adapt.mutated.template]
-triggered = "בעת {trigger}, {strike}."
-either = "{fight} אם יש עוין בטווח 6 בלוקים; אחרת {work}"
-barter = "{gesture} כדי לשלם {fuel}: אתה מקבל {boon}."
-barter_unavailable = "לא זמין: שתי המיומנויות האלה משתמשות יחד בכל מחוות הסחר."
-attunement = "כל עוד {condition}, כל 20 שניות אתה מקבל {boon}."
-convergence = "בעת {trigger}, אם {condition}: {strike}. בנוסף, {also}. זמן המתנה {seconds} שניות."
 skill = "{lead} ו־{partner} במיומנות אחת: {lead} מובילה, {partner} קשורה אליה, ושתיהן מביאות את השדרוגים שלהן."
 
 [adapt.mutated.default]
-trigger = "מרוויח XP של {skill}"
-strike_fight = "המטרה נחלשת ומואטת לזמן קצר"
-strike_work = "אתה מקבל פרץ קצר של חיפזון"
-boon = "מעט התחדשות ושובע"
 fuel = "מעט רעב"
-state = "הרווחת XP של {skill} בשניות האחרונות"
-
-[adapt.mutated.recipe]
-graft = "שתל"
-echo = "הד"
-barter = "סחר"
-attunement = "כוונון"
-convergence = "התכנסות"
-
-[adapt.mutated.slot]
-trigger = "הפעלה"
-strike_fight = "מכת קרב"
-strike_work = "מכת עבודה"
-boon = "ברכה"
-fuel = "דלק"
-state = "מצב"
-
-[adapt.mutated.gesture]
-sneak_swap = "התגנב והחלף ידיים"
-double_sneak = "הקש פעמיים על התגנבות"
-sneak_left_click = "התגנב ולחץ לחיצה שמאלית באוויר"
-sneak_scroll = "התגנב וגלול בסרגל הפעולות"
 
 [adapt.mutated.noun]
 swords = "סייף"
@@ -33733,1586 +33870,286 @@ golemancy = "כישוף גולמים"
 seaborne = "ימי"
 nether = "נתר"
 
-[adapt.mutated.block.swords.trigger]
-description = "הנחתת מכה קריטית בחרב"
-
-[adapt.mutated.block.swords.strike_fight]
-description = "המטרה מדממת למשך 4 שניות"
-
-[adapt.mutated.block.swords.strike_work]
-description = "עשב, עלים ויבולים בקשת של 3 בלוקים נקצרים ונאספים"
-
-[adapt.mutated.block.swords.boon]
-description = "+15% מהירות התקפה למשך 5 שניות"
-
-[adapt.mutated.block.swords.fuel]
+[adapt.mutated.fuel.swords]
 description = "5 עמידות מהחרב שלך"
 
-[adapt.mutated.block.swords.state]
-description = "פגעת באויב בחרב ב־4 השניות האחרונות"
-
-[adapt.mutated.block.axes.trigger]
-description = "הנחתת מכת גרזן טעונה במלואה"
-
-[adapt.mutated.block.axes.strike_fight]
-description = "השריון של המטרה נחתך ב־15% למשך 6 שניות"
-
-[adapt.mutated.block.axes.strike_work]
-description = "העץ הבא שתכרות מפיל בולים מקולפים או קרשים ונשתל מחדש מעצמו"
-
-[adapt.mutated.block.axes.boon]
-description = "2 לבבות ספיגה למשך 6 שניות"
-
-[adapt.mutated.block.axes.fuel]
+[adapt.mutated.fuel.axes]
 description = "5 עמידות מהגרזן שלך"
 
-[adapt.mutated.block.axes.state]
-description = "כרתת עץ או פגעת בגרזן ב־4 השניות האחרונות"
-
-[adapt.mutated.block.unarmed.trigger]
-description = "הנחתת מכה שלישית ברציפות ביד חשופה"
-
-[adapt.mutated.block.unarmed.strike_fight]
-description = "המטרה נהדפת לאחור ונחלשת למשך 3 שניות"
-
-[adapt.mutated.block.unarmed.strike_work]
-description = "התגנבות במקום למשך 3 שניות בתוך 30 שניות מעניקה לבבות ספיגה"
-
-[adapt.mutated.block.unarmed.boon]
-description = "התחדשות למשך 3 שניות, והריגות ביד חשופה משיבות מזון למשך 15 שניות"
-
-[adapt.mutated.block.unarmed.fuel]
+[adapt.mutated.fuel.unarmed]
 description = "1 נקודת רעב"
 
-[adapt.mutated.block.unarmed.state]
-description = "הידיים שלך ריקות ואתה בקרב"
-
-[adapt.mutated.block.ranged.trigger]
-description = "פגיעה בקליע ממרחק 15 בלוקים או יותר"
-
-[adapt.mutated.block.ranged.strike_fight]
-description = "חץ רפאים נורה אל המטרה"
-
-[adapt.mutated.block.ranged.strike_work]
-description = "פריטים שנפלו בטווח 8 בלוקים עפים אליך"
-
-[adapt.mutated.block.ranged.boon]
-description = "דריכה מיידית ביריה הבאה שלך"
-
-[adapt.mutated.block.ranged.fuel]
+[adapt.mutated.fuel.ranged]
 description = "1 חץ"
 
-[adapt.mutated.block.ranged.state]
-description = "הקשת שלך דרוכה במלואה"
-
-[adapt.mutated.block.blocking.trigger]
-description = "חסימת מכה במגן שלך"
-
-[adapt.mutated.block.blocking.strike_fight]
-description = "המטרה מתנודדת ואינה יכולה לחסום למשך 2 שניות"
-
-[adapt.mutated.block.blocking.strike_work]
-description = "המכה הבאה שתספוג בתוך 10 שניות מופחתת בחצי"
-
-[adapt.mutated.block.blocking.boon]
-description = "30% עמידות להדיפה ולקליעים למשך 5 שניות"
-
-[adapt.mutated.block.blocking.fuel]
+[adapt.mutated.fuel.blocking]
 description = "10 עמידות מגן"
 
-[adapt.mutated.block.blocking.state]
-description = "המגן שלך מורם"
-
-[adapt.mutated.block.stealth.trigger]
-description = "מכה במטרה שאינה מביטה בך"
-
-[adapt.mutated.block.stealth.strike_fight]
-description = "מובים בטווח 8 בלוקים מאבדים את עקבותיך למשך 3 שניות"
-
-[adapt.mutated.block.stealth.strike_work]
-description = "הצעדים וצלילי הבלוקים שלך שקטים ומובים מתעלמים ממך למשך 5 שניות"
-
-[adapt.mutated.block.stealth.boon]
-description = "היעלמות למשך 3 שניות"
-
-[adapt.mutated.block.stealth.fuel]
+[adapt.mutated.fuel.stealth]
 description = "המחסה שלך ו־2 נקודות רעב (אתה נחשף)"
 
-[adapt.mutated.block.stealth.state]
-description = "אתה מתגנב ואף מוב אינו מכוון אליך"
-
-[adapt.mutated.block.hunter.trigger]
-description = "הריגת מוב טבעי"
-
-[adapt.mutated.block.hunter.strike_fight]
-description = "המטרה מסומנת וסופגת ממך 15% יותר נזק למשך 6 שניות"
-
-[adapt.mutated.block.hunter.strike_work]
-description = "חיות ומובים בטווח 16 בלוקים זוהרים עבורך למשך 5 שניות"
-
-[adapt.mutated.block.hunter.boon]
-description = "מהירות למשך 5 שניות"
-
-[adapt.mutated.block.hunter.fuel]
+[adapt.mutated.fuel.hunter]
 description = "2 נקודות רעב"
 
-[adapt.mutated.block.hunter.state]
-description = "הבריאות שלך מתחת לחצי"
-
-[adapt.mutated.block.tragoul.trigger]
-description = "איבוד 2 לבבות או יותר במכה אחת"
-
-[adapt.mutated.block.tragoul.strike_fight]
-description = "אתה שואב 1 לב מהמטרה"
-
-[adapt.mutated.block.tragoul.strike_work]
-description = "1 נקודת רעב הופכת לחצי לב"
-
-[adapt.mutated.block.tragoul.boon]
-description = "1.5 לבבות של ריפוי"
-
-[adapt.mutated.block.tragoul.fuel]
+[adapt.mutated.fuel.tragoul]
 description = "1 לב מהבריאות שלך"
 
-[adapt.mutated.block.tragoul.state]
-description = "נותרו לך 3 לבבות או פחות"
-
-[adapt.mutated.block.agility.trigger]
-description = "קפיצה תוך ריצה מהירה"
-
-[adapt.mutated.block.agility.strike_fight]
-description = "אתה מזנק 3 בלוקים לכיוון המבט שלך"
-
-[adapt.mutated.block.agility.strike_work]
-description = "אתה מקבל מהירות II למשך 4 שניות"
-
-[adapt.mutated.block.agility.boon]
-description = "הגברת קפיצה ונחיתה בטוחה למשך 4 שניות"
-
-[adapt.mutated.block.agility.fuel]
+[adapt.mutated.fuel.agility]
 description = "התנופה שלך ו־2 נקודות רעב (אתה נעצר)"
 
-[adapt.mutated.block.agility.state]
-description = "רצת ריצה מהירה במשך 3 שניות ללא עצירה"
-
-[adapt.mutated.block.kinetics.trigger]
-description = "נחיתה מנפילה של 4 בלוקים או יותר"
-
-[adapt.mutated.block.kinetics.strike_fight]
-description = "המטרה מועפת כלפי מעלה"
-
-[adapt.mutated.block.kinetics.strike_work]
-description = "הקפיצה הבאה שלך בתוך 5 שניות מגיעה לגובה 3 בלוקים"
-
-[adapt.mutated.block.kinetics.boon]
-description = "נפילה איטית למשך 3 שניות"
-
-[adapt.mutated.block.kinetics.fuel]
+[adapt.mutated.fuel.kinetics]
 description = "גובה הנפילה שלך ו־2 נקודות רעב (הנחיתה מבוטלת)"
 
-[adapt.mutated.block.kinetics.state]
-description = "אתה באוויר"
-
-[adapt.mutated.block.rift.trigger]
-description = "השתגרות באמצעות פנינה, הבזק או פרי כורוס"
-
-[adapt.mutated.block.rift.strike_fight]
-description = "המטרה משוגרת 4 בלוקים הרחק ממך"
-
-[adapt.mutated.block.rift.strike_work]
-description = "פריטים שנפלו בטווח 6 בלוקים עוברים לתיבת האנדר שלך"
-
-[adapt.mutated.block.rift.boon]
-description = "התנגדות למשך 3 שניות"
-
-[adapt.mutated.block.rift.fuel]
+[adapt.mutated.fuel.rift]
 description = "1 פנינת אנדר"
 
-[adapt.mutated.block.rift.state]
-description = "השתגרת ב־5 השניות האחרונות"
-
-[adapt.mutated.block.chronos.trigger]
-description = "התגנבות והחלפת ידיים תוך כדי נשיאת שעון"
-
-[adapt.mutated.block.chronos.strike_fight]
-description = "המטרה מואטת למשך 2 שניות"
-
-[adapt.mutated.block.chronos.strike_work]
-description = "יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות"
-
-[adapt.mutated.block.chronos.boon]
-description = "5 שניות נוספות לאפקטי השיקוי הפעילים שלך"
-
-[adapt.mutated.block.chronos.fuel]
+[adapt.mutated.fuel.chronos]
 description = "זמן המתנה של 20 שניות על השעון שלך"
 
-[adapt.mutated.block.chronos.state]
-description = "יש שעון ביד המשנית שלך"
-
-[adapt.mutated.block.pickaxe.trigger]
-description = "כריית עפרה"
-
-[adapt.mutated.block.pickaxe.strike_fight]
-description = "פרץ סלעים מהמם את המטרה למשך 1 שנייה"
-
-[adapt.mutated.block.pickaxe.strike_work]
-description = "עפרות בטווח 6 בלוקים זוהרות עבורך למשך 5 שניות"
-
-[adapt.mutated.block.pickaxe.boon]
-description = "חיפזון למשך 6 שניות"
-
-[adapt.mutated.block.pickaxe.fuel]
+[adapt.mutated.fuel.pickaxe]
 description = "5 עמידות מהמכוש שלך"
 
-[adapt.mutated.block.pickaxe.state]
-description = "כרית בלוק ב־4 השניות האחרונות"
-
-[adapt.mutated.block.excavation.trigger]
-description = "חפירת 8 בלוקים רכים בתוך 5 שניות"
-
-[adapt.mutated.block.excavation.strike_fight]
-description = "האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות"
-
-[adapt.mutated.block.excavation.strike_work]
-description = "ריבוע 3 על 3 של בלוקים רכים סביב החפירה האחרונה שלך נשבר ונופל"
-
-[adapt.mutated.block.excavation.boon]
-description = "נחיתה בטוחה בנפילה הבאה שלך"
-
-[adapt.mutated.block.excavation.fuel]
+[adapt.mutated.fuel.excavation]
 description = "8 עפר, חול או חצץ"
 
-[adapt.mutated.block.excavation.state]
-description = "חפרת בלוק רך ב־4 השניות האחרונות"
-
-[adapt.mutated.block.herbalism.trigger]
-description = "קציר יבול בשל"
-
-[adapt.mutated.block.herbalism.strike_fight]
-description = "גפנים מרתקים את המטרה למקומה למשך 2 שניות"
-
-[adapt.mutated.block.herbalism.strike_work]
-description = "יבולים ושתילים בטווח 4 בלוקים גדלים בשלב אחד"
-
-[adapt.mutated.block.herbalism.boon]
-description = "2 נקודות רעב משוחזרות"
-
-[adapt.mutated.block.herbalism.fuel]
+[adapt.mutated.fuel.herbalism]
 description = "3 זרעים או יבולים"
 
-[adapt.mutated.block.herbalism.state]
-description = "אתה עומד בתוך יבולים, עשב או פרחים"
-
-[adapt.mutated.block.architect.trigger]
-description = "הנחת 8 בלוקים בתוך 5 שניות"
-
-[adapt.mutated.block.architect.strike_fight]
-description = "חומה זמנית בגובה 2 עולה בינך לבין המטרה"
-
-[adapt.mutated.block.architect.strike_work]
-description = "למשך 5 שניות ההנחות שלך מגיעות 3 בלוקים רחוק יותר ונצמדות לקו ההנחיה מגיר שלך"
-
-[adapt.mutated.block.architect.boon]
-description = "חסינות לפיצוצים ולאש ל־8 ההנחות הבאות שלך למשך 60 שניות"
-
-[adapt.mutated.block.architect.fuel]
+[adapt.mutated.fuel.architect]
 description = "4 בלוקים מהיד שלך"
 
-[adapt.mutated.block.architect.state]
-description = "הנחת בלוק ב־4 השניות האחרונות"
-
-[adapt.mutated.block.crafting.trigger]
-description = "יצירת כלי, נשק או פריט שריון"
-
-[adapt.mutated.block.crafting.strike_fight]
-description = "המכה הבאה שלך בתוך 5 שניות מתעלמת מ־20% מהשריון של המטרה"
-
-[adapt.mutated.block.crafting.strike_work]
-description = "הכלי שבידך מקבל יעילות +1 למשך 20 שניות"
-
-[adapt.mutated.block.crafting.boon]
-description = "6 עמידות לפריט שבידך"
-
-[adapt.mutated.block.crafting.fuel]
+[adapt.mutated.fuel.crafting]
 description = "1 גרגר ברזל"
 
-[adapt.mutated.block.crafting.state]
-description = "יצרת משהו ב־10 השניות האחרונות"
-
-[adapt.mutated.block.enchanting.trigger]
-description = "כישוף חפץ, או איסוף 10 XP רגיל בבת אחת"
-
-[adapt.mutated.block.enchanting.strike_fight]
-description = "המטרה זוהרת, ומוב טבעי שנהרג בתוך 5 שניות מפיל מחצית XP נוספת"
-
-[adapt.mutated.block.enchanting.strike_work]
-description = "שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר"
-
-[adapt.mutated.block.enchanting.boon]
-description = "מזל למשך 8 שניות"
-
-[adapt.mutated.block.enchanting.fuel]
+[adapt.mutated.fuel.enchanting]
 description = "1 רמת XP רגיל"
 
-[adapt.mutated.block.enchanting.state]
-description = "יש לך 20 רמות XP רגיל או יותר"
-
-[adapt.mutated.block.brewing.trigger]
-description = "שתייה או זריקה של שיקוי"
-
-[adapt.mutated.block.brewing.strike_fight]
-description = "השיקוי שבבנדוליר שלך או ביד המשנית שלך ניתז על המטרה ומנצל רבע בקבוק"
-
-[adapt.mutated.block.brewing.strike_work]
-description = "השיקוי שבבנדוליר שלך או ביד המשנית שלך חל עליך בחצי משך ומנצל רבע בקבוק"
-
-[adapt.mutated.block.brewing.boon]
-description = "אפקט שיקוי מועיל אקראי למשך 6 שניות"
-
-[adapt.mutated.block.brewing.fuel]
+[adapt.mutated.fuel.brewing]
 description = "רבע מהשיקוי שבבנדוליר שלך או ביד המשנית שלך"
 
-[adapt.mutated.block.brewing.state]
-description = "שיקוי ששתית פעיל"
-
-[adapt.mutated.block.discovery.trigger]
-description = "גילוי של משהו חדש"
-
-[adapt.mutated.block.discovery.strike_fight]
-description = "הנתונים של המטרה נחשפים, והמכה הבאה שלך בה גורמת 20% יותר"
-
-[adapt.mutated.block.discovery.strike_work]
-description = "התיבה, המזמן או המבנה הקרובים ביותר בטווח 24 בלוקים מאותתים לך"
-
-[adapt.mutated.block.discovery.boon]
-description = "ראיית לילה ותיבות זוהרות למשך 8 שניות"
-
-[adapt.mutated.block.discovery.fuel]
+[adapt.mutated.fuel.discovery]
 description = "1 נייר או מפה"
 
-[adapt.mutated.block.discovery.state]
-description = "אתה בצ׳אנק שמעולם לא נכנסת אליו"
-
-[adapt.mutated.block.taming.trigger]
-description = "פגיעה של חיית מחמד שלך"
-
-[adapt.mutated.block.taming.strike_fight]
-description = "חיית המחמד הקרובה ביותר שלך מזנקת על המטרה"
-
-[adapt.mutated.block.taming.strike_work]
-description = "חיות מחמד בטווח 8 בלוקים מחלימות 1 לב ושומרות על הקצב שלך למשך 5 שניות"
-
-[adapt.mutated.block.taming.boon]
-description = "2 לבבות של ריפוי לכל חיית מחמד בקרבת מקום, לכל היותר 3 לבבות"
-
-[adapt.mutated.block.taming.fuel]
+[adapt.mutated.fuel.taming]
 description = "1 עצם או נתח בשר"
 
-[adapt.mutated.block.taming.state]
-description = "חיית מחמד שלך נלחמת"
-
-[adapt.mutated.block.golemancy.trigger]
-description = "סיום משימה של גולם בבעלותך"
-
-[adapt.mutated.block.golemancy.strike_fight]
-description = "הגולם הקרוב ביותר שלך תוקף את המטרה"
-
-[adapt.mutated.block.golemancy.strike_work]
-description = "הגולם הקרוב ביותר שלך חוזר על העבודה שעשית זה עתה בבלוק התואם הבא"
-
-[adapt.mutated.block.golemancy.boon]
-description = "עבודת גולמים מהירה ב־50% למשך 10 שניות"
-
-[adapt.mutated.block.golemancy.fuel]
+[adapt.mutated.fuel.golemancy]
 description = "1 גרגר נחושת או ברזל"
 
-[adapt.mutated.block.golemancy.state]
-description = "גולם שלך עובד בטווח 16 בלוקים"
-
-[adapt.mutated.block.seaborne.trigger]
-description = "צלילה למים, או ספיגת מכה בזמן שאתה רטוב"
-
-[adapt.mutated.block.seaborne.strike_fight]
-description = "פרץ מים הודף את המטרה לאחור ומכבה אש"
-
-[adapt.mutated.block.seaborne.strike_work]
-description = "אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית"
-
-[adapt.mutated.block.seaborne.boon]
-description = "נשימה מתחת למים ושחייה מהירה למשך 6 שניות"
-
-[adapt.mutated.block.seaborne.fuel]
+[adapt.mutated.fuel.seaborne]
 description = "3 בועות אוויר ו־2 נקודות רעב"
 
-[adapt.mutated.block.seaborne.state]
-description = "אתה רטוב"
-
-[adapt.mutated.block.nether.trigger]
-description = "ספיגת נזק אש"
-
-[adapt.mutated.block.nether.strike_fight]
-description = "המטרה בוערת למשך 4 שניות"
-
-[adapt.mutated.block.nether.strike_work]
-description = "3 הבלוקים הבאים שתשבור מותכים"
-
-[adapt.mutated.block.nether.boon]
-description = "עמידות לאש למשך 6 שניות"
-
-[adapt.mutated.block.nether.fuel]
+[adapt.mutated.fuel.nether]
 description = "1 אבקת להבה"
 
-[adapt.mutated.block.nether.state]
-description = "אתה בנתר או בוער"
-
-[adapt.mutated.override.swords.unarmed]
-convergence = "בעת הנחתת מכה קריטית בחרב, אם הנחתת מכה ביד חשופה ב־4 השניות האחרונות: המטרה מדממת למשך 4 שניות. בנוסף, המטרה נהדפת לאחור ונחלשת למשך 3 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.swords.ranged]
-convergence = "בעת הנחתת מכה קריטית בחרב, אם ירית יריה דרוכה במלואה ב־4 השניות האחרונות: המטרה מדממת למשך 4 שניות. בנוסף, חץ רפאים נורה אל המטרה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.swords.blocking]
-convergence = "בעת הנחתת מכה קריטית בחרב, אם חסמת מכה במגן שלך ב־4 השניות האחרונות: המטרה מדממת למשך 4 שניות. בנוסף, המטרה מתנודדת ואינה יכולה לחסום למשך 2 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.swords.hunter]
-echo = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים מדמם למשך 4 שניות."
-
-[adapt.mutated.override.swords.agility]
-convergence = "בעת הנחתת מכה קריטית בחרב, אם סיימת ריצה מהירה של 3 שניות או יותר ב־4 השניות האחרונות: המטרה מדממת למשך 4 שניות. בנוסף, אתה מזנק 3 בלוקים לכיוון המבט שלך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.swords.herbalism]
-echo = "בעת קציר יבול בשל, עשב, עלים ויבולים בשלים בקשת של 3 בלוקים נקצרים ונאספים."
-
-[adapt.mutated.override.swords.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, המטרה מדממת למשך 4 שניות."
-
-[adapt.mutated.override.swords.golemancy]
-echo = "בעת סיום משימה של גולם בבעלותך, עשב, עלים ויבולים בקשת של 3 בלוקים נקצרים ונאספים."
-
-[adapt.mutated.signature.swords.chronos.convergence]
-name = "מכת הד"
-description = "כל פגיעת חרב שלישית מכה שוב כעבור שנייה כבבואה, שאינה יכולה להיות קריטית ואינה מפעילה השפעות אחרות."
-lore1 = "נזק ההד"
-lore2 = "פגיעות חרב לכל הד"
-
-[adapt.mutated.signature.swords.stealth.convergence]
+[adapt.mutated.signature.swords.stealth.first]
 name = "להב בלתי נראה"
 description = "פגיעה קריטית בחרב ביצור שאינו יכול לראות אותך מונעת ממנו להחלים וגורמת לו לדמם בחוזקה. אם הוא מת תוך 3 שניות, אתה נעלם ל־2 שניות, אלא אם מוב אחר צד אותך. זמן המתנה 20 שניות."
 lore1 = "ללא החלמה"
 lore2 = "נזק דימום"
 lore3 = "היעלמות"
 
-[adapt.mutated.override.axes.unarmed]
-convergence = "בעת הנחתת מכת גרזן טעונה במלואה, אם הנחתת מכה ביד חשופה ב־4 השניות האחרונות: השריון של המטרה נחתך ב־15% למשך 6 שניות. בנוסף, המטרה נהדפת לאחור ונחלשת למשך 3 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.axes.ranged]
-convergence = "בעת הנחתת מכת גרזן טעונה במלואה, אם ירית יריה דרוכה במלואה ב־4 השניות האחרונות: השריון של המטרה נחתך ב־15% למשך 6 שניות. בנוסף, חץ רפאים נורה אל המטרה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.axes.blocking]
-convergence = "בעת הנחתת מכת גרזן טעונה במלואה, אם חסמת מכה במגן שלך ב־4 השניות האחרונות: השריון של המטרה נחתך ב־15% למשך 6 שניות. בנוסף, המטרה מתנודדת ואינה יכולה לחסום למשך 2 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.axes.hunter]
-echo = "בעת הריגת מוב טבעי, השריון של העוין האחר הקרוב ביותר בטווח 6 בלוקים נחתך ב־15% למשך 6 שניות."
-
-[adapt.mutated.override.axes.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, השריון של המטרה נחתך ב־15% למשך 6 שניות."
-
-[adapt.mutated.override.axes.golemancy]
-echo = "בעת סיום משימה של גולם בבעלותך, העץ הבא שתכרות מפיל בולים מקולפים או קרשים ונשתל מחדש מעצמו."
-
-[adapt.mutated.signature.axes.herbalism.convergence]
+[adapt.mutated.signature.axes.herbalism.first]
 name = "שומר היער"
 description = "כל עץ טבעי שמפולת עצים כורתת נשתל מחדש משתיל שאתה נושא, והשתילים סביבו גדלים בשלב אחד."
 lore1 = "שתילים שגדלו לעץ"
 lore2 = "רדיוס חיפוש שתילים"
 
-[adapt.mutated.signature.axes.architect.convergence]
+[adapt.mutated.signature.axes.architect.first]
 name = "שלד עץ"
 description = "בולי עץ שנכרתים במפולת עצים נופלים מקולפים; מרמה 2 הבחירה שלך לבולי עץ כרותים מנסרת אותם במקום זאת ל־4 קרשים כל אחד."
 lore1 = "בולי עץ מעובדים לעץ"
 lore2 = "קרשים לבול עץ"
 
-[adapt.mutated.override.unarmed.ranged]
-convergence = "בעת הנחתת מכה שלישית ברציפות ביד חשופה, אם ירית יריה דרוכה במלואה ב־4 השניות האחרונות: המטרה נהדפת לאחור ונחלשת למשך 3 שניות. בנוסף, חץ רפאים נורה אל המטרה. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.unarmed.blocking.convergence]
+[adapt.mutated.signature.unarmed.blocking.first]
 name = "משמר ברזל"
 description = "לחץ קליק ימני על בלוק או יצור כששתי הידיים ריקות רגע לפני פגיעה כדי להדוף אותה בלי מגן: הפגיעה מבוטלת, מחציתה חוזרת אל התוקף, התוקף מתנודד, והמכה הבאה שלך ביד חשופה בתוך 3 שניות חזקה יותר."
 lore1 = "חלון הדיפה"
 lore2 = "נזק מוחזר"
 lore3 = "נזק מכת נגד"
 
-[adapt.mutated.override.unarmed.stealth]
-convergence = "בעת הנחתת מכה שלישית ברציפות ביד חשופה, אם התגנבת מבלי להיראות ב־4 השניות האחרונות: המטרה נהדפת לאחור ונחלשת למשך 3 שניות. בנוסף, מובים בטווח 8 בלוקים מאבדים את עקבותיך למשך 3 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.unarmed.hunter]
-echo = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים נהדף לאחור ונחלש למשך 3 שניות."
-
-[adapt.mutated.override.unarmed.crafting]
-attunement = "כל עוד הידיים שלך ריקות ואתה בקרב, כל 20 שניות אתה מקבל 6 עמידות לפריט השריון השחוק ביותר שלך."
-
-[adapt.mutated.override.unarmed.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, המטרה נהדפת לאחור ונחלשת למשך 3 שניות."
-
-[adapt.mutated.override.unarmed.golemancy]
-echo = "בעת סיום משימה של גולם בבעלותך, התגנבות במקום למשך 3 שניות בתוך 30 שניות מעניקה לבבות ספיגה."
-
-[adapt.mutated.signature.unarmed.tragoul.convergence]
-name = "אגרופי דם"
-description = "כל מכה ביד חשופה ברצף ביצור עוין או בשחקן מרפאת אותך לכל ערימה, עם תקרה לשנייה כמו בגאות ארגמן, ומכת הגמר של קומבו בלתי שבור מרפאת אותך במחצית הנזק שלה."
-lore1 = "חיים לכל ערימה"
-lore2 = "מרב חיים לשנייה"
-lore3 = "נזק מכת גמר שהוחזר"
-
-[adapt.mutated.override.ranged.unarmed]
-convergence = "בעת פגיעה בקליע ממרחק 15 בלוקים או יותר, אם הנחתת מכה ביד חשופה ב־4 השניות האחרונות: חץ רפאים נורה אל המטרה. בנוסף, המטרה נהדפת לאחור ונחלשת למשך 3 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.ranged.hunter]
-echo = "בעת הריגת מוב טבעי, חץ רפאים נורה אל העוין האחר הקרוב ביותר בטווח 6 בלוקים."
-
-[adapt.mutated.signature.ranged.agility.convergence]
+[adapt.mutated.signature.ranged.agility.first]
 name = "דריכה באוויר"
 description = "דריכת קשת באוויר מאטה את נפילתך, חץ שנורה באוויר לאחר דריכה של חצי לפחות עף כאילו נדרך עד הסוף, והפגיעה הראשונה שלך בחץ בזמן שאתה באוויר ממלאת את המטענים של רץ השמיים, פעם אחת לכל קפיצה."
 lore1 = "נפילה מואטת לכל קפיצה"
 
-[adapt.mutated.override.ranged.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, חץ רפאים נורה אל המטרה."
-
-[adapt.mutated.override.ranged.golemancy]
-echo = "בעת סיום משימה של גולם בבעלותך, פריטים שנפלו בטווח 8 בלוקים עפים אליך."
-
-[adapt.mutated.signature.ranged.chronos.convergence]
+[adapt.mutated.signature.ranged.chronos.first]
 name = "ירייה חוזרת"
 description = "ירייה בקשת מתוחה עד הסוף נורית שוב כעבור 1.5 שניות מהמקום שממנו יצאה, באותו מסלול, בלי להשתמש בחץ. הירייה החוזרת אינה מפעילה השפעות של טווח."
 lore1 = "נזק הירייה החוזרת"
 
-[adapt.mutated.signature.ranged.hunter.convergence]
-name = "ירייה מוכרזת"
-description = "היצור הטבעי הקרוב ביותר מהמין של מצפן הגשש זוהר עבורך הרבה מעבר לטווח המצפן, וקשת שנדרכת אליו ננעלת עליו כך שהחץ רודף אחריו."
-lore1 = "טווח זוהר"
-lore2 = "טווח נעילה"
-
-[adapt.mutated.override.blocking.unarmed]
-convergence = "בעת חסימת מכה במגן שלך, אם הנחתת מכה ביד חשופה ב־4 השניות האחרונות: המטרה מתנודדת ואינה יכולה לחסום למשך 2 שניות. בנוסף, המטרה נהדפת לאחור ונחלשת למשך 3 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.blocking.unarmed.convergence]
-name = "משמר ברזל"
-description = "לחץ קליק ימני על בלוק או יצור כששתי הידיים ריקות רגע לפני פגיעה כדי להדוף אותה בלי מגן: הפגיעה מבוטלת, מחציתה חוזרת אל התוקף, התוקף מתנודד, והמכה הבאה שלך ביד חשופה בתוך 3 שניות חזקה יותר."
-lore1 = "חלון הדיפה"
-lore2 = "נזק מוחזר"
-lore3 = "נזק מכת נגד"
-
-[adapt.mutated.override.blocking.ranged]
-convergence = "בעת חסימת מכה במגן שלך, אם ירית יריה דרוכה במלואה ב־4 השניות האחרונות: המטרה מתנודדת ואינה יכולה לחסום למשך 2 שניות. בנוסף, חץ רפאים נורה אל המטרה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.blocking.stealth]
-convergence = "בעת חסימת מכה במגן שלך, אם התגנבת מבלי להיראות ב־4 השניות האחרונות: המטרה מתנודדת ואינה יכולה לחסום למשך 2 שניות. בנוסף, מובים בטווח 8 בלוקים מאבדים את עקבותיך למשך 3 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.blocking.hunter]
-echo = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים מתנודד ואינו יכול לחסום למשך 2 שניות."
-
-[adapt.mutated.override.blocking.agility]
-convergence = "בעת חסימת מכה במגן שלך, אם סיימת ריצה מהירה של 3 שניות או יותר ב־4 השניות האחרונות: המטרה מתנודדת ואינה יכולה לחסום למשך 2 שניות. בנוסף, אתה מזנק 3 בלוקים לכיוון המבט שלך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.blocking.brewing]
-graft = "בעת חסימת מכה במגן שלך, השיקוי הראשון בסרגל הפעולות שלך ניתז על המטרה ומנצל רבע בקבוק."
-convergence = "בעת חסימת מכה במגן שלך, אם שיקוי ששתית פעיל: המטרה מתנודדת ואינה יכולה לחסום למשך 2 שניות. בנוסף, השיקוי הראשון בסרגל הפעולות שלך ניתז על המטרה ומנצל רבע בקבוק. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.blocking.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, המטרה מתנודדת ואינה יכולה לחסום למשך 2 שניות."
-
-[adapt.mutated.override.blocking.golemancy]
-echo = "בעת סיום משימה של גולם בבעלותך, המכה הבאה שתספוג בתוך 10 שניות מופחתת בחצי."
-
-[adapt.mutated.signature.blocking.taming.convergence]
+[adapt.mutated.signature.blocking.taming.first]
 name = "להקת נושא המגן"
 description = "חיות המחמד שלך שמאחורי המגן המורם שלך או מאחורי חומת המגן הנטועה שלך אינן סופגות נזק מקליעים ומחלימות לאט."
 lore1 = "עומק החיפוי"
 lore2 = "ריפוי חיית מחמד לשנייה"
 
-[adapt.mutated.override.stealth.ranged]
-convergence = "בעת מכה במטרה שאינה מביטה בך, אם ירית יריה דרוכה במלואה ב־4 השניות האחרונות: מובים בטווח 8 בלוקים מאבדים את עקבותיך למשך 3 שניות. בנוסף, חץ רפאים נורה אל המטרה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.stealth.blocking]
-convergence = "בעת מכה במטרה שאינה מביטה בך, אם חסמת מכה במגן שלך ב־4 השניות האחרונות: מובים בטווח 8 בלוקים מאבדים את עקבותיך למשך 3 שניות. בנוסף, המטרה מתנודדת ואינה יכולה לחסום למשך 2 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.stealth.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, מובים בטווח 8 בלוקים מאבדים את עקבותיך למשך 3 שניות."
-
-[adapt.mutated.override.stealth.golemancy]
-echo = "בעת סיום משימה של גולם בבעלותך, הצעדים וצלילי הבלוקים שלך שקטים ומובים מתעלמים ממך למשך 5 שניות."
-
-[adapt.mutated.signature.stealth.swords.convergence]
+[adapt.mutated.signature.stealth.swords.first]
 name = "תגובת צל"
 description = "בזמן שאתה מתגנב ואף מוב אחר אינו צד אותך, פגיעת תגרה שאתה סופג נהדפת בחלקה וצעד צל חינם מעביר אותך אל מאחורי התוקף, ושם הפגיעה הבאה שלך בו היא פתיחה של אות המוות. דורש צעד צל מוכן ומקום מאחוריו. זמן המתנה 15 שניות."
 lore1 = "נהדף"
 
-[adapt.mutated.signature.stealth.rift.convergence]
+[adapt.mutated.signature.stealth.rift.first]
 name = "צעד הריק"
 description = "זמן קצר אחרי שיגור, לחיצה ימנית ביד ריקה על יצור שאינו יכול לראות אותך עושה צעד צל אל מאחוריו, בלי רימון עשן, בטווח ובזמן ההמתנה של צעד הצל שלך. כל עוד אף מוב אינו צד אותך, שיגורי צעד הפאזה אינם משאירים חלקיקים או צליל."
 lore1 = "זמן אחרי שיגור"
 
-[adapt.mutated.override.hunter.swords]
-graft = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים מדמם למשך 4 שניות."
-convergence = "בעת הריגת מוב טבעי, אם פגעת באויב בחרב ב־4 השניות האחרונות: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, העוין האחר הקרוב ביותר בטווח 6 בלוקים מדמם למשך 4 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.axes]
-graft = "בעת הריגת מוב טבעי, השריון של העוין האחר הקרוב ביותר בטווח 6 בלוקים נחתך ב־15% למשך 6 שניות."
-convergence = "בעת הריגת מוב טבעי, אם כרתת עץ או פגעת בגרזן ב־4 השניות האחרונות: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, השריון של העוין האחר הקרוב ביותר בטווח 6 בלוקים נחתך ב־15% למשך 6 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.unarmed]
-graft = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים נהדף לאחור ונחלש למשך 3 שניות."
-convergence = "בעת הריגת מוב טבעי, אם הידיים שלך ריקות ואתה בקרב: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, העוין האחר הקרוב ביותר בטווח 6 בלוקים נהדף לאחור ונחלש למשך 3 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.ranged]
-graft = "בעת הריגת מוב טבעי, חץ רפאים נורה אל העוין האחר הקרוב ביותר בטווח 6 בלוקים."
-
-[adapt.mutated.override.hunter.blocking]
-graft = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים מתנודד ואינו יכול לחסום למשך 2 שניות."
-convergence = "בעת הריגת מוב טבעי, אם המגן שלך מורם: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, העוין האחר הקרוב ביותר בטווח 6 בלוקים מתנודד ואינו יכול לחסום למשך 2 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.stealth]
-convergence = "בעת הריגת מוב טבעי, אם אתה מתגנב ואף מוב אינו מכוון אליך: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, מובים בטווח 8 בלוקים מאבדים את עקבותיך למשך 3 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.tragoul]
-graft = "בעת הריגת מוב טבעי, אתה שואב 1 לב מהעוין האחר הקרוב ביותר בטווח 6 בלוקים."
-convergence = "בעת הריגת מוב טבעי, אם נותרו לך 3 לבבות או פחות: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, אתה שואב 1 לב מהעוין האחר הקרוב ביותר בטווח 6 בלוקים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.agility]
-convergence = "בעת הריגת מוב טבעי, אם רצת ריצה מהירה במשך 3 שניות ללא עצירה: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, אתה מזנק 3 בלוקים לכיוון המבט שלך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.kinetics]
-graft = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים מועף כלפי מעלה."
-convergence = "בעת הריגת מוב טבעי, אם אתה באוויר: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, העוין האחר הקרוב ביותר בטווח 6 בלוקים מועף כלפי מעלה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.rift]
-graft = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים משוגר 4 בלוקים הרחק ממך."
-convergence = "בעת הריגת מוב טבעי, אם השתגרת ב־5 השניות האחרונות: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, העוין האחר הקרוב ביותר בטווח 6 בלוקים משוגר 4 בלוקים הרחק ממך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.chronos]
-graft = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים מואט למשך 2 שניות."
-convergence = "בעת הריגת מוב טבעי, אם יש שעון ביד המשנית שלך: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, העוין האחר הקרוב ביותר בטווח 6 בלוקים מואט למשך 2 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.pickaxe]
-graft = "בעת הריגת מוב טבעי, פרץ סלעים מהמם את העוין האחר הקרוב ביותר בטווח 6 בלוקים למשך 1 שנייה."
-convergence = "בעת הריגת מוב טבעי, אם כרית בלוק ב־4 השניות האחרונות: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, פרץ סלעים מהמם את העוין האחר הקרוב ביותר בטווח 6 בלוקים למשך 1 שנייה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.excavation]
-graft = "בעת הריגת מוב טבעי, האדמה מתחת לעוין האחר הקרוב ביותר בטווח 6 בלוקים הופכת לבוץ ומאטה אותו למשך 3 שניות."
-convergence = "בעת הריגת מוב טבעי, אם חפרת בלוק רך ב־4 השניות האחרונות: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, האדמה מתחת לעוין האחר הקרוב ביותר בטווח 6 בלוקים הופכת לבוץ ומאטה אותו למשך 3 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.herbalism]
-graft = "בעת הריגת מוב טבעי, גפנים מרתקים את העוין האחר הקרוב ביותר בטווח 6 בלוקים למקומו למשך 2 שניות."
-convergence = "בעת הריגת מוב טבעי, אם אתה עומד בתוך יבולים, עשב או פרחים: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, גפנים מרתקים את העוין האחר הקרוב ביותר בטווח 6 בלוקים למקומו למשך 2 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.architect]
-graft = "בעת הריגת מוב טבעי, חומה זמנית בגובה 2 עולה בינך לבין העוין האחר הקרוב ביותר בטווח 6 בלוקים."
-convergence = "בעת הריגת מוב טבעי, אם הנחת בלוק ב־4 השניות האחרונות: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, חומה זמנית בגובה 2 עולה בינך לבין העוין האחר הקרוב ביותר בטווח 6 בלוקים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.crafting]
-convergence = "בעת הריגת מוב טבעי, אם יצרת משהו ב־10 השניות האחרונות: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, המכה הבאה שלך בתוך 5 שניות מתעלמת מ־20% מהשריון של המטרה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.enchanting]
-graft = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים זוהר, ומוב טבעי שנהרג בתוך 5 שניות מפיל מחצית XP נוספת."
-convergence = "בעת הריגת מוב טבעי, אם יש לך 20 רמות XP רגיל או יותר: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, העוין האחר הקרוב ביותר בטווח 6 בלוקים זוהר, ומוב טבעי שנהרג בתוך 5 שניות מפיל מחצית XP נוספת. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.brewing]
-graft = "בעת הריגת מוב טבעי, השיקוי שבבנדוליר שלך או ביד המשנית שלך ניתז על העוין האחר הקרוב ביותר בטווח 6 בלוקים ומנצל רבע בקבוק."
-convergence = "בעת הריגת מוב טבעי, אם שיקוי ששתית פעיל: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, השיקוי שבבנדוליר שלך או ביד המשנית שלך ניתז על העוין האחר הקרוב ביותר בטווח 6 בלוקים ומנצל רבע בקבוק. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.discovery]
-graft = "בעת הריגת מוב טבעי, הנתונים של העוין האחר הקרוב ביותר בטווח 6 בלוקים נחשפים, והמכה הבאה שלך בו גורמת 20% יותר."
-convergence = "בעת הריגת מוב טבעי, אם אתה בצ׳אנק שמעולם לא נכנסת אליו: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, הנתונים של העוין האחר הקרוב ביותר בטווח 6 בלוקים נחשפים, והמכה הבאה שלך בו גורמת 20% יותר. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.taming]
-graft = "בעת הריגת מוב טבעי, חיית המחמד הקרובה ביותר שלך מזנקת על העוין האחר הקרוב ביותר בטווח 6 בלוקים."
-echo = "בעת פגיעה של חיית מחמד שלך, המטרה מסומנת וסופגת ממך 15% יותר נזק למשך 6 שניות."
-
-[adapt.mutated.override.hunter.golemancy]
-graft = "בעת הריגת מוב טבעי, הגולם הקרוב ביותר שלך תוקף את העוין האחר הקרוב ביותר בטווח 6 בלוקים."
-echo = "בעת סיום משימה של גולם בבעלותך, חיות ומובים בטווח 16 בלוקים זוהרים עבורך למשך 5 שניות."
-convergence = "בעת הריגת מוב טבעי, אם גולם שלך עובד בטווח 16 בלוקים: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, הגולם הקרוב ביותר שלך תוקף את העוין האחר הקרוב ביותר בטווח 6 בלוקים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.seaborne]
-graft = "בעת הריגת מוב טבעי, פרץ מים הודף את העוין האחר הקרוב ביותר בטווח 6 בלוקים לאחור ומכבה אש."
-convergence = "בעת הריגת מוב טבעי, אם אתה רטוב: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, פרץ מים הודף את העוין האחר הקרוב ביותר בטווח 6 בלוקים לאחור ומכבה אש. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.hunter.nether]
-graft = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים בוער למשך 4 שניות."
-convergence = "בעת הריגת מוב טבעי, אם אתה בנתר או בוער: העוין האחר הקרוב ביותר בטווח 6 בלוקים מסומן וסופג ממך 15% יותר נזק למשך 6 שניות. בנוסף, העוין האחר הקרוב ביותר בטווח 6 בלוקים בוער למשך 4 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.hunter.ranged.convergence]
+[adapt.mutated.signature.hunter.ranged.first]
 name = "ירייה מוכרזת"
 description = "היצור הטבעי הקרוב ביותר מהמין של מצפן הגשש זוהר עבורך הרבה מעבר לטווח המצפן, וקשת שנדרכת אליו ננעלת עליו כך שהחץ רודף אחריו."
 lore1 = "טווח זוהר"
 lore2 = "טווח נעילה"
 
-[adapt.mutated.signature.hunter.taming.convergence]
+[adapt.mutated.signature.hunter.taming.first]
 name = "ציד להקה"
 description = "חיות המחמד שלך עוקבות מעצמן אחר שובל הדם שלך או אחר המין של מצפן הגשש, לעולם לא יותר מ־32 בלוקים ממך, ונשיכותיהן בטרף בונות את הצבירה של טורף עליון שלך ומשתמשות בה."
 lore1 = "טווח ציד"
 lore2 = "חיות מחמד לכל ציד"
 lore3 = "נזק חיית מחמד לכל שלב צבירה"
 
-[adapt.mutated.override.tragoul.stealth]
-convergence = "בעת איבוד 2 לבבות או יותר במכה אחת, אם התגנבת מבלי להיראות ב־4 השניות האחרונות: אתה שואב 1 לב מהמטרה. בנוסף, מובים בטווח 8 בלוקים מאבדים את עקבותיך למשך 3 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.tragoul.hunter]
-echo = "בעת הריגת מוב טבעי, אתה שואב 1 לב מהעוין האחר הקרוב ביותר בטווח 6 בלוקים."
-
-[adapt.mutated.override.tragoul.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, אתה שואב 1 לב מהמטרה."
-
-[adapt.mutated.override.tragoul.golemancy]
-echo = "בעת סיום משימה של גולם בבעלותך, 1 נקודת רעב הופכת לחצי לב."
-
-[adapt.mutated.signature.tragoul.golemancy.convergence]
-name = "לגיון העצמות"
-description = "תן ליבת גולם לאחד ממשרתי השלד שלך והוא יעבוד כגולם עצם. זמן החיים שלו רץ רק כשהוא בטל; אחר כך הוא מתפורר ומפיל את הליבה. לגיונרים עדיין נספרים במגבלת המשרתים שלך."
-lore1 = "לגיונרים"
-lore2 = "זמן חיים בבטלה"
-
-[adapt.mutated.signature.agility.ranged.convergence]
-name = "דריכה באוויר"
-description = "דריכת קשת באוויר מאטה את נפילתך, חץ שנורה באוויר לאחר דריכה של חצי לפחות עף כאילו נדרך עד הסוף, והפגיעה הראשונה שלך בחץ בזמן שאתה באוויר ממלאת את המטענים של רץ השמיים, פעם אחת לכל קפיצה."
-lore1 = "נפילה מואטת לכל קפיצה"
-
-[adapt.mutated.signature.tragoul.unarmed.convergence]
+[adapt.mutated.signature.tragoul.unarmed.first]
 name = "אגרופי דם"
 description = "כל מכה ביד חשופה ברצף ביצור עוין או בשחקן מרפאת אותך לכל ערימה, עם תקרה לשנייה כמו בגאות ארגמן, ומכת הגמר של קומבו בלתי שבור מרפאת אותך במחצית הנזק שלה."
 lore1 = "חיים לכל ערימה"
 lore2 = "מרב חיים לשנייה"
 lore3 = "נזק מכת גמר שהוחזר"
 
-[adapt.mutated.signature.tragoul.nether.convergence]
+[adapt.mutated.signature.tragoul.nether.first]
 name = "דם וית'ר"
 description = "כל הריגה מפיצה וית'ר I ליצורים העוינים סביב הגופה, והריגת שלד וית'ר ממלאת את מאגר הדם שלך."
 lore1 = "רדיוס התפשטות"
 lore2 = "מרב עוינים שנבלו"
 lore3 = "דם משלד וית'ר"
 
-[adapt.mutated.override.agility.ranged]
-convergence = "בעת קפיצה תוך ריצה מהירה, אם ירית יריה דרוכה במלואה ב־4 השניות האחרונות: אתה מזנק 3 בלוקים לכיוון המבט שלך אם יש עוין בטווח 6 בלוקים; אחרת אתה מקבל מהירות II למשך 4 שניות. בנוסף, חץ רפאים נורה אל המטרה אם יש עוין בטווח 6 בלוקים; אחרת פריטים שנפלו בטווח 8 בלוקים עפים אליך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.agility.blocking]
-convergence = "בעת קפיצה תוך ריצה מהירה, אם חסמת מכה במגן שלך ב־4 השניות האחרונות: אתה מזנק 3 בלוקים לכיוון המבט שלך אם יש עוין בטווח 6 בלוקים; אחרת אתה מקבל מהירות II למשך 4 שניות. בנוסף, המטרה מתנודדת ואינה יכולה לחסום למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת המכה הבאה שתספוג בתוך 10 שניות מופחתת בחצי. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.agility.stealth]
-convergence = "בעת קפיצה תוך ריצה מהירה, אם התגנבת מבלי להיראות ב־4 השניות האחרונות: אתה מזנק 3 בלוקים לכיוון המבט שלך אם יש עוין בטווח 6 בלוקים; אחרת אתה מקבל מהירות II למשך 4 שניות. בנוסף, מובים בטווח 8 בלוקים מאבדים את עקבותיך למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הצעדים וצלילי הבלוקים שלך שקטים ומובים מתעלמים ממך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.agility.excavation]
-graft = "בעת קפיצה תוך ריצה מהירה, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-convergence = "בעת קפיצה תוך ריצה מהירה, אם חפרת בלוק רך ב־4 השניות האחרונות: אתה מזנק 3 בלוקים לכיוון המבט שלך אם יש עוין בטווח 6 בלוקים; אחרת אתה מקבל מהירות II למשך 4 שניות. בנוסף, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.agility.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, אתה מזנק 3 בלוקים לכיוון המבט שלך."
-
-[adapt.mutated.override.agility.golemancy]
-graft = "בעת קפיצה תוך ריצה מהירה, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-echo = "בעת סיום משימה של גולם בבעלותך, אתה מקבל מהירות II למשך 4 שניות."
-convergence = "בעת קפיצה תוך ריצה מהירה, אם גולם שלך עובד בטווח 16 בלוקים: אתה מזנק 3 בלוקים לכיוון המבט שלך אם יש עוין בטווח 6 בלוקים; אחרת אתה מקבל מהירות II למשך 4 שניות. בנוסף, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.agility.kinetics.convergence]
+[adapt.mutated.signature.kinetics.agility.first]
 name = "בנק תנופה"
 description = "מהירות הריצה שאתה לוקח לצלילה עם מקבת נשמרת: גל ההלם של שביט מתחזק בעזרתה עד 50% יותר, ואתה נוחת ושומר על המהירות."
 lore1 = "תוספת מרבית לגל ההלם"
 lore2 = "מהירות שנשמרת בנחיתה"
 
-[adapt.mutated.override.kinetics.hunter]
-echo = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים מועף כלפי מעלה."
-
-[adapt.mutated.override.kinetics.excavation]
-graft = "בעת נחיתה מנפילה של 4 בלוקים או יותר, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-convergence = "בעת נחיתה מנפילה של 4 בלוקים או יותר, אם חפרת בלוק רך ב־4 השניות האחרונות: המטרה מועפת כלפי מעלה אם יש עוין בטווח 6 בלוקים; אחרת הקפיצה הבאה שלך בתוך 5 שניות מגיעה לגובה 3 בלוקים. בנוסף, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.kinetics.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, המטרה מועפת כלפי מעלה."
-
-[adapt.mutated.override.kinetics.golemancy]
-graft = "בעת נחיתה מנפילה של 4 בלוקים או יותר, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-echo = "בעת סיום משימה של גולם בבעלותך, הקפיצה הבאה שלך בתוך 5 שניות מגיעה לגובה 3 בלוקים."
-convergence = "בעת נחיתה מנפילה של 4 בלוקים או יותר, אם גולם שלך עובד בטווח 16 בלוקים: המטרה מועפת כלפי מעלה אם יש עוין בטווח 6 בלוקים; אחרת הקפיצה הבאה שלך בתוך 5 שניות מגיעה לגובה 3 בלוקים. בנוסף, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.kinetics.agility.convergence]
-name = "בנק תנופה"
-description = "מהירות הריצה שאתה לוקח לצלילה עם מקבת נשמרת: גל ההלם של שביט מתחזק בעזרתה עד 50% יותר, ואתה נוחת ושומר על המהירות."
-lore1 = "תוספת מרבית לגל ההלם"
-lore2 = "מהירות שנשמרת בנחיתה"
-
-[adapt.mutated.override.rift.hunter]
-echo = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים משוגר 4 בלוקים הרחק ממך."
-
-[adapt.mutated.override.rift.excavation]
-graft = "בעת השתגרות באמצעות פנינה, הבזק או פרי כורוס, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-convergence = "בעת השתגרות באמצעות פנינה, הבזק או פרי כורוס, אם חפרת בלוק רך ב־4 השניות האחרונות: המטרה משוגרת 4 בלוקים הרחק ממך אם יש עוין בטווח 6 בלוקים; אחרת פריטים שנפלו בטווח 6 בלוקים עוברים לתיבת האנדר שלך. בנוסף, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.rift.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, המטרה משוגרת 4 בלוקים הרחק ממך."
-
-[adapt.mutated.override.rift.golemancy]
-graft = "בעת השתגרות באמצעות פנינה, הבזק או פרי כורוס, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-echo = "בעת סיום משימה של גולם בבעלותך, פריטים שנפלו בטווח 6 בלוקים עוברים לתיבת האנדר שלך."
-convergence = "בעת השתגרות באמצעות פנינה, הבזק או פרי כורוס, אם גולם שלך עובד בטווח 16 בלוקים: המטרה משוגרת 4 בלוקים הרחק ממך אם יש עוין בטווח 6 בלוקים; אחרת פריטים שנפלו בטווח 6 בלוקים עוברים לתיבת האנדר שלך. בנוסף, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.rift.chronos.convergence]
-name = "החזרת הקפיצה"
-description = "תוך 3 עד 5 שניות מפנינה, פרי כוריוס או קפיצה, התגנב והחלף ידיים עם שעון כדי לחזור למקום שממנו יצאת, עם לפחות הבריאות שהייתה לך שם. לעולם לא למקום שאסור לך להיכנס אליו."
-lore1 = "זמן לחזרה"
-
-[adapt.mutated.signature.rift.stealth.convergence]
-name = "צעד הריק"
-description = "זמן קצר אחרי שיגור, לחיצה ימנית ביד ריקה על יצור שאינו יכול לראות אותך עושה צעד צל אל מאחוריו, בלי רימון עשן, בטווח ובזמן ההמתנה של צעד הצל שלך. כל עוד אף מוב אינו צד אותך, שיגורי צעד הפאזה אינם משאירים חלקיקים או צליל."
-lore1 = "זמן אחרי שיגור"
-
-[adapt.mutated.signature.rift.herbalism.convergence]
+[adapt.mutated.signature.rift.herbalism.first]
 name = "מטע כוראל"
 description = "כל יבול בשל שאתה קוצר מגדל את פרחי הכוראל הסמוכים אליו בשלב אחד, כצמיחה מאולצת. פרי כוראל שולח אותך למקום שאליו אתה מביט במקום למקום אקראי."
 lore1 = "טווח כוראל"
 lore2 = "פרחים לכל קציר"
 
-[adapt.mutated.signature.rift.discovery.convergence]
+[adapt.mutated.signature.rift.discovery.first]
 name = "אבני דרך"
 description = "הפוך מבנה מהאטלס שלך לאבן דרך: עוגן שבר בלי בלוק, שנספר במגבלת העוגנים שלך, ואליו אתה נוסע מתפריט העוגנים כמו לכל עוגן אחר, תמורת פנינת האנדר והתיעול שלו."
 lore1 = "אבני דרך"
 
-[adapt.mutated.signature.chronos.swords.convergence]
+[adapt.mutated.signature.chronos.swords.first]
 name = "מכת הד"
 description = "כל פגיעת חרב שלישית מכה שוב כעבור שנייה כבבואה, שאינה יכולה להיות קריטית ואינה מפעילה השפעות אחרות."
 lore1 = "נזק ההד"
 lore2 = "פגיעות חרב לכל הד"
 
-[adapt.mutated.override.chronos.axes]
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם כרתת עץ או פגעת בגרזן ב־4 השניות האחרונות: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, השריון של המטרה נחתך ב־15% למשך 6 שניות אם יש עוין בטווח 6 בלוקים; אחרת העץ הבא שתכרות מפיל בולים מקולפים או קרשים ונשתל מחדש מעצמו. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.chronos.unarmed]
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם הנחתת מכה ביד חשופה ב־4 השניות האחרונות: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, המטרה נהדפת לאחור ונחלשת למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת התגנבות במקום למשך 3 שניות בתוך 30 שניות מעניקה לבבות ספיגה. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.chronos.ranged.convergence]
-name = "ירייה חוזרת"
-description = "ירייה בקשת מתוחה עד הסוף נורית שוב כעבור 1.5 שניות מהמקום שממנו יצאה, באותו מסלול, בלי להשתמש בחץ. הירייה החוזרת אינה מפעילה השפעות של טווח."
-lore1 = "נזק הירייה החוזרת"
-
-[adapt.mutated.override.chronos.blocking]
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם חסמת מכה במגן שלך ב־4 השניות האחרונות: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, המטרה מתנודדת ואינה יכולה לחסום למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת המכה הבאה שתספוג בתוך 10 שניות מופחתת בחצי. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.chronos.stealth]
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם אתה מתגנב ואף מוב אינו מכוון אליך: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, מובים בטווח 8 בלוקים מאבדים את עקבותיך למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הצעדים וצלילי הבלוקים שלך שקטים ומובים מתעלמים ממך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.chronos.hunter]
-echo = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים מואט למשך 2 שניות."
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם הבריאות שלך מתחת לחצי: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, המטרה מסומנת וסופגת ממך 15% יותר נזק למשך 6 שניות אם יש עוין בטווח 6 בלוקים; אחרת חיות ומובים בטווח 16 בלוקים זוהרים עבורך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.chronos.tragoul]
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם נותרו לך 3 לבבות או פחות: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, אתה שואב 1 לב מהמטרה אם יש עוין בטווח 6 בלוקים; אחרת 1 נקודת רעב הופכת לחצי לב. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.chronos.agility]
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם סיימת ריצה מהירה של 3 שניות או יותר ב־4 השניות האחרונות: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, אתה מזנק 3 בלוקים לכיוון המבט שלך אם יש עוין בטווח 6 בלוקים; אחרת אתה מקבל מהירות II למשך 4 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.chronos.kinetics]
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם אתה באוויר: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, המטרה מועפת כלפי מעלה אם יש עוין בטווח 6 בלוקים; אחרת הקפיצה הבאה שלך בתוך 5 שניות מגיעה לגובה 3 בלוקים. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.chronos.rift.convergence]
+[adapt.mutated.signature.chronos.rift.first]
 name = "החזרת הקפיצה"
 description = "תוך 3 עד 5 שניות מפנינה, פרי כוריוס או קפיצה, התגנב והחלף ידיים עם שעון כדי לחזור למקום שממנו יצאת, עם לפחות הבריאות שהייתה לך שם. לעולם לא למקום שאסור לך להיכנס אליו."
 lore1 = "זמן לחזרה"
 
-[adapt.mutated.override.chronos.pickaxe]
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם כרית בלוק ב־4 השניות האחרונות: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, פרץ סלעים מהמם את המטרה למשך 1 שנייה אם יש עוין בטווח 6 בלוקים; אחרת עפרות בטווח 6 בלוקים זוהרות עבורך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.chronos.excavation]
-graft = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם חפרת בלוק רך ב־4 השניות האחרונות: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.chronos.herbalism.convergence]
+[adapt.mutated.signature.chronos.herbalism.first]
 name = "סיבוב עונה"
 description = "פעם ביום משחק, התגנב והחלף ידיים עם שעון כדי שכל יבול סביבך יגדל בשלב אחד. הגדילה נחשבת כקמח עצמות."
 lore1 = "רדיוס השדה"
 
-[adapt.mutated.signature.chronos.architect.convergence]
+[adapt.mutated.signature.chronos.architect.first]
 name = "ביטול ארוך"
 description = "התגנב והחלף ידיים עם שעון כדי לבטל את מילוי הגיר, החותמת, משטח השרביט או ההחלפה האחרונים שלך, מטווח רחוק פי עשרה ממה שיד ההריסה מגיעה. כל בלוק שעדיין עומד מחזיר את מה שעלה. במשך 10 דקות, השחזור של אדון הזמן ליד המקום מחזיר את המבנה, בתשלום מחדש."
 lore1 = "טווח הביטול"
 
-[adapt.mutated.override.chronos.crafting]
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם יצרת משהו ב־10 השניות האחרונות: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, המכה הבאה שלך בתוך 5 שניות מתעלמת מ־20% מהשריון של המטרה אם יש עוין בטווח 6 בלוקים; אחרת הכלי שבידך מקבל יעילות +1 למשך 20 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.chronos.enchanting]
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם יש לך 20 רמות XP רגיל או יותר: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, המטרה זוהרת, ומוב טבעי שנהרג בתוך 5 שניות מפיל מחצית XP נוספת אם יש עוין בטווח 6 בלוקים; אחרת שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.chronos.brewing.convergence]
+[adapt.mutated.signature.chronos.brewing.first]
 name = "שיקויים מושהים"
 description = "התגנב והחלף ידיים עם שעון כדי להשהות את השפעות השיקוי המועילות שלך. הן חוזרות עם הזמן שנותר להן כשאתה מחליף שוב או כשההשהיה נגמרת."
 lore1 = "ההשהיה הארוכה ביותר"
 
-[adapt.mutated.override.chronos.discovery]
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם אתה בצ׳אנק שמעולם לא נכנסת אליו: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, הנתונים של המטרה נחשפים, והמכה הבאה שלך בה גורמת 20% יותר אם יש עוין בטווח 6 בלוקים; אחרת התיבה, המזמן או המבנה הקרובים ביותר בטווח 24 בלוקים מאותתים לך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.chronos.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, המטרה מואטת למשך 2 שניות."
-
-[adapt.mutated.signature.chronos.taming.convergence]
+[adapt.mutated.signature.chronos.taming.first]
 name = "בן לוויה מוחזר"
 description = "חיית מחמד שעומדת למות חוזרת במקום זאת 4 שניות אחורה, למקום שבו עמדה ועם הבריאות שהייתה לה. כל חיית מחמד חוזרת לכל היותר פעם אחת בכל 5 עד 10 דקות."
 lore1 = "חזרה לאחור"
 lore2 = "המתנה לכל חיה"
 
-[adapt.mutated.override.chronos.golemancy]
-graft = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-echo = "בעת סיום משימה של גולם בבעלותך, יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות."
-
-[adapt.mutated.signature.chronos.golemancy.convergence]
+[adapt.mutated.signature.chronos.golemancy.first]
 name = "האצת שעון"
 description = "התגנב והחלף ידיים עם שעון ליד הגולמים שלך כדי שיעבדו במהירות משולשת, תמורת 60 שניות של זמן שמור בבקבוק כרונו."
 lore1 = "מהירות הגולמים"
 lore2 = "משך"
 lore3 = "זמן בקבוק"
 
-[adapt.mutated.override.chronos.seaborne]
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם אתה רטוב: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.chronos.nether]
-convergence = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, אם אתה בנתר או בוער: המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. בנוסף, המטרה בוערת למשך 4 שניות אם יש עוין בטווח 6 בלוקים; אחרת 3 הבלוקים הבאים שתשבור מותכים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.pickaxe.unarmed]
-convergence = "בעת כריית עפרה, אם הנחתת מכה ביד חשופה ב־4 השניות האחרונות: עפרות בטווח 6 בלוקים זוהרות עבורך למשך 5 שניות. בנוסף, התגנבות במקום למשך 3 שניות בתוך 30 שניות מעניקה לבבות ספיגה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.pickaxe.ranged]
-convergence = "בעת כריית עפרה, אם ירית יריה דרוכה במלואה ב־4 השניות האחרונות: עפרות בטווח 6 בלוקים זוהרות עבורך למשך 5 שניות. בנוסף, פריטים שנפלו בטווח 8 בלוקים עפים אליך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.pickaxe.blocking]
-convergence = "בעת כריית עפרה, אם חסמת מכה במגן שלך ב־4 השניות האחרונות: עפרות בטווח 6 בלוקים זוהרות עבורך למשך 5 שניות. בנוסף, המכה הבאה שתספוג בתוך 10 שניות מופחתת בחצי. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.pickaxe.hunter]
-echo = "בעת הריגת מוב טבעי, פרץ סלעים מהמם את העוין האחר הקרוב ביותר בטווח 6 בלוקים למשך 1 שנייה."
-
-[adapt.mutated.override.pickaxe.agility]
-convergence = "בעת כריית עפרה, אם סיימת ריצה מהירה של 3 שניות או יותר ב־4 השניות האחרונות: עפרות בטווח 6 בלוקים זוהרות עבורך למשך 5 שניות. בנוסף, אתה מקבל מהירות II למשך 4 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.pickaxe.excavation]
-graft = "בעת כריית עפרה, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-
-[adapt.mutated.override.pickaxe.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, פרץ סלעים מהמם את המטרה למשך 1 שנייה."
-
-[adapt.mutated.override.pickaxe.golemancy]
-echo = "בעת סיום משימה של גולם בבעלותך, עפרות בטווח 6 בלוקים זוהרות עבורך למשך 5 שניות."
-
-[adapt.mutated.signature.pickaxe.excavation.convergence]
-name = "חזית מעורבת"
-description = "אחרי שמרעיד האדמה קודח או שמעצב הקרקע חופר, שאר החזית של 3 על 3, אבן וקרקע רכה כאחד, נשברת בכלי המתאים מסרגל הכלים שלך; כל רמה מגיעה חזית אחת עמוק יותר."
-lore1 = "עומק החזית"
-lore2 = "בלוקים נוספים למכה"
-
-[adapt.mutated.signature.pickaxe.architect.convergence]
+[adapt.mutated.signature.pickaxe.architect.first]
 name = "בונה המנהרות"
 description = "בזמן שמרעיד האדמה קודח מנהרה ישרה, האבן סביבה הופכת לבלוק שביד המשנית שלך, קודם הרצפה, אחר כך הקירות ואז התקרה, עם לפיד מהמלאי שלך כל 8 בלוקים."
 lore1 = "בלוקים מצופים לקידוח"
 lore2 = "בלוקים בין לפידים"
 
-[adapt.mutated.override.excavation.ranged]
-convergence = "בעת חפירת 8 בלוקים רכים בתוך 5 שניות, אם ירית יריה דרוכה במלואה ב־4 השניות האחרונות: ריבוע 3 על 3 של בלוקים רכים סביב החפירה האחרונה שלך נשבר ונופל. בנוסף, פריטים שנפלו בטווח 8 בלוקים עפים אליך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.excavation.blocking]
-convergence = "בעת חפירת 8 בלוקים רכים בתוך 5 שניות, אם חסמת מכה במגן שלך ב־4 השניות האחרונות: ריבוע 3 על 3 של בלוקים רכים סביב החפירה האחרונה שלך נשבר ונופל. בנוסף, המכה הבאה שתספוג בתוך 10 שניות מופחתת בחצי. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.excavation.hunter]
-echo = "בעת הריגת מוב טבעי, האדמה מתחת לעוין האחר הקרוב ביותר בטווח 6 בלוקים הופכת לבוץ ומאטה אותו למשך 3 שניות."
-
-[adapt.mutated.override.excavation.agility]
-echo = "בעת קפיצה תוך ריצה מהירה, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-convergence = "בעת חפירת 8 בלוקים רכים בתוך 5 שניות, אם סיימת ריצה מהירה של 3 שניות או יותר ב־4 השניות האחרונות: ריבוע 3 על 3 של בלוקים רכים סביב החפירה האחרונה שלך נשבר ונופל. בנוסף, אתה מקבל מהירות II למשך 4 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.excavation.kinetics]
-echo = "בעת נחיתה מנפילה של 4 בלוקים או יותר, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-convergence = "בעת חפירת 8 בלוקים רכים בתוך 5 שניות, אם נחתת מקפיצה או מנפילה ב־4 השניות האחרונות: ריבוע 3 על 3 של בלוקים רכים סביב החפירה האחרונה שלך נשבר ונופל. בנוסף, הקפיצה הבאה שלך בתוך 5 שניות מגיעה לגובה 3 בלוקים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.excavation.rift]
-echo = "בעת השתגרות באמצעות פנינה, הבזק או פרי כורוס, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-
-[adapt.mutated.override.excavation.chronos]
-echo = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-
-[adapt.mutated.override.excavation.pickaxe]
-echo = "בעת כריית עפרה, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-
-[adapt.mutated.override.excavation.herbalism]
-echo = "בעת קציר יבול בשל, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-
-[adapt.mutated.override.excavation.architect]
-echo = "בעת הנחת 8 בלוקים בתוך 5 שניות, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-
-[adapt.mutated.override.excavation.crafting]
-echo = "בעת יצירת כלי, נשק או פריט שריון, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-
-[adapt.mutated.override.excavation.enchanting]
-echo = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-
-[adapt.mutated.override.excavation.brewing]
-echo = "בעת שתייה או זריקה של שיקוי, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-
-[adapt.mutated.override.excavation.discovery]
-echo = "בעת גילוי של משהו חדש, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-
-[adapt.mutated.override.excavation.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות."
-
-[adapt.mutated.override.excavation.golemancy]
-echo = "בעת סיום משימה של גולם בבעלותך, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-
-[adapt.mutated.override.excavation.seaborne]
-echo = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-
-[adapt.mutated.override.excavation.nether]
-echo = "בעת ספיגת נזק אש, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-
-[adapt.mutated.signature.excavation.pickaxe.convergence]
+[adapt.mutated.signature.excavation.pickaxe.first]
 name = "חזית מעורבת"
 description = "אחרי שמרעיד האדמה קודח או שמעצב הקרקע חופר, שאר החזית של 3 על 3, אבן וקרקע רכה כאחד, נשברת בכלי המתאים מסרגל הכלים שלך; כל רמה מגיעה חזית אחת עמוק יותר."
 lore1 = "עומק החזית"
 lore2 = "בלוקים נוספים למכה"
 
-[adapt.mutated.signature.excavation.architect.convergence]
+[adapt.mutated.signature.excavation.architect.first]
 name = "יציקת יסודות"
 description = "לחץ שמאלי עם יתדות יישור כדי לחפור את הקו או המעגל של קו הגיר שלך ולמלא אותו בבלוק שביד המשנית כיסוד, בלוק אחד עמוק יותר לכל רמה."
 lore1 = "עומק היסוד"
 lore2 = "בלוקים ליציקה"
 
-[adapt.mutated.override.herbalism.swords]
-graft = "בעת קציר יבול בשל, עשב, עלים ויבולים בשלים בקשת של 3 בלוקים נקצרים ונאספים."
-convergence = "בעת קציר יבול בשל, אם פגעת באויב בחרב ב־4 השניות האחרונות: יבולים ושתילים בטווח 4 בלוקים גדלים בשלב אחד. בנוסף, עשב, עלים ויבולים בשלים בקשת של 3 בלוקים נקצרים ונאספים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.herbalism.unarmed]
-barter = "{gesture} כדי לשלם 1 נקודת רעב: יבולים ושתילים בטווח 4 בלוקים גדלים בשלב אחד."
-
-[adapt.mutated.override.herbalism.ranged]
-convergence = "בעת קציר יבול בשל, אם ירית יריה דרוכה במלואה ב־4 השניות האחרונות: יבולים ושתילים בטווח 4 בלוקים גדלים בשלב אחד. בנוסף, פריטים שנפלו בטווח 8 בלוקים עפים אליך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.herbalism.blocking]
-convergence = "בעת קציר יבול בשל, אם חסמת מכה במגן שלך ב־4 השניות האחרונות: יבולים ושתילים בטווח 4 בלוקים גדלים בשלב אחד. בנוסף, המכה הבאה שתספוג בתוך 10 שניות מופחתת בחצי. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.herbalism.hunter]
-echo = "בעת הריגת מוב טבעי, גפנים מרתקים את העוין האחר הקרוב ביותר בטווח 6 בלוקים למקומו למשך 2 שניות."
-barter = "{gesture} כדי לשלם 2 נקודות רעב: יבולים ושתילים בטווח 4 בלוקים גדלים בשלב אחד."
-
-[adapt.mutated.override.herbalism.excavation]
-graft = "בעת קציר יבול בשל, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-convergence = "בעת קציר יבול בשל, אם חפרת בלוק רך ב־4 השניות האחרונות: יבולים ושתילים בטווח 4 בלוקים גדלים בשלב אחד. בנוסף, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.herbalism.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, גפנים מרתקים את המטרה למקומה למשך 2 שניות."
-
-[adapt.mutated.override.herbalism.golemancy]
-echo = "בעת סיום משימה של גולם בבעלותך, יבולים ושתילים בטווח 4 בלוקים גדלים בשלב אחד."
-
-[adapt.mutated.signature.herbalism.chronos.convergence]
-name = "סיבוב עונה"
-description = "פעם ביום משחק, התגנב והחלף ידיים עם שעון כדי שכל יבול סביבך יגדל בשלב אחד. הגדילה נחשבת כקמח עצמות."
-lore1 = "רדיוס השדה"
-
-[adapt.mutated.signature.herbalism.axes.convergence]
-name = "שומר היער"
-description = "כל עץ טבעי שמפולת עצים כורתת נשתל מחדש משתיל שאתה נושא, והשתילים סביבו גדלים בשלב אחד."
-lore1 = "שתילים שגדלו לעץ"
-lore2 = "רדיוס חיפוש שתילים"
-
-[adapt.mutated.signature.herbalism.taming.convergence]
+[adapt.mutated.signature.herbalism.taming.first]
 name = "שדה הרועה"
 description = "קציר יבול שגדל מעצמו מאכיל את חיות המחמד שלך ואת החיות שהאכלת בטווח של צמיחה פראית, כל אחת בפריט אחד מהתוצרת שלך: הן מחלימות ורועות במקומן בלי לרמוס את השדה, ולעולם אינן מתרבות מכך."
 lore1 = "חיות שהואכלו לכל קציר"
 lore2 = "ריפוי לכל האכלה"
 lore3 = "זמן מרעה"
 
-[adapt.mutated.signature.herbalism.seaborne.convergence]
-name = "גן אצות"
-description = "בזמן שאתה שוחה, האצות, מלפפוני הים ומניפות האלמוגים סביבך גדלים כמו יבולים בצמיחה פראית, ומקדשי הגאות שלך שבקרבתך נחשבים לשדות. מעדר על אצות או מלפפוני ים קוצר את קרקעית הים סביבו ומשאיר כל שורש לצמוח מחדש."
-lore1 = "רדיוס צמיחה"
-lore2 = "נקודות שנבדקות בשנייה"
-lore3 = "רדיוס קציר"
-
-[adapt.mutated.signature.herbalism.rift.convergence]
+[adapt.mutated.signature.herbalism.rift.first]
 name = "קציר השבר"
 description = "היבול של כל סריקת ירח הקציר עובר למכלים שליד עוגן השבר שבחרת, ובלי עוגן לתיבת האנדר שלך; הזרעים נשארים אצלך. התגנב ולחץ לחיצה ימנית במעדר על אחד העוגנים שלך כדי לבחור בו."
 lore1 = "ערמות לכל סריקה"
 
-[adapt.mutated.override.architect.unarmed]
-convergence = "בעת הנחת 8 בלוקים בתוך 5 שניות, אם הנחתת מכה ביד חשופה ב־4 השניות האחרונות: למשך 5 שניות ההנחות שלך מגיעות 3 בלוקים רחוק יותר ונצמדות לקו ההנחיה מגיר שלך. בנוסף, התגנבות במקום למשך 3 שניות בתוך 30 שניות מעניקה לבבות ספיגה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.architect.ranged]
-convergence = "בעת הנחת 8 בלוקים בתוך 5 שניות, אם ירית יריה דרוכה במלואה ב־4 השניות האחרונות: למשך 5 שניות ההנחות שלך מגיעות 3 בלוקים רחוק יותר ונצמדות לקו ההנחיה מגיר שלך. בנוסף, פריטים שנפלו בטווח 8 בלוקים עפים אליך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.architect.blocking]
-convergence = "בעת הנחת 8 בלוקים בתוך 5 שניות, אם חסמת מכה במגן שלך ב־4 השניות האחרונות: למשך 5 שניות ההנחות שלך מגיעות 3 בלוקים רחוק יותר ונצמדות לקו ההנחיה מגיר שלך. בנוסף, המכה הבאה שתספוג בתוך 10 שניות מופחתת בחצי. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.architect.hunter]
-echo = "בעת הריגת מוב טבעי, חומה זמנית בגובה 2 עולה בינך לבין העוין האחר הקרוב ביותר בטווח 6 בלוקים."
-
-[adapt.mutated.override.architect.excavation]
-graft = "בעת הנחת 8 בלוקים בתוך 5 שניות, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-
-[adapt.mutated.override.architect.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, חומה זמנית בגובה 2 עולה בינך לבין המטרה."
-
-[adapt.mutated.override.architect.golemancy]
-graft = "בעת הנחת 8 בלוקים בתוך 5 שניות, הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-echo = "בעת סיום משימה של גולם בבעלותך, למשך 5 שניות ההנחות שלך מגיעות 3 בלוקים רחוק יותר ונצמדות לקו ההנחיה מגיר שלך."
-
-[adapt.mutated.signature.architect.axes.convergence]
-name = "שלד עץ"
-description = "בולי עץ שנכרתים במפולת עצים נופלים מקולפים; מרמה 2 הבחירה שלך לבולי עץ כרותים מנסרת אותם במקום זאת ל־4 קרשים כל אחד."
-lore1 = "בולי עץ מעובדים לעץ"
-lore2 = "קרשים לבול עץ"
-
-[adapt.mutated.signature.architect.pickaxe.convergence]
-name = "בונה המנהרות"
-description = "בזמן שמרעיד האדמה קודח מנהרה ישרה, האבן סביבה הופכת לבלוק שביד המשנית שלך, קודם הרצפה, אחר כך הקירות ואז התקרה, עם לפיד מהמלאי שלך כל 8 בלוקים."
-lore1 = "בלוקים מצופים לקידוח"
-lore2 = "בלוקים בין לפידים"
-
-[adapt.mutated.signature.architect.excavation.convergence]
-name = "יציקת יסודות"
-description = "לחץ שמאלי עם יתדות יישור כדי לחפור את הקו או המעגל של קו הגיר שלך ולמלא אותו בבלוק שביד המשנית כיסוד, בלוק אחד עמוק יותר לכל רמה."
-lore1 = "עומק היסוד"
-lore2 = "בלוקים ליציקה"
-
-[adapt.mutated.signature.architect.crafting.convergence]
+[adapt.mutated.signature.architect.crafting.first]
 name = "חיתוך תוך כדי"
 description = "כשלמילוי גיר או לבנייה בתבנית נגמרים מדרגות, לוחות, חומות או צורות אחרות, נחתכים עוד מבלוקי הבסיס שאתה נושא, בתפוקת מסור האבן או שולחן המלאכה."
 lore1 = "חלקים שנחתכו לבנייה"
 lore2 = "בלוקי בסיס ממכלים נישאים"
 
-[adapt.mutated.signature.architect.golemancy.convergence]
-name = "גולם בנאי"
-description = "הצג תצוגה מקדימה של חותמת תבנית, ואז לחץ ימני על אחד הגולמים שלך עם התבנית: הוא יבנה את החותמת מצומת ההפקדה הקרוב ביותר שלך כל עוד אתה נשאר בטווח 32 בלוקים."
-lore1 = "בלוקים להזמנה"
-lore2 = "בלוקים לשנייה"
-
-[adapt.mutated.signature.architect.chronos.convergence]
-name = "ביטול ארוך"
-description = "התגנב והחלף ידיים עם שעון כדי לבטל את מילוי הגיר, החותמת, משטח השרביט או ההחלפה האחרונים שלך, מטווח רחוק פי עשרה ממה שיד ההריסה מגיעה. כל בלוק שעדיין עומד מחזיר את מה שעלה. במשך 10 דקות, השחזור של אדון הזמן ליד המקום מחזיר את המבנה, בתשלום מחדש."
-lore1 = "טווח הביטול"
-
-[adapt.mutated.override.crafting.swords]
-barter = "{gesture} כדי לשלם 5 עמידות מהחרב שלך: כל פריט שריון שאתה לובש מתוקן ב־6 עמידות."
-
-[adapt.mutated.override.crafting.axes]
-barter = "{gesture} כדי לשלם 5 עמידות מהגרזן שלך: כל פריט שריון שאתה לובש מתוקן ב־6 עמידות."
-
-[adapt.mutated.override.crafting.ranged]
-convergence = "בעת יצירת כלי, נשק או פריט שריון, אם ירית יריה דרוכה במלואה ב־4 השניות האחרונות: הכלי שבידך מקבל יעילות +1 למשך 20 שניות. בנוסף, פריטים שנפלו בטווח 8 בלוקים עפים אליך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.crafting.blocking]
-convergence = "בעת יצירת כלי, נשק או פריט שריון, אם חסמת מכה במגן שלך ב־4 השניות האחרונות: הכלי שבידך מקבל יעילות +1 למשך 20 שניות. בנוסף, המכה הבאה שתספוג בתוך 10 שניות מופחתת בחצי. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.crafting.agility]
-convergence = "בעת יצירת כלי, נשק או פריט שריון, אם סיימת ריצה מהירה של 3 שניות או יותר ב־4 השניות האחרונות: הכלי שבידך מקבל יעילות +1 למשך 20 שניות. בנוסף, אתה מקבל מהירות II למשך 4 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.crafting.kinetics]
-convergence = "בעת יצירת כלי, נשק או פריט שריון, אם נחתת מקפיצה או מנפילה ב־4 השניות האחרונות: הכלי שבידך מקבל יעילות +1 למשך 20 שניות. בנוסף, הקפיצה הבאה שלך בתוך 5 שניות מגיעה לגובה 3 בלוקים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.crafting.pickaxe]
-barter = "{gesture} כדי לשלם 5 עמידות מהמכוש שלך: כל פריט שריון שאתה לובש מתוקן ב־6 עמידות."
-
-[adapt.mutated.override.crafting.excavation]
-graft = "בעת יצירת כלי, נשק או פריט שריון, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-convergence = "בעת יצירת כלי, נשק או פריט שריון, אם חפרת בלוק רך ב־4 השניות האחרונות: הכלי שבידך מקבל יעילות +1 למשך 20 שניות. בנוסף, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.crafting.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, המכה הבאה שלך בתוך 5 שניות מתעלמת מ־20% מהשריון של המטרה."
-
-[adapt.mutated.override.crafting.golemancy]
-graft = "בעת יצירת כלי, נשק או פריט שריון, הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-echo = "בעת סיום משימה של גולם בבעלותך, הכלי שבידך מקבל יעילות +1 למשך 20 שניות."
-convergence = "בעת יצירת כלי, נשק או פריט שריון, אם גולם שלך עובד בטווח 16 בלוקים: הכלי שבידך מקבל יעילות +1 למשך 20 שניות. בנוסף, הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.crafting.architect.convergence]
+[adapt.mutated.signature.crafting.architect.first]
 name = "ארגז טרומי"
 description = "תבנית הבנאי ותיבה מתחברות לארגז שמכיל כל בלוק שההעתק צריך. לחץ ימני על מקום כדי לראות את המבנה, שמאלי כדי לסובב אותו, וימני שוב כדי לפרוס אותו שם."
 lore1 = "בלוקים לארגז"
 lore2 = "בלוקים נפרסים לטיק"
 
-[adapt.mutated.signature.crafting.enchanting.convergence]
+[adapt.mutated.signature.enchanting.crafting.first]
 name = "חישול רוני"
 description = "עם ספר רוני ביד הראשית וציוד מופת ביד השנייה, לחיצה ימנית מטביעה את בונוס המופת שלו בספר; לחיצה ימנית עם הספר המלא וציוד בלי בונוס מעבירה אותו אליו. בונוס אחד לכל פריט."
 lore1 = "בונוס שנשמר"
 lore2 = "להב מרמה"
 
-[adapt.mutated.override.enchanting.swords]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם פגעת באויב בחרב ב־4 השניות האחרונות: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, עשב, עלים ויבולים בקשת של 3 בלוקים נקצרים ונאספים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.axes]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם כרתת עץ או פגעת בגרזן ב־4 השניות האחרונות: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, העץ הבא שתכרות מפיל בולים מקולפים או קרשים ונשתל מחדש מעצמו. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.unarmed]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם הידיים שלך ריקות ואתה בקרב: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, התגנבות במקום למשך 3 שניות בתוך 30 שניות מעניקה לבבות ספיגה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.ranged]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם הקשת שלך דרוכה במלואה: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, פריטים שנפלו בטווח 8 בלוקים עפים אליך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.blocking]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם המגן שלך מורם: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, המכה הבאה שתספוג בתוך 10 שניות מופחתת בחצי. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.stealth]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם אתה מתגנב ואף מוב אינו מכוון אליך: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, הצעדים וצלילי הבלוקים שלך שקטים ומובים מתעלמים ממך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.hunter]
-echo = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים זוהר, ומוב טבעי שנהרג בתוך 5 שניות מפיל מחצית XP נוספת."
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם הבריאות שלך מתחת לחצי: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, חיות ומובים בטווח 16 בלוקים זוהרים עבורך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.tragoul]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם נותרו לך 3 לבבות או פחות: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, 1 נקודת רעב הופכת לחצי לב. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.agility]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם רצת ריצה מהירה במשך 3 שניות ללא עצירה: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, אתה מקבל מהירות II למשך 4 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.kinetics]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם אתה באוויר: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, הקפיצה הבאה שלך בתוך 5 שניות מגיעה לגובה 3 בלוקים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.rift]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם השתגרת ב־5 השניות האחרונות: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, פריטים שנפלו בטווח 6 בלוקים עוברים לתיבת האנדר שלך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.chronos]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם יש שעון ביד המשנית שלך: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.pickaxe]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם כרית בלוק ב־4 השניות האחרונות: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, עפרות בטווח 6 בלוקים זוהרות עבורך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.excavation]
-graft = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם חפרת בלוק רך ב־4 השניות האחרונות: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.herbalism]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם אתה עומד בתוך יבולים, עשב או פרחים: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, יבולים ושתילים בטווח 4 בלוקים גדלים בשלב אחד. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.architect]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם הנחת בלוק ב־4 השניות האחרונות: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, למשך 5 שניות ההנחות שלך מגיעות 3 בלוקים רחוק יותר ונצמדות לקו ההנחיה מגיר שלך. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.enchanting.crafting.convergence]
-name = "חישול רוני"
-description = "עם ספר רוני ביד הראשית וציוד מופת ביד השנייה, לחיצה ימנית מטביעה את בונוס המופת שלו בספר; לחיצה ימנית עם הספר המלא וציוד בלי בונוס מעבירה אותו אליו. בונוס אחד לכל פריט."
-lore1 = "בונוס שנשמר"
-lore2 = "להב מרמה"
-
-[adapt.mutated.override.enchanting.brewing]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם שיקוי ששתית פעיל: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, השיקוי שבבנדוליר שלך או ביד המשנית שלך חל עליך בחצי משך ומנצל רבע בקבוק. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.enchanting.discovery.convergence]
-name = "שומר הידע"
-description = "בפעם הראשונה שהשלל של תיבת מבנה נקבע כשאתה פותח אותה, הכישופים בספר מכושף אחד מהשלל עולים ברמה אחת כל אחד, אף פעם לא מעבר למקסימום הוונילה."
-lore1 = "כישופים שהועלו"
-
-[adapt.mutated.override.enchanting.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, המטרה זוהרת, ומוב טבעי שנהרג בתוך 5 שניות מפיל מחצית XP נוספת."
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם חיית מחמד שלך נלחמת: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, חיות מחמד בטווח 8 בלוקים מחלימות 1 לב ושומרות על הקצב שלך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.golemancy]
-graft = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-echo = "בעת סיום משימה של גולם בבעלותך, שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר."
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם גולם שלך עובד בטווח 16 בלוקים: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.seaborne]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם אתה רטוב: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.enchanting.nether]
-convergence = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, אם אתה בנתר או בוער: שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. בנוסף, 3 הבלוקים הבאים שתשבור מותכים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.brewing.unarmed]
-convergence = "בעת שתייה או זריקה של שיקוי, אם הנחתת מכה ביד חשופה ב־4 השניות האחרונות: השיקוי שבבנדוליר שלך או ביד המשנית שלך חל עליך בחצי משך ומנצל רבע בקבוק. בנוסף, התגנבות במקום למשך 3 שניות בתוך 30 שניות מעניקה לבבות ספיגה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.brewing.ranged]
-convergence = "בעת שתייה או זריקה של שיקוי, אם ירית יריה דרוכה במלואה ב־4 השניות האחרונות: השיקוי שבבנדוליר שלך או ביד המשנית שלך חל עליך בחצי משך ומנצל רבע בקבוק. בנוסף, פריטים שנפלו בטווח 8 בלוקים עפים אליך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.brewing.blocking]
-echo = "בעת חסימת מכה במגן שלך, השיקוי הראשון בסרגל הפעולות שלך ניתז על המטרה ומנצל רבע בקבוק."
-convergence = "בעת שתייה או זריקה של שיקוי, אם חסמת מכה במגן שלך ב־4 השניות האחרונות: השיקוי שבבנדוליר שלך או ביד המשנית שלך חל עליך בחצי משך ומנצל רבע בקבוק. בנוסף, המכה הבאה שתספוג בתוך 10 שניות מופחתת בחצי. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.brewing.hunter]
-echo = "בעת הריגת מוב טבעי, השיקוי שבבנדוליר שלך או ביד המשנית שלך ניתז על העוין האחר הקרוב ביותר בטווח 6 בלוקים ומנצל רבע בקבוק."
-
-[adapt.mutated.signature.brewing.chronos.convergence]
-name = "שיקויים מושהים"
-description = "התגנב והחלף ידיים עם שעון כדי להשהות את השפעות השיקוי המועילות שלך. הן חוזרות עם הזמן שנותר להן כשאתה מחליף שוב או כשההשהיה נגמרת."
-lore1 = "ההשהיה הארוכה ביותר"
-
-[adapt.mutated.override.brewing.excavation]
-graft = "בעת שתייה או זריקה של שיקוי, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-convergence = "בעת שתייה או זריקה של שיקוי, אם חפרת בלוק רך ב־4 השניות האחרונות: השיקוי שבבנדוליר שלך או ביד המשנית שלך חל עליך בחצי משך ומנצל רבע בקבוק. בנוסף, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.brewing.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, השיקוי שבבנדוליר שלך או ביד המשנית שלך ניתז על המטרה ומנצל רבע בקבוק."
-
-[adapt.mutated.override.brewing.golemancy]
-graft = "בעת שתייה או זריקה של שיקוי, הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-echo = "בעת סיום משימה של גולם בבעלותך, השיקוי שבבנדוליר שלך או ביד המשנית שלך חל עליך בחצי משך ומנצל רבע בקבוק."
-convergence = "בעת שתייה או זריקה של שיקוי, אם גולם שלך עובד בטווח 16 בלוקים: השיקוי שבבנדוליר שלך או ביד המשנית שלך חל עליך בחצי משך ומנצל רבע בקבוק. בנוסף, הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.brewing.nether.convergence]
+[adapt.mutated.signature.brewing.nether.first]
 name = "מזקקת אש נשמות"
 description = "מעמדי השיקוי שלך מעל אש נשמות או לבה מבשלים כוח, עמידות לאש, מהירות והתחדשות ברמה אחת גבוהה יותר, עד III, לשני שלישים מהמשך."
 lore1 = "שיקויים מחוזקים לבישול"
 lore2 = "משך שנשמר"
 
-[adapt.mutated.override.discovery.hunter]
-echo = "בעת הריגת מוב טבעי, הנתונים של העוין האחר הקרוב ביותר בטווח 6 בלוקים נחשפים, והמכה הבאה שלך בו גורמת 20% יותר."
-
-[adapt.mutated.override.discovery.excavation]
-graft = "בעת גילוי של משהו חדש, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-convergence = "בעת גילוי של משהו חדש, אם חפרת בלוק רך ב־4 השניות האחרונות: התיבה, המזמן או המבנה הקרובים ביותר בטווח 24 בלוקים מאותתים לך. בנוסף, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.discovery.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, הנתונים של המטרה נחשפים, והמכה הבאה שלך בה גורמת 20% יותר."
-
-[adapt.mutated.override.discovery.golemancy]
-graft = "בעת גילוי של משהו חדש, הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-echo = "בעת סיום משימה של גולם בבעלותך, התיבה, המזמן או המבנה הקרובים ביותר בטווח 24 בלוקים מאותתים לך."
-convergence = "בעת גילוי של משהו חדש, אם גולם שלך עובד בטווח 16 בלוקים: התיבה, המזמן או המבנה הקרובים ביותר בטווח 24 בלוקים מאותתים לך. בנוסף, הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.discovery.enchanting.convergence]
+[adapt.mutated.signature.discovery.enchanting.first]
 name = "שומר הידע"
 description = "בפעם הראשונה שהשלל של תיבת מבנה נקבע כשאתה פותח אותה, הכישופים בספר מכושף אחד מהשלל עולים ברמה אחת כל אחד, אף פעם לא מעבר למקסימום הוונילה."
 lore1 = "כישופים שהועלו"
 
-[adapt.mutated.signature.discovery.rift.convergence]
-name = "אבני דרך"
-description = "הפוך מבנה מהאטלס שלך לאבן דרך: עוגן שבר בלי בלוק, שנספר במגבלת העוגנים שלך, ואליו אתה נוסע מתפריט העוגנים כמו לכל עוגן אחר, תמורת פנינת האנדר והתיעול שלו."
-lore1 = "אבני דרך"
-
-[adapt.mutated.override.taming.swords]
-graft = "בעת פגיעה של חיית מחמד שלך, המטרה מדממת למשך 4 שניות."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם פגעת באויב בחרב ב־4 השניות האחרונות: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, המטרה מדממת למשך 4 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.axes]
-graft = "בעת פגיעה של חיית מחמד שלך, השריון של המטרה נחתך ב־15% למשך 6 שניות."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם כרתת עץ או פגעת בגרזן ב־4 השניות האחרונות: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, השריון של המטרה נחתך ב־15% למשך 6 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.unarmed]
-graft = "בעת פגיעה של חיית מחמד שלך, המטרה נהדפת לאחור ונחלשת למשך 3 שניות."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם הידיים שלך ריקות ואתה בקרב: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, המטרה נהדפת לאחור ונחלשת למשך 3 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.ranged]
-graft = "בעת פגיעה של חיית מחמד שלך, חץ רפאים נורה אל המטרה."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם הקשת שלך דרוכה במלואה: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, חץ רפאים נורה אל המטרה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.blocking]
-graft = "בעת פגיעה של חיית מחמד שלך, המטרה מתנודדת ואינה יכולה לחסום למשך 2 שניות."
-
-[adapt.mutated.override.taming.stealth]
-graft = "בעת פגיעה של חיית מחמד שלך, מובים בטווח 8 בלוקים מאבדים את עקבותיך למשך 3 שניות."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם אתה מתגנב ואף מוב אינו מכוון אליך: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, מובים בטווח 8 בלוקים מאבדים את עקבותיך למשך 3 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.hunter]
-graft = "בעת פגיעה של חיית מחמד שלך, המטרה מסומנת וסופגת ממך 15% יותר נזק למשך 6 שניות."
-echo = "בעת הריגת מוב טבעי, חיית המחמד הקרובה ביותר שלך מזנקת על העוין האחר הקרוב ביותר בטווח 6 בלוקים."
-
-[adapt.mutated.override.taming.tragoul]
-graft = "בעת פגיעה של חיית מחמד שלך, אתה שואב 1 לב מהמטרה."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם נותרו לך 3 לבבות או פחות: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, אתה שואב 1 לב מהמטרה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.agility]
-graft = "בעת פגיעה של חיית מחמד שלך, אתה מזנק 3 בלוקים לכיוון המבט שלך."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם רצת ריצה מהירה במשך 3 שניות ללא עצירה: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, אתה מזנק 3 בלוקים לכיוון המבט שלך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.kinetics]
-graft = "בעת פגיעה של חיית מחמד שלך, המטרה מועפת כלפי מעלה."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם אתה באוויר: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, המטרה מועפת כלפי מעלה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.rift]
-graft = "בעת פגיעה של חיית מחמד שלך, המטרה משוגרת 4 בלוקים הרחק ממך."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם השתגרת ב־5 השניות האחרונות: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, המטרה משוגרת 4 בלוקים הרחק ממך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.chronos]
-graft = "בעת פגיעה של חיית מחמד שלך, המטרה מואטת למשך 2 שניות."
-
-[adapt.mutated.signature.taming.chronos.convergence]
-name = "בן לוויה מוחזר"
-description = "חיית מחמד שעומדת למות חוזרת במקום זאת 4 שניות אחורה, למקום שבו עמדה ועם הבריאות שהייתה לה. כל חיית מחמד חוזרת לכל היותר פעם אחת בכל 5 עד 10 דקות."
-lore1 = "חזרה לאחור"
-lore2 = "המתנה לכל חיה"
-
-[adapt.mutated.override.taming.pickaxe]
-graft = "בעת פגיעה של חיית מחמד שלך, פרץ סלעים מהמם את המטרה למשך 1 שנייה."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם כרית בלוק ב־4 השניות האחרונות: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, פרץ סלעים מהמם את המטרה למשך 1 שנייה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.excavation]
-graft = "בעת פגיעה של חיית מחמד שלך, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם חפרת בלוק רך ב־4 השניות האחרונות: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.herbalism]
-graft = "בעת פגיעה של חיית מחמד שלך, גפנים מרתקים את המטרה למקומה למשך 2 שניות."
-
-[adapt.mutated.override.taming.architect]
-graft = "בעת פגיעה של חיית מחמד שלך, חומה זמנית בגובה 2 עולה בינך לבין המטרה."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם הנחת בלוק ב־4 השניות האחרונות: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, חומה זמנית בגובה 2 עולה בינך לבין המטרה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.crafting]
-graft = "בעת פגיעה של חיית מחמד שלך, המכה הבאה שלך בתוך 5 שניות מתעלמת מ־20% מהשריון של המטרה."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם יצרת משהו ב־10 השניות האחרונות: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, המכה הבאה שלך בתוך 5 שניות מתעלמת מ־20% מהשריון של המטרה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.enchanting]
-graft = "בעת פגיעה של חיית מחמד שלך, המטרה זוהרת, ומוב טבעי שנהרג בתוך 5 שניות מפיל מחצית XP נוספת."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם יש לך 20 רמות XP רגיל או יותר: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, המטרה זוהרת, ומוב טבעי שנהרג בתוך 5 שניות מפיל מחצית XP נוספת. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.brewing]
-graft = "בעת פגיעה של חיית מחמד שלך, השיקוי שבבנדוליר שלך או ביד המשנית שלך ניתז על המטרה ומנצל רבע בקבוק."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם שיקוי ששתית פעיל: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, השיקוי שבבנדוליר שלך או ביד המשנית שלך ניתז על המטרה ומנצל רבע בקבוק. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.discovery]
-graft = "בעת פגיעה של חיית מחמד שלך, הנתונים של המטרה נחשפים, והמכה הבאה שלך בה גורמת 20% יותר."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם אתה בצ׳אנק שמעולם לא נכנסת אליו: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, הנתונים של המטרה נחשפים, והמכה הבאה שלך בה גורמת 20% יותר. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.golemancy]
-graft = "בעת פגיעה של חיית מחמד שלך, הגולם הקרוב ביותר שלך תוקף את המטרה."
-echo = "בעת סיום משימה של גולם בבעלותך, חיות מחמד בטווח 8 בלוקים מחלימות 1 לב ושומרות על הקצב שלך למשך 5 שניות."
-
-[adapt.mutated.override.taming.seaborne]
-graft = "בעת פגיעה של חיית מחמד שלך, פרץ מים הודף את המטרה לאחור ומכבה אש."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם אתה רטוב: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, פרץ מים הודף את המטרה לאחור ומכבה אש. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.taming.nether]
-graft = "בעת פגיעה של חיית מחמד שלך, המטרה בוערת למשך 4 שניות."
-convergence = "בעת פגיעה של חיית מחמד שלך, אם אתה בנתר או בוער: חיית המחמד הקרובה ביותר שלך מזנקת על המטרה. בנוסף, המטרה בוערת למשך 4 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.taming.blocking.convergence]
-name = "להקת נושא המגן"
-description = "חיות המחמד שלך שמאחורי המגן המורם שלך או מאחורי חומת המגן הנטועה שלך אינן סופגות נזק מקליעים ומחלימות לאט."
-lore1 = "עומק החיפוי"
-lore2 = "ריפוי חיית מחמד לשנייה"
-
-[adapt.mutated.signature.taming.golemancy.convergence]
+[adapt.mutated.signature.taming.golemancy.first]
 name = "להקת ברזל"
 description = "הגולמים שלך נחשבים לחיות מחמד: החיזוקים של אלפא מגיעים אליהם בתוך ההילה שלו, עם ברית דם הם חולקים את הפגיעות שלך, ומשרוקית אדון החיות שולחת אותם אל מטרה או קוראת להם לחזור."
 lore1 = "נזק ובריאות של גולמים"
 lore2 = "פגיעות שחולקו עם גולמים"
 lore3 = "טווח המשרוקית"
 
-[adapt.mutated.signature.taming.herbalism.convergence]
-name = "שדה הרועה"
-description = "קציר יבול שגדל מעצמו מאכיל את חיות המחמד שלך ואת החיות שהאכלת בטווח של צמיחה פראית, כל אחת בפריט אחד מהתוצרת שלך: הן מחלימות ורועות במקומן בלי לרמוס את השדה, ולעולם אינן מתרבות מכך."
-lore1 = "חיות שהואכלו לכל קציר"
-lore2 = "ריפוי לכל האכלה"
-lore3 = "זמן מרעה"
-
-[adapt.mutated.signature.taming.hunter.convergence]
-name = "ציד להקה"
-description = "חיות המחמד שלך עוקבות מעצמן אחר שובל הדם שלך או אחר המין של מצפן הגשש, לעולם לא יותר מ־32 בלוקים ממך, ונשיכותיהן בטרף בונות את הצבירה של טורף עליון שלך ומשתמשות בה."
-lore1 = "טווח ציד"
-lore2 = "חיות מחמד לכל ציד"
-lore3 = "נזק חיית מחמד לכל שלב צבירה"
-
-[adapt.mutated.override.golemancy.swords]
-graft = "בעת סיום משימה של גולם בבעלותך, עשב, עלים ויבולים בקשת של 3 בלוקים נקצרים ונאספים."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם פגעת באויב בחרב ב־4 השניות האחרונות: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, עשב, עלים ויבולים בקשת של 3 בלוקים נקצרים ונאספים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.axes]
-graft = "בעת סיום משימה של גולם בבעלותך, העץ הבא שתכרות מפיל בולים מקולפים או קרשים ונשתל מחדש מעצמו."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם כרתת עץ או פגעת בגרזן ב־4 השניות האחרונות: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, העץ הבא שתכרות מפיל בולים מקולפים או קרשים ונשתל מחדש מעצמו. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.unarmed]
-graft = "בעת סיום משימה של גולם בבעלותך, התגנבות במקום למשך 3 שניות בתוך 30 שניות מעניקה לבבות ספיגה."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם הידיים שלך ריקות ואתה בקרב: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, התגנבות במקום למשך 3 שניות בתוך 30 שניות מעניקה לבבות ספיגה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.ranged]
-graft = "בעת סיום משימה של גולם בבעלותך, פריטים שנפלו בטווח 8 בלוקים עפים אליך."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם הקשת שלך דרוכה במלואה: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, פריטים שנפלו בטווח 8 בלוקים עפים אליך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.blocking]
-graft = "בעת סיום משימה של גולם בבעלותך, המכה הבאה שתספוג בתוך 10 שניות מופחתת בחצי."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם המגן שלך מורם: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, המכה הבאה שתספוג בתוך 10 שניות מופחתת בחצי. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.stealth]
-graft = "בעת סיום משימה של גולם בבעלותך, הצעדים וצלילי הבלוקים שלך שקטים ומובים מתעלמים ממך למשך 5 שניות."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם אתה מתגנב ואף מוב אינו מכוון אליך: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, הצעדים וצלילי הבלוקים שלך שקטים ומובים מתעלמים ממך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.hunter]
-graft = "בעת סיום משימה של גולם בבעלותך, חיות ומובים בטווח 16 בלוקים זוהרים עבורך למשך 5 שניות."
-echo = "בעת הריגת מוב טבעי, הגולם הקרוב ביותר שלך תוקף את העוין האחר הקרוב ביותר בטווח 6 בלוקים."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם הבריאות שלך מתחת לחצי: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, חיות ומובים בטווח 16 בלוקים זוהרים עבורך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.tragoul]
-graft = "בעת סיום משימה של גולם בבעלותך, 1 נקודת רעב הופכת לחצי לב."
-
-[adapt.mutated.override.golemancy.agility]
-graft = "בעת סיום משימה של גולם בבעלותך, אתה מקבל מהירות II למשך 4 שניות."
-echo = "בעת קפיצה תוך ריצה מהירה, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם רצת ריצה מהירה במשך 3 שניות ללא עצירה: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, אתה מקבל מהירות II למשך 4 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.kinetics]
-graft = "בעת סיום משימה של גולם בבעלותך, הקפיצה הבאה שלך בתוך 5 שניות מגיעה לגובה 3 בלוקים."
-echo = "בעת נחיתה מנפילה של 4 בלוקים או יותר, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם אתה באוויר: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, הקפיצה הבאה שלך בתוך 5 שניות מגיעה לגובה 3 בלוקים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.rift]
-graft = "בעת סיום משימה של גולם בבעלותך, פריטים שנפלו בטווח 6 בלוקים עוברים לתיבת האנדר שלך."
-echo = "בעת השתגרות באמצעות פנינה, הבזק או פרי כורוס, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם השתגרת ב־5 השניות האחרונות: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, פריטים שנפלו בטווח 6 בלוקים עוברים לתיבת האנדר שלך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.chronos]
-graft = "בעת סיום משימה של גולם בבעלותך, יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות."
-echo = "בעת התגנבות והחלפת ידיים תוך כדי נשיאת שעון, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-
-[adapt.mutated.signature.golemancy.chronos.convergence]
-name = "האצת שעון"
-description = "התגנב והחלף ידיים עם שעון ליד הגולמים שלך כדי שיעבדו במהירות משולשת, תמורת 60 שניות של זמן שמור בבקבוק כרונו."
-lore1 = "מהירות הגולמים"
-lore2 = "משך"
-lore3 = "זמן בקבוק"
-
-[adapt.mutated.override.golemancy.pickaxe]
-graft = "בעת סיום משימה של גולם בבעלותך, עפרות בטווח 6 בלוקים זוהרות עבורך למשך 5 שניות."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם כרית בלוק ב־4 השניות האחרונות: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, עפרות בטווח 6 בלוקים זוהרות עבורך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.excavation]
-graft = "בעת סיום משימה של גולם בבעלותך, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם חפרת בלוק רך ב־4 השניות האחרונות: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.herbalism]
-graft = "בעת סיום משימה של גולם בבעלותך, יבולים ושתילים בטווח 4 בלוקים גדלים בשלב אחד."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם אתה עומד בתוך יבולים, עשב או פרחים: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, יבולים ושתילים בטווח 4 בלוקים גדלים בשלב אחד. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.architect]
-graft = "בעת סיום משימה של גולם בבעלותך, למשך 5 שניות ההנחות שלך מגיעות 3 בלוקים רחוק יותר ונצמדות לקו ההנחיה מגיר שלך."
-echo = "בעת הנחת 8 בלוקים בתוך 5 שניות, הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-
-[adapt.mutated.override.golemancy.crafting]
-graft = "בעת סיום משימה של גולם בבעלותך, הכלי שבידך מקבל יעילות +1 למשך 20 שניות."
-echo = "בעת יצירת כלי, נשק או פריט שריון, הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם יצרת משהו ב־10 השניות האחרונות: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, הכלי שבידך מקבל יעילות +1 למשך 20 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.enchanting]
-graft = "בעת סיום משימה של גולם בבעלותך, שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר."
-echo = "בעת כישוף חפץ, או איסוף 10 XP רגיל בבת אחת, הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם יש לך 20 רמות XP רגיל או יותר: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.brewing]
-graft = "בעת סיום משימה של גולם בבעלותך, השיקוי שבבנדוליר שלך או ביד המשנית שלך חל עליך בחצי משך ומנצל רבע בקבוק."
-echo = "בעת שתייה או זריקה של שיקוי, הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם שיקוי ששתית פעיל: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, השיקוי שבבנדוליר שלך או ביד המשנית שלך חל עליך בחצי משך ומנצל רבע בקבוק. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.discovery]
-graft = "בעת סיום משימה של גולם בבעלותך, התיבה, המזמן או המבנה הקרובים ביותר בטווח 24 בלוקים מאותתים לך."
-echo = "בעת גילוי של משהו חדש, הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם אתה בצ׳אנק שמעולם לא נכנסת אליו: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, התיבה, המזמן או המבנה הקרובים ביותר בטווח 24 בלוקים מאותתים לך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.taming]
-graft = "בעת סיום משימה של גולם בבעלותך, חיות מחמד בטווח 8 בלוקים מחלימות 1 לב ושומרות על הקצב שלך למשך 5 שניות."
-echo = "בעת פגיעה של חיית מחמד שלך, הגולם הקרוב ביותר שלך תוקף את המטרה."
-
-[adapt.mutated.override.golemancy.seaborne]
-graft = "בעת סיום משימה של גולם בבעלותך, אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית."
-echo = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם אתה רטוב: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.golemancy.nether]
-graft = "בעת סיום משימה של גולם בבעלותך, 3 הבלוקים הבאים שתשבור מותכים."
-echo = "בעת ספיגת נזק אש, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-convergence = "בעת סיום משימה של גולם בבעלותך, אם אתה בנתר או בוער: הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. בנוסף, 3 הבלוקים הבאים שתשבור מותכים. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.golemancy.architect.convergence]
+[adapt.mutated.signature.golemancy.architect.first]
 name = "גולם בנאי"
 description = "הצג תצוגה מקדימה של חותמת תבנית, ואז לחץ ימני על אחד הגולמים שלך עם התבנית: הוא יבנה את החותמת מצומת ההפקדה הקרוב ביותר שלך כל עוד אתה נשאר בטווח 32 בלוקים."
 lore1 = "בלוקים להזמנה"
 lore2 = "בלוקים לשנייה"
 
-[adapt.mutated.signature.golemancy.taming.convergence]
+[adapt.mutated.signature.golemancy.taming.first]
 name = "ליבת מלונה"
 description = "גולמי הבוקר שלך הופכים לשומרים: בכל סבב הם מרפאים את חיות המחמד שלך ואת החיות שהאכלת או גידלת סביב ביתם ומחזירים את התועים."
 lore1 = "טווח השומר"
@@ -35320,123 +34157,26 @@ lore2 = "ריפוי לכל סבב"
 lore3 = "חיות לכל סבב"
 lore4 = "זמן סבב"
 
-[adapt.mutated.signature.golemancy.tragoul.convergence]
+[adapt.mutated.signature.golemancy.tragoul.first]
 name = "לגיון העצמות"
 description = "תן ליבת גולם לאחד ממשרתי השלד שלך והוא יעבוד כגולם עצם. זמן החיים שלו רץ רק כשהוא בטל; אחר כך הוא מתפורר ומפיל את הליבה. לגיונרים עדיין נספרים במגבלת המשרתים שלך."
 lore1 = "לגיונרים"
 lore2 = "זמן חיים בבטלה"
 
-[adapt.mutated.override.seaborne.swords]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם פגעת באויב בחרב ב־4 השניות האחרונות: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, המטרה מדממת למשך 4 שניות אם יש עוין בטווח 6 בלוקים; אחרת עשב, עלים ויבולים בקשת של 3 בלוקים נקצרים ונאספים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.axes]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם כרתת עץ או פגעת בגרזן ב־4 השניות האחרונות: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, השריון של המטרה נחתך ב־15% למשך 6 שניות אם יש עוין בטווח 6 בלוקים; אחרת העץ הבא שתכרות מפיל בולים מקולפים או קרשים ונשתל מחדש מעצמו. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.unarmed]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם הידיים שלך ריקות ואתה בקרב: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, המטרה נהדפת לאחור ונחלשת למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת התגנבות במקום למשך 3 שניות בתוך 30 שניות מעניקה לבבות ספיגה. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.ranged]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם הקשת שלך דרוכה במלואה: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, חץ רפאים נורה אל המטרה אם יש עוין בטווח 6 בלוקים; אחרת פריטים שנפלו בטווח 8 בלוקים עפים אליך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.blocking]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם המגן שלך מורם: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, המטרה מתנודדת ואינה יכולה לחסום למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת המכה הבאה שתספוג בתוך 10 שניות מופחתת בחצי. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.stealth]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם אתה מתגנב ואף מוב אינו מכוון אליך: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, מובים בטווח 8 בלוקים מאבדים את עקבותיך למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הצעדים וצלילי הבלוקים שלך שקטים ומובים מתעלמים ממך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.hunter]
-echo = "בעת הריגת מוב טבעי, פרץ מים הודף את העוין האחר הקרוב ביותר בטווח 6 בלוקים לאחור ומכבה אש."
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם הבריאות שלך מתחת לחצי: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, המטרה מסומנת וסופגת ממך 15% יותר נזק למשך 6 שניות אם יש עוין בטווח 6 בלוקים; אחרת חיות ומובים בטווח 16 בלוקים זוהרים עבורך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.tragoul]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם נותרו לך 3 לבבות או פחות: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, אתה שואב 1 לב מהמטרה אם יש עוין בטווח 6 בלוקים; אחרת 1 נקודת רעב הופכת לחצי לב. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.agility]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם רצת ריצה מהירה במשך 3 שניות ללא עצירה: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, אתה מזנק 3 בלוקים לכיוון המבט שלך אם יש עוין בטווח 6 בלוקים; אחרת אתה מקבל מהירות II למשך 4 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.kinetics]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם אתה באוויר: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, המטרה מועפת כלפי מעלה אם יש עוין בטווח 6 בלוקים; אחרת הקפיצה הבאה שלך בתוך 5 שניות מגיעה לגובה 3 בלוקים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.rift]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם השתגרת ב־5 השניות האחרונות: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, המטרה משוגרת 4 בלוקים הרחק ממך אם יש עוין בטווח 6 בלוקים; אחרת פריטים שנפלו בטווח 6 בלוקים עוברים לתיבת האנדר שלך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.chronos]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם יש שעון ביד המשנית שלך: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, המטרה מואטת למשך 2 שניות אם יש עוין בטווח 6 בלוקים; אחרת יבולים, כבשנים ומעמדי שיקויים בטווח 4 בלוקים מתקדמים ב־10 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.pickaxe]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם כרית בלוק ב־4 השניות האחרונות: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, פרץ סלעים מהמם את המטרה למשך 1 שנייה אם יש עוין בטווח 6 בלוקים; אחרת עפרות בטווח 6 בלוקים זוהרות עבורך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.excavation]
-graft = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם חפרת בלוק רך ב־4 השניות האחרונות: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.seaborne.herbalism.convergence]
+[adapt.mutated.signature.seaborne.herbalism.first]
 name = "גן אצות"
 description = "בזמן שאתה שוחה, האצות, מלפפוני הים ומניפות האלמוגים סביבך גדלים כמו יבולים בצמיחה פראית, ומקדשי הגאות שלך שבקרבתך נחשבים לשדות. מעדר על אצות או מלפפוני ים קוצר את קרקעית הים סביבו ומשאיר כל שורש לצמוח מחדש."
 lore1 = "רדיוס צמיחה"
 lore2 = "נקודות שנבדקות בשנייה"
 lore3 = "רדיוס קציר"
 
-[adapt.mutated.override.seaborne.architect]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם הנחת בלוק ב־4 השניות האחרונות: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, חומה זמנית בגובה 2 עולה בינך לבין המטרה אם יש עוין בטווח 6 בלוקים; אחרת למשך 5 שניות ההנחות שלך מגיעות 3 בלוקים רחוק יותר ונצמדות לקו ההנחיה מגיר שלך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.crafting]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם יצרת משהו ב־10 השניות האחרונות: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, המכה הבאה שלך בתוך 5 שניות מתעלמת מ־20% מהשריון של המטרה אם יש עוין בטווח 6 בלוקים; אחרת הכלי שבידך מקבל יעילות +1 למשך 20 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.enchanting]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם יש לך 20 רמות XP רגיל או יותר: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, המטרה זוהרת, ומוב טבעי שנהרג בתוך 5 שניות מפיל מחצית XP נוספת אם יש עוין בטווח 6 בלוקים; אחרת שבירת הבלוק הבאה שלך מחושבת עם הון ברמה אחת גבוהה יותר. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.brewing]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם שיקוי ששתית פעיל: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, השיקוי שבבנדוליר שלך או ביד המשנית שלך ניתז על המטרה ומנצל רבע בקבוק אם יש עוין בטווח 6 בלוקים; אחרת השיקוי שבבנדוליר שלך או ביד המשנית שלך חל עליך בחצי משך ומנצל רבע בקבוק. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.discovery]
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם אתה בצ׳אנק שמעולם לא נכנסת אליו: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, הנתונים של המטרה נחשפים, והמכה הבאה שלך בה גורמת 20% יותר אם יש עוין בטווח 6 בלוקים; אחרת התיבה, המזמן או המבנה הקרובים ביותר בטווח 24 בלוקים מאותתים לך. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, פרץ מים הודף את המטרה לאחור ומכבה אש."
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם חיית מחמד שלך נלחמת: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, חיית המחמד הקרובה ביותר שלך מזנקת על המטרה אם יש עוין בטווח 6 בלוקים; אחרת חיות מחמד בטווח 8 בלוקים מחלימות 1 לב ושומרות על הקצב שלך למשך 5 שניות. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.seaborne.golemancy]
-graft = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-echo = "בעת סיום משימה של גולם בבעלותך, אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית."
-convergence = "בעת צלילה למים, או ספיגת מכה בזמן שאתה רטוב, אם גולם שלך עובד בטווח 16 בלוקים: פרץ מים הודף את המטרה לאחור ומכבה אש אם יש עוין בטווח 6 בלוקים; אחרת אש בטווח 4 בלוקים כבה ואדמה חרושה בטווח 4 בלוקים מושקית. בנוסף, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.seaborne.nether.convergence]
-name = "הולך הקיטור"
-description = "דרוך על לבה כשאתה רטוב והיא מתקררת מתחת לרגליך לרגע, ואז נמסה בחזרה. דליי מים עובדים בשבילך בנת'ר; המים נשארים במקומם ומתאדים אחרי 30 שניות."
-lore1 = "הליכת קיטור"
-lore2 = "רוחב השביל"
-lore3 = "בריכות מים בו־זמנית"
-
-[adapt.mutated.override.nether.hunter]
-echo = "בעת הריגת מוב טבעי, העוין האחר הקרוב ביותר בטווח 6 בלוקים בוער למשך 4 שניות."
-
-[adapt.mutated.override.nether.excavation]
-graft = "בעת ספיגת נזק אש, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים."
-convergence = "בעת ספיגת נזק אש, אם חפרת בלוק רך ב־4 השניות האחרונות: המטרה בוערת למשך 4 שניות אם יש עוין בטווח 6 בלוקים; אחרת 3 הבלוקים הבאים שתשבור מותכים. בנוסף, האדמה מתחת למטרה הופכת לבוץ ומאטה אותה למשך 3 שניות אם יש עוין בטווח 6 בלוקים; אחרת הבלוק הרך הבא שתחפור בתוך 10 שניות שובר ריבוע 3 על 3 סביבו, וכל הבלוקים נופלים. זמן המתנה 45 שניות."
-
-[adapt.mutated.override.nether.taming]
-echo = "בעת פגיעה של חיית מחמד שלך, המטרה בוערת למשך 4 שניות."
-
-[adapt.mutated.override.nether.golemancy]
-graft = "בעת ספיגת נזק אש, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא."
-echo = "בעת סיום משימה של גולם בבעלותך, 3 הבלוקים הבאים שתשבור מותכים."
-convergence = "בעת ספיגת נזק אש, אם גולם שלך עובד בטווח 16 בלוקים: המטרה בוערת למשך 4 שניות אם יש עוין בטווח 6 בלוקים; אחרת 3 הבלוקים הבאים שתשבור מותכים. בנוסף, הגולם הקרוב ביותר שלך תוקף את המטרה אם יש עוין בטווח 6 בלוקים; אחרת הגולם הקרוב ביותר שלך חוזר על העבודה האחרונה שלו בבלוק התואם הבא. זמן המתנה 45 שניות."
-
-[adapt.mutated.signature.nether.brewing.graft]
+[adapt.mutated.signature.nether.brewing.first]
 name = "בקבוק גופרית"
 description = "שיקויי ההתזה שאתה זורק משאירים ל־4 שניות טבעת של אש נשמות לא מזיקה שנותנת שוב את השפעותיהם לכל מי שנכנס אליה. טבעת אחת בכל פעם."
 lore1 = "רדיוס הטבעת"
 lore2 = "משך המנה השנייה"
 
-[adapt.mutated.signature.nether.tragoul.convergence]
-name = "דם וית'ר"
-description = "כל הריגה מפיצה וית'ר I ליצורים העוינים סביב הגופה, והריגת שלד וית'ר ממלאת את מאגר הדם שלך."
-lore1 = "רדיוס התפשטות"
-lore2 = "מרב עוינים שנבלו"
-lore3 = "דם משלד וית'ר"
-
-[adapt.mutated.signature.nether.seaborne.convergence]
+[adapt.mutated.signature.nether.seaborne.first]
 name = "הולך הקיטור"
 description = "דרוך על לבה כשאתה רטוב והיא מתקררת מתחת לרגליך לרגע, ואז נמסה בחזרה. דליי מים עובדים בשבילך בנת'ר; המים נשארים במקומם ומתאדים אחרי 30 שניות."
 lore1 = "הליכת קיטור"
@@ -36022,9 +34762,6 @@ lore2 = "רעב לכל דף עמדה"
 lore3 = "דפי הפנקס"
 lore4 = "עומק שרשרת בפנקס"
 
-[adapt.tool.crafting.runed_book]
-name = "ספר רוני"
-
 [adapt.tool.crafting.artisans_ledger]
 name = "פנקס האומן"
 empty = "דף ריק"
@@ -36284,6 +35021,13 @@ lore4 = "סיכוי לגלגול סחר נוסף"
 granted_level = "{adaptation} פועל ברמה {level}"
 overcharge = "טעינת יתר"
 
+[adapt.guide]
+title = "מדריך"
+unlock = "נפתח עם {adaptation}"
+
+[adapt.guide.unlocks]
+section = "התקדמות"
+title = "מה פותח מה"
 [adapt.xp_guide]
 title = "השגת XP"
 mutation_title = "מוטציה"

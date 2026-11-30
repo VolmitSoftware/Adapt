@@ -87,7 +87,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
   public static final PlayerPreference<CommonPreferences.Toggle> CONFIRM_UNBIND = CommonPreferences.toggle("confirm-unbind", Text.key("adapt.riftgate.preferences.preference_confirm_unbind"), CommonPreferences.Toggle.OFF);
   public static final PlayerPreference<CommonPreferences.Toggle> COUNTDOWN = CommonPreferences.toggle("countdown", Text.key("adapt.riftgate.preferences.preference_countdown"), CommonPreferences.Toggle.OFF);
 
-  private static final int CHANNEL_TICKS = 85;
+  public static final int CHANNEL_TICKS = 85;
   private static final int COOLDOWN_TICKS = 150;
   private static final long COOLDOWN_MILLIS = COOLDOWN_TICKS * 50L;
 
@@ -107,7 +107,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
    */
   private final ItemCooldowns gateCooldown = ItemCooldowns.forItem(BoundEyeOfEnder.ITEM).ownedBy(this);
   private final DataKey<byte[]> reservationKey;
-  private final Map<UUID, GateChannel> pendingChannels = new ConcurrentHashMap<>();
+  public final Map<UUID, GateChannel> pendingChannels = new ConcurrentHashMap<>();
 
   public RiftGate() {
     super(ID);
@@ -394,7 +394,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     AdaptApi.scheduler().runEntity(player, () -> showCountdown(player, channel, ticksLeft - 20), 20);
   }
 
-  private void authorizeAndTeleport(PlayerRef p, GateChannel channel) {
+  public void authorizeAndTeleport(PlayerRef p, GateChannel channel) {
     if (!isAuthorizedAfterChannel(p, channel)) {
       abortGateChannel(p, channel, AbilityRefundReason.ACTIVATION_ABORTED, true);
       return;
@@ -701,7 +701,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     return defaultConsumed || !defaultCostSuppressed || settled;
   }
 
-  static boolean isOwnedChannelEffect(EffectInstance effect, int amplifier, int maximumDuration) {
+  public static boolean isOwnedChannelEffect(EffectInstance effect, int amplifier, int maximumDuration) {
     return effect != null
         && effect.amplifier() == amplifier
         && effect.durationTicks() <= maximumDuration
@@ -738,7 +738,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
         && a.blockZ() == b.blockZ();
   }
 
-  private record GateChannel(
+  public record GateChannel(
       UUID playerId,
       Loc destination,
       AtomicReference<GateReservation> reservation

@@ -187,7 +187,7 @@ public class EnchantingGrindstoneRecovery extends SimpleAdaptation<EnchantingGri
     return recoverChance(getLevelPercent(level), getConfig().recoverChanceBase, getConfig().recoverChanceFactor, getConfig().maxRecoverChance);
   }
 
-  private double getBonusXp(int level) {
+  public double getBonusXp(int level) {
     return bonusXp(getLevelPercent(level), getConfig().bonusXpBase, getConfig().bonusXpFactor, getConfig().maximumBonusXp);
   }
 

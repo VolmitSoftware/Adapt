@@ -54,7 +54,6 @@ public final class ItemLooks {
           look("tool-rift-anchor", "lodestone"),
           look("tool-rift-eye", "ender_eye"),
           look("tool-seaborne-tide-shrine", "conduit"),
-          look("tool-signature-crafting-enchanting-runed-book", "enchanted_book"),
           look("tool-signature-enchanting-crafting-runed-book", "enchanted_book"),
           look("tool-stealth-smoke-pellet", "firework_star"),
           look("tool-swords-whetstone", "flint"),
@@ -134,7 +133,10 @@ public final class ItemLooks {
           look("rift-conduit-taglock", "ender_pearl"),
           look("rift-ender-taglock", "ender_pearl"),
           look("tragoul-blood-globe", "magma_cream"),
-          look("tragoul-bone-globe", "snowball")));
+          look("tragoul-bone-globe", "snowball")),
+      block(300,
+          look("golemancy-home-chest", "chest"),
+          look("golemancy-carried", "chest")));
 
   private static final Map<String, ItemLook> BY_KEY = byKey();
 

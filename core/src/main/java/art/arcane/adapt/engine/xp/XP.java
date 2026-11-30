@@ -23,7 +23,6 @@ import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.xp.XpAward;
-import art.arcane.adapt.engine.mutation.kit.DefaultKit;
 import art.arcane.adapt.engine.protection.RegionPolicyService;
 import art.arcane.adapt.engine.runtime.AdaptationGate;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -91,29 +90,30 @@ public class XP {
     if (award.kind() == XpAward.Kind.GAMEPLAY && AdaptationGate.shouldSkipPlayer(online, skill, true)) {
       return;
     }
-    PlayerSkillLine line = player.getSkillLine(SkillHost.lineKey(skill));
+    String lineKey = SkillHost.lineKey(skill);
+    PlayerSkillLine line = player.getSkillLine(lineKey);
     if (line == null) {
       return;
     }
     double contextual = award.amount();
     if (award.kind() == XpAward.Kind.GAMEPLAY) {
+      XpTuning tuning = XpTuning.of(lineKey);
       Loc location = award.location().orElse(online.location());
-      contextual = RegionPolicyService.adjustXp(contextual, RegionPolicyService.resolve(online, location));
+      contextual = RegionPolicyService.adjustXp(contextual * tuning.scale(award.source()),
+          RegionPolicyService.resolve(online, location));
       if (Double.isFinite(contextual) && contextual > 0D) {
-        contextual *= XpNovelty.noveltyMultiplier(online, location, award.source());
-        player.getData().noteActivity(SkillHost.lineKey(skill));
+        if (tuning.protects(XpProtection.NOVELTY)) {
+          contextual *= XpNovelty.noveltyMultiplier(online, location, award.source());
+        }
+        player.getData().noteActivity(lineKey);
       }
-      SkillPair mutation = player.getData().mutationOf(SkillHost.lineKey(skill));
+      SkillPair mutation = player.getData().mutationOf(lineKey);
       if (mutation != null) {
         contextual = line.sameActionPayment(mutation.lead().equals(skill.getId()), contextual, online.ticksLived(),
             AdaptConfig.get().getMutations().getSameActionSmallerShare());
       }
     }
-    XpReceipt receipt = line.award(!award.quiet() ? player.getNot() : null, award, contextual,
-        player.getData().getXpEarnings());
-    if (receipt.credited() > 0D && award.kind() == XpAward.Kind.GAMEPLAY) {
-      DefaultKit.earned(online, skill);
-    }
+    line.award(!award.quiet() ? player.getNot() : null, award, contextual, player.getData().getXpEarnings());
   }
 
   public static String source(Skill<?> skill, String rewardKey) {

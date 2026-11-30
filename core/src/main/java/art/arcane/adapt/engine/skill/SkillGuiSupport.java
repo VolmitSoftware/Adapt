@@ -24,6 +24,7 @@ import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.AdaptationGroup;
+import art.arcane.adapt.engine.gui.GuideGui;
 import art.arcane.adapt.engine.gui.KeptGui;
 import art.arcane.adapt.engine.gui.LoreLists;
 import art.arcane.adapt.engine.gui.SettingsMenus;
@@ -160,8 +161,9 @@ final class SkillGuiSupport {
       GuiFrame.footer(window, GuiFrame.Slot.TOOLS, tools);
     }
     GuiElement kept = KeptGui.entry(skill, player);
-    if (kept != null) {
-      GuiFrame.footer(window, GuiFrame.Slot.LIST, kept);
+    GuiElement list = kept != null ? kept : GuideGui.entry(skill, player);
+    if (list != null) {
+      GuiFrame.footer(window, GuiFrame.Slot.LIST, list);
     }
     if (AdaptConfig.get().isPlayerSettingsEnabled()) {
       GuiFrame.footer(window, GuiFrame.Slot.SETTINGS, SettingsMenus.opener("skill-settings", () -> openSettings(skill, player)));

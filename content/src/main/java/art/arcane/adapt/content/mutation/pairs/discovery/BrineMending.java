@@ -1,0 +1,75 @@
+package art.arcane.adapt.content.mutation.pairs.discovery;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryBetterMending;
+import art.arcane.adapt.content.adaptation.discovery.XpMending;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.value.Id;
+
+/** Discovery leading Seaborne, third ability: Better Mending repairs more per experience point while you are wet. */
+public final class BrineMending extends PairAbility<BrineMending.Config> {
+  public BrineMending(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("experience_bottle"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(multiplier(level), 2) + "x", 1);
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(PlayerInteractEvent e) {
+    PlayerRef player = e.player();
+    if (!XpMending.isPress(e) || !player.isSneaking() || getActiveLevel(player) <= 0 || !SeaborneWet.isWet(player)) {
+      return;
+    }
+    fire(player, null, player.location(), false, e);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerInteractEvent e = context(PlayerInteractEvent.class);
+    DiscoveryBetterMending mending = PairAbility.owned(DiscoveryBetterMending.ID, DiscoveryBetterMending.class);
+    PlayerRef player = use.player();
+    int mendingLevel = mending == null ? 0 : mending.getActiveLevel(player);
+    if (e == null || mendingLevel <= 0) {
+      return Outcome.MISSED;
+    }
+    XpMending.Rates rates = mending.rates(mendingLevel);
+    XpMending.Rates wet = new XpMending.Rates(rates.repairPerXp() * multiplier(use.level()), rates.maxXpSpend(), rates.cooldownTicks());
+    if (XpMending.mend(mending, player, wet, e).outcome() != XpMending.Outcome.MENDED) {
+      return Outcome.MISSED;
+    }
+    fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.BUBBLE, 10, 0.4D);
+    return Outcome.INSTANT;
+  }
+
+  double multiplier(int level) {
+    return Math.max(1D, byLevel(getConfig().multiplierByLevel, level));
+  }
+
+  @ConfigDescription("Better Mending repairs more per experience point while you are wet.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Repair per experience point multiplier at levels 1, 2 and 3.", impact = "Higher values repair more for the same experience.")
+    double[] multiplierByLevel = {1.25D, 1.5D, 2D};
+  }
+}

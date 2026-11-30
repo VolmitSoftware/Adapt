@@ -1,11 +1,12 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.content.golem.GolemRuneType;
 import art.arcane.adapt.content.golem.GolemStat;
 import art.arcane.adapt.content.golem.GolemStatDelta;
 import org.junit.jupiter.api.Test;
 
-import java.util.Map;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -15,7 +16,7 @@ class GolemRunicAugmentsLatticeTest {
   @Test
   void theLatticeUsesTheRunicAugmentsValuesForEachTier() {
     GolemRunicAugments.Lattice lattice = GolemRunicAugments.lattice(DEFAULTS,
-        Map.of(GolemRuneType.SWIFTNESS, 1, GolemRuneType.MIGHT, 2, GolemRuneType.BULWARK, 3, GolemRuneType.EMBER, 2));
+        List.of(rune(GolemRuneType.SWIFTNESS, 1), rune(GolemRuneType.MIGHT, 2), rune(GolemRuneType.BULWARK, 3), rune(GolemRuneType.EMBER, 2)));
 
     assertThat(lattice.stats()).containsExactlyInAnyOrder(
         GolemStatDelta.multiplyBase(GolemStat.MOVEMENT_SPEED, 0.10D),
@@ -29,7 +30,7 @@ class GolemRunicAugmentsLatticeTest {
 
   @Test
   void aTierOneEmberIgnitesWithoutFireImmunity() {
-    GolemRunicAugments.Lattice lattice = GolemRunicAugments.lattice(DEFAULTS, Map.of(GolemRuneType.EMBER, 1));
+    GolemRunicAugments.Lattice lattice = GolemRunicAugments.lattice(DEFAULTS, List.of(rune(GolemRuneType.EMBER, 1)));
 
     assertThat(lattice.stats()).isEmpty();
     assertThat(lattice.igniteTicks()).isEqualTo(40);
@@ -37,8 +38,18 @@ class GolemRunicAugmentsLatticeTest {
   }
 
   @Test
+  void aLatticeStacksRunesOfOneAspectWithTheFalloff() {
+    GolemRunicAugments.Lattice lattice = GolemRunicAugments.lattice(DEFAULTS,
+        List.of(rune(GolemRuneType.MIGHT, 2), rune(GolemRuneType.MIGHT, 2), rune(GolemRuneType.EMBER, 1), rune(GolemRuneType.EMBER, 2)));
+
+    assertThat(lattice.stats()).containsExactly(GolemStatDelta.add(GolemStat.ATTACK_DAMAGE, 6.0D));
+    assertThat(lattice.igniteTicks()).isEqualTo(100);
+    assertThat(lattice.fireImmune()).isTrue();
+  }
+
+  @Test
   void anEmptyLatticeDoesNothing() {
-    GolemRunicAugments.Lattice lattice = GolemRunicAugments.lattice(DEFAULTS, Map.of());
+    GolemRunicAugments.Lattice lattice = GolemRunicAugments.lattice(DEFAULTS, List.of());
 
     assertThat(lattice.stats()).isEmpty();
     assertThat(lattice.igniteTicks()).isZero();
@@ -51,5 +62,9 @@ class GolemRunicAugmentsLatticeTest {
     assertThat(GolemRunicAugments.maxTier(DEFAULTS, 1)).isEqualTo(1);
     assertThat(GolemRunicAugments.maxTier(DEFAULTS, 3)).isEqualTo(2);
     assertThat(GolemRunicAugments.maxTier(DEFAULTS, 5)).isEqualTo(3);
+  }
+
+  private static GolemRune rune(GolemRuneType aspect, int tier) {
+    return new GolemRune(aspect, tier);
   }
 }

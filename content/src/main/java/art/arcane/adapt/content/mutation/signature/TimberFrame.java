@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -9,7 +11,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
 import art.arcane.adapt.content.adaptation.axe.AxePreferences;
-import art.arcane.adapt.content.adaptation.axe.blocks.AxesWorkStrike;
+import art.arcane.adapt.content.adaptation.axe.AxeWood;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Timberfall;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -36,7 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
 
 /**
- * Axes and Architect, either leading, replacing Convergence: the logs a Timberfall swing fells drop stripped, ready as
+ * Axes leading Architect, first ability: the logs a Timberfall swing fells drop stripped, ready as
  * beams, and from level 2 the felled-logs choice cuts them into planks at the table's 4 per log instead.
  */
 public final class TimberFrame extends Signature<TimberFrame.Config> {
@@ -91,7 +93,7 @@ public final class TimberFrame extends Signature<TimberFrame.Config> {
     ItemOps items = AdaptApi.platform().host().items();
     for (ItemEntityRef drop : e.items()) {
       ItemRef stack = drop.item();
-      Id shaped = felling.planks() ? AxesWorkStrike.planksOf(stack.type()) : AxesWorkStrike.strippedOf(stack.type());
+      Id shaped = felling.planks() ? AxeWood.planksOf(stack.type()) : AxeWood.strippedOf(stack.type());
       if (shaped == null || !items.isItem(shaped) || felling.left()[0] < stack.amount()) {
         continue;
       }
@@ -120,7 +122,7 @@ public final class TimberFrame extends Signature<TimberFrame.Config> {
   }
 
   int logs(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().logsAtFirstLevel,
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().logsAtFirstLevel,
         getConfig().logsAtTopLevel));
   }
 

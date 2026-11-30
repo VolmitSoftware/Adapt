@@ -1,0 +1,101 @@
+package art.arcane.adapt.content.mutation.pairs.pickaxe;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.golemancy.OwnedGolems;
+import art.arcane.adapt.content.golem.GolemAnchor;
+import art.arcane.adapt.content.golem.GolemBody;
+import art.arcane.adapt.content.golem.GolemCoreType;
+import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Pickaxes leading Golemancy, third ability: when Unbreakable Pact catches your pickaxe at its last point, your
+ * nearest copper or Gatherer golem brings you a spare pickaxe from its home chest.
+ */
+public final class SparePick extends PairAbility<SparePick.Config> {
+  public SparePick(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("copper_block"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, byLevel(getConfig().golemRadiusByLevel, level), 1);
+  }
+
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerItemDamageEvent e) {
+    PlayerRef player = e.player();
+    if (getActiveLevel(player) <= 0 || !PickaxeSignals.pactHeld(e)) {
+      return;
+    }
+    fire(player, null, player.location(), false);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    GolemHandle golem = OwnedGolems.nearest(player, player.location(), byLevel(getConfig().golemRadiusByLevel, use.level()),
+        (GolemHandle handle) -> fetcher(handle) && homeChest(player.world(), handle) != null);
+    InventoryRef chest = golem == null ? null : homeChest(player.world(), golem);
+    if (chest == null) {
+      return Outcome.MISSED;
+    }
+    int slot = SparePickPull.bestSpare(chest, getConfig().minimumDurability);
+    if (slot < 0) {
+      return Outcome.MISSED;
+    }
+    ItemRef spare = chest.item(slot).copy();
+    chest.clear(slot);
+    for (ItemRef left : player.inventory().addItem(spare)) {
+      player.world().dropItem(player.location().position(), left);
+    }
+    fx(golem.entity().location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+        .line(Particles.WAX_ON, player.location().x(), player.location().y() + 1D, player.location().z(), 12)
+        .sound(Sounds.ENTITY_COPPER_GOLEM_ITEM_DROP, 0.6F, 1.2F);
+    return Outcome.INSTANT;
+  }
+
+  static boolean fetcher(GolemHandle golem) {
+    return golem.body() == GolemBody.COPPER || golem.state().cores().contains(GolemCoreType.GATHERER);
+  }
+
+  static @Nullable InventoryRef homeChest(WorldRef world, GolemHandle golem) {
+    GolemAnchor anchor = golem.state().homeChest();
+    if (anchor == null || !anchor.world().equals(world.uid()) || !world.isChunkLoaded(anchor.x() >> 4, anchor.z() >> 4)) {
+      return null;
+    }
+    return world.blockAt(anchor.x(), anchor.y(), anchor.z()).container();
+  }
+
+  @ConfigDescription("When Unbreakable Pact catches your pickaxe, a copper or Gatherer golem brings a spare from its home chest.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Blocks to the golem at levels 1, 2 and 3.", impact = "Higher values reach golems farther away.")
+    int[] golemRadiusByLevel = {32, 48, 64};
+    @ConfigDoc(value = "Durability a spare pickaxe needs left to be brought.", impact = "Higher values skip nearly worn spares.")
+    int minimumDurability = 16;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{300_000L, 240_000L, 180_000L};
+    }
+  }
+}

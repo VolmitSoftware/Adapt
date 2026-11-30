@@ -3784,9 +3784,6 @@ nothing = "No potion to load"
 unreadable = "Bandolier potions unreadable"
 unstorable = "This potion cannot be stored"
 
-[tool.crafting.runed_book]
-name = "Runed Book"
-
 [tool.crafting.artisans_ledger]
 name = "Artisan's Ledger"
 empty = "Empty Page"
@@ -7893,817 +7890,292 @@ golemancy = "Golemancy"
 seaborne = "Seaborne"
 nether = "Nether"
 
-[mutated.block.swords.trigger]
-description = "land a sword critical hit"
-
-[mutated.block.swords.strike_fight]
-description = "the target bleeds for 4 s"
-
-[mutated.block.swords.strike_work]
-description = "grass, leaves and crops in a 3-block arc are cut and collected"
-
-[mutated.block.swords.boon]
-description = "+15% attack speed for 5 s"
-
-[mutated.block.swords.fuel]
+[mutated.fuel.swords]
 description = "5 durability from your sword"
 
-[mutated.block.swords.state]
-description = "you hit an enemy with a sword in the last 4 s"
-
-[mutated.block.axes.trigger]
-description = "land a fully charged axe hit"
-
-[mutated.block.axes.strike_fight]
-description = "the target's armor is cut by 15% for 6 s"
-
-[mutated.block.axes.strike_work]
-description = "the next tree you fell drops stripped logs or planks and replants itself"
-
-[mutated.block.axes.boon]
-description = "2 absorption hearts for 6 s"
-
-[mutated.block.axes.fuel]
+[mutated.fuel.axes]
 description = "5 durability from your axe"
 
-[mutated.block.axes.state]
-description = "you chopped wood or hit with an axe in the last 4 s"
-
-[mutated.block.unarmed.trigger]
-description = "land a third bare-hand hit in a row"
-
-[mutated.block.unarmed.strike_fight]
-description = "the target is knocked back and weakened for 3 s"
-
-[mutated.block.unarmed.strike_work]
-description = "sneaking still for 3 s within 30 s gives absorption hearts"
-
-[mutated.block.unarmed.boon]
-description = "regeneration for 3 s, and bare-hand kills restore food for 15 s"
-
-[mutated.block.unarmed.fuel]
+[mutated.fuel.unarmed]
 description = "1 point of hunger"
 
-[mutated.block.unarmed.state]
-description = "your hands are empty and you are in combat"
-
-[mutated.block.ranged.trigger]
-description = "hit with a projectile from 15 or more blocks"
-
-[mutated.block.ranged.strike_fight]
-description = "a spectral arrow fires at the target"
-
-[mutated.block.ranged.strike_work]
-description = "drops within 8 blocks fly to you"
-
-[mutated.block.ranged.boon]
-description = "an instant draw on your next shot"
-
-[mutated.block.ranged.fuel]
+[mutated.fuel.ranged]
 description = "1 arrow"
 
-[mutated.block.ranged.state]
-description = "you are at full draw"
-
-[mutated.block.blocking.trigger]
-description = "block a hit with your shield"
-
-[mutated.block.blocking.strike_fight]
-description = "the target is staggered and cannot block for 2 s"
-
-[mutated.block.blocking.strike_work]
-description = "the next hit you take within 10 s is halved"
-
-[mutated.block.blocking.boon]
-description = "30% knockback and projectile resistance for 5 s"
-
-[mutated.block.blocking.fuel]
+[mutated.fuel.blocking]
 description = "10 shield durability"
 
-[mutated.block.blocking.state]
-description = "your shield is raised"
-
-[mutated.block.stealth.trigger]
-description = "strike a target that is not looking at you"
-
-[mutated.block.stealth.strike_fight]
-description = "mobs within 8 blocks lose track of you for 3 s"
-
-[mutated.block.stealth.strike_work]
-description = "your steps and block sounds are silent and mobs ignore you for 5 s"
-
-[mutated.block.stealth.boon]
-description = "invisibility for 3 s"
-
-[mutated.block.stealth.fuel]
+[mutated.fuel.stealth]
 description = "your cover and 2 points of hunger (you are revealed)"
 
-[mutated.block.stealth.state]
-description = "you are sneaking and no mob targets you"
-
-[mutated.block.hunter.trigger]
-description = "kill a natural mob"
-
-[mutated.block.hunter.strike_fight]
-description = "the target is marked and takes 15% more damage from you for 6 s"
-
-[mutated.block.hunter.strike_work]
-description = "animals and mobs within 16 blocks glow for you for 5 s"
-
-[mutated.block.hunter.boon]
-description = "speed for 5 s"
-
-[mutated.block.hunter.fuel]
+[mutated.fuel.hunter]
 description = "2 points of hunger"
 
-[mutated.block.hunter.state]
-description = "you are below half health"
-
-[mutated.block.tragoul.trigger]
-description = "lose 2 or more hearts in one hit"
-
-[mutated.block.tragoul.strike_fight]
-description = "you drain 1 heart from the target"
-
-[mutated.block.tragoul.strike_work]
-description = "1 point of hunger becomes half a heart"
-
-[mutated.block.tragoul.boon]
-description = "1.5 hearts of healing"
-
-[mutated.block.tragoul.fuel]
+[mutated.fuel.tragoul]
 description = "1 heart of your own health"
 
-[mutated.block.tragoul.state]
-description = "you are at 3 hearts or less"
-
-[mutated.block.agility.trigger]
-description = "sprint-jump"
-
-[mutated.block.agility.strike_fight]
-description = "you dash 3 blocks where you look"
-
-[mutated.block.agility.strike_work]
-description = "you gain speed II for 4 s"
-
-[mutated.block.agility.boon]
-description = "jump boost and a safe landing for 4 s"
-
-[mutated.block.agility.fuel]
+[mutated.fuel.agility]
 description = "your momentum and 2 points of hunger (you stop)"
 
-[mutated.block.agility.state]
-description = "you have sprinted for 3 s without stopping"
-
-[mutated.block.kinetics.trigger]
-description = "land from a fall of 4 or more blocks"
-
-[mutated.block.kinetics.strike_fight]
-description = "the target is launched upward"
-
-[mutated.block.kinetics.strike_work]
-description = "your next jump within 5 s is 3 blocks high"
-
-[mutated.block.kinetics.boon]
-description = "slow falling for 3 s"
-
-[mutated.block.kinetics.fuel]
+[mutated.fuel.kinetics]
 description = "your fall height and 2 points of hunger (the landing is cancelled)"
 
-[mutated.block.kinetics.state]
-description = "you are airborne"
-
-[mutated.block.rift.trigger]
-description = "teleport by pearl, blink or chorus fruit"
-
-[mutated.block.rift.strike_fight]
-description = "the target is blinked 4 blocks away from you"
-
-[mutated.block.rift.strike_work]
-description = "drops within 6 blocks go to your ender chest"
-
-[mutated.block.rift.boon]
-description = "resistance for 3 s"
-
-[mutated.block.rift.fuel]
+[mutated.fuel.rift]
 description = "1 ender pearl"
 
-[mutated.block.rift.state]
-description = "you teleported in the last 5 s"
-
-[mutated.block.chronos.trigger]
-description = "sneak and swap hands while carrying a clock"
-
-[mutated.block.chronos.strike_fight]
-description = "the target is slowed for 2 s"
-
-[mutated.block.chronos.strike_work]
-description = "crops, furnaces and brewing stands within 4 blocks advance 10 s"
-
-[mutated.block.chronos.boon]
-description = "5 s added to your active potion effects"
-
-[mutated.block.chronos.fuel]
+[mutated.fuel.chronos]
 description = "a 20 s cooldown on your clock"
 
-[mutated.block.chronos.state]
-description = "a clock is in your off hand"
-
-[mutated.block.pickaxe.trigger]
-description = "mine an ore"
-
-[mutated.block.pickaxe.strike_fight]
-description = "the target is stunned by a burst of rock for 1 s"
-
-[mutated.block.pickaxe.strike_work]
-description = "ores within 6 blocks glow for you for 5 s"
-
-[mutated.block.pickaxe.boon]
-description = "haste for 6 s"
-
-[mutated.block.pickaxe.fuel]
+[mutated.fuel.pickaxe]
 description = "5 durability from your pickaxe"
 
-[mutated.block.pickaxe.state]
-description = "you mined a block in the last 4 s"
-
-[mutated.block.excavation.trigger]
-description = "dig 8 soft blocks within 5 s"
-
-[mutated.block.excavation.strike_fight]
-description = "the ground under the target turns to mud, slowing it for 3 s"
-
-[mutated.block.excavation.strike_work]
-description = "the 3 by 3 of soft blocks around your last dig breaks and drops"
-
-[mutated.block.excavation.boon]
-description = "a safe landing on your next fall"
-
-[mutated.block.excavation.fuel]
+[mutated.fuel.excavation]
 description = "8 dirt, sand or gravel"
 
-[mutated.block.excavation.state]
-description = "you dug a soft block in the last 4 s"
-
-[mutated.block.herbalism.trigger]
-description = "harvest a mature crop"
-
-[mutated.block.herbalism.strike_fight]
-description = "the target is rooted by vines for 2 s"
-
-[mutated.block.herbalism.strike_work]
-description = "crops and saplings within 4 blocks grow one stage"
-
-[mutated.block.herbalism.boon]
-description = "2 points of hunger restored"
-
-[mutated.block.herbalism.fuel]
+[mutated.fuel.herbalism]
 description = "3 seeds or crops"
 
-[mutated.block.herbalism.state]
-description = "you stand in crops, grass or flowers"
-
-[mutated.block.architect.trigger]
-description = "place 8 blocks within 5 s"
-
-[mutated.block.architect.strike_fight]
-description = "a temporary 2-high wall rises between you and the target"
-
-[mutated.block.architect.strike_work]
-description = "for 5 s your placements reach 3 more blocks and snap to your chalk guide"
-
-[mutated.block.architect.boon]
-description = "your next 8 placements are blast and fire proof for 60 s"
-
-[mutated.block.architect.fuel]
+[mutated.fuel.architect]
 description = "4 blocks from your hand"
 
-[mutated.block.architect.state]
-description = "you placed a block in the last 4 s"
-
-[mutated.block.crafting.trigger]
-description = "craft a tool, weapon or armor piece"
-
-[mutated.block.crafting.strike_fight]
-description = "your next hit within 5 s ignores 20% of the target's armor"
-
-[mutated.block.crafting.strike_work]
-description = "the tool in your hand gets Efficiency +1 for 20 s"
-
-[mutated.block.crafting.boon]
-description = "6 durability on the item in your hand, else on your most damaged armor piece"
-
-[mutated.block.crafting.fuel]
+[mutated.fuel.crafting]
 description = "1 iron nugget"
 
-[mutated.block.crafting.state]
-description = "you crafted something in the last 10 s"
-
-[mutated.block.enchanting.trigger]
-description = "enchant an item, or collect 10 vanilla XP at once"
-
-[mutated.block.enchanting.strike_fight]
-description = "the target glows, and a natural mob killed within 5 s drops half again as much XP"
-
-[mutated.block.enchanting.strike_work]
-description = "your next block break rolls Fortune one level higher"
-
-[mutated.block.enchanting.boon]
-description = "luck for 8 s"
-
-[mutated.block.enchanting.fuel]
+[mutated.fuel.enchanting]
 description = "1 vanilla XP level"
 
-[mutated.block.enchanting.state]
-description = "you carry 20 or more vanilla XP levels"
-
-[mutated.block.brewing.trigger]
-description = "drink or throw a potion"
-
-[mutated.block.brewing.strike_fight]
-description = "the potion in your Bandolier or off hand splashes on the target, using a quarter bottle"
-
-[mutated.block.brewing.strike_work]
-description = "the potion in your Bandolier or off hand applies to you at half duration, using a quarter bottle"
-
-[mutated.block.brewing.boon]
-description = "a random helpful potion effect for 6 s"
-
-[mutated.block.brewing.fuel]
+[mutated.fuel.brewing]
 description = "a quarter of the potion in your Bandolier or off hand"
 
-[mutated.block.brewing.state]
-description = "a potion you drank is active"
-
-[mutated.block.discovery.trigger]
-description = "discover something new"
-
-[mutated.block.discovery.strike_fight]
-description = "the target's stats are revealed and your next hit on it deals 20% more"
-
-[mutated.block.discovery.strike_work]
-description = "the nearest chest, spawner or structure within 24 blocks pings for you"
-
-[mutated.block.discovery.boon]
-description = "night vision and glowing chests for 8 s"
-
-[mutated.block.discovery.fuel]
+[mutated.fuel.discovery]
 description = "1 paper or map"
 
-[mutated.block.discovery.state]
-description = "you are in a chunk you had never entered"
-
-[mutated.block.taming.trigger]
-description = "have a pet land a hit"
-
-[mutated.block.taming.strike_fight]
-description = "your nearest pet leaps at the target"
-
-[mutated.block.taming.strike_work]
-description = "pets within 8 blocks heal 1 heart and keep pace with you for 5 s"
-
-[mutated.block.taming.boon]
-description = "2 hearts of healing for each pet nearby, at most 3 hearts"
-
-[mutated.block.taming.fuel]
+[mutated.fuel.taming]
 description = "1 bone or piece of meat"
 
-[mutated.block.taming.state]
-description = "a pet of yours is fighting"
-
-[mutated.block.golemancy.trigger]
-description = "have a golem you own finish a task"
-
-[mutated.block.golemancy.strike_fight]
-description = "your nearest golem turns on the target"
-
-[mutated.block.golemancy.strike_work]
-description = "your nearest golem repeats the job you just did on the next matching block"
-
-[mutated.block.golemancy.boon]
-description = "50% faster golem work for 10 s"
-
-[mutated.block.golemancy.fuel]
+[mutated.fuel.golemancy]
 description = "1 copper or iron nugget"
 
-[mutated.block.golemancy.state]
-description = "a golem of yours is working within 16 blocks"
-
-[mutated.block.seaborne.trigger]
-description = "dive into water, or get hit while wet"
-
-[mutated.block.seaborne.strike_fight]
-description = "a water burst pushes the target back and puts out fire"
-
-[mutated.block.seaborne.strike_work]
-description = "fire within 4 blocks goes out and farmland within 4 blocks is watered"
-
-[mutated.block.seaborne.boon]
-description = "water breathing and fast swimming for 6 s"
-
-[mutated.block.seaborne.fuel]
+[mutated.fuel.seaborne]
 description = "3 air bubbles and 2 points of hunger"
 
-[mutated.block.seaborne.state]
-description = "you are wet"
-
-[mutated.block.nether.trigger]
-description = "take fire damage"
-
-[mutated.block.nether.strike_fight]
-description = "the target burns for 4 s"
-
-[mutated.block.nether.strike_work]
-description = "the next 3 blocks you break are smelted"
-
-[mutated.block.nether.boon]
-description = "fire resistance for 6 s"
-
-[mutated.block.nether.fuel]
+[mutated.fuel.nether]
 description = "1 blaze powder"
 
-[mutated.block.nether.state]
-description = "you are in the Nether or burning"
-
-[mutated.signature.swords.chronos.convergence]
-name = "Echo Strike"
-description = "Every third sword hit strikes again 1 s later as an after-image, which cannot crit or set off other effects."
-lore1 = "Echo damage"
-lore2 = "Sword hits per echo"
-
-[mutated.signature.swords.stealth.convergence]
+[mutated.signature.swords.stealth.first]
 name = "Unseen Blade"
 description = "A sword critical hit on a creature that cannot see you stops it healing and bleeds it hard. If it dies within 3 s, you vanish for 2 s, unless another mob is hunting you. 20 s cooldown."
 lore1 = "No healing"
 lore2 = "Bleed damage"
 lore3 = "Vanish"
 
-[mutated.signature.axes.herbalism.convergence]
+[mutated.signature.axes.herbalism.first]
 name = "Forest Keeper"
 description = "Every natural tree Timberfall fells replants itself from a sapling you carry, and the saplings around it grow one stage."
 lore1 = "Saplings grown per tree"
 lore2 = "Sapling search radius"
 
-[mutated.signature.axes.architect.convergence]
+[mutated.signature.axes.architect.first]
 name = "Timber Frame"
 description = "Logs felled by Timberfall drop stripped; from level 2 your felled-logs choice cuts them into 4 planks each instead."
 lore1 = "Logs shaped per tree"
 lore2 = "Planks per log"
 
-[mutated.signature.unarmed.blocking.convergence]
+[mutated.signature.unarmed.blocking.first]
 name = "Iron Guard"
 description = "Right-click a block or mob with both hands empty just before a hit to parry it without a shield: the hit is negated, half of it goes back to the attacker, the attacker staggers, and your next bare-hand hit within 3 s hits harder."
 lore1 = "Parry window"
 lore2 = "Damage sent back"
 lore3 = "Counter damage"
 
-[mutated.signature.unarmed.tragoul.convergence]
-name = "Blood Knuckles"
-description = "Every bare-hand hit of a streak on a hostile mob or player heals you for each stack, capped per second as Crimson Tide is, and Unbroken Combo's finisher heals you for half its damage."
-lore1 = "Health per stack"
-lore2 = "Most health per second"
-lore3 = "Finisher damage healed"
-
-[mutated.signature.ranged.hunter.convergence]
-name = "Called Shot"
-description = "The nearest wild creature of your Tracker's Compass species glows for you far past the compass's range, and a bow drawn at it locks on so the arrow seeks it."
-lore1 = "Glow range"
-lore2 = "Lock range"
-
-[mutated.signature.ranged.agility.convergence]
+[mutated.signature.ranged.agility.first]
 name = "Air Draw"
 description = "Drawing a bow in the air slows your fall, an arrow loosed in the air from at least half a draw flies fully drawn, and your first arrow hit while airborne refills Skyrunner's charges, once per airtime."
 lore1 = "Slowed fall per airtime"
 
-[mutated.signature.ranged.chronos.convergence]
+[mutated.signature.ranged.chronos.first]
 name = "Replayed Shot"
 description = "A fully drawn bow shot fires again 1.5 s later from where it left, on the same path, without using an arrow. The replay sets off no Ranged effects."
 lore1 = "Replay damage"
 
-[mutated.signature.blocking.unarmed.convergence]
-name = "Iron Guard"
-description = "Right-click a block or mob with both hands empty just before a hit to parry it without a shield: the hit is negated, half of it goes back to the attacker, the attacker staggers, and your next bare-hand hit within 3 s hits harder."
-lore1 = "Parry window"
-lore2 = "Damage sent back"
-lore3 = "Counter damage"
-
-[mutated.signature.blocking.taming.convergence]
+[mutated.signature.blocking.taming.first]
 name = "Shieldbearer's Pack"
 description = "Your own pets behind your raised shield or your Planted Bulwark take no projectile damage and slowly heal."
 lore1 = "Cover depth"
 lore2 = "Pet healing per second"
 
-[mutated.signature.stealth.swords.convergence]
+[mutated.signature.stealth.swords.first]
 name = "Shadow Riposte"
 description = "While you sneak and no other mob hunts you, a melee hit you take is partly parried and a free Shadow Step puts you behind the attacker, where your next hit on it is a Death Mark opening. Needs Shadow Step ready and room behind it. 15 s cooldown."
 lore1 = "Parried"
 
-[mutated.signature.stealth.rift.convergence]
+[mutated.signature.stealth.rift.first]
 name = "Void Step"
 description = "Soon after a blink, right-click a creature that cannot see you with an empty hand to Shadow Step behind it without a Smoke Pellet, at your Shadow Step's range and cooldown. While no mob hunts you, Phase Step blinks leave no particles or sound."
 lore1 = "Time after a blink"
 
-[mutated.signature.hunter.ranged.convergence]
+[mutated.signature.hunter.ranged.first]
 name = "Called Shot"
 description = "The nearest wild creature of your Tracker's Compass species glows for you far past the compass's range, and a bow drawn at it locks on so the arrow seeks it."
 lore1 = "Glow range"
 lore2 = "Lock range"
 
-[mutated.signature.hunter.taming.convergence]
+[mutated.signature.hunter.taming.first]
 name = "Pack Hunt"
 description = "Your pets take up your blood trail or your Tracker's Compass species on their own, never past 32 blocks from you, and their bites on that quarry build and use your Apex Predator ramp."
 lore1 = "Hunt range"
 lore2 = "Pets per hunt"
 lore3 = "Pet damage per ramp stack"
 
-[mutated.signature.tragoul.unarmed.convergence]
+[mutated.signature.tragoul.unarmed.first]
 name = "Blood Knuckles"
 description = "Every bare-hand hit of a streak on a hostile mob or player heals you for each stack, capped per second as Crimson Tide is, and Unbroken Combo's finisher heals you for half its damage."
 lore1 = "Health per stack"
 lore2 = "Most health per second"
 lore3 = "Finisher damage healed"
 
-[mutated.signature.tragoul.golemancy.convergence]
-name = "Bone Legion"
-description = "Hand a golem core to one of your skeletal servants and it works as a bone golem. Its lifetime only runs while it is idle; then it crumbles and drops the core. Legionnaires still count toward your servant cap."
-lore1 = "Legionnaires"
-lore2 = "Idle lifetime"
-
-[mutated.signature.tragoul.nether.convergence]
+[mutated.signature.tragoul.nether.first]
 name = "Wither Blood"
 description = "Every kill spreads Wither I to the hostiles around the corpse, and a wither skeleton kill fills your blood reservoir."
 lore1 = "Spread radius"
 lore2 = "Most hostiles withered"
 lore3 = "Blood from a wither skeleton"
 
-[mutated.signature.agility.ranged.convergence]
-name = "Air Draw"
-description = "Drawing a bow in the air slows your fall, an arrow loosed in the air from at least half a draw flies fully drawn, and your first arrow hit while airborne refills Skyrunner's charges, once per airtime."
-lore1 = "Slowed fall per airtime"
-
-[mutated.signature.agility.kinetics.convergence]
+[mutated.signature.kinetics.agility.first]
 name = "Momentum Bank"
 description = "Run speed you carry into a mace dive is banked: Comet's shockwave grows with it, up to 50% stronger, and you land keeping that speed."
 lore1 = "Most shockwave bonus"
 lore2 = "Speed kept after landing"
 
-[mutated.signature.kinetics.agility.convergence]
-name = "Momentum Bank"
-description = "Run speed you carry into a mace dive is banked: Comet's shockwave grows with it, up to 50% stronger, and you land keeping that speed."
-lore1 = "Most shockwave bonus"
-lore2 = "Speed kept after landing"
-
-[mutated.signature.rift.chronos.convergence]
-name = "Recall the Blink"
-description = "Within 3 to 5 s of a pearl, chorus fruit or blink, sneak and swap hands with a clock to go back to where you left, with at least the health you had there. Never into a place you cannot enter."
-lore1 = "Time to go back"
-
-[mutated.signature.rift.stealth.convergence]
-name = "Void Step"
-description = "Soon after a blink, right-click a creature that cannot see you with an empty hand to Shadow Step behind it without a Smoke Pellet, at your Shadow Step's range and cooldown. While no mob hunts you, Phase Step blinks leave no particles or sound."
-lore1 = "Time after a blink"
-
-[mutated.signature.rift.herbalism.convergence]
+[mutated.signature.rift.herbalism.first]
 name = "Chorus Orchard"
 description = "Each mature crop you harvest grows the chorus flowers near it one step, as forced growth. Chorus fruit sends you to the spot you look at instead of a random one."
 lore1 = "Chorus range"
 lore2 = "Flowers per harvest"
 
-[mutated.signature.rift.discovery.convergence]
+[mutated.signature.rift.discovery.first]
 name = "Waystones"
 description = "Make a structure in your Atlas a waystone: a Rift Anchor without a block, counted against your anchor cap, that you travel to from the anchor menu like any other, for its ender pearl and channel."
 lore1 = "Waystones"
 
-[mutated.signature.chronos.swords.convergence]
+[mutated.signature.chronos.swords.first]
 name = "Echo Strike"
 description = "Every third sword hit strikes again 1 s later as an after-image, which cannot crit or set off other effects."
 lore1 = "Echo damage"
 lore2 = "Sword hits per echo"
 
-[mutated.signature.chronos.ranged.convergence]
-name = "Replayed Shot"
-description = "A fully drawn bow shot fires again 1.5 s later from where it left, on the same path, without using an arrow. The replay sets off no Ranged effects."
-lore1 = "Replay damage"
-
-[mutated.signature.chronos.rift.convergence]
+[mutated.signature.chronos.rift.first]
 name = "Recall the Blink"
 description = "Within 3 to 5 s of a pearl, chorus fruit or blink, sneak and swap hands with a clock to go back to where you left, with at least the health you had there. Never into a place you cannot enter."
 lore1 = "Time to go back"
 
-[mutated.signature.chronos.herbalism.convergence]
+[mutated.signature.chronos.herbalism.first]
 name = "Season Turn"
 description = "Once per in-game day, sneak and swap hands with a clock to age every crop around you one stage. The growth counts as bone meal."
 lore1 = "Field radius"
 
-[mutated.signature.chronos.architect.convergence]
+[mutated.signature.chronos.architect.first]
 name = "Long Undo"
 description = "Sneak and swap hands with a clock to undo your newest chalk fill, stamp, wand face or replace, reaching back tenfold further than Wrecking Hand. Each block still standing returns what it cost. Within 10 minutes, Time Lord's restoration near the spot puts the build back, paid again."
 lore1 = "Undo reach"
 
-[mutated.signature.chronos.brewing.convergence]
+[mutated.signature.chronos.brewing.first]
 name = "Paused Potions"
 description = "Sneak and swap hands with a clock to pause your beneficial potion effects. They come back with the time they had left when you swap again or the pause runs out."
 lore1 = "Longest pause"
 
-[mutated.signature.chronos.taming.convergence]
+[mutated.signature.chronos.taming.first]
 name = "Rewound Companion"
 description = "A pet that would die rewinds 4 s instead, back to where it stood with the health it had. Each pet rewinds at most once per 5 to 10 minutes."
 lore1 = "Rewind"
 lore2 = "Wait per pet"
 
-[mutated.signature.chronos.golemancy.convergence]
+[mutated.signature.chronos.golemancy.first]
 name = "Overclock"
 description = "Sneak and swap hands with a clock near your golems to run them at triple speed, for 60 s of stored chrono bottle time."
 lore1 = "Golem speed"
 lore2 = "Duration"
 lore3 = "Bottle time"
 
-[mutated.signature.pickaxe.excavation.convergence]
-name = "Mixed Face"
-description = "After Earthshaker bores or Landshaper digs, the rest of the 3 by 3 face, stone and soft ground alike, breaks with the right tool from your hotbar; each level reaches one face deeper."
-lore1 = "Face depth"
-lore2 = "Extra blocks per swing"
-
-[mutated.signature.pickaxe.architect.convergence]
+[mutated.signature.pickaxe.architect.first]
 name = "Tunnel Builder"
 description = "While Earthshaker bores a level tunnel, the stone around it becomes your off-hand block, floor first, then walls, then ceiling, with a torch from your inventory every 8 blocks."
 lore1 = "Blocks lined per bore"
 lore2 = "Blocks between torches"
 
-[mutated.signature.excavation.pickaxe.convergence]
+[mutated.signature.excavation.pickaxe.first]
 name = "Mixed Face"
 description = "After Earthshaker bores or Landshaper digs, the rest of the 3 by 3 face, stone and soft ground alike, breaks with the right tool from your hotbar; each level reaches one face deeper."
 lore1 = "Face depth"
 lore2 = "Extra blocks per swing"
 
-[mutated.signature.excavation.architect.convergence]
+[mutated.signature.excavation.architect.first]
 name = "Foundation Pour"
 description = "Left-click with Grading Stakes to dig your chalk guide's line or circle and fill it with your off-hand block as a foundation, one block deeper per level."
 lore1 = "Foundation depth"
 lore2 = "Blocks per pour"
 
-[mutated.signature.herbalism.axes.convergence]
-name = "Forest Keeper"
-description = "Every natural tree Timberfall fells replants itself from a sapling you carry, and the saplings around it grow one stage."
-lore1 = "Saplings grown per tree"
-lore2 = "Sapling search radius"
-
-[mutated.signature.herbalism.chronos.convergence]
-name = "Season Turn"
-description = "Once per in-game day, sneak and swap hands with a clock to age every crop around you one stage. The growth counts as bone meal."
-lore1 = "Field radius"
-
-[mutated.signature.herbalism.taming.convergence]
+[mutated.signature.herbalism.taming.first]
 name = "Shepherd's Field"
 description = "Harvesting a crop that grew on its own feeds your pets and the animals you fed inside Wildgrowth's reach, one of your own produce each: they heal and graze in place without trampling, and never breed from it."
 lore1 = "Animals fed per harvest"
 lore2 = "Healing per feed"
 lore3 = "Grazing time"
 
-[mutated.signature.herbalism.seaborne.convergence]
-name = "Kelp Garden"
-description = "While you swim, the kelp, sea pickles and coral fans around you grow as Wildgrowth grows crops, and your Tide Shrines near you count as fields. A hoe on kelp or sea pickles harvests the sea bed around it, leaving each root to grow back."
-lore1 = "Growth radius"
-lore2 = "Spots tried per second"
-lore3 = "Harvest radius"
-
-[mutated.signature.herbalism.rift.convergence]
+[mutated.signature.herbalism.rift.first]
 name = "Rift Harvest"
 description = "The produce of each Harvest Moon sweep goes into the containers beside your chosen Rift Anchor, or your ender chest without one; seeds stay with you. Sneak and right-click one of your anchors with a hoe to choose it."
 lore1 = "Stacks per sweep"
 
-[mutated.signature.architect.axes.convergence]
-name = "Timber Frame"
-description = "Logs felled by Timberfall drop stripped; from level 2 your felled-logs choice cuts them into 4 planks each instead."
-lore1 = "Logs shaped per tree"
-lore2 = "Planks per log"
-
-[mutated.signature.architect.chronos.convergence]
-name = "Long Undo"
-description = "Sneak and swap hands with a clock to undo your newest chalk fill, stamp, wand face or replace, reaching back tenfold further than Wrecking Hand. Each block still standing returns what it cost. Within 10 minutes, Time Lord's restoration near the spot puts the build back, paid again."
-lore1 = "Undo reach"
-
-[mutated.signature.architect.pickaxe.convergence]
-name = "Tunnel Builder"
-description = "While Earthshaker bores a level tunnel, the stone around it becomes your off-hand block, floor first, then walls, then ceiling, with a torch from your inventory every 8 blocks."
-lore1 = "Blocks lined per bore"
-lore2 = "Blocks between torches"
-
-[mutated.signature.architect.excavation.convergence]
-name = "Foundation Pour"
-description = "Left-click with Grading Stakes to dig your chalk guide's line or circle and fill it with your off-hand block as a foundation, one block deeper per level."
-lore1 = "Foundation depth"
-lore2 = "Blocks per pour"
-
-[mutated.signature.architect.crafting.convergence]
+[mutated.signature.architect.crafting.first]
 name = "Cutting on the Fly"
 description = "When a chalk fill or template build runs short of stairs, slabs, walls or other shapes, more are cut from the base blocks you carry at the stonecutter's or table's yield."
 lore1 = "Pieces cut per build"
 lore2 = "Base blocks from carried containers"
 
-[mutated.signature.architect.golemancy.convergence]
-name = "Builder Golem"
-description = "Preview a template stamp, then right-click one of your golems with the template: it builds the stamp from your nearest Deposit Node while you stay within 32 blocks."
-lore1 = "Blocks per order"
-lore2 = "Blocks per second"
-
-[mutated.signature.crafting.architect.convergence]
+[mutated.signature.crafting.architect.first]
 name = "Prefab Crate"
 description = "A Mason's Template and a chest craft into a crate holding every block the copy needs. Right-click a spot to see the build, left-click to turn it, and right-click again to unfold it there."
 lore1 = "Blocks per crate"
 lore2 = "Blocks unfolded per tick"
 
-[mutated.signature.crafting.enchanting.convergence]
+[mutated.signature.enchanting.crafting.first]
 name = "Runed Reforge"
 description = "With a Runed Book in your main hand and Masterwork gear in your off hand, right-click to press its Masterwork bonus into the book; right-click with the full book and gear that has no bonus to set it there. One bonus per item."
 lore1 = "Bonus kept"
 lore2 = "Edge from level"
 
-[mutated.signature.enchanting.discovery.convergence]
-name = "Lorekeeper"
-description = "The first time a structure chest's loot rolls as you open it, the enchantments on one enchanted book from the roll rise one level each, never past the vanilla maximum."
-lore1 = "Enchantments raised"
-
-[mutated.signature.enchanting.crafting.convergence]
-name = "Runed Reforge"
-description = "With a Runed Book in your main hand and Masterwork gear in your off hand, right-click to press its Masterwork bonus into the book; right-click with the full book and gear that has no bonus to set it there. One bonus per item."
-lore1 = "Bonus kept"
-lore2 = "Edge from level"
-
-[mutated.signature.brewing.chronos.convergence]
-name = "Paused Potions"
-description = "Sneak and swap hands with a clock to pause your beneficial potion effects. They come back with the time they had left when you swap again or the pause runs out."
-lore1 = "Longest pause"
-
-[mutated.signature.brewing.nether.convergence]
+[mutated.signature.brewing.nether.first]
 name = "Soulfire Distillery"
 description = "Your brewing stands over soul fire or lava brew Strength, Fire Resistance, Speed and Regeneration one level higher, up to III, for two thirds of the duration."
 lore1 = "Potions raised per brew"
 lore2 = "Duration kept"
 
-[mutated.signature.discovery.enchanting.convergence]
+[mutated.signature.discovery.enchanting.first]
 name = "Lorekeeper"
 description = "The first time a structure chest's loot rolls as you open it, the enchantments on one enchanted book from the roll rise one level each, never past the vanilla maximum."
 lore1 = "Enchantments raised"
 
-[mutated.signature.discovery.rift.convergence]
-name = "Waystones"
-description = "Make a structure in your Atlas a waystone: a Rift Anchor without a block, counted against your anchor cap, that you travel to from the anchor menu like any other, for its ender pearl and channel."
-lore1 = "Waystones"
-
-[mutated.signature.taming.blocking.convergence]
-name = "Shieldbearer's Pack"
-description = "Your own pets behind your raised shield or your Planted Bulwark take no projectile damage and slowly heal."
-lore1 = "Cover depth"
-lore2 = "Pet healing per second"
-
-[mutated.signature.taming.hunter.convergence]
-name = "Pack Hunt"
-description = "Your pets take up your blood trail or your Tracker's Compass species on their own, never past 32 blocks from you, and their bites on that quarry build and use your Apex Predator ramp."
-lore1 = "Hunt range"
-lore2 = "Pets per hunt"
-lore3 = "Pet damage per ramp stack"
-
-[mutated.signature.taming.chronos.convergence]
-name = "Rewound Companion"
-description = "A pet that would die rewinds 4 s instead, back to where it stood with the health it had. Each pet rewinds at most once per 5 to 10 minutes."
-lore1 = "Rewind"
-lore2 = "Wait per pet"
-
-[mutated.signature.taming.herbalism.convergence]
-name = "Shepherd's Field"
-description = "Harvesting a crop that grew on its own feeds your pets and the animals you fed inside Wildgrowth's reach, one of your own produce each: they heal and graze in place without trampling, and never breed from it."
-lore1 = "Animals fed per harvest"
-lore2 = "Healing per feed"
-lore3 = "Grazing time"
-
-[mutated.signature.taming.golemancy.convergence]
+[mutated.signature.taming.golemancy.first]
 name = "Pack of Iron"
 description = "Your golems count as pets: Alpha's buffs reach them inside its aura, they share your hits with Blood Bond, and the Beastmaster's Whistle sends them at a target or calls them back."
 lore1 = "Golem damage and health"
 lore2 = "Hits shared with golems"
 lore3 = "Whistle reach"
 
-[mutated.signature.golemancy.tragoul.convergence]
+[mutated.signature.golemancy.tragoul.first]
 name = "Bone Legion"
 description = "Hand a golem core to one of your skeletal servants and it works as a bone golem. Its lifetime only runs while it is idle; then it crumbles and drops the core. Legionnaires still count toward your servant cap."
 lore1 = "Legionnaires"
 lore2 = "Idle lifetime"
 
-[mutated.signature.golemancy.chronos.convergence]
-name = "Overclock"
-description = "Sneak and swap hands with a clock near your golems to run them at triple speed, for 60 s of stored chrono bottle time."
-lore1 = "Golem speed"
-lore2 = "Duration"
-lore3 = "Bottle time"
-
-[mutated.signature.golemancy.architect.convergence]
+[mutated.signature.golemancy.architect.first]
 name = "Builder Golem"
 description = "Preview a template stamp, then right-click one of your golems with the template: it builds the stamp from your nearest Deposit Node while you stay within 32 blocks."
 lore1 = "Blocks per order"
 lore2 = "Blocks per second"
 
-[mutated.signature.golemancy.taming.convergence]
+[mutated.signature.golemancy.taming.first]
 name = "Kennel Core"
 description = "Your Rancher golems become keepers: each round they heal your pets and the animals you fed or bred around their home and lead strays back."
 lore1 = "Keeper reach"
@@ -8711,891 +8183,25 @@ lore2 = "Healing per round"
 lore3 = "Animals per round"
 lore4 = "Round time"
 
-[mutated.signature.seaborne.herbalism.convergence]
+[mutated.signature.seaborne.herbalism.first]
 name = "Kelp Garden"
 description = "While you swim, the kelp, sea pickles and coral fans around you grow as Wildgrowth grows crops, and your Tide Shrines near you count as fields. A hoe on kelp or sea pickles harvests the sea bed around it, leaving each root to grow back."
 lore1 = "Growth radius"
 lore2 = "Spots tried per second"
 lore3 = "Harvest radius"
 
-[mutated.signature.seaborne.nether.convergence]
-name = "Steam Walker"
-description = "Step onto lava while wet and it cools under your feet for a moment, then melts back. Water buckets work in the Nether for you; the water stays still and evaporates after 30 s."
-lore1 = "Steam walk"
-lore2 = "Path width"
-lore3 = "Water pools at once"
-
-[mutated.signature.nether.tragoul.convergence]
-name = "Wither Blood"
-description = "Every kill spreads Wither I to the hostiles around the corpse, and a wither skeleton kill fills your blood reservoir."
-lore1 = "Spread radius"
-lore2 = "Most hostiles withered"
-lore3 = "Blood from a wither skeleton"
-
-[mutated.signature.nether.brewing.graft]
+[mutated.signature.nether.brewing.first]
 name = "Brimstone Flask"
 description = "Your thrown splash potions leave a ring of harmless soul fire for 4 s that gives their effects once more to everything that steps in. One ring at a time."
 lore1 = "Ring radius"
 lore2 = "Second dose duration"
 
-[mutated.signature.nether.seaborne.convergence]
+[mutated.signature.nether.seaborne.first]
 name = "Steam Walker"
 description = "Step onto lava while wet and it cools under your feet for a moment, then melts back. Water buckets work in the Nether for you; the water stays still and evaporates after 30 s."
 lore1 = "Steam walk"
 lore2 = "Path width"
 lore3 = "Water pools at once"
-
-[mutated.override.swords.unarmed]
-convergence = "When you land a sword critical hit while you landed a bare-hand hit in the last 4 s: the target bleeds for 4 s. Also, the target is knocked back and weakened for 3 s. 45 s cooldown."
-
-[mutated.override.swords.ranged]
-convergence = "When you land a sword critical hit while you loosed a fully drawn shot in the last 4 s: the target bleeds for 4 s. Also, a spectral arrow fires at the target. 45 s cooldown."
-
-[mutated.override.swords.blocking]
-convergence = "When you land a sword critical hit while you blocked a hit with your shield in the last 4 s: the target bleeds for 4 s. Also, the target is staggered and cannot block for 2 s. 45 s cooldown."
-
-[mutated.override.swords.hunter]
-echo = "When you kill a natural mob, the nearest other hostile within 6 blocks bleeds for 4 s."
-
-[mutated.override.swords.agility]
-convergence = "When you land a sword critical hit while you ended a sprint of 3 s or more in the last 4 s: the target bleeds for 4 s. Also, you dash 3 blocks where you look. 45 s cooldown."
-
-[mutated.override.swords.herbalism]
-echo = "When you harvest a mature crop, grass, leaves and mature crops in a 3-block arc are cut and collected."
-
-[mutated.override.swords.taming]
-echo = "When your pet lands a hit, the target bleeds for 4 s."
-
-[mutated.override.swords.golemancy]
-echo = "When a golem you own finishes a task, grass, leaves and crops in a 3-block arc are cut and collected."
-
-[mutated.override.axes.unarmed]
-convergence = "When you land a fully charged axe hit while you landed a bare-hand hit in the last 4 s: the target's armor is cut by 15% for 6 s. Also, the target is knocked back and weakened for 3 s. 45 s cooldown."
-
-[mutated.override.axes.ranged]
-convergence = "When you land a fully charged axe hit while you loosed a fully drawn shot in the last 4 s: the target's armor is cut by 15% for 6 s. Also, a spectral arrow fires at the target. 45 s cooldown."
-
-[mutated.override.axes.blocking]
-convergence = "When you land a fully charged axe hit while you blocked a hit with your shield in the last 4 s: the target's armor is cut by 15% for 6 s. Also, the target is staggered and cannot block for 2 s. 45 s cooldown."
-
-[mutated.override.axes.hunter]
-echo = "When you kill a natural mob, the nearest other hostile within 6 blocks has its armor cut by 15% for 6 s."
-
-[mutated.override.axes.taming]
-echo = "When your pet lands a hit, the target's armor is cut by 15% for 6 s."
-
-[mutated.override.axes.golemancy]
-echo = "When a golem you own finishes a task, the next tree you fell drops stripped logs or planks and replants itself."
-
-[mutated.override.unarmed.ranged]
-convergence = "When you land a third bare-hand hit in a row while you loosed a fully drawn shot in the last 4 s: the target is knocked back and weakened for 3 s. Also, a spectral arrow fires at the target. 45 s cooldown."
-
-[mutated.override.unarmed.stealth]
-convergence = "When you land a third bare-hand hit in a row while you were sneaking unseen in the last 4 s: the target is knocked back and weakened for 3 s. Also, mobs within 8 blocks lose track of you for 3 s. 45 s cooldown."
-
-[mutated.override.unarmed.hunter]
-echo = "When you kill a natural mob, the nearest other hostile within 6 blocks is knocked back and weakened for 3 s."
-
-[mutated.override.unarmed.crafting]
-attunement = "While your hands are empty and you are in combat, every 20 s you gain 6 durability on your most damaged armor piece."
-
-[mutated.override.unarmed.taming]
-echo = "When your pet lands a hit, the target is knocked back and weakened for 3 s."
-
-[mutated.override.unarmed.golemancy]
-echo = "When a golem you own finishes a task, sneaking still for 3 s within 30 s gives absorption hearts."
-
-[mutated.override.ranged.unarmed]
-convergence = "When you hit with a projectile from 15 or more blocks while you landed a bare-hand hit in the last 4 s: a spectral arrow fires at the target. Also, the target is knocked back and weakened for 3 s. 45 s cooldown."
-
-[mutated.override.ranged.hunter]
-echo = "When you kill a natural mob, a spectral arrow fires at the nearest other hostile within 6 blocks."
-
-[mutated.override.ranged.taming]
-echo = "When your pet lands a hit, a spectral arrow fires at the target."
-
-[mutated.override.ranged.golemancy]
-echo = "When a golem you own finishes a task, drops within 8 blocks fly to you."
-
-[mutated.override.blocking.ranged]
-convergence = "When you block a hit with your shield while you loosed a fully drawn shot in the last 4 s: the target is staggered and cannot block for 2 s. Also, a spectral arrow fires at the target. 45 s cooldown."
-
-[mutated.override.blocking.stealth]
-convergence = "When you block a hit with your shield while you were sneaking unseen in the last 4 s: the target is staggered and cannot block for 2 s. Also, mobs within 8 blocks lose track of you for 3 s. 45 s cooldown."
-
-[mutated.override.blocking.hunter]
-echo = "When you kill a natural mob, the nearest other hostile within 6 blocks is staggered and cannot block for 2 s."
-
-[mutated.override.blocking.agility]
-convergence = "When you block a hit with your shield while you ended a sprint of 3 s or more in the last 4 s: the target is staggered and cannot block for 2 s. Also, you dash 3 blocks where you look. 45 s cooldown."
-
-[mutated.override.blocking.brewing]
-graft = "When you block a hit with your shield, the first potion in your hotbar splashes on the target, using a quarter bottle."
-convergence = "When you block a hit with your shield while a potion you drank is active: the target is staggered and cannot block for 2 s. Also, the first potion in your hotbar splashes on the target, using a quarter bottle. 45 s cooldown."
-
-[mutated.override.blocking.taming]
-echo = "When your pet lands a hit, the target is staggered and cannot block for 2 s."
-
-[mutated.override.blocking.golemancy]
-echo = "When a golem you own finishes a task, the next hit you take within 10 s is halved."
-
-[mutated.override.stealth.ranged]
-convergence = "When you strike a target that is not looking at you while you loosed a fully drawn shot in the last 4 s: mobs within 8 blocks lose track of you for 3 s. Also, a spectral arrow fires at the target. 45 s cooldown."
-
-[mutated.override.stealth.blocking]
-convergence = "When you strike a target that is not looking at you while you blocked a hit with your shield in the last 4 s: mobs within 8 blocks lose track of you for 3 s. Also, the target is staggered and cannot block for 2 s. 45 s cooldown."
-
-[mutated.override.stealth.taming]
-echo = "When your pet lands a hit, mobs within 8 blocks lose track of you for 3 s."
-
-[mutated.override.stealth.golemancy]
-echo = "When a golem you own finishes a task, your steps and block sounds are silent and mobs ignore you for 5 s."
-
-[mutated.override.hunter.swords]
-graft = "When you kill a natural mob, the nearest other hostile within 6 blocks bleeds for 4 s."
-convergence = "When you kill a natural mob while you hit an enemy with a sword in the last 4 s: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, the nearest other hostile within 6 blocks bleeds for 4 s. 45 s cooldown."
-
-[mutated.override.hunter.axes]
-graft = "When you kill a natural mob, the nearest other hostile within 6 blocks has its armor cut by 15% for 6 s."
-convergence = "When you kill a natural mob while you chopped wood or hit with an axe in the last 4 s: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, the nearest other hostile within 6 blocks has its armor cut by 15% for 6 s. 45 s cooldown."
-
-[mutated.override.hunter.unarmed]
-graft = "When you kill a natural mob, the nearest other hostile within 6 blocks is knocked back and weakened for 3 s."
-convergence = "When you kill a natural mob while your hands are empty and you are in combat: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, the nearest other hostile within 6 blocks is knocked back and weakened for 3 s. 45 s cooldown."
-
-[mutated.override.hunter.ranged]
-graft = "When you kill a natural mob, a spectral arrow fires at the nearest other hostile within 6 blocks."
-
-[mutated.override.hunter.blocking]
-graft = "When you kill a natural mob, the nearest other hostile within 6 blocks is staggered and cannot block for 2 s."
-convergence = "When you kill a natural mob while your shield is raised: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, the nearest other hostile within 6 blocks is staggered and cannot block for 2 s. 45 s cooldown."
-
-[mutated.override.hunter.stealth]
-convergence = "When you kill a natural mob while you are sneaking and no mob targets you: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, mobs within 8 blocks lose track of you for 3 s. 45 s cooldown."
-
-[mutated.override.hunter.tragoul]
-graft = "When you kill a natural mob, you drain 1 heart from the nearest other hostile within 6 blocks."
-convergence = "When you kill a natural mob while you are at 3 hearts or less: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, you drain 1 heart from the nearest other hostile within 6 blocks. 45 s cooldown."
-
-[mutated.override.hunter.agility]
-convergence = "When you kill a natural mob while you have sprinted for 3 s without stopping: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, you dash 3 blocks where you look. 45 s cooldown."
-
-[mutated.override.hunter.kinetics]
-graft = "When you kill a natural mob, the nearest other hostile within 6 blocks is launched upward."
-convergence = "When you kill a natural mob while you are airborne: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, the nearest other hostile within 6 blocks is launched upward. 45 s cooldown."
-
-[mutated.override.hunter.rift]
-graft = "When you kill a natural mob, the nearest other hostile within 6 blocks is blinked 4 blocks away from you."
-convergence = "When you kill a natural mob while you teleported in the last 5 s: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, the nearest other hostile within 6 blocks is blinked 4 blocks away from you. 45 s cooldown."
-
-[mutated.override.hunter.chronos]
-graft = "When you kill a natural mob, the nearest other hostile within 6 blocks is slowed for 2 s."
-convergence = "When you kill a natural mob while a clock is in your off hand: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, the nearest other hostile within 6 blocks is slowed for 2 s. 45 s cooldown."
-
-[mutated.override.hunter.pickaxe]
-graft = "When you kill a natural mob, the nearest other hostile within 6 blocks is stunned by a burst of rock for 1 s."
-convergence = "When you kill a natural mob while you mined a block in the last 4 s: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, the nearest other hostile within 6 blocks is stunned by a burst of rock for 1 s. 45 s cooldown."
-
-[mutated.override.hunter.excavation]
-graft = "When you kill a natural mob, the ground under the nearest other hostile within 6 blocks turns to mud, slowing it for 3 s."
-convergence = "When you kill a natural mob while you dug a soft block in the last 4 s: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, the ground under the nearest other hostile within 6 blocks turns to mud, slowing it for 3 s. 45 s cooldown."
-
-[mutated.override.hunter.herbalism]
-graft = "When you kill a natural mob, the nearest other hostile within 6 blocks is rooted by vines for 2 s."
-convergence = "When you kill a natural mob while you stand in crops, grass or flowers: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, the nearest other hostile within 6 blocks is rooted by vines for 2 s. 45 s cooldown."
-
-[mutated.override.hunter.architect]
-graft = "When you kill a natural mob, a temporary 2-high wall rises between you and the nearest other hostile within 6 blocks."
-convergence = "When you kill a natural mob while you placed a block in the last 4 s: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, a temporary 2-high wall rises between you and the nearest other hostile within 6 blocks. 45 s cooldown."
-
-[mutated.override.hunter.crafting]
-convergence = "When you kill a natural mob while you crafted something in the last 10 s: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, your next hit within 5 s ignores 20% of the target's armor. 45 s cooldown."
-
-[mutated.override.hunter.enchanting]
-graft = "When you kill a natural mob, the nearest other hostile within 6 blocks glows, and a natural mob killed within 5 s drops half again as much XP."
-convergence = "When you kill a natural mob while you carry 20 or more vanilla XP levels: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, the nearest other hostile within 6 blocks glows, and a natural mob killed within 5 s drops half again as much XP. 45 s cooldown."
-
-[mutated.override.hunter.brewing]
-graft = "When you kill a natural mob, the potion in your Bandolier or off hand splashes on the nearest other hostile within 6 blocks, using a quarter bottle."
-convergence = "When you kill a natural mob while a potion you drank is active: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, the potion in your Bandolier or off hand splashes on the nearest other hostile within 6 blocks, using a quarter bottle. 45 s cooldown."
-
-[mutated.override.hunter.discovery]
-graft = "When you kill a natural mob, the nearest other hostile within 6 blocks has its stats revealed, and your next hit on it deals 20% more."
-convergence = "When you kill a natural mob while you are in a chunk you had never entered: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, the nearest other hostile within 6 blocks has its stats revealed, and your next hit on it deals 20% more. 45 s cooldown."
-
-[mutated.override.hunter.taming]
-graft = "When you kill a natural mob, your nearest pet leaps at the nearest other hostile within 6 blocks."
-echo = "When your pet lands a hit, the target is marked and takes 15% more damage from you for 6 s."
-
-[mutated.override.hunter.golemancy]
-graft = "When you kill a natural mob, your nearest golem turns on the nearest other hostile within 6 blocks."
-echo = "When a golem you own finishes a task, animals and mobs within 16 blocks glow for you for 5 s."
-convergence = "When you kill a natural mob while a golem of yours is working within 16 blocks: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, your nearest golem turns on the nearest other hostile within 6 blocks. 45 s cooldown."
-
-[mutated.override.hunter.seaborne]
-graft = "When you kill a natural mob, a water burst pushes the nearest other hostile within 6 blocks back and puts out fire."
-convergence = "When you kill a natural mob while you are wet: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, a water burst pushes the nearest other hostile within 6 blocks back and puts out fire. 45 s cooldown."
-
-[mutated.override.hunter.nether]
-graft = "When you kill a natural mob, the nearest other hostile within 6 blocks burns for 4 s."
-convergence = "When you kill a natural mob while you are in the Nether or burning: the nearest other hostile within 6 blocks is marked and takes 15% more damage from you for 6 s. Also, the nearest other hostile within 6 blocks burns for 4 s. 45 s cooldown."
-
-[mutated.override.tragoul.stealth]
-convergence = "When you lose 2 or more hearts in one hit while you were sneaking unseen in the last 4 s: you drain 1 heart from the target. Also, mobs within 8 blocks lose track of you for 3 s. 45 s cooldown."
-
-[mutated.override.tragoul.hunter]
-echo = "When you kill a natural mob, you drain 1 heart from the nearest other hostile within 6 blocks."
-
-[mutated.override.tragoul.taming]
-echo = "When your pet lands a hit, you drain 1 heart from the target."
-
-[mutated.override.tragoul.golemancy]
-echo = "When a golem you own finishes a task, 1 point of hunger becomes half a heart."
-
-[mutated.override.agility.blocking]
-convergence = "When you sprint-jump while you blocked a hit with your shield in the last 4 s: you dash 3 blocks where you look if a hostile is within 6 blocks; otherwise you gain speed II for 4 s. Also, the target is staggered and cannot block for 2 s if a hostile is within 6 blocks; otherwise the next hit you take within 10 s is halved. 45 s cooldown."
-
-[mutated.override.agility.stealth]
-convergence = "When you sprint-jump while you were sneaking unseen in the last 4 s: you dash 3 blocks where you look if a hostile is within 6 blocks; otherwise you gain speed II for 4 s. Also, mobs within 8 blocks lose track of you for 3 s if a hostile is within 6 blocks; otherwise your steps and block sounds are silent and mobs ignore you for 5 s. 45 s cooldown."
-
-[mutated.override.agility.excavation]
-graft = "When you sprint-jump, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-convergence = "When you sprint-jump while you dug a soft block in the last 4 s: you dash 3 blocks where you look if a hostile is within 6 blocks; otherwise you gain speed II for 4 s. Also, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops. 45 s cooldown."
-
-[mutated.override.agility.taming]
-echo = "When your pet lands a hit, you dash 3 blocks where you look."
-
-[mutated.override.agility.golemancy]
-graft = "When you sprint-jump, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block."
-echo = "When a golem you own finishes a task, you gain speed II for 4 s."
-convergence = "When you sprint-jump while a golem of yours is working within 16 blocks: you dash 3 blocks where you look if a hostile is within 6 blocks; otherwise you gain speed II for 4 s. Also, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block. 45 s cooldown."
-
-[mutated.override.kinetics.hunter]
-echo = "When you kill a natural mob, the nearest other hostile within 6 blocks is launched upward."
-
-[mutated.override.kinetics.excavation]
-graft = "When you land from a fall of 4 or more blocks, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-convergence = "When you land from a fall of 4 or more blocks while you dug a soft block in the last 4 s: the target is launched upward if a hostile is within 6 blocks; otherwise your next jump within 5 s is 3 blocks high. Also, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops. 45 s cooldown."
-
-[mutated.override.kinetics.taming]
-echo = "When your pet lands a hit, the target is launched upward."
-
-[mutated.override.kinetics.golemancy]
-graft = "When you land from a fall of 4 or more blocks, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block."
-echo = "When a golem you own finishes a task, your next jump within 5 s is 3 blocks high."
-convergence = "When you land from a fall of 4 or more blocks while a golem of yours is working within 16 blocks: the target is launched upward if a hostile is within 6 blocks; otherwise your next jump within 5 s is 3 blocks high. Also, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block. 45 s cooldown."
-
-[mutated.override.rift.hunter]
-echo = "When you kill a natural mob, the nearest other hostile within 6 blocks is blinked 4 blocks away from you."
-
-[mutated.override.rift.excavation]
-graft = "When you teleport by pearl, blink or chorus fruit, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-convergence = "When you teleport by pearl, blink or chorus fruit while you dug a soft block in the last 4 s: the target is blinked 4 blocks away from you if a hostile is within 6 blocks; otherwise drops within 6 blocks go to your ender chest. Also, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops. 45 s cooldown."
-
-[mutated.override.rift.taming]
-echo = "When your pet lands a hit, the target is blinked 4 blocks away from you."
-
-[mutated.override.rift.golemancy]
-graft = "When you teleport by pearl, blink or chorus fruit, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block."
-echo = "When a golem you own finishes a task, drops within 6 blocks go to your ender chest."
-convergence = "When you teleport by pearl, blink or chorus fruit while a golem of yours is working within 16 blocks: the target is blinked 4 blocks away from you if a hostile is within 6 blocks; otherwise drops within 6 blocks go to your ender chest. Also, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block. 45 s cooldown."
-
-[mutated.override.chronos.axes]
-convergence = "When you sneak and swap hands while carrying a clock, if you chopped wood or hit with an axe in the last 4 s: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, the target's armor is cut by 15% for 6 s if a hostile is within 6 blocks; otherwise the next tree you fell drops stripped logs or planks and replants itself. 45 s cooldown."
-
-[mutated.override.chronos.unarmed]
-convergence = "When you sneak and swap hands while carrying a clock, if you landed a bare-hand hit in the last 4 s: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, the target is knocked back and weakened for 3 s if a hostile is within 6 blocks; otherwise sneaking still for 3 s within 30 s gives absorption hearts. 45 s cooldown."
-
-[mutated.override.chronos.blocking]
-convergence = "When you sneak and swap hands while carrying a clock, if you blocked a hit with your shield in the last 4 s: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, the target is staggered and cannot block for 2 s if a hostile is within 6 blocks; otherwise the next hit you take within 10 s is halved. 45 s cooldown."
-
-[mutated.override.chronos.stealth]
-convergence = "When you sneak and swap hands while carrying a clock, if you are sneaking and no mob targets you: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, mobs within 8 blocks lose track of you for 3 s if a hostile is within 6 blocks; otherwise your steps and block sounds are silent and mobs ignore you for 5 s. 45 s cooldown."
-
-[mutated.override.chronos.hunter]
-echo = "When you kill a natural mob, the nearest other hostile within 6 blocks is slowed for 2 s."
-convergence = "When you sneak and swap hands while carrying a clock, if you are below half health: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, the target is marked and takes 15% more damage from you for 6 s if a hostile is within 6 blocks; otherwise animals and mobs within 16 blocks glow for you for 5 s. 45 s cooldown."
-
-[mutated.override.chronos.tragoul]
-convergence = "When you sneak and swap hands while carrying a clock, if you are at 3 hearts or less: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, you drain 1 heart from the target if a hostile is within 6 blocks; otherwise 1 point of hunger becomes half a heart. 45 s cooldown."
-
-[mutated.override.chronos.agility]
-convergence = "When you sneak and swap hands while carrying a clock, if you ended a sprint of 3 s or more in the last 4 s: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, you dash 3 blocks where you look if a hostile is within 6 blocks; otherwise you gain speed II for 4 s. 45 s cooldown."
-
-[mutated.override.chronos.kinetics]
-convergence = "When you sneak and swap hands while carrying a clock, if you are airborne: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, the target is launched upward if a hostile is within 6 blocks; otherwise your next jump within 5 s is 3 blocks high. 45 s cooldown."
-
-[mutated.override.chronos.pickaxe]
-convergence = "When you sneak and swap hands while carrying a clock, if you mined a block in the last 4 s: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, the target is stunned by a burst of rock for 1 s if a hostile is within 6 blocks; otherwise ores within 6 blocks glow for you for 5 s. 45 s cooldown."
-
-[mutated.override.chronos.excavation]
-graft = "When you sneak and swap hands while carrying a clock, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-convergence = "When you sneak and swap hands while carrying a clock, if you dug a soft block in the last 4 s: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops. 45 s cooldown."
-
-[mutated.override.chronos.crafting]
-convergence = "When you sneak and swap hands while carrying a clock, if you crafted something in the last 10 s: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, your next hit within 5 s ignores 20% of the target's armor if a hostile is within 6 blocks; otherwise the tool in your hand gets Efficiency +1 for 20 s. 45 s cooldown."
-
-[mutated.override.chronos.enchanting]
-convergence = "When you sneak and swap hands while carrying a clock, if you carry 20 or more vanilla XP levels: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, the target glows, and a natural mob killed within 5 s drops half again as much XP if a hostile is within 6 blocks; otherwise your next block break rolls Fortune one level higher. 45 s cooldown."
-
-[mutated.override.chronos.discovery]
-convergence = "When you sneak and swap hands while carrying a clock, if you are in a chunk you had never entered: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, the target's stats are revealed and your next hit on it deals 20% more if a hostile is within 6 blocks; otherwise the nearest chest, spawner or structure within 24 blocks pings for you. 45 s cooldown."
-
-[mutated.override.chronos.taming]
-echo = "When your pet lands a hit, the target is slowed for 2 s."
-
-[mutated.override.chronos.golemancy]
-graft = "When you sneak and swap hands while carrying a clock, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block."
-echo = "When a golem you own finishes a task, crops, furnaces and brewing stands within 4 blocks advance 10 s."
-
-[mutated.override.chronos.seaborne]
-convergence = "When you sneak and swap hands while carrying a clock, if you are wet: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. 45 s cooldown."
-
-[mutated.override.chronos.nether]
-convergence = "When you sneak and swap hands while carrying a clock, if you are in the Nether or burning: the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. Also, the target burns for 4 s if a hostile is within 6 blocks; otherwise the next 3 blocks you break are smelted. 45 s cooldown."
-
-[mutated.override.pickaxe.unarmed]
-convergence = "When you mine an ore while you landed a bare-hand hit in the last 4 s: ores within 6 blocks glow for you for 5 s. Also, sneaking still for 3 s within 30 s gives absorption hearts. 45 s cooldown."
-
-[mutated.override.pickaxe.ranged]
-convergence = "When you mine an ore while you loosed a fully drawn shot in the last 4 s: ores within 6 blocks glow for you for 5 s. Also, drops within 8 blocks fly to you. 45 s cooldown."
-
-[mutated.override.pickaxe.blocking]
-convergence = "When you mine an ore while you blocked a hit with your shield in the last 4 s: ores within 6 blocks glow for you for 5 s. Also, the next hit you take within 10 s is halved. 45 s cooldown."
-
-[mutated.override.pickaxe.hunter]
-echo = "When you kill a natural mob, the nearest other hostile within 6 blocks is stunned by a burst of rock for 1 s."
-
-[mutated.override.pickaxe.agility]
-convergence = "When you mine an ore while you ended a sprint of 3 s or more in the last 4 s: ores within 6 blocks glow for you for 5 s. Also, you gain speed II for 4 s. 45 s cooldown."
-
-[mutated.override.pickaxe.excavation]
-graft = "When you mine an ore, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-
-[mutated.override.pickaxe.taming]
-echo = "When your pet lands a hit, the target is stunned by a burst of rock for 1 s."
-
-[mutated.override.pickaxe.golemancy]
-echo = "When a golem you own finishes a task, ores within 6 blocks glow for you for 5 s."
-
-[mutated.override.excavation.ranged]
-convergence = "When you dig 8 soft blocks within 5 s while you loosed a fully drawn shot in the last 4 s: the 3 by 3 of soft blocks around your last dig breaks and drops. Also, drops within 8 blocks fly to you. 45 s cooldown."
-
-[mutated.override.excavation.blocking]
-convergence = "When you dig 8 soft blocks within 5 s while you blocked a hit with your shield in the last 4 s: the 3 by 3 of soft blocks around your last dig breaks and drops. Also, the next hit you take within 10 s is halved. 45 s cooldown."
-
-[mutated.override.excavation.hunter]
-echo = "When you kill a natural mob, the ground under the nearest other hostile within 6 blocks turns to mud, slowing it for 3 s."
-
-[mutated.override.excavation.agility]
-echo = "When you sprint-jump, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-convergence = "When you dig 8 soft blocks within 5 s while you ended a sprint of 3 s or more in the last 4 s: the 3 by 3 of soft blocks around your last dig breaks and drops. Also, you gain speed II for 4 s. 45 s cooldown."
-
-[mutated.override.excavation.kinetics]
-echo = "When you land from a fall of 4 or more blocks, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-convergence = "When you dig 8 soft blocks within 5 s while you landed from a jump or fall in the last 4 s: the 3 by 3 of soft blocks around your last dig breaks and drops. Also, your next jump within 5 s is 3 blocks high. 45 s cooldown."
-
-[mutated.override.excavation.rift]
-echo = "When you teleport by pearl, blink or chorus fruit, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-
-[mutated.override.excavation.chronos]
-echo = "When you sneak and swap hands while carrying a clock, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-
-[mutated.override.excavation.pickaxe]
-echo = "When you mine an ore, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-
-[mutated.override.excavation.herbalism]
-echo = "When you harvest a mature crop, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-
-[mutated.override.excavation.architect]
-echo = "When you place 8 blocks within 5 s, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-
-[mutated.override.excavation.crafting]
-echo = "When you craft a tool, weapon or armor piece, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-
-[mutated.override.excavation.enchanting]
-echo = "When you enchant an item, or collect 10 vanilla XP at once, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-
-[mutated.override.excavation.brewing]
-echo = "When you drink or throw a potion, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-
-[mutated.override.excavation.discovery]
-echo = "When you discover something new, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-
-[mutated.override.excavation.taming]
-echo = "When your pet lands a hit, the ground under the target turns to mud, slowing it for 3 s."
-
-[mutated.override.excavation.golemancy]
-echo = "When a golem you own finishes a task, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-
-[mutated.override.excavation.seaborne]
-echo = "When you dive into water, or get hit while wet, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-
-[mutated.override.excavation.nether]
-echo = "When you take fire damage, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-
-[mutated.override.herbalism.swords]
-graft = "When you harvest a mature crop, grass, leaves and mature crops in a 3-block arc are cut and collected."
-convergence = "When you harvest a mature crop while you hit an enemy with a sword in the last 4 s: crops and saplings within 4 blocks grow one stage. Also, grass, leaves and mature crops in a 3-block arc are cut and collected. 45 s cooldown."
-
-[mutated.override.herbalism.unarmed]
-barter = "{gesture} to spend 1 point of hunger: crops and saplings within 4 blocks grow one stage."
-
-[mutated.override.herbalism.ranged]
-convergence = "When you harvest a mature crop while you loosed a fully drawn shot in the last 4 s: crops and saplings within 4 blocks grow one stage. Also, drops within 8 blocks fly to you. 45 s cooldown."
-
-[mutated.override.herbalism.blocking]
-convergence = "When you harvest a mature crop while you blocked a hit with your shield in the last 4 s: crops and saplings within 4 blocks grow one stage. Also, the next hit you take within 10 s is halved. 45 s cooldown."
-
-[mutated.override.herbalism.hunter]
-echo = "When you kill a natural mob, the nearest other hostile within 6 blocks is rooted by vines for 2 s."
-barter = "{gesture} to spend 2 points of hunger: crops and saplings within 4 blocks grow one stage."
-
-[mutated.override.herbalism.excavation]
-graft = "When you harvest a mature crop, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-convergence = "When you harvest a mature crop while you dug a soft block in the last 4 s: crops and saplings within 4 blocks grow one stage. Also, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops. 45 s cooldown."
-
-[mutated.override.herbalism.taming]
-echo = "When your pet lands a hit, the target is rooted by vines for 2 s."
-
-[mutated.override.herbalism.golemancy]
-echo = "When a golem you own finishes a task, crops and saplings within 4 blocks grow one stage."
-
-[mutated.override.architect.unarmed]
-convergence = "When you place 8 blocks within 5 s while you landed a bare-hand hit in the last 4 s: for 5 s your placements reach 3 more blocks and snap to your chalk guide. Also, sneaking still for 3 s within 30 s gives absorption hearts. 45 s cooldown."
-
-[mutated.override.architect.ranged]
-convergence = "When you place 8 blocks within 5 s while you loosed a fully drawn shot in the last 4 s: for 5 s your placements reach 3 more blocks and snap to your chalk guide. Also, drops within 8 blocks fly to you. 45 s cooldown."
-
-[mutated.override.architect.blocking]
-convergence = "When you place 8 blocks within 5 s while you blocked a hit with your shield in the last 4 s: for 5 s your placements reach 3 more blocks and snap to your chalk guide. Also, the next hit you take within 10 s is halved. 45 s cooldown."
-
-[mutated.override.architect.hunter]
-echo = "When you kill a natural mob, a temporary 2-high wall rises between you and the nearest other hostile within 6 blocks."
-
-[mutated.override.architect.excavation]
-graft = "When you place 8 blocks within 5 s, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-
-[mutated.override.architect.taming]
-echo = "When your pet lands a hit, a temporary 2-high wall rises between you and the target."
-
-[mutated.override.architect.golemancy]
-graft = "When you place 8 blocks within 5 s, your nearest golem repeats its own last job on the next matching block."
-echo = "When a golem you own finishes a task, for 5 s your placements reach 3 more blocks and snap to your chalk guide."
-
-[mutated.override.crafting.swords]
-barter = "{gesture} to spend 5 durability from your sword: each armor piece you wear repairs 6 durability."
-
-[mutated.override.crafting.axes]
-barter = "{gesture} to spend 5 durability from your axe: each armor piece you wear repairs 6 durability."
-
-[mutated.override.crafting.ranged]
-convergence = "When you craft a tool, weapon or armor piece while you loosed a fully drawn shot in the last 4 s: the tool in your hand gets Efficiency +1 for 20 s. Also, drops within 8 blocks fly to you. 45 s cooldown."
-
-[mutated.override.crafting.blocking]
-convergence = "When you craft a tool, weapon or armor piece while you blocked a hit with your shield in the last 4 s: the tool in your hand gets Efficiency +1 for 20 s. Also, the next hit you take within 10 s is halved. 45 s cooldown."
-
-[mutated.override.crafting.agility]
-convergence = "When you craft a tool, weapon or armor piece while you ended a sprint of 3 s or more in the last 4 s: the tool in your hand gets Efficiency +1 for 20 s. Also, you gain speed II for 4 s. 45 s cooldown."
-
-[mutated.override.crafting.kinetics]
-convergence = "When you craft a tool, weapon or armor piece while you landed from a jump or fall in the last 4 s: the tool in your hand gets Efficiency +1 for 20 s. Also, your next jump within 5 s is 3 blocks high. 45 s cooldown."
-
-[mutated.override.crafting.pickaxe]
-barter = "{gesture} to spend 5 durability from your pickaxe: each armor piece you wear repairs 6 durability."
-
-[mutated.override.crafting.excavation]
-graft = "When you craft a tool, weapon or armor piece, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-convergence = "When you craft a tool, weapon or armor piece while you dug a soft block in the last 4 s: the tool in your hand gets Efficiency +1 for 20 s. Also, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops. 45 s cooldown."
-
-[mutated.override.crafting.taming]
-echo = "When your pet lands a hit, your next hit within 5 s ignores 20% of the target's armor."
-
-[mutated.override.crafting.golemancy]
-graft = "When you craft a tool, weapon or armor piece, your nearest golem repeats its own last job on the next matching block."
-echo = "When a golem you own finishes a task, the tool in your hand gets Efficiency +1 for 20 s."
-convergence = "When you craft a tool, weapon or armor piece while a golem of yours is working within 16 blocks: the tool in your hand gets Efficiency +1 for 20 s. Also, your nearest golem repeats its own last job on the next matching block. 45 s cooldown."
-
-[mutated.override.enchanting.swords]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you hit an enemy with a sword in the last 4 s: your next block break rolls Fortune one level higher. Also, grass, leaves and crops in a 3-block arc are cut and collected. 45 s cooldown."
-
-[mutated.override.enchanting.axes]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you chopped wood or hit with an axe in the last 4 s: your next block break rolls Fortune one level higher. Also, the next tree you fell drops stripped logs or planks and replants itself. 45 s cooldown."
-
-[mutated.override.enchanting.unarmed]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if your hands are empty and you are in combat: your next block break rolls Fortune one level higher. Also, sneaking still for 3 s within 30 s gives absorption hearts. 45 s cooldown."
-
-[mutated.override.enchanting.ranged]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you are at full draw: your next block break rolls Fortune one level higher. Also, drops within 8 blocks fly to you. 45 s cooldown."
-
-[mutated.override.enchanting.blocking]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if your shield is raised: your next block break rolls Fortune one level higher. Also, the next hit you take within 10 s is halved. 45 s cooldown."
-
-[mutated.override.enchanting.stealth]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you are sneaking and no mob targets you: your next block break rolls Fortune one level higher. Also, your steps and block sounds are silent and mobs ignore you for 5 s. 45 s cooldown."
-
-[mutated.override.enchanting.hunter]
-echo = "When you kill a natural mob, the nearest other hostile within 6 blocks glows, and a natural mob killed within 5 s drops half again as much XP."
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you are below half health: your next block break rolls Fortune one level higher. Also, animals and mobs within 16 blocks glow for you for 5 s. 45 s cooldown."
-
-[mutated.override.enchanting.tragoul]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you are at 3 hearts or less: your next block break rolls Fortune one level higher. Also, 1 point of hunger becomes half a heart. 45 s cooldown."
-
-[mutated.override.enchanting.agility]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you have sprinted for 3 s without stopping: your next block break rolls Fortune one level higher. Also, you gain speed II for 4 s. 45 s cooldown."
-
-[mutated.override.enchanting.kinetics]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you are airborne: your next block break rolls Fortune one level higher. Also, your next jump within 5 s is 3 blocks high. 45 s cooldown."
-
-[mutated.override.enchanting.rift]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you teleported in the last 5 s: your next block break rolls Fortune one level higher. Also, drops within 6 blocks go to your ender chest. 45 s cooldown."
-
-[mutated.override.enchanting.chronos]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if a clock is in your off hand: your next block break rolls Fortune one level higher. Also, crops, furnaces and brewing stands within 4 blocks advance 10 s. 45 s cooldown."
-
-[mutated.override.enchanting.pickaxe]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you mined a block in the last 4 s: your next block break rolls Fortune one level higher. Also, ores within 6 blocks glow for you for 5 s. 45 s cooldown."
-
-[mutated.override.enchanting.excavation]
-graft = "When you enchant an item, or collect 10 vanilla XP at once, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you dug a soft block in the last 4 s: your next block break rolls Fortune one level higher. Also, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops. 45 s cooldown."
-
-[mutated.override.enchanting.herbalism]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you stand in crops, grass or flowers: your next block break rolls Fortune one level higher. Also, crops and saplings within 4 blocks grow one stage. 45 s cooldown."
-
-[mutated.override.enchanting.architect]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you placed a block in the last 4 s: your next block break rolls Fortune one level higher. Also, for 5 s your placements reach 3 more blocks and snap to your chalk guide. 45 s cooldown."
-
-[mutated.override.enchanting.brewing]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if a potion you drank is active: your next block break rolls Fortune one level higher. Also, the potion in your Bandolier or off hand applies to you at half duration, using a quarter bottle. 45 s cooldown."
-
-[mutated.override.enchanting.taming]
-echo = "When your pet lands a hit, the target glows, and a natural mob killed within 5 s drops half again as much XP."
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if a pet of yours is fighting: your next block break rolls Fortune one level higher. Also, pets within 8 blocks heal 1 heart and keep pace with you for 5 s. 45 s cooldown."
-
-[mutated.override.enchanting.golemancy]
-graft = "When you enchant an item, or collect 10 vanilla XP at once, your nearest golem repeats its own last job on the next matching block."
-echo = "When a golem you own finishes a task, your next block break rolls Fortune one level higher."
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if a golem of yours is working within 16 blocks: your next block break rolls Fortune one level higher. Also, your nearest golem repeats its own last job on the next matching block. 45 s cooldown."
-
-[mutated.override.enchanting.seaborne]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you are wet: your next block break rolls Fortune one level higher. Also, fire within 4 blocks goes out and farmland within 4 blocks is watered. 45 s cooldown."
-
-[mutated.override.enchanting.nether]
-convergence = "When you enchant an item, or collect 10 vanilla XP at once, if you are in the Nether or burning: your next block break rolls Fortune one level higher. Also, the next 3 blocks you break are smelted. 45 s cooldown."
-
-[mutated.override.brewing.unarmed]
-convergence = "When you drink or throw a potion while you landed a bare-hand hit in the last 4 s: the potion in your Bandolier or off hand applies to you at half duration, using a quarter bottle. Also, sneaking still for 3 s within 30 s gives absorption hearts. 45 s cooldown."
-
-[mutated.override.brewing.ranged]
-convergence = "When you drink or throw a potion while you loosed a fully drawn shot in the last 4 s: the potion in your Bandolier or off hand applies to you at half duration, using a quarter bottle. Also, drops within 8 blocks fly to you. 45 s cooldown."
-
-[mutated.override.brewing.blocking]
-echo = "When you block a hit with your shield, the first potion in your hotbar splashes on the target, using a quarter bottle."
-convergence = "When you drink or throw a potion while you blocked a hit with your shield in the last 4 s: the potion in your Bandolier or off hand applies to you at half duration, using a quarter bottle. Also, the next hit you take within 10 s is halved. 45 s cooldown."
-
-[mutated.override.brewing.hunter]
-echo = "When you kill a natural mob, the potion in your Bandolier or off hand splashes on the nearest other hostile within 6 blocks, using a quarter bottle."
-
-[mutated.override.brewing.excavation]
-graft = "When you drink or throw a potion, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-convergence = "When you drink or throw a potion while you dug a soft block in the last 4 s: the potion in your Bandolier or off hand applies to you at half duration, using a quarter bottle. Also, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops. 45 s cooldown."
-
-[mutated.override.brewing.taming]
-echo = "When your pet lands a hit, the potion in your Bandolier or off hand splashes on the target, using a quarter bottle."
-
-[mutated.override.brewing.golemancy]
-graft = "When you drink or throw a potion, your nearest golem repeats its own last job on the next matching block."
-echo = "When a golem you own finishes a task, the potion in your Bandolier or off hand applies to you at half duration, using a quarter bottle."
-convergence = "When you drink or throw a potion while a golem of yours is working within 16 blocks: the potion in your Bandolier or off hand applies to you at half duration, using a quarter bottle. Also, your nearest golem repeats its own last job on the next matching block. 45 s cooldown."
-
-[mutated.override.discovery.hunter]
-echo = "When you kill a natural mob, the nearest other hostile within 6 blocks has its stats revealed, and your next hit on it deals 20% more."
-
-[mutated.override.discovery.excavation]
-graft = "When you discover something new, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-convergence = "When you discover something new while you dug a soft block in the last 4 s: the nearest chest, spawner or structure within 24 blocks pings for you. Also, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops. 45 s cooldown."
-
-[mutated.override.discovery.taming]
-echo = "When your pet lands a hit, the target's stats are revealed and your next hit on it deals 20% more."
-
-[mutated.override.discovery.golemancy]
-graft = "When you discover something new, your nearest golem repeats its own last job on the next matching block."
-echo = "When a golem you own finishes a task, the nearest chest, spawner or structure within 24 blocks pings for you."
-convergence = "When you discover something new while a golem of yours is working within 16 blocks: the nearest chest, spawner or structure within 24 blocks pings for you. Also, your nearest golem repeats its own last job on the next matching block. 45 s cooldown."
-
-[mutated.override.taming.swords]
-graft = "When your pet lands a hit, the target bleeds for 4 s."
-convergence = "When your pet lands a hit while you hit an enemy with a sword in the last 4 s: your nearest pet leaps at the target. Also, the target bleeds for 4 s. 45 s cooldown."
-
-[mutated.override.taming.axes]
-graft = "When your pet lands a hit, the target's armor is cut by 15% for 6 s."
-convergence = "When your pet lands a hit while you chopped wood or hit with an axe in the last 4 s: your nearest pet leaps at the target. Also, the target's armor is cut by 15% for 6 s. 45 s cooldown."
-
-[mutated.override.taming.unarmed]
-graft = "When your pet lands a hit, the target is knocked back and weakened for 3 s."
-convergence = "When your pet lands a hit while your hands are empty and you are in combat: your nearest pet leaps at the target. Also, the target is knocked back and weakened for 3 s. 45 s cooldown."
-
-[mutated.override.taming.ranged]
-graft = "When your pet lands a hit, a spectral arrow fires at the target."
-convergence = "When your pet lands a hit while you are at full draw: your nearest pet leaps at the target. Also, a spectral arrow fires at the target. 45 s cooldown."
-
-[mutated.override.taming.blocking]
-graft = "When your pet lands a hit, the target is staggered and cannot block for 2 s."
-
-[mutated.override.taming.stealth]
-graft = "When your pet lands a hit, mobs within 8 blocks lose track of you for 3 s."
-convergence = "When your pet lands a hit while you are sneaking and no mob targets you: your nearest pet leaps at the target. Also, mobs within 8 blocks lose track of you for 3 s. 45 s cooldown."
-
-[mutated.override.taming.hunter]
-graft = "When your pet lands a hit, the target is marked and takes 15% more damage from you for 6 s."
-echo = "When you kill a natural mob, your nearest pet leaps at the nearest other hostile within 6 blocks."
-
-[mutated.override.taming.tragoul]
-graft = "When your pet lands a hit, you drain 1 heart from the target."
-convergence = "When your pet lands a hit while you are at 3 hearts or less: your nearest pet leaps at the target. Also, you drain 1 heart from the target. 45 s cooldown."
-
-[mutated.override.taming.agility]
-graft = "When your pet lands a hit, you dash 3 blocks where you look."
-convergence = "When your pet lands a hit while you have sprinted for 3 s without stopping: your nearest pet leaps at the target. Also, you dash 3 blocks where you look. 45 s cooldown."
-
-[mutated.override.taming.kinetics]
-graft = "When your pet lands a hit, the target is launched upward."
-convergence = "When your pet lands a hit while you are airborne: your nearest pet leaps at the target. Also, the target is launched upward. 45 s cooldown."
-
-[mutated.override.taming.rift]
-graft = "When your pet lands a hit, the target is blinked 4 blocks away from you."
-convergence = "When your pet lands a hit while you teleported in the last 5 s: your nearest pet leaps at the target. Also, the target is blinked 4 blocks away from you. 45 s cooldown."
-
-[mutated.override.taming.chronos]
-graft = "When your pet lands a hit, the target is slowed for 2 s."
-
-[mutated.override.taming.pickaxe]
-graft = "When your pet lands a hit, the target is stunned by a burst of rock for 1 s."
-convergence = "When your pet lands a hit while you mined a block in the last 4 s: your nearest pet leaps at the target. Also, the target is stunned by a burst of rock for 1 s. 45 s cooldown."
-
-[mutated.override.taming.excavation]
-graft = "When your pet lands a hit, the ground under the target turns to mud, slowing it for 3 s."
-convergence = "When your pet lands a hit while you dug a soft block in the last 4 s: your nearest pet leaps at the target. Also, the ground under the target turns to mud, slowing it for 3 s. 45 s cooldown."
-
-[mutated.override.taming.herbalism]
-graft = "When your pet lands a hit, the target is rooted by vines for 2 s."
-
-[mutated.override.taming.architect]
-graft = "When your pet lands a hit, a temporary 2-high wall rises between you and the target."
-convergence = "When your pet lands a hit while you placed a block in the last 4 s: your nearest pet leaps at the target. Also, a temporary 2-high wall rises between you and the target. 45 s cooldown."
-
-[mutated.override.taming.crafting]
-graft = "When your pet lands a hit, your next hit within 5 s ignores 20% of the target's armor."
-convergence = "When your pet lands a hit while you crafted something in the last 10 s: your nearest pet leaps at the target. Also, your next hit within 5 s ignores 20% of the target's armor. 45 s cooldown."
-
-[mutated.override.taming.enchanting]
-graft = "When your pet lands a hit, the target glows, and a natural mob killed within 5 s drops half again as much XP."
-convergence = "When your pet lands a hit while you carry 20 or more vanilla XP levels: your nearest pet leaps at the target. Also, the target glows, and a natural mob killed within 5 s drops half again as much XP. 45 s cooldown."
-
-[mutated.override.taming.brewing]
-graft = "When your pet lands a hit, the potion in your Bandolier or off hand splashes on the target, using a quarter bottle."
-convergence = "When your pet lands a hit while a potion you drank is active: your nearest pet leaps at the target. Also, the potion in your Bandolier or off hand splashes on the target, using a quarter bottle. 45 s cooldown."
-
-[mutated.override.taming.discovery]
-graft = "When your pet lands a hit, the target's stats are revealed and your next hit on it deals 20% more."
-convergence = "When your pet lands a hit while you are in a chunk you had never entered: your nearest pet leaps at the target. Also, the target's stats are revealed and your next hit on it deals 20% more. 45 s cooldown."
-
-[mutated.override.taming.golemancy]
-graft = "When your pet lands a hit, your nearest golem turns on the target."
-echo = "When a golem you own finishes a task, pets within 8 blocks heal 1 heart and keep pace with you for 5 s."
-
-[mutated.override.taming.seaborne]
-graft = "When your pet lands a hit, a water burst pushes the target back and puts out fire."
-convergence = "When your pet lands a hit while you are wet: your nearest pet leaps at the target. Also, a water burst pushes the target back and puts out fire. 45 s cooldown."
-
-[mutated.override.taming.nether]
-graft = "When your pet lands a hit, the target burns for 4 s."
-convergence = "When your pet lands a hit while you are in the Nether or burning: your nearest pet leaps at the target. Also, the target burns for 4 s. 45 s cooldown."
-
-[mutated.override.golemancy.swords]
-graft = "When a golem you own finishes a task, grass, leaves and crops in a 3-block arc are cut and collected."
-convergence = "When a golem you own finishes a task while you hit an enemy with a sword in the last 4 s: your nearest golem repeats its own last job on the next matching block. Also, grass, leaves and crops in a 3-block arc are cut and collected. 45 s cooldown."
-
-[mutated.override.golemancy.axes]
-graft = "When a golem you own finishes a task, the next tree you fell drops stripped logs or planks and replants itself."
-convergence = "When a golem you own finishes a task while you chopped wood or hit with an axe in the last 4 s: your nearest golem repeats its own last job on the next matching block. Also, the next tree you fell drops stripped logs or planks and replants itself. 45 s cooldown."
-
-[mutated.override.golemancy.unarmed]
-graft = "When a golem you own finishes a task, sneaking still for 3 s within 30 s gives absorption hearts."
-convergence = "When a golem you own finishes a task while your hands are empty and you are in combat: your nearest golem repeats its own last job on the next matching block. Also, sneaking still for 3 s within 30 s gives absorption hearts. 45 s cooldown."
-
-[mutated.override.golemancy.ranged]
-graft = "When a golem you own finishes a task, drops within 8 blocks fly to you."
-convergence = "When a golem you own finishes a task while you are at full draw: your nearest golem repeats its own last job on the next matching block. Also, drops within 8 blocks fly to you. 45 s cooldown."
-
-[mutated.override.golemancy.blocking]
-graft = "When a golem you own finishes a task, the next hit you take within 10 s is halved."
-convergence = "When a golem you own finishes a task while your shield is raised: your nearest golem repeats its own last job on the next matching block. Also, the next hit you take within 10 s is halved. 45 s cooldown."
-
-[mutated.override.golemancy.stealth]
-graft = "When a golem you own finishes a task, your steps and block sounds are silent and mobs ignore you for 5 s."
-convergence = "When a golem you own finishes a task while you are sneaking and no mob targets you: your nearest golem repeats its own last job on the next matching block. Also, your steps and block sounds are silent and mobs ignore you for 5 s. 45 s cooldown."
-
-[mutated.override.golemancy.hunter]
-graft = "When a golem you own finishes a task, animals and mobs within 16 blocks glow for you for 5 s."
-echo = "When you kill a natural mob, your nearest golem turns on the nearest other hostile within 6 blocks."
-convergence = "When a golem you own finishes a task while you are below half health: your nearest golem repeats its own last job on the next matching block. Also, animals and mobs within 16 blocks glow for you for 5 s. 45 s cooldown."
-
-[mutated.override.golemancy.tragoul]
-graft = "When a golem you own finishes a task, 1 point of hunger becomes half a heart."
-
-[mutated.override.golemancy.agility]
-graft = "When a golem you own finishes a task, you gain speed II for 4 s."
-echo = "When you sprint-jump, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block."
-convergence = "When a golem you own finishes a task while you have sprinted for 3 s without stopping: your nearest golem repeats its own last job on the next matching block. Also, you gain speed II for 4 s. 45 s cooldown."
-
-[mutated.override.golemancy.kinetics]
-graft = "When a golem you own finishes a task, your next jump within 5 s is 3 blocks high."
-echo = "When you land from a fall of 4 or more blocks, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block."
-convergence = "When a golem you own finishes a task while you are airborne: your nearest golem repeats its own last job on the next matching block. Also, your next jump within 5 s is 3 blocks high. 45 s cooldown."
-
-[mutated.override.golemancy.rift]
-graft = "When a golem you own finishes a task, drops within 6 blocks go to your ender chest."
-echo = "When you teleport by pearl, blink or chorus fruit, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block."
-convergence = "When a golem you own finishes a task while you teleported in the last 5 s: your nearest golem repeats its own last job on the next matching block. Also, drops within 6 blocks go to your ender chest. 45 s cooldown."
-
-[mutated.override.golemancy.chronos]
-graft = "When a golem you own finishes a task, crops, furnaces and brewing stands within 4 blocks advance 10 s."
-echo = "When you sneak and swap hands while carrying a clock, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block."
-
-[mutated.override.golemancy.pickaxe]
-graft = "When a golem you own finishes a task, ores within 6 blocks glow for you for 5 s."
-convergence = "When a golem you own finishes a task while you mined a block in the last 4 s: your nearest golem repeats its own last job on the next matching block. Also, ores within 6 blocks glow for you for 5 s. 45 s cooldown."
-
-[mutated.override.golemancy.excavation]
-graft = "When a golem you own finishes a task, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-convergence = "When a golem you own finishes a task while you dug a soft block in the last 4 s: your nearest golem repeats its own last job on the next matching block. Also, the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops. 45 s cooldown."
-
-[mutated.override.golemancy.herbalism]
-graft = "When a golem you own finishes a task, crops and saplings within 4 blocks grow one stage."
-convergence = "When a golem you own finishes a task while you stand in crops, grass or flowers: your nearest golem repeats its own last job on the next matching block. Also, crops and saplings within 4 blocks grow one stage. 45 s cooldown."
-
-[mutated.override.golemancy.architect]
-graft = "When a golem you own finishes a task, for 5 s your placements reach 3 more blocks and snap to your chalk guide."
-echo = "When you place 8 blocks within 5 s, your nearest golem repeats its own last job on the next matching block."
-
-[mutated.override.golemancy.crafting]
-graft = "When a golem you own finishes a task, the tool in your hand gets Efficiency +1 for 20 s."
-echo = "When you craft a tool, weapon or armor piece, your nearest golem repeats its own last job on the next matching block."
-convergence = "When a golem you own finishes a task while you crafted something in the last 10 s: your nearest golem repeats its own last job on the next matching block. Also, the tool in your hand gets Efficiency +1 for 20 s. 45 s cooldown."
-
-[mutated.override.golemancy.enchanting]
-graft = "When a golem you own finishes a task, your next block break rolls Fortune one level higher."
-echo = "When you enchant an item, or collect 10 vanilla XP at once, your nearest golem repeats its own last job on the next matching block."
-convergence = "When a golem you own finishes a task while you carry 20 or more vanilla XP levels: your nearest golem repeats its own last job on the next matching block. Also, your next block break rolls Fortune one level higher. 45 s cooldown."
-
-[mutated.override.golemancy.brewing]
-graft = "When a golem you own finishes a task, the potion in your Bandolier or off hand applies to you at half duration, using a quarter bottle."
-echo = "When you drink or throw a potion, your nearest golem repeats its own last job on the next matching block."
-convergence = "When a golem you own finishes a task while a potion you drank is active: your nearest golem repeats its own last job on the next matching block. Also, the potion in your Bandolier or off hand applies to you at half duration, using a quarter bottle. 45 s cooldown."
-
-[mutated.override.golemancy.discovery]
-graft = "When a golem you own finishes a task, the nearest chest, spawner or structure within 24 blocks pings for you."
-echo = "When you discover something new, your nearest golem repeats its own last job on the next matching block."
-convergence = "When a golem you own finishes a task while you are in a chunk you had never entered: your nearest golem repeats its own last job on the next matching block. Also, the nearest chest, spawner or structure within 24 blocks pings for you. 45 s cooldown."
-
-[mutated.override.golemancy.taming]
-graft = "When a golem you own finishes a task, pets within 8 blocks heal 1 heart and keep pace with you for 5 s."
-echo = "When your pet lands a hit, your nearest golem turns on the target."
-
-[mutated.override.golemancy.seaborne]
-graft = "When a golem you own finishes a task, fire within 4 blocks goes out and farmland within 4 blocks is watered."
-echo = "When you dive into water, or get hit while wet, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block."
-convergence = "When a golem you own finishes a task while you are wet: your nearest golem repeats its own last job on the next matching block. Also, fire within 4 blocks goes out and farmland within 4 blocks is watered. 45 s cooldown."
-
-[mutated.override.golemancy.nether]
-graft = "When a golem you own finishes a task, the next 3 blocks you break are smelted."
-echo = "When you take fire damage, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block."
-convergence = "When a golem you own finishes a task while you are in the Nether or burning: your nearest golem repeats its own last job on the next matching block. Also, the next 3 blocks you break are smelted. 45 s cooldown."
-
-[mutated.override.seaborne.swords]
-convergence = "When you dive into water, or get hit while wet, if you hit an enemy with a sword in the last 4 s: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, the target bleeds for 4 s if a hostile is within 6 blocks; otherwise grass, leaves and crops in a 3-block arc are cut and collected. 45 s cooldown."
-
-[mutated.override.seaborne.axes]
-convergence = "When you dive into water, or get hit while wet, if you chopped wood or hit with an axe in the last 4 s: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, the target's armor is cut by 15% for 6 s if a hostile is within 6 blocks; otherwise the next tree you fell drops stripped logs or planks and replants itself. 45 s cooldown."
-
-[mutated.override.seaborne.unarmed]
-convergence = "When you dive into water, or get hit while wet, if your hands are empty and you are in combat: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, the target is knocked back and weakened for 3 s if a hostile is within 6 blocks; otherwise sneaking still for 3 s within 30 s gives absorption hearts. 45 s cooldown."
-
-[mutated.override.seaborne.ranged]
-convergence = "When you dive into water, or get hit while wet, if you are at full draw: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, a spectral arrow fires at the target if a hostile is within 6 blocks; otherwise drops within 8 blocks fly to you. 45 s cooldown."
-
-[mutated.override.seaborne.blocking]
-convergence = "When you dive into water, or get hit while wet, if your shield is raised: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, the target is staggered and cannot block for 2 s if a hostile is within 6 blocks; otherwise the next hit you take within 10 s is halved. 45 s cooldown."
-
-[mutated.override.seaborne.stealth]
-convergence = "When you dive into water, or get hit while wet, if you are sneaking and no mob targets you: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, mobs within 8 blocks lose track of you for 3 s if a hostile is within 6 blocks; otherwise your steps and block sounds are silent and mobs ignore you for 5 s. 45 s cooldown."
-
-[mutated.override.seaborne.hunter]
-echo = "When you kill a natural mob, a water burst pushes the nearest other hostile within 6 blocks back and puts out fire."
-convergence = "When you dive into water, or get hit while wet, if you are below half health: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, the target is marked and takes 15% more damage from you for 6 s if a hostile is within 6 blocks; otherwise animals and mobs within 16 blocks glow for you for 5 s. 45 s cooldown."
-
-[mutated.override.seaborne.tragoul]
-convergence = "When you dive into water, or get hit while wet, if you are at 3 hearts or less: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, you drain 1 heart from the target if a hostile is within 6 blocks; otherwise 1 point of hunger becomes half a heart. 45 s cooldown."
-
-[mutated.override.seaborne.agility]
-convergence = "When you dive into water, or get hit while wet, if you have sprinted for 3 s without stopping: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, you dash 3 blocks where you look if a hostile is within 6 blocks; otherwise you gain speed II for 4 s. 45 s cooldown."
-
-[mutated.override.seaborne.kinetics]
-convergence = "When you dive into water, or get hit while wet, if you are airborne: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, the target is launched upward if a hostile is within 6 blocks; otherwise your next jump within 5 s is 3 blocks high. 45 s cooldown."
-
-[mutated.override.seaborne.rift]
-convergence = "When you dive into water, or get hit while wet, if you teleported in the last 5 s: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, the target is blinked 4 blocks away from you if a hostile is within 6 blocks; otherwise drops within 6 blocks go to your ender chest. 45 s cooldown."
-
-[mutated.override.seaborne.chronos]
-convergence = "When you dive into water, or get hit while wet, if a clock is in your off hand: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, the target is slowed for 2 s if a hostile is within 6 blocks; otherwise crops, furnaces and brewing stands within 4 blocks advance 10 s. 45 s cooldown."
-
-[mutated.override.seaborne.pickaxe]
-convergence = "When you dive into water, or get hit while wet, if you mined a block in the last 4 s: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, the target is stunned by a burst of rock for 1 s if a hostile is within 6 blocks; otherwise ores within 6 blocks glow for you for 5 s. 45 s cooldown."
-
-[mutated.override.seaborne.excavation]
-graft = "When you dive into water, or get hit while wet, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-convergence = "When you dive into water, or get hit while wet, if you dug a soft block in the last 4 s: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops. 45 s cooldown."
-
-[mutated.override.seaborne.architect]
-convergence = "When you dive into water, or get hit while wet, if you placed a block in the last 4 s: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, a temporary 2-high wall rises between you and the target if a hostile is within 6 blocks; otherwise for 5 s your placements reach 3 more blocks and snap to your chalk guide. 45 s cooldown."
-
-[mutated.override.seaborne.crafting]
-convergence = "When you dive into water, or get hit while wet, if you crafted something in the last 10 s: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, your next hit within 5 s ignores 20% of the target's armor if a hostile is within 6 blocks; otherwise the tool in your hand gets Efficiency +1 for 20 s. 45 s cooldown."
-
-[mutated.override.seaborne.enchanting]
-convergence = "When you dive into water, or get hit while wet, if you carry 20 or more vanilla XP levels: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, the target glows, and a natural mob killed within 5 s drops half again as much XP if a hostile is within 6 blocks; otherwise your next block break rolls Fortune one level higher. 45 s cooldown."
-
-[mutated.override.seaborne.brewing]
-convergence = "When you dive into water, or get hit while wet, if a potion you drank is active: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, the potion in your Bandolier or off hand splashes on the target, using a quarter bottle if a hostile is within 6 blocks; otherwise the potion in your Bandolier or off hand applies to you at half duration, using a quarter bottle. 45 s cooldown."
-
-[mutated.override.seaborne.discovery]
-convergence = "When you dive into water, or get hit while wet, if you are in a chunk you had never entered: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, the target's stats are revealed and your next hit on it deals 20% more if a hostile is within 6 blocks; otherwise the nearest chest, spawner or structure within 24 blocks pings for you. 45 s cooldown."
-
-[mutated.override.seaborne.taming]
-echo = "When your pet lands a hit, a water burst pushes the target back and puts out fire."
-convergence = "When you dive into water, or get hit while wet, if a pet of yours is fighting: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, your nearest pet leaps at the target if a hostile is within 6 blocks; otherwise pets within 8 blocks heal 1 heart and keep pace with you for 5 s. 45 s cooldown."
-
-[mutated.override.seaborne.golemancy]
-graft = "When you dive into water, or get hit while wet, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block."
-echo = "When a golem you own finishes a task, fire within 4 blocks goes out and farmland within 4 blocks is watered."
-convergence = "When you dive into water, or get hit while wet, if a golem of yours is working within 16 blocks: a water burst pushes the target back and puts out fire if a hostile is within 6 blocks; otherwise fire within 4 blocks goes out and farmland within 4 blocks is watered. Also, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block. 45 s cooldown."
-
-[mutated.override.nether.hunter]
-echo = "When you kill a natural mob, the nearest other hostile within 6 blocks burns for 4 s."
-
-[mutated.override.nether.excavation]
-graft = "When you take fire damage, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops."
-convergence = "When you take fire damage while you dug a soft block in the last 4 s: the target burns for 4 s if a hostile is within 6 blocks; otherwise the next 3 blocks you break are smelted. Also, the ground under the target turns to mud, slowing it for 3 s if a hostile is within 6 blocks; otherwise the next soft block you dig within 10 s breaks the 3 by 3 around it, and all of it drops. 45 s cooldown."
-
-[mutated.override.nether.taming]
-echo = "When your pet lands a hit, the target burns for 4 s."
-
-[mutated.override.nether.golemancy]
-graft = "When you take fire damage, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block."
-echo = "When a golem you own finishes a task, the next 3 blocks you break are smelted."
-convergence = "When you take fire damage while a golem of yours is working within 16 blocks: the target burns for 4 s if a hostile is within 6 blocks; otherwise the next 3 blocks you break are smelted. Also, your nearest golem turns on the target if a hostile is within 6 blocks; otherwise your nearest golem repeats its own last job on the next matching block. 45 s cooldown."
 
 [xp_guide.agility]
 move = "Walking, sprinting, swimming, jumping and climbing"
@@ -9900,6 +8506,177 @@ order = "Order"
 entropy = "Entropy"
 bulwark = "Bulwark"
 
+[golemancy.guide]
+fits = "Fits"
+rune_tier = "{aspect} Rune, tier {tier}"
+golem = "{body} Golem"
+
+[golemancy.guide.section]
+start = "Getting started"
+work = "Work and nodes"
+runes = "Runes and upgrades"
+items = "Items"
+
+[golemancy.guide.build]
+title = "Build a golem"
+line = "Build the body the vanilla way. The head goes on last."
+snow = "Snow golem: two snow blocks, then a carved pumpkin on top."
+iron = "Iron golem: four iron blocks in a T, then a carved pumpkin on top."
+copper = "Copper golem: a copper block, then a carved pumpkin on top."
+bone = "A bone golem is one of your own Tragoul Skeletal Servants."
+
+[golemancy.guide.bind]
+title = "Bind a golem"
+core = "Craft a Blank Animus Core."
+frame = "Copper, iron and bone golems need their Frame adaptation first. Snow golems need none."
+ritual = "Hold the core, sneak and right-click the golem. Stay within 4 blocks until the ritual ends."
+tithe = "Binding costs a few experience levels, taken when the ritual ends."
+example = "Example: bind a snow golem with a Blank Animus Core. It follows you and fights for you."
+
+[golemancy.guide.crook]
+title = "Use the Crook"
+window = "Right-click your golem: open its window."
+roster = "Sneak and right-click the air: open your roster."
+node = "Right-click a node: open its settings."
+channel = "Left-click a node: next channel."
+remove = "Sneak and left-click a node: pick it up."
+signal = "Left-click the air: send your Overseer signal. Sneak to change it."
+
+[golemancy.guide.role]
+title = "Give a golem a role"
+line = "A golem works the role of the core it was bound with."
+learn = "Learn a Core adaptation, then craft that core around a Blank Animus Core."
+bind = "Bind a fresh golem with the role core."
+change = "To change the role, release the golem from its window and bind it again."
+roles = "Roles"
+guardian = "Fights monsters around you, its home or its Guard Nodes."
+gatherer = "Picks up items and carries them to a chest."
+harvester = "Harvests and replants crops in its Harvest Nodes."
+lumber = "Fells trees in its Lumber Nodes and replants them."
+breaker = "Mines the blocks its Breaker Node lists."
+rancher = "Breeds, then shears and milks, the animals in its Pasture Nodes."
+sorter = "Empties an Input Node chest into chests that hold the same items."
+angler = "Fishes from its Fishing Nodes."
+
+[golemancy.guide.care]
+title = "Heal a golem"
+line = "Right-click your golem with the item its body takes."
+iron = "Iron"
+copper = "Copper"
+frost = "Snow"
+bone = "Bone"
+
+[golemancy.guide.pack]
+title = "Pack a golem"
+pack = "Hold the Crook, sneak and right-click your golem."
+wake = "Place the Dormant Golem to wake it."
+keeps = "It keeps its cores, runes, items and home."
+
+[golemancy.guide.nodes]
+title = "Place a node"
+line = "Nodes tell golems where to work and where to deliver."
+craft = "Craft the node you need from a Blank Node."
+place = "Hold the node, sneak and right-click a block face."
+edit = "Right-click the node with the Crook to set its area, channel and filter."
+containers = "Deposit, Input and Filter Nodes go on a chest or barrel."
+
+[golemancy.guide.channels]
+title = "Channels"
+none = "A node without a channel works with all your golems."
+colour = "A node with a colour works only with golems on that colour."
+golem = "Set a golem's channel in its window."
+node = "Set a node's channel: hold a dye, with the Crook in your off hand, and right-click the node."
+order = "Order runes let one golem use more channels."
+
+[golemancy.guide.gather]
+title = "Example: gather into a chest"
+bind = "Bind an iron golem with a Gatherer Core."
+area = "Place a Collection Node and size its area with the Crook."
+chest = "Place a Deposit Node on a chest."
+channel = "Give the golem and both nodes the same channel, or leave all three without one."
+result = "The golem picks up items in the area and carries them to the chest."
+
+[golemancy.guide.sort]
+title = "Example: sort a chest"
+bind = "Bind a copper golem with a Sorter Core."
+input = "Place an Input Node on the chest to empty."
+filter = "Place a Filter Node on a target chest and add an item to its filter."
+plain = "Without a filter, an item goes to a nearby chest that already holds it."
+
+[golemancy.guide.guard]
+title = "Example: guard an area"
+bind = "Bind an iron golem with a Guardian Core."
+node = "Place a Guard Node where it should keep watch."
+line = "Guard Nodes count while the golem is set to Work."
+
+[golemancy.guide.plinth]
+title = "Build an Animus Plinth"
+center = "Place a lodestone."
+pedestals = "Place four chiseled copper blocks, two blocks north, east, south and west of it."
+load = "Sneak and right-click the lodestone with the center item, then each pedestal with one ingredient."
+start = "Right-click the lodestone with the Crook. Stay within 8 blocks until it ends."
+cost = "Each infusion costs experience levels, taken when it ends."
+
+[golemancy.guide.runes]
+title = "Runes"
+craft = "Craft Blank Runes."
+infuse = "Infuse a Blank Rune at the Animus Plinth."
+slot = "Open your golem's window and click a rune slot with the rune on your cursor."
+slots = "Iron golems have the most rune slots, snow golems the fewest. Runic Augments adds more."
+tiers = "Infuse a rune again to raise its tier."
+stack = "Runes of one kind stack. The strongest counts in full, and each further one counts {share}% of the one before."
+example = "Example: three Swiftness runes of the same tier give 100%, {second}% and {third}% of one rune's speed."
+
+[golemancy.guide.masterwork]
+title = "Masterwork golems"
+line = "A Masterwork Heart makes a golem a masterwork: one more rune slot and more health. Higher Masterwork levels add a second core and stronger runes."
+slot = "Open the golem's window and click the Masterwork Slot with the heart on your cursor."
+remove = "Click the heart again to take it back."
+
+[golemancy.guide.item]
+crook = "Opens golem and node windows, sends signals and starts infusions."
+blank_core = "Binds a golem as a companion. Every role core starts from one."
+blank_node = "Every node starts from one."
+blank_rune = "Every rune starts from one at the Animus Plinth."
+
+[golemancy.guide.shattered]
+title = "Shattered Core"
+line = "A golem that dies leaves a Shattered Core with its cores and runes."
+rebuild = "Build a fresh golem of the same body, then sneak and right-click it with the core."
+same = "The golem comes back at once, with no ritual and no cost."
+
+[golemancy.guide.node]
+guard = "Marks an area for a Guardian to watch."
+collection = "Marks an area for a Gatherer to pick up items."
+deposit = "Goes on a chest. Golems deliver their items there."
+harvest = "Marks crops for a Harvester."
+lumber = "Marks trees for a Lumber golem."
+breaker = "Marks blocks for a Breaker. List the blocks in its filter."
+pasture = "Marks a pen for a Rancher."
+input = "Goes on the chest a Sorter empties."
+filter = "Goes on a chest a Sorter fills. Its filter picks the items."
+fishing = "Goes on the side of a block by water for an Angler."
+
+[golemancy.guide.rune]
+tier = "Tier {tier}: infuse at the Animus Plinth for {levels} levels."
+effect = "Tier {tier}: {effect}"
+
+[golemancy.guide.heart]
+title = "Masterwork Heart"
+infuse = "Infuse at the Animus Plinth: {levels} levels."
+line = "Click it into a golem's Masterwork Slot."
+
+[golemancy.guide.dormant]
+title = "Dormant Golem"
+line = "A packed golem. Place it to wake the golem."
+bodies = "Looks"
+
+[golemancy.fits]
+any = "Fits: any golem"
+none = "Fits: no golem"
+some = "Fits: {bodies}"
+list = "{first}, {rest}"
+
 [golemancy.body]
 frost = "Frost"
 copper = "Copper"
@@ -9978,8 +8755,10 @@ equipment_off_hand = "Off Hand"
 rune_active = "Active"
 rune_over_tier = "Inert: tier {tier} needs Runic Augments level {level}"
 rune_slot_locked = "Inert: this slot needs Runic Augments level {level}"
-rune_blocked = "Inert: {aspect} runes don't work in a {body} golem"
-rune_duplicate = "Inert: this golem already has a {aspect} rune"
+rune_blocked = "Inert: {aspect} runes don't work in a {body} golem. {fits}"
+rune_share = "Strength: {value}%"
+rune_total = "{aspect} ×{count}"
+rune_next = "Next tier {tier} rune"
 rune_unpowered = "Inert: your Runic Augments can't power this rune"
 channels = "Channels: {channels}"
 channels_lore = "Click to choose up to {count} channels"
@@ -10059,8 +8838,7 @@ rune_needed = "Pick up a rune first"
 equipment_needed = "Pick up an item first"
 equipment_refused = "That item doesn't fit the {slot} slot"
 rune_no_slot = "This golem has no open rune slot"
-rune_duplicate = "This golem already has a {aspect} rune"
-rune_blocked = "{aspect} runes don't work in a {body} golem"
+rune_blocked = "{aspect} runes don't work in a {body} golem. {fits}"
 channels_full = "This golem can use only {count} channels"
 crook_channel = "Your Crook now signals: {channel}"
 crook_needed = "Hold your Crook in your main hand to set its channel"
@@ -10072,7 +8850,7 @@ not_owner = "That skeletal servant belongs to another player"
 village = "Only golems that players built can be bound"
 builder = "Only the player who built this golem can bind it right now"
 body_locked = "You can't bind {body} golems yet"
-core_not_allowed = "A {body} golem can't take a {core} core"
+core_not_allowed = "A {body} golem can't take a {core} core. {fits}"
 core_locked = "You haven't learned to bind {core} cores yet"
 protected = "You can't bind golems here"
 unavailable = "Your golem roster isn't ready yet"
@@ -10145,7 +8923,6 @@ rune_tier = "Works at tier {tier} on your servants"
 channel = "Servant Channel: {channel}"
 channel_set = "Your servants now use the {channel} channel"
 refused_aspect = "{aspect} runes don't fit a Bone Lattice"
-duplicate = "Your Bone Lattice already has a {aspect} rune"
 no_slot = "Your Bone Lattice has no open slot"
 time_left = "{seconds}s left"
 no_expiry = "No expiry"

@@ -1,0 +1,134 @@
+package art.arcane.adapt.content.mutation.pairs.herbalism;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismBeeShepherd;
+import art.arcane.adapt.content.adaptation.taming.TamingWildEmpathy;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.AnimalOps;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Herbalism leading Taming, third ability: holding a flower, wild animals nearby follow you, and with a flower in the
+ * off hand Wild Empathy's instant tame gets a second chance.
+ */
+public final class FlowerLure extends PairAbility<FlowerLure.Config> {
+  private static final double FOLLOW_GAP = 2.5D;
+
+  public FlowerLure(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("poppy"));
+    setInterval(1000);
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
+    statLore(v, "+" + Format.pc(byLevel(getConfig().tameBonusByLevel, level), 0), 2);
+  }
+
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
+  }
+
+  @Override
+  public void onTick() {
+    for (PlayerProfile learner : learnedCandidates(System.currentTimeMillis())) {
+      PlayerRef player = learner.player();
+      if (player != null) {
+        withPlayerThread(player, () -> lure(player));
+      }
+    }
+  }
+
+  private void lure(PlayerRef player) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || !HerbalismParts.holdsFlower(player) || HerbalismParts.level(HerbalismBeeShepherd.ID, player) <= 0) {
+      return;
+    }
+    double radius = byLevel(getConfig().radiusByLevel, level);
+    AnimalOps animals = AdaptApi.platform().host().animals();
+    int led = 0;
+    for (EntityRef entity : player.nearbyEntities(radius, radius, radius)) {
+      if (led >= getConfig().maxAnimals) {
+        break;
+      }
+      if (entity instanceof MobRef animal && entity.has(EntityTrait.ANIMAL) && !animal.isDead()
+          && entity.tameOwner() == null && !animals.isTamed(entity)
+          && animal.location().distance(player.location()) > FOLLOW_GAP) {
+        animal.pathTo(player.location(), 1.0D);
+        led++;
+      }
+    }
+  }
+
+  @Handle(priority = EventPriority.NORMAL)
+  public void on(PlayerInteractEntityEvent e) {
+    PlayerRef player = e.player();
+    if (e.hand() != Hand.MAIN_HAND || !(e.clicked() instanceof LivingRef target) || !target.has(EntityTrait.TAMEABLE)
+        || getActiveLevel(player) <= 0 || !HerbalismParts.flower(player.inventory().offHand())
+        || HerbalismParts.level(TamingWildEmpathy.ID, player) <= 0
+        || AdaptApi.platform().host().animals().isTamed(target)) {
+      return;
+    }
+    ItemRef food = player.inventory().mainHand();
+    TamingWildEmpathy empathy = PairAbility.owned(TamingWildEmpathy.ID, TamingWildEmpathy.class);
+    if (food == null || food.isEmpty() || empathy == null || !empathy.isTameFood(target.type(), food.type())) {
+      return;
+    }
+    if (fire(player, target, target.location(), false, e)) {
+      e.setCancelled(true);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerInteractEntityEvent e = context(PlayerInteractEntityEvent.class);
+    LivingRef target = use.target();
+    PlayerRef player = use.player();
+    if (e == null || target == null
+        || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().tameBonusByLevel, use.level())
+        || !AdaptApi.platform().host().animals().tame(target, player)) {
+      return Outcome.MISSED;
+    }
+    ItemRef food = player.inventory().mainHand();
+    if (food != null && !food.isEmpty()) {
+      player.inventory().removeItem(food.type(), 1);
+    }
+    fx(target.location().add(0D, target.height(), 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+        .burst(Particles.HEART, 4, 0.2D);
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("Holding a flower, wild animals follow you, and Wild Empathy's instant tame gets a second chance.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Reach animals follow you from at levels 1, 2 and 3, in blocks.", impact = "Higher values lead animals from further off.")
+    double[] radiusByLevel = {6D, 8D, 10D};
+    @ConfigDoc(value = "Chance of a second instant tame when Wild Empathy's own roll fails, at levels 1, 2 and 3, from 0 to 1.", impact = "Higher values tame wild animals more easily.")
+    double[] tameBonusByLevel = {0.1D, 0.15D, 0.2D};
+    @ConfigDoc(value = "Most animals led at once.", impact = "Lower values keep each pass's work small.")
+    int maxAnimals = 8;
+  }
+}

@@ -5,8 +5,8 @@ import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
 
 /**
- * Hunger a mutation boon restored, kept on the player so it survives a restart. Barter can buy that hunger with health
- * (TragOul's fuel), so it must never be turned back into health; the boon food counts as the last food eaten and
+ * Hunger an ability restored rather than food, kept on the player so it survives a restart. An overcharge can buy that
+ * hunger with health (TragOul's Fuel), so it must never be turned back into health; the boon food counts as the last food eaten and
  * shrinks as the food bar drops below it.
  */
 public final class HerbalismBoonFood {

@@ -1,0 +1,83 @@
+package art.arcane.adapt.content.mutation.pairs.rift;
+
+import art.arcane.adapt.api.projectile.ProjectileCooperativeKeys;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataHolder;
+import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Extra bounces for thrown pearls and potions. A bounce cancels the block hit and sends the same projectile back off
+ * the struck face, so its data and its thrower stay with it. Each ability counts its bounces in a cooperative key.
+ */
+public final class RiftPearlRicochets {
+  public static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
+  /** Pearl Rebound's and Phase Step's own bounce marks; a pearl carrying them is still a plain pearl. */
+  private static final Id REBOUND_LEVEL = Id.adapt("rift_pearl_rebound_level");
+  private static final Id REBOUNDED = Id.adapt("rift_pearl_rebounded");
+  private static final double NUDGE = 0.3D;
+  private static final double MIN_SPEED = 0.4D;
+
+  private RiftPearlRicochets() {
+  }
+
+  /** A bounce counter stored on the projectile, cooperative so other projectile features still claim it. */
+  public static DataKey<Integer> counter(String name) {
+    DataKey<Integer> key = DataKey.adapt(name, DataCodecs.INT);
+    ProjectileCooperativeKeys.register(key.id());
+    return key;
+  }
+
+  /** The thrower of a plain ender pearl that hit a block, or null. */
+  public static @Nullable PlayerRef pearlThrower(ProjectileHitEvent e) {
+    ProjectileRef pearl = e.projectile();
+    if (e.hitBlock() == null || e.hitFace() == null || !ENDER_PEARL.equals(pearl.type())
+        || !(pearl.shooter() instanceof PlayerRef player)) {
+      return null;
+    }
+    return ProjectileCooperativeKeys.isUnclaimed(pearl.data(), REBOUND_LEVEL, REBOUNDED) ? player : null;
+  }
+
+  /** Bounces already counted under {@code key}. */
+  public static int bounces(DataHolder data, DataKey<Integer> key) {
+    Integer value = data.get(key);
+    return value == null ? 0 : value;
+  }
+
+  /** {@code velocity} mirrored off {@code face}, at the same speed but never slower than a lazy toss. */
+  public static Vec3 reflect(Vec3 velocity, BlockFace face) {
+    Vec3 normal = new Vec3(face.dx(), face.dy(), face.dz());
+    Vec3 incoming = velocity.lengthSquared() <= 1.0E-6D ? normal.multiply(-MIN_SPEED) : velocity;
+    Vec3 reflected = incoming.subtract(normal.multiply(2D * incoming.dot(normal)));
+    return reflected.normalize().multiply(Math.max(MIN_SPEED, incoming.length()));
+  }
+
+  /** Cancels the hit and sends the projectile off the struck face at {@code velocity}; counts one bounce under {@code key}. */
+  public static void rebound(ProjectileHitEvent e, Vec3 velocity, DataKey<Integer> key) {
+    ProjectileRef projectile = e.projectile();
+    BlockFace face = e.hitFace();
+    e.setCancelled(true);
+    projectile.data().set(key, bounces(projectile.data(), key) + 1);
+    projectile.teleport(projectile.location().add(face.dx() * NUDGE, face.dy() * NUDGE, face.dz() * NUDGE),
+        TeleportCause.PLUGIN);
+    projectile.setVelocity(velocity);
+  }
+
+  /** Whether a projectile that hit {@code block} on {@code face} is sitting in lava. */
+  public static boolean inLava(ProjectileRef projectile, BlockRef block, BlockFace face) {
+    return projectile.isInLava() || isLava(projectile.world().blockAt(projectile.location()))
+        || isLava(block.relative(face));
+  }
+
+  public static boolean isLava(BlockRef block) {
+    return block.type().equals(Id.minecraft("lava"));
+  }
+}

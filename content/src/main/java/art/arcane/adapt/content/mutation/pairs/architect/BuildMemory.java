@@ -1,0 +1,164 @@
+package art.arcane.adapt.content.mutation.pairs.architect;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.block.BlockBurnEvent;
+import art.arcane.adapt.platform.event.block.BlockExplodeEvent;
+import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
+import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Architect leading Chronos, first ability: blocks you placed remember themselves for a while. One broken by an
+ * explosion, fire or another player comes back after a delay at no cost, up to a number per blast.
+ */
+public final class BuildMemory extends PairAbility<BuildMemory.Config> {
+  private final PlacedBlocks placed = new PlacedBlocks(1024);
+
+  public BuildMemory(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("lodestone"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(byLevel(getConfig().rememberMillisByLevel, level), 0), 1);
+    statLore(v, Format.duration(byLevel(getConfig().delayMillisByLevel, level), 0), 2);
+    statLore(v, byLevel(getConfig().blocksPerBlastByLevel, level), 3);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockPlaceEvent e) {
+    if (getActiveLevel(e.player()) > 0) {
+      placed.record(e.player(), e.block());
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityExplodeEvent e) {
+    blasted(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(BlockExplodeEvent e) {
+    blasted(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBurnEvent e) {
+    lost(List.of(e.block()));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBreakEvent e) {
+    PlacedBlocks.Placement placement = placed.at(e.block());
+    if (placement == null) {
+      return;
+    }
+    if (placement.owner().equals(e.player().uuid())) {
+      placed.forget(e.block());
+    } else if (!lost(List.of(e.block())).isEmpty()) {
+      e.setDropItems(false);
+    }
+  }
+
+  /** Blocks a blast will restore are taken out of it and cleared without drops, so the blast cannot copy them. */
+  private void blasted(List<BlockRef> blocks) {
+    for (BlockRef block : lost(blocks)) {
+      blocks.remove(block);
+      block.setType(Id.minecraft("air"), false);
+    }
+  }
+
+  /** One restore: the blocks as they were, by owner. */
+  record Restore(List<BlockRef> blocks, List<BlockStateRef> states) {
+  }
+
+  /** Queues the remembered blocks among {@code blocks} for restoring and returns them. */
+  private List<BlockRef> lost(List<BlockRef> blocks) {
+    List<BlockRef> kept = new ArrayList<>();
+    if (placed.isEmpty() || blocks.isEmpty()) {
+      return kept;
+    }
+    Map<UUID, Restore> byOwner = new HashMap<>();
+    long now = System.currentTimeMillis();
+    for (BlockRef block : blocks) {
+      PlacedBlocks.Placement placement = placed.at(block);
+      if (placement == null) {
+        continue;
+      }
+      PlayerRef owner = AdaptApi.platform().host().player(placement.owner());
+      int level = owner == null ? 0 : getActiveLevel(owner);
+      placed.forget(block);
+      if (level <= 0 || !placement.placedWithin(now, byLevel(getConfig().rememberMillisByLevel, level))) {
+        continue;
+      }
+      Restore restore = byOwner.computeIfAbsent(owner.uuid(), (UUID id) -> new Restore(new ArrayList<>(), new ArrayList<>()));
+      if (restore.blocks().size() < byLevel(getConfig().blocksPerBlastByLevel, level)) {
+        restore.blocks().add(block);
+        restore.states().add(block.state());
+      }
+    }
+    for (Map.Entry<UUID, Restore> entry : byOwner.entrySet()) {
+      PlayerRef owner = AdaptApi.platform().host().player(entry.getKey());
+      if (owner != null && !entry.getValue().blocks().isEmpty()
+          && fire(owner, null, entry.getValue().blocks().getFirst().center(), false, entry.getValue())) {
+        kept.addAll(entry.getValue().blocks());
+      }
+    }
+    return kept;
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    Restore restore = context(Restore.class);
+    if (restore == null) {
+      return Outcome.MISSED;
+    }
+    PlayerRef owner = use.player();
+    int ticks = (int) (byLevel(getConfig().delayMillisByLevel, use.level()) / 50L);
+    for (int index = 0; index < restore.blocks().size(); index++) {
+      BlockRef block = restore.blocks().get(index);
+      BlockStateRef state = restore.states().get(index);
+      AdaptApi.scheduler().runAt(block.location(), () -> {
+        if (block.isAir() || block.isReplaceable()) {
+          block.setState(state, true);
+          placed.record(owner.uuid(), block, System.currentTimeMillis());
+          fx(block.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, owner).burst(Particles.REVERSE_PORTAL, 4, 0.3D);
+        }
+      }, Math.max(1, ticks));
+    }
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("Your placed blocks broken by blasts, fire or other players come back after a delay.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "How long a placed block is remembered at levels 1, 2 and 3, in milliseconds.", impact = "Higher values protect older builds.")
+    long[] rememberMillisByLevel = {300_000L, 600_000L, 900_000L};
+    @ConfigDoc(value = "Delay before a lost block comes back at levels 1, 2 and 3, in milliseconds.", impact = "Lower values repair sooner.")
+    long[] delayMillisByLevel = {30_000L, 20_000L, 15_000L};
+    @ConfigDoc(value = "Most blocks one blast restores at levels 1, 2 and 3.", impact = "Higher values repair bigger holes.")
+    int[] blocksPerBlastByLevel = {16, 32, 64};
+  }
+}

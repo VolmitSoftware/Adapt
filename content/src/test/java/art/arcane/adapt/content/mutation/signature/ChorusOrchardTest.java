@@ -1,7 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.protection.ProtectionProbes;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -45,7 +45,7 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mockStatic;
 
-/** Rift leading Herbalism replaces Convergence with Chorus Orchard. */
+/** Rift leading Herbalism fills the first ability slot with Chorus Orchard. */
 class ChorusOrchardTest {
   private static final Id FLOWER = Id.minecraft("chorus_flower");
   private static final Id PLANT = Id.minecraft("chorus_plant");
@@ -85,11 +85,11 @@ class ChorusOrchardTest {
   @Test
   void chorusFruitLandsWhereYouLookWithinTheLevelsRange() {
     kit.mutate("rift", "herbalism");
-    kit.learn("rift", "herbalism", Recipe.CONVERGENCE, 1);
+    kit.learn("rift", "herbalism", AbilitySlot.FIRST, 1);
 
     Loc to = eat().to();
 
-    assertThat(kit.adaptation("rift", "herbalism", Recipe.CONVERGENCE).getSignature()).isInstanceOf(ChorusOrchard.class);
+    assertThat(kit.adaptation("rift", "herbalism", AbilitySlot.FIRST).getSignature()).isInstanceOf(ChorusOrchard.class);
     assertThat(to.x()).isCloseTo(0.5D, within(1.0E-9D));
     assertThat(to.z()).isGreaterThan(4D).isLessThanOrEqualTo(8.6D);
     assertThat(to.y()).isCloseTo(61D, within(1.0E-9D));
@@ -99,7 +99,7 @@ class ChorusOrchardTest {
   void herbalismLeadingRiftAndAPlayerWithoutTheMutationKeepTheRandomLanding() {
     assertThat(eat().to().x()).isEqualTo(40.5D);
     kit.mutate("herbalism", "rift");
-    kit.learn("herbalism", "rift", Recipe.CONVERGENCE, 3);
+    kit.learn("herbalism", "rift", AbilitySlot.FIRST, 3);
 
     assertThat(eat().to().x()).isEqualTo(40.5D);
     harvest();
@@ -109,7 +109,7 @@ class ChorusOrchardTest {
   @Test
   void aHarvestGrowsNearbyChorusOneStepAsForcedGrowthAndThenCoolsDown() {
     kit.mutate("rift", "herbalism");
-    kit.learn("rift", "herbalism", Recipe.CONVERGENCE, 1);
+    kit.learn("rift", "herbalism", AbilitySlot.FIRST, 1);
 
     try (MockedStatic<XpProvenance> provenance = mockStatic(XpProvenance.class, CALLS_REAL_METHODS)) {
       harvest();
@@ -126,7 +126,7 @@ class ChorusOrchardTest {
   @Test
   void aHarvestGrowsEachFlowerOneStepEvenWhenTheLevelGrowsSeveral() {
     kit.mutate("rift", "herbalism");
-    kit.learn("rift", "herbalism", Recipe.CONVERGENCE, 3);
+    kit.learn("rift", "herbalism", AbilitySlot.FIRST, 3);
 
     harvest();
 
@@ -138,7 +138,7 @@ class ChorusOrchardTest {
   @Test
   void aForcedCropGrowsNoChorus() {
     kit.mutate("rift", "herbalism");
-    kit.learn("rift", "herbalism", Recipe.CONVERGENCE, 3);
+    kit.learn("rift", "herbalism", AbilitySlot.FIRST, 3);
 
     try (MockedStatic<XpProvenance> provenance = mockStatic(XpProvenance.class, CALLS_REAL_METHODS)) {
       provenance.when(() -> XpProvenance.isBonemealed(any(BlockRef.class))).thenReturn(true);
@@ -152,7 +152,7 @@ class ChorusOrchardTest {
   @Test
   void aHarvestDoesNotHoldBackTheAimedLanding() {
     kit.mutate("rift", "herbalism");
-    kit.learn("rift", "herbalism", Recipe.CONVERGENCE, 1);
+    kit.learn("rift", "herbalism", AbilitySlot.FIRST, 1);
 
     harvest();
     Loc to = eat().to();
@@ -164,7 +164,7 @@ class ChorusOrchardTest {
   @Test
   void aHarvestMoonSweepGrowsNearbyChorus() {
     kit.mutate("rift", "herbalism");
-    kit.learn("rift", "herbalism", Recipe.CONVERGENCE, 1);
+    kit.learn("rift", "herbalism", AbilitySlot.FIRST, 1);
     AdaptPlayer profile = adapt.join(player);
     for (Adaptation<?> upgrade : SkillHost.of(kit.registry().getSkill("herbalism")).getUpgrades()) {
       if (upgrade instanceof HarvestMoon moon) {
@@ -185,7 +185,7 @@ class ChorusOrchardTest {
   @Test
   void aFlowerOnProtectedGroundDoesNotGrow() {
     kit.mutate("rift", "herbalism");
-    kit.learn("rift", "herbalism", Recipe.CONVERGENCE, 1);
+    kit.learn("rift", "herbalism", AbilitySlot.FIRST, 1);
 
     try (MockedStatic<ProtectionProbes> probes = mockStatic(ProtectionProbes.class, CALLS_REAL_METHODS)) {
       probes.when(() -> ProtectionProbes.attemptBlockPlaceProbe(any(PlayerRef.class),

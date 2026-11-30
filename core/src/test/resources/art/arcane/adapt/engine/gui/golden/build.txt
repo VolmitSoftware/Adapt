@@ -1,0 +1,19 @@
+title Build and wake a golem
+H minecraft:carved_pumpkin "Build and wake a golem"
+  lore "Build the body the vanilla way, then bind it with a core."
+  lore "Example: an iron golem bound with a Blank Animus Core follows you and fights for you."
+
+page 1/1
+= = = = H = = = =
+1 o . . . . . . .
+2 o a r . . . . .
+3 o a r . . . . .
+B = = = = = = = =
+  r0c0 1 "Stand four iron blocks in a T."
+  r0c1 o minecraft:iron_block x4
+  r1c0 2 "Put a carved pumpkin on top. The iron" / "golem wakes."
+  r1c1 o minecraft:carved_pumpkin
+  r1c3 r minecraft:iron_golem_spawn_egg
+  r2c0 3 "Hold a Blank Animus Core, sneak and" / "right-click the golem. Stay close until" / "the ritual ends."
+  r2c1 o minecraft:firework_star look 4903001 "Blank Animus Core"
+  r2c3 r minecraft:iron_block look 4903044 "Iron Golem"

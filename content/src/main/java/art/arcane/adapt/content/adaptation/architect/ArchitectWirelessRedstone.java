@@ -389,7 +389,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
     return !pulseCd.isReady(player, getConfig().cooldown);
   }
 
-  private void triggerPulse(PlayerRef player, ItemRef item) {
+  public void triggerPulse(PlayerRef player, ItemRef item) {
     PulseBinding binding = resolveBinding(BoundRedstoneTorch.getBinding(item));
     if (binding == null) {
       rejectPulse(player);

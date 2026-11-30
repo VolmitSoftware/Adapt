@@ -1,17 +1,15 @@
 package art.arcane.adapt.api.internal;
 
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.world.BlockScan;
 import art.arcane.adapt.api.world.BlockSlice;
 import art.arcane.adapt.api.world.BlockStore;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
-import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockChange;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -46,10 +44,6 @@ public interface WorldRuntime {
 
   boolean attemptEntityItemPickup(LivingRef entity, ItemEntityRef item, int remaining);
 
-  int remainingAfterPickup(PlayerInventoryRef inventory, ItemRef stack);
-
-  int remainingAfterPickup(InventoryRef inventory, ItemRef stack);
-
   List<BlockRef> containerBlocks(BlockRef target, boolean includeInventoryHalves);
 
   boolean attemptContainerOpen(PlayerRef player, List<BlockRef> blocks);
@@ -68,15 +62,15 @@ public interface WorldRuntime {
 
   void recordBonemeal(BlockRef block);
 
-  double placeXpMultiplier(BlockRef block);
+  double placeXpMultiplier(Skill<?> skill, BlockRef block);
 
-  double breakXpMultiplier(BlockRef block);
+  double breakXpMultiplier(Skill<?> skill, BlockRef block);
 
-  double harvestXpMultiplier(BlockRef block);
+  double harvestXpMultiplier(Skill<?> skill, BlockRef block);
 
-  boolean isFarmed(EntityRef entity);
+  boolean isFarmed(Skill<?> skill, EntityRef entity);
 
-  boolean paysKillReward(PlayerRef killer, EntityRef victim);
+  boolean paysKillReward(Skill<?> skill, PlayerRef killer, EntityRef victim);
 
   /** Combat XP credit from the player's own ledger; 0 when the player has no loaded data. */
   double creditCombat(String skill, PlayerRef player, EntityDamageByEntityEvent event);

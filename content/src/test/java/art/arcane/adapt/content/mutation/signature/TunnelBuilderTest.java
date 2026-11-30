@@ -64,7 +64,7 @@ class TunnelBuilderTest {
 
   @Test
   void eitherSkillMayLeadAndTheTopLevelLinesWallsAndCeiling() {
-    bench.signature("architect", "pickaxe", 3);
+    bench.signature("pickaxe", "architect", 3);
     bench.upgrade("pickaxe", Earthshaker.class, 1);
 
     bore(2);

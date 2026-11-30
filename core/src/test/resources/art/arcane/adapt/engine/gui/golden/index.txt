@@ -1,0 +1,20 @@
+title Guide
+H golemancy
+
+page 1/1
+= = = = H = = = =
+L e e x . . . . .
+L e e x x . . . .
+L e . . . . . . .
+B = = = = = = = =
+  r0c0 L How to
+  r0c1 e minecraft:carved_pumpkin "Build and wake a golem"
+  r0c2 e minecraft:firework_star look 4903003 "Gatherer Core" "Give a golem a role"
+  r0c3 x minecraft:brick look 4903013 "Collection Node" "Gather into a chest" lore "Unlocks with Gatherer Core I"
+  r1c0 L Items
+  r1c1 e minecraft:iron_hoe look 4903000 "Artificer's Crook" "Artificer's Crook"
+  r1c2 e minecraft:firework_star look 4903001 "Blank Animus Core" "Blank Animus Core"
+  r1c3 x minecraft:firework_star look 4903003 "Gatherer Core" "Gatherer Core" lore "Unlocks with Gatherer Core I"
+  r1c4 x minecraft:clay_ball look 4903011 "Blank Node" "Blank Node" lore "Unlocks with Node Weaving I"
+  r2c0 L Progress
+  r2c1 e minecraft:carved_pumpkin "What unlocks what"

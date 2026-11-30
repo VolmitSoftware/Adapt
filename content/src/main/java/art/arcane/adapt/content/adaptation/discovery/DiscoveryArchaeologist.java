@@ -220,7 +220,7 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
     addStat(p, "discovery.archaeologist.bonus-finds", 1);
   }
 
-  private ItemRef rollReward(boolean rare) {
+  public static ItemRef rollReward(boolean rare) {
     ThreadLocalRandom random = ThreadLocalRandom.current();
     if (rare) {
       return switch (random.nextInt(4)) {
@@ -250,12 +250,12 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
     return SUSPICIOUS_SAND.equals(type) || SUSPICIOUS_GRAVEL.equals(type);
   }
 
-  private double getBonusRollChance(int level) {
+  public double getBonusRollChance(int level) {
     return Math.min(getConfig().maxBonusRollChance,
         getConfig().bonusRollChanceBase + (getLevelPercent(level) * getConfig().bonusRollChanceFactor));
   }
 
-  private double getRareRewardChance(int level) {
+  public double getRareRewardChance(int level) {
     return Math.min(getConfig().maxRareRewardChance,
         getConfig().rareRewardChanceBase + (getLevelPercent(level) * getConfig().rareRewardChanceFactor));
   }

@@ -42,7 +42,7 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
 
   private static final double SAFE_FALL_BLOCKS = 3D;
   private final AgilityRoll roll = new AgilityRoll(this, playerState());
-  private final Cooldowns struckAt = cooldowns();
+  public final Cooldowns struckAt = cooldowns();
   private final Map<UUID, Boolean> wasOnGround = playerState();
 
   public Untouchable() {
@@ -168,11 +168,11 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
     return tracked > 0F ? tracked : damage + SAFE_FALL_BLOCKS;
   }
 
-  double getDodgeChance(int level) {
+  public double getDodgeChance(int level) {
     return Math.min(1D, getConfig().dodgeChanceBase + (level * getConfig().dodgeChancePerLevel));
   }
 
-  double getMaxRolledFall(int level) {
+  public double getMaxRolledFall(int level) {
     List<Double> heights = getConfig().maxRolledFallByLevel;
     if (heights == null || heights.isEmpty() || level <= 0) {
       return 0D;

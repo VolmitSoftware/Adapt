@@ -1,0 +1,283 @@
+package art.arcane.adapt.content.mutation.pairs.brewing;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.item.Potions;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.entity.EffectCategory;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.item.PotionContents;
+import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
+
+/**
+ * Who brewed a potion. {@link BrewStamp} writes the stand owner onto every potion with an effect that a stand
+ * finishes, copies it onto the cloud a lingering potion leaves, and remembers which effects a player drank from their
+ * own brews.
+ */
+public final class Brews {
+  public static final Id INSTANT_HEALTH = Id.minecraft("instant_health");
+  public static final Id INSTANT_DAMAGE = Id.minecraft("instant_damage");
+  public static final Id REGENERATION = Id.minecraft("regeneration");
+  private static final Id GLASS_BOTTLE = Id.minecraft("glass_bottle");
+  static final DataKey<String> BREWER = DataKey.adapt("brewed_by", DataCodecs.STRING);
+  private static final Map<UUID, Set<Id>> DRUNK = new ConcurrentHashMap<>();
+
+  private Brews() {
+  }
+
+  /** The player who brewed {@code item}, or null when it carries no stamp. */
+  public static @Nullable UUID brewer(@Nullable ItemRef item) {
+    if (item == null || item.isEmpty()) {
+      return null;
+    }
+    return parse(item.data().get(BREWER));
+  }
+
+  /** True when {@code player} brewed {@code item}. */
+  public static boolean brewedBy(@Nullable ItemRef item, PlayerRef player) {
+    return player.uuid().equals(brewer(item));
+  }
+
+  /** The player who brewed the potion behind a lingering cloud, or null. */
+  public static @Nullable UUID cloudBrewer(@Nullable EntityRef cloud) {
+    return cloud == null ? null : parse(cloud.data().get(BREWER));
+  }
+
+  /**
+   * The player's level in a parent adaptation, counting the level an upgrade lends an original it fused, which reads
+   * 0 on its own for a mutated player.
+   */
+  public static int parentLevel(Adaptation<?> parent, PlayerRef player) {
+    return Mutations.level(parent, (Adaptation<?> held) -> held.getLevel(player));
+  }
+
+  /** The player who threw {@code potion} when they also brewed {@code item}, else null. */
+  public static @Nullable PlayerRef brewerThrew(ProjectileRef potion, @Nullable ItemRef item) {
+    return potion.shooter() instanceof PlayerRef thrower && brewedBy(item, thrower) ? thrower : null;
+  }
+
+  /** Writes {@code brewer} onto a potion that has at least one effect; false when nothing was written. */
+  public static boolean stamp(@Nullable ItemRef item, UUID brewer) {
+    if (item == null || item.isEmpty() || effects(item).isEmpty()) {
+      return false;
+    }
+    if (brewer.toString().equals(item.data().get(BREWER))) {
+      return false;
+    }
+    item.data().set(BREWER, brewer.toString());
+    return true;
+  }
+
+  /** Removes the stamp and the footwork mark, so the potion matches the stand's recipes again; true when one was there. */
+  static boolean unstamp(ItemRef item) {
+    if (item.isEmpty() || (!item.data().has(BREWER) && !item.data().has(FleetfootDraught.FOOTWORK))) {
+      return false;
+    }
+    item.data().remove(BREWER);
+    item.data().remove(FleetfootDraught.FOOTWORK);
+    return true;
+  }
+
+  static void stampCloud(EntityRef cloud, UUID brewer) {
+    cloud.data().set(BREWER, brewer.toString());
+  }
+
+  /**
+   * Every effect the potion gives: its base potion's effects, with a custom effect of the same type, such as one
+   * Lingering Brew lengthened, in place of the base one.
+   */
+  public static List<EffectInstance> effects(@Nullable ItemRef item) {
+    if (item == null || item.isEmpty()) {
+      return List.of();
+    }
+    Optional<PotionContents> contents = item.potionContents();
+    return contents.isEmpty() ? List.of() : effects(contents.get());
+  }
+
+  /** {@link #effects(ItemRef)} for potion contents. */
+  public static List<EffectInstance> effects(PotionContents contents) {
+    List<EffectInstance> effects = new ArrayList<>(contents.customEffects());
+    if (contents.potion() != null) {
+      for (EffectInstance base : AdaptApi.platform().host().registries().potionEffects(contents.potion())) {
+        if (effects.stream().noneMatch((EffectInstance custom) -> custom.type().equals(base.type()))) {
+          effects.add(base);
+        }
+      }
+    }
+    return effects;
+  }
+
+  /** True when the effect harms whoever gets it. */
+  public static boolean harmful(Id effect) {
+    return AdaptApi.platform().host().registries().effectCategory(effect) == EffectCategory.HARMFUL;
+  }
+
+  /** True when the effect helps whoever gets it. */
+  public static boolean helpful(Id effect) {
+    return AdaptApi.platform().host().registries().effectCategory(effect) == EffectCategory.BENEFICIAL;
+  }
+
+  /** True when the effect acts once, as Healing does, instead of lasting. */
+  public static boolean instant(Id effect) {
+    return AdaptApi.platform().host().registries().isInstantEffect(effect);
+  }
+
+  /** True when any effect of the potion is harmful. */
+  public static boolean anyHarmful(Collection<EffectInstance> effects) {
+    return effects.stream().anyMatch((EffectInstance effect) -> harmful(effect.type()));
+  }
+
+  /** True when the potion has an effect and none of them is harmful. */
+  public static boolean allHelpful(Collection<EffectInstance> effects) {
+    return !effects.isEmpty() && effects.stream().noneMatch((EffectInstance effect) -> harmful(effect.type()));
+  }
+
+  /** True when the potion carries any of {@code types}. */
+  public static boolean carries(Collection<EffectInstance> effects, Collection<Id> types) {
+    return effects.stream().anyMatch((EffectInstance effect) -> types.contains(effect.type()));
+  }
+
+  /** {@code effect} with its duration multiplied, keeping instant and endless effects as they are. */
+  public static EffectInstance stretched(EffectInstance effect, double multiplier) {
+    if (effect.isInfinite() || instant(effect.type())) {
+      return effect;
+    }
+    return withDuration(effect, Math.max(1, (int) Math.round(effect.durationTicks() * multiplier)));
+  }
+
+  /** {@code effect} lasting {@code ticks}, keeping its level and flags. */
+  public static EffectInstance withDuration(EffectInstance effect, int ticks) {
+    return EffectInstance.of(effect.type(), ticks, effect.amplifier()).withAmbient(effect.ambient())
+        .withParticles(effect.particles()).withIcon(effect.icon());
+  }
+
+  /**
+   * Rewrites the potion's custom effects to {@code effects}, keeping its base potion, name and colour. Use it to
+   * lengthen effects: a custom effect longer than the base one of the same type wins when it is drunk.
+   */
+  public static void setEffects(ItemRef item, List<EffectInstance> effects) {
+    item.potionContents().ifPresent((PotionContents current) -> item.setPotionContents(current.withCustomEffects(effects)));
+  }
+
+  /**
+   * Adds every effect, or lengthens the one already running to {@code effect}'s duration when that is longer and of
+   * the same or higher level.
+   */
+  public static void give(LivingRef entity, EffectInstance effect) {
+    EffectInstance current = entity.effect(effect.type());
+    if (current != null && (current.isInfinite() || (current.amplifier() >= effect.amplifier()
+        && current.durationTicks() >= effect.durationTicks()))) {
+      return;
+    }
+    entity.addEffect(effect);
+  }
+
+  /** The first of the player's first {@code slots} inventory slots holding a potion they brewed that passes {@code match}, or -1. */
+  public static int findBrew(PlayerRef player, int slots, Predicate<List<EffectInstance>> match) {
+    int last = Math.min(slots, player.inventory().size());
+    for (int slot = 0; slot < last; slot++) {
+      ItemRef item = player.inventory().item(slot);
+      if (item != null && !item.isEmpty() && brewedBy(item, player) && match.test(effects(item))) {
+        return slot;
+      }
+    }
+    return -1;
+  }
+
+  /** Uses up the potion in {@code slot}: a drinkable bottle leaves a glass bottle, a thrown one is gone. */
+  public static void useUp(PlayerRef player, int slot) {
+    ItemRef item = player.inventory().item(slot);
+    if (item.amount() > 1) {
+      item.setAmount(item.amount() - 1);
+      player.inventory().setItem(slot, item);
+    } else if (Potions.Type.REGULAR.material().equals(item.type())) {
+      player.inventory().setItem(slot, AdaptApi.platform().host().items().create(GLASS_BOTTLE, 1));
+    } else {
+      player.inventory().clear(slot);
+    }
+  }
+
+  /**
+   * Gives {@code entity} every effect at once, as drinking would: Healing heals 4 per level, Harming hurts 6 per
+   * level, every other effect is added; returns the health Healing gave.
+   */
+  public static double apply(LivingRef entity, List<EffectInstance> effects) {
+    double healed = 0D;
+    for (EffectInstance effect : effects) {
+      if (INSTANT_HEALTH.equals(effect.type())) {
+        double before = entity.health();
+        entity.heal(4D * (1 << Math.min(4, effect.amplifier())));
+        healed += Math.max(0D, entity.health() - before);
+      } else if (INSTANT_DAMAGE.equals(effect.type())) {
+        entity.damage(6D * (1 << Math.min(4, effect.amplifier())), Id.minecraft("magic"));
+      } else if (!instant(effect.type())) {
+        give(entity, effect);
+      }
+    }
+    return healed;
+  }
+
+  /** Effects running on {@code player} that came from a potion they brewed and drank. */
+  public static List<EffectInstance> runningBrews(PlayerRef player) {
+    Set<Id> drunk = DRUNK.get(player.uuid());
+    if (drunk == null || drunk.isEmpty()) {
+      return List.of();
+    }
+    List<EffectInstance> running = new ArrayList<>();
+    for (Id type : List.copyOf(drunk)) {
+      EffectInstance effect = player.effect(type);
+      if (effect == null) {
+        drunk.remove(type);
+      } else {
+        running.add(effect);
+      }
+    }
+    return running;
+  }
+
+  static void drank(PlayerRef player, Collection<EffectInstance> effects) {
+    Set<Id> drunk = DRUNK.computeIfAbsent(player.uuid(), (UUID ignored) -> ConcurrentHashMap.newKeySet());
+    for (EffectInstance effect : effects) {
+      if (!effect.isInfinite() && !instant(effect.type())) {
+        drunk.add(effect.type());
+      }
+    }
+  }
+
+  static void forget(UUID player) {
+    DRUNK.remove(player);
+  }
+
+  static void clear() {
+    DRUNK.clear();
+  }
+
+  private static @Nullable UUID parse(@Nullable String value) {
+    if (value == null || value.isEmpty()) {
+      return null;
+    }
+    try {
+      return UUID.fromString(value);
+    } catch (IllegalArgumentException e) {
+      return null;
+    }
+  }
+}

@@ -110,7 +110,7 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
     return lower + ((upper - lower) * progress);
   }
 
-  private double getJumpHeight(int level) {
+  public double getJumpHeight(int level) {
     return jumpHeight(getConfig().minimumJumpHeight, getConfig().maximumJumpHeight, level, getMaxLevel());
   }
 

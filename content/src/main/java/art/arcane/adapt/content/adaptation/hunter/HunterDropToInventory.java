@@ -98,7 +98,7 @@ public class HunterDropToInventory extends SimpleAdaptation<HunterDropToInventor
           continue;
         }
         ItemRef stack = i.item().copy();
-        int remaining = ProtectionProbes.remainingAfterPickup(p.inventory(), stack);
+        int remaining = p.inventory().remainingAfterAdd(stack);
         if (!ProtectionProbes.attemptBlockDropPickup(p, i, remaining, blockLocation) || i.isDead()) {
           continue;
         }

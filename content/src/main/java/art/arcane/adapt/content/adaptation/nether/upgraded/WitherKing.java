@@ -102,7 +102,7 @@ public class WitherKing extends SkillUpgrade<WitherKing.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDeathEvent e) {
-    PlayerRef p = NetherSkeletonHarvest.harvester(e);
+    PlayerRef p = NetherSkeletonHarvest.harvester(this, e);
     if (p == null) {
       return;
     }
@@ -125,15 +125,15 @@ public class WitherKing extends SkillUpgrade<WitherKing.Config> {
         + (netheritePieces * getConfig().shrugChancePerNetheritePiece));
   }
 
-  int getBonusBones(int level) {
+  public int getBonusBones(int level) {
     return NetherWitherHarvest.bonusAmount(getLevelPercent(level), getConfig().bonusBonesBase, getConfig().bonusBonesFactor);
   }
 
-  int getBonusCoal(int level) {
+  public int getBonusCoal(int level) {
     return NetherWitherHarvest.bonusAmount(getLevelPercent(level), getConfig().bonusCoalBase, getConfig().bonusCoalFactor);
   }
 
-  double getSkullChance(int level) {
+  public double getSkullChance(int level) {
     return NetherWitherHarvest.skullChance(getLevelPercent(level), getConfig().skullChanceBase, getConfig().skullChanceFactor,
         getConfig().maxSkullChance);
   }

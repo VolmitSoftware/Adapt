@@ -1,0 +1,72 @@
+package art.arcane.adapt.content.mutation.pairs.crafting;
+
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
+import art.arcane.adapt.content.skill.SkillTragOul;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeItem;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Crafting leading Trag'oul, first ability: Blood Set Craft spends kept globes on gear crafts. */
+class BloodSetCraftTest {
+  @TempDir
+  Path data;
+
+  private CraftingBench craft;
+
+  @BeforeEach
+  void start() {
+    craft = new CraftingBench(data, SkillTragOul.class, "tragoul");
+  }
+
+  @AfterEach
+  void stop() {
+    craft.close();
+  }
+
+  @Test
+  void aBloodGlobeMakesTheTopLevelCraftMasterwork() {
+    craft.ability(AbilitySlot.FIRST, 3, BloodSetCraft.class);
+    craft.learn("crafting", "crafting/masterwork", 1, CraftingMasterwork.class);
+    craft.bench.player.inventory().setOffHand(Globes.create(true));
+
+    ItemRef made = pickaxe();
+
+    assertThat(Forging.isMasterwork(made)).isTrue();
+    assertThat(craft.bench.player.inventory().offHand().isEmpty()).isTrue();
+  }
+
+  @Test
+  void aBoneGlobeHandsBackOneOfEachInput() {
+    craft.ability(AbilitySlot.FIRST, 1, BloodSetCraft.class);
+    craft.bench.player.inventory().setOffHand(Globes.create(false));
+
+    pickaxe();
+
+    assertThat(craft.bench.count(Id.minecraft("iron_ingot"))).isEqualTo(1);
+    assertThat(craft.bench.count(Id.minecraft("stick"))).isEqualTo(1);
+  }
+
+  @Test
+  void withoutAGlobeNothingChanges() {
+    craft.ability(AbilitySlot.FIRST, 3, BloodSetCraft.class);
+
+    pickaxe();
+
+    assertThat(craft.bench.count(Id.minecraft("iron_ingot"))).isZero();
+  }
+
+  private ItemRef pickaxe() {
+    return craft.craft(FakeItem.tool("iron_pickaxe", 250), Id.minecraft("iron_pickaxe"), CraftingBench.item("iron_ingot"),
+        CraftingBench.item("iron_ingot"), CraftingBench.item("iron_ingot"), CraftingBench.item("stick"),
+        CraftingBench.item("stick")).currentItem();
+  }
+}

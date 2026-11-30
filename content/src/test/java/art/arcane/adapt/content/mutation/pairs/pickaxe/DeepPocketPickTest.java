@@ -1,0 +1,75 @@
+package art.arcane.adapt.content.mutation.pairs.pickaxe;
+
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.SkillPickaxes;
+import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
+import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.testkit.FakeItem;
+
+import java.util.ArrayList;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Pickaxes leading Rift, first ability: Deep Pocket Pick sends what does not fit to the ender chest. */
+class DeepPocketPickTest {
+  private static final Id RAW_IRON = Id.minecraft("raw_iron");
+
+  @TempDir
+  Path data;
+
+  private SignatureBench bench;
+
+  @BeforeEach
+  void start() {
+    bench = new SignatureBench(data, List.of(SkillPickaxes.class, SkillRift.class));
+    bench.kit.mutate("pickaxe", "rift");
+    PickaxeKit.pickaxe(bench);
+    for (int slot = 1; slot < bench.player.inventory().size(); slot++) {
+      bench.player.inventory().setItem(slot, new FakeItem(Id.minecraft("dirt"), 64));
+    }
+  }
+
+  @AfterEach
+  void stop() {
+    bench.close();
+  }
+
+  @Test
+  void aDropThatDoesNotFitGoesToTheEnderChest() {
+    bench.kit.learn("pickaxe", "rift", AbilitySlot.FIRST, 1);
+
+    BlockDropItemEvent drops = dig();
+
+    assertThat(bench.player.enderChest().contains(RAW_IRON, 1)).isTrue();
+    assertThat(drops.items()).isEmpty();
+  }
+
+  @Test
+  void withRoomInTheInventoryTheEnderChestStaysEmpty() {
+    bench.kit.learn("pickaxe", "rift", AbilitySlot.FIRST, 3);
+    bench.player.inventory().clear(5);
+
+    dig();
+
+    assertThat(bench.player.enderChest().contains(RAW_IRON, 1)).isFalse();
+  }
+
+  private BlockDropItemEvent dig() {
+    BlockRef ore = bench.world.set(3, 60, 3, "iron_ore").blockAt(3, 60, 3);
+    List<ItemEntityRef> items = new ArrayList<>();
+    items.add(bench.world.createItemEntity(ore.center().position(), FakeItem.of("raw_iron")));
+    return bench.adapt.post(new BlockDropItemEvent(bench.player, ore, FakeBlockState.of("iron_ore"), items));
+  }
+}

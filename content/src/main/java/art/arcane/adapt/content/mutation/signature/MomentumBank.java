@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -8,7 +10,6 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
-import art.arcane.adapt.content.adaptation.kinetics.blocks.KineticsTrigger;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Comet;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
@@ -29,7 +30,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Agility and Kinetics, either leading, replacing Convergence: the run speed you carry into a mace dive is banked,
+ * Kinetics leading Agility, first ability: the run speed you carry into a mace dive is banked,
  * grows Comet's shockwave when the smash releases it (capped at +50%), and is handed back as speed when you land.
  */
 public final class MomentumBank extends Signature<MomentumBank.Config> {
@@ -55,7 +56,7 @@ public final class MomentumBank extends Signature<MomentumBank.Config> {
 
   @Override
   public long cooldownMillis(int level) {
-    return Math.max(0L, Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().cooldownMillisAtFirstLevel,
+    return Math.max(0L, Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().cooldownMillisAtFirstLevel,
         getConfig().cooldownMillisAtTopLevel)));
   }
 
@@ -106,11 +107,10 @@ public final class MomentumBank extends Signature<MomentumBank.Config> {
       return Outcome.MISSED;
     }
     int level = use.level();
-    Comet comet = PairParts.owned(Id.adapt("kinetics/upgrade/comet"), Comet.class);
+    Comet comet = PairAbility.owned(Id.adapt("kinetics/upgrade/comet"), Comet.class);
     if (comet != null && comet.releases(p)) {
       Comet.strengthen(smash, p, Math.min(shockwaveBonusCap(level), deposit.bonus()));
     }
-    KineticsTrigger.smashed(p);
     double carry = Math.min(getConfig().carryCap, deposit.bonus());
     int ticks = carryTicks(level);
     AdaptAttributeService.get().applyTimed(p, getId().toString(), CARRY_SLOT, Attributes.MOVEMENT_SPEED, carry,
@@ -141,12 +141,12 @@ public final class MomentumBank extends Signature<MomentumBank.Config> {
   }
 
   double shockwaveBonusCap(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().shockwaveBonusCapAtFirstLevel,
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().shockwaveBonusCapAtFirstLevel,
         getConfig().shockwaveBonusCapAtTopLevel);
   }
 
   int carryTicks(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().carryTicksAtFirstLevel,
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().carryTicksAtFirstLevel,
         getConfig().carryTicksAtTopLevel));
   }
 

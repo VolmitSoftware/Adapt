@@ -4463,8 +4463,10 @@ rune_remove = "Kliknij, aby odebrać tę runę"
 rune_active = "Aktywna"
 rune_over_tier = "Bezczynna: poziom {tier} wymaga Runicznych ulepszeń na poziomie {level}"
 rune_slot_locked = "Bezczynna: to miejsce wymaga Runicznych ulepszeń na poziomie {level}"
-rune_blocked = "Bezczynna: golem typu {body} nie może używać run: {aspect}"
-rune_duplicate = "Bezczynna: ten golem ma już runę: {aspect}"
+rune_blocked = "Bezczynna: golem typu {body} nie może używać run: {aspect}. {fits}"
+rune_share = "Siła: {value}%"
+rune_total = "{aspect} ×{count}"
+rune_next = "Następna runa poziomu {tier}"
 rune_unpowered = "Bezczynna: twoje Runiczne ulepszenia nie wystarczą dla tej runy"
 channels = "Kanały: {channels}"
 channels_lore = "Kliknij, aby wybrać do {count} kanałów"
@@ -4544,8 +4546,7 @@ rune_needed = "Najpierw podnieś runę"
 equipment_needed = "Najpierw podnieś przedmiot"
 equipment_refused = "Ten przedmiot nie pasuje do miejsca: {slot}"
 rune_no_slot = "Ten golem nie ma wolnego miejsca na runę"
-rune_duplicate = "Ten golem ma już runę: {aspect}"
-rune_blocked = "Golem typu {body} nie może używać run: {aspect}"
+rune_blocked = "Golem typu {body} nie może używać run: {aspect}. {fits}"
 channels_full = "Ten golem może używać tylko {count} kanałów"
 crook_channel = "Twoja laska daje teraz sygnały: {channel}"
 crook_needed = "Trzymaj laskę w głównej ręce, aby ustawić jej kanał"
@@ -4557,7 +4558,7 @@ not_owner = "Ten sługa szkieletowy należy do innego gracza"
 village = "Można związać tylko golemy zbudowane przez graczy"
 builder = "Tylko gracz, który zbudował tego golema, może go teraz związać"
 body_locked = "Nie możesz jeszcze wiązać golemów typu {body}"
-core_not_allowed = "Golem typu {body} nie przyjmie rdzenia: {core}"
+core_not_allowed = "Golem typu {body} nie przyjmie rdzenia: {core}. {fits}"
 core_locked = "Nie nauczyłeś się jeszcze wiązać rdzeni: {core}"
 protected = "Nie możesz tu wiązać golemów"
 unavailable = "Twoja lista golemów nie jest jeszcze gotowa"
@@ -4630,7 +4631,6 @@ rune_tier = "Działa na twoje sługi na poziomie {tier}"
 channel = "Kanał sług: {channel}"
 channel_set = "Twoje sługi używają teraz kanału {channel}"
 refused_aspect = "Runy {aspect} nie pasują do Kościanej kraty"
-duplicate = "Twoja Kościana krata ma już runę: {aspect}"
 no_slot = "Twoja Kościana krata nie ma wolnego miejsca"
 time_left = "zostało {seconds} s"
 no_expiry = "Bez wygaśnięcia"
@@ -4968,6 +4968,177 @@ lore4 = "Priorytet węzła 1-5"
 lore5 = "Sterowanie redstone"
 lore6 = "Filtry czarnej listy i tagów"
 lore = ["Węzły, które możesz posiadać", "Promień obszaru pracy w blokach", "Miejsca filtra", "Priorytet węzła 1-5", "Sterowanie redstone", "Filtry czarnej listy i tagów"]
+
+[adapt.golemancy.guide]
+fits = "Pasuje do"
+rune_tier = "Runa: {aspect}, poziom {tier}"
+golem = "Golem: {body}"
+
+[adapt.golemancy.guide.section]
+start = "Pierwsze kroki"
+work = "Praca i węzły"
+runes = "Runy i ulepszenia"
+items = "Przedmioty"
+
+[adapt.golemancy.guide.build]
+title = "Zbuduj golema"
+line = "Zbuduj korpus jak w zwykłej grze. Głowa idzie na końcu."
+snow = "Śnieżny golem: dwa bloki śniegu, na nich wyrzeźbiona dynia."
+iron = "Żelazny golem: cztery bloki żelaza w kształcie litery T, na nich wyrzeźbiona dynia."
+copper = "Miedziany golem: jeden blok miedzi, na nim wyrzeźbiona dynia."
+bone = "Kościany golem to jeden z twoich Szkieletowych Sług TragOul."
+
+[adapt.golemancy.guide.bind]
+title = "Zwiąż golema"
+core = "Wytwórz Pusty rdzeń animusa."
+frame = "Miedziane, żelazne i kościane golemy potrzebują najpierw adaptacji Szkieletu. Śnieżne jej nie potrzebują."
+ritual = "Weź rdzeń, kucnij i kliknij golema prawym przyciskiem. Zostań w promieniu 4 bloków do końca rytuału."
+tithe = "Związanie kosztuje kilka poziomów doświadczenia, pobranych po rytuale."
+example = "Przykład: zwiąż śnieżnego golema Pustym rdzeniem animusa. Chodzi za tobą i walczy za ciebie."
+
+[adapt.golemancy.guide.crook]
+title = "Użyj Laski"
+window = "Prawy przycisk na golemie: otwiera jego okno."
+roster = "Kucnij i kliknij prawym w powietrze: otwiera twoją listę."
+node = "Prawy przycisk na węźle: otwiera jego ustawienia."
+channel = "Lewy przycisk na węźle: następny kanał."
+remove = "Kucnij i kliknij węzeł lewym: podnosisz go."
+signal = "Lewy przycisk w powietrze: wysyła sygnał Nadzorcy. Kucnij, aby go zmienić."
+
+[adapt.golemancy.guide.role]
+title = "Nadaj golemowi rolę"
+line = "Golem pełni rolę rdzenia, którym został związany."
+learn = "Poznaj adaptację Rdzenia, potem wytwórz ten rdzeń z Pustego rdzenia animusa."
+bind = "Zwiąż nowego golema rdzeniem roli."
+change = "Aby zmienić rolę, uwolnij golema w jego oknie i zwiąż go ponownie."
+roles = "Role"
+guardian = "Walczy z potworami wokół ciebie, wokół swojego domu lub swoich Węzłów straży."
+gatherer = "Zbiera przedmioty i niesie je do skrzyni."
+harvester = "Zbiera plony i sadzi je ponownie w swoich Węzłach żniw."
+lumber = "Ścina drzewa w swoich Węzłach wyrębu i sadzi je ponownie."
+breaker = "Kopie bloki wymienione w jego Węźle wydobycia."
+rancher = "Rozmnaża, strzyże i doi zwierzęta w swoich Węzłach pastwiska."
+sorter = "Opróżnia skrzynię Węzła wejścia do skrzyń z takimi samymi przedmiotami."
+angler = "Łowi ryby przy swoich Węzłach wędkowania."
+
+[adapt.golemancy.guide.care]
+title = "Ulecz golema"
+line = "Kliknij golema prawym przyciskiem przedmiotem, z którego zrobiony jest jego korpus."
+iron = "Żelazo"
+copper = "Miedź"
+frost = "Śnieg"
+bone = "Kość"
+
+[adapt.golemancy.guide.pack]
+title = "Spakuj golema"
+pack = "Weź Laskę, kucnij i kliknij golema prawym przyciskiem."
+wake = "Postaw Uśpionego golema, aby go obudzić."
+keeps = "Zachowuje swoje rdzenie, runy, przedmioty i dom."
+
+[adapt.golemancy.guide.nodes]
+title = "Postaw węzeł"
+line = "Węzły mówią golemom, gdzie pracować i gdzie dostarczać."
+craft = "Wytwórz potrzebny węzeł z Pustego węzła."
+place = "Weź węzeł, kucnij i kliknij prawym ścianę bloku."
+edit = "Kliknij węzeł Laską prawym przyciskiem, aby ustawić obszar, kanał i filtr."
+containers = "Węzły składowania, wejścia i filtra stawia się na skrzyni lub beczce."
+
+[adapt.golemancy.guide.channels]
+title = "Kanały"
+none = "Węzeł bez kanału działa ze wszystkimi twoimi golemami."
+colour = "Węzeł z kolorem działa tylko z golemami tego koloru."
+golem = "Kanał golema ustawisz w jego oknie."
+node = "Kanał węzła ustawisz tak: weź barwnik, miej Laskę w drugiej ręce i kliknij węzeł prawym przyciskiem."
+order = "Runy Ładu pozwalają jednemu golemowi używać więcej kanałów."
+
+[adapt.golemancy.guide.gather]
+title = "Przykład: zbieranie do skrzyni"
+bind = "Zwiąż żelaznego golema Rdzeniem Zbieracza."
+area = "Postaw Węzeł zbiórki i ustaw jego obszar Laską."
+chest = "Postaw Węzeł składowania na skrzyni."
+channel = "Nadaj golemowi i obu węzłom ten sam kanał albo zostaw wszystkie trzy bez kanału."
+result = "Golem zbiera przedmioty z obszaru i niesie je do skrzyni."
+
+[adapt.golemancy.guide.sort]
+title = "Przykład: sortowanie skrzyni"
+bind = "Zwiąż miedzianego golema Rdzeniem Sortownika."
+input = "Postaw Węzeł wejścia na skrzyni do opróżnienia."
+filter = "Postaw Węzeł filtra na skrzyni docelowej i dodaj przedmiot do jego filtra."
+plain = "Bez filtra przedmiot trafia do pobliskiej skrzyni, która już go zawiera."
+
+[adapt.golemancy.guide.guard]
+title = "Przykład: strzeżenie obszaru"
+bind = "Zwiąż żelaznego golema Rdzeniem Strażnika."
+node = "Postaw Węzeł straży tam, gdzie ma pilnować."
+line = "Węzły straży działają, gdy golem ma tryb Praca."
+
+[adapt.golemancy.guide.plinth]
+title = "Zbuduj Postument Animusa"
+center = "Postaw magnetyt."
+pedestals = "Postaw cztery bloki rzeźbionej miedzi, dwa bloki na północ, wschód, południe i zachód od niego."
+load = "Kucnij i kliknij magnetyt prawym przyciskiem środkowym przedmiotem, potem każdy piedestał jednym składnikiem."
+start = "Kliknij magnetyt Laską prawym przyciskiem. Zostań w promieniu 8 bloków do końca."
+cost = "Każda infuzja kosztuje poziomy doświadczenia, pobrane na końcu."
+
+[adapt.golemancy.guide.runes]
+title = "Runy"
+craft = "Wytwórz Puste runy."
+infuse = "Nasyć Pustą runę na Postumencie Animusa."
+slot = "Otwórz okno golema i kliknij miejsce na runę, trzymając runę na kursorze."
+slots = "Żelazne golemy mają najwięcej miejsc na runy, śnieżne najmniej. Runiczne ulepszenia dodają kolejne."
+tiers = "Nasyć runę ponownie, aby podnieść jej poziom."
+stack = "Runy tego samego rodzaju się sumują. Najsilniejsza liczy się w pełni, a każda kolejna liczy się jako {share}% poprzedniej."
+example = "Przykład: trzy runy Chyżości tego samego poziomu dają 100%, {second}% i {third}% prędkości jednej runy."
+
+[adapt.golemancy.guide.masterwork]
+title = "Golemy arcydzieła"
+line = "Serce arcydzieła czyni z golema arcydzieło: jedno miejsce na runę więcej i więcej zdrowia. Wyższe poziomy Arcydzieła dodają drugi rdzeń i silniejsze runy."
+slot = "Otwórz okno golema i kliknij Miejsce arcydzieła, trzymając serce na kursorze."
+remove = "Kliknij serce ponownie, aby je odebrać."
+
+[adapt.golemancy.guide.item]
+crook = "Otwiera okna golemów i węzłów, wysyła sygnały i rozpoczyna infuzje."
+blank_core = "Wiąże golema jako towarzysza. Każdy rdzeń roli powstaje z jednego."
+blank_node = "Każdy węzeł powstaje z jednego."
+blank_rune = "Każda runa powstaje z jednej na Postumencie Animusa."
+
+[adapt.golemancy.guide.shattered]
+title = "Roztrzaskany rdzeń"
+line = "Golem, który zginie, zostawia Roztrzaskany rdzeń z jego rdzeniami i runami."
+rebuild = "Zbuduj nowego golema z takim samym korpusem, potem kucnij i kliknij go prawym przyciskiem rdzeniem."
+same = "Golem wraca od razu, bez rytuału i bez kosztów."
+
+[adapt.golemancy.guide.node]
+guard = "Oznacza obszar, który pilnuje Strażnik."
+collection = "Oznacza obszar, w którym Zbieracz podnosi przedmioty."
+deposit = "Stawia się go na skrzyni. Golemy dostarczają tam swoje przedmioty."
+harvest = "Oznacza uprawy dla Żniwiarza."
+lumber = "Oznacza drzewa dla golema Drwala."
+breaker = "Oznacza bloki dla Burzyciela. Wypisz bloki w jego filtrze."
+pasture = "Oznacza zagrodę dla Hodowcy."
+input = "Stawia się go na skrzyni, którą opróżnia Sortownik."
+filter = "Stawia się go na skrzyni, którą napełnia Sortownik. Jego filtr wybiera przedmioty."
+fishing = "Stawia się go na boku bloku przy wodzie, dla Wędkarza."
+
+[adapt.golemancy.guide.rune]
+tier = "Poziom {tier}: nasyć na Postumencie Animusa za {levels} poz."
+effect = "Poziom {tier}: {effect}"
+
+[adapt.golemancy.guide.heart]
+title = "Serce arcydzieła"
+infuse = "Nasyć na Postumencie Animusa: {levels} poz."
+line = "Kliknij nim Miejsce arcydzieła golema."
+
+[adapt.golemancy.guide.dormant]
+title = "Uśpiony golem"
+line = "Spakowany golem. Postaw go, aby go obudzić."
+bodies = "Wygląd"
+
+[adapt.golemancy.fits]
+any = "Pasuje do: dowolnego golema"
+none = "Pasuje do: żadnego golema"
+some = "Pasuje do: {bodies}"
+list = "{first}, {rest}"
 
 [adapt.golemancy.plinth]
 loading = "Ten postument wciąż się wczytuje"
@@ -33610,50 +33781,16 @@ raised_state = "Zachowano na poziomie {kept}, podniesiono do {level}"
 [adapt.mutated.stat]
 strength = "Siła"
 cooldown = "Czas odnowienia"
-interval = "Odstęp"
 
 [adapt.mutated.name]
 mutation = "{noun} {adjective}"
-adaptation = "{recipe} {adjective}"
-block = "{slot}: {skill}"
+fuel = "Koszt: {skill}"
 
 [adapt.mutated.template]
-triggered = "Gdy {trigger}, {strike}."
-either = "{fight}, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie {work}"
-barter = "{gesture} kosztem {fuel}: zyskujesz {boon}."
-barter_unavailable = "Niedostępne: te dwie umiejętności razem zajmują wszystkie gesty Wymiany."
-attunement = "Dopóki {condition}, co 20 s zyskujesz {boon}."
-convergence = "Gdy {trigger}, a {condition}: {strike}. Dodatkowo {also}. Czas odnowienia: {seconds} s."
 skill = "{lead} i {partner} w jednej umiejętności: {lead} prowadzi, {partner} jest z nią związana, a obie wnoszą swoje ulepszenia."
 
 [adapt.mutated.default]
-trigger = "zdobywasz XP {skill}"
-strike_fight = "cel zostaje na chwilę osłabiony i spowolniony"
-strike_work = "zyskujesz krótki przypływ Pośpiechu"
-boon = "trochę regeneracji i nasycenia"
 fuel = "trochę głodu"
-state = "w ostatnich sekundach zdobyłeś XP {skill}"
-
-[adapt.mutated.recipe]
-graft = "Szczep"
-echo = "Echo"
-barter = "Wymiana"
-attunement = "Zestrojenie"
-convergence = "Zbieżność"
-
-[adapt.mutated.slot]
-trigger = "Wyzwalacz"
-strike_fight = "Efekt w walce"
-strike_work = "Efekt przy pracy"
-boon = "Dar"
-fuel = "Koszt"
-state = "Stan"
-
-[adapt.mutated.gesture]
-sneak_swap = "Skradaj się i zamień ręce"
-double_sneak = "Dwa razy szybko wciśnij skradanie"
-sneak_left_click = "Skradaj się i kliknij lewym przyciskiem w powietrze"
-sneak_scroll = "Skradaj się i przewiń pasek szybkiego dostępu"
 
 [adapt.mutated.noun]
 swords = "Pojedynkowicz"
@@ -33733,1586 +33870,286 @@ golemancy = "Golemancja"
 seaborne = "Morski"
 nether = "Nether"
 
-[adapt.mutated.block.swords.trigger]
-description = "zadasz mieczem trafienie krytyczne"
-
-[adapt.mutated.block.swords.strike_fight]
-description = "cel krwawi przez 4 s"
-
-[adapt.mutated.block.swords.strike_work]
-description = "trawa, liście i uprawy w łuku 3 bloków zostają ścięte i zebrane"
-
-[adapt.mutated.block.swords.boon]
-description = "+15% do szybkości ataku na 5 s"
-
-[adapt.mutated.block.swords.fuel]
+[adapt.mutated.fuel.swords]
 description = "5 punktów wytrzymałości miecza"
 
-[adapt.mutated.block.swords.state]
-description = "nie minęły jeszcze 4 s od twojego trafienia wroga mieczem"
-
-[adapt.mutated.block.axes.trigger]
-description = "zadasz siekierą w pełni naładowany cios"
-
-[adapt.mutated.block.axes.strike_fight]
-description = "pancerz celu słabnie o 15% na 6 s"
-
-[adapt.mutated.block.axes.strike_work]
-description = "następne ścięte przez ciebie drzewo daje okorowane pnie lub deski i samo sadzi się ponownie"
-
-[adapt.mutated.block.axes.boon]
-description = "2 serca absorpcji na 6 s"
-
-[adapt.mutated.block.axes.fuel]
+[adapt.mutated.fuel.axes]
 description = "5 punktów wytrzymałości siekiery"
 
-[adapt.mutated.block.axes.state]
-description = "nie minęły jeszcze 4 s od twojego rąbania drewna lub ciosu siekierą"
-
-[adapt.mutated.block.unarmed.trigger]
-description = "zadasz trzeci z rzędu cios gołą ręką"
-
-[adapt.mutated.block.unarmed.strike_fight]
-description = "cel zostaje odrzucony i osłabiony na 3 s"
-
-[adapt.mutated.block.unarmed.strike_work]
-description = "skradanie się w bezruchu przez 3 s w ciągu następnych 30 s daje serca absorpcji"
-
-[adapt.mutated.block.unarmed.boon]
-description = "regenerację na 3 s, a przez 15 s zabójstwa gołą ręką przywracają punkty głodu"
-
-[adapt.mutated.block.unarmed.fuel]
+[adapt.mutated.fuel.unarmed]
 description = "1 punktu głodu"
 
-[adapt.mutated.block.unarmed.state]
-description = "masz puste ręce i walczysz"
-
-[adapt.mutated.block.ranged.trigger]
-description = "trafisz pociskiem z odległości 15 lub więcej bloków"
-
-[adapt.mutated.block.ranged.strike_fight]
-description = "w cel leci widmowa strzała"
-
-[adapt.mutated.block.ranged.strike_work]
-description = "upuszczone przedmioty w promieniu 8 bloków lecą do ciebie"
-
-[adapt.mutated.block.ranged.boon]
-description = "natychmiastowy naciąg przy następnym strzale"
-
-[adapt.mutated.block.ranged.fuel]
+[adapt.mutated.fuel.ranged]
 description = "1 strzały"
 
-[adapt.mutated.block.ranged.state]
-description = "masz w pełni naciągniętą cięciwę"
-
-[adapt.mutated.block.blocking.trigger]
-description = "zablokujesz cios tarczą"
-
-[adapt.mutated.block.blocking.strike_fight]
-description = "cel traci równowagę i przez 2 s nie może blokować"
-
-[adapt.mutated.block.blocking.strike_work]
-description = "następny cios otrzymany w ciągu 10 s jest o połowę słabszy"
-
-[adapt.mutated.block.blocking.boon]
-description = "30% odporności na odrzut i pociski na 5 s"
-
-[adapt.mutated.block.blocking.fuel]
+[adapt.mutated.fuel.blocking]
 description = "10 punktów wytrzymałości tarczy"
 
-[adapt.mutated.block.blocking.state]
-description = "masz uniesioną tarczę"
-
-[adapt.mutated.block.stealth.trigger]
-description = "uderzysz cel, który na ciebie nie patrzy"
-
-[adapt.mutated.block.stealth.strike_fight]
-description = "moby w promieniu 8 bloków tracą cię z oczu na 3 s"
-
-[adapt.mutated.block.stealth.strike_work]
-description = "twoje kroki i dźwięki bloków cichną, a moby ignorują cię przez 5 s"
-
-[adapt.mutated.block.stealth.boon]
-description = "niewidzialność na 3 s"
-
-[adapt.mutated.block.stealth.fuel]
+[adapt.mutated.fuel.stealth]
 description = "swojego ukrycia i 2 punktów głodu (moby znów cię widzą)"
 
-[adapt.mutated.block.stealth.state]
-description = "skradasz się i żaden mob cię nie namierza"
-
-[adapt.mutated.block.hunter.trigger]
-description = "zabijesz naturalnego moba"
-
-[adapt.mutated.block.hunter.strike_fight]
-description = "cel zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń"
-
-[adapt.mutated.block.hunter.strike_work]
-description = "zwierzęta i moby w promieniu 16 bloków świecą dla ciebie przez 5 s"
-
-[adapt.mutated.block.hunter.boon]
-description = "szybkość na 5 s"
-
-[adapt.mutated.block.hunter.fuel]
+[adapt.mutated.fuel.hunter]
 description = "2 punktów głodu"
 
-[adapt.mutated.block.hunter.state]
-description = "masz mniej niż połowę zdrowia"
-
-[adapt.mutated.block.tragoul.trigger]
-description = "stracisz 2 lub więcej serc od jednego ciosu"
-
-[adapt.mutated.block.tragoul.strike_fight]
-description = "wysysasz 1 serce z celu"
-
-[adapt.mutated.block.tragoul.strike_work]
-description = "1 punkt głodu zamienia się w pół serca"
-
-[adapt.mutated.block.tragoul.boon]
-description = "1.5 serca leczenia"
-
-[adapt.mutated.block.tragoul.fuel]
+[adapt.mutated.fuel.tragoul]
 description = "1 serca własnego zdrowia"
 
-[adapt.mutated.block.tragoul.state]
-description = "masz 3 serca lub mniej"
-
-[adapt.mutated.block.agility.trigger]
-description = "wykonasz skok w sprincie"
-
-[adapt.mutated.block.agility.strike_fight]
-description = "doskakujesz o 3 bloki w kierunku, w którym patrzysz"
-
-[adapt.mutated.block.agility.strike_work]
-description = "zyskujesz szybkość II na 4 s"
-
-[adapt.mutated.block.agility.boon]
-description = "zwiększony skok i bezpieczne lądowanie na 4 s"
-
-[adapt.mutated.block.agility.fuel]
+[adapt.mutated.fuel.agility]
 description = "swojego pędu i 2 punktów głodu (zatrzymujesz się)"
 
-[adapt.mutated.block.agility.state]
-description = "biegniesz sprintem bez przerwy od co najmniej 3 s"
-
-[adapt.mutated.block.kinetics.trigger]
-description = "wylądujesz po upadku z wysokości 4 lub więcej bloków"
-
-[adapt.mutated.block.kinetics.strike_fight]
-description = "cel zostaje wyrzucony w górę"
-
-[adapt.mutated.block.kinetics.strike_work]
-description = "twój następny skok w ciągu 5 s ma 3 bloki wysokości"
-
-[adapt.mutated.block.kinetics.boon]
-description = "powolne opadanie na 3 s"
-
-[adapt.mutated.block.kinetics.fuel]
+[adapt.mutated.fuel.kinetics]
 description = "swojej wysokości upadku i 2 punktów głodu (lądowanie zostaje anulowane)"
 
-[adapt.mutated.block.kinetics.state]
-description = "jesteś w powietrzu"
-
-[adapt.mutated.block.rift.trigger]
-description = "teleportujesz się perłą, mignięciem lub owocem refrenu"
-
-[adapt.mutated.block.rift.strike_fight]
-description = "cel zostaje przeniesiony mignięciem 4 bloki od ciebie"
-
-[adapt.mutated.block.rift.strike_work]
-description = "upuszczone przedmioty w promieniu 6 bloków trafiają do twojej skrzyni Endu"
-
-[adapt.mutated.block.rift.boon]
-description = "odporność na 3 s"
-
-[adapt.mutated.block.rift.fuel]
+[adapt.mutated.fuel.rift]
 description = "1 perły Endu"
 
-[adapt.mutated.block.rift.state]
-description = "nie minęło jeszcze 5 s od twojej teleportacji"
-
-[adapt.mutated.block.chronos.trigger]
-description = "podczas skradania zamienisz ręce, mając przy sobie zegar"
-
-[adapt.mutated.block.chronos.strike_fight]
-description = "cel zostaje spowolniony na 2 s"
-
-[adapt.mutated.block.chronos.strike_work]
-description = "uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s"
-
-[adapt.mutated.block.chronos.boon]
-description = "wydłużenie aktywnych efektów mikstur o 5 s"
-
-[adapt.mutated.block.chronos.fuel]
+[adapt.mutated.fuel.chronos]
 description = "20 s czasu odnowienia zegara"
 
-[adapt.mutated.block.chronos.state]
-description = "trzymasz zegar w drugiej ręce"
-
-[adapt.mutated.block.pickaxe.trigger]
-description = "wykopiesz rudę"
-
-[adapt.mutated.block.pickaxe.strike_fight]
-description = "wybuch skał ogłusza cel na 1 s"
-
-[adapt.mutated.block.pickaxe.strike_work]
-description = "rudy w promieniu 6 bloków świecą dla ciebie przez 5 s"
-
-[adapt.mutated.block.pickaxe.boon]
-description = "pośpiech na 6 s"
-
-[adapt.mutated.block.pickaxe.fuel]
+[adapt.mutated.fuel.pickaxe]
 description = "5 punktów wytrzymałości kilofa"
 
-[adapt.mutated.block.pickaxe.state]
-description = "nie minęły jeszcze 4 s od wykopania przez ciebie bloku"
-
-[adapt.mutated.block.excavation.trigger]
-description = "wykopiesz 8 miękkich bloków w ciągu 5 s"
-
-[adapt.mutated.block.excavation.strike_fight]
-description = "ziemia pod celem zamienia się w błoto i spowalnia go na 3 s"
-
-[adapt.mutated.block.excavation.strike_work]
-description = "miękkie bloki w obszarze 3 na 3 wokół twojego ostatniego wykopu pękają i wypadają"
-
-[adapt.mutated.block.excavation.boon]
-description = "bezpieczne lądowanie przy następnym upadku"
-
-[adapt.mutated.block.excavation.fuel]
+[adapt.mutated.fuel.excavation]
 description = "8 bloków ziemi, piasku lub żwiru"
 
-[adapt.mutated.block.excavation.state]
-description = "nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku"
-
-[adapt.mutated.block.herbalism.trigger]
-description = "zbierzesz dojrzałą uprawę"
-
-[adapt.mutated.block.herbalism.strike_fight]
-description = "pnącza unieruchamiają cel na 2 s"
-
-[adapt.mutated.block.herbalism.strike_work]
-description = "uprawy i sadzonki w promieniu 4 bloków rosną o jeden etap"
-
-[adapt.mutated.block.herbalism.boon]
-description = "2 punkty głodu"
-
-[adapt.mutated.block.herbalism.fuel]
+[adapt.mutated.fuel.herbalism]
 description = "3 nasion lub plonów"
 
-[adapt.mutated.block.herbalism.state]
-description = "stoisz w uprawach, trawie lub kwiatach"
-
-[adapt.mutated.block.architect.trigger]
-description = "postawisz 8 bloków w ciągu 5 s"
-
-[adapt.mutated.block.architect.strike_fight]
-description = "między tobą a celem wyrasta tymczasowa ściana o wysokości 2 bloków"
-
-[adapt.mutated.block.architect.strike_work]
-description = "przez 5 s stawiasz bloki z zasięgiem większym o 3 bloki, a stawiane bloki przyciągają się do twojej kredowej prowadnicy"
-
-[adapt.mutated.block.architect.boon]
-description = "odporność na wybuchy i ogień dla następnych 8 postawionych bloków na 60 s"
-
-[adapt.mutated.block.architect.fuel]
+[adapt.mutated.fuel.architect]
 description = "4 bloków z ręki"
 
-[adapt.mutated.block.architect.state]
-description = "nie minęły jeszcze 4 s od postawienia przez ciebie bloku"
-
-[adapt.mutated.block.crafting.trigger]
-description = "wytworzysz narzędzie, broń lub część zbroi"
-
-[adapt.mutated.block.crafting.strike_fight]
-description = "twój następny cios w ciągu 5 s ignoruje 20% pancerza celu"
-
-[adapt.mutated.block.crafting.strike_work]
-description = "narzędzie w twojej ręce zyskuje Wydajność +1 na 20 s"
-
-[adapt.mutated.block.crafting.boon]
-description = "6 punktów wytrzymałości dla przedmiotu w ręce"
-
-[adapt.mutated.block.crafting.fuel]
+[adapt.mutated.fuel.crafting]
 description = "1 bryłki żelaza"
 
-[adapt.mutated.block.crafting.state]
-description = "nie minęło jeszcze 10 s od wytworzenia przez ciebie przedmiotu"
-
-[adapt.mutated.block.enchanting.trigger]
-description = "zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP"
-
-[adapt.mutated.block.enchanting.strike_fight]
-description = "cel świeci, a naturalny mob zabity w ciągu 5 s upuszcza o połowę więcej XP"
-
-[adapt.mutated.block.enchanting.strike_work]
-description = "przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej"
-
-[adapt.mutated.block.enchanting.boon]
-description = "szczęście na 8 s"
-
-[adapt.mutated.block.enchanting.fuel]
+[adapt.mutated.fuel.enchanting]
 description = "1 poziomu zwykłego XP"
 
-[adapt.mutated.block.enchanting.state]
-description = "masz 20 lub więcej poziomów zwykłego XP"
-
-[adapt.mutated.block.brewing.trigger]
-description = "wypijesz lub rzucisz miksturę"
-
-[adapt.mutated.block.brewing.strike_fight]
-description = "mikstura z twojego bandoliera lub drugiej ręki rozpryskuje się na celu, zużywając ćwierć butelki"
-
-[adapt.mutated.block.brewing.strike_work]
-description = "mikstura z twojego bandoliera lub drugiej ręki działa na ciebie przez połowę czasu, zużywając ćwierć butelki"
-
-[adapt.mutated.block.brewing.boon]
-description = "losowy korzystny efekt mikstury na 6 s"
-
-[adapt.mutated.block.brewing.fuel]
+[adapt.mutated.fuel.brewing]
 description = "ćwierci mikstury z bandoliera lub drugiej ręki"
 
-[adapt.mutated.block.brewing.state]
-description = "działa na ciebie wypita mikstura"
-
-[adapt.mutated.block.discovery.trigger]
-description = "odkryjesz coś nowego"
-
-[adapt.mutated.block.discovery.strike_fight]
-description = "statystyki celu zostają ujawnione, a twój następny cios zadaje mu o 20% więcej"
-
-[adapt.mutated.block.discovery.strike_work]
-description = "najbliższa skrzynia, spawner lub budowla w promieniu 24 bloków daje ci sygnał"
-
-[adapt.mutated.block.discovery.boon]
-description = "noktowizję i świecące skrzynie na 8 s"
-
-[adapt.mutated.block.discovery.fuel]
+[adapt.mutated.fuel.discovery]
 description = "1 kartki papieru lub mapy"
 
-[adapt.mutated.block.discovery.state]
-description = "jesteś w chunku, który odwiedzasz po raz pierwszy"
-
-[adapt.mutated.block.taming.trigger]
-description = "twój zwierzak zada cios"
-
-[adapt.mutated.block.taming.strike_fight]
-description = "twój najbliższy zwierzak rzuca się na cel"
-
-[adapt.mutated.block.taming.strike_work]
-description = "zwierzaki w promieniu 8 bloków odzyskują 1 serce i przez 5 s dotrzymują ci kroku"
-
-[adapt.mutated.block.taming.boon]
-description = "2 serca leczenia za każdego pobliskiego zwierzaka, maksymalnie 3 serca"
-
-[adapt.mutated.block.taming.fuel]
+[adapt.mutated.fuel.taming]
 description = "1 kości lub kawałka mięsa"
 
-[adapt.mutated.block.taming.state]
-description = "któryś z twoich zwierzaków walczy"
-
-[adapt.mutated.block.golemancy.trigger]
-description = "twój golem ukończy zadanie"
-
-[adapt.mutated.block.golemancy.strike_fight]
-description = "twój najbliższy golem atakuje cel"
-
-[adapt.mutated.block.golemancy.strike_work]
-description = "twój najbliższy golem powtarza twoją ostatnią pracę na następnym pasującym bloku"
-
-[adapt.mutated.block.golemancy.boon]
-description = "o 50% szybszą pracę golemów na 10 s"
-
-[adapt.mutated.block.golemancy.fuel]
+[adapt.mutated.fuel.golemancy]
 description = "1 bryłki miedzi lub żelaza"
 
-[adapt.mutated.block.golemancy.state]
-description = "któryś z twoich golemów pracuje w promieniu 16 bloków"
-
-[adapt.mutated.block.seaborne.trigger]
-description = "wskoczysz do wody lub oberwiesz, ociekając wodą"
-
-[adapt.mutated.block.seaborne.strike_fight]
-description = "fala wody odpycha cel i gasi ogień"
-
-[adapt.mutated.block.seaborne.strike_work]
-description = "ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona"
-
-[adapt.mutated.block.seaborne.boon]
-description = "oddychanie pod wodą i szybkie pływanie na 6 s"
-
-[adapt.mutated.block.seaborne.fuel]
+[adapt.mutated.fuel.seaborne]
 description = "3 bąbelków powietrza i 2 punktów głodu"
 
-[adapt.mutated.block.seaborne.state]
-description = "ociekasz wodą"
-
-[adapt.mutated.block.nether.trigger]
-description = "otrzymasz obrażenia od ognia"
-
-[adapt.mutated.block.nether.strike_fight]
-description = "cel płonie przez 4 s"
-
-[adapt.mutated.block.nether.strike_work]
-description = "następne 3 zniszczone przez ciebie bloki zostają przetopione"
-
-[adapt.mutated.block.nether.boon]
-description = "odporność na ogień na 6 s"
-
-[adapt.mutated.block.nether.fuel]
+[adapt.mutated.fuel.nether]
 description = "1 płomiennego proszku"
 
-[adapt.mutated.block.nether.state]
-description = "jesteś w Netherze lub płoniesz"
-
-[adapt.mutated.override.swords.unarmed]
-convergence = "Gdy zadasz mieczem trafienie krytyczne, a nie minęły jeszcze 4 s od twojego ciosu gołą ręką: cel krwawi przez 4 s. Dodatkowo cel zostaje odrzucony i osłabiony na 3 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.swords.ranged]
-convergence = "Gdy zadasz mieczem trafienie krytyczne, a nie minęły jeszcze 4 s od twojego strzału z pełnego naciągu: cel krwawi przez 4 s. Dodatkowo w cel leci widmowa strzała. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.swords.blocking]
-convergence = "Gdy zadasz mieczem trafienie krytyczne, a nie minęły jeszcze 4 s od zablokowania przez ciebie ciosu tarczą: cel krwawi przez 4 s. Dodatkowo cel traci równowagę i przez 2 s nie może blokować. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.swords.hunter]
-echo = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków krwawi przez 4 s."
-
-[adapt.mutated.override.swords.agility]
-convergence = "Gdy zadasz mieczem trafienie krytyczne, a nie minęły jeszcze 4 s od zakończenia przez ciebie sprintu trwającego co najmniej 3 s: cel krwawi przez 4 s. Dodatkowo doskakujesz o 3 bloki w kierunku, w którym patrzysz. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.swords.herbalism]
-echo = "Gdy zbierzesz dojrzałą uprawę, trawa, liście i dojrzałe uprawy w łuku 3 bloków zostają ścięte i zebrane."
-
-[adapt.mutated.override.swords.taming]
-echo = "Gdy twój zwierzak zada cios, cel krwawi przez 4 s."
-
-[adapt.mutated.override.swords.golemancy]
-echo = "Gdy twój golem ukończy zadanie, trawa, liście i uprawy w łuku 3 bloków zostają ścięte i zebrane."
-
-[adapt.mutated.signature.swords.chronos.convergence]
-name = "Echo ciosu"
-description = "Co trzecie trafienie mieczem uderza ponownie po 1 s jako powidok, który nie może trafić krytycznie ani wywołać innych efektów."
-lore1 = "Obrażenia echa"
-lore2 = "Trafienia mieczem na echo"
-
-[adapt.mutated.signature.swords.stealth.convergence]
+[adapt.mutated.signature.swords.stealth.first]
 name = "Niewidzialne ostrze"
 description = "Krytyczne trafienie mieczem w stworzenie, które cię nie widzi, blokuje mu leczenie i wywołuje silne krwawienie. Jeśli zginie w ciągu 3 s, znikasz na 2 s, chyba że poluje na ciebie inny mob. Czas odnowienia 20 s."
 lore1 = "Bez leczenia"
 lore2 = "Obrażenia od krwawienia"
 lore3 = "Zniknięcie"
 
-[adapt.mutated.override.axes.unarmed]
-convergence = "Gdy zadasz siekierą w pełni naładowany cios, a nie minęły jeszcze 4 s od twojego ciosu gołą ręką: pancerz celu słabnie o 15% na 6 s. Dodatkowo cel zostaje odrzucony i osłabiony na 3 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.axes.ranged]
-convergence = "Gdy zadasz siekierą w pełni naładowany cios, a nie minęły jeszcze 4 s od twojego strzału z pełnego naciągu: pancerz celu słabnie o 15% na 6 s. Dodatkowo w cel leci widmowa strzała. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.axes.blocking]
-convergence = "Gdy zadasz siekierą w pełni naładowany cios, a nie minęły jeszcze 4 s od zablokowania przez ciebie ciosu tarczą: pancerz celu słabnie o 15% na 6 s. Dodatkowo cel traci równowagę i przez 2 s nie może blokować. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.axes.hunter]
-echo = "Gdy zabijesz naturalnego moba, pancerz najbliższego innego wrogiego moba w promieniu 6 bloków słabnie o 15% na 6 s."
-
-[adapt.mutated.override.axes.taming]
-echo = "Gdy twój zwierzak zada cios, pancerz celu słabnie o 15% na 6 s."
-
-[adapt.mutated.override.axes.golemancy]
-echo = "Gdy twój golem ukończy zadanie, następne ścięte przez ciebie drzewo daje okorowane pnie lub deski i samo sadzi się ponownie."
-
-[adapt.mutated.signature.axes.herbalism.convergence]
+[adapt.mutated.signature.axes.herbalism.first]
 name = "Leśniczy"
 description = "Każde naturalne drzewo ścięte przez Upadek Pnia sadzi się na nowo z sadzonki, którą masz przy sobie, a sadzonki wokół rosną o jeden etap."
 lore1 = "Podrośnięte sadzonki na drzewo"
 lore2 = "Promień szukania sadzonek"
 
-[adapt.mutated.signature.axes.architect.convergence]
+[adapt.mutated.signature.axes.architect.first]
 name = "Szkielet drewniany"
 description = "Pnie ścięte przez Upadek Pnia wypadają okorowane; od poziomu 2 twój wybór dla ściętych pni tnie je zamiast tego na 4 deski każdy."
 lore1 = "Obrobione pnie na drzewo"
 lore2 = "Deski na pień"
 
-[adapt.mutated.override.unarmed.ranged]
-convergence = "Gdy zadasz trzeci z rzędu cios gołą ręką, a nie minęły jeszcze 4 s od twojego strzału z pełnego naciągu: cel zostaje odrzucony i osłabiony na 3 s. Dodatkowo w cel leci widmowa strzała. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.unarmed.blocking.convergence]
+[adapt.mutated.signature.unarmed.blocking.first]
 name = "Żelazna garda"
 description = "Kliknij prawym na blok lub stworzenie z obiema pustymi rękami tuż przed ciosem, aby sparować go bez tarczy: cios zostaje zniesiony, połowa wraca do atakującego, atakujący się chwieje, a twój następny cios gołą ręką w ciągu 3 s uderza mocniej."
 lore1 = "Okno parowania"
 lore2 = "Odesłane obrażenia"
 lore3 = "Obrażenia kontry"
 
-[adapt.mutated.override.unarmed.stealth]
-convergence = "Gdy zadasz trzeci z rzędu cios gołą ręką, a nie minęły jeszcze 4 s od twojego niezauważonego skradania: cel zostaje odrzucony i osłabiony na 3 s. Dodatkowo moby w promieniu 8 bloków tracą cię z oczu na 3 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.unarmed.hunter]
-echo = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków zostaje odrzucony i osłabiony na 3 s."
-
-[adapt.mutated.override.unarmed.crafting]
-attunement = "Dopóki masz puste ręce i walczysz, co 20 s zyskujesz 6 punktów wytrzymałości dla najbardziej uszkodzonej części zbroi."
-
-[adapt.mutated.override.unarmed.taming]
-echo = "Gdy twój zwierzak zada cios, cel zostaje odrzucony i osłabiony na 3 s."
-
-[adapt.mutated.override.unarmed.golemancy]
-echo = "Gdy twój golem ukończy zadanie, skradanie się w bezruchu przez 3 s w ciągu następnych 30 s daje serca absorpcji."
-
-[adapt.mutated.signature.unarmed.tragoul.convergence]
-name = "Krwawe kostki"
-description = "Każdy cios gołą ręką w serii zadany wrogiemu mobowi lub graczowi leczy cię za każdy ładunek, z limitem na sekundę jak w Szkarłatnym Przypływie, a cios kończący Nieprzerwanego Combo leczy cię o połowę swoich obrażeń."
-lore1 = "Zdrowie na ładunek"
-lore2 = "Najwięcej zdrowia na sekundę"
-lore3 = "Uleczone obrażenia ciosu kończącego"
-
-[adapt.mutated.override.ranged.unarmed]
-convergence = "Gdy trafisz pociskiem z odległości 15 lub więcej bloków, a nie minęły jeszcze 4 s od twojego ciosu gołą ręką: w cel leci widmowa strzała. Dodatkowo cel zostaje odrzucony i osłabiony na 3 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.ranged.hunter]
-echo = "Gdy zabijesz naturalnego moba, w najbliższego innego wrogiego moba w promieniu 6 bloków leci widmowa strzała."
-
-[adapt.mutated.signature.ranged.agility.convergence]
+[adapt.mutated.signature.ranged.agility.first]
 name = "Naciąg w powietrzu"
 description = "Naciąganie łuku w powietrzu spowalnia twój upadek, strzała wypuszczona w powietrzu po naciągnięciu co najmniej do połowy leci jak w pełni naciągnięta, a twoje pierwsze trafienie strzałą w powietrzu raz na skok odnawia ładunki Podniebnego Biegacza."
 lore1 = "Spowolniony upadek na skok"
 
-[adapt.mutated.override.ranged.taming]
-echo = "Gdy twój zwierzak zada cios, w cel leci widmowa strzała."
-
-[adapt.mutated.override.ranged.golemancy]
-echo = "Gdy twój golem ukończy zadanie, upuszczone przedmioty w promieniu 8 bloków lecą do ciebie."
-
-[adapt.mutated.signature.ranged.chronos.convergence]
+[adapt.mutated.signature.ranged.chronos.first]
 name = "Powtórzony strzał"
 description = "W pełni naciągnięty strzał z łuku zostaje wystrzelony ponownie 1,5 s później z miejsca, z którego wyleciał, tym samym torem, bez zużycia strzały. Powtórka nie wywołuje efektów Dystansowy."
 lore1 = "Obrażenia powtórki"
 
-[adapt.mutated.signature.ranged.hunter.convergence]
-name = "Zapowiedziany strzał"
-description = "Najbliższe naturalne stworzenie gatunku z twojego Kompasu tropiciela świeci dla ciebie daleko poza zasięgiem kompasu, a naciągnięty w jego stronę łuk namierza je, więc strzała je ściga."
-lore1 = "Zasięg poświaty"
-lore2 = "Zasięg namierzania"
-
-[adapt.mutated.override.blocking.unarmed]
-convergence = "Gdy zablokujesz cios tarczą, a nie minęły jeszcze 4 s od twojego ciosu gołą ręką: cel traci równowagę i przez 2 s nie może blokować. Dodatkowo cel zostaje odrzucony i osłabiony na 3 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.blocking.unarmed.convergence]
-name = "Żelazna garda"
-description = "Kliknij prawym na blok lub stworzenie z obiema pustymi rękami tuż przed ciosem, aby sparować go bez tarczy: cios zostaje zniesiony, połowa wraca do atakującego, atakujący się chwieje, a twój następny cios gołą ręką w ciągu 3 s uderza mocniej."
-lore1 = "Okno parowania"
-lore2 = "Odesłane obrażenia"
-lore3 = "Obrażenia kontry"
-
-[adapt.mutated.override.blocking.ranged]
-convergence = "Gdy zablokujesz cios tarczą, a nie minęły jeszcze 4 s od twojego strzału z pełnego naciągu: cel traci równowagę i przez 2 s nie może blokować. Dodatkowo w cel leci widmowa strzała. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.blocking.stealth]
-convergence = "Gdy zablokujesz cios tarczą, a nie minęły jeszcze 4 s od twojego niezauważonego skradania: cel traci równowagę i przez 2 s nie może blokować. Dodatkowo moby w promieniu 8 bloków tracą cię z oczu na 3 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.blocking.hunter]
-echo = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków traci równowagę i przez 2 s nie może blokować."
-
-[adapt.mutated.override.blocking.agility]
-convergence = "Gdy zablokujesz cios tarczą, a nie minęły jeszcze 4 s od zakończenia przez ciebie sprintu trwającego co najmniej 3 s: cel traci równowagę i przez 2 s nie może blokować. Dodatkowo doskakujesz o 3 bloki w kierunku, w którym patrzysz. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.blocking.brewing]
-graft = "Gdy zablokujesz cios tarczą, pierwsza mikstura z twojego paska szybkiego dostępu rozpryskuje się na celu, zużywając ćwierć butelki."
-convergence = "Gdy zablokujesz cios tarczą, a działa na ciebie wypita mikstura: cel traci równowagę i przez 2 s nie może blokować. Dodatkowo pierwsza mikstura z twojego paska szybkiego dostępu rozpryskuje się na celu, zużywając ćwierć butelki. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.blocking.taming]
-echo = "Gdy twój zwierzak zada cios, cel traci równowagę i przez 2 s nie może blokować."
-
-[adapt.mutated.override.blocking.golemancy]
-echo = "Gdy twój golem ukończy zadanie, następny cios otrzymany w ciągu 10 s jest o połowę słabszy."
-
-[adapt.mutated.signature.blocking.taming.convergence]
+[adapt.mutated.signature.blocking.taming.first]
 name = "Sfora tarczownika"
 description = "Twoje własne zwierzęta za uniesioną tarczą lub za wbitą ścianą tarczy nie otrzymują obrażeń od pocisków i powoli się leczą."
 lore1 = "Głębokość osłony"
 lore2 = "Leczenie zwierzęcia na sekundę"
 
-[adapt.mutated.override.stealth.ranged]
-convergence = "Gdy uderzysz cel, który na ciebie nie patrzy, a nie minęły jeszcze 4 s od twojego strzału z pełnego naciągu: moby w promieniu 8 bloków tracą cię z oczu na 3 s. Dodatkowo w cel leci widmowa strzała. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.stealth.blocking]
-convergence = "Gdy uderzysz cel, który na ciebie nie patrzy, a nie minęły jeszcze 4 s od zablokowania przez ciebie ciosu tarczą: moby w promieniu 8 bloków tracą cię z oczu na 3 s. Dodatkowo cel traci równowagę i przez 2 s nie może blokować. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.stealth.taming]
-echo = "Gdy twój zwierzak zada cios, moby w promieniu 8 bloków tracą cię z oczu na 3 s."
-
-[adapt.mutated.override.stealth.golemancy]
-echo = "Gdy twój golem ukończy zadanie, twoje kroki i dźwięki bloków cichną, a moby ignorują cię przez 5 s."
-
-[adapt.mutated.signature.stealth.swords.convergence]
+[adapt.mutated.signature.stealth.swords.first]
 name = "Cienista riposta"
 description = "Gdy skradasz się i nie poluje na ciebie żaden inny mob, otrzymane trafienie wręcz zostaje częściowo sparowane, a darmowy cienisty krok przenosi cię za atakującego, gdzie twoje następne trafienie w niego jest otwarciem Znaku Śmierci. Wymaga gotowego cienistego kroku i miejsca za nim. Czas odnowienia: 15 s."
 lore1 = "Sparowano"
 
-[adapt.mutated.signature.stealth.rift.convergence]
+[adapt.mutated.signature.stealth.rift.first]
 name = "Krok pustki"
 description = "Krótko po mignięciu kliknij prawym przyciskiem pustą ręką stworzenie, które cię nie widzi, aby wykonać cienisty krok za nie bez Kulki Dymnej, z zasięgiem i czasem odnowienia twojego cienistego kroku. Dopóki nie poluje na ciebie żaden mob, mignięcia Kroku Fazowego nie zostawiają cząsteczek ani dźwięku."
 lore1 = "Czas po mignięciu"
 
-[adapt.mutated.override.hunter.swords]
-graft = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków krwawi przez 4 s."
-convergence = "Gdy zabijesz naturalnego moba, a nie minęły jeszcze 4 s od twojego trafienia wroga mieczem: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo najbliższy inny wrogi mob w promieniu 6 bloków krwawi przez 4 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.axes]
-graft = "Gdy zabijesz naturalnego moba, pancerz najbliższego innego wrogiego moba w promieniu 6 bloków słabnie o 15% na 6 s."
-convergence = "Gdy zabijesz naturalnego moba, a nie minęły jeszcze 4 s od twojego rąbania drewna lub ciosu siekierą: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo pancerz najbliższego innego wrogiego moba w promieniu 6 bloków słabnie o 15% na 6 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.unarmed]
-graft = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków zostaje odrzucony i osłabiony na 3 s."
-convergence = "Gdy zabijesz naturalnego moba, a masz puste ręce i walczysz: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo najbliższy inny wrogi mob w promieniu 6 bloków zostaje odrzucony i osłabiony na 3 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.ranged]
-graft = "Gdy zabijesz naturalnego moba, w najbliższego innego wrogiego moba w promieniu 6 bloków leci widmowa strzała."
-
-[adapt.mutated.override.hunter.blocking]
-graft = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków traci równowagę i przez 2 s nie może blokować."
-convergence = "Gdy zabijesz naturalnego moba, a masz uniesioną tarczę: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo najbliższy inny wrogi mob w promieniu 6 bloków traci równowagę i przez 2 s nie może blokować. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.stealth]
-convergence = "Gdy zabijesz naturalnego moba, a skradasz się i żaden mob cię nie namierza: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo moby w promieniu 8 bloków tracą cię z oczu na 3 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.tragoul]
-graft = "Gdy zabijesz naturalnego moba, wysysasz 1 serce z najbliższego innego wrogiego moba w promieniu 6 bloków."
-convergence = "Gdy zabijesz naturalnego moba, a masz 3 serca lub mniej: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo wysysasz 1 serce z najbliższego innego wrogiego moba w promieniu 6 bloków. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.agility]
-convergence = "Gdy zabijesz naturalnego moba, a biegniesz sprintem bez przerwy od co najmniej 3 s: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo doskakujesz o 3 bloki w kierunku, w którym patrzysz. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.kinetics]
-graft = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków zostaje wyrzucony w górę."
-convergence = "Gdy zabijesz naturalnego moba, a jesteś w powietrzu: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo najbliższy inny wrogi mob w promieniu 6 bloków zostaje wyrzucony w górę. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.rift]
-graft = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków zostaje przeniesiony mignięciem 4 bloki od ciebie."
-convergence = "Gdy zabijesz naturalnego moba, a nie minęło jeszcze 5 s od twojej teleportacji: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo najbliższy inny wrogi mob w promieniu 6 bloków zostaje przeniesiony mignięciem 4 bloki od ciebie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.chronos]
-graft = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków zostaje spowolniony na 2 s."
-convergence = "Gdy zabijesz naturalnego moba, a trzymasz zegar w drugiej ręce: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo najbliższy inny wrogi mob w promieniu 6 bloków zostaje spowolniony na 2 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.pickaxe]
-graft = "Gdy zabijesz naturalnego moba, wybuch skał ogłusza najbliższego innego wrogiego moba w promieniu 6 bloków na 1 s."
-convergence = "Gdy zabijesz naturalnego moba, a nie minęły jeszcze 4 s od wykopania przez ciebie bloku: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo wybuch skał ogłusza najbliższego innego wrogiego moba w promieniu 6 bloków na 1 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.excavation]
-graft = "Gdy zabijesz naturalnego moba, ziemia pod najbliższym innym wrogim mobem w promieniu 6 bloków zamienia się w błoto i spowalnia go na 3 s."
-convergence = "Gdy zabijesz naturalnego moba, a nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo ziemia pod najbliższym innym wrogim mobem w promieniu 6 bloków zamienia się w błoto i spowalnia go na 3 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.herbalism]
-graft = "Gdy zabijesz naturalnego moba, pnącza unieruchamiają najbliższego innego wrogiego moba w promieniu 6 bloków na 2 s."
-convergence = "Gdy zabijesz naturalnego moba, a stoisz w uprawach, trawie lub kwiatach: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo pnącza unieruchamiają najbliższego innego wrogiego moba w promieniu 6 bloków na 2 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.architect]
-graft = "Gdy zabijesz naturalnego moba, między tobą a najbliższym innym wrogim mobem w promieniu 6 bloków wyrasta tymczasowa ściana o wysokości 2 bloków."
-convergence = "Gdy zabijesz naturalnego moba, a nie minęły jeszcze 4 s od postawienia przez ciebie bloku: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo między tobą a najbliższym innym wrogim mobem w promieniu 6 bloków wyrasta tymczasowa ściana o wysokości 2 bloków. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.crafting]
-convergence = "Gdy zabijesz naturalnego moba, a nie minęło jeszcze 10 s od wytworzenia przez ciebie przedmiotu: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo twój następny cios w ciągu 5 s ignoruje 20% pancerza celu. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.enchanting]
-graft = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków świeci, a naturalny mob zabity w ciągu 5 s upuszcza o połowę więcej XP."
-convergence = "Gdy zabijesz naturalnego moba, a masz 20 lub więcej poziomów zwykłego XP: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo najbliższy inny wrogi mob w promieniu 6 bloków świeci, a naturalny mob zabity w ciągu 5 s upuszcza o połowę więcej XP. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.brewing]
-graft = "Gdy zabijesz naturalnego moba, mikstura z twojego bandoliera lub drugiej ręki rozpryskuje się na najbliższym innym wrogim mobie w promieniu 6 bloków, zużywając ćwierć butelki."
-convergence = "Gdy zabijesz naturalnego moba, a działa na ciebie wypita mikstura: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo mikstura z twojego bandoliera lub drugiej ręki rozpryskuje się na najbliższym innym wrogim mobie w promieniu 6 bloków, zużywając ćwierć butelki. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.discovery]
-graft = "Gdy zabijesz naturalnego moba, statystyki najbliższego innego wrogiego moba w promieniu 6 bloków zostają ujawnione, a twój następny cios zadaje mu o 20% więcej."
-convergence = "Gdy zabijesz naturalnego moba, a jesteś w chunku, który odwiedzasz po raz pierwszy: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo statystyki najbliższego innego wrogiego moba w promieniu 6 bloków zostają ujawnione, a twój następny cios zadaje mu o 20% więcej. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.taming]
-graft = "Gdy zabijesz naturalnego moba, twój najbliższy zwierzak rzuca się na najbliższego innego wrogiego moba w promieniu 6 bloków."
-echo = "Gdy twój zwierzak zada cios, cel zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń."
-
-[adapt.mutated.override.hunter.golemancy]
-graft = "Gdy zabijesz naturalnego moba, twój najbliższy golem atakuje najbliższego innego wrogiego moba w promieniu 6 bloków."
-echo = "Gdy twój golem ukończy zadanie, zwierzęta i moby w promieniu 16 bloków świecą dla ciebie przez 5 s."
-convergence = "Gdy zabijesz naturalnego moba, a któryś z twoich golemów pracuje w promieniu 16 bloków: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo twój najbliższy golem atakuje najbliższego innego wrogiego moba w promieniu 6 bloków. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.seaborne]
-graft = "Gdy zabijesz naturalnego moba, fala wody odpycha najbliższego innego wrogiego moba w promieniu 6 bloków i gasi ogień."
-convergence = "Gdy zabijesz naturalnego moba, a ociekasz wodą: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo fala wody odpycha najbliższego innego wrogiego moba w promieniu 6 bloków i gasi ogień. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.hunter.nether]
-graft = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków płonie przez 4 s."
-convergence = "Gdy zabijesz naturalnego moba, a jesteś w Netherze lub płoniesz: najbliższy inny wrogi mob w promieniu 6 bloków zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń. Dodatkowo najbliższy inny wrogi mob w promieniu 6 bloków płonie przez 4 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.hunter.ranged.convergence]
+[adapt.mutated.signature.hunter.ranged.first]
 name = "Zapowiedziany strzał"
 description = "Najbliższe naturalne stworzenie gatunku z twojego Kompasu tropiciela świeci dla ciebie daleko poza zasięgiem kompasu, a naciągnięty w jego stronę łuk namierza je, więc strzała je ściga."
 lore1 = "Zasięg poświaty"
 lore2 = "Zasięg namierzania"
 
-[adapt.mutated.signature.hunter.taming.convergence]
+[adapt.mutated.signature.hunter.taming.first]
 name = "Polowanie sfory"
 description = "Twoje zwierzęta same podejmują twój krwawy trop lub gatunek z Kompasu tropiciela, nigdy dalej niż 32 bloki od ciebie, a ich ugryzienia tej ofiary budują i wykorzystują twoje narastanie Szczytowego Drapieżnika."
 lore1 = "Zasięg polowania"
 lore2 = "Zwierzęta na polowanie"
 lore3 = "Obrażenia zwierzęcia na stos"
 
-[adapt.mutated.override.tragoul.stealth]
-convergence = "Gdy stracisz 2 lub więcej serc od jednego ciosu, a nie minęły jeszcze 4 s od twojego niezauważonego skradania: wysysasz 1 serce z celu. Dodatkowo moby w promieniu 8 bloków tracą cię z oczu na 3 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.tragoul.hunter]
-echo = "Gdy zabijesz naturalnego moba, wysysasz 1 serce z najbliższego innego wrogiego moba w promieniu 6 bloków."
-
-[adapt.mutated.override.tragoul.taming]
-echo = "Gdy twój zwierzak zada cios, wysysasz 1 serce z celu."
-
-[adapt.mutated.override.tragoul.golemancy]
-echo = "Gdy twój golem ukończy zadanie, 1 punkt głodu zamienia się w pół serca."
-
-[adapt.mutated.signature.tragoul.golemancy.convergence]
-name = "Legion kości"
-description = "Daj rdzeń golema jednemu ze swoich szkieletowych sług, a będzie pracował jako kościany golem. Jego czas życia płynie tylko, gdy jest bezczynny; potem rozpada się i upuszcza rdzeń. Legioniści nadal liczą się do twojego limitu sług."
-lore1 = "Legioniści"
-lore2 = "Czas życia w bezczynności"
-
-[adapt.mutated.signature.agility.ranged.convergence]
-name = "Naciąg w powietrzu"
-description = "Naciąganie łuku w powietrzu spowalnia twój upadek, strzała wypuszczona w powietrzu po naciągnięciu co najmniej do połowy leci jak w pełni naciągnięta, a twoje pierwsze trafienie strzałą w powietrzu raz na skok odnawia ładunki Podniebnego Biegacza."
-lore1 = "Spowolniony upadek na skok"
-
-[adapt.mutated.signature.tragoul.unarmed.convergence]
+[adapt.mutated.signature.tragoul.unarmed.first]
 name = "Krwawe kostki"
 description = "Każdy cios gołą ręką w serii zadany wrogiemu mobowi lub graczowi leczy cię za każdy ładunek, z limitem na sekundę jak w Szkarłatnym Przypływie, a cios kończący Nieprzerwanego Combo leczy cię o połowę swoich obrażeń."
 lore1 = "Zdrowie na ładunek"
 lore2 = "Najwięcej zdrowia na sekundę"
 lore3 = "Uleczone obrażenia ciosu kończącego"
 
-[adapt.mutated.signature.tragoul.nether.convergence]
+[adapt.mutated.signature.tragoul.nether.first]
 name = "Krew withera"
 description = "Każde zabójstwo rozprzestrzenia Wither I na wrogów wokół zwłok, a zabicie szkieleta withera napełnia twój zapas krwi."
 lore1 = "Promień rozprzestrzeniania"
 lore2 = "Najwięcej uschniętych wrogów"
 lore3 = "Krew ze szkieleta withera"
 
-[adapt.mutated.override.agility.ranged]
-convergence = "Gdy wykonasz skok w sprincie, a nie minęły jeszcze 4 s od twojego strzału z pełnego naciągu: doskakujesz o 3 bloki w kierunku, w którym patrzysz, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie zyskujesz szybkość II na 4 s. Dodatkowo w cel leci widmowa strzała, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie upuszczone przedmioty w promieniu 8 bloków lecą do ciebie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.agility.blocking]
-convergence = "Gdy wykonasz skok w sprincie, a nie minęły jeszcze 4 s od zablokowania przez ciebie ciosu tarczą: doskakujesz o 3 bloki w kierunku, w którym patrzysz, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie zyskujesz szybkość II na 4 s. Dodatkowo cel traci równowagę i przez 2 s nie może blokować, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny cios otrzymany w ciągu 10 s jest o połowę słabszy. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.agility.stealth]
-convergence = "Gdy wykonasz skok w sprincie, a nie minęły jeszcze 4 s od twojego niezauważonego skradania: doskakujesz o 3 bloki w kierunku, w którym patrzysz, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie zyskujesz szybkość II na 4 s. Dodatkowo moby w promieniu 8 bloków tracą cię z oczu na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twoje kroki i dźwięki bloków cichną, a moby ignorują cię przez 5 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.agility.excavation]
-graft = "Gdy wykonasz skok w sprincie, ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-convergence = "Gdy wykonasz skok w sprincie, a nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku: doskakujesz o 3 bloki w kierunku, w którym patrzysz, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie zyskujesz szybkość II na 4 s. Dodatkowo ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.agility.taming]
-echo = "Gdy twój zwierzak zada cios, doskakujesz o 3 bloki w kierunku, w którym patrzysz."
-
-[adapt.mutated.override.agility.golemancy]
-graft = "Gdy wykonasz skok w sprincie, twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-echo = "Gdy twój golem ukończy zadanie, zyskujesz szybkość II na 4 s."
-convergence = "Gdy wykonasz skok w sprincie, a któryś z twoich golemów pracuje w promieniu 16 bloków: doskakujesz o 3 bloki w kierunku, w którym patrzysz, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie zyskujesz szybkość II na 4 s. Dodatkowo twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.agility.kinetics.convergence]
+[adapt.mutated.signature.kinetics.agility.first]
 name = "Bank pędu"
 description = "Prędkość biegu, którą wnosisz w nurkowanie z buzdyganem, zostaje zachowana: fala uderzeniowa Komety rośnie z nią, do 50% silniejsza, a ty lądujesz z tą prędkością."
 lore1 = "Największy bonus fali"
 lore2 = "Prędkość po lądowaniu"
 
-[adapt.mutated.override.kinetics.hunter]
-echo = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków zostaje wyrzucony w górę."
-
-[adapt.mutated.override.kinetics.excavation]
-graft = "Gdy wylądujesz po upadku z wysokości 4 lub więcej bloków, ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-convergence = "Gdy wylądujesz po upadku z wysokości 4 lub więcej bloków, a nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku: cel zostaje wyrzucony w górę, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój następny skok w ciągu 5 s ma 3 bloki wysokości. Dodatkowo ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.kinetics.taming]
-echo = "Gdy twój zwierzak zada cios, cel zostaje wyrzucony w górę."
-
-[adapt.mutated.override.kinetics.golemancy]
-graft = "Gdy wylądujesz po upadku z wysokości 4 lub więcej bloków, twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-echo = "Gdy twój golem ukończy zadanie, twój następny skok w ciągu 5 s ma 3 bloki wysokości."
-convergence = "Gdy wylądujesz po upadku z wysokości 4 lub więcej bloków, a któryś z twoich golemów pracuje w promieniu 16 bloków: cel zostaje wyrzucony w górę, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój następny skok w ciągu 5 s ma 3 bloki wysokości. Dodatkowo twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.kinetics.agility.convergence]
-name = "Bank pędu"
-description = "Prędkość biegu, którą wnosisz w nurkowanie z buzdyganem, zostaje zachowana: fala uderzeniowa Komety rośnie z nią, do 50% silniejsza, a ty lądujesz z tą prędkością."
-lore1 = "Największy bonus fali"
-lore2 = "Prędkość po lądowaniu"
-
-[adapt.mutated.override.rift.hunter]
-echo = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków zostaje przeniesiony mignięciem 4 bloki od ciebie."
-
-[adapt.mutated.override.rift.excavation]
-graft = "Gdy teleportujesz się perłą, mignięciem lub owocem refrenu, ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-convergence = "Gdy teleportujesz się perłą, mignięciem lub owocem refrenu, a nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku: cel zostaje przeniesiony mignięciem 4 bloki od ciebie, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie upuszczone przedmioty w promieniu 6 bloków trafiają do twojej skrzyni Endu. Dodatkowo ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.rift.taming]
-echo = "Gdy twój zwierzak zada cios, cel zostaje przeniesiony mignięciem 4 bloki od ciebie."
-
-[adapt.mutated.override.rift.golemancy]
-graft = "Gdy teleportujesz się perłą, mignięciem lub owocem refrenu, twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-echo = "Gdy twój golem ukończy zadanie, upuszczone przedmioty w promieniu 6 bloków trafiają do twojej skrzyni Endu."
-convergence = "Gdy teleportujesz się perłą, mignięciem lub owocem refrenu, a któryś z twoich golemów pracuje w promieniu 16 bloków: cel zostaje przeniesiony mignięciem 4 bloki od ciebie, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie upuszczone przedmioty w promieniu 6 bloków trafiają do twojej skrzyni Endu. Dodatkowo twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.rift.chronos.convergence]
-name = "Cofnięcie skoku"
-description = "W ciągu 3–5 s po perle, owocu refrenu lub skoku skradaj się i zamień ręce z zegarem, aby wrócić tam, skąd wyruszyłeś, z co najmniej takim zdrowiem, jakie tam miałeś. Nigdy do miejsca, do którego nie możesz wejść."
-lore1 = "Czas na powrót"
-
-[adapt.mutated.signature.rift.stealth.convergence]
-name = "Krok pustki"
-description = "Krótko po mignięciu kliknij prawym przyciskiem pustą ręką stworzenie, które cię nie widzi, aby wykonać cienisty krok za nie bez Kulki Dymnej, z zasięgiem i czasem odnowienia twojego cienistego kroku. Dopóki nie poluje na ciebie żaden mob, mignięcia Kroku Fazowego nie zostawiają cząsteczek ani dźwięku."
-lore1 = "Czas po mignięciu"
-
-[adapt.mutated.signature.rift.herbalism.convergence]
+[adapt.mutated.signature.rift.herbalism.first]
 name = "Sad chorusu"
 description = "Każda dojrzała uprawa, którą zbierasz, sprawia, że pobliskie kwiaty chorusu rosną o jeden krok, jako wzrost wymuszony. Owoc chorusu przenosi cię w miejsce, na które patrzysz, zamiast w losowe."
 lore1 = "Zasięg chorusu"
 lore2 = "Kwiaty na zbiór"
 
-[adapt.mutated.signature.rift.discovery.convergence]
+[adapt.mutated.signature.rift.discovery.first]
 name = "Kamienie drogi"
 description = "Zamień strukturę z atlasu w kamień drogi: kotwicę szczeliny bez bloku, wliczaną do limitu kotwic, do której podróżujesz z menu kotwic jak do każdej innej, za jej perłę Endu i skupienie."
 lore1 = "Kamienie drogi"
 
-[adapt.mutated.signature.chronos.swords.convergence]
+[adapt.mutated.signature.chronos.swords.first]
 name = "Echo ciosu"
 description = "Co trzecie trafienie mieczem uderza ponownie po 1 s jako powidok, który nie może trafić krytycznie ani wywołać innych efektów."
 lore1 = "Obrażenia echa"
 lore2 = "Trafienia mieczem na echo"
 
-[adapt.mutated.override.chronos.axes]
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a nie minęły jeszcze 4 s od twojego rąbania drewna lub ciosu siekierą: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo pancerz celu słabnie o 15% na 6 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następne ścięte przez ciebie drzewo daje okorowane pnie lub deski i samo sadzi się ponownie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.chronos.unarmed]
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a nie minęły jeszcze 4 s od twojego ciosu gołą ręką: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo cel zostaje odrzucony i osłabiony na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie skradanie się w bezruchu przez 3 s w ciągu następnych 30 s daje serca absorpcji. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.chronos.ranged.convergence]
-name = "Powtórzony strzał"
-description = "W pełni naciągnięty strzał z łuku zostaje wystrzelony ponownie 1,5 s później z miejsca, z którego wyleciał, tym samym torem, bez zużycia strzały. Powtórka nie wywołuje efektów Dystansowy."
-lore1 = "Obrażenia powtórki"
-
-[adapt.mutated.override.chronos.blocking]
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a nie minęły jeszcze 4 s od zablokowania przez ciebie ciosu tarczą: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo cel traci równowagę i przez 2 s nie może blokować, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny cios otrzymany w ciągu 10 s jest o połowę słabszy. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.chronos.stealth]
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a skradasz się i żaden mob cię nie namierza: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo moby w promieniu 8 bloków tracą cię z oczu na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twoje kroki i dźwięki bloków cichną, a moby ignorują cię przez 5 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.chronos.hunter]
-echo = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków zostaje spowolniony na 2 s."
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a masz mniej niż połowę zdrowia: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo cel zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie zwierzęta i moby w promieniu 16 bloków świecą dla ciebie przez 5 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.chronos.tragoul]
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a masz 3 serca lub mniej: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo wysysasz 1 serce z celu, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie 1 punkt głodu zamienia się w pół serca. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.chronos.agility]
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a nie minęły jeszcze 4 s od zakończenia przez ciebie sprintu trwającego co najmniej 3 s: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo doskakujesz o 3 bloki w kierunku, w którym patrzysz, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie zyskujesz szybkość II na 4 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.chronos.kinetics]
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a jesteś w powietrzu: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo cel zostaje wyrzucony w górę, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój następny skok w ciągu 5 s ma 3 bloki wysokości. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.chronos.rift.convergence]
+[adapt.mutated.signature.chronos.rift.first]
 name = "Cofnięcie skoku"
 description = "W ciągu 3–5 s po perle, owocu refrenu lub skoku skradaj się i zamień ręce z zegarem, aby wrócić tam, skąd wyruszyłeś, z co najmniej takim zdrowiem, jakie tam miałeś. Nigdy do miejsca, do którego nie możesz wejść."
 lore1 = "Czas na powrót"
 
-[adapt.mutated.override.chronos.pickaxe]
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a nie minęły jeszcze 4 s od wykopania przez ciebie bloku: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo wybuch skał ogłusza cel na 1 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie rudy w promieniu 6 bloków świecą dla ciebie przez 5 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.chronos.excavation]
-graft = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.chronos.herbalism.convergence]
+[adapt.mutated.signature.chronos.herbalism.first]
 name = "Obrót pory roku"
 description = "Raz na dzień gry skradaj się i zamień ręce z zegarem, aby każda uprawa wokół ciebie urosła o jeden etap. Wzrost liczy się jak mączka kostna."
 lore1 = "Promień pola"
 
-[adapt.mutated.signature.chronos.architect.convergence]
+[adapt.mutated.signature.chronos.architect.first]
 name = "Długie cofnięcie"
 description = "Skradaj się i zamień ręce z zegarem, aby cofnąć najnowsze wypełnienie kredą, stempel, ścianę różdżki lub zamianę, dziesięć razy dalej wstecz, niż sięga Burząca Dłoń. Każdy wciąż stojący blok zwraca to, co kosztował. Przez 10 minut przywracanie Władcy Czasu w pobliżu stawia budowlę z powrotem, ponownie opłaconą."
 lore1 = "Zasięg cofnięcia"
 
-[adapt.mutated.override.chronos.crafting]
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a nie minęło jeszcze 10 s od wytworzenia przez ciebie przedmiotu: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo twój następny cios w ciągu 5 s ignoruje 20% pancerza celu, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie narzędzie w twojej ręce zyskuje Wydajność +1 na 20 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.chronos.enchanting]
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a masz 20 lub więcej poziomów zwykłego XP: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo cel świeci, a naturalny mob zabity w ciągu 5 s upuszcza o połowę więcej XP, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.chronos.brewing.convergence]
+[adapt.mutated.signature.chronos.brewing.first]
 name = "Wstrzymane mikstury"
 description = "Skradaj się i zamień ręce z zegarem, aby wstrzymać korzystne efekty mikstur. Wracają z pozostałym czasem, gdy zamienisz ręce ponownie lub skończy się pauza."
 lore1 = "Najdłuższa pauza"
 
-[adapt.mutated.override.chronos.discovery]
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a jesteś w chunku, który odwiedzasz po raz pierwszy: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo statystyki celu zostają ujawnione, a twój następny cios zadaje mu o 20% więcej, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie najbliższa skrzynia, spawner lub budowla w promieniu 24 bloków daje ci sygnał. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.chronos.taming]
-echo = "Gdy twój zwierzak zada cios, cel zostaje spowolniony na 2 s."
-
-[adapt.mutated.signature.chronos.taming.convergence]
+[adapt.mutated.signature.chronos.taming.first]
 name = "Cofnięty towarzysz"
 description = "Zwierzak, który miałby zginąć, cofa się zamiast tego o 4 s, tam gdzie stał, z takim zdrowiem, jakie miał. Każdy zwierzak cofa się najwyżej raz na 5–10 minut."
 lore1 = "Cofnięcie"
 lore2 = "Czekanie na zwierzaka"
 
-[adapt.mutated.override.chronos.golemancy]
-graft = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-echo = "Gdy twój golem ukończy zadanie, uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s."
-
-[adapt.mutated.signature.chronos.golemancy.convergence]
+[adapt.mutated.signature.chronos.golemancy.first]
 name = "Podkręcenie"
 description = "Skradaj się i zamień ręce z zegarem obok swoich golemów, aby pracowały trzy razy szybciej, kosztem 60 s czasu zapisanego w butelce czasu."
 lore1 = "Szybkość golemów"
 lore2 = "Czas trwania"
 lore3 = "Czas z butelki"
 
-[adapt.mutated.override.chronos.seaborne]
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a ociekasz wodą: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.chronos.nether]
-convergence = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, a jesteś w Netherze lub płoniesz: cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Dodatkowo cel płonie przez 4 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następne 3 zniszczone przez ciebie bloki zostają przetopione. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.pickaxe.unarmed]
-convergence = "Gdy wykopiesz rudę, a nie minęły jeszcze 4 s od twojego ciosu gołą ręką: rudy w promieniu 6 bloków świecą dla ciebie przez 5 s. Dodatkowo skradanie się w bezruchu przez 3 s w ciągu następnych 30 s daje serca absorpcji. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.pickaxe.ranged]
-convergence = "Gdy wykopiesz rudę, a nie minęły jeszcze 4 s od twojego strzału z pełnego naciągu: rudy w promieniu 6 bloków świecą dla ciebie przez 5 s. Dodatkowo upuszczone przedmioty w promieniu 8 bloków lecą do ciebie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.pickaxe.blocking]
-convergence = "Gdy wykopiesz rudę, a nie minęły jeszcze 4 s od zablokowania przez ciebie ciosu tarczą: rudy w promieniu 6 bloków świecą dla ciebie przez 5 s. Dodatkowo następny cios otrzymany w ciągu 10 s jest o połowę słabszy. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.pickaxe.hunter]
-echo = "Gdy zabijesz naturalnego moba, wybuch skał ogłusza najbliższego innego wrogiego moba w promieniu 6 bloków na 1 s."
-
-[adapt.mutated.override.pickaxe.agility]
-convergence = "Gdy wykopiesz rudę, a nie minęły jeszcze 4 s od zakończenia przez ciebie sprintu trwającego co najmniej 3 s: rudy w promieniu 6 bloków świecą dla ciebie przez 5 s. Dodatkowo zyskujesz szybkość II na 4 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.pickaxe.excavation]
-graft = "Gdy wykopiesz rudę, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-
-[adapt.mutated.override.pickaxe.taming]
-echo = "Gdy twój zwierzak zada cios, wybuch skał ogłusza cel na 1 s."
-
-[adapt.mutated.override.pickaxe.golemancy]
-echo = "Gdy twój golem ukończy zadanie, rudy w promieniu 6 bloków świecą dla ciebie przez 5 s."
-
-[adapt.mutated.signature.pickaxe.excavation.convergence]
-name = "Mieszany przodek"
-description = "Po drążeniu Wstrząsacza Ziemi lub kopaniu Kształtowacza Terenu reszta przodka 3 na 3, kamień i miękki grunt, pęka właściwym narzędziem z twojego paska; każdy poziom sięga o jeden przodek głębiej."
-lore1 = "Głębokość przodka"
-lore2 = "Dodatkowe bloki na uderzenie"
-
-[adapt.mutated.signature.pickaxe.architect.convergence]
+[adapt.mutated.signature.pickaxe.architect.first]
 name = "Budowniczy tuneli"
 description = "Gdy Wstrząsacz Ziemi drąży poziomy tunel, kamień wokół zmienia się w blok z twojej drugiej ręki, najpierw podłoga, potem ściany, potem strop, a co 8 bloków staje pochodnia z twojego ekwipunku."
 lore1 = "Obłożone bloki na drążenie"
 lore2 = "Bloki między pochodniami"
 
-[adapt.mutated.override.excavation.ranged]
-convergence = "Gdy wykopiesz 8 miękkich bloków w ciągu 5 s, a nie minęły jeszcze 4 s od twojego strzału z pełnego naciągu: miękkie bloki w obszarze 3 na 3 wokół twojego ostatniego wykopu pękają i wypadają. Dodatkowo upuszczone przedmioty w promieniu 8 bloków lecą do ciebie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.excavation.blocking]
-convergence = "Gdy wykopiesz 8 miękkich bloków w ciągu 5 s, a nie minęły jeszcze 4 s od zablokowania przez ciebie ciosu tarczą: miękkie bloki w obszarze 3 na 3 wokół twojego ostatniego wykopu pękają i wypadają. Dodatkowo następny cios otrzymany w ciągu 10 s jest o połowę słabszy. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.excavation.hunter]
-echo = "Gdy zabijesz naturalnego moba, ziemia pod najbliższym innym wrogim mobem w promieniu 6 bloków zamienia się w błoto i spowalnia go na 3 s."
-
-[adapt.mutated.override.excavation.agility]
-echo = "Gdy wykonasz skok w sprincie, ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-convergence = "Gdy wykopiesz 8 miękkich bloków w ciągu 5 s, a nie minęły jeszcze 4 s od zakończenia przez ciebie sprintu trwającego co najmniej 3 s: miękkie bloki w obszarze 3 na 3 wokół twojego ostatniego wykopu pękają i wypadają. Dodatkowo zyskujesz szybkość II na 4 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.excavation.kinetics]
-echo = "Gdy wylądujesz po upadku z wysokości 4 lub więcej bloków, ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-convergence = "Gdy wykopiesz 8 miękkich bloków w ciągu 5 s, a nie minęły jeszcze 4 s od twojego lądowania po skoku lub upadku: miękkie bloki w obszarze 3 na 3 wokół twojego ostatniego wykopu pękają i wypadają. Dodatkowo twój następny skok w ciągu 5 s ma 3 bloki wysokości. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.excavation.rift]
-echo = "Gdy teleportujesz się perłą, mignięciem lub owocem refrenu, ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-
-[adapt.mutated.override.excavation.chronos]
-echo = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-
-[adapt.mutated.override.excavation.pickaxe]
-echo = "Gdy wykopiesz rudę, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-
-[adapt.mutated.override.excavation.herbalism]
-echo = "Gdy zbierzesz dojrzałą uprawę, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-
-[adapt.mutated.override.excavation.architect]
-echo = "Gdy postawisz 8 bloków w ciągu 5 s, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-
-[adapt.mutated.override.excavation.crafting]
-echo = "Gdy wytworzysz narzędzie, broń lub część zbroi, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-
-[adapt.mutated.override.excavation.enchanting]
-echo = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-
-[adapt.mutated.override.excavation.brewing]
-echo = "Gdy wypijesz lub rzucisz miksturę, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-
-[adapt.mutated.override.excavation.discovery]
-echo = "Gdy odkryjesz coś nowego, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-
-[adapt.mutated.override.excavation.taming]
-echo = "Gdy twój zwierzak zada cios, ziemia pod celem zamienia się w błoto i spowalnia go na 3 s."
-
-[adapt.mutated.override.excavation.golemancy]
-echo = "Gdy twój golem ukończy zadanie, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-
-[adapt.mutated.override.excavation.seaborne]
-echo = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-
-[adapt.mutated.override.excavation.nether]
-echo = "Gdy otrzymasz obrażenia od ognia, ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-
-[adapt.mutated.signature.excavation.pickaxe.convergence]
+[adapt.mutated.signature.excavation.pickaxe.first]
 name = "Mieszany przodek"
 description = "Po drążeniu Wstrząsacza Ziemi lub kopaniu Kształtowacza Terenu reszta przodka 3 na 3, kamień i miękki grunt, pęka właściwym narzędziem z twojego paska; każdy poziom sięga o jeden przodek głębiej."
 lore1 = "Głębokość przodka"
 lore2 = "Dodatkowe bloki na uderzenie"
 
-[adapt.mutated.signature.excavation.architect.convergence]
+[adapt.mutated.signature.excavation.architect.first]
 name = "Wylewanie fundamentów"
 description = "Kliknij lewym z Palikami niwelacyjnymi, aby wykopać linię lub okrąg swojej linii kredowej i wypełnić je blokiem z drugiej ręki jako fundament, o jeden blok głębiej na poziom."
 lore1 = "Głębokość fundamentu"
 lore2 = "Bloki na wylanie"
 
-[adapt.mutated.override.herbalism.swords]
-graft = "Gdy zbierzesz dojrzałą uprawę, trawa, liście i dojrzałe uprawy w łuku 3 bloków zostają ścięte i zebrane."
-convergence = "Gdy zbierzesz dojrzałą uprawę, a nie minęły jeszcze 4 s od twojego trafienia wroga mieczem: uprawy i sadzonki w promieniu 4 bloków rosną o jeden etap. Dodatkowo trawa, liście i dojrzałe uprawy w łuku 3 bloków zostają ścięte i zebrane. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.herbalism.unarmed]
-barter = "{gesture} kosztem 1 punktu głodu: uprawy i sadzonki w promieniu 4 bloków rosną o jeden etap."
-
-[adapt.mutated.override.herbalism.ranged]
-convergence = "Gdy zbierzesz dojrzałą uprawę, a nie minęły jeszcze 4 s od twojego strzału z pełnego naciągu: uprawy i sadzonki w promieniu 4 bloków rosną o jeden etap. Dodatkowo upuszczone przedmioty w promieniu 8 bloków lecą do ciebie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.herbalism.blocking]
-convergence = "Gdy zbierzesz dojrzałą uprawę, a nie minęły jeszcze 4 s od zablokowania przez ciebie ciosu tarczą: uprawy i sadzonki w promieniu 4 bloków rosną o jeden etap. Dodatkowo następny cios otrzymany w ciągu 10 s jest o połowę słabszy. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.herbalism.hunter]
-echo = "Gdy zabijesz naturalnego moba, pnącza unieruchamiają najbliższego innego wrogiego moba w promieniu 6 bloków na 2 s."
-barter = "{gesture} kosztem 2 punktów głodu: uprawy i sadzonki w promieniu 4 bloków rosną o jeden etap."
-
-[adapt.mutated.override.herbalism.excavation]
-graft = "Gdy zbierzesz dojrzałą uprawę, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-convergence = "Gdy zbierzesz dojrzałą uprawę, a nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku: uprawy i sadzonki w promieniu 4 bloków rosną o jeden etap. Dodatkowo następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.herbalism.taming]
-echo = "Gdy twój zwierzak zada cios, pnącza unieruchamiają cel na 2 s."
-
-[adapt.mutated.override.herbalism.golemancy]
-echo = "Gdy twój golem ukończy zadanie, uprawy i sadzonki w promieniu 4 bloków rosną o jeden etap."
-
-[adapt.mutated.signature.herbalism.chronos.convergence]
-name = "Obrót pory roku"
-description = "Raz na dzień gry skradaj się i zamień ręce z zegarem, aby każda uprawa wokół ciebie urosła o jeden etap. Wzrost liczy się jak mączka kostna."
-lore1 = "Promień pola"
-
-[adapt.mutated.signature.herbalism.axes.convergence]
-name = "Leśniczy"
-description = "Każde naturalne drzewo ścięte przez Upadek Pnia sadzi się na nowo z sadzonki, którą masz przy sobie, a sadzonki wokół rosną o jeden etap."
-lore1 = "Podrośnięte sadzonki na drzewo"
-lore2 = "Promień szukania sadzonek"
-
-[adapt.mutated.signature.herbalism.taming.convergence]
+[adapt.mutated.signature.herbalism.taming.first]
 name = "Pole pasterza"
 description = "Zebranie uprawy, która wyrosła sama, karmi twoje zwierzęta i zwierzęta, które nakarmiłeś w zasięgu Dzikiego Wzrostu, każde jedną sztuką twoich własnych plonów: leczą się i pasą w miejscu, nie tratując pola, i nigdy się przez to nie rozmnażają."
 lore1 = "Nakarmione zwierzęta na zbiór"
 lore2 = "Leczenie na karmienie"
 lore3 = "Czas wypasu"
 
-[adapt.mutated.signature.herbalism.seaborne.convergence]
-name = "Ogród wodorostów"
-description = "Gdy pływasz, wodorosty, ogórki morskie i wachlarze koralowe wokół ciebie rosną jak uprawy z Dzikim Wzrostem, a twoje pobliskie Kapliczki pływów liczą się jako pola. Motyka na wodorostach lub ogórkach morskich zbiera plon z dna morskiego wokół, zostawiając każdy korzeń do odrośnięcia."
-lore1 = "Promień wzrostu"
-lore2 = "Próbowane miejsca na sekundę"
-lore3 = "Promień zbioru"
-
-[adapt.mutated.signature.herbalism.rift.convergence]
+[adapt.mutated.signature.herbalism.rift.first]
 name = "Zbiór szczeliny"
 description = "Plony każdego zamachu Księżyca Żniw trafiają do pojemników obok wybranej kotwicy szczeliny, a bez niej do twojej skrzyni Endu; nasiona zostają przy tobie. Skradając się, kliknij prawym przyciskiem motyką jedną ze swoich kotwic, aby ją wybrać."
 lore1 = "Stosy na zamach"
 
-[adapt.mutated.override.architect.unarmed]
-convergence = "Gdy postawisz 8 bloków w ciągu 5 s, a nie minęły jeszcze 4 s od twojego ciosu gołą ręką: przez 5 s stawiasz bloki z zasięgiem większym o 3 bloki, a stawiane bloki przyciągają się do twojej kredowej prowadnicy. Dodatkowo skradanie się w bezruchu przez 3 s w ciągu następnych 30 s daje serca absorpcji. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.architect.ranged]
-convergence = "Gdy postawisz 8 bloków w ciągu 5 s, a nie minęły jeszcze 4 s od twojego strzału z pełnego naciągu: przez 5 s stawiasz bloki z zasięgiem większym o 3 bloki, a stawiane bloki przyciągają się do twojej kredowej prowadnicy. Dodatkowo upuszczone przedmioty w promieniu 8 bloków lecą do ciebie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.architect.blocking]
-convergence = "Gdy postawisz 8 bloków w ciągu 5 s, a nie minęły jeszcze 4 s od zablokowania przez ciebie ciosu tarczą: przez 5 s stawiasz bloki z zasięgiem większym o 3 bloki, a stawiane bloki przyciągają się do twojej kredowej prowadnicy. Dodatkowo następny cios otrzymany w ciągu 10 s jest o połowę słabszy. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.architect.hunter]
-echo = "Gdy zabijesz naturalnego moba, między tobą a najbliższym innym wrogim mobem w promieniu 6 bloków wyrasta tymczasowa ściana o wysokości 2 bloków."
-
-[adapt.mutated.override.architect.excavation]
-graft = "Gdy postawisz 8 bloków w ciągu 5 s, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-
-[adapt.mutated.override.architect.taming]
-echo = "Gdy twój zwierzak zada cios, między tobą a celem wyrasta tymczasowa ściana o wysokości 2 bloków."
-
-[adapt.mutated.override.architect.golemancy]
-graft = "Gdy postawisz 8 bloków w ciągu 5 s, twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-echo = "Gdy twój golem ukończy zadanie, przez 5 s stawiasz bloki z zasięgiem większym o 3 bloki, a stawiane bloki przyciągają się do twojej kredowej prowadnicy."
-
-[adapt.mutated.signature.architect.axes.convergence]
-name = "Szkielet drewniany"
-description = "Pnie ścięte przez Upadek Pnia wypadają okorowane; od poziomu 2 twój wybór dla ściętych pni tnie je zamiast tego na 4 deski każdy."
-lore1 = "Obrobione pnie na drzewo"
-lore2 = "Deski na pień"
-
-[adapt.mutated.signature.architect.pickaxe.convergence]
-name = "Budowniczy tuneli"
-description = "Gdy Wstrząsacz Ziemi drąży poziomy tunel, kamień wokół zmienia się w blok z twojej drugiej ręki, najpierw podłoga, potem ściany, potem strop, a co 8 bloków staje pochodnia z twojego ekwipunku."
-lore1 = "Obłożone bloki na drążenie"
-lore2 = "Bloki między pochodniami"
-
-[adapt.mutated.signature.architect.excavation.convergence]
-name = "Wylewanie fundamentów"
-description = "Kliknij lewym z Palikami niwelacyjnymi, aby wykopać linię lub okrąg swojej linii kredowej i wypełnić je blokiem z drugiej ręki jako fundament, o jeden blok głębiej na poziom."
-lore1 = "Głębokość fundamentu"
-lore2 = "Bloki na wylanie"
-
-[adapt.mutated.signature.architect.crafting.convergence]
+[adapt.mutated.signature.architect.crafting.first]
 name = "Cięcie w locie"
 description = "Gdy wypełnieniu kredą lub budowie z szablonu zabraknie schodów, płyt, murków lub innych kształtów, kolejne są wycinane z bloków bazowych, które masz przy sobie, z wydajnością przecinarki lub stołu."
 lore1 = "Wycięte elementy na budowę"
 lore2 = "Bloki bazowe z noszonych pojemników"
 
-[adapt.mutated.signature.architect.golemancy.convergence]
-name = "Golem budowniczy"
-description = "Wyświetl podgląd odbicia szablonu, a potem kliknij prawym jednego ze swoich golemów z szablonem: zbuduje odbicie z twojego najbliższego węzła składowania, dopóki zostajesz w promieniu 32 bloków."
-lore1 = "Bloki na zlecenie"
-lore2 = "Bloki na sekundę"
-
-[adapt.mutated.signature.architect.chronos.convergence]
-name = "Długie cofnięcie"
-description = "Skradaj się i zamień ręce z zegarem, aby cofnąć najnowsze wypełnienie kredą, stempel, ścianę różdżki lub zamianę, dziesięć razy dalej wstecz, niż sięga Burząca Dłoń. Każdy wciąż stojący blok zwraca to, co kosztował. Przez 10 minut przywracanie Władcy Czasu w pobliżu stawia budowlę z powrotem, ponownie opłaconą."
-lore1 = "Zasięg cofnięcia"
-
-[adapt.mutated.override.crafting.swords]
-barter = "{gesture} kosztem 5 punktów wytrzymałości miecza: każda noszona część zbroi odzyskuje 6 punktów wytrzymałości."
-
-[adapt.mutated.override.crafting.axes]
-barter = "{gesture} kosztem 5 punktów wytrzymałości siekiery: każda noszona część zbroi odzyskuje 6 punktów wytrzymałości."
-
-[adapt.mutated.override.crafting.ranged]
-convergence = "Gdy wytworzysz narzędzie, broń lub część zbroi, a nie minęły jeszcze 4 s od twojego strzału z pełnego naciągu: narzędzie w twojej ręce zyskuje Wydajność +1 na 20 s. Dodatkowo upuszczone przedmioty w promieniu 8 bloków lecą do ciebie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.crafting.blocking]
-convergence = "Gdy wytworzysz narzędzie, broń lub część zbroi, a nie minęły jeszcze 4 s od zablokowania przez ciebie ciosu tarczą: narzędzie w twojej ręce zyskuje Wydajność +1 na 20 s. Dodatkowo następny cios otrzymany w ciągu 10 s jest o połowę słabszy. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.crafting.agility]
-convergence = "Gdy wytworzysz narzędzie, broń lub część zbroi, a nie minęły jeszcze 4 s od zakończenia przez ciebie sprintu trwającego co najmniej 3 s: narzędzie w twojej ręce zyskuje Wydajność +1 na 20 s. Dodatkowo zyskujesz szybkość II na 4 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.crafting.kinetics]
-convergence = "Gdy wytworzysz narzędzie, broń lub część zbroi, a nie minęły jeszcze 4 s od twojego lądowania po skoku lub upadku: narzędzie w twojej ręce zyskuje Wydajność +1 na 20 s. Dodatkowo twój następny skok w ciągu 5 s ma 3 bloki wysokości. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.crafting.pickaxe]
-barter = "{gesture} kosztem 5 punktów wytrzymałości kilofa: każda noszona część zbroi odzyskuje 6 punktów wytrzymałości."
-
-[adapt.mutated.override.crafting.excavation]
-graft = "Gdy wytworzysz narzędzie, broń lub część zbroi, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-convergence = "Gdy wytworzysz narzędzie, broń lub część zbroi, a nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku: narzędzie w twojej ręce zyskuje Wydajność +1 na 20 s. Dodatkowo następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.crafting.taming]
-echo = "Gdy twój zwierzak zada cios, twój następny cios w ciągu 5 s ignoruje 20% pancerza celu."
-
-[adapt.mutated.override.crafting.golemancy]
-graft = "Gdy wytworzysz narzędzie, broń lub część zbroi, twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-echo = "Gdy twój golem ukończy zadanie, narzędzie w twojej ręce zyskuje Wydajność +1 na 20 s."
-convergence = "Gdy wytworzysz narzędzie, broń lub część zbroi, a któryś z twoich golemów pracuje w promieniu 16 bloków: narzędzie w twojej ręce zyskuje Wydajność +1 na 20 s. Dodatkowo twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.crafting.architect.convergence]
+[adapt.mutated.signature.crafting.architect.first]
 name = "Skrzynia prefabrykatu"
 description = "Szablon murarza i skrzynia tworzą skrzynię z każdym blokiem, którego potrzebuje kopia. Kliknij prawym miejsce, aby zobaczyć budowlę, lewym, aby ją obrócić, i znowu prawym, aby ją tam rozłożyć."
 lore1 = "Bloki na skrzynię"
 lore2 = "Rozłożone bloki na tick"
 
-[adapt.mutated.signature.crafting.enchanting.convergence]
+[adapt.mutated.signature.enchanting.crafting.first]
 name = "Runiczne przekucie"
 description = "Z runiczną księgą w głównej ręce i wyposażeniem arcydzieła w drugiej kliknij prawym przyciskiem, aby wtłoczyć jego premię arcydzieła w księgę; kliknij prawym przyciskiem pełną księgą i wyposażeniem bez premii, aby ją tam nałożyć. Jedna premia na przedmiot."
 lore1 = "Zachowana premia"
 lore2 = "Ostrze od poziomu"
 
-[adapt.mutated.override.enchanting.swords]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a nie minęły jeszcze 4 s od twojego trafienia wroga mieczem: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo trawa, liście i uprawy w łuku 3 bloków zostają ścięte i zebrane. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.axes]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a nie minęły jeszcze 4 s od twojego rąbania drewna lub ciosu siekierą: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo następne ścięte przez ciebie drzewo daje okorowane pnie lub deski i samo sadzi się ponownie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.unarmed]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a masz puste ręce i walczysz: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo skradanie się w bezruchu przez 3 s w ciągu następnych 30 s daje serca absorpcji. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.ranged]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a masz w pełni naciągniętą cięciwę: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo upuszczone przedmioty w promieniu 8 bloków lecą do ciebie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.blocking]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a masz uniesioną tarczę: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo następny cios otrzymany w ciągu 10 s jest o połowę słabszy. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.stealth]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a skradasz się i żaden mob cię nie namierza: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo twoje kroki i dźwięki bloków cichną, a moby ignorują cię przez 5 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.hunter]
-echo = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków świeci, a naturalny mob zabity w ciągu 5 s upuszcza o połowę więcej XP."
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a masz mniej niż połowę zdrowia: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo zwierzęta i moby w promieniu 16 bloków świecą dla ciebie przez 5 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.tragoul]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a masz 3 serca lub mniej: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo 1 punkt głodu zamienia się w pół serca. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.agility]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a biegniesz sprintem bez przerwy od co najmniej 3 s: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo zyskujesz szybkość II na 4 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.kinetics]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a jesteś w powietrzu: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo twój następny skok w ciągu 5 s ma 3 bloki wysokości. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.rift]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a nie minęło jeszcze 5 s od twojej teleportacji: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo upuszczone przedmioty w promieniu 6 bloków trafiają do twojej skrzyni Endu. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.chronos]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a trzymasz zegar w drugiej ręce: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.pickaxe]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a nie minęły jeszcze 4 s od wykopania przez ciebie bloku: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo rudy w promieniu 6 bloków świecą dla ciebie przez 5 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.excavation]
-graft = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.herbalism]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a stoisz w uprawach, trawie lub kwiatach: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo uprawy i sadzonki w promieniu 4 bloków rosną o jeden etap. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.architect]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a nie minęły jeszcze 4 s od postawienia przez ciebie bloku: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo przez 5 s stawiasz bloki z zasięgiem większym o 3 bloki, a stawiane bloki przyciągają się do twojej kredowej prowadnicy. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.enchanting.crafting.convergence]
-name = "Runiczne przekucie"
-description = "Z runiczną księgą w głównej ręce i wyposażeniem arcydzieła w drugiej kliknij prawym przyciskiem, aby wtłoczyć jego premię arcydzieła w księgę; kliknij prawym przyciskiem pełną księgą i wyposażeniem bez premii, aby ją tam nałożyć. Jedna premia na przedmiot."
-lore1 = "Zachowana premia"
-lore2 = "Ostrze od poziomu"
-
-[adapt.mutated.override.enchanting.brewing]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a działa na ciebie wypita mikstura: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo mikstura z twojego bandoliera lub drugiej ręki działa na ciebie przez połowę czasu, zużywając ćwierć butelki. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.enchanting.discovery.convergence]
-name = "Strażnik wiedzy"
-description = "Gdy łup skrzyni w strukturze po raz pierwszy losuje się przy jej otwarciu, zaklęcia na jednej zaklętej książce z tego łupu rosną o jeden poziom każde, nigdy powyżej maksimum vanilla."
-lore1 = "Podniesione zaklęcia"
-
-[adapt.mutated.override.enchanting.taming]
-echo = "Gdy twój zwierzak zada cios, cel świeci, a naturalny mob zabity w ciągu 5 s upuszcza o połowę więcej XP."
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a któryś z twoich zwierzaków walczy: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo zwierzaki w promieniu 8 bloków odzyskują 1 serce i przez 5 s dotrzymują ci kroku. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.golemancy]
-graft = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-echo = "Gdy twój golem ukończy zadanie, przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej."
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a któryś z twoich golemów pracuje w promieniu 16 bloków: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.seaborne]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a ociekasz wodą: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.enchanting.nether]
-convergence = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, a jesteś w Netherze lub płoniesz: przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Dodatkowo następne 3 zniszczone przez ciebie bloki zostają przetopione. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.brewing.unarmed]
-convergence = "Gdy wypijesz lub rzucisz miksturę, a nie minęły jeszcze 4 s od twojego ciosu gołą ręką: mikstura z twojego bandoliera lub drugiej ręki działa na ciebie przez połowę czasu, zużywając ćwierć butelki. Dodatkowo skradanie się w bezruchu przez 3 s w ciągu następnych 30 s daje serca absorpcji. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.brewing.ranged]
-convergence = "Gdy wypijesz lub rzucisz miksturę, a nie minęły jeszcze 4 s od twojego strzału z pełnego naciągu: mikstura z twojego bandoliera lub drugiej ręki działa na ciebie przez połowę czasu, zużywając ćwierć butelki. Dodatkowo upuszczone przedmioty w promieniu 8 bloków lecą do ciebie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.brewing.blocking]
-echo = "Gdy zablokujesz cios tarczą, pierwsza mikstura z twojego paska szybkiego dostępu rozpryskuje się na celu, zużywając ćwierć butelki."
-convergence = "Gdy wypijesz lub rzucisz miksturę, a nie minęły jeszcze 4 s od zablokowania przez ciebie ciosu tarczą: mikstura z twojego bandoliera lub drugiej ręki działa na ciebie przez połowę czasu, zużywając ćwierć butelki. Dodatkowo następny cios otrzymany w ciągu 10 s jest o połowę słabszy. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.brewing.hunter]
-echo = "Gdy zabijesz naturalnego moba, mikstura z twojego bandoliera lub drugiej ręki rozpryskuje się na najbliższym innym wrogim mobie w promieniu 6 bloków, zużywając ćwierć butelki."
-
-[adapt.mutated.signature.brewing.chronos.convergence]
-name = "Wstrzymane mikstury"
-description = "Skradaj się i zamień ręce z zegarem, aby wstrzymać korzystne efekty mikstur. Wracają z pozostałym czasem, gdy zamienisz ręce ponownie lub skończy się pauza."
-lore1 = "Najdłuższa pauza"
-
-[adapt.mutated.override.brewing.excavation]
-graft = "Gdy wypijesz lub rzucisz miksturę, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-convergence = "Gdy wypijesz lub rzucisz miksturę, a nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku: mikstura z twojego bandoliera lub drugiej ręki działa na ciebie przez połowę czasu, zużywając ćwierć butelki. Dodatkowo następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.brewing.taming]
-echo = "Gdy twój zwierzak zada cios, mikstura z twojego bandoliera lub drugiej ręki rozpryskuje się na celu, zużywając ćwierć butelki."
-
-[adapt.mutated.override.brewing.golemancy]
-graft = "Gdy wypijesz lub rzucisz miksturę, twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-echo = "Gdy twój golem ukończy zadanie, mikstura z twojego bandoliera lub drugiej ręki działa na ciebie przez połowę czasu, zużywając ćwierć butelki."
-convergence = "Gdy wypijesz lub rzucisz miksturę, a któryś z twoich golemów pracuje w promieniu 16 bloków: mikstura z twojego bandoliera lub drugiej ręki działa na ciebie przez połowę czasu, zużywając ćwierć butelki. Dodatkowo twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.brewing.nether.convergence]
+[adapt.mutated.signature.brewing.nether.first]
 name = "Gorzelnia ognia dusz"
 description = "Twoje statywy alchemiczne nad ogniem dusz lub lawą warzą Siłę, Odporność na ogień, Szybkość i Regenerację o poziom wyżej, do III, na dwie trzecie czasu działania."
 lore1 = "Wzmocnione mikstury na warzenie"
 lore2 = "Zachowany czas działania"
 
-[adapt.mutated.override.discovery.hunter]
-echo = "Gdy zabijesz naturalnego moba, statystyki najbliższego innego wrogiego moba w promieniu 6 bloków zostają ujawnione, a twój następny cios zadaje mu o 20% więcej."
-
-[adapt.mutated.override.discovery.excavation]
-graft = "Gdy odkryjesz coś nowego, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-convergence = "Gdy odkryjesz coś nowego, a nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku: najbliższa skrzynia, spawner lub budowla w promieniu 24 bloków daje ci sygnał. Dodatkowo następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.discovery.taming]
-echo = "Gdy twój zwierzak zada cios, statystyki celu zostają ujawnione, a twój następny cios zadaje mu o 20% więcej."
-
-[adapt.mutated.override.discovery.golemancy]
-graft = "Gdy odkryjesz coś nowego, twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-echo = "Gdy twój golem ukończy zadanie, najbliższa skrzynia, spawner lub budowla w promieniu 24 bloków daje ci sygnał."
-convergence = "Gdy odkryjesz coś nowego, a któryś z twoich golemów pracuje w promieniu 16 bloków: najbliższa skrzynia, spawner lub budowla w promieniu 24 bloków daje ci sygnał. Dodatkowo twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.discovery.enchanting.convergence]
+[adapt.mutated.signature.discovery.enchanting.first]
 name = "Strażnik wiedzy"
 description = "Gdy łup skrzyni w strukturze po raz pierwszy losuje się przy jej otwarciu, zaklęcia na jednej zaklętej książce z tego łupu rosną o jeden poziom każde, nigdy powyżej maksimum vanilla."
 lore1 = "Podniesione zaklęcia"
 
-[adapt.mutated.signature.discovery.rift.convergence]
-name = "Kamienie drogi"
-description = "Zamień strukturę z atlasu w kamień drogi: kotwicę szczeliny bez bloku, wliczaną do limitu kotwic, do której podróżujesz z menu kotwic jak do każdej innej, za jej perłę Endu i skupienie."
-lore1 = "Kamienie drogi"
-
-[adapt.mutated.override.taming.swords]
-graft = "Gdy twój zwierzak zada cios, cel krwawi przez 4 s."
-convergence = "Gdy twój zwierzak zada cios, a nie minęły jeszcze 4 s od twojego trafienia wroga mieczem: twój najbliższy zwierzak rzuca się na cel. Dodatkowo cel krwawi przez 4 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.axes]
-graft = "Gdy twój zwierzak zada cios, pancerz celu słabnie o 15% na 6 s."
-convergence = "Gdy twój zwierzak zada cios, a nie minęły jeszcze 4 s od twojego rąbania drewna lub ciosu siekierą: twój najbliższy zwierzak rzuca się na cel. Dodatkowo pancerz celu słabnie o 15% na 6 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.unarmed]
-graft = "Gdy twój zwierzak zada cios, cel zostaje odrzucony i osłabiony na 3 s."
-convergence = "Gdy twój zwierzak zada cios, a masz puste ręce i walczysz: twój najbliższy zwierzak rzuca się na cel. Dodatkowo cel zostaje odrzucony i osłabiony na 3 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.ranged]
-graft = "Gdy twój zwierzak zada cios, w cel leci widmowa strzała."
-convergence = "Gdy twój zwierzak zada cios, a masz w pełni naciągniętą cięciwę: twój najbliższy zwierzak rzuca się na cel. Dodatkowo w cel leci widmowa strzała. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.blocking]
-graft = "Gdy twój zwierzak zada cios, cel traci równowagę i przez 2 s nie może blokować."
-
-[adapt.mutated.override.taming.stealth]
-graft = "Gdy twój zwierzak zada cios, moby w promieniu 8 bloków tracą cię z oczu na 3 s."
-convergence = "Gdy twój zwierzak zada cios, a skradasz się i żaden mob cię nie namierza: twój najbliższy zwierzak rzuca się na cel. Dodatkowo moby w promieniu 8 bloków tracą cię z oczu na 3 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.hunter]
-graft = "Gdy twój zwierzak zada cios, cel zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń."
-echo = "Gdy zabijesz naturalnego moba, twój najbliższy zwierzak rzuca się na najbliższego innego wrogiego moba w promieniu 6 bloków."
-
-[adapt.mutated.override.taming.tragoul]
-graft = "Gdy twój zwierzak zada cios, wysysasz 1 serce z celu."
-convergence = "Gdy twój zwierzak zada cios, a masz 3 serca lub mniej: twój najbliższy zwierzak rzuca się na cel. Dodatkowo wysysasz 1 serce z celu. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.agility]
-graft = "Gdy twój zwierzak zada cios, doskakujesz o 3 bloki w kierunku, w którym patrzysz."
-convergence = "Gdy twój zwierzak zada cios, a biegniesz sprintem bez przerwy od co najmniej 3 s: twój najbliższy zwierzak rzuca się na cel. Dodatkowo doskakujesz o 3 bloki w kierunku, w którym patrzysz. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.kinetics]
-graft = "Gdy twój zwierzak zada cios, cel zostaje wyrzucony w górę."
-convergence = "Gdy twój zwierzak zada cios, a jesteś w powietrzu: twój najbliższy zwierzak rzuca się na cel. Dodatkowo cel zostaje wyrzucony w górę. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.rift]
-graft = "Gdy twój zwierzak zada cios, cel zostaje przeniesiony mignięciem 4 bloki od ciebie."
-convergence = "Gdy twój zwierzak zada cios, a nie minęło jeszcze 5 s od twojej teleportacji: twój najbliższy zwierzak rzuca się na cel. Dodatkowo cel zostaje przeniesiony mignięciem 4 bloki od ciebie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.chronos]
-graft = "Gdy twój zwierzak zada cios, cel zostaje spowolniony na 2 s."
-
-[adapt.mutated.signature.taming.chronos.convergence]
-name = "Cofnięty towarzysz"
-description = "Zwierzak, który miałby zginąć, cofa się zamiast tego o 4 s, tam gdzie stał, z takim zdrowiem, jakie miał. Każdy zwierzak cofa się najwyżej raz na 5–10 minut."
-lore1 = "Cofnięcie"
-lore2 = "Czekanie na zwierzaka"
-
-[adapt.mutated.override.taming.pickaxe]
-graft = "Gdy twój zwierzak zada cios, wybuch skał ogłusza cel na 1 s."
-convergence = "Gdy twój zwierzak zada cios, a nie minęły jeszcze 4 s od wykopania przez ciebie bloku: twój najbliższy zwierzak rzuca się na cel. Dodatkowo wybuch skał ogłusza cel na 1 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.excavation]
-graft = "Gdy twój zwierzak zada cios, ziemia pod celem zamienia się w błoto i spowalnia go na 3 s."
-convergence = "Gdy twój zwierzak zada cios, a nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku: twój najbliższy zwierzak rzuca się na cel. Dodatkowo ziemia pod celem zamienia się w błoto i spowalnia go na 3 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.herbalism]
-graft = "Gdy twój zwierzak zada cios, pnącza unieruchamiają cel na 2 s."
-
-[adapt.mutated.override.taming.architect]
-graft = "Gdy twój zwierzak zada cios, między tobą a celem wyrasta tymczasowa ściana o wysokości 2 bloków."
-convergence = "Gdy twój zwierzak zada cios, a nie minęły jeszcze 4 s od postawienia przez ciebie bloku: twój najbliższy zwierzak rzuca się na cel. Dodatkowo między tobą a celem wyrasta tymczasowa ściana o wysokości 2 bloków. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.crafting]
-graft = "Gdy twój zwierzak zada cios, twój następny cios w ciągu 5 s ignoruje 20% pancerza celu."
-convergence = "Gdy twój zwierzak zada cios, a nie minęło jeszcze 10 s od wytworzenia przez ciebie przedmiotu: twój najbliższy zwierzak rzuca się na cel. Dodatkowo twój następny cios w ciągu 5 s ignoruje 20% pancerza celu. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.enchanting]
-graft = "Gdy twój zwierzak zada cios, cel świeci, a naturalny mob zabity w ciągu 5 s upuszcza o połowę więcej XP."
-convergence = "Gdy twój zwierzak zada cios, a masz 20 lub więcej poziomów zwykłego XP: twój najbliższy zwierzak rzuca się na cel. Dodatkowo cel świeci, a naturalny mob zabity w ciągu 5 s upuszcza o połowę więcej XP. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.brewing]
-graft = "Gdy twój zwierzak zada cios, mikstura z twojego bandoliera lub drugiej ręki rozpryskuje się na celu, zużywając ćwierć butelki."
-convergence = "Gdy twój zwierzak zada cios, a działa na ciebie wypita mikstura: twój najbliższy zwierzak rzuca się na cel. Dodatkowo mikstura z twojego bandoliera lub drugiej ręki rozpryskuje się na celu, zużywając ćwierć butelki. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.discovery]
-graft = "Gdy twój zwierzak zada cios, statystyki celu zostają ujawnione, a twój następny cios zadaje mu o 20% więcej."
-convergence = "Gdy twój zwierzak zada cios, a jesteś w chunku, który odwiedzasz po raz pierwszy: twój najbliższy zwierzak rzuca się na cel. Dodatkowo statystyki celu zostają ujawnione, a twój następny cios zadaje mu o 20% więcej. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.golemancy]
-graft = "Gdy twój zwierzak zada cios, twój najbliższy golem atakuje cel."
-echo = "Gdy twój golem ukończy zadanie, zwierzaki w promieniu 8 bloków odzyskują 1 serce i przez 5 s dotrzymują ci kroku."
-
-[adapt.mutated.override.taming.seaborne]
-graft = "Gdy twój zwierzak zada cios, fala wody odpycha cel i gasi ogień."
-convergence = "Gdy twój zwierzak zada cios, a ociekasz wodą: twój najbliższy zwierzak rzuca się na cel. Dodatkowo fala wody odpycha cel i gasi ogień. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.taming.nether]
-graft = "Gdy twój zwierzak zada cios, cel płonie przez 4 s."
-convergence = "Gdy twój zwierzak zada cios, a jesteś w Netherze lub płoniesz: twój najbliższy zwierzak rzuca się na cel. Dodatkowo cel płonie przez 4 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.taming.blocking.convergence]
-name = "Sfora tarczownika"
-description = "Twoje własne zwierzęta za uniesioną tarczą lub za wbitą ścianą tarczy nie otrzymują obrażeń od pocisków i powoli się leczą."
-lore1 = "Głębokość osłony"
-lore2 = "Leczenie zwierzęcia na sekundę"
-
-[adapt.mutated.signature.taming.golemancy.convergence]
+[adapt.mutated.signature.taming.golemancy.first]
 name = "Żelazna sfora"
 description = "Twoje golemy liczą się jako zwierzęta: wzmocnienia Alfy docierają do nich w jego aurze, z Więzią Krwi dzielą twoje trafienia, a Gwizdek władcy bestii wysyła je na cel lub przywołuje z powrotem."
 lore1 = "Obrażenia i zdrowie golemów"
 lore2 = "Trafienia dzielone z golemami"
 lore3 = "Zasięg gwizdka"
 
-[adapt.mutated.signature.taming.herbalism.convergence]
-name = "Pole pasterza"
-description = "Zebranie uprawy, która wyrosła sama, karmi twoje zwierzęta i zwierzęta, które nakarmiłeś w zasięgu Dzikiego Wzrostu, każde jedną sztuką twoich własnych plonów: leczą się i pasą w miejscu, nie tratując pola, i nigdy się przez to nie rozmnażają."
-lore1 = "Nakarmione zwierzęta na zbiór"
-lore2 = "Leczenie na karmienie"
-lore3 = "Czas wypasu"
-
-[adapt.mutated.signature.taming.hunter.convergence]
-name = "Polowanie sfory"
-description = "Twoje zwierzęta same podejmują twój krwawy trop lub gatunek z Kompasu tropiciela, nigdy dalej niż 32 bloki od ciebie, a ich ugryzienia tej ofiary budują i wykorzystują twoje narastanie Szczytowego Drapieżnika."
-lore1 = "Zasięg polowania"
-lore2 = "Zwierzęta na polowanie"
-lore3 = "Obrażenia zwierzęcia na stos"
-
-[adapt.mutated.override.golemancy.swords]
-graft = "Gdy twój golem ukończy zadanie, trawa, liście i uprawy w łuku 3 bloków zostają ścięte i zebrane."
-convergence = "Gdy twój golem ukończy zadanie, a nie minęły jeszcze 4 s od twojego trafienia wroga mieczem: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo trawa, liście i uprawy w łuku 3 bloków zostają ścięte i zebrane. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.axes]
-graft = "Gdy twój golem ukończy zadanie, następne ścięte przez ciebie drzewo daje okorowane pnie lub deski i samo sadzi się ponownie."
-convergence = "Gdy twój golem ukończy zadanie, a nie minęły jeszcze 4 s od twojego rąbania drewna lub ciosu siekierą: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo następne ścięte przez ciebie drzewo daje okorowane pnie lub deski i samo sadzi się ponownie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.unarmed]
-graft = "Gdy twój golem ukończy zadanie, skradanie się w bezruchu przez 3 s w ciągu następnych 30 s daje serca absorpcji."
-convergence = "Gdy twój golem ukończy zadanie, a masz puste ręce i walczysz: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo skradanie się w bezruchu przez 3 s w ciągu następnych 30 s daje serca absorpcji. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.ranged]
-graft = "Gdy twój golem ukończy zadanie, upuszczone przedmioty w promieniu 8 bloków lecą do ciebie."
-convergence = "Gdy twój golem ukończy zadanie, a masz w pełni naciągniętą cięciwę: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo upuszczone przedmioty w promieniu 8 bloków lecą do ciebie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.blocking]
-graft = "Gdy twój golem ukończy zadanie, następny cios otrzymany w ciągu 10 s jest o połowę słabszy."
-convergence = "Gdy twój golem ukończy zadanie, a masz uniesioną tarczę: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo następny cios otrzymany w ciągu 10 s jest o połowę słabszy. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.stealth]
-graft = "Gdy twój golem ukończy zadanie, twoje kroki i dźwięki bloków cichną, a moby ignorują cię przez 5 s."
-convergence = "Gdy twój golem ukończy zadanie, a skradasz się i żaden mob cię nie namierza: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo twoje kroki i dźwięki bloków cichną, a moby ignorują cię przez 5 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.hunter]
-graft = "Gdy twój golem ukończy zadanie, zwierzęta i moby w promieniu 16 bloków świecą dla ciebie przez 5 s."
-echo = "Gdy zabijesz naturalnego moba, twój najbliższy golem atakuje najbliższego innego wrogiego moba w promieniu 6 bloków."
-convergence = "Gdy twój golem ukończy zadanie, a masz mniej niż połowę zdrowia: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo zwierzęta i moby w promieniu 16 bloków świecą dla ciebie przez 5 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.tragoul]
-graft = "Gdy twój golem ukończy zadanie, 1 punkt głodu zamienia się w pół serca."
-
-[adapt.mutated.override.golemancy.agility]
-graft = "Gdy twój golem ukończy zadanie, zyskujesz szybkość II na 4 s."
-echo = "Gdy wykonasz skok w sprincie, twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-convergence = "Gdy twój golem ukończy zadanie, a biegniesz sprintem bez przerwy od co najmniej 3 s: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo zyskujesz szybkość II na 4 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.kinetics]
-graft = "Gdy twój golem ukończy zadanie, twój następny skok w ciągu 5 s ma 3 bloki wysokości."
-echo = "Gdy wylądujesz po upadku z wysokości 4 lub więcej bloków, twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-convergence = "Gdy twój golem ukończy zadanie, a jesteś w powietrzu: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo twój następny skok w ciągu 5 s ma 3 bloki wysokości. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.rift]
-graft = "Gdy twój golem ukończy zadanie, upuszczone przedmioty w promieniu 6 bloków trafiają do twojej skrzyni Endu."
-echo = "Gdy teleportujesz się perłą, mignięciem lub owocem refrenu, twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-convergence = "Gdy twój golem ukończy zadanie, a nie minęło jeszcze 5 s od twojej teleportacji: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo upuszczone przedmioty w promieniu 6 bloków trafiają do twojej skrzyni Endu. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.chronos]
-graft = "Gdy twój golem ukończy zadanie, uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s."
-echo = "Gdy podczas skradania zamienisz ręce, mając przy sobie zegar, twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-
-[adapt.mutated.signature.golemancy.chronos.convergence]
-name = "Podkręcenie"
-description = "Skradaj się i zamień ręce z zegarem obok swoich golemów, aby pracowały trzy razy szybciej, kosztem 60 s czasu zapisanego w butelce czasu."
-lore1 = "Szybkość golemów"
-lore2 = "Czas trwania"
-lore3 = "Czas z butelki"
-
-[adapt.mutated.override.golemancy.pickaxe]
-graft = "Gdy twój golem ukończy zadanie, rudy w promieniu 6 bloków świecą dla ciebie przez 5 s."
-convergence = "Gdy twój golem ukończy zadanie, a nie minęły jeszcze 4 s od wykopania przez ciebie bloku: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo rudy w promieniu 6 bloków świecą dla ciebie przez 5 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.excavation]
-graft = "Gdy twój golem ukończy zadanie, następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-convergence = "Gdy twój golem ukończy zadanie, a nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.herbalism]
-graft = "Gdy twój golem ukończy zadanie, uprawy i sadzonki w promieniu 4 bloków rosną o jeden etap."
-convergence = "Gdy twój golem ukończy zadanie, a stoisz w uprawach, trawie lub kwiatach: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo uprawy i sadzonki w promieniu 4 bloków rosną o jeden etap. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.architect]
-graft = "Gdy twój golem ukończy zadanie, przez 5 s stawiasz bloki z zasięgiem większym o 3 bloki, a stawiane bloki przyciągają się do twojej kredowej prowadnicy."
-echo = "Gdy postawisz 8 bloków w ciągu 5 s, twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-
-[adapt.mutated.override.golemancy.crafting]
-graft = "Gdy twój golem ukończy zadanie, narzędzie w twojej ręce zyskuje Wydajność +1 na 20 s."
-echo = "Gdy wytworzysz narzędzie, broń lub część zbroi, twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-convergence = "Gdy twój golem ukończy zadanie, a nie minęło jeszcze 10 s od wytworzenia przez ciebie przedmiotu: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo narzędzie w twojej ręce zyskuje Wydajność +1 na 20 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.enchanting]
-graft = "Gdy twój golem ukończy zadanie, przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej."
-echo = "Gdy zaczarujesz przedmiot lub zbierzesz naraz 10 punktów zwykłego XP, twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-convergence = "Gdy twój golem ukończy zadanie, a masz 20 lub więcej poziomów zwykłego XP: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.brewing]
-graft = "Gdy twój golem ukończy zadanie, mikstura z twojego bandoliera lub drugiej ręki działa na ciebie przez połowę czasu, zużywając ćwierć butelki."
-echo = "Gdy wypijesz lub rzucisz miksturę, twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-convergence = "Gdy twój golem ukończy zadanie, a działa na ciebie wypita mikstura: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo mikstura z twojego bandoliera lub drugiej ręki działa na ciebie przez połowę czasu, zużywając ćwierć butelki. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.discovery]
-graft = "Gdy twój golem ukończy zadanie, najbliższa skrzynia, spawner lub budowla w promieniu 24 bloków daje ci sygnał."
-echo = "Gdy odkryjesz coś nowego, twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-convergence = "Gdy twój golem ukończy zadanie, a jesteś w chunku, który odwiedzasz po raz pierwszy: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo najbliższa skrzynia, spawner lub budowla w promieniu 24 bloków daje ci sygnał. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.taming]
-graft = "Gdy twój golem ukończy zadanie, zwierzaki w promieniu 8 bloków odzyskują 1 serce i przez 5 s dotrzymują ci kroku."
-echo = "Gdy twój zwierzak zada cios, twój najbliższy golem atakuje cel."
-
-[adapt.mutated.override.golemancy.seaborne]
-graft = "Gdy twój golem ukończy zadanie, ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona."
-echo = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-convergence = "Gdy twój golem ukończy zadanie, a ociekasz wodą: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.golemancy.nether]
-graft = "Gdy twój golem ukończy zadanie, następne 3 zniszczone przez ciebie bloki zostają przetopione."
-echo = "Gdy otrzymasz obrażenia od ognia, twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-convergence = "Gdy twój golem ukończy zadanie, a jesteś w Netherze lub płoniesz: twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Dodatkowo następne 3 zniszczone przez ciebie bloki zostają przetopione. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.golemancy.architect.convergence]
+[adapt.mutated.signature.golemancy.architect.first]
 name = "Golem budowniczy"
 description = "Wyświetl podgląd odbicia szablonu, a potem kliknij prawym jednego ze swoich golemów z szablonem: zbuduje odbicie z twojego najbliższego węzła składowania, dopóki zostajesz w promieniu 32 bloków."
 lore1 = "Bloki na zlecenie"
 lore2 = "Bloki na sekundę"
 
-[adapt.mutated.signature.golemancy.taming.convergence]
+[adapt.mutated.signature.golemancy.taming.first]
 name = "Rdzeń psiarni"
 description = "Twoje golemy Hodowcy stają się opiekunami: w każdej rundzie leczą twoje zwierzęta i zwierzęta, które nakarmiłeś lub rozmnożyłeś, wokół swojego domu i sprowadzają zbłąkane."
 lore1 = "Zasięg opiekuna"
@@ -35320,123 +34157,26 @@ lore2 = "Leczenie na rundę"
 lore3 = "Zwierzęta na rundę"
 lore4 = "Czas rundy"
 
-[adapt.mutated.signature.golemancy.tragoul.convergence]
+[adapt.mutated.signature.golemancy.tragoul.first]
 name = "Legion kości"
 description = "Daj rdzeń golema jednemu ze swoich szkieletowych sług, a będzie pracował jako kościany golem. Jego czas życia płynie tylko, gdy jest bezczynny; potem rozpada się i upuszcza rdzeń. Legioniści nadal liczą się do twojego limitu sług."
 lore1 = "Legioniści"
 lore2 = "Czas życia w bezczynności"
 
-[adapt.mutated.override.seaborne.swords]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a nie minęły jeszcze 4 s od twojego trafienia wroga mieczem: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo cel krwawi przez 4 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie trawa, liście i uprawy w łuku 3 bloków zostają ścięte i zebrane. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.axes]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a nie minęły jeszcze 4 s od twojego rąbania drewna lub ciosu siekierą: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo pancerz celu słabnie o 15% na 6 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następne ścięte przez ciebie drzewo daje okorowane pnie lub deski i samo sadzi się ponownie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.unarmed]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a masz puste ręce i walczysz: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo cel zostaje odrzucony i osłabiony na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie skradanie się w bezruchu przez 3 s w ciągu następnych 30 s daje serca absorpcji. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.ranged]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a masz w pełni naciągniętą cięciwę: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo w cel leci widmowa strzała, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie upuszczone przedmioty w promieniu 8 bloków lecą do ciebie. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.blocking]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a masz uniesioną tarczę: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo cel traci równowagę i przez 2 s nie może blokować, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny cios otrzymany w ciągu 10 s jest o połowę słabszy. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.stealth]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a skradasz się i żaden mob cię nie namierza: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo moby w promieniu 8 bloków tracą cię z oczu na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twoje kroki i dźwięki bloków cichną, a moby ignorują cię przez 5 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.hunter]
-echo = "Gdy zabijesz naturalnego moba, fala wody odpycha najbliższego innego wrogiego moba w promieniu 6 bloków i gasi ogień."
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a masz mniej niż połowę zdrowia: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo cel zostaje oznaczony i przez 6 s otrzymuje od ciebie o 15% więcej obrażeń, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie zwierzęta i moby w promieniu 16 bloków świecą dla ciebie przez 5 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.tragoul]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a masz 3 serca lub mniej: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo wysysasz 1 serce z celu, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie 1 punkt głodu zamienia się w pół serca. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.agility]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a biegniesz sprintem bez przerwy od co najmniej 3 s: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo doskakujesz o 3 bloki w kierunku, w którym patrzysz, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie zyskujesz szybkość II na 4 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.kinetics]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a jesteś w powietrzu: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo cel zostaje wyrzucony w górę, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój następny skok w ciągu 5 s ma 3 bloki wysokości. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.rift]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a nie minęło jeszcze 5 s od twojej teleportacji: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo cel zostaje przeniesiony mignięciem 4 bloki od ciebie, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie upuszczone przedmioty w promieniu 6 bloków trafiają do twojej skrzyni Endu. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.chronos]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a trzymasz zegar w drugiej ręce: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo cel zostaje spowolniony na 2 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie uprawy, piece i statywy alchemiczne w promieniu 4 bloków przyspieszają o 10 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.pickaxe]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a nie minęły jeszcze 4 s od wykopania przez ciebie bloku: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo wybuch skał ogłusza cel na 1 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie rudy w promieniu 6 bloków świecą dla ciebie przez 5 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.excavation]
-graft = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.seaborne.herbalism.convergence]
+[adapt.mutated.signature.seaborne.herbalism.first]
 name = "Ogród wodorostów"
 description = "Gdy pływasz, wodorosty, ogórki morskie i wachlarze koralowe wokół ciebie rosną jak uprawy z Dzikim Wzrostem, a twoje pobliskie Kapliczki pływów liczą się jako pola. Motyka na wodorostach lub ogórkach morskich zbiera plon z dna morskiego wokół, zostawiając każdy korzeń do odrośnięcia."
 lore1 = "Promień wzrostu"
 lore2 = "Próbowane miejsca na sekundę"
 lore3 = "Promień zbioru"
 
-[adapt.mutated.override.seaborne.architect]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a nie minęły jeszcze 4 s od postawienia przez ciebie bloku: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo między tobą a celem wyrasta tymczasowa ściana o wysokości 2 bloków, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie przez 5 s stawiasz bloki z zasięgiem większym o 3 bloki, a stawiane bloki przyciągają się do twojej kredowej prowadnicy. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.crafting]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a nie minęło jeszcze 10 s od wytworzenia przez ciebie przedmiotu: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo twój następny cios w ciągu 5 s ignoruje 20% pancerza celu, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie narzędzie w twojej ręce zyskuje Wydajność +1 na 20 s. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.enchanting]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a masz 20 lub więcej poziomów zwykłego XP: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo cel świeci, a naturalny mob zabity w ciągu 5 s upuszcza o połowę więcej XP, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie przy następnym zniszczonym bloku Szczęście działa o jeden poziom wyżej. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.brewing]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a działa na ciebie wypita mikstura: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo mikstura z twojego bandoliera lub drugiej ręki rozpryskuje się na celu, zużywając ćwierć butelki, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie mikstura z twojego bandoliera lub drugiej ręki działa na ciebie przez połowę czasu, zużywając ćwierć butelki. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.discovery]
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a jesteś w chunku, który odwiedzasz po raz pierwszy: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo statystyki celu zostają ujawnione, a twój następny cios zadaje mu o 20% więcej, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie najbliższa skrzynia, spawner lub budowla w promieniu 24 bloków daje ci sygnał. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.taming]
-echo = "Gdy twój zwierzak zada cios, fala wody odpycha cel i gasi ogień."
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a któryś z twoich zwierzaków walczy: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo twój najbliższy zwierzak rzuca się na cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie zwierzaki w promieniu 8 bloków odzyskują 1 serce i przez 5 s dotrzymują ci kroku. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.seaborne.golemancy]
-graft = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-echo = "Gdy twój golem ukończy zadanie, ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona."
-convergence = "Gdy wskoczysz do wody lub oberwiesz, ociekając wodą, a któryś z twoich golemów pracuje w promieniu 16 bloków: fala wody odpycha cel i gasi ogień, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie ogień w promieniu 4 bloków gaśnie, a ziemia uprawna w promieniu 4 bloków zostaje nawodniona. Dodatkowo twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.seaborne.nether.convergence]
-name = "Parowy wędrowiec"
-description = "Wejdź mokry na lawę, a zastygnie pod twoimi stopami na chwilę, po czym znów się roztopi. Wiadra z wodą działają dla ciebie w Netherze; woda stoi w miejscu i paruje po 30 s."
-lore1 = "Parowy marsz"
-lore2 = "Szerokość ścieżki"
-lore3 = "Zbiorniki wody naraz"
-
-[adapt.mutated.override.nether.hunter]
-echo = "Gdy zabijesz naturalnego moba, najbliższy inny wrogi mob w promieniu 6 bloków płonie przez 4 s."
-
-[adapt.mutated.override.nether.excavation]
-graft = "Gdy otrzymasz obrażenia od ognia, ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada."
-convergence = "Gdy otrzymasz obrażenia od ognia, a nie minęły jeszcze 4 s od wykopania przez ciebie miękkiego bloku: cel płonie przez 4 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następne 3 zniszczone przez ciebie bloki zostają przetopione. Dodatkowo ziemia pod celem zamienia się w błoto i spowalnia go na 3 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następny miękki blok wykopany w ciągu 10 s niszczy obszar 3 na 3 wokół siebie, a wszystko z niego wypada. Czas odnowienia: 45 s."
-
-[adapt.mutated.override.nether.taming]
-echo = "Gdy twój zwierzak zada cios, cel płonie przez 4 s."
-
-[adapt.mutated.override.nether.golemancy]
-graft = "Gdy otrzymasz obrażenia od ognia, twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku."
-echo = "Gdy twój golem ukończy zadanie, następne 3 zniszczone przez ciebie bloki zostają przetopione."
-convergence = "Gdy otrzymasz obrażenia od ognia, a któryś z twoich golemów pracuje w promieniu 16 bloków: cel płonie przez 4 s, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie następne 3 zniszczone przez ciebie bloki zostają przetopione. Dodatkowo twój najbliższy golem atakuje cel, jeśli w promieniu 6 bloków jest wrogi mob; w przeciwnym razie twój najbliższy golem powtarza swoją ostatnią pracę na następnym pasującym bloku. Czas odnowienia: 45 s."
-
-[adapt.mutated.signature.nether.brewing.graft]
+[adapt.mutated.signature.nether.brewing.first]
 name = "Siarkowa flaszka"
 description = "Twoje rzucane mikstury zostawiają na 4 s pierścień nieszkodliwego ognia dusz, który jeszcze raz daje ich efekty wszystkiemu, co w niego wejdzie. Jeden pierścień naraz."
 lore1 = "Promień pierścienia"
 lore2 = "Czas drugiej dawki"
 
-[adapt.mutated.signature.nether.tragoul.convergence]
-name = "Krew withera"
-description = "Każde zabójstwo rozprzestrzenia Wither I na wrogów wokół zwłok, a zabicie szkieleta withera napełnia twój zapas krwi."
-lore1 = "Promień rozprzestrzeniania"
-lore2 = "Najwięcej uschniętych wrogów"
-lore3 = "Krew ze szkieleta withera"
-
-[adapt.mutated.signature.nether.seaborne.convergence]
+[adapt.mutated.signature.nether.seaborne.first]
 name = "Parowy wędrowiec"
 description = "Wejdź mokry na lawę, a zastygnie pod twoimi stopami na chwilę, po czym znów się roztopi. Wiadra z wodą działają dla ciebie w Netherze; woda stoi w miejscu i paruje po 30 s."
 lore1 = "Parowy marsz"
@@ -36022,9 +34762,6 @@ lore2 = "Głód na stronę stołu"
 lore3 = "Strony księgi"
 lore4 = "Głębokość łańcucha księgi"
 
-[adapt.tool.crafting.runed_book]
-name = "Runiczna księga"
-
 [adapt.tool.crafting.artisans_ledger]
 name = "Księga rzemieślnika"
 empty = "Pusta strona"
@@ -36284,6 +35021,13 @@ lore4 = "Szansa na dodatkowy wymienny rzut"
 granted_level = "{adaptation} działa na poziomie {level}"
 overcharge = "Przeładowanie"
 
+[adapt.guide]
+title = "Poradnik"
+unlock = "Odblokowuje się z: {adaptation}"
+
+[adapt.guide.unlocks]
+section = "Postępy"
+title = "Co co odblokowuje"
 [adapt.xp_guide]
 title = "Zdobywanie XP"
 mutation_title = "Mutacja"

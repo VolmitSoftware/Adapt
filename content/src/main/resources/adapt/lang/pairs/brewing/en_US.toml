@@ -1,0 +1,380 @@
+# Abilities of the mutations brewing leads: [mutated.signature.brewing.<partner>.<first|second|third>]
+
+[mutated.signature.brewing.nether.second]
+name = "Fungal Base"
+description = "Crimson or warped fungus stands in for nether wart. Crimson brews awkward potions that also carry Fire Resistance, warped ones that carry Slow Falling, and potions brewed from them keep it."
+lore1 = "Extra effect length"
+
+[mutated.signature.brewing.nether.third]
+name = "Quenching Draught"
+description = "Drinking a potion you brewed while burning puts the fire out and turns the burn time left into Regeneration."
+lore1 = "Burn per second of Regeneration"
+lore2 = "Longest Regeneration"
+
+[mutated.signature.brewing.swords.first]
+name = "Cutting Splash"
+description = "Your harmful splash potions cut as well as sting: everything they hit bleeds as from Bloody Blade, and your next sword hit on a bleeding target gets Executioner's Edge's bonus whatever its health."
+lore1 = "Bleed length"
+lore2 = "Execute hits"
+
+[mutated.signature.brewing.swords.second]
+name = "Whetstone Oil"
+description = "Brew a Strength potion with flint to make whetstone oil. Drinking it with a sword in hand sharpens the sword as Whetstone Ritual does, with no grindstone and no levels."
+lore1 = "Attack damage"
+lore2 = "Sharpening length"
+
+[mutated.signature.brewing.swords.third]
+name = "Kill Draught"
+description = "A sword kill stretches the potions you brewed that are running on you."
+lore1 = "Added per kill"
+lore2 = "Longest stretch"
+
+[mutated.signature.brewing.taming.first]
+name = "Pet Tonic"
+description = "Splash and lingering potions you brewed never hurt your own pets, and a helpful one that lands on a pet lasts longer on it."
+lore1 = "Length on pets"
+
+[mutated.signature.brewing.taming.second]
+name = "Shared Bottle"
+description = "Drinking a helpful potion you brewed gives the same effects to your pets close by, for part of the length."
+lore1 = "Reach in blocks"
+lore2 = "Share of the length"
+
+[mutated.signature.brewing.taming.third]
+name = "Saving Draught"
+description = "When Last Breath saves a pet, a Healing or Regeneration potion you brewed is taken from your inventory and used on it."
+lore1 = "Health restored"
+lore2 = "Wait per pet"
+
+[mutated.signature.brewing.architect.first]
+name = "Seeping Splash"
+description = "A splash potion you brewed that breaks on a block you placed seeps through the connected blocks you placed. Each one gives the effect to what stands at it, so one bottle covers a wall or floor you built."
+lore1 = "Connected blocks"
+lore2 = "Length at each block"
+
+[mutated.signature.brewing.architect.second]
+name = "Steady Draught"
+description = "Drinking a potion you brewed while you are building gives you Steady Hands' grace, no knockback and a softer fall, for part of the potion's time."
+lore1 = "Share of the potion's time"
+lore2 = "Longest grace"
+
+[mutated.signature.brewing.architect.third]
+name = "Hasted Wand"
+description = "With Haste from a potion you brewed on you, a Builder's Wand fill reaches into the ring past the wand's face. Each fill burns a little of the Haste."
+lore1 = "Extra blocks per fill"
+lore2 = "Haste burned per fill"
+
+[mutated.signature.brewing.golemancy.first]
+name = "Tonic Golem"
+description = "A helpful splash potion you brewed lasts much longer on your golem, and the golem shares the effect with you and your other golems close to it."
+lore1 = "Length on the golem"
+lore2 = "Share reach in blocks"
+
+[mutated.signature.brewing.golemancy.second]
+name = "Golem Salve"
+description = "Healing and Regeneration splash potions you brewed heal your golems several times as much, as Golem Mending's remedies do."
+lore1 = "Healing strength"
+
+[mutated.signature.brewing.golemancy.third]
+name = "Patina Brew"
+description = "A Bottled Decay splash ages your copper golem one patina stage for more armor, and a Bottled Haste splash scrapes it back one stage for more speed. The stage holds for a while."
+lore1 = "Stage hold"
+
+[mutated.signature.brewing.excavation.first]
+name = "Soaked Ground"
+description = "A splash potion you brewed that lands on dirt, sand, gravel, clay or mud soaks into a 3 by 3 patch. Mobs standing on it get the effect for a short time, and Lingering Brew keeps the patch wet longer."
+lore1 = "Patch lasts"
+lore2 = "Dose per mob"
+
+[mutated.signature.brewing.excavation.second]
+name = "Mud Cellar"
+description = "A brewing stand you own that stands on mud, clay or soul soil brews faster, and its potions last longer."
+lore1 = "Faster brewing"
+lore2 = "Longer potions"
+
+[mutated.signature.brewing.excavation.third]
+name = "Digger's Draught"
+description = "Drink a Haste potion you brewed with a shovel in hand and Tunneler carves on every dig without sneaking while it lasts."
+lore1 = "Longest carving"
+
+[mutated.signature.brewing.pickaxe.first]
+name = "Prospector's Draught"
+description = "Drinking a potion you brewed starts a free Quarry Sense scan, and it repeats while the potion lasts. No pickaxe or sneak click needed."
+lore1 = "Scan every"
+lore2 = "Longest scanning"
+
+[mutated.signature.brewing.pickaxe.second]
+name = "Acid Flask"
+description = "A harmful splash potion you brewed that hits stone, deepslate or ore eats through it, breaking blocks there at your hotbar pickaxe's tier. Ore it breaks drops as if mined."
+lore1 = "Blocks eaten"
+
+[mutated.signature.brewing.pickaxe.third]
+name = "Mineral Brew"
+description = "Redstone you mined yourself goes further in your stand: a potion lengthened with it gains more of the added length."
+lore1 = "Added length"
+
+[mutated.signature.brewing.blocking.first]
+name = "Coated Rim"
+description = "Drink a harmful potion you brewed while holding a shield and it does not touch you. Instead your next blocked hits put that effect on the attacker."
+lore1 = "Coated blocks"
+lore2 = "Effect on the attacker"
+
+[mutated.signature.brewing.blocking.second]
+name = "Planted Cloud"
+description = "A lingering potion you brewed and threw at your own feet keeps its full size as long as you hold Bastion Stance inside it."
+lore1 = "Held up to"
+
+[mutated.signature.brewing.blocking.third]
+name = "Emergency Draught"
+description = "When an axe knocks your shield out of use or it breaks, a helpful potion you brewed is drunk from your hotbar at once."
+lore1 = "Potions drunk"
+
+[mutated.signature.brewing.ranged.first]
+name = "Stand Fletching"
+description = "Sneak and right-click your brewing stand with arrows in hand: a finished potion in it tips a bundle of them, with Lingering Brew's longer lengths when you have it."
+lore1 = "Arrows per potion"
+lore2 = "Lingering Brew bonus"
+
+[mutated.signature.brewing.ranged.second]
+name = "Eagle Draught"
+description = "A spider eye brews a Night Vision potion into an Eagle Draught. While it lasts, each shot you loose marks where it will land, and drawing a bow spots targets from twice Heartseeker's lock range."
+lore1 = "Draught length"
+
+[mutated.signature.brewing.ranged.third]
+name = "Tipped Recovery"
+description = "Arrows you get back with Arrow Recovery from a creature under one of your potions can come back tipped with that potion."
+lore1 = "Recovered arrows tipped"
+
+[mutated.signature.brewing.tragoul.first]
+name = "Sanguine Distill"
+description = "A blood globe from Bone Harvest you pick up charges your stand: the next brew there raises some of its potions one level past their cap, and while you are under one of them Soul Siphon heals more."
+lore1 = "Potions raised per globe"
+lore2 = "Extra Soul Siphon healing"
+
+[mutated.signature.brewing.tragoul.second]
+name = "Life Tincture"
+description = "Drinking a Bottled Life you brewed winds back Last Rites, cutting what is left of its cooldown."
+lore1 = "Cooldown cut"
+
+[mutated.signature.brewing.tragoul.third]
+name = "Pact Vintage"
+description = "The effects Blood Pact grants you are treated as your own brews and last longer."
+lore1 = "Longer effects"
+
+[mutated.signature.brewing.chronos.first]
+name = "Cellar Aging"
+description = "Finished potions left in your brewing stand keep aging and slowly gain length, up to a cap."
+lore1 = "Ten percent longer every"
+lore2 = "Most extra length"
+
+[mutated.signature.brewing.chronos.second]
+name = "Echo Splash"
+description = "A splash potion you brewed splashes a second time at the same spot a moment later, the way Temporal Echo replays a shot. The echo is weaker than the first splash."
+lore1 = "Echo length"
+lore2 = "Echo after"
+
+[mutated.signature.brewing.chronos.third]
+name = "Last Draught"
+description = "When Hourglass Guard saves you, the first Healing or Regeneration potion you brewed in your hotbar is drunk at once, with no drinking time."
+lore1 = "Potion length"
+
+[mutated.signature.brewing.herbalism.first]
+name = "Wild Ingredients"
+description = "Small flowers work as brewing ingredients on awkward potions and brew in their suspicious stew effect: poppy gives Night Vision, cornflower Jump Boost, allium Fire Resistance, lily of the valley Poison, and higher levels unlock more."
+lore1 = "Flowers unlocked"
+lore2 = "Flower brew length"
+
+[mutated.signature.brewing.herbalism.second]
+name = "Tonic Rain"
+description = "A splash Healing or Regeneration potion you brewed grows every crop it lands on. One bottle tends a corner of a field."
+lore1 = "Growth stages"
+
+[mutated.signature.brewing.herbalism.third]
+name = "Compost Fuel"
+description = "Right-click a brewing stand you own with bone meal to fuel it in place of blaze powder. A farm's compost keeps the cellar running."
+lore1 = "Brews per bone meal"
+
+[mutated.signature.brewing.rift.first]
+name = "Bottled Blink"
+description = "An ender pearl brews an awkward potion into a Rift Potion. Drinking it blinks you along your look to a safe spot; the splash version flings each mob it hits away."
+lore1 = "Blink distance"
+potion = "Rift Potion"
+
+[mutated.signature.brewing.rift.second]
+name = "Brewed Delivery"
+description = "A brewing stand you own sends finished potions straight into your ender chest when the brew completes. Leave a cellar running and drink from it anywhere."
+lore1 = "Bottles sent per brew"
+
+[mutated.signature.brewing.rift.third]
+name = "Steady Rift"
+description = "Rift Resistance counts as one of your brews: it lasts several times as long, long enough to matter in a fight."
+lore1 = "Rift Resistance length"
+lore2 = "Longest cover"
+
+[mutated.signature.brewing.unarmed.first]
+name = "Knuckle Tonic"
+description = "Drinking a potion you brewed coats your fists: your next bare-hand hits give its effect to what you hit. A Poison or Weakness brew turns into a brawler's tool."
+lore1 = "Coated hits"
+lore2 = "Effect per hit"
+
+[mutated.signature.brewing.unarmed.second]
+name = "Brawler's Draught"
+description = "Brew a Strength potion with an iron ingot to make a Brawler's Draught. Its Strength only works while your hands are empty, but it is one level higher."
+lore1 = "Strength level"
+lore2 = "Draught length"
+
+[mutated.signature.brewing.unarmed.third]
+name = "Bare Tonic"
+description = "With no armor on, the way Glass Cannon fights, potions you brewed last longer on you."
+lore1 = "Longer brews"
+
+[mutated.signature.brewing.agility.first]
+name = "Fleetfoot Draught"
+description = "Swiftness and Leaping potions from your stand carry your footwork. Whoever drinks one sprints on less hunger, as with Marathoner, and tramples nothing, as with Featherfoot. From level 2 Leaping also gives Roll Landing."
+lore1 = "Sprint hunger saved"
+lore2 = "Roll Landing fall cut"
+
+[mutated.signature.brewing.agility.second]
+name = "Updraft Cloud"
+description = "A lingering Leaping cloud you brewed becomes a launch pad. A jump inside it gets your Super Jump lift with no sneak needed, and anyone in it takes no fall damage on the way back down into it."
+lore1 = "Super Jump lift"
+lore2 = "Pad lasts"
+
+[mutated.signature.brewing.agility.third]
+name = "Hobbling Splash"
+description = "A splash of Slowness or Bottled Fatigue you brewed takes the legs out from under what it hits. Nothing hit can jump for a few seconds, and players lose their Wind Up speed and Armor-Up armor."
+lore1 = "No jumping for"
+lore2 = "Wait per target"
+
+[mutated.signature.brewing.crafting.first]
+name = "Batch Brewing"
+description = "Shift-click an ingredient into your stand and it brews more rounds in a row, as Bulk Artisan does for crafts: after each one the finished bottles go to your inventory and fresh bottles and ingredient come from it."
+lore1 = "Extra rounds"
+
+[mutated.signature.brewing.crafting.second]
+name = "Thrifty Steep"
+description = "Thrifty Hands works at your stand: a brew can finish without using up its ingredient, which stays in the top slot for the next round."
+lore1 = "Chance to keep the ingredient"
+
+[mutated.signature.brewing.crafting.third]
+name = "Pocket Stand"
+description = "Right-click with a brewing stand in hand to open the last brewing stand of yours you used, from a distance, as a Portable Table opens a grid."
+lore1 = "Reach in blocks"
+
+[mutated.signature.brewing.hunter.first]
+name = "Scent Brew"
+description = "A creature splashed by your potion or standing in your lingering cloud leaves a Blood Trail. At the top level, killing it while the trail is live can drop Trophy Skinner materials as if the kill were clean."
+lore1 = "Trail lasts"
+lore2 = "Clean kill trophies"
+
+[mutated.signature.brewing.hunter.second]
+name = "Snare Bait"
+description = "A lingering potion thrown onto your Hunter's Snare soaks into it. When a monster trips the snare, the cloud bursts out around it."
+lore1 = "Burst width"
+
+[mutated.signature.brewing.hunter.third]
+name = "Brewed Instinct"
+description = "The Regeneration, Speed, Strength and Resistance you get from Hunter's on-hit adaptations last longer, stretched like the potions from your own stand."
+lore1 = "Longer buffs"
+
+[mutated.signature.brewing.seaborne.first]
+name = "Cold Steep"
+description = "A brewing stand of yours touching water brews faster. Its potions last longer on anyone who drinks them while wet."
+lore1 = "Brew speed"
+lore2 = "Longer when drunk wet"
+
+[mutated.signature.brewing.seaborne.second]
+name = "Kelp Tincture"
+description = "Your stand takes sea reagents. Dried kelp brews a Brine Draught that gives Brine Skin's regeneration in water, and a nautilus shell brews a Tide Draught that gives Dolphin's Grace."
+lore1 = "Draught length"
+lore2 = "Draught strength"
+brine = "Brine Draught"
+tide = "Tide Draught"
+
+[mutated.signature.brewing.seaborne.third]
+name = "Ink Bottle"
+description = "A splash of Blindness or Bottled Darkness you brewed that lands in water spreads like Ink Veil's cloud, wider than the splash and blinding every monster in it."
+lore1 = "Extra width"
+lore2 = "Blind for"
+
+[mutated.signature.brewing.axes.first]
+name = "Splitting Draught"
+description = "Drink a Strength or Haste potion you brewed and while it lasts each axe hit adds an extra Sunder stack, and Cleave's cone is wider."
+lore1 = "Extra Sunder stacks per hit"
+lore2 = "Wider Cleave cone"
+
+[mutated.signature.brewing.axes.second]
+name = "Woodfire Stand"
+description = "Your brewing stands count a lit campfire under them for Super Heated Brew. Right-click a stand with logs to feed it, and each log speeds the current brew."
+lore1 = "Faster per log"
+lore2 = "Logs per brew"
+
+[mutated.signature.brewing.axes.third]
+name = "Corroding Mist"
+description = "Enemies standing in a lingering cloud you threw slowly gain Sunder stacks, their armor eaten away while they stay inside."
+lore1 = "One stack every"
+lore2 = "Share of Sunder's cap"
+
+[mutated.signature.brewing.discovery.first]
+name = "Seer's Draught"
+description = "Night Vision potions you brewed make chests and spawners show as Keen Eye shows them, from farther away, and nearby ores show through stone in their own color while they last."
+lore1 = "Chest and spawner range"
+lore2 = "Ore range"
+
+[mutated.signature.brewing.discovery.second]
+name = "Revealing Splash"
+description = "Creatures caught by a splash potion you brewed glow through walls for a while, and the strongest one shows you its Insight health readout."
+lore1 = "Glow length"
+
+[mutated.signature.brewing.discovery.third]
+name = "Climate Still"
+description = "Your brewing stands work faster in the Nether, deserts and badlands, where Super Heated Brew already likes the heat."
+lore1 = "Faster brewing"
+
+[mutated.signature.brewing.kinetics.first]
+name = "Concussion Flask"
+description = "Splash potions you throw burst with Windburst force, throwing nearby mobs outward and up. Your pets and allies are skipped."
+lore1 = "Burst radius"
+lore2 = "Share of Windburst's throw"
+
+[mutated.signature.brewing.kinetics.second]
+name = "Springing Mist"
+description = "You and your allies landing inside a lingering cloud you threw bounce as with Rubber Soul and take no fall damage there."
+lore1 = "Share of Rubber Soul's bounce"
+
+[mutated.signature.brewing.kinetics.third]
+name = "Weighted Draught"
+description = "Drinking a potion you brewed while a mace or spear is in your main hand gives you Heavy Frame's knockback resistance for a while, without the slowdown."
+lore1 = "Brace lasts"
+
+[mutated.signature.brewing.stealth.first]
+name = "Veil Cloud"
+description = "Lingering potions you throw leave a cloud that hides you and your teammates inside it as Smoke Pellet does. From level 2, mobs inside lose their targets."
+lore1 = "Share of the cloud's life hidden"
+lore2 = "Mobs lose their targets"
+
+[mutated.signature.brewing.stealth.second]
+name = "Vanishing Draught"
+description = "Drink an Invisibility potion you brewed while sneaking and a Shadow Decoy drops where you stood, drawing the hunters while you walk off."
+lore1 = "Decoy lasts"
+
+[mutated.signature.brewing.stealth.third]
+name = "Shaded Brew"
+description = "Brewing stands you own in darkness get a larger Lingering Brew bonus."
+lore1 = "Larger Lingering Brew bonus"
+lore2 = "Darkest light that counts"
+
+[mutated.signature.brewing.enchanting.first]
+name = "Enchanted Vials"
+description = "An enchanted book can go into your stand as a last ingredient. Its highest enchantment is spent and the potions gain a matching second effect: Sharpness adds Strength, Protection adds Resistance, Feather Falling adds Slow Falling, Respiration adds Water Breathing."
+lore1 = "Second effect length"
+
+[mutated.signature.brewing.enchanting.second]
+name = "Distilled Levels"
+description = "Glass bottles brewed with lapis as the ingredient bottle your own experience as bottles o' enchanting, losing some of it along the way."
+lore1 = "Experience lost"
+
+[mutated.signature.brewing.enchanting.third]
+name = "Cleansing Splash"
+description = "A Healing or Regeneration splash you brewed, thrown at a cursed item on the ground, can wash Curse of Vanishing or Binding from it."
+lore1 = "Chance per curse"

@@ -30,10 +30,8 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.mutation.BarterGesture;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.player.DiscoveryKind;
 import art.arcane.adapt.api.player.DiscoverySubject;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -55,12 +53,7 @@ import art.arcane.adapt.content.adaptation.discovery.DiscoveryTrailblazer;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryUnity;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryVillagerAtt;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryXpResist;
-import art.arcane.adapt.content.adaptation.discovery.blocks.DiscoveryBoon;
-import art.arcane.adapt.content.adaptation.discovery.blocks.DiscoveryFightStrike;
 import art.arcane.adapt.content.adaptation.discovery.blocks.DiscoveryFuel;
-import art.arcane.adapt.content.adaptation.discovery.blocks.DiscoveryState;
-import art.arcane.adapt.content.adaptation.discovery.blocks.DiscoveryTrigger;
-import art.arcane.adapt.content.adaptation.discovery.blocks.DiscoveryWorkStrike;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.ExplorersLuck;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.Omniscience;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
@@ -74,6 +67,8 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryOpenEvent;
 import art.arcane.adapt.platform.event.player.PlayerAdvancementDoneEvent;
 import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerExpChangeEvent;
@@ -111,6 +106,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
 
   private final Cooldowns targetCheckThrottle = cooldowns();
   private final Map<UUID, TargetObservation> lastTargetObservations = playerState();
+  private final Map<UUID, ItemScans> itemScans = playerState();
   private int targetCursor;
 
 
@@ -137,11 +133,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     registerAdaptation(DiscoveryKeenEye.ID, DiscoveryKeenEye::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.discovery"), Text.key("adapt.mutated.adjective.discovery"))
-        .trigger(TriggerKind.WORK, DiscoveryTrigger::new)
-        .strikes(DiscoveryFightStrike::new, DiscoveryWorkStrike::new)
-        .boon(DiscoveryBoon::new)
         .fuel(DiscoveryFuel::new)
-        .state(DiscoveryState::new)
         .toolUpgrade(Omniscience.ID, Omniscience::new,
             List.of(DiscoveryInsight.ID, DiscoveryKeenEye.ID, DiscoverySixthSense.ID), Set.of())
         .upgrade(UnityPrime.ID, UnityPrime::new, List.of(DiscoveryUnity.ID, DiscoveryPolymath.ID), Set.of())
@@ -151,7 +143,6 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
             Id.minecraft("block.note_block.iron_xylophone"), Id.minecraft("block.note_block.harp")))
         .tint(Rgb.of(0xd8f4ff))
         // Better Mending, also run by Unity Prime.
-        .reserve(BarterGesture.SNEAK_LEFT_CLICK)
         .build());
 
     registerAdvancement(AdaptAdvancement.builder()
@@ -223,6 +214,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
         .build());
     registerMilestone("challenge_discover_foods_10", "discovery.foods", 10, 500);
     registerMilestone("challenge_discover_foods_30", "discovery.foods", 30, 1500);
+    pulseLearners(this::getInterval, this::pulseItemScans);
     registerGroup(Text.key("adapt.skill.discovery.group.exploring"), List.of(Id.parseAdapt("adapt:discovery/insight"), Id.parseAdapt("adapt:discovery/keen_eye"), Id.parseAdapt("adapt:discovery/sixth_sense"), Id.parseAdapt("adapt:discovery/cartographer_pulse"), Id.parseAdapt("adapt:discovery/trailblazer"), Id.parseAdapt("adapt:discovery/archaeologist"), Id.parseAdapt("adapt:discovery/relic_appraiser"), Id.parseAdapt("adapt:discovery/world_armor")));
     registerGroup(Text.key("adapt.skill.discovery.group.experience"), List.of(Id.parseAdapt("adapt:discovery/field_notes"), Id.parseAdapt("adapt:discovery/villager_att"), Id.parseAdapt("adapt:discovery/better_mending"), Id.parseAdapt("adapt:discovery/xp_resist"), Id.parseAdapt("adapt:discovery/polymath"), Id.parseAdapt("adapt:discovery/unity")));
   }
@@ -247,6 +239,46 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
       shouldReturnForPlayer(p, e, () -> seeItem(p, e.item().item()));
     }
 
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(InventoryOpenEvent e) {
+    if (!getConfig().discoverContainerItems) {
+      return;
+    }
+    PlayerRef p = e.player();
+    shouldReturnForPlayer(p, e, () -> {
+      if (!getConfig().discoverVirtualContainers && !realContainer(p, e)) {
+        return;
+      }
+      ItemScans scans = itemScans.computeIfAbsent(p.uuid(), (UUID ignored) -> new ItemScans());
+      long now = System.currentTimeMillis();
+      if (scans.open(e.inventory(), e.holderBlock(), e.holderEntity(), now, getConfig().containerRescanSeconds * 1000L)) {
+        scans.step(p, getConfig().itemScanSlotsPerTick, now, getConfig().inventorySweepMillis, (Id type) -> seeItem(p, type));
+      }
+    });
+  }
+
+  /** A block, an entity or the player's own ender chest holds it; plugin menus and other made-up inventories do not. */
+  private static boolean realContainer(PlayerRef p, InventoryOpenEvent e) {
+    return e.holderBlock() != null || e.holderEntity() != null || e.inventory().equals(p.enderChest());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(InventoryCloseEvent e) {
+    ItemScans scans = itemScans.get(e.player().uuid());
+    if (scans != null) {
+      scans.close();
+    }
+  }
+
+  private void pulseItemScans(PlayerRef p, long elapsedMillis) {
+    if (!getConfig().discoverContainerItems || shouldReturnForPlayer(p)) {
+      return;
+    }
+    ItemScans scans = itemScans.computeIfAbsent(p.uuid(), (UUID ignored) -> new ItemScans());
+    scans.step(p, getConfig().itemScanSlotsPerTick, System.currentTimeMillis(), getConfig().inventorySweepMillis,
+        (Id type) -> seeItem(p, type));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -673,6 +705,16 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     double discoverBlockValueXPMultiplier = 0.333;
     @ConfigDoc(value = "Maximum target-block checks per scheduler pass.", impact = "Higher values refresh very large servers faster but increase per-tick ray tracing.")
     int maxTargetChecksPerPass = 64;
+    @ConfigDoc(value = "Pays item discovery XP for every new item type in a container you open and in your own inventory, however the items got there.", impact = "True enables this behavior and false disables it.")
+    boolean discoverContainerItems = true;
+    @ConfigDoc(value = "Also pays container item discovery for inventories no block or entity holds, such as plugin menus and their icons.", impact = "True enables this behavior and false disables it.")
+    boolean discoverVirtualContainers = false;
+    @ConfigDoc(value = "Most container and inventory slots read for one player per tick while looking for new item types. Larger containers are read over several ticks.", impact = "Higher values pay faster in very large containers but cost more server time per tick.")
+    int itemScanSlotsPerTick = 2048;
+    @ConfigDoc(value = "Seconds after a container has been read to the end before reopening it reads it again.", impact = "Higher values make reopening cheaper but delay XP for items added to it in the meantime.")
+    int containerRescanSeconds = 300;
+    @ConfigDoc(value = "Milliseconds between checks of each player's own inventory for new item types, which catches items from commands, other plugins and any other route.", impact = "Lower values pay sooner but read player inventories more often.")
+    long inventorySweepMillis = 1000;
 
     public Config() {
     }

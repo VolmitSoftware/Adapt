@@ -1,0 +1,91 @@
+package art.arcane.adapt.content.mutation.pairs.hunter;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterBigGameHunter;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Hunter leading Enchanting, second ability: a clean kill of big game can leave an enchanted book made for that kind
+ * of quarry: Smite for the undead, Bane of Arthropods for spiders, Impaling for sea beasts, Sharpness otherwise.
+ */
+public final class TrophyTome extends PairAbility<TrophyTome.Config> {
+  private static final Set<String> ARTHROPODS = Set.of("spider", "cave_spider", "silverfish", "endermite", "bee");
+  private static final Set<String> SEA = Set.of("elder_guardian", "guardian", "drowned", "squid", "glow_squid", "dolphin");
+
+  public TrophyTome(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("book"));
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.pc(byLevel(getConfig().chanceByLevel, level), 0), 1);
+    statLore(v, bookLevel(level), 2);
+  }
+
+  private static int bookLevel(int level) {
+    return Math.max(1, Math.min(3, level));
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDeathEvent e) {
+    PlayerRef killer = e.killer();
+    LivingRef victim = e.entity();
+    if (killer != null && getActiveLevel(killer) > 0 && HunterBigGameHunter.isLargeQuarry(victim)
+        && HunterKit.cleanKill(e, killer)) {
+      fire(killer, victim, null, Mutations.farmed(killer, victim), e);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    EntityDeathEvent e = context(EntityDeathEvent.class);
+    if (e == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
+      return Outcome.MISSED;
+    }
+    ItemRef book = AdaptApi.platform().host().items().create(Id.minecraft("enchanted_book"));
+    book.setStoredEnchantment(enchantment(e.entity()), bookLevel(use.level()));
+    e.drops().add(book);
+    return Outcome.INSTANT;
+  }
+
+  static Id enchantment(LivingRef quarry) {
+    String type = quarry.type().path();
+    if (quarry.has(EntityTrait.UNDEAD) || type.equals("wither")) {
+      return Id.minecraft("smite");
+    }
+    if (ARTHROPODS.contains(type)) {
+      return Id.minecraft("bane_of_arthropods");
+    }
+    return SEA.contains(type) ? Id.minecraft("impaling") : Id.minecraft("sharpness");
+  }
+
+  @ConfigDescription("Clean kills of big game can leave an enchanted book made for that kind of quarry.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Chance of the book at levels 1, 2 and 3.", impact = "Higher values leave more books.")
+    double[] chanceByLevel = {0.2D, 0.35D, 0.5D};
+  }
+}

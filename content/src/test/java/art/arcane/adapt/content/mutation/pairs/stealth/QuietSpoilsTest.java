@@ -1,0 +1,68 @@
+package art.arcane.adapt.content.mutation.pairs.stealth;
+
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.content.skill.SkillStealth;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Stealth leading Rift, third ability: Quiet Spoils sends an unseen kill's drops to your ender chest. */
+class QuietSpoilsTest {
+  @TempDir
+  Path data;
+
+  private SignatureBench bench;
+
+  @BeforeEach
+  void start() {
+    bench = new SignatureBench(data, List.of(SkillStealth.class, SkillRift.class));
+  }
+
+  @AfterEach
+  void stop() {
+    bench.close();
+  }
+
+  @Test
+  void anUnseenKillSendsOneDropToTheEnderChestAtTheFirstLevel() {
+    bench.ability("stealth", "rift", AbilitySlot.THIRD, 1);
+    assertThat(bench.handler("stealth", "rift", AbilitySlot.THIRD, QuietSpoils.class)).isNotNull();
+    PairTests.unseen(bench);
+    StealthPairMob mob = PairTests.mob(bench);
+    bench.kit.hit(bench.player, mob, 1D, false);
+
+    List<ItemRef> drops = die(mob);
+
+    assertThat(drops).hasSize(1);
+    assertThat(bench.player.enderChest().contains(Id.minecraft("bone"), 1)).isTrue();
+  }
+
+  @Test
+  void aSeenKillKeepsItsDrops() {
+    bench.ability("stealth", "rift", AbilitySlot.THIRD, 3);
+    StealthPairMob mob = PairTests.mob(bench);
+    bench.kit.hit(bench.player, mob, 1D, false);
+
+    assertThat(die(mob)).hasSize(2);
+  }
+
+  private List<ItemRef> die(StealthPairMob mob) {
+    List<ItemRef> drops = new ArrayList<>(List.of(bench.platform.host().items().create(Id.minecraft("bone")),
+        bench.platform.host().items().create(Id.minecraft("arrow"))));
+    return bench.adapt.post(new EntityDeathEvent(mob, bench.player, bench.player, bench.player, DamageCause.ENTITY_ATTACK,
+        drops, 0)).drops();
+  }
+}

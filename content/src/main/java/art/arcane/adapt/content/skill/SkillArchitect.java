@@ -30,10 +30,8 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
-import art.arcane.adapt.api.mutation.BarterGesture;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.XpProvenance;
@@ -50,12 +48,7 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectSteadyHands;
 import art.arcane.adapt.content.adaptation.architect.ArchitectStonecutterSavant;
 import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyLine;
 import art.arcane.adapt.content.adaptation.architect.ArchitectWirelessRedstone;
-import art.arcane.adapt.content.adaptation.architect.blocks.ArchitectBoon;
-import art.arcane.adapt.content.adaptation.architect.blocks.ArchitectFightStrike;
 import art.arcane.adapt.content.adaptation.architect.blocks.ArchitectFuel;
-import art.arcane.adapt.content.adaptation.architect.blocks.ArchitectState;
-import art.arcane.adapt.content.adaptation.architect.blocks.ArchitectTrigger;
-import art.arcane.adapt.content.adaptation.architect.blocks.ArchitectWorkStrike;
 import art.arcane.adapt.content.adaptation.architect.upgraded.MasterBuilder;
 import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
 import art.arcane.adapt.content.adaptation.architect.upgraded.WreckingHand;
@@ -177,11 +170,7 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
     registerAdaptation(ArchitectBrickbat.ID, ArchitectBrickbat::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.architect"), Text.key("adapt.mutated.adjective.architect"))
-        .trigger(TriggerKind.WORK, ArchitectTrigger::new)
-        .strikes(ArchitectFightStrike::new, ArchitectWorkStrike::new)
-        .boon(ArchitectBoon::new)
         .fuel(ArchitectFuel::new)
-        .state(ArchitectState::new)
         .toolUpgrade(MasterBuilder.ID, MasterBuilder::new,
             List.of(ArchitectPlacement.ID, ArchitectSupplyLine.ID, ArchitectChalkLine.ID), Set.of(ArchitectPlacement.ID, ArchitectSupplyLine.ID, ArchitectChalkLine.ID))
         .toolUpgrade(Skyhook.ID, Skyhook::new,
@@ -192,7 +181,6 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
             Id.minecraft("block.stone.place"), Id.minecraft("block.scaffolding.step")))
         .tint(Rgb.of(0xf6ecd0))
         // Smart Shape, Stonecutter Savant, Chalk Line and Wireless Redstone.
-        .reserve(BarterGesture.SNEAK_LEFT_CLICK)
         .build());
   }
 
@@ -201,7 +189,7 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
     PlayerRef p = e.player();
     shouldReturnForPlayer(p, e, () -> {
       BlockRef block = e.block();
-      if (XpProvenance.placeXpMultiplier(block) <= 0D) {
+      if (XpProvenance.placeXpMultiplier(this, block) <= 0D) {
         return;
       }
       if (!ItemKinds.isStorage(AdaptApi.platform().host().items().blockState(block.type()))) {
@@ -220,7 +208,7 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
         }
 
         try {
-          double integrity = XpProvenance.placeXpMultiplier(block);
+          double integrity = XpProvenance.placeXpMultiplier(this, block);
           double adjacency = XpProvenance.adjacencyBonusMultiplier(p, block);
           place.award(p, block.location().add(0.5, 0.5, 0.5), blockXP(block, getConfig().xpBase + v) * integrity * adjacency);
         } catch (Exception ignored) {
@@ -234,7 +222,7 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
   public void on(BlockBreakEvent e) {
     PlayerRef p = e.player();
     shouldReturnForPlayer(p, e, () -> {
-      if (XpProvenance.breakXpMultiplier(e.block()) <= 0D) {
+      if (XpProvenance.breakXpMultiplier(this, e.block()) <= 0D) {
         return;
       }
       PlayerProfile adaptPlayer = getPlayer(p);

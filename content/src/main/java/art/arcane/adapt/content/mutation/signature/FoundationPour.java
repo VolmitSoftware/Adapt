@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -39,7 +41,7 @@ import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 /**
- * Excavation and Architect, either leading, replacing Convergence: left-click with Grading Stakes while a chalk guide
+ * Excavation leading Architect, first ability: left-click with Grading Stakes while a chalk guide
  * is in your off hand or hotbar and a block in your off hand, and the guide's line or circle becomes a foundation. Soft
  * ground along it is dug with the shovel from your hotbar, down to the level's depth from the guide's height, and every
  * cell is filled with the off-hand block, paid like a chalk fill.
@@ -168,7 +170,7 @@ public final class FoundationPour extends Signature<FoundationPour.Config> {
   }
 
   int blocks(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().blocksAtFirstLevel,
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().blocksAtFirstLevel,
         getConfig().blocksAtTopLevel));
   }
 

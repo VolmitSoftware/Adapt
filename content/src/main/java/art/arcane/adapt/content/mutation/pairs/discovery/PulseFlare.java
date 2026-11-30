@@ -1,0 +1,107 @@
+package art.arcane.adapt.content.mutation.pairs.discovery;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ViewerDisplayPort;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
+
+/**
+ * Discovery leading Ranged, second ability: a Cartographer Pulse with a bow in your off hand also fires a burning flare
+ * arrow toward the structure and leaves a long marker line pointing at it.
+ */
+public final class PulseFlare extends PairAbility<PulseFlare.Config> {
+  private static final Id ARROW = Id.minecraft("arrow");
+  private static final Id LINE_BLOCK = Id.minecraft("red_stained_glass");
+  private static final Rgb FLARE = new Rgb(255, 90, 40);
+
+  private final StatWatch pulses = new StatWatch();
+
+  public PulseFlare(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("fire_charge"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(flareTicks(level) * 50D, 0), 1);
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
+  public void before(PlayerInteractEvent e) {
+    if (PairFinds.pulseClick(e) && getActiveLevel(e.player()) > 0 && ItemKinds.isRanged(e.player().inventory().offHand())) {
+      pulses.before(e.player().uuid(), statOf(e.player(), StatWatch.PULSES));
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void after(PlayerInteractEvent e) {
+    PlayerRef player = e.player();
+    if (PairFinds.pulseClick(e) && pulses.rose(player.uuid(), statOf(player, StatWatch.PULSES))) {
+      fire(player, null, player.location(), false);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    pulses.forget(e.player().uuid());
+    ViewerDisplayPort.current().clearViewer(getId().toString(), e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    Loc target = PairFinds.pulseTarget(player);
+    if (target == null || !player.inventory().contains(ARROW, 1)) {
+      return Outcome.MISSED;
+    }
+    Loc eye = player.eyeLocation();
+    Vec3 direction = target.position().subtract(eye.position()).normalize();
+    Vec3 flight = new Vec3(direction.x(), Math.max(0.35D, direction.y()), direction.z()).normalize().multiply(getConfig().flareSpeed);
+    player.inventory().removeItem(ARROW, 1);
+    player.launchProjectile(ARROW, (ProjectileRef arrow) -> {
+      arrow.setVelocity(flight);
+      arrow.setFireTicks(flareTicks(use.level()));
+      arrow.setGlowing(true);
+    });
+    Loc start = eye.add(direction.multiply(0.65D));
+    ViewerDisplayPort.current().showLine(getId().toString(), "flare", player, start, start.add(direction.multiply(getConfig().lineBlocks)),
+        AdaptApi.platform().host().items().blockState(LINE_BLOCK), FLARE, 0.12D, flareTicks(use.level()));
+    return Outcome.INSTANT;
+  }
+
+  @Override
+  public void unregister() {
+    ViewerDisplayPort.current().clearChannel(getId().toString());
+    super.unregister();
+  }
+
+  int flareTicks(int level) {
+    return Math.max(20, byLevel(getConfig().flareTicksByLevel, level));
+  }
+
+  @ConfigDescription("A Cartographer Pulse with a bow in your off hand fires a flare and leaves a marker toward the structure.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "How long the flare and its marker last at levels 1, 2 and 3, in ticks.", impact = "Higher values keep the marker up longer.")
+    int[] flareTicksByLevel = {600, 1200, 1800};
+    @ConfigDoc(value = "Speed of the flare arrow.", impact = "Higher values fire the flare farther.")
+    double flareSpeed = 3D;
+    @ConfigDoc(value = "Length of the marker line, in blocks.", impact = "Higher values draw a longer marker.")
+    double lineBlocks = 24D;
+  }
+}

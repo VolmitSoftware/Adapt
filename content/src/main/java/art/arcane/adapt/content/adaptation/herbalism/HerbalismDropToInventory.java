@@ -107,7 +107,7 @@ public class HerbalismDropToInventory extends SimpleAdaptation<HerbalismDropToIn
       if (!acceptsDrop(p, stack.type())) {
         continue;
       }
-      int remaining = ProtectionProbes.remainingAfterPickup(p.inventory(), stack);
+      int remaining = p.inventory().remainingAfterAdd(stack);
       if (!ProtectionProbes.attemptBlockDropPickup(p, i, remaining, e.block().location()) || i.isDead()) {
         continue;
       }

@@ -1,5 +1,6 @@
 package art.arcane.adapt.engine.skill;
 
+import art.arcane.adapt.client.server.AdaptScreens;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.advancement.Milestone;
@@ -15,7 +16,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.internal.ComponentHooks;
 import art.arcane.adapt.api.internal.SkillRuntime;
-import art.arcane.adapt.api.mutation.MutationBlock;
+import art.arcane.adapt.api.mutation.FuelBlock;
 import art.arcane.adapt.api.text.TextKeys;
 import art.arcane.adapt.client.view.ViewIcons;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
@@ -28,6 +29,7 @@ import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.world.AdaptStatTracker;
 import art.arcane.adapt.engine.xp.XP;
+import art.arcane.adapt.engine.xp.XpTuning;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.TextBundle;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -55,10 +57,10 @@ public final class SkillHost extends ComponentHost implements SkillRuntime {
   private final SimpleSkill<?> skill;
   private final List<Adaptation<?>> adaptations = new CopyOnWriteArrayList<>();
   private final List<Adaptation<?>> upgrades = new CopyOnWriteArrayList<>();
-  private final List<MutationBlock<?>> blocks = new CopyOnWriteArrayList<>();
-  private final List<MutationBlock<?>> unavailableBlocks = new CopyOnWriteArrayList<>();
+  private volatile @Nullable FuelBlock<?> fuel;
   private final List<SkillOwnerPulse.Registration> learnerPulses = new CopyOnWriteArrayList<>();
   private final String textKey;
+  private volatile @Nullable XpTuning xpTuning;
 
   public SkillHost(SimpleSkill<?> skill, ComponentHooks hooks, String owner, AdaptCore core) {
     super(skill, hooks, owner, core, "skill", "skills", 50);
@@ -80,6 +82,11 @@ public final class SkillHost extends ComponentHost implements SkillRuntime {
 
   public String getLineKey() {
     return skill instanceof MutatedSkill mutated ? mutated.lineKey() : getId().toString();
+  }
+
+  @Override
+  public XpTuning tuning() {
+    return XpTuning.of(getLineKey());
   }
 
   /** The player-data line key of {@code skill}: its id, or a mutated skill's pair key. */
@@ -115,8 +122,13 @@ public final class SkillHost extends ComponentHost implements SkillRuntime {
 
   @Override
   protected void configApplied(@Nullable Object previous, Object current) {
-    if (current instanceof SkillConfig shared && shared.setInterval > 0) {
-      setInterval(shared.setInterval);
+    if (current instanceof SkillConfig shared) {
+      if (shared.setInterval > 0) {
+        setInterval(shared.setInterval);
+      }
+      if (!(skill instanceof MutatedSkill)) {
+        xpTuning = XpTuning.apply(getLineKey(), shared);
+      }
     }
   }
 
@@ -144,8 +156,8 @@ public final class SkillHost extends ComponentHost implements SkillRuntime {
     upgrades.add(upgrade);
   }
 
-  public void addBlock(MutationBlock<?> block, boolean available) {
-    (available ? blocks : unavailableBlocks).add(block);
+  public void setFuel(FuelBlock<?> fuel) {
+    this.fuel = fuel;
   }
 
   @Override
@@ -163,24 +175,20 @@ public final class SkillHost extends ComponentHost implements SkillRuntime {
     return getUpgrades();
   }
 
-  @Override
-  public List<MutationBlock<?>> blocks() {
-    return getBlocks();
+  /** The skill's built Fuel, or null when it has none this server can run or it is a mutated skill. */
+  public @Nullable FuelBlock<?> getFuel() {
+    return fuel;
   }
 
-  public List<MutationBlock<?>> getBlocks() {
-    return Collections.unmodifiableList(blocks);
-  }
-
-  public List<MutationBlock<?>> getUnavailableBlocks() {
-    return Collections.unmodifiableList(unavailableBlocks);
-  }
-
-  /** Tears the skill's runtime down, then retires every adaptation, upgrade and block it owns. */
+  /** Tears the skill's runtime down, then retires every adaptation, upgrade and Fuel it owns. */
   @Override
   public void unregister() {
     List<Adaptation<?>> owned = List.copyOf(ownedAdaptations(skill));
     super.unregister();
+    XpTuning tuning = xpTuning;
+    if (tuning != null) {
+      XpTuning.forget(getLineKey(), tuning);
+    }
     for (SkillOwnerPulse.Registration pulse : learnerPulses) {
       pulse.unregister();
     }
@@ -200,21 +208,24 @@ public final class SkillHost extends ComponentHost implements SkillRuntime {
   }
 
   /**
-   * The skill's adaptations, then its upgrades and mutation blocks; for a mutated skill, the pair's own adaptations
-   * and signatures built so far, never the parents' upgrades it lists.
+   * The skill's adaptations, then its upgrades and Fuel; for a mutated skill, the pair's own abilities and signatures
+   * built so far, never the parents' upgrades it lists.
    */
   public static List<Adaptation<?>> ownedAdaptations(Skill<?> skill) {
     if (skill instanceof MutatedSkill mutated) {
       return mutated.builtParts();
     }
     SkillHost host = find(skill) instanceof SkillHost found ? found : null;
-    if (host == null || (host.upgrades.isEmpty() && host.blocks.isEmpty())) {
+    FuelBlock<?> fuel = host == null ? null : host.fuel;
+    if (host == null || (host.upgrades.isEmpty() && fuel == null)) {
       return skill.getAdaptations();
     }
-    List<Adaptation<?>> owned = new ArrayList<>(skill.getAdaptations().size() + 9);
+    List<Adaptation<?>> owned = new ArrayList<>(skill.getAdaptations().size() + 4);
     owned.addAll(skill.getAdaptations());
     owned.addAll(host.upgrades);
-    owned.addAll(host.blocks);
+    if (fuel != null) {
+      owned.add(fuel);
+    }
     return owned;
   }
 
@@ -440,6 +451,11 @@ public final class SkillHost extends ComponentHost implements SkillRuntime {
     }
     String name = C.RESET + "" + C.BOLD + colorPrefix() + emoji() + " " + localizedName();
     return level > 0 ? name + C.RESET + " " + C.UNDERLINE + C.WHITE + level + C.RESET : name;
+  }
+
+  @Override
+  public void openGuide(PlayerRef player, String page) {
+    AdaptScreens.openGuide(player, skill, page);
   }
 
   @Override

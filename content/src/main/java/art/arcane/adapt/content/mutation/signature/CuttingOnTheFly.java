@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.item.MaterialValues;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -42,7 +44,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Architect leading Crafting, replacing Convergence: a chalk fill or template build that runs short of a shape cuts more
+ * Architect leading Crafting, first ability: a chalk fill or template build that runs short of a shape cuts more
  * from the base blocks you carry, by the server's stonecutter and crafting recipes at their exact yields. Cutting runs
  * only while that build runs, and stops when the inventory has no room for the pieces.
  */
@@ -209,7 +211,7 @@ public final class CuttingOnTheFly extends Signature<CuttingOnTheFly.Config> {
   }
 
   int pieces(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().piecesAtFirstLevel,
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().piecesAtFirstLevel,
         getConfig().piecesAtTopLevel));
   }
 

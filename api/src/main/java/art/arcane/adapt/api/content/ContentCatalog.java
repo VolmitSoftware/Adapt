@@ -46,7 +46,7 @@ public interface ContentCatalog {
   /** The namespace of the addon that registered the id. */
   Optional<String> owner(Id id);
 
-  /** The adaptation a mutation slot holds: its signature if one is registered, else the generated adaptation. */
+  /** The signature a mutation slot holds; empty when no addon registered one or the pair is not built yet. */
   @ApiStatus.Experimental
   Optional<Adaptation<?>> mutated(MutationSlot slot);
 

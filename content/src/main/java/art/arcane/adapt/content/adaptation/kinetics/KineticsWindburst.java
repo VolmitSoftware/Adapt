@@ -128,7 +128,7 @@ public class KineticsWindburst extends SimpleAdaptation<KineticsWindburst.Config
     return getConfig().radiusBase + (getLevelPercent(level) * getConfig().radiusFactor);
   }
 
-  private double getForce(int level) {
+  public double getForce(int level) {
     return getConfig().forceBase + (getLevelPercent(level) * getConfig().forceFactor);
   }
 

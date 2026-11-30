@@ -1,0 +1,367 @@
+# Abilities of the mutations tragoul leads: [mutated.signature.tragoul.<partner>.<first|second|third>]
+
+[mutated.signature.tragoul.pickaxe.third]
+name = "Cave In"
+description = "When Last Rites saves you underground, the stone around you closes in for a moment and seals you away from what was hitting you. The rock goes back as it was."
+lore1 = "Sealed for"
+
+[mutated.signature.tragoul.rift.first]
+name = "Void Rites"
+description = "When Last Rites saves you, you blink to a safe spot nearby and every mob that was hunting you is drained by Will of Pain."
+lore1 = "Blink range"
+lore2 = "Health drained per mob"
+
+[mutated.signature.tragoul.excavation.second]
+name = "Buried Alive"
+description = "When Last Rites saves you on soft ground, you sink into it and the earth closes over you for a moment before you climb back up."
+lore1 = "Buried for"
+
+[mutated.signature.tragoul.axes.third]
+name = "Death Swing"
+description = "When Last Rites saves you, your next axe swing cleaves in a full circle around you and heals you for each mob it hits."
+lore1 = "Time to swing"
+lore2 = "Most mobs healed for"
+
+[mutated.signature.tragoul.stealth.first]
+name = "False Corpse"
+description = "When Last Rites saves you, a Shadow Decoy falls where you stood and the hunters turn on it, while your invisibility lasts until you strike."
+lore1 = "Hunters held"
+
+[mutated.signature.tragoul.kinetics.second]
+name = "Corpse Shove"
+description = "Corpse Explosion throws the mobs it hits outward from the corpse, as Windburst does."
+lore1 = "Blocks thrown"
+
+[mutated.signature.tragoul.axes.first]
+name = "Splintered Bones"
+description = "Corpse Explosion bursts into bone splinters that give each mob caught Sunder stacks. From level 2 they also knock down raised shields."
+lore1 = "Sunder stacks"
+lore2 = "Shield knockdown"
+
+[mutated.signature.tragoul.golemancy.second]
+name = "Golem Nova"
+description = "Mobs your golems kill burst in your Corpse Explosion."
+lore1 = "Share of Corpse Explosion damage"
+
+[mutated.signature.tragoul.stealth.third]
+name = "Grave Shroud"
+description = "Corpse Explosion leaves a smoke cloud on the corpse that hides you while you stand in it, as a Smoke Pellet cloud does."
+lore1 = "Cloud lasts"
+
+[mutated.signature.tragoul.herbalism.first]
+name = "Fertile Death"
+description = "Each kill grows the crops near the corpse. From level 2 the grass under it turns to podzol with a mushroom."
+lore1 = "Radius"
+lore2 = "Growth stages"
+lore3 = "Podzol and mushroom"
+
+[mutated.signature.tragoul.excavation.first]
+name = "Shallow Grave"
+description = "A kill on dirt, sand or gravel sinks the corpse into a grave. Dig the grave with a shovel to roll Grave Digger's loot again, and at level 3 gain a Bone Harvest globe."
+lore1 = "Extra loot rolls"
+lore2 = "Open graves"
+lore3 = "Bone Harvest globe"
+
+[mutated.signature.tragoul.crafting.first]
+name = "Scrap Lance"
+description = "A kill on a mob that carried a weapon or armor piece fires that piece as a Corpse Lance, for more damage. From level 2 it breaks into Deconstruction's materials where it lands."
+lore1 = "More lance damage"
+lore2 = "Breaks into materials"
+
+[mutated.signature.tragoul.ranged.first]
+name = "Corpse Archer"
+description = "A kill fires one arrow from your inventory out of the corpse at the nearest mob. It is your own shot, so Arrow Piercing, Ricochet Bolt and Heartseeker carry it."
+lore1 = "Share of lance damage"
+
+[mutated.signature.tragoul.swords.first]
+name = "Blood Lance"
+description = "While you hold a sword, a kill fires a Corpse Lance carrying your Bloody Blade bleed and Poisoned Blade poison. From level 2 a lance kill banks an Heirloom Edge kill on your sword."
+lore1 = "Bleed and poison length"
+lore2 = "Heirloom Edge credit"
+
+[mutated.signature.tragoul.hunter.first]
+name = "Tracking Lance"
+description = "Kills fire a Corpse Lance at the mob your Blood Trail follows instead of the nearest one, and a lance hit renews its trail."
+lore1 = "Trailed mobs within"
+
+[mutated.signature.tragoul.discovery.second]
+name = "Studied Lance"
+description = "Kills fire a Corpse Lance at the creature you last looked over with Insight first, if it is in reach."
+lore1 = "Reach"
+
+[mutated.signature.tragoul.unarmed.second]
+name = "Fist Lances"
+description = "A bare hand kill mid combo fires a Corpse Lance that carries your Combo Chain, hitting harder for each stack."
+lore1 = "Damage per combo stack"
+
+[mutated.signature.tragoul.brewing.first]
+name = "Plague Vintner"
+description = "A mob you kill while it carries a harmful effect other than Poison or Wither passes part of each effect's remaining time to the mobs nearby."
+lore1 = "Time passed on"
+lore2 = "Mobs that catch it"
+
+[mutated.signature.tragoul.brewing.third]
+name = "Globe Bottling"
+description = "Walking over a blood globe with an empty glass bottle can fill it with a Healing potion, and a bone globe with a Resistance potion."
+lore1 = "Bottling chance"
+lore2 = "Healing tier"
+
+[mutated.signature.tragoul.enchanting.second]
+name = "Marrow Lapis"
+description = "Every Bone Harvest globe you collect banks marrow that stands in for lapis. When you enchant, it pays the lapis back."
+lore1 = "Lapis per globe"
+
+[mutated.signature.tragoul.discovery.first]
+name = "Grave Reading"
+description = "The first kill of a species you have never killed banks a larger Field Notes bounty, and from level 2 always drops a Bone Harvest globe."
+lore1 = "Bounty multiplier"
+lore2 = "Globe on a first kill"
+
+[mutated.signature.tragoul.blocking.first]
+name = "Spiked Rim"
+description = "Hits you block on a shield are still sent back by Thorns, stronger and with a shorter wait. From level 2 the attacker is also weakened by Curse of Frailty."
+lore1 = "Times Thorns damage"
+lore2 = "Frailty on the attacker"
+
+[mutated.signature.tragoul.blocking.second]
+name = "Spread Counter"
+description = "A hit Mirror Guard sends back also lashes other mobs near the attacker, as Globe of Pain splits a hit."
+lore1 = "Other mobs lashed"
+lore2 = "Of the counter's damage"
+
+[mutated.signature.tragoul.blocking.third]
+name = "Pact Under Shield"
+description = "Hits you block count toward Blood Pact's damage trigger, so a heavy blow you stop can still grant its buffs."
+lore1 = "Of a blocked hit counted"
+
+[mutated.signature.tragoul.pickaxe.second]
+name = "Stone Thorns"
+description = "Thorns hits back harder for each Stone Skin stack you hold."
+lore1 = "Thorns damage per stack"
+lore2 = "Most damage added"
+
+[mutated.signature.tragoul.brewing.second]
+name = "Shared Sickness"
+description = "Thorns carries your sickness. A mob that hits you while you have Poison, Weakness or Slowness catches the same effect."
+lore1 = "Of your remaining time"
+
+[mutated.signature.tragoul.chronos.third]
+name = "Dragging Curse"
+description = "Curse of Frailty slows an attacker's swings as well as its steps, as if time dragged on it."
+lore1 = "Slower attacks"
+lore2 = "Drag lasts"
+
+[mutated.signature.tragoul.enchanting.first]
+name = "Cursed Communion"
+description = "Each curse on the armor you wear makes Will of Pain drain more and adds Thorns damage. Binding and Vanishing become something you want."
+lore1 = "More drain per curse"
+lore2 = "Thorns damage per curse"
+
+[mutated.signature.tragoul.ranged.third]
+name = "Barbed Return"
+description = "Thorns answers arrows. When a shot hits you, the shooter takes extra Thorns damage wherever it stands."
+lore1 = "Of Thorns sent to the shooter"
+
+[mutated.signature.tragoul.agility.first]
+name = "Flight Response"
+description = "A hit big enough to set off Blood Pact also fills your Wind Up speed and Armor-Up armor. For a few seconds after, Kip-Up works on any jump, not only the first."
+lore1 = "Wind Up and Armor-Up filled"
+lore2 = "Kip-Up on any jump"
+
+[mutated.signature.tragoul.agility.third]
+name = "Pain Plating"
+description = "Damage Thorns sends back to an attacker builds your Armor-Up armor, even while you stand still. The armor falls away once the fight stops."
+lore1 = "Armor per point reflected"
+lore2 = "Most armor"
+
+[mutated.signature.tragoul.hunter.third]
+name = "Marked Attacker"
+description = "A mob that Curse of Frailty weakens for hitting you is marked with your Blood Trail at once, no matter how much health it has left."
+lore1 = "Trail lasts"
+
+[mutated.signature.tragoul.herbalism.third]
+name = "Briar Blood"
+description = "Mobs that hit you while you stand in crops or a berry bush get more of it back from Thorns."
+lore1 = "Times Thorns damage"
+
+[mutated.signature.tragoul.nether.third]
+name = "Fed Flames"
+description = "Will of Pain drains a burning attacker harder, and the flames on it grow."
+lore1 = "Times Will of Pain drain"
+lore2 = "Burn added"
+
+[mutated.signature.tragoul.swords.third]
+name = "Shared Wound"
+description = "Mobs that share a sword hit through Globe of Pain bleed as Bloody Blade makes them bleed."
+lore1 = "Mobs that bleed"
+
+[mutated.signature.tragoul.taming.third]
+name = "Pain Shared Out"
+description = "Globe of Pain splits your melee hits onto the mobs your pets are biting, wherever they are in the fight, not only those beside your target."
+lore1 = "Reach to bitten mobs"
+
+[mutated.signature.tragoul.seaborne.second]
+name = "Fish Bones"
+description = "Out of bones and in water or rain, Marrow Armor spends raw cod or salmon to soften heavy hits."
+lore1 = "Of a bone's absorb per fish"
+
+[mutated.signature.tragoul.seaborne.third]
+name = "Tidal Pain"
+description = "While you are wet, health Will of Pain would drain past your full health becomes a ward of absorption."
+lore1 = "Most absorption"
+
+[mutated.signature.tragoul.crafting.second]
+name = "Bone Block Marrow"
+description = "Out of loose bones, Marrow Armor breaks a bone block into nine charges, and each charge soaks more of the hit."
+lore1 = "More of the hit soaked"
+
+[mutated.signature.tragoul.architect.first]
+name = "Bone Bulwark"
+description = "When Marrow Armor spends a bone, a bone block wall rises halfway to the attacker and cuts its line to you until it falls."
+lore1 = "Wall stands for"
+
+[mutated.signature.tragoul.architect.second]
+name = "Seeping Pain"
+description = "When Will of Pain drains an attacker, it also drains mobs hunting you from behind placed blocks, reaching further past your walls."
+lore1 = "Blocks of reach past walls"
+
+[mutated.signature.tragoul.kinetics.first]
+name = "Pain Ballast"
+description = "Each hit Marrow Armor absorbs adds fall to your next mace smash, so a beating hits back harder from the ground."
+lore1 = "Blocks of fall per absorb"
+lore2 = "Most stored fall"
+
+[mutated.signature.tragoul.rift.third]
+name = "Rift Drained"
+description = "When Will of Pain drains an attacker, the creature in your Ender Taglock pearl is drained too, even far away."
+lore1 = "Blocks away it is drained"
+
+[mutated.signature.tragoul.agility.second]
+name = "Bleeding Path"
+description = "Sprinting fast leaves a trail of your blood. Hostile mobs on it lose health each second, and Soul Siphon heals you for it."
+lore1 = "Health lost per second"
+lore2 = "Trail lasts"
+
+[mutated.signature.tragoul.excavation.third]
+name = "Soul Soil Siphon"
+description = "Standing on soul sand or soul soil, Soul Siphon heals you more for the damage you deal."
+lore1 = "More siphon healing"
+
+[mutated.signature.tragoul.taming.first]
+name = "Shared Siphon"
+description = "Healing from Will of Pain and Soul Siphon that you cannot use goes to your most hurt pet nearby."
+lore1 = "Of the spare healing"
+lore2 = "Blocks to a pet"
+
+[mutated.signature.tragoul.taming.second]
+name = "Bone Treats"
+description = "When Marrow Armor spends a bone to soften a hit, your nearest hurt wolf gets the bone and heals."
+lore1 = "Wolf health healed"
+
+[mutated.signature.tragoul.discovery.third]
+name = "Fossil Marrow"
+description = "Bone globes you collect and bones Archaeologist digs up for you are worth several bones for Marrow Armor."
+lore1 = "Bones each is worth"
+
+[mutated.signature.tragoul.golemancy.first]
+name = "Blood Mortar"
+description = "Soul Siphon healing past your full health mends your most hurt golem nearby before any reaches your blood reservoir."
+lore1 = "Golem health per point"
+lore2 = "Blocks to a golem"
+
+[mutated.signature.tragoul.unarmed.third]
+name = "Marrow Jab"
+description = "A hit Marrow Armor absorbs loads your next bare hand punch with the bone it spent."
+lore1 = "Damage on the next punch"
+lore2 = "Punch stays loaded for"
+
+[mutated.signature.tragoul.chronos.first]
+name = "Stolen Seconds"
+description = "Each kill adds time to every beneficial effect on you and pays back some of your Borrowed Time debt."
+lore1 = "Added to each effect"
+lore2 = "Debt paid back per kill"
+
+[mutated.signature.tragoul.crafting.third]
+name = "Skull Raised"
+description = "Raise a Skeletal Servant with a wither skeleton skull in your off hand and it wears the skull and hits harder. At level 3 its hits wither. The skull is used up."
+lore1 = "Extra damage"
+lore2 = "Wither on hit"
+
+[mutated.signature.tragoul.pickaxe.first]
+name = "Bone Diggers"
+description = "When you mine stone, deepslate or ore, your Skeletal Servants nearby each break a block of it beside yours at your pickaxe's tier. Ore they break drops to you."
+lore1 = "Rest between blocks"
+
+[mutated.signature.tragoul.seaborne.first]
+name = "Drowned Rites"
+description = "A Skeletal Servant raised in or beside water swims fast and breathes water. From level 2 it carries a trident, and at level 3 its hits call Storm Strike lightning in rain."
+lore1 = "Trident"
+lore2 = "Lightning in rain"
+
+[mutated.signature.tragoul.architect.third]
+name = "Bone Sentinel"
+description = "A Skeletal Servant raised while you stand on blocks you placed becomes a sentinel: it holds that spot as a guard and lasts longer than a servant that follows you."
+lore1 = "Lifetime"
+lore2 = "Sentinels at a time"
+
+[mutated.signature.tragoul.chronos.second]
+name = "Unending Servant"
+description = "When a Skeletal Servant falls, it rises again a few seconds later where it stood before the killing blow. Each servant rises once."
+lore1 = "Health on rising"
+lore2 = "Rises after"
+
+[mutated.signature.tragoul.enchanting.third]
+name = "Inscribed Servant"
+description = "A Skeletal Servant raised while you hold an enchanted book in your off hand takes enchantments from it onto its weapon for as long as it lives. The book is not used up."
+lore1 = "Enchantments carried"
+
+[mutated.signature.tragoul.kinetics.third]
+name = "Falling Servant"
+description = "Raise a Skeletal Servant while you fall and it drops to the ground ahead of you. Your next falling strike also lands part of its damage on the mobs around it."
+lore1 = "Share of your strike"
+
+[mutated.signature.tragoul.ranged.second]
+name = "Servant Quiver"
+description = "Your Skeletal Servants draw arrows from your inventory, one for every two shots, and those shots carry Arrow Piercing, then Pinning Shot, then Floaters."
+lore1 = "Ranged effects carried"
+
+[mutated.signature.tragoul.rift.second]
+name = "Pearl Grave"
+description = "Raise a Skeletal Servant while your ender pearl is in flight and it rises where the pearl lands instead of at your feet."
+lore1 = "Servants per throw"
+
+[mutated.signature.tragoul.swords.second]
+name = "Armed Servant"
+description = "A Skeletal Servant raised while you hold a sword in your off hand carries a copy of it, Whetstone sharp and all, and fights in melee."
+lore1 = "Share of the sword's damage"
+
+[mutated.signature.tragoul.hunter.second]
+name = "Bone Hounds"
+description = "Your Skeletal Servants follow your Blood Trail. They go after the trailed mob first, and their hits keep the trail fresh."
+lore1 = "Pickup range"
+
+[mutated.signature.tragoul.golemancy.third]
+name = "Raised by Iron"
+description = "Raise a servant with the Crook in your off hand and it rises beside the golem you look at, already holding its post."
+lore1 = "Golem reach"
+
+[mutated.signature.tragoul.herbalism.second]
+name = "Field Hands"
+description = "Skeletal Servants standing idle on farmland harvest and replant the ripe crops around them, as Harvest and Replant does."
+lore1 = "Reach"
+
+[mutated.signature.tragoul.nether.second]
+name = "Wither Servants"
+description = "Raise a servant with a wither skeleton skull in your off hand and it wears the skull, using it up. Its hits wither."
+lore1 = "Wither per hit"
+
+[mutated.signature.tragoul.stealth.second]
+name = "Quiet Servants"
+description = "Your Skeletal Servants move without a sound, and their first hit on a mob that has not seen them carries part of Assassinate's multiplier."
+lore1 = "Share of Assassinate"
+
+[mutated.signature.tragoul.axes.second]
+name = "Hatchet Servants"
+description = "Your Skeletal Servants fight with axes, and their hits apply your Sunder and, from level 2, Shield Splitter. They open the armor and shields you then finish."
+lore1 = "Sunder cap per target"
+lore2 = "Shield Splitter"

@@ -147,7 +147,7 @@ public class MirrorGuard extends SkillUpgrade<MirrorGuard.Config> {
     return (long) (getConfig().windowMillisBase + (level * getConfig().windowMillisPerLevel));
   }
 
-  double getReflectShare(int level) {
+  public double getReflectShare(int level) {
     return getConfig().reflectShareBase + (level * getConfig().reflectSharePerLevel);
   }
 

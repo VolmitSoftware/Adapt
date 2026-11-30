@@ -117,6 +117,16 @@ class GolemRunesTest extends AdaptTestBase {
     }
 
     @Override
+    public Set<GolemRuneType> blocked(GolemBody body) {
+      return Set.of();
+    }
+
+    @Override
+    public List<String> describeSlotted(List<GolemRune> runes, GolemRuneLayout layout, int index, GolemMastery.Perks perks) {
+      return List.of();
+    }
+
+    @Override
     public GolemRuneLayout layout(GolemBody body, UUID owner, boolean masterwork) {
       return layout;
     }

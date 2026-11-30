@@ -22,12 +22,15 @@ public final class ChestMenu {
   public static final int COLUMNS = 9;
   /** Most rows a chest menu can have. */
   public static final int MAX_ROWS = 6;
+  private static final int MAIN_INVENTORY_SLOTS = 27;
+  private static final int HOTBAR_SLOTS = 9;
 
   private final String title;
   private final int rows;
   private final Map<Integer, MenuButton> buttons;
   private final Consumer<MenuSession> onClose;
   private final boolean freePlayerInventory;
+  private final InventoryShift inventoryShift;
   private final MenuLayout layout;
   private final MenuPaging paging;
   private final List<String> breadcrumb;
@@ -40,6 +43,7 @@ public final class ChestMenu {
     this.buttons = Collections.unmodifiableMap(new TreeMap<>(builder.buttons));
     this.onClose = builder.onClose;
     this.freePlayerInventory = builder.freePlayerInventory;
+    this.inventoryShift = builder.inventoryShift;
     this.layout = builder.layout;
     this.paging = builder.paging;
     this.breadcrumb = builder.breadcrumb;
@@ -58,6 +62,18 @@ public final class ChestMenu {
       throw new IllegalArgumentException("row/column out of range: " + row + "," + column);
     }
     return (row * COLUMNS) + column;
+  }
+
+  /**
+   * The viewer's inventory slot under window slot {@code windowSlot} of a chest window with {@code rows} rows, numbered
+   * as {@code PlayerInventoryRef} numbers them (0-8 hotbar, 9-35 main), or -1 for a slot that is not the viewer's.
+   */
+  public static int playerInventorySlot(int windowSlot, int rows) {
+    int below = windowSlot - (rows * COLUMNS);
+    if (below < 0 || below >= MAIN_INVENTORY_SLOTS + HOTBAR_SLOTS) {
+      return -1;
+    }
+    return below < MAIN_INVENTORY_SLOTS ? below + HOTBAR_SLOTS : below - MAIN_INVENTORY_SLOTS;
   }
 
   /** The window title. */
@@ -96,10 +112,19 @@ public final class ChestMenu {
   /**
    * True when the viewer may pick up, place and swap items in their own inventory rows while the menu is open,
    * so an item can be carried on the cursor onto a menu button (read it with {@code PlayerInventoryRef#cursor()}).
-   * Shift-clicks and drags stay refused, and the menu's own slots never move.
+   * Shift-clicks there reach {@link #inventoryShift()} when the menu has one and are refused otherwise; drags stay
+   * refused, and the menu's own slots never move.
    */
   public boolean freePlayerInventory() {
     return freePlayerInventory;
+  }
+
+  /**
+   * Runs when the viewer shift-clicks a stack in their own inventory while the menu is open, or null for none. Without
+   * one, such shift-clicks are refused like any other. See {@link InventoryShift}.
+   */
+  public InventoryShift inventoryShift() {
+    return inventoryShift;
   }
 
   /** How native clients arrange the menu, or null to let them infer it. */
@@ -136,6 +161,7 @@ public final class ChestMenu {
     builder.buttons.putAll(buttons);
     builder.onClose = onClose;
     builder.freePlayerInventory = freePlayerInventory;
+    builder.inventoryShift = inventoryShift;
     builder.layout = layout;
     builder.paging = paging;
     builder.breadcrumb = breadcrumb;
@@ -151,6 +177,7 @@ public final class ChestMenu {
     private final TreeMap<Integer, MenuButton> buttons = new TreeMap<>();
     private Consumer<MenuSession> onClose;
     private boolean freePlayerInventory;
+    private InventoryShift inventoryShift;
     private MenuLayout layout;
     private MenuPaging paging;
     private List<String> breadcrumb = List.of();
@@ -202,6 +229,12 @@ public final class ChestMenu {
     /** Sets whether the viewer may move items in their own inventory; see {@link ChestMenu#freePlayerInventory()}. */
     public Builder freePlayerInventory(boolean free) {
       this.freePlayerInventory = free;
+      return this;
+    }
+
+    /** Sets the inventory shift-click handler; see {@link ChestMenu#inventoryShift()}. Null clears it. */
+    public Builder onInventoryShift(InventoryShift handler) {
+      this.inventoryShift = handler;
       return this;
     }
 

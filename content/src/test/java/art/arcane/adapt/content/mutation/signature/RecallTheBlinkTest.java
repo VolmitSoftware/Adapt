@@ -6,7 +6,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillRift;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
@@ -65,7 +65,7 @@ class RecallTheBlinkTest {
   @Test
   void theGestureReturnsToTheDepartureWithTheHealthHadThere() {
     kit.mutate("chronos", "rift");
-    kit.learn("chronos", "rift", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "rift", AbilitySlot.FIRST, 3);
     pearl(TeleportCause.ENDER_PEARL);
     player.setHealth(6D);
 
@@ -78,8 +78,8 @@ class RecallTheBlinkTest {
 
   @Test
   void riftLeadingWorksTheSameWay() {
-    kit.mutate("rift", "chronos");
-    kit.learn("rift", "chronos", Recipe.CONVERGENCE, 1);
+    kit.mutate("chronos", "rift");
+    kit.learn("chronos", "rift", AbilitySlot.FIRST, 1);
     pearl(TeleportCause.CHORUS_FRUIT);
 
     swap();
@@ -91,7 +91,7 @@ class RecallTheBlinkTest {
   @Test
   void aTeleportThatIsNotARiftOneCannotBeRecalled() {
     kit.mutate("chronos", "rift");
-    kit.learn("chronos", "rift", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "rift", AbilitySlot.FIRST, 3);
     pearl(TeleportCause.COMMAND);
 
     assertThat(swap().isCancelled()).isFalse();
@@ -105,7 +105,7 @@ class RecallTheBlinkTest {
     assertThat(swap().isCancelled()).isFalse();
 
     kit.mutate("chronos", "rift");
-    kit.learn("chronos", "rift", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "rift", AbilitySlot.FIRST, 3);
     signature().getConfig().windowSecondsAtTopLevel = -1D;
     player.moveTo(start);
     pearl(TeleportCause.ENDER_PEARL);
@@ -117,7 +117,7 @@ class RecallTheBlinkTest {
   @Test
   void oneRecallPerBlinkAndThenTheCooldown() {
     kit.mutate("chronos", "rift");
-    kit.learn("chronos", "rift", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "rift", AbilitySlot.FIRST, 3);
     pearl(TeleportCause.ENDER_PEARL);
     swap();
     platform.scheduler().advance(2);
@@ -131,7 +131,7 @@ class RecallTheBlinkTest {
   @Test
   void neverAcrossWorlds() {
     kit.mutate("chronos", "rift");
-    kit.learn("chronos", "rift", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "rift", AbilitySlot.FIRST, 3);
     pearl(TeleportCause.ENDER_PEARL);
     Loc elsewhere = new Loc(platform.host().world("world_nether", true), 0.5D, 61D, 0.5D);
     player.moveTo(elsewhere);
@@ -144,7 +144,7 @@ class RecallTheBlinkTest {
 
   private RecallTheBlink signature() {
     return (RecallTheBlink) AdaptApi.content().mutated(new MutationSlot(new SkillPair(Id.adapt("chronos"), Id.adapt("rift")),
-        Recipe.CONVERGENCE)).orElseThrow();
+        AbilitySlot.FIRST)).orElseThrow();
   }
 
   private void pearl(TeleportCause cause) {

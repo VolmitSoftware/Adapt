@@ -130,7 +130,7 @@ public class TragoulCorpseExplosion extends SimpleAdaptation<TragoulCorpseExplos
     explosion.nova.request(owner, victim, true);
   }
 
-  private double getRadius(int level) {
+  public double getRadius(int level) {
     double configured = Math.max(1D, getConfig().radiusBase + (getLevelPercent(level) * getConfig().radiusFactor));
     return Math.min(TragoulNova.MAX_RADIUS, configured);
   }
@@ -139,7 +139,7 @@ public class TragoulCorpseExplosion extends SimpleAdaptation<TragoulCorpseExplos
     return Math.max(0, getConfig().victimHealthFractionBase + (getLevelPercent(level) * getConfig().victimHealthFractionFactor));
   }
 
-  private double getNovaDamage(int level, double victimMaxHealth) {
+  public double getNovaDamage(int level, double victimMaxHealth) {
     double damage = getConfig().baseDamage + (victimMaxHealth * getVictimHealthFraction(level));
     return Math.min(getConfig().maxDamage, damage);
   }

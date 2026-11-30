@@ -100,6 +100,15 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     return false;
   }
 
+  /** Makes the player's blink ready again; false when they do not hold this upgrade. */
+  public boolean rearm(PlayerRef p) {
+    if (getActiveLevel(p) <= 0) {
+      return false;
+    }
+    blinkCooldowns.clear(p.uuid());
+    return true;
+  }
+
   @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getDistance(level), 0), 1);

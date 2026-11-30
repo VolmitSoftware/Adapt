@@ -112,7 +112,7 @@ public class DeathMark extends SkillUpgrade<DeathMark.Config> {
     return opening.target().equals(target.uuid()) && openings.remove(attacker.uuid(), opening);
   }
 
-  double getHealthCap(int level) {
+  public double getHealthCap(int level) {
     return getConfig().healthCapBase + (level * getConfig().healthCapPerLevel);
   }
 

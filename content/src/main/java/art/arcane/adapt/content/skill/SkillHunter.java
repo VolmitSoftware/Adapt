@@ -30,7 +30,6 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -48,12 +47,7 @@ import art.arcane.adapt.content.adaptation.hunter.HunterSnareLine;
 import art.arcane.adapt.content.adaptation.hunter.HunterSpeed;
 import art.arcane.adapt.content.adaptation.hunter.HunterStrength;
 import art.arcane.adapt.content.adaptation.hunter.HunterTrophySkinner;
-import art.arcane.adapt.content.adaptation.hunter.blocks.HunterBoon;
-import art.arcane.adapt.content.adaptation.hunter.blocks.HunterFightStrike;
 import art.arcane.adapt.content.adaptation.hunter.blocks.HunterFuel;
-import art.arcane.adapt.content.adaptation.hunter.blocks.HunterState;
-import art.arcane.adapt.content.adaptation.hunter.blocks.HunterTrigger;
-import art.arcane.adapt.content.adaptation.hunter.blocks.HunterWorkStrike;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
@@ -108,11 +102,7 @@ public class SkillHunter extends SimpleSkill<SkillHunter.Config> {
     registerAdaptation(HunterSnareLine.ID, HunterSnareLine::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.hunter"), Text.key("adapt.mutated.adjective.hunter"))
-        .trigger(TriggerKind.FIGHT, HunterTrigger::new)
-        .strikes(HunterFightStrike::new, HunterWorkStrike::new)
-        .boon(HunterBoon::new)
         .fuel(HunterFuel::new)
-        .state(HunterState::new)
         .upgrade(BloodFrenzy.ID, BloodFrenzy::new,
             List.of(HunterAdrenaline.ID, HunterStrength.ID, HunterSpeed.ID, HunterRegen.ID), Set.of())
         .toolUpgrade(ApexPredator.ID, ApexPredator::new, List.of(HunterPredatorFocus.ID, HunterBigGameHunter.ID), Set.of())
@@ -237,7 +227,7 @@ public class SkillHunter extends SimpleSkill<SkillHunter.Config> {
     shouldReturnForPlayer(p, () -> {
       recordKillStats(p, victim);
       Id type = victim.type();
-      if (MobOrigin.paysKillReward(p, victim)) {
+      if (MobOrigin.paysKillReward(this, p, victim)) {
         double healthMultiplier = getConfig().killMaxHealthXPMultiplier
             * (type.equals(CREEPER) ? getConfig().creeperKillMultiplier : 1D);
         double amount = killXp(victim.maxHealth(), healthMultiplier, getConfig().killFlatXp);

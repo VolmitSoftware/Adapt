@@ -15,6 +15,23 @@ class CurvesTest extends AdaptTestBase {
   void analyticInversesRoundTrip() {
     assertRoundTrips(Curves.ADAPT_BALANCED);
     assertRoundTrips(Curves.LINEAR_EXPONENTIAL_1);
+    assertRoundTrips(Curves.LINEAR_STEP_10);
+  }
+
+  @Test
+  @DisplayName("linear step 10 costs 100 for level 1 and 10 more per level after")
+  void linearStep10CostsRiseByTen() {
+    NewtonCurve curve = Curves.LINEAR_STEP_10.getCurve();
+    assertThat(curve.getXPForLevel(1)).isCloseTo(100D, within(MAX_ERROR));
+    assertThat(curve.getXPForLevel(2)).isCloseTo(210D, within(MAX_ERROR));
+    assertThat(curve.getXPForLevel(3)).isCloseTo(330D, within(MAX_ERROR));
+    assertThat(curve.getXPForLevel(4)).isCloseTo(460D, within(MAX_ERROR));
+    for (int level = 1; level <= 100; level++) {
+      double xp = curve.getXPForLevel(level);
+      assertThat(curve.computeLevelForXP(xp, MAX_ERROR)).isCloseTo(level, within(MAX_ERROR));
+      double cost = curve.getXPForLevel(level) - curve.getXPForLevel(level - 1);
+      assertThat(cost).isCloseTo(90D + 10D * level, within(MAX_ERROR));
+    }
   }
 
   @Test

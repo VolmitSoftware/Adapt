@@ -1,0 +1,104 @@
+package art.arcane.adapt.content.mutation.pairs.crafting;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+/** Crafting leading Chronos, third ability: repeating the last recipe soon after hands some ingredients back. */
+public final class FamiliarPattern extends PairAbility<FamiliarPattern.Config> {
+  private final Map<UUID, Last> last = playerState();
+
+  public FamiliarPattern(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("repeater"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().refundByLevel, level)), 1);
+    statLore(v, Format.duration(byLevel(getConfig().windowMillisByLevel, level), 0), 2);
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(CraftItemEvent e) {
+    PlayerRef player = e.player();
+    if (!Refunds.takes(e) || getActiveLevel(player) <= 0) {
+      return;
+    }
+    fire(player, null, player.location(), false, e);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    CraftItemEvent e = context(CraftItemEvent.class);
+    if (e == null) {
+      return Outcome.MISSED;
+    }
+    PlayerRef player = use.player();
+    Id recipe = e.recipeKey() != null ? e.recipeKey() : e.currentItem().type();
+    long now = System.currentTimeMillis();
+    Last previous = last.put(player.uuid(), new Last(recipe, now));
+    if (previous == null || !previous.recipe().equals(recipe)
+        || now - previous.at() > byLevel(getConfig().windowMillisByLevel, use.level())) {
+      return Outcome.MISSED;
+    }
+    Map<Id, Integer> counts = Refunds.counts(e.matrix());
+    if (counts.size() < getConfig().minimumMaterials) {
+      return Outcome.MISSED;
+    }
+    List<Id> refundable = new ArrayList<>();
+    for (Id material : counts.keySet()) {
+      if (!Refunds.reversible(e.currentItem().type(), material)) {
+        refundable.add(material);
+      }
+    }
+    if (refundable.isEmpty()) {
+      return Outcome.MISSED;
+    }
+    int refunds = byLevel(getConfig().refundByLevel, use.level());
+    for (int refund = 0; refund < refunds; refund++) {
+      Refunds.give(player, refundable.get(ThreadLocalRandom.current().nextInt(refundable.size())), 1);
+    }
+    fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+        .particle(Particles.REVERSE_PORTAL, 6, 0, 0.2D, 0, 0.25D, 0.05D)
+        .sound(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.6F);
+    return Outcome.INSTANT;
+  }
+
+  private record Last(Id recipe, long at) {
+  }
+
+  @ConfigDescription("Crafting the same recipe again soon after hands back ingredients, and each repeat refreshes the window.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Ingredients handed back per repeat at levels 1, 2 and 3.", impact = "Higher values refund more per repeat.")
+    int[] refundByLevel = {1, 1, 2};
+    @ConfigDoc(value = "How long a craft is remembered at levels 1, 2 and 3, in milliseconds.", impact = "Higher values give more time between repeats.")
+    long[] windowMillisByLevel = {10_000L, 20_000L, 30_000L};
+    @ConfigDoc(value = "Different materials a recipe needs before repeats refund, as Thrifty Hands asks.", impact = "Lower values let simple recipes refund too; below 3 can loop with storage blocks.")
+    int minimumMaterials = 3;
+  }
+}

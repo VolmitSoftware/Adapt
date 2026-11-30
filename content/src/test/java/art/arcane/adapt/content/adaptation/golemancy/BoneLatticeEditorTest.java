@@ -122,7 +122,6 @@ class BoneLatticeEditorTest extends AdaptTestBase {
     roster.addLattice(new GolemRune(GolemRuneType.MIGHT, 1));
 
     assertThat(insertFrom(new GolemRune(GolemRuneType.ORDER, 1), 3).result()).isEqualTo(BoneLatticeEditor.Result.ASPECT);
-    assertThat(insertFrom(new GolemRune(GolemRuneType.MIGHT, 3), 3).result()).isEqualTo(BoneLatticeEditor.Result.DUPLICATE);
     assertThat(editor(1).insert(cursorOf(new GolemRune(GolemRuneType.EMBER, 2))).result()).isEqualTo(BoneLatticeEditor.Result.NO_SLOT);
 
     verify(inventory, never()).setCursor(any());

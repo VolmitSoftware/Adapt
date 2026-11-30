@@ -207,6 +207,7 @@ public abstract class AdaptScreen extends KitScreen {
         subscriptions.add(state.onTools(this::refreshNow));
         subscriptions.add(state.onRecipes(this::refreshNow));
         subscriptions.add(state.onXpGuides(this::refreshNow));
+        subscriptions.add(state.onSkillGuides(this::refreshNow));
         subscriptions.add(state.onSpending(this::refreshNow));
         subscriptions.add(state.onGroupLabels(this::refreshNow));
         subscriptions.add(state.onShortNames(this::refreshNow));
@@ -510,6 +511,7 @@ public abstract class AdaptScreen extends KitScreen {
             case Route.Skill skill -> "skill:" + skill.skillId();
             case Route.Adaptation adaptation -> "adaptation:" + adaptation.adaptationId();
             case Route.Mutate mutate -> "mutate:" + mutate.skillId();
+            case Route.Guide guide -> guide.pageId().isEmpty() ? "guide:" + guide.skillId() : "guide:" + guide.skillId() + ":" + guide.pageId();
         };
     }
 

@@ -172,7 +172,7 @@ public class TamingHealthRegeneration extends SimpleAdaptation<TamingHealthRegen
     return ownerId == null ? null : AdaptApi.platform().host().player(ownerId);
   }
 
-  private double getRegenSpeed(int level) {
+  public double getRegenSpeed(int level) {
     return ((getLevelPercent(level) * (getLevelPercent(level)) * getConfig().regenFactor) + getConfig().regenBase);
   }
 

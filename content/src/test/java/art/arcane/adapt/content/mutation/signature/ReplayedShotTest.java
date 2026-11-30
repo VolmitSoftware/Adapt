@@ -1,6 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillRanged;
@@ -67,8 +67,8 @@ class ReplayedShotTest {
 
   @Test
   void aFullyDrawnShotIsReplayedOnTheSamePathWithoutAnArrowOrShooter() {
-    kit.mutate("chronos", "ranged");
-    kit.learn("chronos", "ranged", Recipe.CONVERGENCE, 1);
+    kit.mutate("ranged", "chronos");
+    kit.learn("ranged", "chronos", AbilitySlot.FIRST, 1);
 
     shoot(1F);
     platform.scheduler().advance(29);
@@ -88,8 +88,8 @@ class ReplayedShotTest {
 
   @Test
   void aSpectralShotIsReplayedAsASpectralArrow() {
-    kit.mutate("chronos", "ranged");
-    kit.learn("chronos", "ranged", Recipe.CONVERGENCE, 1);
+    kit.mutate("ranged", "chronos");
+    kit.learn("ranged", "chronos", AbilitySlot.FIRST, 1);
 
     shoot(Id.minecraft("spectral_arrow"), 1F);
     platform.scheduler().advance(31);
@@ -100,7 +100,7 @@ class ReplayedShotTest {
   @Test
   void rangedLeadingReplaysAtTheTopLevelsFullDamage() {
     kit.mutate("ranged", "chronos");
-    kit.learn("ranged", "chronos", Recipe.CONVERGENCE, 3);
+    kit.learn("ranged", "chronos", AbilitySlot.FIRST, 3);
 
     shoot(1F);
     platform.scheduler().advance(31);
@@ -112,8 +112,8 @@ class ReplayedShotTest {
   @Test
   void aWeakDrawOrNoMutationReplaysNothing() {
     shoot(1F);
-    kit.mutate("chronos", "ranged");
-    kit.learn("chronos", "ranged", Recipe.CONVERGENCE, 3);
+    kit.mutate("ranged", "chronos");
+    kit.learn("ranged", "chronos", AbilitySlot.FIRST, 3);
     shoot(0.6F);
     platform.scheduler().advance(40);
 
@@ -122,8 +122,8 @@ class ReplayedShotTest {
 
   @Test
   void theCooldownAllowsOneReplayAtATime() {
-    kit.mutate("chronos", "ranged");
-    kit.learn("chronos", "ranged", Recipe.CONVERGENCE, 3);
+    kit.mutate("ranged", "chronos");
+    kit.learn("ranged", "chronos", AbilitySlot.FIRST, 3);
 
     shoot(1F);
     shoot(1F);
@@ -134,8 +134,8 @@ class ReplayedShotTest {
 
   @Test
   void theReplayNeverHurtsItsArcherOrWhatTheArcherMayNotHurt() {
-    kit.mutate("chronos", "ranged");
-    kit.learn("chronos", "ranged", Recipe.CONVERGENCE, 3);
+    kit.mutate("ranged", "chronos");
+    kit.learn("ranged", "chronos", AbilitySlot.FIRST, 3);
     shoot(1F);
     platform.scheduler().advance(31);
     ProjectileRef replay = replays().get(0);

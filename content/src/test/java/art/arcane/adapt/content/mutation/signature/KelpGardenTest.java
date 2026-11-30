@@ -1,7 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
 import art.arcane.adapt.api.item.CustomItem;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Leviathan;
@@ -36,7 +36,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Seaborne and Herbalism replace Convergence with Kelp Garden: Wildgrowth and Harvest Moon under water. */
+/** Seaborne and Herbalism fill the first ability slot with Kelp Garden: Wildgrowth and Harvest Moon under water. */
 class KelpGardenTest {
   private static final Id KELP = Id.minecraft("kelp");
   private static final Id KELP_PLANT = Id.minecraft("kelp_plant");
@@ -87,7 +87,7 @@ class KelpGardenTest {
 
   @Test
   void swimmingAddsASeaPickleAndSpreadsACoralFan() {
-    KelpGarden garden = learn("herbalism", "seaborne", 1);
+    KelpGarden garden = learn("seaborne", "herbalism", 1);
     world.set(0, 59, 0, "tube_coral_block");
     pickle(0, 60, 0, "1");
 
@@ -239,7 +239,7 @@ class KelpGardenTest {
   @Test
   void nothingGrowsWithoutTheLearnedAdaptation() {
     kit.mutate("seaborne", "herbalism");
-    KelpGarden garden = (KelpGarden) kit.adaptation("seaborne", "herbalism", Recipe.CONVERGENCE).getSignature();
+    KelpGarden garden = (KelpGarden) kit.adaptation("seaborne", "herbalism", AbilitySlot.FIRST).getSignature();
     world.set(new BlockPos(0, 60, 0), FakeBlockState.of("sea_pickle").with("pickles", "1"));
     player.holding(FakeItem.tool("iron_hoe", 250));
 
@@ -252,8 +252,8 @@ class KelpGardenTest {
 
   private KelpGarden learn(String lead, String partner, int level) {
     kit.mutate(lead, partner);
-    kit.learn(lead, partner, Recipe.CONVERGENCE, level);
-    KelpGarden garden = (KelpGarden) kit.adaptation(lead, partner, Recipe.CONVERGENCE).getSignature();
+    kit.learn(lead, partner, AbilitySlot.FIRST, level);
+    KelpGarden garden = (KelpGarden) kit.adaptation(lead, partner, AbilitySlot.FIRST).getSignature();
     garden.getConfig().growthRadiusAtFirstLevel = 0.1D;
     garden.getConfig().samplesAtFirstLevel = 1D;
     return garden;

@@ -1,6 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
@@ -73,7 +73,7 @@ class AirDrawTest {
   @Test
   void drawingInTheAirSlowsTheFallOnlyUpToTheAirtimeBudget() {
     kit.mutate("ranged", "agility");
-    kit.learn("ranged", "agility", Recipe.CONVERGENCE, 1);
+    kit.learn("ranged", "agility", AbilitySlot.FIRST, 1);
     player.setOnGround(false);
     draw();
 
@@ -82,19 +82,9 @@ class AirDrawTest {
   }
 
   @Test
-  void agilityAsLeadSlowsTheFallToo() {
-    kit.mutate("agility", "ranged");
-    kit.learn("agility", "ranged", Recipe.CONVERGENCE, 3);
-    player.setOnGround(false);
-    draw();
-
-    assertThat(hoveredTicks("agility", "ranged", 100)).isBetween(77, 80);
-  }
-
-  @Test
   void drawingAgainInTheSameAirtimeDoesNotRefillTheBudgetButLandingDoes() {
     kit.mutate("ranged", "agility");
-    kit.learn("ranged", "agility", Recipe.CONVERGENCE, 1);
+    kit.learn("ranged", "agility", AbilitySlot.FIRST, 1);
     player.setOnGround(false);
     draw();
     assertThat(hoveredTicks("ranged", "agility", 30)).isEqualTo(30);
@@ -116,7 +106,7 @@ class AirDrawTest {
   @Test
   void anArrowLoosedInTheAirFromHalfADrawFliesFullyDrawnAndCrits() {
     kit.mutate("ranged", "agility");
-    kit.learn("ranged", "agility", Recipe.CONVERGENCE, 1);
+    kit.learn("ranged", "agility", AbilitySlot.FIRST, 1);
     player.setOnGround(false);
 
     FakeProjectile arrow = loose(0.6F, 1.8D);
@@ -129,7 +119,7 @@ class AirDrawTest {
   @Test
   void aTappedBowInTheAirLoosesAnOrdinaryArrow() {
     kit.mutate("ranged", "agility");
-    kit.learn("ranged", "agility", Recipe.CONVERGENCE, 1);
+    kit.learn("ranged", "agility", AbilitySlot.FIRST, 1);
     player.setOnGround(false);
 
     FakeProjectile tapped = loose(0.3F, 0.9D);
@@ -141,7 +131,7 @@ class AirDrawTest {
   @Test
   void anArrowHitFromTheAirRefillsSkyrunnersChargesOncePerAirtime() {
     kit.mutate("ranged", "agility");
-    kit.learn("ranged", "agility", Recipe.CONVERGENCE, 1);
+    kit.learn("ranged", "agility", AbilitySlot.FIRST, 1);
     Skyrunner skyrunner = SkillHost.of(kit.registry().getSkill("agility")).getUpgrades().stream().filter(Skyrunner.class::isInstance)
         .map(Skyrunner.class::cast).findFirst().orElseThrow();
     profile.getData().getSkillLine("agility").setAdaptation(skyrunner, 1);
@@ -164,7 +154,7 @@ class AirDrawTest {
   @Test
   void anArrowHitFromTheGroundRefillsNothing() {
     kit.mutate("ranged", "agility");
-    kit.learn("ranged", "agility", Recipe.CONVERGENCE, 1);
+    kit.learn("ranged", "agility", AbilitySlot.FIRST, 1);
     Skyrunner skyrunner = SkillHost.of(kit.registry().getSkill("agility")).getUpgrades().stream().filter(Skyrunner.class::isInstance)
         .map(Skyrunner.class::cast).findFirst().orElseThrow();
     profile.getData().getSkillLine("agility").setAdaptation(skyrunner, 1);
@@ -187,7 +177,7 @@ class AirDrawTest {
     assertThat(untrained.velocity().length()).isCloseTo(0.9D, within(1.0E-9D));
 
     kit.mutate("ranged", "agility");
-    kit.learn("ranged", "agility", Recipe.CONVERGENCE, 1);
+    kit.learn("ranged", "agility", AbilitySlot.FIRST, 1);
     player.setOnGround(true);
     FakeProjectile grounded = loose(0.6F, 0.9D);
     assertThat(grounded.velocity().length()).isCloseTo(0.9D, within(1.0E-9D));
@@ -251,6 +241,6 @@ class AirDrawTest {
   }
 
   private AirDraw signature(String lead, String partner) {
-    return (AirDraw) kit.adaptation(lead, partner, Recipe.CONVERGENCE).getSignature();
+    return (AirDraw) kit.adaptation(lead, partner, AbilitySlot.FIRST).getSignature();
   }
 }

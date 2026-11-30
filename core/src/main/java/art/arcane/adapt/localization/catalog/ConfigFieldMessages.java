@@ -5,9 +5,9 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.SimpleComponent;
 import art.arcane.adapt.api.content.Skill;
-import art.arcane.adapt.api.mutation.MutationBlock;
+import art.arcane.adapt.api.mutation.FuelBlock;
 import art.arcane.adapt.api.text.TextKeys;
-import art.arcane.adapt.engine.mutation.blocks.MutatedText;
+import art.arcane.adapt.engine.mutation.MutatedText;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.localization.AdaptKeys;
 import art.arcane.adapt.localization.AdaptLanguage;
@@ -118,7 +118,7 @@ public final class ConfigFieldMessages {
   }
 
   /**
-   * The English label and description of every config field of the skills, adaptations, upgrades and mutation blocks
+   * The English label and description of every config field of the skills, adaptations, upgrades, signatures and Fuels
    * in {@code namespace} among {@code skills}, read from the fields and their {@code ConfigDoc} annotations. A key the
    * namespace's own messages declare in English replaces the one given here.
    */
@@ -153,8 +153,8 @@ public final class ConfigFieldMessages {
 
   /** The English display name a component's field descriptions call it by, or its id when it declares no name. */
   private static String englishName(Id id, SimpleComponent<?> component) {
-    if (component instanceof MutationBlock<?> block) {
-      return MutatedText.blockName(MutatedText.ENGLISH, block.getSkill(), block.getSlot());
+    if (component instanceof FuelBlock<?> fuel) {
+      return MutatedText.fuelName(MutatedText.ENGLISH, fuel.getSkill());
     }
     String prefix = component instanceof SimpleAdaptation<?> adaptation ? adaptation.getLocalizationKey() : TextKeys.skill(id);
     MessageKey name = AdaptLanguage.declared(prefix + ".name");

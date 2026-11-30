@@ -30,7 +30,6 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -47,12 +46,7 @@ import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.ranged.RangedRicochetBolt;
 import art.arcane.adapt.content.adaptation.ranged.RangedTrajectorySight;
 import art.arcane.adapt.content.adaptation.ranged.RangedWebBomb;
-import art.arcane.adapt.content.adaptation.ranged.blocks.RangedBoon;
-import art.arcane.adapt.content.adaptation.ranged.blocks.RangedFightStrike;
 import art.arcane.adapt.content.adaptation.ranged.blocks.RangedFuel;
-import art.arcane.adapt.content.adaptation.ranged.blocks.RangedState;
-import art.arcane.adapt.content.adaptation.ranged.blocks.RangedTrigger;
-import art.arcane.adapt.content.adaptation.ranged.blocks.RangedWorkStrike;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.HuntersWeb;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.Stormshot;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.Trueflight;
@@ -105,11 +99,7 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
     registerAdaptation(RangedHeartseeker.ID, RangedHeartseeker::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.ranged"), Text.key("adapt.mutated.adjective.ranged"))
-        .trigger(TriggerKind.FIGHT, RangedTrigger::new)
-        .strikes(RangedFightStrike::new, RangedWorkStrike::new)
-        .boon(RangedBoon::new)
         .fuel(RangedFuel::new)
-        .state(RangedState::new)
         .toolUpgrade(Stormshot.ID, Stormshot::new, List.of(RangedForce.ID, RangedHeavyDraw.ID, RangedPiercing.ID), Set.of())
         .upgrade(HuntersWeb.ID, HuntersWeb::new, List.of(RangedWebBomb.ID, RangedPinningShot.ID, RangedFloaters.ID), Set.of(RangedWebBomb.ID))
         .upgrade(Trueflight.ID, Trueflight::new,
@@ -277,7 +267,7 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
       ItemRef hand = p.inventory().mainHand();
       if (hand.type().equals(BOW) || hand.type().equals(CROSSBOW)) {
         addStat(p, "ranged.kills", 1);
-        if (checkValidEntity(e.entity()) && MobOrigin.paysKillReward(p, e.entity())) {
+        if (checkValidEntity(e.entity()) && MobOrigin.paysKillReward(this, p, e.entity())) {
           kill.award(p, e.entity().location(), getConfig().killXp);
         }
       }

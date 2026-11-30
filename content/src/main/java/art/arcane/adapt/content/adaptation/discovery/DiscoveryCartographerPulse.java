@@ -204,7 +204,7 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     super.unregister();
   }
 
-  private Loc locateNearestStructure(PlayerRef player, WorldRef world, Loc from, int rangeBlocks) {
+  public Loc locateNearestStructure(PlayerRef player, WorldRef world, Loc from, int rangeBlocks) {
     int radiusChunks = Math.max(1, Math.min(MAX_SEARCH_RADIUS_CHUNKS, (int) Math.ceil(rangeBlocks / 16D)));
     try {
       return world.locateNearestStructure(from, preference(player, STRUCTURES).type() == null ? DiscoveryStructures.JIGSAW : preference(player, STRUCTURES).type(), radiusChunks, false);
@@ -217,7 +217,7 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     return ViewerDisplayPort.current();
   }
 
-  private int getSearchRange(int level) {
+  public int getSearchRange(int level) {
     return Math.max(128, (int) Math.round(getConfig().searchRangeBase + (getLevelPercent(level) * getConfig().searchRangeFactor)));
   }
 

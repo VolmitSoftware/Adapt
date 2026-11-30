@@ -118,7 +118,7 @@ class GolemItemsTest extends AdaptTestBase {
     }
 
     assertThat(tint(GolemItems.blankCore())).isEqualTo(GRAY);
-    assertThat(tint(GolemItems.shatteredCore(PACKED))).isEqualTo(BLACK);
+    assertThat(tint(GolemItems.shatteredCore(PACKED, GolemBody.IRON))).isEqualTo(BLACK);
     assertThat(roleTints).hasSize(GolemCoreType.values().length - 1).doesNotContain(GRAY, BLACK);
   }
 
@@ -245,7 +245,7 @@ class GolemItemsTest extends AdaptTestBase {
 
   @Test
   void shatteredCoresAndMasterworkHeartsRoundTrip() {
-    ItemRef shattered = GolemItems.shatteredCore(PACKED);
+    ItemRef shattered = GolemItems.shatteredCore(PACKED, GolemBody.IRON);
     ItemRef heart = GolemItems.masterworkHeart();
 
     assertThat(shattered.type()).isEqualTo(Id.minecraft("firework_star"));
@@ -332,7 +332,7 @@ class GolemItemsTest extends AdaptTestBase {
     UUID golem = UUID.fromString("00000000-0000-0000-0000-00000000a5a1");
     UUID owner = UUID.fromString("00000000-0000-0000-0000-00000000a5b2");
     ItemRef rune = GolemItems.rune(new GolemRune(GolemRuneType.MIGHT, 2));
-    ItemRef shattered = GolemItems.shatteredCore(new PackedGolem(golem, owner, "{\"name\":\"<a>=&'\"}"));
+    ItemRef shattered = GolemItems.shatteredCore(new PackedGolem(golem, owner, "{\"name\":\"<a>=&'\"}"), GolemBody.IRON);
 
     assertThat(GolemItemStacks.stored(rune, GolemItemStacks.DATA_KEY)).isEqualTo("{\"aspect\":\"might\",\"tier\":2}");
     assertThat(GolemItemStacks.stored(shattered, GolemItemStacks.DATA_KEY)).isEqualTo("{\"tier\":0,\"golem\":\"00000000-0000-0000-0000-00000000a5a1\",\"owner\":\"00000000-0000-0000-0000-00000000a5b2\",\"state\":\"{\\\"name\\\":\\\"\\u003ca\\u003e\\u003d\\u0026\\u0027\\\"}\"}");
@@ -565,7 +565,7 @@ class GolemItemsTest extends AdaptTestBase {
         GolemItems.blankRune(),
         GolemItems.rune(new GolemRune(GolemRuneType.ORDER, 2)),
         GolemItems.dormantGolem(dormant(Id.minecraft("snow_block"))),
-        GolemItems.shatteredCore(PACKED),
+        GolemItems.shatteredCore(PACKED, GolemBody.IRON),
         GolemItems.masterworkHeart());
   }
 

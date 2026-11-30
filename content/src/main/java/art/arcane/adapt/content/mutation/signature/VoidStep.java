@@ -1,12 +1,14 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
 import art.arcane.adapt.content.adaptation.rift.upgraded.PhaseStep;
-import art.arcane.adapt.content.adaptation.stealth.blocks.StealthState;
+import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
@@ -31,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 /**
- * Stealth and Rift, either leading, replacing Convergence: soon after a blink, an empty-handed right-click on a
+ * Stealth leading Rift, first ability: soon after a blink, an empty-handed right-click on a
  * creature that cannot see you Shadow Steps behind it without a Smoke Pellet, at your Phantom Decoy's range and under
  * Shadow Step's own cooldown; and Phase Step blinks leave no particles while no mob hunts you.
  */
@@ -106,12 +108,12 @@ public final class VoidStep extends Signature<VoidStep.Config> {
   }
 
   long blinkWindowMillis(int level) {
-    return Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().blinkWindowMillisAtFirstLevel,
+    return Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().blinkWindowMillisAtFirstLevel,
         getConfig().blinkWindowMillisAtTopLevel));
   }
 
   private boolean unhunted(PlayerRef player) {
-    return getActiveLevel(player) > 0 && !StealthState.hunted(player, getConfig().huntRadius);
+    return getActiveLevel(player) > 0 && !StealthSmoke.hunted(player, getConfig().huntRadius);
   }
 
   @ConfigDescription("Soon after a blink, Shadow Step needs no Smoke Pellet, and unhunted blinks leave no particles.")

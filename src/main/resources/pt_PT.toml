@@ -4463,8 +4463,10 @@ rune_remove = "Clica para recuperar esta runa"
 rune_active = "Ativa"
 rune_over_tier = "Inerte: o nível {tier} precisa de Aumentos rúnicos nível {level}"
 rune_slot_locked = "Inerte: esta ranhura precisa de Aumentos rúnicos nível {level}"
-rune_blocked = "Inerte: as runas de {aspect} não funcionam num golem de {body}"
-rune_duplicate = "Inerte: este golem já tem uma runa de {aspect}"
+rune_blocked = "Inerte: as runas de {aspect} não funcionam num golem de {body}. {fits}"
+rune_share = "Potência: {value}%"
+rune_total = "{aspect} ×{count}"
+rune_next = "Próxima runa de nível {tier}"
 rune_unpowered = "Inerte: os teus Aumentos rúnicos não chegam para esta runa"
 channels = "Canais: {channels}"
 channels_lore = "Clica para escolher até {count} canais"
@@ -4544,8 +4546,7 @@ rune_needed = "Pega primeiro numa runa"
 equipment_needed = "Pega primeiro num item"
 equipment_refused = "Esse item não cabe na ranhura {slot}"
 rune_no_slot = "Este golem não tem ranhuras de runa livres"
-rune_duplicate = "Este golem já tem uma runa de {aspect}"
-rune_blocked = "As runas de {aspect} não funcionam num golem de {body}"
+rune_blocked = "As runas de {aspect} não funcionam num golem de {body}. {fits}"
 channels_full = "Este golem só pode usar {count} canais"
 crook_channel = "O teu cajado dá agora sinais a: {channel}"
 crook_needed = "Segura o cajado na mão principal para escolher o canal"
@@ -4557,7 +4558,7 @@ not_owner = "Esse servo esquelético pertence a outro jogador"
 village = "Só podem ser vinculados golems construídos por jogadores"
 builder = "Só o jogador que construiu este golem o pode vincular por agora"
 body_locked = "Ainda não podes vincular golems de {body}"
-core_not_allowed = "Um golem de {body} não aceita um núcleo de {core}"
+core_not_allowed = "Um golem de {body} não aceita um núcleo de {core}. {fits}"
 core_locked = "Ainda não aprendeste a vincular núcleos de {core}"
 protected = "Não podes vincular golems aqui"
 unavailable = "A tua lista de golems ainda não está pronta"
@@ -4630,7 +4631,6 @@ rune_tier = "Funciona no nível {tier} nos teus servos"
 channel = "Canal dos servos: {channel}"
 channel_set = "Os teus servos usam agora o canal {channel}"
 refused_aspect = "As runas de {aspect} não cabem numa Treliça de Osso"
-duplicate = "A tua Treliça de Osso já tem uma runa de {aspect}"
 no_slot = "A tua Treliça de Osso não tem ranhuras livres"
 time_left = "faltam {seconds} s"
 no_expiry = "Sem expiração"
@@ -4968,6 +4968,177 @@ lore4 = "Prioridade do nó 1-5"
 lore5 = "Controlo por redstone"
 lore6 = "Filtros de lista negra e etiquetas"
 lore = ["Nós que podes possuir", "Raio da área de trabalho em blocos", "Espaços de filtro", "Prioridade do nó 1-5", "Controlo por redstone", "Filtros de lista negra e etiquetas"]
+
+[adapt.golemancy.guide]
+fits = "Serve para"
+rune_tier = "Runa de {aspect}, nível {tier}"
+golem = "Golem de {body}"
+
+[adapt.golemancy.guide.section]
+start = "Primeiros passos"
+work = "Trabalho e nós"
+runes = "Runas e melhorias"
+items = "Itens"
+
+[adapt.golemancy.guide.build]
+title = "Construir um golem"
+line = "Constrói o corpo como no jogo base. A cabeça vai por último."
+snow = "Golem de neve: dois blocos de neve e uma abóbora esculpida por cima."
+iron = "Golem de ferro: quatro blocos de ferro em T e uma abóbora esculpida por cima."
+copper = "Golem de cobre: um bloco de cobre e uma abóbora esculpida por cima."
+bone = "Um golem de osso é um dos teus Servos Esqueléticos de TragOul."
+
+[adapt.golemancy.guide.bind]
+title = "Ligar um golem"
+core = "Cria um Núcleo de Ânimus vazio."
+frame = "Os golems de cobre, ferro e osso precisam primeiro da adaptação de Estrutura. Os de neve não precisam de nenhuma."
+ritual = "Segura o núcleo, agacha-te e clica com o botão direito no golem. Fica a menos de 4 blocos até o ritual acabar."
+tithe = "Ligar custa alguns níveis de experiência, cobrados no fim do ritual."
+example = "Exemplo: liga um golem de neve com um Núcleo de Ânimus vazio. Ele segue-te e luta por ti."
+
+[adapt.golemancy.guide.crook]
+title = "Usar o Cajado"
+window = "Botão direito no teu golem: abre a janela dele."
+roster = "Agacha-te e clica com o botão direito no ar: abre a tua lista."
+node = "Botão direito num nó: abre as definições dele."
+channel = "Botão esquerdo num nó: canal seguinte."
+remove = "Agacha-te e clica com o botão esquerdo num nó: apanhas o nó."
+signal = "Botão esquerdo no ar: envia o teu sinal de Supervisor. Agacha-te para o mudar."
+
+[adapt.golemancy.guide.role]
+title = "Dar uma função a um golem"
+line = "Um golem cumpre a função do núcleo com que foi ligado."
+learn = "Aprende uma adaptação de Núcleo e cria esse núcleo a partir de um Núcleo de Ânimus vazio."
+bind = "Liga um golem novo com o núcleo da função."
+change = "Para mudar a função, liberta o golem na janela dele e liga-o outra vez."
+roles = "Funções"
+guardian = "Combate monstros à tua volta, perto de casa ou dos seus Nós de guarda."
+gatherer = "Apanha itens e leva-os para um baú."
+harvester = "Colhe e volta a plantar as culturas dos seus Nós de colheita."
+lumber = "Corta árvores nos seus Nós de corte e volta a plantá-las."
+breaker = "Escava os blocos que o seu Nó de escavação indica."
+rancher = "Faz criar, tosquia e ordenha os animais dos seus Nós de pasto."
+sorter = "Esvazia o baú de um Nó de entrada para baús que guardam os mesmos itens."
+angler = "Pesca nos seus Nós de pesca."
+
+[adapt.golemancy.guide.care]
+title = "Curar um golem"
+line = "Clica com o botão direito no golem com o item de que o corpo dele é feito."
+iron = "Ferro"
+copper = "Cobre"
+frost = "Neve"
+bone = "Osso"
+
+[adapt.golemancy.guide.pack]
+title = "Embalar um golem"
+pack = "Segura o Cajado, agacha-te e clica com o botão direito no golem."
+wake = "Coloca o Golem adormecido para o acordar."
+keeps = "Mantém os seus núcleos, runas, itens e casa."
+
+[adapt.golemancy.guide.nodes]
+title = "Colocar um nó"
+line = "Os nós indicam aos golems onde trabalhar e onde entregar."
+craft = "Cria o nó de que precisas a partir de um Nó vazio."
+place = "Segura o nó, agacha-te e clica com o botão direito na face de um bloco."
+edit = "Clica com o botão direito no nó com o Cajado para definir a área, o canal e o filtro."
+containers = "Os Nós de depósito, entrada e filtro vão num baú ou barril."
+
+[adapt.golemancy.guide.channels]
+title = "Canais"
+none = "Um nó sem canal trabalha com todos os teus golems."
+colour = "Um nó com cor só trabalha com golems dessa cor."
+golem = "Define o canal de um golem na janela dele."
+node = "Define o canal de um nó: segura um corante, com o Cajado na mão secundária, e clica com o botão direito no nó."
+order = "As runas de Ordem permitem a um golem usar mais canais."
+
+[adapt.golemancy.guide.gather]
+title = "Exemplo: recolher para um baú"
+bind = "Liga um golem de ferro com um Núcleo de Coletor."
+area = "Coloca um Nó de recolha e ajusta a área dele com o Cajado."
+chest = "Coloca um Nó de depósito num baú."
+channel = "Dá o mesmo canal ao golem e aos dois nós, ou deixa os três sem canal."
+result = "O golem apanha os itens da área e leva-os para o baú."
+
+[adapt.golemancy.guide.sort]
+title = "Exemplo: arrumar um baú"
+bind = "Liga um golem de cobre com um Núcleo de Classificador."
+input = "Coloca um Nó de entrada no baú a esvaziar."
+filter = "Coloca um Nó de filtro num baú de destino e adiciona um item ao filtro."
+plain = "Sem filtro, um item vai para um baú próximo que já o tenha."
+
+[adapt.golemancy.guide.guard]
+title = "Exemplo: guardar uma área"
+bind = "Liga um golem de ferro com um Núcleo de Guardião."
+node = "Coloca um Nó de guarda onde ele deve vigiar."
+line = "Os Nós de guarda contam enquanto o golem estiver em Trabalhar."
+
+[adapt.golemancy.guide.plinth]
+title = "Construir um Pedestal de Ânimus"
+center = "Coloca uma pedra-ímã."
+pedestals = "Coloca quatro blocos de cobre cinzelado, a dois blocos a norte, este, sul e oeste dela."
+load = "Agacha-te e clica com o botão direito na pedra-ímã com o item central, depois em cada pedestal com um ingrediente."
+start = "Clica com o botão direito na pedra-ímã com o Cajado. Fica a menos de 8 blocos até acabar."
+cost = "Cada infusão custa níveis de experiência, cobrados no fim."
+
+[adapt.golemancy.guide.runes]
+title = "Runas"
+craft = "Cria Runas vazias."
+infuse = "Infunde uma Runa vazia no Pedestal de Ânimus."
+slot = "Abre a janela do teu golem e clica numa ranhura de runa com a runa no cursor."
+slots = "Os golems de ferro têm mais ranhuras de runa e os de neve menos. Aumentos rúnicos acrescenta mais."
+tiers = "Infunde uma runa outra vez para subir o nível dela."
+stack = "As runas do mesmo tipo acumulam-se. A mais forte conta por inteiro e cada uma seguinte conta {share}% da anterior."
+example = "Exemplo: três runas de Celeridade do mesmo nível dão 100%, {second}% e {third}% da velocidade de uma runa."
+
+[adapt.golemancy.guide.masterwork]
+title = "Golems de obra-prima"
+line = "Um Coração de obra-prima torna um golem numa obra-prima: mais uma ranhura de runa e mais vida. Níveis mais altos de Obra-prima acrescentam um segundo núcleo e runas mais fortes."
+slot = "Abre a janela do golem e clica na Ranhura de obra-prima com o coração no cursor."
+remove = "Clica no coração outra vez para o recuperar."
+
+[adapt.golemancy.guide.item]
+crook = "Abre janelas de golems e nós, envia sinais e inicia infusões."
+blank_core = "Liga um golem como companheiro. Todos os núcleos de função partem de um."
+blank_node = "Todos os nós partem de um."
+blank_rune = "Todas as runas partem de uma, no Pedestal de Ânimus."
+
+[adapt.golemancy.guide.shattered]
+title = "Núcleo despedaçado"
+line = "Um golem que morre deixa um Núcleo despedaçado com os seus núcleos e runas."
+rebuild = "Constrói um golem novo com o mesmo corpo, depois agacha-te e clica com o botão direito nele com o núcleo."
+same = "O golem volta logo, sem ritual e sem custo."
+
+[adapt.golemancy.guide.node]
+guard = "Marca uma área que um Guardião vigia."
+collection = "Marca uma área onde um Coletor apanha itens."
+deposit = "Vai num baú. Os golems entregam lá os seus itens."
+harvest = "Marca culturas para um Ceifeiro."
+lumber = "Marca árvores para um golem Lenhador."
+breaker = "Marca blocos para um Demolidor. Lista os blocos no filtro dele."
+pasture = "Marca um cercado para um Criador."
+input = "Vai no baú que um Classificador esvazia."
+filter = "Vai num baú que um Classificador enche. O filtro escolhe os itens."
+fishing = "Vai ao lado de um bloco junto à água, para um Pescador."
+
+[adapt.golemancy.guide.rune]
+tier = "Nível {tier}: infunde no Pedestal de Ânimus por {levels} níveis."
+effect = "Nível {tier}: {effect}"
+
+[adapt.golemancy.guide.heart]
+title = "Coração de obra-prima"
+infuse = "Infunde no Pedestal de Ânimus: {levels} níveis."
+line = "Clica nele na Ranhura de obra-prima de um golem."
+
+[adapt.golemancy.guide.dormant]
+title = "Golem adormecido"
+line = "Um golem embalado. Coloca-o para o acordar."
+bodies = "Aspeto"
+
+[adapt.golemancy.fits]
+any = "Serve para: qualquer golem"
+none = "Serve para: nenhum golem"
+some = "Serve para: {bodies}"
+list = "{first}, {rest}"
 
 [adapt.golemancy.plinth]
 loading = "Este pedestal ainda está a carregar"
@@ -33610,50 +33781,16 @@ raised_state = "Mantido no nível {kept}, elevado ao nível {level}"
 [adapt.mutated.stat]
 strength = "Força"
 cooldown = "Tempo de Recarga"
-interval = "Intervalo"
 
 [adapt.mutated.name]
 mutation = "{noun} {adjective}"
-adaptation = "{recipe} {adjective}"
-block = "{slot} de {skill}"
+fuel = "Combustível de {skill}"
 
 [adapt.mutated.template]
-triggered = "Ao {trigger}, {strike}."
-either = "{fight} se houver um inimigo a menos de 6 blocos; caso contrário, {work}"
-barter = "{gesture} para gastar {fuel}: ganhas {boon}."
-barter_unavailable = "Indisponível: estas duas habilidades usam entre si todos os gestos de Troca."
-attunement = "Se {condition}, a cada 20 s ganhas {boon}."
-convergence = "Ao {trigger}, se {condition}: {strike}. Além disso, {also}. Tempo de recarga: {seconds} s."
 skill = "{lead} e {partner} numa só habilidade: {lead} lidera, {partner} está ligada a ela, e ambas trazem as suas melhorias."
 
 [adapt.mutated.default]
-trigger = "ganhas XP de {skill}"
-strike_fight = "o alvo fica brevemente enfraquecido e lento"
-strike_work = "ganhas um breve impulso de Pressa"
-boon = "um pouco de regeneração e saturação"
 fuel = "um pouco de fome"
-state = "ganhaste XP de {skill} nos últimos segundos"
-
-[adapt.mutated.recipe]
-graft = "Enxerto"
-echo = "Eco"
-barter = "Troca"
-attunement = "Sintonia"
-convergence = "Convergência"
-
-[adapt.mutated.slot]
-trigger = "Gatilho"
-strike_fight = "Golpe de Combate"
-strike_work = "Golpe de Trabalho"
-boon = "Bónus"
-fuel = "Combustível"
-state = "Estado"
-
-[adapt.mutated.gesture]
-sneak_swap = "Agacha-te e troca de mãos"
-double_sneak = "Agacha-te duas vezes seguidas"
-sneak_left_click = "Agacha-te e clica com o botão esquerdo no ar"
-sneak_scroll = "Agacha-te e percorre a barra de atalhos"
 
 [adapt.mutated.noun]
 swords = "Duelista"
@@ -33733,1586 +33870,286 @@ golemancy = "Golemância"
 seaborne = "Marítimo"
 nether = "Nether"
 
-[adapt.mutated.block.swords.trigger]
-description = "acertar um golpe crítico com a espada"
-
-[adapt.mutated.block.swords.strike_fight]
-description = "o alvo sangra durante 4 s"
-
-[adapt.mutated.block.swords.strike_work]
-description = "a erva, as folhas e as culturas num arco de 3 blocos são cortadas e recolhidas"
-
-[adapt.mutated.block.swords.boon]
-description = "+15% de velocidade de ataque durante 5 s"
-
-[adapt.mutated.block.swords.fuel]
+[adapt.mutated.fuel.swords]
 description = "5 de durabilidade da tua espada"
 
-[adapt.mutated.block.swords.state]
-description = "atingiste um inimigo com uma espada nos últimos 4 s"
-
-[adapt.mutated.block.axes.trigger]
-description = "acertar um golpe de machado totalmente carregado"
-
-[adapt.mutated.block.axes.strike_fight]
-description = "a armadura do alvo é reduzida em 15% durante 6 s"
-
-[adapt.mutated.block.axes.strike_work]
-description = "a próxima árvore que derrubares larga troncos descascados ou tábuas e replanta-se sozinha"
-
-[adapt.mutated.block.axes.boon]
-description = "2 corações de absorção durante 6 s"
-
-[adapt.mutated.block.axes.fuel]
+[adapt.mutated.fuel.axes]
 description = "5 de durabilidade do teu machado"
 
-[adapt.mutated.block.axes.state]
-description = "cortaste madeira ou atingiste algo com um machado nos últimos 4 s"
-
-[adapt.mutated.block.unarmed.trigger]
-description = "acertar o terceiro golpe seguido de mãos vazias"
-
-[adapt.mutated.block.unarmed.strike_fight]
-description = "o alvo é repelido e enfraquecido durante 3 s"
-
-[adapt.mutated.block.unarmed.strike_work]
-description = "ficar agachado e parado durante 3 s nos próximos 30 s dá corações de absorção"
-
-[adapt.mutated.block.unarmed.boon]
-description = "regeneração durante 3 s, e os abates de mãos vazias repõem a fome durante 15 s"
-
-[adapt.mutated.block.unarmed.fuel]
+[adapt.mutated.fuel.unarmed]
 description = "1 ponto de fome"
 
-[adapt.mutated.block.unarmed.state]
-description = "tens as mãos vazias e estás em combate"
-
-[adapt.mutated.block.ranged.trigger]
-description = "acertar com um projétil a 15 ou mais blocos de distância"
-
-[adapt.mutated.block.ranged.strike_fight]
-description = "uma flecha espectral é disparada contra o alvo"
-
-[adapt.mutated.block.ranged.strike_work]
-description = "os itens largados a menos de 8 blocos voam até ti"
-
-[adapt.mutated.block.ranged.boon]
-description = "uma carga instantânea no teu próximo tiro"
-
-[adapt.mutated.block.ranged.fuel]
+[adapt.mutated.fuel.ranged]
 description = "1 flecha"
 
-[adapt.mutated.block.ranged.state]
-description = "tens o arco totalmente puxado"
-
-[adapt.mutated.block.blocking.trigger]
-description = "bloquear um golpe com o escudo"
-
-[adapt.mutated.block.blocking.strike_fight]
-description = "o alvo cambaleia e não consegue bloquear durante 2 s"
-
-[adapt.mutated.block.blocking.strike_work]
-description = "o dano do próximo golpe que sofreres nos próximos 10 s é reduzido a metade"
-
-[adapt.mutated.block.blocking.boon]
-description = "30% de resistência a repulsão e a projéteis durante 5 s"
-
-[adapt.mutated.block.blocking.fuel]
+[adapt.mutated.fuel.blocking]
 description = "10 de durabilidade do escudo"
 
-[adapt.mutated.block.blocking.state]
-description = "tens o escudo levantado"
-
-[adapt.mutated.block.stealth.trigger]
-description = "atingir um alvo que não está a olhar para ti"
-
-[adapt.mutated.block.stealth.strike_fight]
-description = "os mobs a menos de 8 blocos perdem-te o rasto durante 3 s"
-
-[adapt.mutated.block.stealth.strike_work]
-description = "os teus passos e os sons de blocos ficam silenciosos e os mobs ignoram-te durante 5 s"
-
-[adapt.mutated.block.stealth.boon]
-description = "invisibilidade durante 3 s"
-
-[adapt.mutated.block.stealth.fuel]
+[adapt.mutated.fuel.stealth]
 description = "a tua cobertura e 2 pontos de fome (ficas revelado)"
 
-[adapt.mutated.block.stealth.state]
-description = "estás agachado e nenhum mob te tem como alvo"
-
-[adapt.mutated.block.hunter.trigger]
-description = "matar um mob natural"
-
-[adapt.mutated.block.hunter.strike_fight]
-description = "o alvo fica marcado e sofre mais 15% de dano teu durante 6 s"
-
-[adapt.mutated.block.hunter.strike_work]
-description = "os animais e mobs a menos de 16 blocos brilham para ti durante 5 s"
-
-[adapt.mutated.block.hunter.boon]
-description = "velocidade durante 5 s"
-
-[adapt.mutated.block.hunter.fuel]
+[adapt.mutated.fuel.hunter]
 description = "2 pontos de fome"
 
-[adapt.mutated.block.hunter.state]
-description = "tens menos de metade da vida"
-
-[adapt.mutated.block.tragoul.trigger]
-description = "perder 2 ou mais corações num só golpe"
-
-[adapt.mutated.block.tragoul.strike_fight]
-description = "drenas 1 coração do alvo"
-
-[adapt.mutated.block.tragoul.strike_work]
-description = "1 ponto de fome converte-se em meio coração"
-
-[adapt.mutated.block.tragoul.boon]
-description = "1,5 corações de cura"
-
-[adapt.mutated.block.tragoul.fuel]
+[adapt.mutated.fuel.tragoul]
 description = "1 coração da tua própria vida"
 
-[adapt.mutated.block.tragoul.state]
-description = "tens 3 corações ou menos"
-
-[adapt.mutated.block.agility.trigger]
-description = "dar um salto em sprint"
-
-[adapt.mutated.block.agility.strike_fight]
-description = "avanças 3 blocos na direção para onde olhas"
-
-[adapt.mutated.block.agility.strike_work]
-description = "ganhas velocidade II durante 4 s"
-
-[adapt.mutated.block.agility.boon]
-description = "impulso de salto e uma aterragem segura durante 4 s"
-
-[adapt.mutated.block.agility.fuel]
+[adapt.mutated.fuel.agility]
 description = "o teu impulso e 2 pontos de fome (paras)"
 
-[adapt.mutated.block.agility.state]
-description = "corres em sprint há 3 s sem parar"
-
-[adapt.mutated.block.kinetics.trigger]
-description = "aterrar de uma queda de 4 ou mais blocos"
-
-[adapt.mutated.block.kinetics.strike_fight]
-description = "o alvo é lançado ao ar"
-
-[adapt.mutated.block.kinetics.strike_work]
-description = "o teu próximo salto nos próximos 5 s atinge 3 blocos de altura"
-
-[adapt.mutated.block.kinetics.boon]
-description = "queda lenta durante 3 s"
-
-[adapt.mutated.block.kinetics.fuel]
+[adapt.mutated.fuel.kinetics]
 description = "a tua altura de queda e 2 pontos de fome (a aterragem é cancelada)"
 
-[adapt.mutated.block.kinetics.state]
-description = "estás no ar"
-
-[adapt.mutated.block.rift.trigger]
-description = "teletransportar-te com uma pérola, com o Piscar ou com uma fruta do coro"
-
-[adapt.mutated.block.rift.strike_fight]
-description = "o alvo é teletransportado 4 blocos para longe de ti"
-
-[adapt.mutated.block.rift.strike_work]
-description = "os itens largados a menos de 6 blocos vão para o teu baú do ender"
-
-[adapt.mutated.block.rift.boon]
-description = "resistência durante 3 s"
-
-[adapt.mutated.block.rift.fuel]
+[adapt.mutated.fuel.rift]
 description = "1 pérola do ender"
 
-[adapt.mutated.block.rift.state]
-description = "fizeste um teletransporte nos últimos 5 s"
-
-[adapt.mutated.block.chronos.trigger]
-description = "agachar e trocar de mãos com um relógio contigo"
-
-[adapt.mutated.block.chronos.strike_fight]
-description = "o alvo é abrandado durante 2 s"
-
-[adapt.mutated.block.chronos.strike_work]
-description = "as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s"
-
-[adapt.mutated.block.chronos.boon]
-description = "5 s adicionais nos teus efeitos de poção ativos"
-
-[adapt.mutated.block.chronos.fuel]
+[adapt.mutated.fuel.chronos]
 description = "um tempo de recarga de 20 s no teu relógio"
 
-[adapt.mutated.block.chronos.state]
-description = "tens um relógio na mão secundária"
-
-[adapt.mutated.block.pickaxe.trigger]
-description = "minerar um minério"
-
-[adapt.mutated.block.pickaxe.strike_fight]
-description = "uma explosão de rocha atordoa o alvo durante 1 s"
-
-[adapt.mutated.block.pickaxe.strike_work]
-description = "os minérios a menos de 6 blocos brilham para ti durante 5 s"
-
-[adapt.mutated.block.pickaxe.boon]
-description = "pressa durante 6 s"
-
-[adapt.mutated.block.pickaxe.fuel]
+[adapt.mutated.fuel.pickaxe]
 description = "5 de durabilidade da tua picareta"
 
-[adapt.mutated.block.pickaxe.state]
-description = "mineraste um bloco nos últimos 4 s"
-
-[adapt.mutated.block.excavation.trigger]
-description = "escavar 8 blocos macios em 5 s"
-
-[adapt.mutated.block.excavation.strike_fight]
-description = "o chão sob o alvo transforma-se em lama e abranda-o durante 3 s"
-
-[adapt.mutated.block.excavation.strike_work]
-description = "a área de 3 por 3 de blocos macios à volta da tua última escavação parte-se e larga os itens"
-
-[adapt.mutated.block.excavation.boon]
-description = "uma aterragem segura na tua próxima queda"
-
-[adapt.mutated.block.excavation.fuel]
+[adapt.mutated.fuel.excavation]
 description = "8 blocos de terra, areia ou gravilha"
 
-[adapt.mutated.block.excavation.state]
-description = "escavaste um bloco macio nos últimos 4 s"
-
-[adapt.mutated.block.herbalism.trigger]
-description = "colher uma cultura madura"
-
-[adapt.mutated.block.herbalism.strike_fight]
-description = "trepadeiras prendem o alvo durante 2 s"
-
-[adapt.mutated.block.herbalism.strike_work]
-description = "as culturas e os rebentos a menos de 4 blocos crescem uma fase"
-
-[adapt.mutated.block.herbalism.boon]
-description = "2 pontos de fome restaurados"
-
-[adapt.mutated.block.herbalism.fuel]
+[adapt.mutated.fuel.herbalism]
 description = "3 sementes ou culturas"
 
-[adapt.mutated.block.herbalism.state]
-description = "estás no meio de culturas, erva ou flores"
-
-[adapt.mutated.block.architect.trigger]
-description = "colocar 8 blocos em 5 s"
-
-[adapt.mutated.block.architect.strike_fight]
-description = "ergue-se um muro temporário com 2 blocos de altura entre ti e o alvo"
-
-[adapt.mutated.block.architect.strike_work]
-description = "durante 5 s, as tuas colocações chegam 3 blocos mais longe e encaixam no teu guia de giz"
-
-[adapt.mutated.block.architect.boon]
-description = "proteção contra explosões e fogo para as tuas próximas 8 colocações durante 60 s"
-
-[adapt.mutated.block.architect.fuel]
+[adapt.mutated.fuel.architect]
 description = "4 blocos da tua mão"
 
-[adapt.mutated.block.architect.state]
-description = "colocaste um bloco nos últimos 4 s"
-
-[adapt.mutated.block.crafting.trigger]
-description = "fabricar uma ferramenta, uma arma ou uma peça de armadura"
-
-[adapt.mutated.block.crafting.strike_fight]
-description = "o teu próximo golpe nos próximos 5 s ignora 20% da armadura do alvo"
-
-[adapt.mutated.block.crafting.strike_work]
-description = "a ferramenta na tua mão ganha Eficiência +1 durante 20 s"
-
-[adapt.mutated.block.crafting.boon]
-description = "6 de durabilidade no item que tens na mão"
-
-[adapt.mutated.block.crafting.fuel]
+[adapt.mutated.fuel.crafting]
 description = "1 pepita de ferro"
 
-[adapt.mutated.block.crafting.state]
-description = "fabricaste algo nos últimos 10 s"
-
-[adapt.mutated.block.enchanting.trigger]
-description = "encantar um item ou recolher 10 de XP vanilla de uma só vez"
-
-[adapt.mutated.block.enchanting.strike_fight]
-description = "o alvo brilha e um mob natural morto nos próximos 5 s larga mais metade da XP habitual"
-
-[adapt.mutated.block.enchanting.strike_work]
-description = "o próximo bloco que partires conta com Fortuna um nível acima"
-
-[adapt.mutated.block.enchanting.boon]
-description = "sorte durante 8 s"
-
-[adapt.mutated.block.enchanting.fuel]
+[adapt.mutated.fuel.enchanting]
 description = "1 nível de XP vanilla"
 
-[adapt.mutated.block.enchanting.state]
-description = "tens 20 ou mais níveis de XP vanilla"
-
-[adapt.mutated.block.brewing.trigger]
-description = "beber ou atirar uma poção"
-
-[adapt.mutated.block.brewing.strike_fight]
-description = "a poção na tua Bandoleira do alquimista ou na mão secundária salpica o alvo e gasta um quarto do frasco"
-
-[adapt.mutated.block.brewing.strike_work]
-description = "a poção na tua Bandoleira do alquimista ou na mão secundária aplica-se a ti com metade da duração e gasta um quarto do frasco"
-
-[adapt.mutated.block.brewing.boon]
-description = "um efeito de poção benéfico aleatório durante 6 s"
-
-[adapt.mutated.block.brewing.fuel]
+[adapt.mutated.fuel.brewing]
 description = "um quarto da poção na tua Bandoleira do alquimista ou na mão secundária"
 
-[adapt.mutated.block.brewing.state]
-description = "uma poção que bebeste está ativa"
-
-[adapt.mutated.block.discovery.trigger]
-description = "descobrir algo novo"
-
-[adapt.mutated.block.discovery.strike_fight]
-description = "os atributos do alvo são revelados e o teu próximo golpe nele causa mais 20%"
-
-[adapt.mutated.block.discovery.strike_work]
-description = "o baú, gerador ou estrutura mais próximo a menos de 24 blocos emite um sinal para ti"
-
-[adapt.mutated.block.discovery.boon]
-description = "visão noturna e baús brilhantes durante 8 s"
-
-[adapt.mutated.block.discovery.fuel]
+[adapt.mutated.fuel.discovery]
 description = "1 papel ou mapa"
 
-[adapt.mutated.block.discovery.state]
-description = "estás num chunk onde nunca tinhas entrado"
-
-[adapt.mutated.block.taming.trigger]
-description = "ver um animal de estimação teu acertar um golpe"
-
-[adapt.mutated.block.taming.strike_fight]
-description = "o teu animal de estimação mais próximo salta sobre o alvo"
-
-[adapt.mutated.block.taming.strike_work]
-description = "os animais de estimação a menos de 8 blocos curam 1 coração e acompanham o teu ritmo durante 5 s"
-
-[adapt.mutated.block.taming.boon]
-description = "2 corações de cura por cada animal de estimação próximo, até um máximo de 3 corações"
-
-[adapt.mutated.block.taming.fuel]
+[adapt.mutated.fuel.taming]
 description = "1 osso ou pedaço de carne"
 
-[adapt.mutated.block.taming.state]
-description = "um animal de estimação teu está a combater"
-
-[adapt.mutated.block.golemancy.trigger]
-description = "ver um golem teu terminar uma tarefa"
-
-[adapt.mutated.block.golemancy.strike_fight]
-description = "o teu golem mais próximo ataca o alvo"
-
-[adapt.mutated.block.golemancy.strike_work]
-description = "o teu golem mais próximo repete no próximo bloco compatível o trabalho que acabaste de fazer"
-
-[adapt.mutated.block.golemancy.boon]
-description = "trabalho de golem 50% mais rápido durante 10 s"
-
-[adapt.mutated.block.golemancy.fuel]
+[adapt.mutated.fuel.golemancy]
 description = "1 pepita de cobre ou de ferro"
 
-[adapt.mutated.block.golemancy.state]
-description = "um golem teu está a trabalhar a menos de 16 blocos"
-
-[adapt.mutated.block.seaborne.trigger]
-description = "mergulhar na água ou ser atingido enquanto estás molhado"
-
-[adapt.mutated.block.seaborne.strike_fight]
-description = "um jato de água empurra o alvo para trás e apaga o fogo"
-
-[adapt.mutated.block.seaborne.strike_work]
-description = "o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada"
-
-[adapt.mutated.block.seaborne.boon]
-description = "respiração aquática e natação rápida durante 6 s"
-
-[adapt.mutated.block.seaborne.fuel]
+[adapt.mutated.fuel.seaborne]
 description = "3 bolhas de ar e 2 pontos de fome"
 
-[adapt.mutated.block.seaborne.state]
-description = "estás molhado"
-
-[adapt.mutated.block.nether.trigger]
-description = "sofrer dano de fogo"
-
-[adapt.mutated.block.nether.strike_fight]
-description = "o alvo arde durante 4 s"
-
-[adapt.mutated.block.nether.strike_work]
-description = "os próximos 3 blocos que partires são fundidos"
-
-[adapt.mutated.block.nether.boon]
-description = "resistência ao fogo durante 6 s"
-
-[adapt.mutated.block.nether.fuel]
+[adapt.mutated.fuel.nether]
 description = "1 pó de blaze"
 
-[adapt.mutated.block.nether.state]
-description = "estás no Nether ou a arder"
-
-[adapt.mutated.override.swords.unarmed]
-convergence = "Ao acertar um golpe crítico com a espada, se acertaste um golpe de mãos vazias nos últimos 4 s: o alvo sangra durante 4 s. Além disso, o alvo é repelido e enfraquecido durante 3 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.swords.ranged]
-convergence = "Ao acertar um golpe crítico com a espada, se disparaste um tiro totalmente carregado nos últimos 4 s: o alvo sangra durante 4 s. Além disso, uma flecha espectral é disparada contra o alvo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.swords.blocking]
-convergence = "Ao acertar um golpe crítico com a espada, se bloqueaste um golpe com o escudo nos últimos 4 s: o alvo sangra durante 4 s. Além disso, o alvo cambaleia e não consegue bloquear durante 2 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.swords.hunter]
-echo = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos sangra durante 4 s."
-
-[adapt.mutated.override.swords.agility]
-convergence = "Ao acertar um golpe crítico com a espada, se terminaste um sprint de 3 s ou mais nos últimos 4 s: o alvo sangra durante 4 s. Além disso, avanças 3 blocos na direção para onde olhas. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.swords.herbalism]
-echo = "Ao colher uma cultura madura, a erva, as folhas e as culturas maduras num arco de 3 blocos são cortadas e recolhidas."
-
-[adapt.mutated.override.swords.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, o alvo sangra durante 4 s."
-
-[adapt.mutated.override.swords.golemancy]
-echo = "Quando um golem teu termina uma tarefa, a erva, as folhas e as culturas num arco de 3 blocos são cortadas e recolhidas."
-
-[adapt.mutated.signature.swords.chronos.convergence]
-name = "Golpe eco"
-description = "Cada terceiro golpe de espada volta a atingir 1 s depois como uma imagem residual, que não pode ser crítica nem ativar outros efeitos."
-lore1 = "Dano do eco"
-lore2 = "Golpes de espada por eco"
-
-[adapt.mutated.signature.swords.stealth.convergence]
+[adapt.mutated.signature.swords.stealth.first]
 name = "Lâmina Invisível"
 description = "Um golpe crítico de espada numa criatura que não te consegue ver impede-a de se curar e fá-la sangrar muito. Se morrer em 3 s, desapareces durante 2 s, a menos que outro mob te esteja a caçar. Recarga de 20 s."
 lore1 = "Sem cura"
 lore2 = "Dano de sangramento"
 lore3 = "Desaparecimento"
 
-[adapt.mutated.override.axes.unarmed]
-convergence = "Ao acertar um golpe de machado totalmente carregado, se acertaste um golpe de mãos vazias nos últimos 4 s: a armadura do alvo é reduzida em 15% durante 6 s. Além disso, o alvo é repelido e enfraquecido durante 3 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.axes.ranged]
-convergence = "Ao acertar um golpe de machado totalmente carregado, se disparaste um tiro totalmente carregado nos últimos 4 s: a armadura do alvo é reduzida em 15% durante 6 s. Além disso, uma flecha espectral é disparada contra o alvo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.axes.blocking]
-convergence = "Ao acertar um golpe de machado totalmente carregado, se bloqueaste um golpe com o escudo nos últimos 4 s: a armadura do alvo é reduzida em 15% durante 6 s. Além disso, o alvo cambaleia e não consegue bloquear durante 2 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.axes.hunter]
-echo = "Ao matar um mob natural, a armadura do outro inimigo mais próximo a menos de 6 blocos é reduzida em 15% durante 6 s."
-
-[adapt.mutated.override.axes.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, a armadura do alvo é reduzida em 15% durante 6 s."
-
-[adapt.mutated.override.axes.golemancy]
-echo = "Quando um golem teu termina uma tarefa, a próxima árvore que derrubares larga troncos descascados ou tábuas e replanta-se sozinha."
-
-[adapt.mutated.signature.axes.herbalism.convergence]
+[adapt.mutated.signature.axes.herbalism.first]
 name = "Guarda-florestal"
 description = "Cada árvore natural abatida pela Queda de Madeira replanta-se com um rebento que transportes, e os rebentos à volta crescem uma fase."
 lore1 = "Rebentos crescidos por árvore"
 lore2 = "Raio de procura de rebentos"
 
-[adapt.mutated.signature.axes.architect.convergence]
+[adapt.mutated.signature.axes.architect.first]
 name = "Estrutura de madeira"
 description = "Os troncos abatidos pela Queda de Madeira caem descascados; a partir do nível 2, a tua escolha de troncos abatidos corta-os antes em 4 tábuas cada."
 lore1 = "Troncos trabalhados por árvore"
 lore2 = "Tábuas por tronco"
 
-[adapt.mutated.override.unarmed.ranged]
-convergence = "Ao acertar o terceiro golpe seguido de mãos vazias, se disparaste um tiro totalmente carregado nos últimos 4 s: o alvo é repelido e enfraquecido durante 3 s. Além disso, uma flecha espectral é disparada contra o alvo. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.unarmed.blocking.convergence]
+[adapt.mutated.signature.unarmed.blocking.first]
 name = "Guarda de ferro"
 description = "Clica com o botão direito num bloco ou criatura com ambas as mãos vazias mesmo antes de um golpe para o aparar sem escudo: o golpe é anulado, metade volta ao atacante, o atacante cambaleia e o teu próximo golpe de mãos nuas em 3 s atinge com mais força."
 lore1 = "Janela de aparo"
 lore2 = "Dano devolvido"
 lore3 = "Dano do contra-ataque"
 
-[adapt.mutated.override.unarmed.stealth]
-convergence = "Ao acertar o terceiro golpe seguido de mãos vazias, se estiveste agachado sem seres visto nos últimos 4 s: o alvo é repelido e enfraquecido durante 3 s. Além disso, os mobs a menos de 8 blocos perdem-te o rasto durante 3 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.unarmed.hunter]
-echo = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos é repelido e enfraquecido durante 3 s."
-
-[adapt.mutated.override.unarmed.crafting]
-attunement = "Se tens as mãos vazias e estás em combate, a cada 20 s ganhas 6 de durabilidade na tua peça de armadura mais danificada."
-
-[adapt.mutated.override.unarmed.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, o alvo é repelido e enfraquecido durante 3 s."
-
-[adapt.mutated.override.unarmed.golemancy]
-echo = "Quando um golem teu termina uma tarefa, ficar agachado e parado durante 3 s nos próximos 30 s dá corações de absorção."
-
-[adapt.mutated.signature.unarmed.tragoul.convergence]
-name = "Nós de sangue"
-description = "Cada golpe de mãos nuas de uma sequência num monstro hostil ou jogador cura-te por cada acumulação, com limite por segundo como a Maré Carmesim, e o golpe final do Combo Ininterrupto cura-te metade do seu dano."
-lore1 = "Vida por acumulação"
-lore2 = "Vida máxima por segundo"
-lore3 = "Dano do golpe final curado"
-
-[adapt.mutated.override.ranged.unarmed]
-convergence = "Ao acertar com um projétil a 15 ou mais blocos de distância, se acertaste um golpe de mãos vazias nos últimos 4 s: uma flecha espectral é disparada contra o alvo. Além disso, o alvo é repelido e enfraquecido durante 3 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.ranged.hunter]
-echo = "Ao matar um mob natural, uma flecha espectral é disparada contra o outro inimigo mais próximo a menos de 6 blocos."
-
-[adapt.mutated.signature.ranged.agility.convergence]
+[adapt.mutated.signature.ranged.agility.first]
 name = "Puxada no ar"
 description = "Puxar um arco no ar abranda a tua queda, uma flecha disparada no ar com pelo menos meia puxada voa como se estivesse totalmente puxada, e o teu primeiro acerto de flecha no ar recarrega as cargas de Corredor dos Céus, uma vez por salto."
 lore1 = "Queda abrandada por salto"
 
-[adapt.mutated.override.ranged.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, uma flecha espectral é disparada contra o alvo."
-
-[adapt.mutated.override.ranged.golemancy]
-echo = "Quando um golem teu termina uma tarefa, os itens largados a menos de 8 blocos voam até ti."
-
-[adapt.mutated.signature.ranged.chronos.convergence]
+[adapt.mutated.signature.ranged.chronos.first]
 name = "Disparo repetido"
 description = "Um disparo de arco totalmente puxado volta a ser disparado 1,5 s depois do sítio de onde saiu, pela mesma trajetória, sem gastar uma flecha. A repetição não ativa efeitos de Distância."
 lore1 = "Dano da repetição"
 
-[adapt.mutated.signature.ranged.hunter.convergence]
-name = "Tiro anunciado"
-description = "A criatura natural mais próxima da espécie da tua Bússola do Rastreador brilha para ti muito além do alcance da bússola, e um arco puxado na sua direção fixa-a para que a flecha a persiga."
-lore1 = "Alcance do brilho"
-lore2 = "Alcance de fixação"
-
-[adapt.mutated.override.blocking.unarmed]
-convergence = "Ao bloquear um golpe com o escudo, se acertaste um golpe de mãos vazias nos últimos 4 s: o alvo cambaleia e não consegue bloquear durante 2 s. Além disso, o alvo é repelido e enfraquecido durante 3 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.blocking.unarmed.convergence]
-name = "Guarda de ferro"
-description = "Clica com o botão direito num bloco ou criatura com ambas as mãos vazias mesmo antes de um golpe para o aparar sem escudo: o golpe é anulado, metade volta ao atacante, o atacante cambaleia e o teu próximo golpe de mãos nuas em 3 s atinge com mais força."
-lore1 = "Janela de aparo"
-lore2 = "Dano devolvido"
-lore3 = "Dano do contra-ataque"
-
-[adapt.mutated.override.blocking.ranged]
-convergence = "Ao bloquear um golpe com o escudo, se disparaste um tiro totalmente carregado nos últimos 4 s: o alvo cambaleia e não consegue bloquear durante 2 s. Além disso, uma flecha espectral é disparada contra o alvo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.blocking.stealth]
-convergence = "Ao bloquear um golpe com o escudo, se estiveste agachado sem seres visto nos últimos 4 s: o alvo cambaleia e não consegue bloquear durante 2 s. Além disso, os mobs a menos de 8 blocos perdem-te o rasto durante 3 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.blocking.hunter]
-echo = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos cambaleia e não consegue bloquear durante 2 s."
-
-[adapt.mutated.override.blocking.agility]
-convergence = "Ao bloquear um golpe com o escudo, se terminaste um sprint de 3 s ou mais nos últimos 4 s: o alvo cambaleia e não consegue bloquear durante 2 s. Além disso, avanças 3 blocos na direção para onde olhas. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.blocking.brewing]
-graft = "Ao bloquear um golpe com o escudo, a primeira poção da tua barra de atalhos salpica o alvo e gasta um quarto do frasco."
-convergence = "Ao bloquear um golpe com o escudo, se uma poção que bebeste está ativa: o alvo cambaleia e não consegue bloquear durante 2 s. Além disso, a primeira poção da tua barra de atalhos salpica o alvo e gasta um quarto do frasco. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.blocking.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, o alvo cambaleia e não consegue bloquear durante 2 s."
-
-[adapt.mutated.override.blocking.golemancy]
-echo = "Quando um golem teu termina uma tarefa, o dano do próximo golpe que sofreres nos próximos 10 s é reduzido a metade."
-
-[adapt.mutated.signature.blocking.taming.convergence]
+[adapt.mutated.signature.blocking.taming.first]
 name = "Matilha do escudeiro"
 description = "Os teus próprios animais atrás do teu escudo erguido ou da tua muralha de escudo plantada não sofrem dano de projéteis e curam-se devagar."
 lore1 = "Profundidade da cobertura"
 lore2 = "Cura dos animais por segundo"
 
-[adapt.mutated.override.stealth.ranged]
-convergence = "Ao atingir um alvo que não está a olhar para ti, se disparaste um tiro totalmente carregado nos últimos 4 s: os mobs a menos de 8 blocos perdem-te o rasto durante 3 s. Além disso, uma flecha espectral é disparada contra o alvo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.stealth.blocking]
-convergence = "Ao atingir um alvo que não está a olhar para ti, se bloqueaste um golpe com o escudo nos últimos 4 s: os mobs a menos de 8 blocos perdem-te o rasto durante 3 s. Além disso, o alvo cambaleia e não consegue bloquear durante 2 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.stealth.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, os mobs a menos de 8 blocos perdem-te o rasto durante 3 s."
-
-[adapt.mutated.override.stealth.golemancy]
-echo = "Quando um golem teu termina uma tarefa, os teus passos e os sons de blocos ficam silenciosos e os mobs ignoram-te durante 5 s."
-
-[adapt.mutated.signature.stealth.swords.convergence]
+[adapt.mutated.signature.stealth.swords.first]
 name = "Réplica Sombria"
 description = "Enquanto te agachas e nenhum outro mob te caça, um golpe corpo a corpo que recebes é parcialmente aparado e um passo sombrio grátis leva-te para trás do atacante, onde o teu próximo golpe nele é uma abertura de Marca da Morte. Precisa do passo sombrio pronto e de espaço atrás dele. Tempo de recarga: 15 s."
 lore1 = "Aparado"
 
-[adapt.mutated.signature.stealth.rift.convergence]
+[adapt.mutated.signature.stealth.rift.first]
 name = "Passo do Vazio"
 description = "Pouco depois de um teletransporte rápido, clica com o botão direito de mão vazia numa criatura que não te consegue ver para dares um passo sombrio para trás dela, sem Bolinha de Fumo, com o alcance e o tempo de recarga do teu passo sombrio. Enquanto nenhum mob te caça, os teletransportes do Passo de Fase não deixam partículas nem som."
 lore1 = "Tempo após um teletransporte"
 
-[adapt.mutated.override.hunter.swords]
-graft = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos sangra durante 4 s."
-convergence = "Ao matar um mob natural, se atingiste um inimigo com uma espada nos últimos 4 s: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, o outro inimigo mais próximo a menos de 6 blocos sangra durante 4 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.axes]
-graft = "Ao matar um mob natural, a armadura do outro inimigo mais próximo a menos de 6 blocos é reduzida em 15% durante 6 s."
-convergence = "Ao matar um mob natural, se cortaste madeira ou atingiste algo com um machado nos últimos 4 s: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, a armadura do outro inimigo mais próximo a menos de 6 blocos é reduzida em 15% durante 6 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.unarmed]
-graft = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos é repelido e enfraquecido durante 3 s."
-convergence = "Ao matar um mob natural, se tens as mãos vazias e estás em combate: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, o outro inimigo mais próximo a menos de 6 blocos é repelido e enfraquecido durante 3 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.ranged]
-graft = "Ao matar um mob natural, uma flecha espectral é disparada contra o outro inimigo mais próximo a menos de 6 blocos."
-
-[adapt.mutated.override.hunter.blocking]
-graft = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos cambaleia e não consegue bloquear durante 2 s."
-convergence = "Ao matar um mob natural, se tens o escudo levantado: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, o outro inimigo mais próximo a menos de 6 blocos cambaleia e não consegue bloquear durante 2 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.stealth]
-convergence = "Ao matar um mob natural, se estás agachado e nenhum mob te tem como alvo: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, os mobs a menos de 8 blocos perdem-te o rasto durante 3 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.tragoul]
-graft = "Ao matar um mob natural, drenas 1 coração do outro inimigo mais próximo a menos de 6 blocos."
-convergence = "Ao matar um mob natural, se tens 3 corações ou menos: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, drenas 1 coração do outro inimigo mais próximo a menos de 6 blocos. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.agility]
-convergence = "Ao matar um mob natural, se corres em sprint há 3 s sem parar: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, avanças 3 blocos na direção para onde olhas. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.kinetics]
-graft = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos é lançado ao ar."
-convergence = "Ao matar um mob natural, se estás no ar: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, o outro inimigo mais próximo a menos de 6 blocos é lançado ao ar. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.rift]
-graft = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos é teletransportado 4 blocos para longe de ti."
-convergence = "Ao matar um mob natural, se fizeste um teletransporte nos últimos 5 s: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, o outro inimigo mais próximo a menos de 6 blocos é teletransportado 4 blocos para longe de ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.chronos]
-graft = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos é abrandado durante 2 s."
-convergence = "Ao matar um mob natural, se tens um relógio na mão secundária: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, o outro inimigo mais próximo a menos de 6 blocos é abrandado durante 2 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.pickaxe]
-graft = "Ao matar um mob natural, uma explosão de rocha atordoa o outro inimigo mais próximo a menos de 6 blocos durante 1 s."
-convergence = "Ao matar um mob natural, se mineraste um bloco nos últimos 4 s: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, uma explosão de rocha atordoa o outro inimigo mais próximo a menos de 6 blocos durante 1 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.excavation]
-graft = "Ao matar um mob natural, o chão sob o outro inimigo mais próximo a menos de 6 blocos transforma-se em lama e abranda-o durante 3 s."
-convergence = "Ao matar um mob natural, se escavaste um bloco macio nos últimos 4 s: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, o chão sob o outro inimigo mais próximo a menos de 6 blocos transforma-se em lama e abranda-o durante 3 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.herbalism]
-graft = "Ao matar um mob natural, trepadeiras prendem o outro inimigo mais próximo a menos de 6 blocos durante 2 s."
-convergence = "Ao matar um mob natural, se estás no meio de culturas, erva ou flores: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, trepadeiras prendem o outro inimigo mais próximo a menos de 6 blocos durante 2 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.architect]
-graft = "Ao matar um mob natural, ergue-se um muro temporário com 2 blocos de altura entre ti e o outro inimigo mais próximo a menos de 6 blocos."
-convergence = "Ao matar um mob natural, se colocaste um bloco nos últimos 4 s: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, ergue-se um muro temporário com 2 blocos de altura entre ti e o outro inimigo mais próximo a menos de 6 blocos. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.crafting]
-convergence = "Ao matar um mob natural, se fabricaste algo nos últimos 10 s: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, o teu próximo golpe nos próximos 5 s ignora 20% da armadura do alvo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.enchanting]
-graft = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos brilha e um mob natural morto nos próximos 5 s larga mais metade da XP habitual."
-convergence = "Ao matar um mob natural, se tens 20 ou mais níveis de XP vanilla: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, o outro inimigo mais próximo a menos de 6 blocos brilha e um mob natural morto nos próximos 5 s larga mais metade da XP habitual. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.brewing]
-graft = "Ao matar um mob natural, a poção na tua Bandoleira do alquimista ou na mão secundária salpica o outro inimigo mais próximo a menos de 6 blocos e gasta um quarto do frasco."
-convergence = "Ao matar um mob natural, se uma poção que bebeste está ativa: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, a poção na tua Bandoleira do alquimista ou na mão secundária salpica o outro inimigo mais próximo a menos de 6 blocos e gasta um quarto do frasco. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.discovery]
-graft = "Ao matar um mob natural, os atributos do outro inimigo mais próximo a menos de 6 blocos são revelados e o teu próximo golpe nele causa mais 20%."
-convergence = "Ao matar um mob natural, se estás num chunk onde nunca tinhas entrado: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, os atributos do outro inimigo mais próximo a menos de 6 blocos são revelados e o teu próximo golpe nele causa mais 20%. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.taming]
-graft = "Ao matar um mob natural, o teu animal de estimação mais próximo salta sobre o outro inimigo mais próximo a menos de 6 blocos."
-echo = "Quando o teu animal de estimação acerta um golpe, o alvo fica marcado e sofre mais 15% de dano teu durante 6 s."
-
-[adapt.mutated.override.hunter.golemancy]
-graft = "Ao matar um mob natural, o teu golem mais próximo ataca o outro inimigo mais próximo a menos de 6 blocos."
-echo = "Quando um golem teu termina uma tarefa, os animais e mobs a menos de 16 blocos brilham para ti durante 5 s."
-convergence = "Ao matar um mob natural, se um golem teu está a trabalhar a menos de 16 blocos: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, o teu golem mais próximo ataca o outro inimigo mais próximo a menos de 6 blocos. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.seaborne]
-graft = "Ao matar um mob natural, um jato de água empurra para trás o outro inimigo mais próximo a menos de 6 blocos e apaga o fogo."
-convergence = "Ao matar um mob natural, se estás molhado: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, um jato de água empurra para trás o outro inimigo mais próximo a menos de 6 blocos e apaga o fogo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.hunter.nether]
-graft = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos arde durante 4 s."
-convergence = "Ao matar um mob natural, se estás no Nether ou a arder: o outro inimigo mais próximo a menos de 6 blocos fica marcado e sofre mais 15% de dano teu durante 6 s. Além disso, o outro inimigo mais próximo a menos de 6 blocos arde durante 4 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.hunter.ranged.convergence]
+[adapt.mutated.signature.hunter.ranged.first]
 name = "Tiro anunciado"
 description = "A criatura natural mais próxima da espécie da tua Bússola do Rastreador brilha para ti muito além do alcance da bússola, e um arco puxado na sua direção fixa-a para que a flecha a persiga."
 lore1 = "Alcance do brilho"
 lore2 = "Alcance de fixação"
 
-[adapt.mutated.signature.hunter.taming.convergence]
+[adapt.mutated.signature.hunter.taming.first]
 name = "Caça em matilha"
 description = "Os teus animais seguem sozinhos o teu rasto de sangue ou a espécie da tua Bússola do Rastreador, nunca a mais de 32 blocos de ti, e as suas mordidas nessa presa acumulam e usam a tua escalada de Predador Supremo."
 lore1 = "Alcance da caça"
 lore2 = "Animais por caçada"
 lore3 = "Dano dos animais por acumulação"
 
-[adapt.mutated.override.tragoul.stealth]
-convergence = "Ao perder 2 ou mais corações num só golpe, se estiveste agachado sem seres visto nos últimos 4 s: drenas 1 coração do alvo. Além disso, os mobs a menos de 8 blocos perdem-te o rasto durante 3 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.tragoul.hunter]
-echo = "Ao matar um mob natural, drenas 1 coração do outro inimigo mais próximo a menos de 6 blocos."
-
-[adapt.mutated.override.tragoul.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, drenas 1 coração do alvo."
-
-[adapt.mutated.override.tragoul.golemancy]
-echo = "Quando um golem teu termina uma tarefa, 1 ponto de fome converte-se em meio coração."
-
-[adapt.mutated.signature.tragoul.golemancy.convergence]
-name = "Legião de ossos"
-description = "Entrega um núcleo de golem a um dos teus servos esqueléticos e ele trabalha como golem de osso. A sua vida só passa enquanto está parado; depois desfaz-se e larga o núcleo. Os legionários continuam a contar para o teu limite de servos."
-lore1 = "Legionários"
-lore2 = "Vida em repouso"
-
-[adapt.mutated.signature.agility.ranged.convergence]
-name = "Puxada no ar"
-description = "Puxar um arco no ar abranda a tua queda, uma flecha disparada no ar com pelo menos meia puxada voa como se estivesse totalmente puxada, e o teu primeiro acerto de flecha no ar recarrega as cargas de Corredor dos Céus, uma vez por salto."
-lore1 = "Queda abrandada por salto"
-
-[adapt.mutated.signature.tragoul.unarmed.convergence]
+[adapt.mutated.signature.tragoul.unarmed.first]
 name = "Nós de sangue"
 description = "Cada golpe de mãos nuas de uma sequência num monstro hostil ou jogador cura-te por cada acumulação, com limite por segundo como a Maré Carmesim, e o golpe final do Combo Ininterrupto cura-te metade do seu dano."
 lore1 = "Vida por acumulação"
 lore2 = "Vida máxima por segundo"
 lore3 = "Dano do golpe final curado"
 
-[adapt.mutated.signature.tragoul.nether.convergence]
+[adapt.mutated.signature.tragoul.nether.first]
 name = "Sangue wither"
 description = "Cada morte espalha Wither I pelos hostis à volta do cadáver, e matar um esqueleto wither enche a tua reserva de sangue."
 lore1 = "Raio de propagação"
 lore2 = "Máximo de hostis definhados"
 lore3 = "Sangue de um esqueleto wither"
 
-[adapt.mutated.override.agility.ranged]
-convergence = "Ao dar um salto em sprint, se disparaste um tiro totalmente carregado nos últimos 4 s: avanças 3 blocos na direção para onde olhas se houver um inimigo a menos de 6 blocos; caso contrário, ganhas velocidade II durante 4 s. Além disso, uma flecha espectral é disparada contra o alvo se houver um inimigo a menos de 6 blocos; caso contrário, os itens largados a menos de 8 blocos voam até ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.agility.blocking]
-convergence = "Ao dar um salto em sprint, se bloqueaste um golpe com o escudo nos últimos 4 s: avanças 3 blocos na direção para onde olhas se houver um inimigo a menos de 6 blocos; caso contrário, ganhas velocidade II durante 4 s. Além disso, o alvo cambaleia e não consegue bloquear durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, o dano do próximo golpe que sofreres nos próximos 10 s é reduzido a metade. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.agility.stealth]
-convergence = "Ao dar um salto em sprint, se estiveste agachado sem seres visto nos últimos 4 s: avanças 3 blocos na direção para onde olhas se houver um inimigo a menos de 6 blocos; caso contrário, ganhas velocidade II durante 4 s. Além disso, os mobs a menos de 8 blocos perdem-te o rasto durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, os teus passos e os sons de blocos ficam silenciosos e os mobs ignoram-te durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.agility.excavation]
-graft = "Ao dar um salto em sprint, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-convergence = "Ao dar um salto em sprint, se escavaste um bloco macio nos últimos 4 s: avanças 3 blocos na direção para onde olhas se houver um inimigo a menos de 6 blocos; caso contrário, ganhas velocidade II durante 4 s. Além disso, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.agility.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, avanças 3 blocos na direção para onde olhas."
-
-[adapt.mutated.override.agility.golemancy]
-graft = "Ao dar um salto em sprint, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-echo = "Quando um golem teu termina uma tarefa, ganhas velocidade II durante 4 s."
-convergence = "Ao dar um salto em sprint, se um golem teu está a trabalhar a menos de 16 blocos: avanças 3 blocos na direção para onde olhas se houver um inimigo a menos de 6 blocos; caso contrário, ganhas velocidade II durante 4 s. Além disso, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.agility.kinetics.convergence]
+[adapt.mutated.signature.kinetics.agility.first]
 name = "Banco de impulso"
 description = "A velocidade de corrida que levas para um mergulho com a maça fica guardada: a onda de choque do Cometa cresce com ela, até 50% mais forte, e aterras mantendo essa velocidade."
 lore1 = "Bónus máximo da onda"
 lore2 = "Velocidade mantida ao aterrar"
 
-[adapt.mutated.override.kinetics.hunter]
-echo = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos é lançado ao ar."
-
-[adapt.mutated.override.kinetics.excavation]
-graft = "Ao aterrar de uma queda de 4 ou mais blocos, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-convergence = "Ao aterrar de uma queda de 4 ou mais blocos, se escavaste um bloco macio nos últimos 4 s: o alvo é lançado ao ar se houver um inimigo a menos de 6 blocos; caso contrário, o teu próximo salto nos próximos 5 s atinge 3 blocos de altura. Além disso, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.kinetics.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, o alvo é lançado ao ar."
-
-[adapt.mutated.override.kinetics.golemancy]
-graft = "Ao aterrar de uma queda de 4 ou mais blocos, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-echo = "Quando um golem teu termina uma tarefa, o teu próximo salto nos próximos 5 s atinge 3 blocos de altura."
-convergence = "Ao aterrar de uma queda de 4 ou mais blocos, se um golem teu está a trabalhar a menos de 16 blocos: o alvo é lançado ao ar se houver um inimigo a menos de 6 blocos; caso contrário, o teu próximo salto nos próximos 5 s atinge 3 blocos de altura. Além disso, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.kinetics.agility.convergence]
-name = "Banco de impulso"
-description = "A velocidade de corrida que levas para um mergulho com a maça fica guardada: a onda de choque do Cometa cresce com ela, até 50% mais forte, e aterras mantendo essa velocidade."
-lore1 = "Bónus máximo da onda"
-lore2 = "Velocidade mantida ao aterrar"
-
-[adapt.mutated.override.rift.hunter]
-echo = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos é teletransportado 4 blocos para longe de ti."
-
-[adapt.mutated.override.rift.excavation]
-graft = "Ao teletransportar-te com uma pérola, com o Piscar ou com uma fruta do coro, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-convergence = "Ao teletransportar-te com uma pérola, com o Piscar ou com uma fruta do coro, se escavaste um bloco macio nos últimos 4 s: o alvo é teletransportado 4 blocos para longe de ti se houver um inimigo a menos de 6 blocos; caso contrário, os itens largados a menos de 6 blocos vão para o teu baú do ender. Além disso, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.rift.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, o alvo é teletransportado 4 blocos para longe de ti."
-
-[adapt.mutated.override.rift.golemancy]
-graft = "Ao teletransportar-te com uma pérola, com o Piscar ou com uma fruta do coro, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-echo = "Quando um golem teu termina uma tarefa, os itens largados a menos de 6 blocos vão para o teu baú do ender."
-convergence = "Ao teletransportar-te com uma pérola, com o Piscar ou com uma fruta do coro, se um golem teu está a trabalhar a menos de 16 blocos: o alvo é teletransportado 4 blocos para longe de ti se houver um inimigo a menos de 6 blocos; caso contrário, os itens largados a menos de 6 blocos vão para o teu baú do ender. Além disso, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.rift.chronos.convergence]
-name = "Recuar o salto"
-description = "Até 3 a 5 s depois de uma pérola, fruta de coro ou salto, agacha-te e troca de mãos com um relógio para voltar ao sítio de onde partiste, com pelo menos a vida que lá tinhas. Nunca para um sítio onde não possas entrar."
-lore1 = "Tempo para voltar"
-
-[adapt.mutated.signature.rift.stealth.convergence]
-name = "Passo do Vazio"
-description = "Pouco depois de um teletransporte rápido, clica com o botão direito de mão vazia numa criatura que não te consegue ver para dares um passo sombrio para trás dela, sem Bolinha de Fumo, com o alcance e o tempo de recarga do teu passo sombrio. Enquanto nenhum mob te caça, os teletransportes do Passo de Fase não deixam partículas nem som."
-lore1 = "Tempo após um teletransporte"
-
-[adapt.mutated.signature.rift.herbalism.convergence]
+[adapt.mutated.signature.rift.herbalism.first]
 name = "Pomar de Coro"
 description = "Cada colheita madura que fazes faz crescer um passo as flores de coro próximas, como crescimento forçado. A fruta de coro leva-te ao ponto para onde olhas em vez de a um aleatório."
 lore1 = "Alcance do coro"
 lore2 = "Flores por colheita"
 
-[adapt.mutated.signature.rift.discovery.convergence]
+[adapt.mutated.signature.rift.discovery.first]
 name = "Pedras de Passagem"
 description = "Torna uma estrutura do teu atlas numa pedra de passagem: uma âncora da fenda sem bloco, que conta para o limite de âncoras e para a qual viajas a partir do menu de âncoras como para qualquer outra, pela sua pérola de ender e canalização."
 lore1 = "Pedras de passagem"
 
-[adapt.mutated.signature.chronos.swords.convergence]
+[adapt.mutated.signature.chronos.swords.first]
 name = "Golpe eco"
 description = "Cada terceiro golpe de espada volta a atingir 1 s depois como uma imagem residual, que não pode ser crítica nem ativar outros efeitos."
 lore1 = "Dano do eco"
 lore2 = "Golpes de espada por eco"
 
-[adapt.mutated.override.chronos.axes]
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se cortaste madeira ou atingiste algo com um machado nos últimos 4 s: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, a armadura do alvo é reduzida em 15% durante 6 s se houver um inimigo a menos de 6 blocos; caso contrário, a próxima árvore que derrubares larga troncos descascados ou tábuas e replanta-se sozinha. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.chronos.unarmed]
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se acertaste um golpe de mãos vazias nos últimos 4 s: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, o alvo é repelido e enfraquecido durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, ficar agachado e parado durante 3 s nos próximos 30 s dá corações de absorção. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.chronos.ranged.convergence]
-name = "Disparo repetido"
-description = "Um disparo de arco totalmente puxado volta a ser disparado 1,5 s depois do sítio de onde saiu, pela mesma trajetória, sem gastar uma flecha. A repetição não ativa efeitos de Distância."
-lore1 = "Dano da repetição"
-
-[adapt.mutated.override.chronos.blocking]
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se bloqueaste um golpe com o escudo nos últimos 4 s: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, o alvo cambaleia e não consegue bloquear durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, o dano do próximo golpe que sofreres nos próximos 10 s é reduzido a metade. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.chronos.stealth]
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se estás agachado e nenhum mob te tem como alvo: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, os mobs a menos de 8 blocos perdem-te o rasto durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, os teus passos e os sons de blocos ficam silenciosos e os mobs ignoram-te durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.chronos.hunter]
-echo = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos é abrandado durante 2 s."
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se tens menos de metade da vida: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, o alvo fica marcado e sofre mais 15% de dano teu durante 6 s se houver um inimigo a menos de 6 blocos; caso contrário, os animais e mobs a menos de 16 blocos brilham para ti durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.chronos.tragoul]
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se tens 3 corações ou menos: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, drenas 1 coração do alvo se houver um inimigo a menos de 6 blocos; caso contrário, 1 ponto de fome converte-se em meio coração. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.chronos.agility]
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se terminaste um sprint de 3 s ou mais nos últimos 4 s: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, avanças 3 blocos na direção para onde olhas se houver um inimigo a menos de 6 blocos; caso contrário, ganhas velocidade II durante 4 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.chronos.kinetics]
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se estás no ar: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, o alvo é lançado ao ar se houver um inimigo a menos de 6 blocos; caso contrário, o teu próximo salto nos próximos 5 s atinge 3 blocos de altura. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.chronos.rift.convergence]
+[adapt.mutated.signature.chronos.rift.first]
 name = "Recuar o salto"
 description = "Até 3 a 5 s depois de uma pérola, fruta de coro ou salto, agacha-te e troca de mãos com um relógio para voltar ao sítio de onde partiste, com pelo menos a vida que lá tinhas. Nunca para um sítio onde não possas entrar."
 lore1 = "Tempo para voltar"
 
-[adapt.mutated.override.chronos.pickaxe]
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se mineraste um bloco nos últimos 4 s: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, uma explosão de rocha atordoa o alvo durante 1 s se houver um inimigo a menos de 6 blocos; caso contrário, os minérios a menos de 6 blocos brilham para ti durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.chronos.excavation]
-graft = "Ao agachar e trocar de mãos com um relógio contigo, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se escavaste um bloco macio nos últimos 4 s: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.chronos.herbalism.convergence]
+[adapt.mutated.signature.chronos.herbalism.first]
 name = "Volta da estação"
 description = "Uma vez por dia de jogo, agacha-te e troca de mãos com um relógio para fazer crescer um estágio cada cultura à tua volta. O crescimento conta como farinha de osso."
 lore1 = "Raio do campo"
 
-[adapt.mutated.signature.chronos.architect.convergence]
+[adapt.mutated.signature.chronos.architect.first]
 name = "Desfazer longo"
 description = "Agacha-te e troca de mãos com um relógio para desfazer o teu último preenchimento a giz, carimbo, face de varinha ou substituição, dez vezes mais para trás do que a Mão Demolidora alcança. Cada bloco ainda de pé devolve o que custou. Durante 10 minutos, a restauração do Senhor do Tempo perto do local repõe a construção, paga de novo."
 lore1 = "Alcance do desfazer"
 
-[adapt.mutated.override.chronos.crafting]
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se fabricaste algo nos últimos 10 s: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, o teu próximo golpe nos próximos 5 s ignora 20% da armadura do alvo se houver um inimigo a menos de 6 blocos; caso contrário, a ferramenta na tua mão ganha Eficiência +1 durante 20 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.chronos.enchanting]
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se tens 20 ou mais níveis de XP vanilla: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, o alvo brilha e um mob natural morto nos próximos 5 s larga mais metade da XP habitual se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco que partires conta com Fortuna um nível acima. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.chronos.brewing.convergence]
+[adapt.mutated.signature.chronos.brewing.first]
 name = "Poções em pausa"
 description = "Agacha-te e troca de mãos com um relógio para pausar os teus efeitos de poção benéficos. Voltam com o tempo que lhes restava quando trocares de novo ou a pausa acabar."
 lore1 = "Pausa mais longa"
 
-[adapt.mutated.override.chronos.discovery]
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se estás num chunk onde nunca tinhas entrado: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, os atributos do alvo são revelados e o teu próximo golpe nele causa mais 20% se houver um inimigo a menos de 6 blocos; caso contrário, o baú, gerador ou estrutura mais próximo a menos de 24 blocos emite um sinal para ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.chronos.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, o alvo é abrandado durante 2 s."
-
-[adapt.mutated.signature.chronos.taming.convergence]
+[adapt.mutated.signature.chronos.taming.first]
 name = "Companheiro rebobinado"
 description = "Um animal de estimação que ia morrer rebobina antes 4 s, de volta ao sítio onde estava com a vida que tinha. Cada animal rebobina no máximo uma vez a cada 5 a 10 minutos."
 lore1 = "Rebobinar"
 lore2 = "Espera por animal"
 
-[adapt.mutated.override.chronos.golemancy]
-graft = "Ao agachar e trocar de mãos com um relógio contigo, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-echo = "Quando um golem teu termina uma tarefa, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s."
-
-[adapt.mutated.signature.chronos.golemancy.convergence]
+[adapt.mutated.signature.chronos.golemancy.first]
 name = "Sobrerrelógio"
 description = "Agacha-te e troca de mãos com um relógio perto dos teus golens para os pôr a trabalhar ao triplo da velocidade, a troco de 60 s de tempo guardado numa garrafa crono."
 lore1 = "Velocidade dos golens"
 lore2 = "Duração"
 lore3 = "Tempo da garrafa"
 
-[adapt.mutated.override.chronos.seaborne]
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se estás molhado: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.chronos.nether]
-convergence = "Ao agachar e trocar de mãos com um relógio contigo, se estás no Nether ou a arder: o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Além disso, o alvo arde durante 4 s se houver um inimigo a menos de 6 blocos; caso contrário, os próximos 3 blocos que partires são fundidos. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.pickaxe.unarmed]
-convergence = "Ao minerar um minério, se acertaste um golpe de mãos vazias nos últimos 4 s: os minérios a menos de 6 blocos brilham para ti durante 5 s. Além disso, ficar agachado e parado durante 3 s nos próximos 30 s dá corações de absorção. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.pickaxe.ranged]
-convergence = "Ao minerar um minério, se disparaste um tiro totalmente carregado nos últimos 4 s: os minérios a menos de 6 blocos brilham para ti durante 5 s. Além disso, os itens largados a menos de 8 blocos voam até ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.pickaxe.blocking]
-convergence = "Ao minerar um minério, se bloqueaste um golpe com o escudo nos últimos 4 s: os minérios a menos de 6 blocos brilham para ti durante 5 s. Além disso, o dano do próximo golpe que sofreres nos próximos 10 s é reduzido a metade. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.pickaxe.hunter]
-echo = "Ao matar um mob natural, uma explosão de rocha atordoa o outro inimigo mais próximo a menos de 6 blocos durante 1 s."
-
-[adapt.mutated.override.pickaxe.agility]
-convergence = "Ao minerar um minério, se terminaste um sprint de 3 s ou mais nos últimos 4 s: os minérios a menos de 6 blocos brilham para ti durante 5 s. Além disso, ganhas velocidade II durante 4 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.pickaxe.excavation]
-graft = "Ao minerar um minério, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-
-[adapt.mutated.override.pickaxe.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, uma explosão de rocha atordoa o alvo durante 1 s."
-
-[adapt.mutated.override.pickaxe.golemancy]
-echo = "Quando um golem teu termina uma tarefa, os minérios a menos de 6 blocos brilham para ti durante 5 s."
-
-[adapt.mutated.signature.pickaxe.excavation.convergence]
-name = "Frente mista"
-description = "Depois de o Abala-Terra perfurar ou o Modelador de Terreno escavar, o resto da frente de 3 por 3, pedra e terra mole por igual, parte-se com a ferramenta certa da tua barra rápida; cada nível chega uma frente mais fundo."
-lore1 = "Profundidade da frente"
-lore2 = "Blocos extra por golpe"
-
-[adapt.mutated.signature.pickaxe.architect.convergence]
+[adapt.mutated.signature.pickaxe.architect.first]
 name = "Construtor de túneis"
 description = "Enquanto o Abala-Terra perfura um túnel nivelado, a pedra à volta torna-se o bloco da tua mão secundária, primeiro o chão, depois as paredes e depois o teto, com uma tocha do teu inventário a cada 8 blocos."
 lore1 = "Blocos revestidos por perfuração"
 lore2 = "Blocos entre tochas"
 
-[adapt.mutated.override.excavation.ranged]
-convergence = "Ao escavar 8 blocos macios em 5 s, se disparaste um tiro totalmente carregado nos últimos 4 s: a área de 3 por 3 de blocos macios à volta da tua última escavação parte-se e larga os itens. Além disso, os itens largados a menos de 8 blocos voam até ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.excavation.blocking]
-convergence = "Ao escavar 8 blocos macios em 5 s, se bloqueaste um golpe com o escudo nos últimos 4 s: a área de 3 por 3 de blocos macios à volta da tua última escavação parte-se e larga os itens. Além disso, o dano do próximo golpe que sofreres nos próximos 10 s é reduzido a metade. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.excavation.hunter]
-echo = "Ao matar um mob natural, o chão sob o outro inimigo mais próximo a menos de 6 blocos transforma-se em lama e abranda-o durante 3 s."
-
-[adapt.mutated.override.excavation.agility]
-echo = "Ao dar um salto em sprint, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-convergence = "Ao escavar 8 blocos macios em 5 s, se terminaste um sprint de 3 s ou mais nos últimos 4 s: a área de 3 por 3 de blocos macios à volta da tua última escavação parte-se e larga os itens. Além disso, ganhas velocidade II durante 4 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.excavation.kinetics]
-echo = "Ao aterrar de uma queda de 4 ou mais blocos, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-convergence = "Ao escavar 8 blocos macios em 5 s, se aterraste de um salto ou de uma queda nos últimos 4 s: a área de 3 por 3 de blocos macios à volta da tua última escavação parte-se e larga os itens. Além disso, o teu próximo salto nos próximos 5 s atinge 3 blocos de altura. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.excavation.rift]
-echo = "Ao teletransportar-te com uma pérola, com o Piscar ou com uma fruta do coro, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-
-[adapt.mutated.override.excavation.chronos]
-echo = "Ao agachar e trocar de mãos com um relógio contigo, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-
-[adapt.mutated.override.excavation.pickaxe]
-echo = "Ao minerar um minério, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-
-[adapt.mutated.override.excavation.herbalism]
-echo = "Ao colher uma cultura madura, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-
-[adapt.mutated.override.excavation.architect]
-echo = "Ao colocar 8 blocos em 5 s, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-
-[adapt.mutated.override.excavation.crafting]
-echo = "Ao fabricar uma ferramenta, uma arma ou uma peça de armadura, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-
-[adapt.mutated.override.excavation.enchanting]
-echo = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-
-[adapt.mutated.override.excavation.brewing]
-echo = "Ao beber ou atirar uma poção, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-
-[adapt.mutated.override.excavation.discovery]
-echo = "Ao descobrir algo novo, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-
-[adapt.mutated.override.excavation.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s."
-
-[adapt.mutated.override.excavation.golemancy]
-echo = "Quando um golem teu termina uma tarefa, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-
-[adapt.mutated.override.excavation.seaborne]
-echo = "Ao mergulhar na água ou ser atingido enquanto estás molhado, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-
-[adapt.mutated.override.excavation.nether]
-echo = "Ao sofrer dano de fogo, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-
-[adapt.mutated.signature.excavation.pickaxe.convergence]
+[adapt.mutated.signature.excavation.pickaxe.first]
 name = "Frente mista"
 description = "Depois de o Abala-Terra perfurar ou o Modelador de Terreno escavar, o resto da frente de 3 por 3, pedra e terra mole por igual, parte-se com a ferramenta certa da tua barra rápida; cada nível chega uma frente mais fundo."
 lore1 = "Profundidade da frente"
 lore2 = "Blocos extra por golpe"
 
-[adapt.mutated.signature.excavation.architect.convergence]
+[adapt.mutated.signature.excavation.architect.first]
 name = "Betonagem de fundações"
 description = "Clica com o botão esquerdo com as Estacas de Nivelamento para escavar a linha ou o círculo da tua guia de giz e enchê-lo com o bloco da mão secundária como fundação, um bloco mais fundo por nível."
 lore1 = "Profundidade da fundação"
 lore2 = "Blocos por betonagem"
 
-[adapt.mutated.override.herbalism.swords]
-graft = "Ao colher uma cultura madura, a erva, as folhas e as culturas maduras num arco de 3 blocos são cortadas e recolhidas."
-convergence = "Ao colher uma cultura madura, se atingiste um inimigo com uma espada nos últimos 4 s: as culturas e os rebentos a menos de 4 blocos crescem uma fase. Além disso, a erva, as folhas e as culturas maduras num arco de 3 blocos são cortadas e recolhidas. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.herbalism.unarmed]
-barter = "{gesture} para gastar 1 ponto de fome: as culturas e os rebentos a menos de 4 blocos crescem uma fase."
-
-[adapt.mutated.override.herbalism.ranged]
-convergence = "Ao colher uma cultura madura, se disparaste um tiro totalmente carregado nos últimos 4 s: as culturas e os rebentos a menos de 4 blocos crescem uma fase. Além disso, os itens largados a menos de 8 blocos voam até ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.herbalism.blocking]
-convergence = "Ao colher uma cultura madura, se bloqueaste um golpe com o escudo nos últimos 4 s: as culturas e os rebentos a menos de 4 blocos crescem uma fase. Além disso, o dano do próximo golpe que sofreres nos próximos 10 s é reduzido a metade. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.herbalism.hunter]
-echo = "Ao matar um mob natural, trepadeiras prendem o outro inimigo mais próximo a menos de 6 blocos durante 2 s."
-barter = "{gesture} para gastar 2 pontos de fome: as culturas e os rebentos a menos de 4 blocos crescem uma fase."
-
-[adapt.mutated.override.herbalism.excavation]
-graft = "Ao colher uma cultura madura, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-convergence = "Ao colher uma cultura madura, se escavaste um bloco macio nos últimos 4 s: as culturas e os rebentos a menos de 4 blocos crescem uma fase. Além disso, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.herbalism.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, trepadeiras prendem o alvo durante 2 s."
-
-[adapt.mutated.override.herbalism.golemancy]
-echo = "Quando um golem teu termina uma tarefa, as culturas e os rebentos a menos de 4 blocos crescem uma fase."
-
-[adapt.mutated.signature.herbalism.chronos.convergence]
-name = "Volta da estação"
-description = "Uma vez por dia de jogo, agacha-te e troca de mãos com um relógio para fazer crescer um estágio cada cultura à tua volta. O crescimento conta como farinha de osso."
-lore1 = "Raio do campo"
-
-[adapt.mutated.signature.herbalism.axes.convergence]
-name = "Guarda-florestal"
-description = "Cada árvore natural abatida pela Queda de Madeira replanta-se com um rebento que transportes, e os rebentos à volta crescem uma fase."
-lore1 = "Rebentos crescidos por árvore"
-lore2 = "Raio de procura de rebentos"
-
-[adapt.mutated.signature.herbalism.taming.convergence]
+[adapt.mutated.signature.herbalism.taming.first]
 name = "Campo do pastor"
 description = "Colher uma cultura que cresceu sozinha alimenta os teus animais e os animais que alimentaste dentro do alcance de Crescimento Selvagem, cada um com um produto da tua própria colheita: curam-se e pastam no lugar sem pisar o campo, e nunca se reproduzem por isso."
 lore1 = "Animais alimentados por colheita"
 lore2 = "Cura por alimentação"
 lore3 = "Tempo de pastagem"
 
-[adapt.mutated.signature.herbalism.seaborne.convergence]
-name = "Jardim de algas"
-description = "Enquanto nadas, as algas, os pepinos-do-mar e os leques de coral à tua volta crescem como as culturas com Crescimento Selvagem, e os teus Santuários das marés por perto contam como campos. Uma enxada em algas ou pepinos-do-mar colhe o fundo do mar à volta, deixando cada raiz voltar a crescer."
-lore1 = "Raio de crescimento"
-lore2 = "Pontos tentados por segundo"
-lore3 = "Raio de colheita"
-
-[adapt.mutated.signature.herbalism.rift.convergence]
+[adapt.mutated.signature.herbalism.rift.first]
 name = "Colheita da Fenda"
 description = "Os produtos de cada varrimento da Lua da Colheita vão para os contentores junto à âncora da fenda escolhida, ou para o teu baú de ender sem âncora; as sementes ficam contigo. Agacha-te e clica com o botão direito com uma enxada numa das tuas âncoras para a escolher."
 lore1 = "Pilhas por varrimento"
 
-[adapt.mutated.override.architect.unarmed]
-convergence = "Ao colocar 8 blocos em 5 s, se acertaste um golpe de mãos vazias nos últimos 4 s: durante 5 s, as tuas colocações chegam 3 blocos mais longe e encaixam no teu guia de giz. Além disso, ficar agachado e parado durante 3 s nos próximos 30 s dá corações de absorção. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.architect.ranged]
-convergence = "Ao colocar 8 blocos em 5 s, se disparaste um tiro totalmente carregado nos últimos 4 s: durante 5 s, as tuas colocações chegam 3 blocos mais longe e encaixam no teu guia de giz. Além disso, os itens largados a menos de 8 blocos voam até ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.architect.blocking]
-convergence = "Ao colocar 8 blocos em 5 s, se bloqueaste um golpe com o escudo nos últimos 4 s: durante 5 s, as tuas colocações chegam 3 blocos mais longe e encaixam no teu guia de giz. Além disso, o dano do próximo golpe que sofreres nos próximos 10 s é reduzido a metade. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.architect.hunter]
-echo = "Ao matar um mob natural, ergue-se um muro temporário com 2 blocos de altura entre ti e o outro inimigo mais próximo a menos de 6 blocos."
-
-[adapt.mutated.override.architect.excavation]
-graft = "Ao colocar 8 blocos em 5 s, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-
-[adapt.mutated.override.architect.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, ergue-se um muro temporário com 2 blocos de altura entre ti e o alvo."
-
-[adapt.mutated.override.architect.golemancy]
-graft = "Ao colocar 8 blocos em 5 s, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-echo = "Quando um golem teu termina uma tarefa, durante 5 s, as tuas colocações chegam 3 blocos mais longe e encaixam no teu guia de giz."
-
-[adapt.mutated.signature.architect.axes.convergence]
-name = "Estrutura de madeira"
-description = "Os troncos abatidos pela Queda de Madeira caem descascados; a partir do nível 2, a tua escolha de troncos abatidos corta-os antes em 4 tábuas cada."
-lore1 = "Troncos trabalhados por árvore"
-lore2 = "Tábuas por tronco"
-
-[adapt.mutated.signature.architect.pickaxe.convergence]
-name = "Construtor de túneis"
-description = "Enquanto o Abala-Terra perfura um túnel nivelado, a pedra à volta torna-se o bloco da tua mão secundária, primeiro o chão, depois as paredes e depois o teto, com uma tocha do teu inventário a cada 8 blocos."
-lore1 = "Blocos revestidos por perfuração"
-lore2 = "Blocos entre tochas"
-
-[adapt.mutated.signature.architect.excavation.convergence]
-name = "Betonagem de fundações"
-description = "Clica com o botão esquerdo com as Estacas de Nivelamento para escavar a linha ou o círculo da tua guia de giz e enchê-lo com o bloco da mão secundária como fundação, um bloco mais fundo por nível."
-lore1 = "Profundidade da fundação"
-lore2 = "Blocos por betonagem"
-
-[adapt.mutated.signature.architect.crafting.convergence]
+[adapt.mutated.signature.architect.crafting.first]
 name = "Corte em andamento"
 description = "Quando um preenchimento a giz ou uma construção com molde fica sem escadas, lajes, muros ou outras formas, são cortadas mais a partir dos blocos base que transportas, com o rendimento do cortador de pedra ou da bancada."
 lore1 = "Peças cortadas por construção"
 lore2 = "Blocos base de contentores transportados"
 
-[adapt.mutated.signature.architect.golemancy.convergence]
-name = "Golem construtor"
-description = "Pré-visualiza uma estampa do molde e depois clica com o botão direito num dos teus golens com o molde: ele constrói a estampa a partir do teu nó de depósito mais próximo enquanto ficares a menos de 32 blocos."
-lore1 = "Blocos por encomenda"
-lore2 = "Blocos por segundo"
-
-[adapt.mutated.signature.architect.chronos.convergence]
-name = "Desfazer longo"
-description = "Agacha-te e troca de mãos com um relógio para desfazer o teu último preenchimento a giz, carimbo, face de varinha ou substituição, dez vezes mais para trás do que a Mão Demolidora alcança. Cada bloco ainda de pé devolve o que custou. Durante 10 minutos, a restauração do Senhor do Tempo perto do local repõe a construção, paga de novo."
-lore1 = "Alcance do desfazer"
-
-[adapt.mutated.override.crafting.swords]
-barter = "{gesture} para gastar 5 de durabilidade da tua espada: cada peça de armadura que usas recupera 6 de durabilidade."
-
-[adapt.mutated.override.crafting.axes]
-barter = "{gesture} para gastar 5 de durabilidade do teu machado: cada peça de armadura que usas recupera 6 de durabilidade."
-
-[adapt.mutated.override.crafting.ranged]
-convergence = "Ao fabricar uma ferramenta, uma arma ou uma peça de armadura, se disparaste um tiro totalmente carregado nos últimos 4 s: a ferramenta na tua mão ganha Eficiência +1 durante 20 s. Além disso, os itens largados a menos de 8 blocos voam até ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.crafting.blocking]
-convergence = "Ao fabricar uma ferramenta, uma arma ou uma peça de armadura, se bloqueaste um golpe com o escudo nos últimos 4 s: a ferramenta na tua mão ganha Eficiência +1 durante 20 s. Além disso, o dano do próximo golpe que sofreres nos próximos 10 s é reduzido a metade. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.crafting.agility]
-convergence = "Ao fabricar uma ferramenta, uma arma ou uma peça de armadura, se terminaste um sprint de 3 s ou mais nos últimos 4 s: a ferramenta na tua mão ganha Eficiência +1 durante 20 s. Além disso, ganhas velocidade II durante 4 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.crafting.kinetics]
-convergence = "Ao fabricar uma ferramenta, uma arma ou uma peça de armadura, se aterraste de um salto ou de uma queda nos últimos 4 s: a ferramenta na tua mão ganha Eficiência +1 durante 20 s. Além disso, o teu próximo salto nos próximos 5 s atinge 3 blocos de altura. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.crafting.pickaxe]
-barter = "{gesture} para gastar 5 de durabilidade da tua picareta: cada peça de armadura que usas recupera 6 de durabilidade."
-
-[adapt.mutated.override.crafting.excavation]
-graft = "Ao fabricar uma ferramenta, uma arma ou uma peça de armadura, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-convergence = "Ao fabricar uma ferramenta, uma arma ou uma peça de armadura, se escavaste um bloco macio nos últimos 4 s: a ferramenta na tua mão ganha Eficiência +1 durante 20 s. Além disso, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.crafting.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, o teu próximo golpe nos próximos 5 s ignora 20% da armadura do alvo."
-
-[adapt.mutated.override.crafting.golemancy]
-graft = "Ao fabricar uma ferramenta, uma arma ou uma peça de armadura, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-echo = "Quando um golem teu termina uma tarefa, a ferramenta na tua mão ganha Eficiência +1 durante 20 s."
-convergence = "Ao fabricar uma ferramenta, uma arma ou uma peça de armadura, se um golem teu está a trabalhar a menos de 16 blocos: a ferramenta na tua mão ganha Eficiência +1 durante 20 s. Além disso, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.crafting.architect.convergence]
+[adapt.mutated.signature.crafting.architect.first]
 name = "Caixa pré-fabricada"
 description = "Um Molde do pedreiro e um baú criam uma caixa com todos os blocos de que a cópia precisa. Clica com o botão direito num local para ver a construção, com o esquerdo para a rodar e com o direito outra vez para a desdobrar ali."
 lore1 = "Blocos por caixa"
 lore2 = "Blocos desdobrados por tick"
 
-[adapt.mutated.signature.crafting.enchanting.convergence]
+[adapt.mutated.signature.enchanting.crafting.first]
 name = "Reforja Rúnica"
 description = "Com um livro rúnico na mão principal e equipamento de obra-prima na secundária, clica com o botão direito para gravar o seu bónus de obra-prima no livro; clica com o livro cheio e equipamento sem bónus para o pôr lá. Um bónus por item."
 lore1 = "Bónus mantido"
 lore2 = "Gume a partir do nível"
 
-[adapt.mutated.override.enchanting.swords]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se atingiste um inimigo com uma espada nos últimos 4 s: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, a erva, as folhas e as culturas num arco de 3 blocos são cortadas e recolhidas. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.axes]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se cortaste madeira ou atingiste algo com um machado nos últimos 4 s: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, a próxima árvore que derrubares larga troncos descascados ou tábuas e replanta-se sozinha. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.unarmed]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se tens as mãos vazias e estás em combate: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, ficar agachado e parado durante 3 s nos próximos 30 s dá corações de absorção. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.ranged]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se tens o arco totalmente puxado: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, os itens largados a menos de 8 blocos voam até ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.blocking]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se tens o escudo levantado: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, o dano do próximo golpe que sofreres nos próximos 10 s é reduzido a metade. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.stealth]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se estás agachado e nenhum mob te tem como alvo: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, os teus passos e os sons de blocos ficam silenciosos e os mobs ignoram-te durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.hunter]
-echo = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos brilha e um mob natural morto nos próximos 5 s larga mais metade da XP habitual."
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se tens menos de metade da vida: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, os animais e mobs a menos de 16 blocos brilham para ti durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.tragoul]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se tens 3 corações ou menos: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, 1 ponto de fome converte-se em meio coração. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.agility]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se corres em sprint há 3 s sem parar: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, ganhas velocidade II durante 4 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.kinetics]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se estás no ar: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, o teu próximo salto nos próximos 5 s atinge 3 blocos de altura. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.rift]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se fizeste um teletransporte nos últimos 5 s: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, os itens largados a menos de 6 blocos vão para o teu baú do ender. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.chronos]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se tens um relógio na mão secundária: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.pickaxe]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se mineraste um bloco nos últimos 4 s: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, os minérios a menos de 6 blocos brilham para ti durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.excavation]
-graft = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se escavaste um bloco macio nos últimos 4 s: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.herbalism]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se estás no meio de culturas, erva ou flores: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, as culturas e os rebentos a menos de 4 blocos crescem uma fase. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.architect]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se colocaste um bloco nos últimos 4 s: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, durante 5 s, as tuas colocações chegam 3 blocos mais longe e encaixam no teu guia de giz. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.enchanting.crafting.convergence]
-name = "Reforja Rúnica"
-description = "Com um livro rúnico na mão principal e equipamento de obra-prima na secundária, clica com o botão direito para gravar o seu bónus de obra-prima no livro; clica com o livro cheio e equipamento sem bónus para o pôr lá. Um bónus por item."
-lore1 = "Bónus mantido"
-lore2 = "Gume a partir do nível"
-
-[adapt.mutated.override.enchanting.brewing]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se uma poção que bebeste está ativa: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, a poção na tua Bandoleira do alquimista ou na mão secundária aplica-se a ti com metade da duração e gasta um quarto do frasco. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.enchanting.discovery.convergence]
-name = "Guardião do Saber"
-description = "Na primeira vez que o saque de um baú de estrutura é gerado ao abri-lo, os encantamentos de um livro encantado desse saque sobem um nível cada, nunca acima do máximo vanilla."
-lore1 = "Encantamentos subidos"
-
-[adapt.mutated.override.enchanting.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, o alvo brilha e um mob natural morto nos próximos 5 s larga mais metade da XP habitual."
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se um animal de estimação teu está a combater: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, os animais de estimação a menos de 8 blocos curam 1 coração e acompanham o teu ritmo durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.golemancy]
-graft = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-echo = "Quando um golem teu termina uma tarefa, o próximo bloco que partires conta com Fortuna um nível acima."
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se um golem teu está a trabalhar a menos de 16 blocos: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.seaborne]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se estás molhado: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.enchanting.nether]
-convergence = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, se estás no Nether ou a arder: o próximo bloco que partires conta com Fortuna um nível acima. Além disso, os próximos 3 blocos que partires são fundidos. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.brewing.unarmed]
-convergence = "Ao beber ou atirar uma poção, se acertaste um golpe de mãos vazias nos últimos 4 s: a poção na tua Bandoleira do alquimista ou na mão secundária aplica-se a ti com metade da duração e gasta um quarto do frasco. Além disso, ficar agachado e parado durante 3 s nos próximos 30 s dá corações de absorção. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.brewing.ranged]
-convergence = "Ao beber ou atirar uma poção, se disparaste um tiro totalmente carregado nos últimos 4 s: a poção na tua Bandoleira do alquimista ou na mão secundária aplica-se a ti com metade da duração e gasta um quarto do frasco. Além disso, os itens largados a menos de 8 blocos voam até ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.brewing.blocking]
-echo = "Ao bloquear um golpe com o escudo, a primeira poção da tua barra de atalhos salpica o alvo e gasta um quarto do frasco."
-convergence = "Ao beber ou atirar uma poção, se bloqueaste um golpe com o escudo nos últimos 4 s: a poção na tua Bandoleira do alquimista ou na mão secundária aplica-se a ti com metade da duração e gasta um quarto do frasco. Além disso, o dano do próximo golpe que sofreres nos próximos 10 s é reduzido a metade. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.brewing.hunter]
-echo = "Ao matar um mob natural, a poção na tua Bandoleira do alquimista ou na mão secundária salpica o outro inimigo mais próximo a menos de 6 blocos e gasta um quarto do frasco."
-
-[adapt.mutated.signature.brewing.chronos.convergence]
-name = "Poções em pausa"
-description = "Agacha-te e troca de mãos com um relógio para pausar os teus efeitos de poção benéficos. Voltam com o tempo que lhes restava quando trocares de novo ou a pausa acabar."
-lore1 = "Pausa mais longa"
-
-[adapt.mutated.override.brewing.excavation]
-graft = "Ao beber ou atirar uma poção, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-convergence = "Ao beber ou atirar uma poção, se escavaste um bloco macio nos últimos 4 s: a poção na tua Bandoleira do alquimista ou na mão secundária aplica-se a ti com metade da duração e gasta um quarto do frasco. Além disso, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.brewing.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, a poção na tua Bandoleira do alquimista ou na mão secundária salpica o alvo e gasta um quarto do frasco."
-
-[adapt.mutated.override.brewing.golemancy]
-graft = "Ao beber ou atirar uma poção, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-echo = "Quando um golem teu termina uma tarefa, a poção na tua Bandoleira do alquimista ou na mão secundária aplica-se a ti com metade da duração e gasta um quarto do frasco."
-convergence = "Ao beber ou atirar uma poção, se um golem teu está a trabalhar a menos de 16 blocos: a poção na tua Bandoleira do alquimista ou na mão secundária aplica-se a ti com metade da duração e gasta um quarto do frasco. Além disso, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.brewing.nether.convergence]
+[adapt.mutated.signature.brewing.nether.first]
 name = "Destilaria de fogo das almas"
 description = "Os teus suportes de poções sobre fogo das almas ou lava preparam Força, Resistência ao fogo, Velocidade e Regeneração um nível acima, até III, durante dois terços da duração."
 lore1 = "Poções reforçadas por preparação"
 lore2 = "Duração mantida"
 
-[adapt.mutated.override.discovery.hunter]
-echo = "Ao matar um mob natural, os atributos do outro inimigo mais próximo a menos de 6 blocos são revelados e o teu próximo golpe nele causa mais 20%."
-
-[adapt.mutated.override.discovery.excavation]
-graft = "Ao descobrir algo novo, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-convergence = "Ao descobrir algo novo, se escavaste um bloco macio nos últimos 4 s: o baú, gerador ou estrutura mais próximo a menos de 24 blocos emite um sinal para ti. Além disso, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.discovery.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, os atributos do alvo são revelados e o teu próximo golpe nele causa mais 20%."
-
-[adapt.mutated.override.discovery.golemancy]
-graft = "Ao descobrir algo novo, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-echo = "Quando um golem teu termina uma tarefa, o baú, gerador ou estrutura mais próximo a menos de 24 blocos emite um sinal para ti."
-convergence = "Ao descobrir algo novo, se um golem teu está a trabalhar a menos de 16 blocos: o baú, gerador ou estrutura mais próximo a menos de 24 blocos emite um sinal para ti. Além disso, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.discovery.enchanting.convergence]
+[adapt.mutated.signature.discovery.enchanting.first]
 name = "Guardião do Saber"
 description = "Na primeira vez que o saque de um baú de estrutura é gerado ao abri-lo, os encantamentos de um livro encantado desse saque sobem um nível cada, nunca acima do máximo vanilla."
 lore1 = "Encantamentos subidos"
 
-[adapt.mutated.signature.discovery.rift.convergence]
-name = "Pedras de Passagem"
-description = "Torna uma estrutura do teu atlas numa pedra de passagem: uma âncora da fenda sem bloco, que conta para o limite de âncoras e para a qual viajas a partir do menu de âncoras como para qualquer outra, pela sua pérola de ender e canalização."
-lore1 = "Pedras de passagem"
-
-[adapt.mutated.override.taming.swords]
-graft = "Quando o teu animal de estimação acerta um golpe, o alvo sangra durante 4 s."
-convergence = "Quando o teu animal de estimação acerta um golpe, se atingiste um inimigo com uma espada nos últimos 4 s: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, o alvo sangra durante 4 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.axes]
-graft = "Quando o teu animal de estimação acerta um golpe, a armadura do alvo é reduzida em 15% durante 6 s."
-convergence = "Quando o teu animal de estimação acerta um golpe, se cortaste madeira ou atingiste algo com um machado nos últimos 4 s: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, a armadura do alvo é reduzida em 15% durante 6 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.unarmed]
-graft = "Quando o teu animal de estimação acerta um golpe, o alvo é repelido e enfraquecido durante 3 s."
-convergence = "Quando o teu animal de estimação acerta um golpe, se tens as mãos vazias e estás em combate: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, o alvo é repelido e enfraquecido durante 3 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.ranged]
-graft = "Quando o teu animal de estimação acerta um golpe, uma flecha espectral é disparada contra o alvo."
-convergence = "Quando o teu animal de estimação acerta um golpe, se tens o arco totalmente puxado: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, uma flecha espectral é disparada contra o alvo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.blocking]
-graft = "Quando o teu animal de estimação acerta um golpe, o alvo cambaleia e não consegue bloquear durante 2 s."
-
-[adapt.mutated.override.taming.stealth]
-graft = "Quando o teu animal de estimação acerta um golpe, os mobs a menos de 8 blocos perdem-te o rasto durante 3 s."
-convergence = "Quando o teu animal de estimação acerta um golpe, se estás agachado e nenhum mob te tem como alvo: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, os mobs a menos de 8 blocos perdem-te o rasto durante 3 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.hunter]
-graft = "Quando o teu animal de estimação acerta um golpe, o alvo fica marcado e sofre mais 15% de dano teu durante 6 s."
-echo = "Ao matar um mob natural, o teu animal de estimação mais próximo salta sobre o outro inimigo mais próximo a menos de 6 blocos."
-
-[adapt.mutated.override.taming.tragoul]
-graft = "Quando o teu animal de estimação acerta um golpe, drenas 1 coração do alvo."
-convergence = "Quando o teu animal de estimação acerta um golpe, se tens 3 corações ou menos: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, drenas 1 coração do alvo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.agility]
-graft = "Quando o teu animal de estimação acerta um golpe, avanças 3 blocos na direção para onde olhas."
-convergence = "Quando o teu animal de estimação acerta um golpe, se corres em sprint há 3 s sem parar: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, avanças 3 blocos na direção para onde olhas. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.kinetics]
-graft = "Quando o teu animal de estimação acerta um golpe, o alvo é lançado ao ar."
-convergence = "Quando o teu animal de estimação acerta um golpe, se estás no ar: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, o alvo é lançado ao ar. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.rift]
-graft = "Quando o teu animal de estimação acerta um golpe, o alvo é teletransportado 4 blocos para longe de ti."
-convergence = "Quando o teu animal de estimação acerta um golpe, se fizeste um teletransporte nos últimos 5 s: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, o alvo é teletransportado 4 blocos para longe de ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.chronos]
-graft = "Quando o teu animal de estimação acerta um golpe, o alvo é abrandado durante 2 s."
-
-[adapt.mutated.signature.taming.chronos.convergence]
-name = "Companheiro rebobinado"
-description = "Um animal de estimação que ia morrer rebobina antes 4 s, de volta ao sítio onde estava com a vida que tinha. Cada animal rebobina no máximo uma vez a cada 5 a 10 minutos."
-lore1 = "Rebobinar"
-lore2 = "Espera por animal"
-
-[adapt.mutated.override.taming.pickaxe]
-graft = "Quando o teu animal de estimação acerta um golpe, uma explosão de rocha atordoa o alvo durante 1 s."
-convergence = "Quando o teu animal de estimação acerta um golpe, se mineraste um bloco nos últimos 4 s: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, uma explosão de rocha atordoa o alvo durante 1 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.excavation]
-graft = "Quando o teu animal de estimação acerta um golpe, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s."
-convergence = "Quando o teu animal de estimação acerta um golpe, se escavaste um bloco macio nos últimos 4 s: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.herbalism]
-graft = "Quando o teu animal de estimação acerta um golpe, trepadeiras prendem o alvo durante 2 s."
-
-[adapt.mutated.override.taming.architect]
-graft = "Quando o teu animal de estimação acerta um golpe, ergue-se um muro temporário com 2 blocos de altura entre ti e o alvo."
-convergence = "Quando o teu animal de estimação acerta um golpe, se colocaste um bloco nos últimos 4 s: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, ergue-se um muro temporário com 2 blocos de altura entre ti e o alvo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.crafting]
-graft = "Quando o teu animal de estimação acerta um golpe, o teu próximo golpe nos próximos 5 s ignora 20% da armadura do alvo."
-convergence = "Quando o teu animal de estimação acerta um golpe, se fabricaste algo nos últimos 10 s: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, o teu próximo golpe nos próximos 5 s ignora 20% da armadura do alvo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.enchanting]
-graft = "Quando o teu animal de estimação acerta um golpe, o alvo brilha e um mob natural morto nos próximos 5 s larga mais metade da XP habitual."
-convergence = "Quando o teu animal de estimação acerta um golpe, se tens 20 ou mais níveis de XP vanilla: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, o alvo brilha e um mob natural morto nos próximos 5 s larga mais metade da XP habitual. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.brewing]
-graft = "Quando o teu animal de estimação acerta um golpe, a poção na tua Bandoleira do alquimista ou na mão secundária salpica o alvo e gasta um quarto do frasco."
-convergence = "Quando o teu animal de estimação acerta um golpe, se uma poção que bebeste está ativa: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, a poção na tua Bandoleira do alquimista ou na mão secundária salpica o alvo e gasta um quarto do frasco. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.discovery]
-graft = "Quando o teu animal de estimação acerta um golpe, os atributos do alvo são revelados e o teu próximo golpe nele causa mais 20%."
-convergence = "Quando o teu animal de estimação acerta um golpe, se estás num chunk onde nunca tinhas entrado: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, os atributos do alvo são revelados e o teu próximo golpe nele causa mais 20%. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.golemancy]
-graft = "Quando o teu animal de estimação acerta um golpe, o teu golem mais próximo ataca o alvo."
-echo = "Quando um golem teu termina uma tarefa, os animais de estimação a menos de 8 blocos curam 1 coração e acompanham o teu ritmo durante 5 s."
-
-[adapt.mutated.override.taming.seaborne]
-graft = "Quando o teu animal de estimação acerta um golpe, um jato de água empurra o alvo para trás e apaga o fogo."
-convergence = "Quando o teu animal de estimação acerta um golpe, se estás molhado: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, um jato de água empurra o alvo para trás e apaga o fogo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.taming.nether]
-graft = "Quando o teu animal de estimação acerta um golpe, o alvo arde durante 4 s."
-convergence = "Quando o teu animal de estimação acerta um golpe, se estás no Nether ou a arder: o teu animal de estimação mais próximo salta sobre o alvo. Além disso, o alvo arde durante 4 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.taming.blocking.convergence]
-name = "Matilha do escudeiro"
-description = "Os teus próprios animais atrás do teu escudo erguido ou da tua muralha de escudo plantada não sofrem dano de projéteis e curam-se devagar."
-lore1 = "Profundidade da cobertura"
-lore2 = "Cura dos animais por segundo"
-
-[adapt.mutated.signature.taming.golemancy.convergence]
+[adapt.mutated.signature.taming.golemancy.first]
 name = "Matilha de ferro"
 description = "Os teus golems contam como animais de estimação: os reforços de Alfa chegam-lhes dentro da sua aura, partilham os teus golpes com Laço de Sangue, e o Apito do mestre das feras envia-os a um alvo ou chama-os de volta."
 lore1 = "Dano e vida dos golems"
 lore2 = "Golpes partilhados com golems"
 lore3 = "Alcance do apito"
 
-[adapt.mutated.signature.taming.herbalism.convergence]
-name = "Campo do pastor"
-description = "Colher uma cultura que cresceu sozinha alimenta os teus animais e os animais que alimentaste dentro do alcance de Crescimento Selvagem, cada um com um produto da tua própria colheita: curam-se e pastam no lugar sem pisar o campo, e nunca se reproduzem por isso."
-lore1 = "Animais alimentados por colheita"
-lore2 = "Cura por alimentação"
-lore3 = "Tempo de pastagem"
-
-[adapt.mutated.signature.taming.hunter.convergence]
-name = "Caça em matilha"
-description = "Os teus animais seguem sozinhos o teu rasto de sangue ou a espécie da tua Bússola do Rastreador, nunca a mais de 32 blocos de ti, e as suas mordidas nessa presa acumulam e usam a tua escalada de Predador Supremo."
-lore1 = "Alcance da caça"
-lore2 = "Animais por caçada"
-lore3 = "Dano dos animais por acumulação"
-
-[adapt.mutated.override.golemancy.swords]
-graft = "Quando um golem teu termina uma tarefa, a erva, as folhas e as culturas num arco de 3 blocos são cortadas e recolhidas."
-convergence = "Quando um golem teu termina uma tarefa, se atingiste um inimigo com uma espada nos últimos 4 s: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, a erva, as folhas e as culturas num arco de 3 blocos são cortadas e recolhidas. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.axes]
-graft = "Quando um golem teu termina uma tarefa, a próxima árvore que derrubares larga troncos descascados ou tábuas e replanta-se sozinha."
-convergence = "Quando um golem teu termina uma tarefa, se cortaste madeira ou atingiste algo com um machado nos últimos 4 s: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, a próxima árvore que derrubares larga troncos descascados ou tábuas e replanta-se sozinha. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.unarmed]
-graft = "Quando um golem teu termina uma tarefa, ficar agachado e parado durante 3 s nos próximos 30 s dá corações de absorção."
-convergence = "Quando um golem teu termina uma tarefa, se tens as mãos vazias e estás em combate: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, ficar agachado e parado durante 3 s nos próximos 30 s dá corações de absorção. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.ranged]
-graft = "Quando um golem teu termina uma tarefa, os itens largados a menos de 8 blocos voam até ti."
-convergence = "Quando um golem teu termina uma tarefa, se tens o arco totalmente puxado: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, os itens largados a menos de 8 blocos voam até ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.blocking]
-graft = "Quando um golem teu termina uma tarefa, o dano do próximo golpe que sofreres nos próximos 10 s é reduzido a metade."
-convergence = "Quando um golem teu termina uma tarefa, se tens o escudo levantado: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, o dano do próximo golpe que sofreres nos próximos 10 s é reduzido a metade. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.stealth]
-graft = "Quando um golem teu termina uma tarefa, os teus passos e os sons de blocos ficam silenciosos e os mobs ignoram-te durante 5 s."
-convergence = "Quando um golem teu termina uma tarefa, se estás agachado e nenhum mob te tem como alvo: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, os teus passos e os sons de blocos ficam silenciosos e os mobs ignoram-te durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.hunter]
-graft = "Quando um golem teu termina uma tarefa, os animais e mobs a menos de 16 blocos brilham para ti durante 5 s."
-echo = "Ao matar um mob natural, o teu golem mais próximo ataca o outro inimigo mais próximo a menos de 6 blocos."
-convergence = "Quando um golem teu termina uma tarefa, se tens menos de metade da vida: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, os animais e mobs a menos de 16 blocos brilham para ti durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.tragoul]
-graft = "Quando um golem teu termina uma tarefa, 1 ponto de fome converte-se em meio coração."
-
-[adapt.mutated.override.golemancy.agility]
-graft = "Quando um golem teu termina uma tarefa, ganhas velocidade II durante 4 s."
-echo = "Ao dar um salto em sprint, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-convergence = "Quando um golem teu termina uma tarefa, se corres em sprint há 3 s sem parar: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, ganhas velocidade II durante 4 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.kinetics]
-graft = "Quando um golem teu termina uma tarefa, o teu próximo salto nos próximos 5 s atinge 3 blocos de altura."
-echo = "Ao aterrar de uma queda de 4 ou mais blocos, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-convergence = "Quando um golem teu termina uma tarefa, se estás no ar: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, o teu próximo salto nos próximos 5 s atinge 3 blocos de altura. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.rift]
-graft = "Quando um golem teu termina uma tarefa, os itens largados a menos de 6 blocos vão para o teu baú do ender."
-echo = "Ao teletransportar-te com uma pérola, com o Piscar ou com uma fruta do coro, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-convergence = "Quando um golem teu termina uma tarefa, se fizeste um teletransporte nos últimos 5 s: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, os itens largados a menos de 6 blocos vão para o teu baú do ender. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.chronos]
-graft = "Quando um golem teu termina uma tarefa, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s."
-echo = "Ao agachar e trocar de mãos com um relógio contigo, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-
-[adapt.mutated.signature.golemancy.chronos.convergence]
-name = "Sobrerrelógio"
-description = "Agacha-te e troca de mãos com um relógio perto dos teus golens para os pôr a trabalhar ao triplo da velocidade, a troco de 60 s de tempo guardado numa garrafa crono."
-lore1 = "Velocidade dos golens"
-lore2 = "Duração"
-lore3 = "Tempo da garrafa"
-
-[adapt.mutated.override.golemancy.pickaxe]
-graft = "Quando um golem teu termina uma tarefa, os minérios a menos de 6 blocos brilham para ti durante 5 s."
-convergence = "Quando um golem teu termina uma tarefa, se mineraste um bloco nos últimos 4 s: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, os minérios a menos de 6 blocos brilham para ti durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.excavation]
-graft = "Quando um golem teu termina uma tarefa, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-convergence = "Quando um golem teu termina uma tarefa, se escavaste um bloco macio nos últimos 4 s: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.herbalism]
-graft = "Quando um golem teu termina uma tarefa, as culturas e os rebentos a menos de 4 blocos crescem uma fase."
-convergence = "Quando um golem teu termina uma tarefa, se estás no meio de culturas, erva ou flores: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, as culturas e os rebentos a menos de 4 blocos crescem uma fase. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.architect]
-graft = "Quando um golem teu termina uma tarefa, durante 5 s, as tuas colocações chegam 3 blocos mais longe e encaixam no teu guia de giz."
-echo = "Ao colocar 8 blocos em 5 s, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-
-[adapt.mutated.override.golemancy.crafting]
-graft = "Quando um golem teu termina uma tarefa, a ferramenta na tua mão ganha Eficiência +1 durante 20 s."
-echo = "Ao fabricar uma ferramenta, uma arma ou uma peça de armadura, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-convergence = "Quando um golem teu termina uma tarefa, se fabricaste algo nos últimos 10 s: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, a ferramenta na tua mão ganha Eficiência +1 durante 20 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.enchanting]
-graft = "Quando um golem teu termina uma tarefa, o próximo bloco que partires conta com Fortuna um nível acima."
-echo = "Ao encantar um item ou recolher 10 de XP vanilla de uma só vez, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-convergence = "Quando um golem teu termina uma tarefa, se tens 20 ou mais níveis de XP vanilla: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, o próximo bloco que partires conta com Fortuna um nível acima. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.brewing]
-graft = "Quando um golem teu termina uma tarefa, a poção na tua Bandoleira do alquimista ou na mão secundária aplica-se a ti com metade da duração e gasta um quarto do frasco."
-echo = "Ao beber ou atirar uma poção, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-convergence = "Quando um golem teu termina uma tarefa, se uma poção que bebeste está ativa: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, a poção na tua Bandoleira do alquimista ou na mão secundária aplica-se a ti com metade da duração e gasta um quarto do frasco. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.discovery]
-graft = "Quando um golem teu termina uma tarefa, o baú, gerador ou estrutura mais próximo a menos de 24 blocos emite um sinal para ti."
-echo = "Ao descobrir algo novo, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-convergence = "Quando um golem teu termina uma tarefa, se estás num chunk onde nunca tinhas entrado: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, o baú, gerador ou estrutura mais próximo a menos de 24 blocos emite um sinal para ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.taming]
-graft = "Quando um golem teu termina uma tarefa, os animais de estimação a menos de 8 blocos curam 1 coração e acompanham o teu ritmo durante 5 s."
-echo = "Quando o teu animal de estimação acerta um golpe, o teu golem mais próximo ataca o alvo."
-
-[adapt.mutated.override.golemancy.seaborne]
-graft = "Quando um golem teu termina uma tarefa, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada."
-echo = "Ao mergulhar na água ou ser atingido enquanto estás molhado, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-convergence = "Quando um golem teu termina uma tarefa, se estás molhado: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.golemancy.nether]
-graft = "Quando um golem teu termina uma tarefa, os próximos 3 blocos que partires são fundidos."
-echo = "Ao sofrer dano de fogo, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-convergence = "Quando um golem teu termina uma tarefa, se estás no Nether ou a arder: o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Além disso, os próximos 3 blocos que partires são fundidos. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.golemancy.architect.convergence]
+[adapt.mutated.signature.golemancy.architect.first]
 name = "Golem construtor"
 description = "Pré-visualiza uma estampa do molde e depois clica com o botão direito num dos teus golens com o molde: ele constrói a estampa a partir do teu nó de depósito mais próximo enquanto ficares a menos de 32 blocos."
 lore1 = "Blocos por encomenda"
 lore2 = "Blocos por segundo"
 
-[adapt.mutated.signature.golemancy.taming.convergence]
+[adapt.mutated.signature.golemancy.taming.first]
 name = "Núcleo do canil"
 description = "Os teus golems Criador tornam-se tratadores: em cada ronda curam os teus animais e os animais que alimentaste ou criaste à volta da sua casa e trazem de volta os tresmalhados."
 lore1 = "Alcance do tratador"
@@ -35320,123 +34157,26 @@ lore2 = "Cura por ronda"
 lore3 = "Animais por ronda"
 lore4 = "Tempo da ronda"
 
-[adapt.mutated.signature.golemancy.tragoul.convergence]
+[adapt.mutated.signature.golemancy.tragoul.first]
 name = "Legião de ossos"
 description = "Entrega um núcleo de golem a um dos teus servos esqueléticos e ele trabalha como golem de osso. A sua vida só passa enquanto está parado; depois desfaz-se e larga o núcleo. Os legionários continuam a contar para o teu limite de servos."
 lore1 = "Legionários"
 lore2 = "Vida em repouso"
 
-[adapt.mutated.override.seaborne.swords]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se atingiste um inimigo com uma espada nos últimos 4 s: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, o alvo sangra durante 4 s se houver um inimigo a menos de 6 blocos; caso contrário, a erva, as folhas e as culturas num arco de 3 blocos são cortadas e recolhidas. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.axes]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se cortaste madeira ou atingiste algo com um machado nos últimos 4 s: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, a armadura do alvo é reduzida em 15% durante 6 s se houver um inimigo a menos de 6 blocos; caso contrário, a próxima árvore que derrubares larga troncos descascados ou tábuas e replanta-se sozinha. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.unarmed]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se tens as mãos vazias e estás em combate: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, o alvo é repelido e enfraquecido durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, ficar agachado e parado durante 3 s nos próximos 30 s dá corações de absorção. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.ranged]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se tens o arco totalmente puxado: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, uma flecha espectral é disparada contra o alvo se houver um inimigo a menos de 6 blocos; caso contrário, os itens largados a menos de 8 blocos voam até ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.blocking]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se tens o escudo levantado: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, o alvo cambaleia e não consegue bloquear durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, o dano do próximo golpe que sofreres nos próximos 10 s é reduzido a metade. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.stealth]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se estás agachado e nenhum mob te tem como alvo: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, os mobs a menos de 8 blocos perdem-te o rasto durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, os teus passos e os sons de blocos ficam silenciosos e os mobs ignoram-te durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.hunter]
-echo = "Ao matar um mob natural, um jato de água empurra para trás o outro inimigo mais próximo a menos de 6 blocos e apaga o fogo."
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se tens menos de metade da vida: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, o alvo fica marcado e sofre mais 15% de dano teu durante 6 s se houver um inimigo a menos de 6 blocos; caso contrário, os animais e mobs a menos de 16 blocos brilham para ti durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.tragoul]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se tens 3 corações ou menos: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, drenas 1 coração do alvo se houver um inimigo a menos de 6 blocos; caso contrário, 1 ponto de fome converte-se em meio coração. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.agility]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se corres em sprint há 3 s sem parar: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, avanças 3 blocos na direção para onde olhas se houver um inimigo a menos de 6 blocos; caso contrário, ganhas velocidade II durante 4 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.kinetics]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se estás no ar: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, o alvo é lançado ao ar se houver um inimigo a menos de 6 blocos; caso contrário, o teu próximo salto nos próximos 5 s atinge 3 blocos de altura. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.rift]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se fizeste um teletransporte nos últimos 5 s: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, o alvo é teletransportado 4 blocos para longe de ti se houver um inimigo a menos de 6 blocos; caso contrário, os itens largados a menos de 6 blocos vão para o teu baú do ender. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.chronos]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se tens um relógio na mão secundária: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, o alvo é abrandado durante 2 s se houver um inimigo a menos de 6 blocos; caso contrário, as culturas, fornalhas e suportes de poções a menos de 4 blocos avançam 10 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.pickaxe]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se mineraste um bloco nos últimos 4 s: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, uma explosão de rocha atordoa o alvo durante 1 s se houver um inimigo a menos de 6 blocos; caso contrário, os minérios a menos de 6 blocos brilham para ti durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.excavation]
-graft = "Ao mergulhar na água ou ser atingido enquanto estás molhado, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se escavaste um bloco macio nos últimos 4 s: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.seaborne.herbalism.convergence]
+[adapt.mutated.signature.seaborne.herbalism.first]
 name = "Jardim de algas"
 description = "Enquanto nadas, as algas, os pepinos-do-mar e os leques de coral à tua volta crescem como as culturas com Crescimento Selvagem, e os teus Santuários das marés por perto contam como campos. Uma enxada em algas ou pepinos-do-mar colhe o fundo do mar à volta, deixando cada raiz voltar a crescer."
 lore1 = "Raio de crescimento"
 lore2 = "Pontos tentados por segundo"
 lore3 = "Raio de colheita"
 
-[adapt.mutated.override.seaborne.architect]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se colocaste um bloco nos últimos 4 s: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, ergue-se um muro temporário com 2 blocos de altura entre ti e o alvo se houver um inimigo a menos de 6 blocos; caso contrário, durante 5 s, as tuas colocações chegam 3 blocos mais longe e encaixam no teu guia de giz. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.crafting]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se fabricaste algo nos últimos 10 s: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, o teu próximo golpe nos próximos 5 s ignora 20% da armadura do alvo se houver um inimigo a menos de 6 blocos; caso contrário, a ferramenta na tua mão ganha Eficiência +1 durante 20 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.enchanting]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se tens 20 ou mais níveis de XP vanilla: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, o alvo brilha e um mob natural morto nos próximos 5 s larga mais metade da XP habitual se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco que partires conta com Fortuna um nível acima. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.brewing]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se uma poção que bebeste está ativa: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, a poção na tua Bandoleira do alquimista ou na mão secundária salpica o alvo e gasta um quarto do frasco se houver um inimigo a menos de 6 blocos; caso contrário, a poção na tua Bandoleira do alquimista ou na mão secundária aplica-se a ti com metade da duração e gasta um quarto do frasco. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.discovery]
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se estás num chunk onde nunca tinhas entrado: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, os atributos do alvo são revelados e o teu próximo golpe nele causa mais 20% se houver um inimigo a menos de 6 blocos; caso contrário, o baú, gerador ou estrutura mais próximo a menos de 24 blocos emite um sinal para ti. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, um jato de água empurra o alvo para trás e apaga o fogo."
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se um animal de estimação teu está a combater: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, o teu animal de estimação mais próximo salta sobre o alvo se houver um inimigo a menos de 6 blocos; caso contrário, os animais de estimação a menos de 8 blocos curam 1 coração e acompanham o teu ritmo durante 5 s. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.seaborne.golemancy]
-graft = "Ao mergulhar na água ou ser atingido enquanto estás molhado, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-echo = "Quando um golem teu termina uma tarefa, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada."
-convergence = "Ao mergulhar na água ou ser atingido enquanto estás molhado, se um golem teu está a trabalhar a menos de 16 blocos: um jato de água empurra o alvo para trás e apaga o fogo se houver um inimigo a menos de 6 blocos; caso contrário, o fogo a menos de 4 blocos apaga-se e a terra cultivada a menos de 4 blocos é regada. Além disso, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.seaborne.nether.convergence]
-name = "Caminhante de vapor"
-description = "Pisa lava enquanto estás molhado e ela arrefece debaixo dos teus pés por um momento, voltando depois a derreter. Os baldes de água funcionam para ti no Nether; a água fica parada e evapora ao fim de 30 s."
-lore1 = "Caminhada de vapor"
-lore2 = "Largura do caminho"
-lore3 = "Poças ao mesmo tempo"
-
-[adapt.mutated.override.nether.hunter]
-echo = "Ao matar um mob natural, o outro inimigo mais próximo a menos de 6 blocos arde durante 4 s."
-
-[adapt.mutated.override.nether.excavation]
-graft = "Ao sofrer dano de fogo, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo."
-convergence = "Ao sofrer dano de fogo, se escavaste um bloco macio nos últimos 4 s: o alvo arde durante 4 s se houver um inimigo a menos de 6 blocos; caso contrário, os próximos 3 blocos que partires são fundidos. Além disso, o chão sob o alvo transforma-se em lama e abranda-o durante 3 s se houver um inimigo a menos de 6 blocos; caso contrário, o próximo bloco macio que escavares nos próximos 10 s parte a área de 3 por 3 à sua volta e larga tudo. Tempo de recarga: 45 s."
-
-[adapt.mutated.override.nether.taming]
-echo = "Quando o teu animal de estimação acerta um golpe, o alvo arde durante 4 s."
-
-[adapt.mutated.override.nether.golemancy]
-graft = "Ao sofrer dano de fogo, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível."
-echo = "Quando um golem teu termina uma tarefa, os próximos 3 blocos que partires são fundidos."
-convergence = "Ao sofrer dano de fogo, se um golem teu está a trabalhar a menos de 16 blocos: o alvo arde durante 4 s se houver um inimigo a menos de 6 blocos; caso contrário, os próximos 3 blocos que partires são fundidos. Além disso, o teu golem mais próximo ataca o alvo se houver um inimigo a menos de 6 blocos; caso contrário, o teu golem mais próximo repete o seu último trabalho no próximo bloco compatível. Tempo de recarga: 45 s."
-
-[adapt.mutated.signature.nether.brewing.graft]
+[adapt.mutated.signature.nether.brewing.first]
 name = "Frasco de enxofre"
 description = "As tuas poções arremessáveis deixam durante 4 s um anel de fogo das almas inofensivo que volta a dar os seus efeitos a tudo o que lá entra. Um anel de cada vez."
 lore1 = "Raio do anel"
 lore2 = "Duração da segunda dose"
 
-[adapt.mutated.signature.nether.tragoul.convergence]
-name = "Sangue wither"
-description = "Cada morte espalha Wither I pelos hostis à volta do cadáver, e matar um esqueleto wither enche a tua reserva de sangue."
-lore1 = "Raio de propagação"
-lore2 = "Máximo de hostis definhados"
-lore3 = "Sangue de um esqueleto wither"
-
-[adapt.mutated.signature.nether.seaborne.convergence]
+[adapt.mutated.signature.nether.seaborne.first]
 name = "Caminhante de vapor"
 description = "Pisa lava enquanto estás molhado e ela arrefece debaixo dos teus pés por um momento, voltando depois a derreter. Os baldes de água funcionam para ti no Nether; a água fica parada e evapora ao fim de 30 s."
 lore1 = "Caminhada de vapor"
@@ -36022,9 +34762,6 @@ lore2 = "Fome por Página de Bancada"
 lore3 = "Páginas do Livro"
 lore4 = "Profundidade da Cadeia do Livro"
 
-[adapt.tool.crafting.runed_book]
-name = "Livro Rúnico"
-
 [adapt.tool.crafting.artisans_ledger]
 name = "Livro do Artesão"
 empty = "Página vazia"
@@ -36284,6 +35021,13 @@ lore4 = "Probabilidade de Troca Extra"
 granted_level = "{adaptation} funciona no nível {level}"
 overcharge = "Sobrecarga"
 
+[adapt.guide]
+title = "Guia"
+unlock = "Desbloqueia com {adaptation}"
+
+[adapt.guide.unlocks]
+section = "Progresso"
+title = "O que desbloqueia o quê"
 [adapt.xp_guide]
 title = "Ganhar XP"
 mutation_title = "Mutação"

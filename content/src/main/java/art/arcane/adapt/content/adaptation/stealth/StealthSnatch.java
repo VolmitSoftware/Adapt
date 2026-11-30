@@ -251,18 +251,9 @@ public class StealthSnatch extends SimpleAdaptation<StealthSnatch.Config> {
     }
   }
 
-  /**
-   * Enough empty slots for the whole stacks in {@code item}. Merging into partial stacks is not counted.
-   */
+  /** Room in the inventory for at least part of {@code item}; the rest stays on the ground. */
   static boolean hasSpace(InventoryRef inventory, ItemRef item) {
-    int needed = item.amount() / Math.max(1, item.maxStackSize());
-    int empty = 0;
-    for (ItemRef slot : inventory.contents()) {
-      if (slot == null || slot.isEmpty() || slot.type().isAir()) {
-        empty++;
-      }
-    }
-    return empty >= needed;
+    return inventory.remainingAfterAdd(item) < item.amount();
   }
 
   private double getRange(double factor) {

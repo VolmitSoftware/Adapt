@@ -14,13 +14,13 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.mutation.PairText;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.text.MessageBundle;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.content.mutation.signature.UnseenBlade;
+import art.arcane.adapt.content.mutation.pairs.crafting.FeltLining;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.engine.mutation.pair.PairRegistry;
@@ -39,19 +39,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Pair content declared by addons through the public registrar: a pair of a built-in and an addon skill, a pair of
- * two addon skills, a claim on a built-in pair, and the refusals of a second holder and of a duplicate claim.
+ * two addon skills, an addon skill leading a built-in one, and the refusals of a second holder and of a duplicate claim. A slot
+ * without a signature is not offered.
  */
 class PairContentTest {
   static final Id SWORDS = Id.adapt("swords");
   static final Id STEALTH = Id.adapt("stealth");
+  static final Id CRAFTING = Id.adapt("crafting");
   static final Id SMITHING = Id.of("forge", "smithing");
   static final Id WEAVING = Id.of("loom", "weaving");
   static final Id CARVING = Id.of("rival", "carving");
-  static final MutationSlot SWORDS_SMITHING = slot(SWORDS, SMITHING, Recipe.CONVERGENCE);
-  static final MutationSlot SWORDS_SMITHING_GRAFT = slot(SWORDS, SMITHING, Recipe.GRAFT);
-  static final MutationSlot SMITHING_WEAVING = slot(SMITHING, WEAVING, Recipe.CONVERGENCE);
-  static final MutationSlot SMITHING_WEAVING_ECHO = slot(SMITHING, WEAVING, Recipe.ECHO);
-  static final MutationSlot SWORDS_STEALTH_ECHO = slot(SWORDS, STEALTH, Recipe.ECHO);
+  static final MutationSlot SWORDS_SMITHING = slot(SWORDS, SMITHING, AbilitySlot.FIRST);
+  static final MutationSlot SWORDS_SMITHING_SECOND = slot(SWORDS, SMITHING, AbilitySlot.SECOND);
+  static final MutationSlot SMITHING_WEAVING = slot(SMITHING, WEAVING, AbilitySlot.FIRST);
+  static final MutationSlot SMITHING_CRAFTING = slot(SMITHING, CRAFTING, AbilitySlot.FIRST);
 
   @TempDir
   Path data;
@@ -67,31 +68,29 @@ class PairContentTest {
   }
 
   @Test
-  void aBuiltInAndAnAddonSkillPairTakesTheAddonsSignatureTextAndName() {
-    adapt = TestAdapt.start(TestPlatform.builder(data).build(), List.of(SkillSwords.class, SkillStealth.class));
+  void aBuiltInAndAnAddonSkillPairTakesTheAddonsSignaturesAndName() {
+    adapt = TestAdapt.start(TestPlatform.builder(data).build(), List.of(SkillSwords.class, SkillStealth.class, SkillCrafting.class));
 
     AddonHandle forge = AdaptApi.addons().install(new Forge());
 
     assertThat(forge.state()).isEqualTo(AddonState.ACTIVE);
     PairRegistry pairs = pairs();
     assertThat(pairs.signature(SWORDS_SMITHING).orElseThrow().owner()).isEqualTo("forge");
-    PairRegistry.Claim<PairText> text = pairs.text(SWORDS_SMITHING_GRAFT).orElseThrow();
-    assertThat(text.owner()).isEqualTo("forge");
-    assertThat(text.value().description().resolve()).isEqualTo("Every swing tempers the blade.");
     assertThat(pairs.name(SWORDS_SMITHING.pair()).orElseThrow().value().resolve()).isEqualTo("Bladesmith");
-    assertThat(pairs.text(SWORDS_STEALTH_ECHO).orElseThrow().owner()).isEqualTo("forge");
-    assertThat(pairs.signature(slot(SWORDS, STEALTH, Recipe.CONVERGENCE)).orElseThrow().owner()).isEqualTo("adapt");
+    assertThat(pairs.signature(SMITHING_CRAFTING).orElseThrow().owner()).isEqualTo("forge");
+    assertThat(pairs.signature(slot(CRAFTING, STEALTH, AbilitySlot.FIRST)).orElseThrow().owner()).isEqualTo("adapt");
 
     Adaptation<?> signature = AdaptApi.content().mutated(SWORDS_SMITHING).orElseThrow();
     assertThat(signature).isInstanceOf(Anvil.class);
-    assertThat(signature.getId()).isEqualTo(Id.adapt("mutated/swords/forge/smithing/signature/convergence"));
+    assertThat(signature.getId()).isEqualTo(Id.adapt("mutated/swords/forge/smithing/signature/first"));
     assertThat(((Signature<?>) signature).getSlot()).isEqualTo(SWORDS_SMITHING);
     assertThat(AdaptApi.content().owner(SMITHING)).contains("forge");
-    Adaptation<?> generated = AdaptApi.content().mutated(SWORDS_SMITHING_GRAFT).orElseThrow();
-    assertThat(generated).isNotInstanceOf(Signature.class);
-    assertThat(generated.getId()).isEqualTo(SWORDS_SMITHING.pair().child("graft"));
-    assertThat(AdaptApi.content().mutated(slot(SWORDS, STEALTH, Recipe.CONVERGENCE))).get()
-        .isInstanceOf(UnseenBlade.class);
+    assertThat(AdaptApi.content().mutated(SWORDS_SMITHING_SECOND)).isEmpty();
+    assertThat(AdaptApi.content().mutated(slot(CRAFTING, STEALTH, AbilitySlot.FIRST))).get()
+        .isInstanceOf(FeltLining.class);
+    assertThat(AdaptApi.content().mutated(SMITHING_CRAFTING)).get().isInstanceOf(Anvil.class);
+    assertThat(adapt.core().getAdaptServer().getSkillRegistry().getMutatedSkill(SWORDS_SMITHING.pair())
+        .getMutationAdaptations()).hasSize(1);
   }
 
   @Test
@@ -108,9 +107,7 @@ class PairContentTest {
 
     Adaptation<?> shuttle = AdaptApi.content().mutated(SMITHING_WEAVING).orElseThrow();
     assertThat(shuttle).isInstanceOf(Shuttle.class);
-    assertThat(shuttle.getId()).isEqualTo(Id.of("forge", "mutated/smithing/loom/weaving/signature/convergence"));
-    assertThat(pairs().text(SMITHING_WEAVING_ECHO).orElseThrow().value().description().resolve())
-        .isEqualTo("Each thread you pull rings the anvil.");
+    assertThat(shuttle.getId()).isEqualTo(Id.of("forge", "mutated/smithing/loom/weaving/signature/first"));
     assertThat(pairs().name(SMITHING_WEAVING.pair()).orElseThrow().owner()).isEqualTo("loom");
 
     forge.uninstall();
@@ -148,19 +145,19 @@ class PairContentTest {
     AddonHandle twice = AdaptApi.addons().install(new Twice());
 
     assertThat(twice.state()).isEqualTo(AddonState.REJECTED);
-    assertThat(twice.rejection()).get().asString().contains("twice").contains(SWORDS_STEALTH_ECHO.toString());
-    assertThat(pairs().text(SWORDS_STEALTH_ECHO)).isEmpty();
+    assertThat(twice.rejection()).get().asString().contains("twice").contains(SMITHING_CRAFTING.toString());
+    assertThat(pairs().signature(SMITHING_CRAFTING)).isEmpty();
   }
 
   private PairRegistry pairs() {
     return adapt.core().getAdaptServer().getSkillRegistry().getPairRegistry();
   }
 
-  static MutationSlot slot(Id lead, Id partner, Recipe recipe) {
-    return new MutationSlot(new SkillPair(lead, partner), recipe);
+  static MutationSlot slot(Id lead, Id partner, AbilitySlot ability) {
+    return new MutationSlot(new SkillPair(lead, partner), ability);
   }
 
-  /** Smithing, with a signature and text on its pair with Swords, a name for it, and text on a built-in pair. */
+  /** Smithing, with a signature on its pair with Swords, a name for it, and a signature leading Crafting. */
   static final class Forge implements AdaptAddon {
     @Override
     public String namespace() {
@@ -174,23 +171,20 @@ class PairContentTest {
           .message("skill.smithing.description", "Shape metal.")
           .message("adaptation.smithing.temper.name", "Temper")
           .message("adaptation.smithing.temper.description", "Harden a blade.")
-          .message("pair.adapt.swords.forge.smithing.convergence.name", "Anvil Echo")
-          .message("pair.adapt.swords.forge.smithing.convergence.description", "A hit rings the anvil.")
-          .message("pair.adapt.swords.forge.smithing.graft", "Every swing tempers the blade.")
-          .message("pair.adapt.swords.adapt.stealth.echo", "A quiet cut, forged.")
+          .message("pair.adapt.swords.forge.smithing.first.name", "Anvil Echo")
+          .message("pair.adapt.swords.forge.smithing.first.description", "A hit rings the anvil.")
+          .message("pair.forge.smithing.adapt.crafting.first.name", "Forged Cut")
+          .message("pair.forge.smithing.adapt.crafting.first.description", "A quiet cut, forged.")
           .message("mutation.bladesmith", "Bladesmith")
           .build());
       registrar.skill(SMITHING, () -> new PlainSkill(SMITHING, "temper"));
-      registrar.signature(SWORDS, SMITHING, Recipe.CONVERGENCE, Anvil::new);
-      registrar.pairText(SWORDS, SMITHING, Recipe.GRAFT,
-          PairText.of(Text.key("forge.pair.adapt.swords.forge.smithing.graft")));
+      registrar.signature(SWORDS, SMITHING, AbilitySlot.FIRST, Anvil::new);
       registrar.pairName(SWORDS, SMITHING, Text.key("forge.mutation.bladesmith"));
-      registrar.pairText(SWORDS, STEALTH, Recipe.ECHO,
-          PairText.of(Text.key("forge.pair.adapt.swords.adapt.stealth.echo")));
+      registrar.signature(SMITHING, CRAFTING, AbilitySlot.FIRST, Anvil::new);
     }
   }
 
-  /** Weaving, with the signature, text and name of its pair with Smithing, another addon's skill. */
+  /** Weaving, with the signature and name of its pair with Smithing, another addon's skill. */
   static final class Loom implements AdaptAddon {
     @Override
     public String namespace() {
@@ -204,15 +198,12 @@ class PairContentTest {
           .message("skill.weaving.description", "Make cloth.")
           .message("adaptation.weaving.weft.name", "Weft")
           .message("adaptation.weaving.weft.description", "Pull a thread.")
-          .message("pair.forge.smithing.loom.weaving.convergence.name", "Shuttle")
-          .message("pair.forge.smithing.loom.weaving.convergence.description", "The shuttle strikes.")
-          .message("pair.forge.smithing.loom.weaving.echo", "Each thread you pull rings the anvil.")
+          .message("pair.forge.smithing.loom.weaving.first.name", "Shuttle")
+          .message("pair.forge.smithing.loom.weaving.first.description", "The shuttle strikes.")
           .message("mutation.loomsmith", "Loomsmith")
           .build());
       registrar.skill(WEAVING, () -> new PlainSkill(WEAVING, "weft"));
-      registrar.signature(SMITHING, WEAVING, Recipe.CONVERGENCE, Shuttle::new);
-      registrar.pairText(SMITHING, WEAVING, Recipe.ECHO,
-          PairText.recentState(Text.key("loom.pair.forge.smithing.loom.weaving.echo"), 4));
+      registrar.signature(SMITHING, WEAVING, AbilitySlot.FIRST, Shuttle::new);
       registrar.pairName(SMITHING, WEAVING, Text.key("loom.mutation.loomsmith"));
     }
   }
@@ -227,11 +218,11 @@ class PairContentTest {
     @Override
     public void register(ContentRegistrar registrar) {
       registrar.skill(CARVING, () -> new PlainSkill(CARVING, "notch"));
-      registrar.signature(SWORDS, SMITHING, Recipe.CONVERGENCE, Anvil::new);
+      registrar.signature(SWORDS, SMITHING, AbilitySlot.FIRST, Anvil::new);
     }
   }
 
-  /** The same slot's text twice. */
+  /** The same slot's signature twice. */
   static final class Twice implements AdaptAddon {
     @Override
     public String namespace() {
@@ -240,8 +231,8 @@ class PairContentTest {
 
     @Override
     public void register(ContentRegistrar registrar) {
-      registrar.pairText(SWORDS, STEALTH, Recipe.ECHO, PairText.of(Text.literal("One.")));
-      registrar.pairText(SWORDS, STEALTH, Recipe.ECHO, PairText.of(Text.literal("Two.")));
+      registrar.signature(SMITHING, CRAFTING, AbilitySlot.FIRST, Anvil::new);
+      registrar.signature(SMITHING, CRAFTING, AbilitySlot.FIRST, Shuttle::new);
     }
   }
 
@@ -280,6 +271,11 @@ class PairContentTest {
     public Outcome run(BlockUse use) {
       return Outcome.INSTANT;
     }
+
+    @Override
+    public long cooldownMillis(int level) {
+      return 0L;
+    }
   }
 
   public static final class Shuttle extends Signature<Signature.Config> {
@@ -291,6 +287,11 @@ class PairContentTest {
     @Override
     public Outcome run(BlockUse use) {
       return Outcome.INSTANT;
+    }
+
+    @Override
+    public long cooldownMillis(int level) {
+      return 0L;
     }
   }
 }

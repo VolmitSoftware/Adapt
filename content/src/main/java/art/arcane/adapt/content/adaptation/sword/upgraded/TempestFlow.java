@@ -33,7 +33,7 @@ import java.util.UUID;
 public class TempestFlow extends SkillUpgrade<TempestFlow.Config> {
   public static final Id ID = Id.adapt("swords/upgrade/tempest_flow");
 
-  private final SwordFlow flow = new SwordFlow(this, playerState(), playerState());
+  public final SwordFlow flow = new SwordFlow(this, playerState(), playerState());
   private final SwordCyclone cyclone = new SwordCyclone(this);
   static final int WHETSTONE_LEVEL = 2;
   private final Cooldowns slashCooldowns = cooldowns();
@@ -122,7 +122,7 @@ public class TempestFlow extends SkillUpgrade<TempestFlow.Config> {
     cue(player, MutationCue.FIGHT);
   }
 
-  int getStackCap(int level) {
+  public int getStackCap(int level) {
     return Math.max(1, getConfig().stackCapBase + level);
   }
 
@@ -130,7 +130,7 @@ public class TempestFlow extends SkillUpgrade<TempestFlow.Config> {
     return getConfig().slashDamageBase + (level * getConfig().slashDamagePerLevel);
   }
 
-  double getSlashRadius(int level) {
+  public double getSlashRadius(int level) {
     return getConfig().slashRadiusBase + (level * getConfig().slashRadiusPerLevel);
   }
 

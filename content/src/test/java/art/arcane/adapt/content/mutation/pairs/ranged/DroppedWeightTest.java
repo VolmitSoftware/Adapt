@@ -1,0 +1,87 @@
+package art.arcane.adapt.content.mutation.pairs.ranged;
+
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.SkillKinetics;
+import art.arcane.adapt.content.skill.SkillRanged;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.MutationKit;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+/** Ranged leading Kinetics, third ability: Dropped Weight makes a lifted creature land hard. */
+class DroppedWeightTest {
+  @TempDir
+  Path data;
+
+  private SignatureBench bench;
+  private Archery archery;
+  private FakeLiving zombie;
+
+  @BeforeEach
+  void start() {
+    bench = new SignatureBench(data, List.of(SkillRanged.class, SkillKinetics.class));
+    archery = new Archery(bench);
+    zombie = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 8.5D);
+  }
+
+  @AfterEach
+  void stop() {
+    bench.close();
+  }
+
+  @Test
+  void aLiftedCreatureTakesMoreFallDamageAndLosesArmor() {
+    bench.ability("ranged", "kinetics", AbilitySlot.THIRD, 1);
+    lift();
+
+    EntityDamageEvent fall = land();
+
+    assertThat(fall.damage()).isCloseTo(6D, within(1.0E-9D));
+    DroppedWeight weight = bench.handler("ranged", "kinetics", AbilitySlot.THIRD, DroppedWeight.class);
+    assertThat(zombie.modifier(Attributes.ARMOR, AdaptAttributeService.get().modifierKey(weight.getId().toString(), "cracked")))
+        .isNotNull();
+  }
+
+  @Test
+  void theTopLevelDoublesTheFall() {
+    bench.ability("ranged", "kinetics", AbilitySlot.THIRD, 3);
+    lift();
+
+    assertThat(land().damage()).isCloseTo(8D, within(1.0E-9D));
+  }
+
+  @Test
+  void aFallWithoutTheLiftIsOrdinary() {
+    bench.ability("ranged", "kinetics", AbilitySlot.THIRD, 3);
+    archery.hit(archery.loose(), zombie, 2D);
+    bench.advance(2);
+
+    assertThat(land().damage()).isEqualTo(4D);
+  }
+
+  private void lift() {
+    archery.hit(archery.loose(), zombie, 2D);
+    zombie.addEffect(EffectInstance.of(Id.minecraft("levitation"), 40, 0));
+    bench.advance(2);
+  }
+
+  private EntityDamageEvent land() {
+    return bench.adapt.post(new EntityDamageEvent(zombie, DamageCause.FALL, Id.minecraft("fall"), 4D, FinalDamage.IDENTITY));
+  }
+}

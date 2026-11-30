@@ -1,0 +1,119 @@
+package art.arcane.adapt.content.mutation.pairs.nether;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
+import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Nether leading Ranged, third ability: when Wither Resistance stops Wither on you, your next arrows carry Wither I. */
+public final class ShruggedWither extends PairAbility<ShruggedWither.Config> {
+  private static final Id WITHER = Id.minecraft("wither");
+  private final Map<UUID, Integer> charges = new ConcurrentHashMap<>();
+  private final Set<UUID> withering = ConcurrentHashMap.newKeySet();
+
+  public ShruggedWither(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("wither_rose"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, byLevel(getConfig().arrowsByLevel, level), 1);
+    statLore(v, Format.duration(getConfig().witherTicks * 50L, 0), 2);
+  }
+
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(EntityDamageEvent e) {
+    if (e.isCancelled() && e.cause() == DamageCause.WITHER && e.entity() instanceof PlayerRef player
+        && getActiveLevel(player) > 0) {
+      fire(player, null, player.location(), false);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ProjectileLaunchEvent e) {
+    ProjectileRef arrow = e.projectile();
+    if (e.isCancelled() || charges.isEmpty() || !arrow.has(EntityTrait.ARROW) || !(arrow.shooter() instanceof PlayerRef shooter)) {
+      return;
+    }
+    Integer left = charges.get(shooter.uuid());
+    if (left == null || left <= 0) {
+      return;
+    }
+    if (left == 1) {
+      charges.remove(shooter.uuid());
+    } else {
+      charges.put(shooter.uuid(), left - 1);
+    }
+    withering.add(arrow.uuid());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    if (withering.isEmpty() || !withering.remove(e.damager().uuid()) || !(e.entity() instanceof LivingRef target)
+        || !(e.damager() instanceof ProjectileRef arrow) || !(arrow.shooter() instanceof PlayerRef shooter)
+        || !canDamageTarget(shooter, target)) {
+      return;
+    }
+    target.addEffect(EffectInstance.of(WITHER, getConfig().witherTicks, 0));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityRemoveEvent e) {
+    if (!withering.isEmpty()) {
+      withering.remove(e.entity().uuid());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    charges.remove(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    int arrows = byLevel(getConfig().arrowsByLevel, use.level());
+    if (charges.getOrDefault(player.uuid(), 0) >= arrows) {
+      return Outcome.MISSED;
+    }
+    charges.put(player.uuid(), arrows);
+    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player).burst(Particles.SOUL, 6, 0.4D);
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("Shrugging off Wither charges your next arrows with Wither I.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Arrows charged each time, at levels 1, 2 and 3.", impact = "Higher values wither more targets.")
+    int[] arrowsByLevel = {1, 2, 3};
+    @ConfigDoc(value = "How long a charged arrow withers its target, in ticks.", impact = "Higher values wither longer.")
+    int witherTicks = 60;
+  }
+}

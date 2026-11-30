@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -52,7 +54,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Taming leading Golemancy, replacing Convergence: your golems count as pets. With Alpha they take its damage, health
+ * Taming leading Golemancy, first ability: your golems count as pets. With Alpha they take its damage, health
  * and aura buffs; with Blood Bond they take a share of the hits you take; the Beastmaster's Whistle sends them at
  * what you point at and calls them back. Commands only override their work while they last.
  */
@@ -115,7 +117,7 @@ public final class PackOfIron extends Signature<PackOfIron.Config> {
   /** Alpha's buffs on every golem inside Alpha's aura; golems that left it, or an owner without Alpha, lose them. */
   private void lead(PlayerRef player) {
     int level = getActiveLevel(player);
-    Alpha alpha = level > 0 && usable() ? PairParts.owned(Id.adapt("taming/upgrade/alpha"), Alpha.class) : null;
+    Alpha alpha = level > 0 && usable() ? PairAbility.owned(Id.adapt("taming/upgrade/alpha"), Alpha.class) : null;
     int alphaLevel = alpha != null ? alpha.getActiveLevel(player) : 0;
     Map<UUID, MobRef> now = new HashMap<>();
     if (alphaLevel > 0) {
@@ -156,7 +158,7 @@ public final class PackOfIron extends Signature<PackOfIron.Config> {
       return;
     }
     int level = getActiveLevel(owner);
-    BloodBond bond = level > 0 ? PairParts.owned(Id.adapt("taming/upgrade/blood_bond"), BloodBond.class) : null;
+    BloodBond bond = level > 0 ? PairAbility.owned(Id.adapt("taming/upgrade/blood_bond"), BloodBond.class) : null;
     int bondLevel = bond == null ? 0 : bond.getActiveLevel(owner);
     double landing = bondLevel > 0 ? e.finalDamage() : 0D;
     if (landing <= getConfig().minimumShared) {
@@ -213,7 +215,7 @@ public final class PackOfIron extends Signature<PackOfIron.Config> {
         || getActiveLevel(player) <= 0) {
       return false;
     }
-    OneMind mind = PairParts.owned(Id.adapt("taming/upgrade/one_mind"), OneMind.class);
+    OneMind mind = PairAbility.owned(Id.adapt("taming/upgrade/one_mind"), OneMind.class);
     return mind != null && mind.getActiveLevel(player) > 0;
   }
 
@@ -271,15 +273,15 @@ public final class PackOfIron extends Signature<PackOfIron.Config> {
   }
 
   double buff(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().buffAtFirstLevel, getConfig().buffAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().buffAtFirstLevel, getConfig().buffAtTopLevel);
   }
 
   double share(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().shareAtFirstLevel, getConfig().shareAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().shareAtFirstLevel, getConfig().shareAtTopLevel);
   }
 
   double whistleRange(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().whistleRangeAtFirstLevel, getConfig().whistleRangeAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().whistleRangeAtFirstLevel, getConfig().whistleRangeAtTopLevel);
   }
 
   @ConfigDescription("Your golems count as pets for Alpha, Blood Bond and the Beastmaster's Whistle.")

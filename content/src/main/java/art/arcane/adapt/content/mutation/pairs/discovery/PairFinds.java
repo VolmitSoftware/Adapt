@@ -1,0 +1,140 @@
+package art.arcane.adapt.content.mutation.pairs.discovery;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryArchaeologist;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryFieldNotes;
+import art.arcane.adapt.content.adaptation.discovery.upgraded.ExplorersLuck;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.AttributeMod;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.block.BlockBrushEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+/** Small reads and hand-outs the Discovery abilities share: rewards, brushing, World Armor and the pulse target. */
+public final class PairFinds {
+  private static final Id SUSPICIOUS_SAND = Id.minecraft("suspicious_sand");
+  private static final Id SUSPICIOUS_GRAVEL = Id.minecraft("suspicious_gravel");
+  private static final Id COMPASS = Id.minecraft("compass");
+  private static final int MAX_SEARCH_CHUNKS = 160;
+
+  private PairFinds() {
+  }
+
+  /** Whether this is the sneaking right click with a compass in the main hand that sends a Cartographer Pulse. */
+  public static boolean pulseClick(PlayerInteractEvent e) {
+    InteractAction action = e.action();
+    return e.hand() == Hand.MAIN_HAND && (action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK)
+        && e.player().isSneaking() && COMPASS.equals(e.player().inventory().mainHand().type());
+  }
+
+  /** Air blocks below the player's feet down to the first solid one, counting at most {@code max}. */
+  public static int heightAboveGround(PlayerRef player, int max) {
+    BlockRef below = player.world().blockAt(player.location());
+    for (int depth = 0; depth < max; depth++) {
+      below = below.relative(BlockFace.DOWN);
+      if (below.isSolid() || below.isLiquid()) {
+        return depth;
+      }
+    }
+    return max;
+  }
+
+  /** A new stack of {@code minecraft:<path>}. */
+  public static ItemRef item(String path, int amount) {
+    return AdaptApi.platform().host().items().create(Id.minecraft(path), amount);
+  }
+
+  /** Puts the stack in the player's inventory and drops what does not fit at their feet. */
+  public static void give(PlayerRef player, ItemRef item) {
+    List<ItemRef> overflow = player.inventory().addItem(item);
+    for (ItemRef left : overflow) {
+      player.world().dropItemNaturally(player.location().position(), left);
+    }
+  }
+
+  public static boolean suspicious(@Nullable Id type) {
+    return SUSPICIOUS_SAND.equals(type) || SUSPICIOUS_GRAVEL.equals(type);
+  }
+
+  /** Whether this brush stroke finishes the suspicious block: it turns into plain sand or gravel. */
+  public static boolean finishesBrush(BlockBrushEvent e) {
+    return e.newState() != null && !suspicious(e.newState().type());
+  }
+
+  /** Archaeologist's rare reward chance at the player's level; {@code fallback} without Archaeologist. */
+  public static double rareChance(PlayerRef player, double fallback) {
+    DiscoveryArchaeologist archaeologist = PairAbility.owned(DiscoveryArchaeologist.ID, DiscoveryArchaeologist.class);
+    int level = archaeologist == null ? 0 : archaeologist.getActiveLevel(player);
+    return level <= 0 ? fallback : archaeologist.getRareRewardChance(level);
+  }
+
+  /** Whether the player's Field Notes bank pays its damage bonus: Field Notes, or Explorer's Luck standing in for it. */
+  public static boolean notesActive(PlayerRef player) {
+    ExplorersLuck luck = PairAbility.owned(ExplorersLuck.ID, ExplorersLuck.class);
+    DiscoveryFieldNotes notes = PairAbility.owned(DiscoveryFieldNotes.ID, DiscoveryFieldNotes.class);
+    return (luck != null && luck.getActiveLevel(player) > 0) || (notes != null && notes.getActiveLevel(player) > 0);
+  }
+
+  /**
+   * Credits the player with a kill of {@code species} as Field Notes counts one: Explorer's Luck when it stands in
+   * for Field Notes, else Field Notes, banking the species and paying its first kill bounty.
+   */
+  public static void creditKill(PlayerRef killer, Id species, Loc where) {
+    ExplorersLuck luck = PairAbility.owned(ExplorersLuck.ID, ExplorersLuck.class);
+    if (luck != null && luck.getActiveLevel(killer) > 0) {
+      luck.killOwned(killer, species);
+      return;
+    }
+    DiscoveryFieldNotes notes = PairAbility.owned(DiscoveryFieldNotes.ID, DiscoveryFieldNotes.class);
+    if (notes != null && notes.getActiveLevel(killer) > 0) {
+      notes.recordKillOwned(killer, species, where);
+    }
+  }
+
+  /** The armor World Armor gives the player right now; 0 without it. */
+  public static double worldArmor(PlayerRef player) {
+    Id key = AdaptAttributeService.get().modifierKey(DiscoveryArmor.ID.toString(), "armor");
+    AttributeMod modifier = player.modifier(Attributes.ARMOR, key);
+    return modifier == null ? 0D : Math.max(0D, modifier.amount());
+  }
+
+  /**
+   * The structure the player's Cartographer Pulse locks onto from where they stand, found again the pulse's way: its
+   * structure preference and its search range at the player's pulse level. Null without the pulse or when none is in
+   * range.
+   */
+  public static @Nullable Loc pulseTarget(PlayerRef player) {
+    DiscoveryCartographerPulse pulse = PairAbility.owned(DiscoveryCartographerPulse.ID, DiscoveryCartographerPulse.class);
+    int level = pulse == null ? 0 : pulse.getActiveLevel(player);
+    if (level <= 0) {
+      return null;
+    }
+    return pulse.locateNearestStructure(player, player.world(), player.location(), pulse.getSearchRange(level));
+  }
+
+  /** The nearest {@code type} structure within {@code rangeBlocks} of the player, or null. */
+  public static @Nullable Loc locate(PlayerRef player, Id type, double rangeBlocks) {
+    WorldRef world = player.world();
+    int radiusChunks = Math.max(1, Math.min(MAX_SEARCH_CHUNKS, (int) Math.ceil(rangeBlocks / 16D)));
+    try {
+      return world.locateNearestStructure(player.location(), type, radiusChunks, false);
+    } catch (RuntimeException e) {
+      return null;
+    }
+  }
+}

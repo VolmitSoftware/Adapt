@@ -1,0 +1,90 @@
+package art.arcane.adapt.content.mutation.pairs.kinetics;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.stealth.StealthAssassinate;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.Map;
+import java.util.UUID;
+
+/** Kinetics leading Stealth, first ability: a smash on a mob that has not noticed you adds part of Assassinate's multiplier. */
+public final class ShadowDrop extends PairAbility<ShadowDrop.Config> {
+  private static final long WINDOW_MILLIS = 1000L;
+  private final Map<UUID, Drop> drops = playerState();
+
+  public ShadowDrop(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("black_wool"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+  public void on(EntityAttemptSmashAttackEvent e) {
+    PlayerRef p = KineticsKit.smasher(e);
+    LivingRef target = e.target();
+    if (p != null && getActiveLevel(p) > 0 && unaware(p, target) && KineticsKit.learned(StealthAssassinate.ID, p) > 0) {
+      fire(p, target, target.location(), false);
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDamageByEntityEvent e) {
+    if (e.isCancelled() || drops.isEmpty() || !(e.damager() instanceof PlayerRef p) || !ItemKinds.isMace(p.inventory().mainHand())) {
+      return;
+    }
+    Drop drop = drops.get(p.uuid());
+    if (drop != null && drop.target().equals(e.entity().uuid())) {
+      drops.remove(p.uuid());
+      if (System.currentTimeMillis() - drop.at() <= WINDOW_MILLIS) {
+        e.setDamage(e.damage() * drop.multiplier());
+      }
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    LivingRef target = use.target();
+    if (target == null) {
+      return Outcome.MISSED;
+    }
+    double multiplier = 1D + ((getConfig().assassinateMultiplier - 1D) * byLevel(getConfig().shareByLevel, use.level()));
+    drops.put(use.player().uuid(), new Drop(target.uuid(), multiplier, System.currentTimeMillis()));
+    return Outcome.INSTANT;
+  }
+
+  private static boolean unaware(PlayerRef p, LivingRef target) {
+    if (target instanceof PlayerRef) {
+      return false;
+    }
+    return !(target instanceof MobRef mob) || mob.target() == null || !mob.target().uuid().equals(p.uuid());
+  }
+
+  private record Drop(UUID target, double multiplier, long at) {
+  }
+
+  @ConfigDescription("A mace smash on a mob that has not noticed you adds part of Assassinate's multiplier to the hit.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Share of Assassinate's multiplier the smash adds at levels 1, 2 and 3.", impact = "Higher values make an unseen smash hit much harder.")
+    double[] shareByLevel = {0.5D, 0.75D, 1D};
+    @ConfigDoc(value = "Assassinate's damage multiplier this draws on; its first level by default.", impact = "Higher values make unseen smashes hit harder.")
+    double assassinateMultiplier = 1.7D;
+  }
+}

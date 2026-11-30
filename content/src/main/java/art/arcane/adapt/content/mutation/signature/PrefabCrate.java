@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -50,7 +52,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 
 /**
- * Crafting leading Architect, replacing Convergence: a Mason's Template and a chest craft into a Prefab Crate that
+ * Crafting leading Architect, first ability: a Mason's Template and a chest craft into a Prefab Crate that
  * holds the template and every block its copy needs, taken from your inventory when the crate is taken from the table
  * (the result slot only shows an empty crate). Right-click a spot with the crate to see the build, left-click to turn
  * it, right-click the same spot again to unfold it there, paid only from the crate; what could not be placed comes
@@ -60,7 +62,6 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
   public static final Id TOOL_ID = Id.adapt("crafting/tool/prefab_crate");
   private static final Id CHEST = Id.minecraft("chest");
   private static final Rgb GHOST = new Rgb(255, 210, 140);
-  private static final int STORAGE_SLOTS = 36;
   private static final int HOTBAR_SLOTS = 9;
   private final Crate crate;
   private final Map<UUID, Preview> previews = new ConcurrentHashMap<>();
@@ -129,14 +130,15 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
       e.setCancelled(true);
       return;
     }
-    if (!lands(e)) {
+    ItemRef result = crate.create(packing.data());
+    if (!lands(e, result)) {
       for (ItemRef back : taken) {
         player.inventory().addItem(back);
       }
       e.setCancelled(true);
       return;
     }
-    e.setCurrentItem(crate.create(packing.data()));
+    e.setCurrentItem(result);
   }
 
   /** Whether the click takes the result out of the grid: an empty cursor, a drop, a shift-click or a number key. */
@@ -149,8 +151,8 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
     };
   }
 
-  /** Whether the crate has somewhere to go once the blocks are taken: a free storage slot or the pressed hotbar slot. */
-  private static boolean lands(CraftItemEvent e) {
+  /** Whether the crate has somewhere to go once the blocks are taken: room in the inventory or the pressed hotbar slot. */
+  private static boolean lands(CraftItemEvent e, ItemRef result) {
     PlayerInventoryRef inventory = e.player().inventory();
     if (e.action() == InventoryAction.HOTBAR_SWAP) {
       int slot = e.hotbarButton();
@@ -159,12 +161,7 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
     if (e.action() != InventoryAction.MOVE_TO_OTHER_INVENTORY) {
       return true;
     }
-    for (int slot = 0; slot < STORAGE_SLOTS; slot++) {
-      if (empty(inventory.item(slot))) {
-        return true;
-      }
-    }
-    return false;
+    return inventory.remainingAfterAdd(result) == 0;
   }
 
   private static boolean empty(@Nullable ItemRef item) {
@@ -362,12 +359,12 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
   }
 
   int blocks(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().blocksAtFirstLevel,
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().blocksAtFirstLevel,
         getConfig().blocksAtTopLevel));
   }
 
   int pace(int level) {
-    return Math.max(1, (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().blocksPerTickAtFirstLevel,
+    return Math.max(1, (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().blocksPerTickAtFirstLevel,
         getConfig().blocksPerTickAtTopLevel)));
   }
 

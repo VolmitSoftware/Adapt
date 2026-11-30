@@ -4,6 +4,9 @@ import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.GuidePage;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.preference.PreferencePolicy;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.engine.mutation.SkillMutations;
@@ -83,6 +86,7 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class ClientUiServiceTest {
   @TempDir
@@ -511,6 +515,25 @@ class ClientUiServiceTest {
     assertThat(link.frames(player.uuid())).isEmpty();
     verify(menus).open(eq(player), any(ChestMenu.class));
     assertThat(service.has(player.uuid(), ClientProtocol.SCREENS)).isFalse();
+  }
+
+  @Test
+  void aGuideRoutesOnlyToAClientWithScreensAndGuides() throws ClientProtocolException {
+    Skill<?> golemancy = mock(Skill.class);
+    when(golemancy.getId()).thenReturn(Id.of("adapt", "golemancy"));
+    when(golemancy.isEnabled()).thenReturn(true);
+    when(golemancy.getGuide()).thenReturn(List.of(mock(GuidePage.class)));
+    hello(ClientProtocol.ALL);
+    link.clear();
+
+    assertThat(AdaptScreens.openGuide(player, golemancy, "crook")).isTrue();
+    assertThat(AdaptScreens.openGuide(player, registry.getSkill("adapt:rift"), "")).isFalse();
+    assertThat(link.frames(player.uuid())).containsExactly(new ServerFrame.OpenRoute(new Route.Guide("adapt:golemancy", "crook")));
+
+    hello(ClientProtocol.ALL & ~ClientProtocol.GUIDES);
+    link.clear();
+    AdaptScreens.openGuide(player, golemancy, "");
+    assertThat(link.frames(player.uuid())).noneMatch(ServerFrame.OpenRoute.class::isInstance);
   }
 
   @Test

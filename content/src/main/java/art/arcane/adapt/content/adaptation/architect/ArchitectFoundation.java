@@ -73,8 +73,8 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
   public static final PlayerPreference<CommonPreferences.Scale> DURATION = CommonPreferences.scale("duration", Text.key("adapt.architectfoundation.preferences.preference_duration"));
 
   private static final Id TINTED_GLASS = Id.minecraft("tinted_glass");
-  private final Map<UUID, Integer> blockPower;
-  private final Map<UUID, Long> cooldowns;
+  public final Map<UUID, Integer> blockPower;
+  public final Map<UUID, Long> cooldowns;
   private final Map<UUID, Boolean> active;
   private final ArchitectTemporaryBlocks temporaryBlocks;
 

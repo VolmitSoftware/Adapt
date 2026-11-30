@@ -190,7 +190,6 @@ final class BoneLatticeGui {
       case SLOTTED -> GolemGuiSupport.notify(player, Text.key("adapt.golemancy.message.rune_slotted").with("aspect", aspectName(rune)));
       case NO_RUNE -> GolemGuiSupport.warn(player, Text.key("adapt.golemancy.message.rune_needed"));
       case ASPECT -> GolemGuiSupport.warn(player, Text.key("adapt.golemancy.bone_frame.refused_aspect").with("aspect", aspectName(rune)));
-      case DUPLICATE -> GolemGuiSupport.warn(player, Text.key("adapt.golemancy.bone_frame.duplicate").with("aspect", aspectName(rune)));
       case NO_SLOT -> GolemGuiSupport.warn(player, Text.key("adapt.golemancy.bone_frame.no_slot"));
       case TAKEN, STALE -> {
       }

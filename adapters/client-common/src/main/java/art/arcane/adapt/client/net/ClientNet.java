@@ -202,6 +202,7 @@ public final class ClientNet {
             case ServerFrame.GroupLabels labels -> state.acceptGroupLabels(labels.skills());
             case ServerFrame.ShortNames names -> state.acceptShortNames(names.names());
             case ServerFrame.AdaptationRecipes recipes -> state.acceptRecipes(recipes.recipes());
+            case ServerFrame.SkillGuides guides -> state.acceptSkillGuides(guides.title(), guides.guides());
             case ServerFrame.AssetManifest manifest -> request(sinks.assets().manifest(manifest.assets()));
             case ServerFrame.Asset asset -> sinks.assets().asset(asset.resource(), asset.hash(), asset.data());
         }

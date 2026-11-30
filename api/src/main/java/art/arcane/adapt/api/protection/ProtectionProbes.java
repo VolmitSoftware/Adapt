@@ -2,13 +2,10 @@ package art.arcane.adapt.api.protection;
 
 import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.api.internal.WorldRuntime;
-import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
-import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockChange;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -72,16 +69,6 @@ public final class ProtectionProbes {
   /** True when no protection plugin vetoes the non-player {@code entity} picking up the live {@code item}. */
   public static boolean attemptEntityItemPickup(LivingRef entity, ItemEntityRef item, int remaining) {
     return world().attemptEntityItemPickup(entity, item, remaining);
-  }
-
-  /** Items of {@code stack} that would not fit into the player's storage slots. */
-  public static int remainingAfterPickup(PlayerInventoryRef inventory, ItemRef stack) {
-    return world().remainingAfterPickup(inventory, stack);
-  }
-
-  /** Items of {@code stack} that would not fit into the storage slots of {@code inventory}. */
-  public static int remainingAfterPickup(InventoryRef inventory, ItemRef stack) {
-    return world().remainingAfterPickup(inventory, stack);
   }
 
   /**

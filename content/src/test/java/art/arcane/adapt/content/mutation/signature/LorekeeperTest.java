@@ -1,6 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.xp.XpProvenance;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.content.skill.SkillEnchanting;
@@ -30,7 +30,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mockStatic;
 
-/** Discovery and Enchanting, either leading, replace Convergence with Lorekeeper. */
+/** Discovery and Enchanting, either leading, fill the first ability slot with Lorekeeper. */
 class LorekeeperTest {
   private static final Id SHARPNESS = Id.minecraft("sharpness");
   private static final Id UNBREAKING = Id.minecraft("unbreaking");
@@ -65,9 +65,9 @@ class LorekeeperTest {
   @Test
   void theFirstLevelRaisesOneEnchantmentOneLevelWithEitherLead() {
     kit.mutate("discovery", "enchanting");
-    kit.learn("discovery", "enchanting", Recipe.CONVERGENCE, 1);
-    assertThat(kit.adaptation("discovery", "enchanting", Recipe.CONVERGENCE).getSignature()).isInstanceOf(Lorekeeper.class);
-    assertThat(kit.mutated("enchanting", "discovery").getMutationAdaptation(Recipe.CONVERGENCE).getSignature())
+    kit.learn("discovery", "enchanting", AbilitySlot.FIRST, 1);
+    assertThat(kit.adaptation("discovery", "enchanting", AbilitySlot.FIRST).getSignature()).isInstanceOf(Lorekeeper.class);
+    assertThat(kit.mutated("discovery", "enchanting").getMutationAdaptation(AbilitySlot.FIRST).getSignature())
         .isInstanceOf(Lorekeeper.class);
 
     open();
@@ -77,8 +77,8 @@ class LorekeeperTest {
 
   @Test
   void theTopLevelRaisesEveryEnchantmentOfOneBookOnly() {
-    kit.mutate("enchanting", "discovery");
-    kit.learn("enchanting", "discovery", Recipe.CONVERGENCE, 3);
+    kit.mutate("discovery", "enchanting");
+    kit.learn("discovery", "enchanting", AbilitySlot.FIRST, 3);
 
     open();
 
@@ -93,7 +93,7 @@ class LorekeeperTest {
     assertThat(raised()).isZero();
 
     kit.mutate("discovery", "enchanting");
-    kit.learn("discovery", "enchanting", Recipe.CONVERGENCE, 3);
+    kit.learn("discovery", "enchanting", AbilitySlot.FIRST, 3);
     platform.world().set(6, 61, 6, "chest");
     InventoryRef other = platform.world().blockAt(6, 61, 6).container();
     adapt.post(new PlayerLootGenerateEvent(player, new Loc(platform.world(), 6.5D, 61D, 6.5D)));
@@ -109,7 +109,7 @@ class LorekeeperTest {
   @Test
   void booksAlreadyInTheChestBeforeTheRollStayAsTheyWere() {
     kit.mutate("discovery", "enchanting");
-    kit.learn("discovery", "enchanting", Recipe.CONVERGENCE, 3);
+    kit.learn("discovery", "enchanting", AbilitySlot.FIRST, 3);
     chest.setItem(0, book(Map.of(SHARPNESS, 1)));
 
     open();
@@ -121,7 +121,7 @@ class LorekeeperTest {
   @Test
   void aChestRaisesBooksOnlyTheFirstTimeAPlayerOpensIt() {
     kit.mutate("discovery", "enchanting");
-    kit.learn("discovery", "enchanting", Recipe.CONVERGENCE, 1);
+    kit.learn("discovery", "enchanting", AbilitySlot.FIRST, 1);
     open();
     assertThat(raised()).isEqualTo(1);
 
@@ -142,7 +142,7 @@ class LorekeeperTest {
   @Test
   void aChestAPlayerPlacedRaisesNothing() {
     kit.mutate("discovery", "enchanting");
-    kit.learn("discovery", "enchanting", Recipe.CONVERGENCE, 3);
+    kit.learn("discovery", "enchanting", AbilitySlot.FIRST, 3);
 
     try (MockedStatic<XpProvenance> provenance = mockStatic(XpProvenance.class, CALLS_REAL_METHODS)) {
       provenance.when(() -> XpProvenance.isPlayerPlaced(any(BlockRef.class))).thenReturn(true);

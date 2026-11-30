@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -36,7 +38,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Hunter and Taming, either leading, replacing Convergence: your pets take up the blood trail or the species your
+ * Hunter leading Taming, first ability: your pets take up the blood trail or the species your
  * Tracker's Compass follows on their own, never straying past 32 blocks from you, and their bites on that quarry build
  * and use your Apex Predator ramp.
  */
@@ -95,7 +97,7 @@ public final class PackHunt extends Signature<PackHunt.Config> {
     if (level <= 0 || !TamePets.isOwnedPet(damager, ownerId)) {
       return;
     }
-    ApexPredator apex = PairParts.owned(Id.adapt("hunter/upgrade/apex_predator"), ApexPredator.class);
+    ApexPredator apex = PairAbility.owned(Id.adapt("hunter/upgrade/apex_predator"), ApexPredator.class);
     int stacks = apex == null ? 0 : apex.petHit(owner, victim);
     if (stacks > 0) {
       e.setDamage(e.damage() * HunterRamp.damageMultiplier(stacks, perStack(level)));
@@ -185,7 +187,7 @@ public final class PackHunt extends Signature<PackHunt.Config> {
   }
 
   private @Nullable LivingRef find(PlayerRef player, int level) {
-    StalkersTrail trail = PairParts.owned(Id.adapt("hunter/upgrade/stalkers_trail"), StalkersTrail.class);
+    StalkersTrail trail = PairAbility.owned(Id.adapt("hunter/upgrade/stalkers_trail"), StalkersTrail.class);
     EntityRef trailed = trail == null ? null : trail.trailedPrey(player);
     double range = huntRange(level);
     if (trailed instanceof LivingRef prey && huntable(player, prey, range)) {
@@ -222,15 +224,15 @@ public final class PackHunt extends Signature<PackHunt.Config> {
   }
 
   double huntRange(int level) {
-    return Math.min(getConfig().leash, SignatureKit.scaled(level, getMaxLevel(), getConfig().rangeAtFirstLevel, getConfig().rangeAtTopLevel));
+    return Math.min(getConfig().leash, PairAbility.scaled(level, getMaxLevel(), getConfig().rangeAtFirstLevel, getConfig().rangeAtTopLevel));
   }
 
   int pets(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().petsAtFirstLevel, getConfig().petsAtTopLevel));
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().petsAtFirstLevel, getConfig().petsAtTopLevel));
   }
 
   double perStack(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().perStackAtFirstLevel, getConfig().perStackAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().perStackAtFirstLevel, getConfig().perStackAtTopLevel);
   }
 
   @ConfigDescription("Your pets hunt your blood trail or tracked species within 32 blocks of you and share your Apex Predator ramp on it.")

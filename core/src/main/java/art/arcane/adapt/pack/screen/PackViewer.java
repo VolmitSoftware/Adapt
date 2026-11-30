@@ -10,6 +10,8 @@ final class PackViewer {
   Screen screen = Screen.SKILLS;
   String skillId = "";
   String adaptationId = "";
+  /** The guide page shown, empty for the guide's index. */
+  String guidePage = "";
   int page;
   int tab;
   int pickedLevel = -1;
@@ -49,6 +51,7 @@ final class PackViewer {
     SKILLS,
     SKILL,
     ADAPTATION,
-    MUTATE
+    MUTATE,
+    GUIDE
   }
 }

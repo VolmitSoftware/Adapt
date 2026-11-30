@@ -1,0 +1,135 @@
+package art.arcane.adapt.content.mutation.pairs.tragoul;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
+import art.arcane.adapt.platform.world.WorldRef;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * TragOul leading Excavation, second ability: a Last Rites save on soft ground sinks you two blocks into it and closes
+ * the earth over you; when the time is up you climb back out and the ground is put back as it was.
+ */
+public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
+  private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+  public BuriedAlive(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("rooted_dirt"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(byLevel(getConfig().buriedTicksByLevel, level) * 50D, 1), 1);
+  }
+
+  @Override
+  protected void saved(PlayerRef player, RitesSaves.Save save) {
+    Loc at = save.at();
+    WorldRef world = at.world();
+    if (soft(world.blockAt(at.blockX(), at.blockY() - 1, at.blockZ()))
+        && soft(world.blockAt(at.blockX(), at.blockY() - 2, at.blockZ()))) {
+      super.saved(player, save);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    RitesSaves.Save save = context(RitesSaves.Save.class);
+    if (save == null) {
+      return Outcome.MISSED;
+    }
+    PlayerRef player = use.player();
+    Loc at = save.at();
+    WorldRef world = at.world();
+    int x = at.blockX();
+    int y = at.blockY();
+    int z = at.blockZ();
+    BlockRef upper = world.blockAt(x, y - 1, z);
+    BlockRef lower = world.blockAt(x, y - 2, z);
+    if (!soft(upper) || !soft(lower)) {
+      return Outcome.MISSED;
+    }
+    Id earth = upper.type();
+    List<Moved> moved = new ArrayList<>();
+    dig(upper, moved);
+    dig(lower, moved);
+    fill(world.blockAt(x, y, z), earth, moved);
+    for (int dy = 1; dy <= 2; dy++) {
+      for (int[] side : SIDES) {
+        fill(world.blockAt(x + side[0], y - dy, z + side[1]), earth, moved);
+      }
+    }
+    Loc pocket = new Loc(world, x + 0.5D, y - 2D, z + 0.5D, at.yaw(), at.pitch());
+    player.teleport(pocket, TeleportCause.PLUGIN);
+    player.setFallDistance(0F);
+    fx(at, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+        .burst(Particles.ASH, 14, 0.6D)
+        .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 1F, 0.6F);
+    int ticks = byLevel(getConfig().buriedTicksByLevel, use.level());
+    AdaptApi.scheduler().runEntity(player, () -> rise(player, at, pocket, moved), ticks);
+    return Outcome.lasting(player, ticks);
+  }
+
+  private void rise(PlayerRef player, Loc surface, Loc pocket, List<Moved> moved) {
+    if (player.isOnline() && player.location().sameWorld(pocket) && player.location().distanceSquared(pocket) < 4D) {
+      player.teleport(surface, TeleportCause.PLUGIN);
+      player.setFallDistance(0F);
+      fx(surface, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+          .burst(Particles.ASH, 10, 0.5D)
+          .sound(Sounds.BLOCK_ROOTED_DIRT_BREAK, 1F, 0.8F);
+    }
+    AdaptApi.scheduler().runAt(surface, () -> restore(moved));
+  }
+
+  private static void restore(List<Moved> moved) {
+    for (Moved block : moved) {
+      if (block.block().type().equals(block.placed())) {
+        block.block().setState(block.before(), false);
+      }
+    }
+  }
+
+  private static void dig(BlockRef block, List<Moved> moved) {
+    moved.add(new Moved(block, block.state(), Id.minecraft("air")));
+    block.setType(Id.minecraft("air"), false);
+  }
+
+  private static void fill(BlockRef block, Id earth, List<Moved> moved) {
+    if (block.isAir() || (block.isReplaceable() && !block.isLiquid())) {
+      moved.add(new Moved(block, block.state(), earth));
+      block.setType(earth, false);
+    }
+  }
+
+  private static boolean soft(BlockRef block) {
+    return !block.hasData() && ExcavationSoftFall.isSoftGround(block.type());
+  }
+
+  private record Moved(BlockRef block, BlockStateRef before, Id placed) {
+  }
+
+  @ConfigDescription("A Last Rites save on soft ground buries you for a moment before you climb back up.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Ticks you stay buried at levels 1, 2 and 3.", impact = "Higher values keep you out of reach longer.")
+    int[] buriedTicksByLevel = {40, 60, 80};
+  }
+}

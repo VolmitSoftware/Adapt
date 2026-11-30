@@ -6,7 +6,7 @@ import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemState;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.content.skill.SkillTaming;
@@ -81,7 +81,7 @@ class KennelCoreTest {
   @Test
   void aRancherKeeperHealsYourPetsAndTheAnimalsYouFedAroundItsHome() {
     kit.mutate("golemancy", "taming");
-    kit.learn("golemancy", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("golemancy", "taming", AbilitySlot.FIRST, 1);
     keeper(GolemCoreType.RANCHER, 40.5D);
     PairMob wolf = PairMob.pet(platform, player, 44.5D, 0.5D);
     PairMob cow = PairMob.animal(platform, COW, 36.5D, 0.5D);
@@ -100,7 +100,7 @@ class KennelCoreTest {
   @Test
   void wildAndNeighboursAnimalsAroundTheHomeAreNeitherClaimedNorTended() {
     kit.mutate("golemancy", "taming");
-    kit.learn("golemancy", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("golemancy", "taming", AbilitySlot.FIRST, 1);
     keeper(GolemCoreType.RANCHER, 40.5D);
     PairMob wild = PairMob.animal(platform, COW, 36.5D, 0.5D);
     PairMob neighbours = PairMob.animal(platform, COW, 38.5D, 0.5D);
@@ -121,7 +121,7 @@ class KennelCoreTest {
   @Test
   void aCalfYouBredIsYoursToKeep() {
     kit.mutate("golemancy", "taming");
-    kit.learn("golemancy", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("golemancy", "taming", AbilitySlot.FIRST, 1);
     PairMob mother = PairMob.animal(platform, COW, 36.5D, 0.5D);
     PairMob father = PairMob.animal(platform, COW, 37.5D, 0.5D);
     PairMob calf = PairMob.animal(platform, COW, 36.5D, 1.5D);
@@ -134,7 +134,7 @@ class KennelCoreTest {
   @Test
   void aStrayItKeptIsLedHomeButUnkeptAnimalsOutsideAreLeftAlone() {
     kit.mutate("golemancy", "taming");
-    kit.learn("golemancy", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("golemancy", "taming", AbilitySlot.FIRST, 1);
     keeper(GolemCoreType.RANCHER, 40.5D);
     PairMob stray = PairMob.animal(platform, COW, 60.5D, 0.5D);
     stray.data().set(KEPT_BY, player.uuid().toString());
@@ -153,7 +153,7 @@ class KennelCoreTest {
   @Test
   void otherGolemsOtherPlayersPetsAndTheRoundCooldownAreRespected() {
     kit.mutate("golemancy", "taming");
-    kit.learn("golemancy", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("golemancy", "taming", AbilitySlot.FIRST, 1);
     keeper(GolemCoreType.GUARDIAN, 40.5D);
     PairMob cow = PairMob.animal(platform, COW, 38.5D, 0.5D);
     feed(cow);
@@ -187,7 +187,7 @@ class KennelCoreTest {
   @Test
   void higherLevelsReachFartherHealMoreAndTendMoreOften() {
     kit.mutate("golemancy", "taming");
-    KennelCore kennel = (KennelCore) kit.adaptation("golemancy", "taming", Recipe.CONVERGENCE).getSignature();
+    KennelCore kennel = (KennelCore) kit.adaptation("golemancy", "taming", AbilitySlot.FIRST).getSignature();
 
     assertThat(kennel.radius(3)).isGreaterThan(kennel.radius(2)).isGreaterThan(kennel.radius(1));
     assertThat(kennel.heal(3)).isGreaterThan(kennel.heal(1));
@@ -202,7 +202,7 @@ class KennelCoreTest {
   }
 
   private void round() {
-    kit.adaptation("golemancy", "taming", Recipe.CONVERGENCE).getSignature().onTick();
+    kit.adaptation("golemancy", "taming", AbilitySlot.FIRST).getSignature().onTick();
     platform.scheduler().advance(2);
   }
 

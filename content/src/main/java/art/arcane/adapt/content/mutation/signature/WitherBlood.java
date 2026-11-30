@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -32,7 +34,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * TragOul and Nether, either leading, replacing Convergence: a kill spreads Wither I to the hostiles around the corpse,
+ * TragOul leading Nether, first ability: a kill spreads Wither I to the hostiles around the corpse,
  * and a wither skeleton kill fills TragOul's blood reservoir.
  */
 public final class WitherBlood extends Signature<WitherBlood.Config> {
@@ -61,7 +63,7 @@ public final class WitherBlood extends Signature<WitherBlood.Config> {
 
   @Override
   public long cooldownMillis(int level) {
-    return Math.max(0L, Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().cooldownMillisAtFirstLevel, getConfig().cooldownMillisAtTopLevel)));
+    return Math.max(0L, Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().cooldownMillisAtFirstLevel, getConfig().cooldownMillisAtTopLevel)));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -123,19 +125,19 @@ public final class WitherBlood extends Signature<WitherBlood.Config> {
   }
 
   double radius(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().radiusAtFirstLevel, getConfig().radiusAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().radiusAtFirstLevel, getConfig().radiusAtTopLevel);
   }
 
   int maxTargets(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().maxTargetsAtFirstLevel, getConfig().maxTargetsAtTopLevel));
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().maxTargetsAtFirstLevel, getConfig().maxTargetsAtTopLevel));
   }
 
   int durationTicks(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().witherTicksAtFirstLevel, getConfig().witherTicksAtTopLevel));
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().witherTicksAtFirstLevel, getConfig().witherTicksAtTopLevel));
   }
 
   double skeletonBlood(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().skeletonBloodAtFirstLevel, getConfig().skeletonBloodAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().skeletonBloodAtFirstLevel, getConfig().skeletonBloodAtTopLevel);
   }
 
   private record Kill(UUID victim, Id type, Loc at) {

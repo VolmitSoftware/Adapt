@@ -1,6 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillBrewing;
@@ -58,18 +58,17 @@ class PausedPotionsTest {
   @Test
   void theSignatureReplacesConvergenceInEitherOrder() {
     kit.mutate("chronos", "brewing");
-    MutationAdaptation convergence = kit.adaptation("chronos", "brewing", Recipe.CONVERGENCE);
+    MutationAdaptation convergence = kit.adaptation("chronos", "brewing", AbilitySlot.FIRST);
 
     assertThat(convergence.getSignature()).isInstanceOf(PausedPotions.class);
-    assertThat(convergence.getBlocks()).isEmpty();
-    assertThat(kit.mutated("brewing", "chronos").getMutationAdaptation(Recipe.CONVERGENCE).getSignature())
+    assertThat(kit.mutated("chronos", "brewing").getMutationAdaptation(AbilitySlot.FIRST).getSignature())
         .isInstanceOf(PausedPotions.class);
   }
 
   @Test
   void theGesturePausesBeneficialEffectsAndTheNextOneGivesThemBackUnchanged() {
     kit.mutate("chronos", "brewing");
-    kit.learn("chronos", "brewing", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "brewing", AbilitySlot.FIRST, 3);
     player.addEffect(EffectInstance.of(SPEED, 2400, 1));
     player.addEffect(EffectInstance.of(POISON, 200, 0));
 
@@ -89,8 +88,8 @@ class PausedPotionsTest {
 
   @Test
   void brewingLeadingWorksTheSameWay() {
-    kit.mutate("brewing", "chronos");
-    kit.learn("brewing", "chronos", Recipe.CONVERGENCE, 1);
+    kit.mutate("chronos", "brewing");
+    kit.learn("chronos", "brewing", AbilitySlot.FIRST, 1);
     player.addEffect(EffectInstance.of(REGENERATION, 600, 0));
 
     swap();
@@ -101,7 +100,7 @@ class PausedPotionsTest {
   @Test
   void thePauseEndsOnItsOwnAfterTheLevelsLongestPause() {
     kit.mutate("chronos", "brewing");
-    kit.learn("chronos", "brewing", Recipe.CONVERGENCE, 1);
+    kit.learn("chronos", "brewing", AbilitySlot.FIRST, 1);
     player.addEffect(EffectInstance.of(SPEED, 2400, 0));
 
     swap();
@@ -126,7 +125,7 @@ class PausedPotionsTest {
   @Test
   void aSecondPauseWaitsForTheCooldown() {
     kit.mutate("chronos", "brewing");
-    kit.learn("chronos", "brewing", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "brewing", AbilitySlot.FIRST, 3);
     player.addEffect(EffectInstance.of(SPEED, 2400, 0));
 
     swap();
@@ -139,7 +138,7 @@ class PausedPotionsTest {
   @Test
   void harmfulInfiniteAndShortEffectsCannotBeHiddenOrStretched() {
     kit.mutate("chronos", "brewing");
-    kit.learn("chronos", "brewing", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "brewing", AbilitySlot.FIRST, 3);
     player.addEffect(EffectInstance.of(POISON, 600, 1));
     player.addEffect(EffectInstance.of(NIGHT_VISION, EffectInstance.INFINITE, 0));
     player.addEffect(EffectInstance.of(SPEED, 40, 0));

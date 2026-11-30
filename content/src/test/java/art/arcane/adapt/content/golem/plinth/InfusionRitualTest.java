@@ -108,7 +108,7 @@ class InfusionRitualTest {
   private static Infusion infusion(int duration) {
     InfusionIngredient any = item -> true;
     return new Infusion("might_2", Id.parse("golemancy:rune/might/2"), () -> mock(ItemRef.class), any, List.of(any, any, any, any),
-        5, duration, InfusionRecipe.RUNIC_AUGMENTS.toString(), 3);
+        Id.parse("golemancy:rune/might/1"), List.of(), 5, duration, InfusionRecipe.RUNIC_AUGMENTS.toString(), 3);
   }
 
   private static Map<PlinthSlot, PlinthSlotItem> slots() {

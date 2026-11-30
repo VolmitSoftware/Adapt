@@ -1,0 +1,145 @@
+package art.arcane.adapt.content.mutation.pairs.taming;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.architect.ArchitectFoundation;
+import art.arcane.adapt.content.adaptation.taming.TamePets;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Taming leading Architect, first ability: when your pet would fall far or step into lava, a tinted glass block forms
+ * under it for a few seconds, as Magic Foundation places its blocks.
+ */
+public final class SafeFooting extends PairAbility<SafeFooting.Config> {
+  private static final Id TINTED_GLASS = Id.minecraft("tinted_glass");
+  private final Map<UUID, Long> caughtAt = new ConcurrentHashMap<>();
+
+  public SafeFooting(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("tinted_glass"));
+    setInterval(250);
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().fallByLevel, level), 0), 1);
+    statLore(v, Format.duration(byLevel(getConfig().petGapMillisByLevel, level), 0), 2);
+  }
+
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
+  }
+
+  @Override
+  public void unregister() {
+    caughtAt.clear();
+    super.unregister();
+  }
+
+  @Override
+  public void onTick() {
+    for (PlayerProfile data : learnedCandidates(System.currentTimeMillis())) {
+      PlayerRef player = data.player();
+      if (player != null) {
+        AdaptApi.scheduler().runEntity(player, () -> watch(player));
+      }
+    }
+  }
+
+  private void watch(PlayerRef player) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || PetEvents.level(ArchitectFoundation.ID, player) <= 0) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    long gap = byLevel(getConfig().petGapMillisByLevel, level);
+    double fall = byLevel(getConfig().fallByLevel, level);
+    for (LivingRef pet : TamePets.near(player, getConfig().radius)) {
+      Long last = caughtAt.get(pet.uuid());
+      if ((last == null || now - last >= gap) && (pet.isInLava() || falling(pet, fall))) {
+        fire(player, null, pet.location(), false, pet);
+      }
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    LivingRef pet = context(LivingRef.class);
+    if (pet == null) {
+      return Outcome.MISSED;
+    }
+    boolean lava = pet.isInLava();
+    BlockRef floor = lava ? pet.world().blockAt(pet.location()) : landing(pet);
+    if (floor == null || (!floor.isAir() && !floor.isLiquid()) || !canBlockPlace(use.player(), floor.location())) {
+      return Outcome.MISSED;
+    }
+    long now = System.currentTimeMillis();
+    caughtAt.put(pet.uuid(), now);
+    if (caughtAt.size() > 512) {
+      caughtAt.values().removeIf((Long at) -> now - at > 600_000L);
+    }
+    Id was = floor.type();
+    floor.setType(TINTED_GLASS, false);
+    Loc spot = floor.location();
+    AdaptApi.scheduler().runAt(spot, () -> restore(spot, was), getConfig().holdTicks);
+    pet.setFallDistance(0F);
+    if (lava) {
+      pet.setFireTicks(0);
+      pet.teleport(spot.add(0.5D, 1D, 0.5D), TeleportCause.PLUGIN);
+    }
+    fx(spot.add(0.5D, 1D, 0.5D), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, use.player()).burst(Particles.END_ROD, 6, 0.4D);
+    return Outcome.INSTANT;
+  }
+
+  private static boolean falling(LivingRef pet, double fall) {
+    return !pet.isOnGround() && pet.fallDistance() >= fall && pet.velocity().y() < 0D;
+  }
+
+  /** The air block the falling pet will reach next, one tick of its fall below its feet. */
+  private static @Nullable BlockRef landing(LivingRef pet) {
+    Loc at = pet.location();
+    double drop = Math.max(1D, -pet.velocity().y());
+    BlockRef below = pet.world().blockAt(at.add(0, -drop, 0));
+    return below.isAir() ? below : null;
+  }
+
+  private static void restore(Loc spot, Id was) {
+    BlockRef block = spot.world().blockAt(spot);
+    if (TINTED_GLASS.equals(block.type())) {
+      block.setType(was, false);
+    }
+  }
+
+  @ConfigDescription("A tinted glass block catches your pet when it would fall far or walk into lava.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Fall height in blocks from which a pet is caught, at levels 1, 2 and 3.", impact = "Lower values catch shorter falls.")
+    double[] fallByLevel = {6D, 5D, 4D};
+    @ConfigDoc(value = "Time before the same pet is caught again, at levels 1, 2 and 3, in milliseconds.", impact = "Lower values catch the same pet more often.")
+    long[] petGapMillisByLevel = {30_000L, 20_000L, 10_000L};
+    @ConfigDoc(value = "Ticks the glass stays before it turns back.", impact = "Higher values leave the footing longer.")
+    long holdTicks = 200L;
+    @ConfigDoc(value = "Radius around you in which pets are watched, in blocks.", impact = "Higher values watch farther pets.")
+    double radius = 32D;
+  }
+}

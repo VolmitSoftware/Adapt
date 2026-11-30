@@ -1,0 +1,95 @@
+package art.arcane.adapt.content.mutation.pairs.chronos;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedGrab;
+import art.arcane.adapt.content.adaptation.unarmed.upgraded.SeismicThrow;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Chronos leading Unarmed, second ability: a recall takes the mob you hold in Seismic Throw's grab back with you. */
+public final class RecallGrip extends RecallKit<RecallGrip.Config> {
+  private final Map<UUID, LivingRef> carried = new ConcurrentHashMap<>();
+
+  public RecallGrip(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("lead"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().sizeByLevel, level), 1), 1);
+  }
+
+  @Override
+  protected void cast(PlayerRef player, Recall recall) {
+    SeismicThrow grapple = owned(SeismicThrow.ID, SeismicThrow.class);
+    UnarmedGrab.Grab grab = grapple == null ? null : grapple.grab.grabs.get(player.uuid());
+    if (grab == null || System.currentTimeMillis() - grab.grabbedAtMillis > grapple.grab.grabTimeoutMillis.getAsLong()) {
+      return;
+    }
+    LivingRef target = grab.target;
+    double size = byLevel(getConfig().sizeByLevel, getActiveLevel(player));
+    if (target.isValid() && !target.isDead() && target.location().sameWorld(player.location())
+        && target.height() <= player.height() * size && target.width() <= player.width() * size) {
+      carried.put(player.uuid(), target);
+    }
+  }
+
+  @Override
+  protected void arrived(PlayerRef player, Recall recall) {
+    LivingRef target = carried.remove(player.uuid());
+    if (target != null) {
+      fire(player, target, player.location(), false, recall);
+    }
+  }
+
+  @Override
+  protected void forget(UUID player) {
+    carried.remove(player);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    LivingRef target = use.target();
+    PlayerRef player = use.player();
+    if (target == null || !target.isValid() || target.isDead()) {
+      return Outcome.MISSED;
+    }
+    Loc at = player.location();
+    Vec3 facing = at.direction().withY(0D);
+    Loc front = facing.lengthSquared() > 1.0E-6D ? at.add(facing.normalize()) : at;
+    Loc from = target.location();
+    AdaptApi.scheduler().runEntity(target, () -> {
+      if (target.isValid() && !target.isDead()) {
+        target.teleport(front, TeleportCause.PLUGIN);
+      }
+    });
+    fx(from.add(0D, 0.8D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+        .particle(Particles.REVERSE_PORTAL, 18, 0.3D, 0.5D, 0.3D, 0.05D, 0D);
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("A Second Chance rewind takes the mob you hold in Seismic Throw's grab back with you.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Largest mob that comes along, as a multiple of your height and width, at levels 1, 2 and 3.", impact = "Higher values let bigger mobs ride the recall.")
+    double[] sizeByLevel = {1D, 1.5D, 2D};
+  }
+}

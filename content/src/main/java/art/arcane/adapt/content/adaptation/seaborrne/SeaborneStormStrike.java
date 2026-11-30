@@ -82,7 +82,7 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     e.setDamage(e.damage() + damage);
     bolt(attacker, target, thunder);
     addStat(attacker, "seaborne.storm-strike.strikes", 1);
-    if (!(target instanceof PlayerRef) && MobOrigin.paysKillReward(attacker, target)) {
+    if (!(target instanceof PlayerRef) && MobOrigin.paysKillReward(getSkill(), attacker, target)) {
       xp(attacker, target.location(), getConfig().xpPerStrike);
     }
   }
@@ -130,7 +130,7 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
         .chord(Sounds.ENTITY_LIGHTNING_BOLT_IMPACT, 0.7F, 1.4F, Sounds.ITEM_TRIDENT_THUNDER, thunder ? 0.5F : 0.3F, 1.6F);
   }
 
-  double getDamage(int level, boolean thunder) {
+  public double getDamage(int level, boolean thunder) {
     double damage = getConfig().damageAtLevelOne + (progress(level) * (getConfig().damageAtTopLevel - getConfig().damageAtLevelOne));
     return Math.max(0D, damage * (thunder ? Math.max(1D, getConfig().thunderDamageMultiplier) : 1D));
   }

@@ -1,0 +1,71 @@
+package art.arcane.adapt.content.mutation.pairs.taming;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulCurseOfFrailty;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.value.Id;
+
+/** Taming leading Tragoul, third ability: your pets' bites carry Curse of Frailty, weakening what they bite. */
+public final class FrailtyBite extends PairAbility<FrailtyBite.Config> {
+  private static final Id WEAKNESS = Id.minecraft("weakness");
+  private static final Id SLOWNESS = Id.minecraft("slowness");
+
+  public FrailtyBite(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("fermented_spider_eye"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(byLevel(getConfig().weaknessTicksByLevel, level) * 50D, 1), 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    if (e.isCancelled()) {
+      return;
+    }
+    LivingRef pet = PetEvents.biter(e);
+    PlayerRef owner = PetEvents.owner(pet);
+    if (owner != null && getActiveLevel(owner) > 0 && PetEvents.level(TragoulCurseOfFrailty.ID, owner) > 0) {
+      fire(owner, (LivingRef) e.entity(), e.entity().location(), false);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    LivingRef victim = use.target();
+    if (victim == null || victim.isDead()) {
+      return Outcome.MISSED;
+    }
+    int ticks = byLevel(getConfig().weaknessTicksByLevel, use.level());
+    victim.addEffect(EffectInstance.of(WEAKNESS, ticks, 0));
+    if (use.level() >= getConfig().slownessLevel) {
+      victim.addEffect(EffectInstance.of(SLOWNESS, ticks, 0));
+    }
+    fx(victim.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.WITCH, 6, 0.3D);
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("Your pets' bites weaken their targets, and slow them at the top level.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Weakness ticks a bite gives at levels 1, 2 and 3.", impact = "Higher values keep bitten targets weak longer.")
+    int[] weaknessTicksByLevel = {40, 60, 80};
+    @ConfigDoc(value = "Ability level from which bites also give Slowness.", impact = "Lower values slow bitten targets sooner.")
+    int slownessLevel = 3;
+  }
+}

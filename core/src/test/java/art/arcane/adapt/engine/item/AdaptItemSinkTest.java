@@ -190,7 +190,7 @@ class AdaptItemSinkTest {
     Map<String, ItemRef> items = everyAdaptItem();
     SkillRegistry registry = adapt.core().getAdaptServer().getSkillRegistry();
 
-    assertThat(MutationTools.all(registry)).hasSizeGreaterThanOrEqualTo(21);
+    assertThat(MutationTools.all(registry)).hasSizeGreaterThanOrEqualTo(20);
     assertThat(items.keySet()).filteredOn((String key) -> key.startsWith("tool "))
         .hasSize(MutationTools.all(registry).size());
     assertThat(items.keySet()).filteredOn((String key) -> key.startsWith("golem "))

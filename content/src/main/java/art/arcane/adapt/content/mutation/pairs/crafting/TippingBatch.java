@@ -1,0 +1,70 @@
+package art.arcane.adapt.content.mutation.pairs.crafting;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+
+/** Crafting leading Ranged, second ability: one lingering potion tips more arrows, taking the rest from your pack. */
+public final class TippingBatch extends PairAbility<TippingBatch.Config> {
+  private static final Id TIPPED = Id.minecraft("tipped_arrow");
+  private static final Id ARROW = Id.minecraft("arrow");
+
+  public TippingBatch(MutationSlot slot) {
+    super(slot, Config.class, TIPPED);
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().arrowsByLevel, level)), 1);
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(CraftItemEvent e) {
+    PlayerRef player = e.player();
+    if (!TIPPED.equals(e.currentItem().type()) || !Refunds.takes(e) || Refunds.batch(e) || getActiveLevel(player) <= 0) {
+      return;
+    }
+    fire(player, null, player.location(), false, e);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    CraftItemEvent e = context(CraftItemEvent.class);
+    if (e == null) {
+      return Outcome.MISSED;
+    }
+    ItemRef tipped = e.currentItem();
+    int wanted = Math.min(tipped.maxStackSize(), byLevel(getConfig().arrowsByLevel, use.level())) - tipped.amount();
+    if (wanted <= 0) {
+      return Outcome.MISSED;
+    }
+    int taken = use.player().inventory().removeItem(ARROW, wanted);
+    if (taken <= 0) {
+      return Outcome.MISSED;
+    }
+    e.setCurrentItem(tipped.copyWithAmount(tipped.amount() + taken));
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("One lingering potion tips more arrows than eight, taking the extra plain arrows from your inventory.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Arrows one potion tips at levels 1, 2 and 3.", impact = "Higher values tip more arrows per potion.")
+    int[] arrowsByLevel = {16, 24, 32};
+  }
+}

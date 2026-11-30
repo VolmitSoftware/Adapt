@@ -1,0 +1,98 @@
+package art.arcane.adapt.content.mutation.pairs.nether;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Nether leading Stealth, third ability: surviving a ghast fireball throws up ash, and ghasts and blazes lose sight of you. */
+public final class AshCover extends PairAbility<AshCover.Config> {
+  private static final Set<Id> SHOOTERS = Set.of(Id.minecraft("ghast"), Id.minecraft("blaze"));
+  private final Map<UUID, Long> covered = new ConcurrentHashMap<>();
+
+  public AshCover(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("gray_dye"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(byLevel(getConfig().coverMillisByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    if (e.entity() instanceof PlayerRef player && NetherKit.ghastFireball(e.damager()) && !player.isDead()
+        && player.health() > e.finalDamage() && getActiveLevel(player) > 0) {
+      fire(player, null, player.location(), false);
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(EntityTargetEvent e) {
+    if (covered.isEmpty() || !(e.target() instanceof PlayerRef player) || !SHOOTERS.contains(e.entity().type())) {
+      return;
+    }
+    Long until = covered.get(player.uuid());
+    if (until != null && until >= System.currentTimeMillis()) {
+      e.setCancelled(true);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    covered.remove(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    long millis = byLevel(getConfig().coverMillisByLevel, use.level());
+    covered.put(player.uuid(), System.currentTimeMillis() + millis);
+    double reach = getConfig().loseSightRange;
+    for (EntityRef nearby : player.world().nearbyEntities(player.location().position(), reach, reach, reach)) {
+      if (nearby instanceof MobRef mob && SHOOTERS.contains(mob.type()) && mob.target() != null
+          && mob.target().uuid().equals(player.uuid())) {
+        mob.setTarget(null);
+      }
+    }
+    fx(player.location().add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
+        .dome(Particles.ASH, 2D, 30)
+        .burst(Particles.SMOKE, 10, 1D)
+        .sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.6F, 0.6F);
+    return Outcome.lasting(player, (int) (millis / 50L));
+  }
+
+  @ConfigDescription("Surviving a ghast fireball hides you from ghasts and blazes for a few seconds.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "How long ghasts and blazes lose sight of you, in milliseconds, at levels 1, 2 and 3.", impact = "Higher values hide you longer.")
+    long[] coverMillisByLevel = {2000L, 3000L, 4000L};
+    @ConfigDoc(value = "How far away ghasts and blazes already after you drop you, in blocks.", impact = "Higher values shake off shooters further away.")
+    double loseSightRange = 48D;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+    }
+  }
+}

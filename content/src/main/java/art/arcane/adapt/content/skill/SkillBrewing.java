@@ -27,10 +27,8 @@ import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.mutation.BarterGesture;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.world.BlockOwners;
@@ -47,12 +45,7 @@ import art.arcane.adapt.content.adaptation.brewing.BrewingNausea;
 import art.arcane.adapt.content.adaptation.brewing.BrewingResistance;
 import art.arcane.adapt.content.adaptation.brewing.BrewingSaturation;
 import art.arcane.adapt.content.adaptation.brewing.BrewingSuperHeated;
-import art.arcane.adapt.content.adaptation.brewing.blocks.BrewingBoon;
-import art.arcane.adapt.content.adaptation.brewing.blocks.BrewingFightStrike;
 import art.arcane.adapt.content.adaptation.brewing.blocks.BrewingFuel;
-import art.arcane.adapt.content.adaptation.brewing.blocks.BrewingState;
-import art.arcane.adapt.content.adaptation.brewing.blocks.BrewingTrigger;
-import art.arcane.adapt.content.adaptation.brewing.blocks.BrewingWorkStrike;
 import art.arcane.adapt.content.adaptation.brewing.upgraded.Apothecary;
 import art.arcane.adapt.content.adaptation.brewing.upgraded.MasterDistiller;
 import art.arcane.adapt.content.adaptation.brewing.upgraded.WitchsShelf;
@@ -108,11 +101,7 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     registerAdaptation(BrewingSaturation.ID, BrewingSaturation::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.brewing"), Text.key("adapt.mutated.adjective.brewing"))
-        .trigger(TriggerKind.WORK, BrewingTrigger::new)
-        .strikes(BrewingFightStrike::new, BrewingWorkStrike::new)
-        .boon(BrewingBoon::new)
         .fuel(BrewingFuel::new)
-        .state(BrewingState::new)
         .toolUpgrade(MasterDistiller.ID, MasterDistiller::new, List.of(BrewingLingering.ID, BrewingSuperHeated.ID), Set.of())
         .upgrade(WitchsShelf.ID, WitchsShelf::new,
             List.of(BrewingBlindness.ID, BrewingDarkness.ID, BrewingDecay.ID, BrewingFatigue.ID, BrewingHunger.ID, BrewingNausea.ID), Set.of())
@@ -122,7 +111,6 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
             Id.minecraft("entity.generic.drink"), Id.minecraft("block.bubble_column.bubble_pop")))
         .tint(Rgb.of(0xd8a8e8))
         // The Alchemist's Bandolier picks its potion.
-        .reserve(BarterGesture.SNEAK_SCROLL)
         .build());
 
     registerAdvancement(AdaptAdvancement.builder()

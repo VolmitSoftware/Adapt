@@ -1,0 +1,363 @@
+# Abilities of the mutations hunter leads: [mutated.signature.hunter.<partner>.<first|second|third>]
+
+[mutated.signature.hunter.axes.first]
+name = "Wounded Swing"
+description = "While you are hurt, Blood Frenzy's low-health boost reaches Sundering Cleave's side hits, and its cone widens as your health falls."
+lore1 = "Low-health boost on side hits"
+lore2 = "Cone width near zero health"
+
+[mutated.signature.hunter.axes.second]
+name = "Bark Mend"
+description = "Taking a hit spends one Bark Hide layer to make Blood Frenzy's regeneration run longer."
+lore1 = "More Regeneration per layer"
+
+[mutated.signature.hunter.axes.third]
+name = "Big Game Sunder"
+description = "With Apex Predator, each Sundering Cleave layer on a ravager, warden, iron golem or other big game adds to your damage against it."
+lore1 = "More damage per layer"
+
+[mutated.signature.hunter.discovery.first]
+name = "Big Game Compass"
+description = "Omniscience reads out the nearest wild ravager, warden or elder guardian with its distance and bearing."
+lore1 = "Reach in blocks"
+readout = "{name}: {distance} blocks {bearing}"
+
+[mutated.signature.hunter.discovery.second]
+name = "First Trophy"
+description = "The first kill of each species you note with Explorer's Luck counts as a clean Stalker's Trail trophy kill, with a better chance at its head."
+lore1 = "Head chance"
+
+[mutated.signature.hunter.discovery.third]
+name = "Snare Alarm"
+description = "When one of your snares catches a mob, Omniscience shows its direction and distance for a while."
+lore1 = "Shown for"
+lore2 = "Reach in blocks"
+readout = "Snared {name}: {distance} blocks {bearing}"
+
+[mutated.signature.hunter.golemancy.first]
+name = "Shared Instinct"
+description = "When a hit sets off Blood Frenzy or Hunter's Resistance, your golems nearby get strength, speed or resistance for part of the time."
+lore1 = "Golem reach in blocks"
+lore2 = "Share of the length"
+
+[mutated.signature.hunter.golemancy.second]
+name = "Gatherer Spoils"
+description = "Kill drops that Items Drop to Inventory cannot fit land at your nearest Gatherer golem instead, which gathers them and carries them home."
+lore1 = "Gatherer reach in blocks"
+
+[mutated.signature.hunter.golemancy.third]
+name = "Iron Adrenaline"
+description = "Blood Frenzy's low-health boost reads the lower of your health and your nearest golem's, so a battered golem drives your hits too."
+lore1 = "Golem reach in blocks"
+lore2 = "Weight of golem health"
+
+[mutated.signature.hunter.herbalism.first]
+name = "Swarm Call"
+description = "With Wildgrowth, taking a hit while you hold a flower sends nearby bees at the attacker."
+lore1 = "Most bees sent"
+
+[mutated.signature.hunter.herbalism.second]
+name = "Baited Snare"
+description = "Set a snare with wheat, seeds or carrots in your off hand and it takes one as bait: passive animals that eat it walk to the snare and are held there."
+lore1 = "Lure reach in blocks"
+lore2 = "Held for"
+
+[mutated.signature.hunter.herbalism.third]
+name = "Rooted Stand"
+description = "Taking a hit while you stand on farmland, grass or moss gives Hunter's Resistance one level higher and longer."
+lore1 = "Resistance length"
+
+[mutated.signature.hunter.kinetics.first]
+name = "Wounded Charge"
+description = "The speed burst Blood Frenzy gives you after a hit counts as a charge: your next spear hit within 3 seconds deals part of Lancer's full charge damage."
+lore1 = "Charge window"
+lore2 = "Share of full charge"
+
+[mutated.signature.hunter.kinetics.second]
+name = "Big Game Breach"
+description = "With Apex Predator, Comet's smash strips more armor from ravagers, wardens and other big game."
+lore1 = "Armor strip"
+
+[mutated.signature.hunter.kinetics.third]
+name = "Trail Lunge"
+description = "A spear lunge at a mob on your blood trail homes onto it."
+lore1 = "Homing reach in blocks"
+
+[mutated.signature.hunter.stealth.first]
+name = "Ambush Instinct"
+description = "When a hit turns you invisible with Vanishing Step, mobs hunting you drop you and new ones cannot pick you up for a moment."
+lore1 = "Hidden for"
+
+[mutated.signature.hunter.stealth.second]
+name = "Smoke Flight"
+description = "The speed burst Blood Frenzy gives you after a hit leaves a smoke cloud behind you, spending one gunpowder. Mobs inside lose track of you."
+lore1 = "Cloud radius in blocks"
+
+[mutated.signature.hunter.stealth.third]
+name = "Shadow Mend"
+description = "Blood Frenzy's regeneration after a hit is one level stronger and lasts longer while you are invisible or inside a Smoke Flight cloud."
+lore1 = "Regeneration length"
+
+[mutated.signature.hunter.nether.first]
+name = "Fire Blooded"
+description = "Lava and magma damage count as a hit for Blood Frenzy, so standing in flame keeps its regeneration, strength and speed running."
+lore1 = "Counts as a hit once per"
+
+[mutated.signature.hunter.nether.second]
+name = "Nether Trophies"
+description = "Clean kills of blazes, ghasts and wither skeletons can drop a blaze rod, ghast tear or wither skeleton skull."
+lore1 = "Rare drop chance"
+
+[mutated.signature.hunter.nether.third]
+name = "Ember Snare"
+description = "Your snares in the Nether set fire to whatever trips them."
+lore1 = "Burns for"
+
+[mutated.signature.hunter.swords.first]
+name = "Patient Kill"
+description = "With Duelist's Verdict, each Apex Predator stack on a target raises a finishing threshold: a sword hit that leaves it below that share of its health finishes it."
+lore1 = "Threshold per stack"
+lore2 = "Highest threshold"
+
+[mutated.signature.hunter.swords.second]
+name = "Trail Closer"
+description = "A sprinting Lunge Strike at a creature on your blood trail lunges further and closes the gap."
+lore1 = "Extra lunge in blocks"
+
+[mutated.signature.hunter.swords.third]
+name = "Desperate Bleed"
+description = "Witherblade's wound lasts longer the lower your health is when you strike."
+lore1 = "Wound time near zero health"
+
+[mutated.signature.hunter.blocking.first]
+name = "Cornered Quarry"
+description = "When a mob on your blood trail turns to fight, some of its melee hits from the front are stopped by the shield in your off hand without raising it. Each one stopped adds an Apex Predator stack on that mob."
+lore1 = "Front hits stopped"
+
+[mutated.signature.hunter.blocking.second]
+name = "Tusk Guard"
+description = "With Apex Predator, blocking a ravager, warden, iron golem or other big game takes no knockback and wears your shield less."
+lore1 = "Less shield wear"
+
+[mutated.signature.hunter.blocking.third]
+name = "Trail Return"
+description = "Shots Mirror Guard sends back from your raised shield bend toward the nearest mob on your blood trail instead of the shooter."
+lore1 = "Seek reach in blocks"
+
+[mutated.signature.hunter.crafting.first]
+name = "Field Dressing"
+description = "Kill drops that Items Drop to Inventory catches are dressed on the spot: bones become bone meal, string becomes wool by fours, rotten flesh becomes leather."
+lore1 = "Items dressed per kill"
+
+[mutated.signature.hunter.crafting.second]
+name = "Lucky Craft"
+description = "Hunter's Luck from a hit also raises your Masterwork rolls for a while: gear you craft plain gets a second Masterwork chance."
+lore1 = "Second Masterwork chance"
+lore2 = "Lasts"
+
+[mutated.signature.hunter.crafting.third]
+name = "Honed Focus"
+description = "Apex Predator's ramp climbs past its cap with a Masterwork weapon in your hand, one step for each share of Masterwork durability it carries."
+lore1 = "Masterwork durability per step"
+lore2 = "Most extra steps"
+
+[mutated.signature.hunter.pickaxe.first]
+name = "Spawner Hunt"
+description = "Kill enough mobs from one spawner and your next pickaxe break on it drops the spawner, as Silk-Spawner does, with no Silk Touch or sneak needed."
+lore1 = "Kills from one spawner"
+
+[mutated.signature.hunter.pickaxe.second]
+name = "Stone Trail"
+description = "A wounded mob on your blood trail that hides behind rock glows for you through it, so it can still be followed."
+lore1 = "Blocks of rock seen through"
+
+[mutated.signature.hunter.pickaxe.third]
+name = "Hard Hide"
+description = "A hit you take while mining adds a Stone Skin stack from Eternal Pick."
+lore1 = "Counts as mining for"
+
+[mutated.signature.hunter.taming.second]
+name = "Pack Adrenaline"
+description = "When a hit sets off Blood Frenzy, pets near you get speed and strength at half its length."
+lore1 = "Pet reach in blocks"
+
+[mutated.signature.hunter.taming.third]
+name = "Trophy Treats"
+description = "A clean kill drops scraps your pets eat on the spot: wolves near the body heal and get a short Strength."
+lore1 = "Health healed"
+lore2 = "Strength lasts"
+
+[mutated.signature.hunter.architect.first]
+name = "Sudden Blind"
+description = "When a mob hits you, a short wall of tinted glass rises between you and fades after a few seconds. Killing that mob while the wall stands counts as a clean trophy kill."
+lore1 = "Wall width"
+lore2 = "Wall lasts"
+
+[mutated.signature.hunter.architect.second]
+name = "Chalked Trail"
+description = "Your blood trail is chalked on the ground as marks only you see, so it stays readable after the mob turns a corner. The marks fade a while after the trail ends."
+lore1 = "Marks last"
+
+[mutated.signature.hunter.architect.third]
+name = "Home Ground"
+description = "Mobs standing on blocks you placed are on your ground: your hits on them build Apex Predator's ramp faster."
+lore1 = "Extra stacks per hit"
+lore2 = "Blocks count for"
+
+[mutated.signature.hunter.brewing.first]
+name = "Trophy Reagents"
+description = "Clean trophy kills can drop that species' brewing ingredient: spider eyes, blaze powder, ghast tears, rabbit feet, phantom membranes, magma cream. At the top level, big game drops two."
+lore1 = "Ingredient chance"
+
+[mutated.signature.hunter.brewing.second]
+name = "Reflex Swig"
+description = "A hit that drops you below half health makes you drink the first healing or regeneration potion in your hotbar, without stopping to do it."
+lore1 = "Drinks below health"
+
+[mutated.signature.hunter.brewing.third]
+name = "Blooded Vial"
+description = "Killing a mob on your blood trail can leave a vial of its blood. Drinking it gives you strength for a while."
+lore1 = "Vial chance"
+lore2 = "Strength lasts"
+vial = "Blooded Vial"
+
+[mutated.signature.hunter.chronos.first]
+name = "Patient Predator"
+description = "Apex Predator's ramp no longer resets when you break off or switch targets: each mob keeps its own stacks for a while, so you can back away, heal and return to the same ramp."
+lore1 = "Stacks kept for"
+lore2 = "Mobs remembered"
+
+[mutated.signature.hunter.chronos.second]
+name = "Hunted Mark"
+description = "A hit that drops you below half health marks where you stood just before it, so your next Second Chance rewind takes you back there with the health you had."
+lore1 = "Mark reaches back"
+
+[mutated.signature.hunter.chronos.third]
+name = "Clean Hour"
+description = "Every clean trophy kill adds stored time to the Time Lord bottle you carry; big game adds more."
+lore1 = "Seconds per clean kill"
+lore2 = "Extra seconds for big game"
+
+[mutated.signature.hunter.enchanting.first]
+name = "Enchanted Quarry"
+description = "Killing a mob on your blood trail that wears enchanted gear can drop one of its enchantments as a book, as Arcane Siphon does."
+lore1 = "Book chance"
+
+[mutated.signature.hunter.enchanting.second]
+name = "Trophy Tome"
+description = "A clean kill of big game can leave an enchanted book made for that kind of quarry: Smite for the undead, Bane of Arthropods for spiders, Impaling for sea beasts, Sharpness for the rest."
+lore1 = "Book chance"
+lore2 = "Book level"
+
+[mutated.signature.hunter.enchanting.third]
+name = "Rune Trail"
+description = "While you follow a mob on your blood trail, the action bar names the enchantments on its gear."
+lore1 = "Enchantments named"
+readout = "{name}: {runes}"
+all = "All"
+
+[mutated.signature.hunter.ranged.second]
+name = "Spooked Draw"
+description = "A hit you take puts your next arrow on edge. Shot within a few seconds, it flies faster and pins whatever it strikes."
+lore1 = "Arrow on edge for"
+
+[mutated.signature.hunter.ranged.third]
+name = "Long Game"
+description = "With Apex Predator, ravagers, wardens and other big game take extra damage from your arrows too."
+lore1 = "Arrow bonus on big game"
+
+[mutated.signature.hunter.tragoul.first]
+name = "Bleeding Kin"
+description = "While a mob carries your blood trail, each melee hit on it also strikes the nearest mob of its kind for part of the hit."
+lore1 = "Kin reach in blocks"
+lore2 = "Share of the hit"
+
+[mutated.signature.hunter.tragoul.second]
+name = "Bleeding Snare"
+description = "A mob caught in your snare bleeds each second while it is held, and you heal for what it loses."
+lore1 = "Health drained per second"
+lore2 = "Bleeds for"
+
+[mutated.signature.hunter.tragoul.third]
+name = "Trophy Bones"
+description = "Clean trophy kills can drop a Bone Harvest globe along with the trophy."
+lore1 = "Globe chance"
+
+[mutated.signature.hunter.rift.first]
+name = "Pearl Yank"
+description = "A mob you wound into a blood trail is tagged while the trail lasts. Throw a plain ender pearl and it is pulled to where the pearl lands."
+lore1 = "Pull reach in blocks"
+
+[mutated.signature.hunter.rift.second]
+name = "Hunted Blink"
+description = "A hit that sets off Blood Frenzy's speed burst also makes Phase Step's blink ready again, so the burst can end in a blink away."
+lore1 = "Rearms at most once per"
+
+[mutated.signature.hunter.rift.third]
+name = "Pearl Snare"
+description = "A mob caught in your snare is tagged, so your next ender pearl moves it to where the pearl lands."
+lore1 = "Tag lasts"
+
+[mutated.signature.hunter.unarmed.first]
+name = "Cornered Brawler"
+description = "Blood Frenzy's low-health boost drives your bare-hand hits, and a hit that sets off Blood Frenzy adds Unbroken Combo stacks."
+lore1 = "Low-health boost on punches"
+lore2 = "Combo stacks per hit"
+
+[mutated.signature.hunter.unarmed.second]
+name = "Trail Pounce"
+description = "A sprinting punch on a mob on your blood trail lands harder and keeps the trail going."
+lore1 = "Extra punch damage"
+
+[mutated.signature.hunter.unarmed.third]
+name = "Clean Fist"
+description = "A bare-hand kill counts as a clean trophy kill, so brawling can bring in trophies and heads."
+lore1 = "Share of the trophy roll"
+
+[mutated.signature.hunter.agility.first]
+name = "Startle Leap"
+description = "A hit that lands on you mid sprint throws you clear of the attacker, and Blood Frenzy's regeneration and speed from that hit last longer."
+lore1 = "Thrown in blocks"
+lore2 = "Buffs last longer by"
+
+[mutated.signature.hunter.agility.second]
+name = "Running Kill"
+description = "A kill made at Slipstream's top running speed counts as a clean trophy kill, and can add a feather or a rabbit's foot."
+lore1 = "Running trophy chance"
+
+[mutated.signature.hunter.agility.third]
+name = "Ghost Slide"
+description = "While Vanishing Step keeps you invisible, a Slipstream slide carries you further, and every mob you slide past loses track of you."
+lore1 = "Slide carries further by"
+
+[mutated.signature.hunter.excavation.first]
+name = "Go to Ground"
+description = "A hit you take on dirt, sand or gravel sinks you 2 blocks into the earth, which closes over you for a moment. Mobs lose you, and Blood Frenzy's regeneration runs faster while you are under."
+lore1 = "Under for"
+
+[mutated.signature.hunter.excavation.second]
+name = "Ambush Shaft"
+description = "Hits you make from a shaft, with your head below the ground, land several Apex Predator stacks at once, and kills from there count as clean trophy kills."
+lore1 = "Stacks per shaft hit"
+
+[mutated.signature.hunter.excavation.third]
+name = "Lucky Sifting"
+description = "For a while after a hit, Hunter's Luck gives sand and gravel you dig an extra treasure roll."
+lore1 = "Extra treasure chance"
+lore2 = "Lasts"
+
+[mutated.signature.hunter.seaborne.first]
+name = "Blood in the Water"
+description = "A wounded mob leaving a blood trail in water draws the sea on it: nearby dolphins and axolotls hunt it down, and it can no longer outswim you."
+lore1 = "Sea hunters sent"
+lore2 = "Hunter reach in blocks"
+
+[mutated.signature.hunter.seaborne.second]
+name = "Shark Burst"
+description = "A hit taken while swimming throws you forward in a burst of swim speed."
+lore1 = "Swim speed of the burst"
+
+[mutated.signature.hunter.seaborne.third]
+name = "Sea Trophies"
+description = "Clean kills in water roll sea trophies: prismarine or ink sacs, and rarely a nautilus shell or a drowned's trident."
+lore1 = "Rare trophy chance"

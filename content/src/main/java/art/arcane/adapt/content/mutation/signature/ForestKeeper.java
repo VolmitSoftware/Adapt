@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -10,7 +12,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
-import art.arcane.adapt.content.adaptation.axe.blocks.AxesWorkStrike;
+import art.arcane.adapt.content.adaptation.axe.AxeWood;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Timberfall;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
 import art.arcane.adapt.api.world.BonusBreaks;
@@ -40,7 +42,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Axes and Herbalism, either leading, replacing Convergence: every natural tree a Timberfall swing fells replants
+ * Axes leading Herbalism, first ability: every natural tree a Timberfall swing fells replants
  * itself from a sapling you carry, and saplings around it grow one stage, recorded as forced growth.
  */
 public final class ForestKeeper extends Signature<ForestKeeper.Config> {
@@ -127,7 +129,7 @@ public final class ForestKeeper extends Signature<ForestKeeper.Config> {
   private void replant(PlayerRef player, BlockRef spot, @Nullable Id sapling) {
     ItemOps items = items();
     if (sapling == null || !items.isItem(sapling) || !items.isBlock(sapling) || !spot.isAir()
-        || !AxesWorkStrike.growsOn(sapling, spot.relative(0, -1, 0).type()) || BuildBatches.isRunning(player)) {
+        || !AxeWood.growsOn(sapling, spot.relative(0, -1, 0).type()) || BuildBatches.isRunning(player)) {
       return;
     }
     BlockStateRef state = items.blockState(sapling);
@@ -196,12 +198,12 @@ public final class ForestKeeper extends Signature<ForestKeeper.Config> {
   }
 
   int saplings(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().saplingsAtFirstLevel,
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().saplingsAtFirstLevel,
         getConfig().saplingsAtTopLevel));
   }
 
   int radius(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().radiusAtFirstLevel,
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().radiusAtFirstLevel,
         getConfig().radiusAtTopLevel));
   }
 

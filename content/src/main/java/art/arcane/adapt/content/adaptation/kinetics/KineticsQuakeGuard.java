@@ -80,11 +80,11 @@ public class KineticsQuakeGuard extends SimpleAdaptation<KineticsQuakeGuard.Conf
     };
   }
 
-  private double getKbResist(int level) {
+  public double getKbResist(int level) {
     return getConfig().kbResistBase + (getLevelPercent(level) * getConfig().kbResistFactor);
   }
 
-  private double getToughness(int level) {
+  public double getToughness(int level) {
     return getConfig().toughnessBase + (getLevelPercent(level) * getConfig().toughnessFactor);
   }
 
@@ -92,7 +92,7 @@ public class KineticsQuakeGuard extends SimpleAdaptation<KineticsQuakeGuard.Conf
     return getConfig().safeFallBase + (getLevelPercent(level) * getConfig().safeFallFactor);
   }
 
-  private long getBraceTicks(int level) {
+  public long getBraceTicks(int level) {
     return braceTicks(getConfig().braceTicksBase, getConfig().braceTicksFactor, getLevelPercent(level));
   }
 

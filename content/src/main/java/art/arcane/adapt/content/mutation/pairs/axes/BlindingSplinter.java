@@ -1,0 +1,115 @@
+package art.arcane.adapt.content.mutation.pairs.axes;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Axes leading Stealth, third ability: when a mob spots you while you hold an axe, a thrown axe on it soon after throws
+ * splinters in its eyes. It goes blind and you slip into Shadowmeld at once.
+ */
+public final class BlindingSplinter extends PairAbility<BlindingSplinter.Config> {
+  private static final Id BLINDNESS = Id.minecraft("blindness");
+  private final Map<UUID, Long> spotted = new ConcurrentHashMap<>();
+  private final Hideout hideout = new Hideout();
+
+  public BlindingSplinter(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("ender_eye"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(byLevel(getConfig().blindMillisByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityTargetEvent e) {
+    if (e.isCancelled() || !(e.target() instanceof PlayerRef player) || !ItemKinds.isAxe(player.inventory().mainHand())
+        || getActiveLevel(player) <= 0) {
+      return;
+    }
+    if (spotted.size() < getConfig().maxTracked) {
+      spotted.put(e.entity().uuid(), System.currentTimeMillis() + getConfig().windowMillis);
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void onHidden(EntityTargetEvent e) {
+    hideout.target(e);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(ProjectileHitEvent e) {
+    PlayerRef player = AxesKit.thrower(e.projectile());
+    if (player == null || !(e.hitEntity() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
+      return;
+    }
+    Long until = spotted.remove(target.uuid());
+    if (until != null && until >= System.currentTimeMillis() && canDamageTarget(player, target)) {
+      fire(player, target, target.location(), false);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    hideout.forget(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    LivingRef target = use.target();
+    if (target == null) {
+      return Outcome.MISSED;
+    }
+    PlayerRef player = use.player();
+    int blind = (int) (byLevel(getConfig().blindMillisByLevel, use.level()) / 50L);
+    target.addEffect(EffectInstance.of(BLINDNESS, blind, 0));
+    hideout.hide(player, getConfig().meldTicks);
+    fx(target.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 10, 0.2D);
+    return Outcome.lasting(target, blind);
+  }
+
+  @Override
+  public void unregister() {
+    spotted.clear();
+    super.unregister();
+  }
+
+  @ConfigDescription("A thrown axe on a mob that just spotted you blinds it and slips you into Shadowmeld at once.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "How long the mob stays blind at levels 1, 2 and 3, in milliseconds.", impact = "Higher values give more time to vanish.")
+    long[] blindMillisByLevel = {2_000L, 3_000L, 4_000L};
+    @ConfigDoc(value = "Milliseconds after a mob spots you that a throw at it counts.", impact = "Higher values give more time to throw.")
+    long windowMillis = 2_000L;
+    @ConfigDoc(value = "Ticks of Shadowmeld concealment the splinters give you.", impact = "Higher values keep you hidden longer.")
+    int meldTicks = 60;
+    @ConfigDoc(value = "Most mobs remembered as having spotted someone at once.", impact = "Lower values bound memory in big fights.")
+    int maxTracked = 256;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{30_000L, 24_000L, 18_000L};
+    }
+  }
+}

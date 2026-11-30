@@ -89,7 +89,7 @@ public class Gravekeeper extends SkillUpgrade<Gravekeeper.Config> {
     }
   }
 
-  double getTreasureChance(int level) {
+  public double getTreasureChance(int level) {
     return Math.min(1D, getConfig().treasureChanceBase + (level * getConfig().treasureChancePerLevel));
   }
 

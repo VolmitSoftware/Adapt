@@ -158,7 +158,7 @@ public final class PackPanelPage {
         spec.lines(), spec.pitch(), spec.top(), spec.breaks());
   }
 
-  private static void list(PageBuilder page, List<PanelRows.Cell> cells, MenuSession exposed) {
+  static void list(PageBuilder page, List<PanelRows.Cell> cells, MenuSession exposed) {
     List<Card> seats = page.layout().cards();
     List<TextSpec> specs = new ArrayList<>();
     List<String> names = new ArrayList<>();

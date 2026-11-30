@@ -29,6 +29,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.testkit.FakeInventory;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeItemEntity;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -181,6 +182,28 @@ class PickaxeRuntimeTest {
     assertThat(event.items()).isEmpty();
     assertThat(player.inventory().item(1).type()).isEqualTo(Id.minecraft("iron_ingot"));
     assertThat(stat("pickaxe.drop-to-inv.items-caught")).isEqualTo(1D);
+  }
+
+  @Test
+  void moddedInventoryPastTheVanillaSlotsKeepsCatchingDropsAndGivingXp() {
+    learn(PickaxeDropToInventory.class, 1);
+    FakeInventory modded = new FakeInventory(200_000);
+    for (int slot = 0; slot < 36; slot++) {
+      modded.setItem(slot, FakeItem.of("cobblestone").copyWithAmount(64));
+    }
+    player.setInventory(modded);
+    player.holding(FakeItem.tool("iron_pickaxe", 250));
+    double xpBefore = profile.getData().getSkillLine("pickaxe").getXp();
+    BlockRef ore = world.set(0, 60, 0, "iron_ore").blockAt(0, 60, 0);
+
+    breakBlock(ore);
+    BlockDropItemEvent event = adapt.post(drops(ore, "iron_ore", null, FakeItem.of("raw_iron")));
+    profile.getData().getSkillLine("pickaxe").flushXpPool(null);
+
+    assertThat(event.items()).isEmpty();
+    assertThat(modded.item(modded.storageSlot(36)).type()).isEqualTo(Id.minecraft("raw_iron"));
+    assertThat(stat("pickaxe.drop-to-inv.items-caught")).isEqualTo(1D);
+    assertThat(profile.getData().getSkillLine("pickaxe").getXp()).isGreaterThan(xpBefore);
   }
 
   @Test

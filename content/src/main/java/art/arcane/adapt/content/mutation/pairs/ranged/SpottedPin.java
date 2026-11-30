@@ -1,0 +1,100 @@
+package art.arcane.adapt.content.mutation.pairs.ranged;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedSnares;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Ranged leading Stealth, third ability: when a mob spots you, as Silent Step's detection notices, your next arrow at
+ * it soon after carries Pinning Shot at full strength.
+ */
+public final class SpottedPin extends PairAbility<SpottedPin.Config> {
+  private static final int SPOTTER_LIMIT = 256;
+  private final Map<Spotter, Long> spotters = new ConcurrentHashMap<>();
+
+  public SpottedPin(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("ender_eye"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(byLevel(getConfig().windowTicksByLevel, level) * 50D, 1), 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void spotted(EntityTargetEvent e) {
+    if (e.isCancelled() || !(e.target() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {
+      return;
+    }
+    long now = AdaptApi.clock().tick();
+    if (spotters.size() > SPOTTER_LIMIT) {
+      spotters.values().removeIf((Long at) -> now - at > 200L);
+    }
+    spotters.put(new Spotter(player.uuid(), e.entity().uuid()), now);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    PlayerRef player = ArrowShots.archer(e);
+    if (player == null || !(e.entity() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
+      return;
+    }
+    Long at = spotters.get(new Spotter(player.uuid(), target.uuid()));
+    if (at == null || AdaptApi.clock().tick() - at > byLevel(getConfig().windowTicksByLevel, getActiveLevel(player))) {
+      return;
+    }
+    fire(player, target, target.location(), false);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    if (!(use.target() instanceof LivingRef target) || !canDamageTarget(use.player(), target)) {
+      return Outcome.MISSED;
+    }
+    spotters.remove(new Spotter(use.player().uuid(), target.uuid()));
+    RangedSnares.pin(this, target, getConfig().pinAmplifier, getConfig().pinTicks);
+    RangedSnares.dampen(target, getConfig().horizontalVelocityFactor);
+    fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).ring(Particles.CRIT, 0.7D, 10, 0.1D);
+    return Outcome.INSTANT;
+  }
+
+  private record Spotter(UUID player, UUID mob) {
+  }
+
+  @ConfigDescription("Your next arrow at a mob that just spotted you carries Pinning Shot at full strength.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Ticks after being spotted in which the arrow pins, at levels 1, 2 and 3.", impact = "Higher values give more time to answer.")
+    int[] windowTicksByLevel = {40, 60, 80};
+    @ConfigDoc(value = "Slowness tier of the pin, Pinning Shot's full strength.", impact = "Higher values hold the mob more firmly.")
+    int pinAmplifier = 3;
+    @ConfigDoc(value = "Ticks the pin lasts, Pinning Shot's full length.", impact = "Higher values hold the mob longer.")
+    int pinTicks = 120;
+    @ConfigDoc(value = "Share of its sideways speed the pinned mob keeps.", impact = "Lower values stop it harder.")
+    double horizontalVelocityFactor = 0.15D;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{15_000L, 12_000L, 9_000L};
+    }
+  }
+}

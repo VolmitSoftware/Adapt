@@ -48,8 +48,8 @@ class ToolViewsTest {
         assertThat(tool.icon().customModelData()).isEqualTo(ItemLooks.number(LegacyContentNames.of(tool.toolId())));
         assertThat(tool.icon().spriteId()).isEqualTo(IconSprites.texture("tool", LegacyContentNames.of(tool.toolId())));
       }
-      assertThat(tools).filteredOn((ToolView tool) -> tool.toolId().equals("adapt:mutated/crafting/adapt/enchanting/tool/runed_book"))
-          .extracting(ToolView::adaptationId).containsExactly("adapt:mutated/crafting/adapt/enchanting/convergence");
+      assertThat(tools).filteredOn((ToolView tool) -> tool.toolId().equals("adapt:mutated/enchanting/adapt/crafting/tool/runed_book"))
+          .extracting(ToolView::adaptationId).containsExactly("adapt:mutated/enchanting/adapt/crafting/first");
       assertThat(tools).filteredOn((ToolView tool) -> tool.toolId().startsWith("adapt:swords/tool/whetstone"))
           .extracting(ToolView::adaptationId).allMatch((String page) -> page.startsWith("adapt:swords/upgrade/"));
       assertThat(tools).extracting(ToolView::adaptationId)

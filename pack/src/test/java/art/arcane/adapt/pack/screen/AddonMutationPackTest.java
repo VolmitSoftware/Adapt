@@ -12,7 +12,6 @@ import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.player.OrphanedLine;
-import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.IconSprites;
 import art.arcane.adapt.client.view.MutationIcons;
@@ -20,7 +19,7 @@ import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.engine.asset.PngImages;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
-import art.arcane.adapt.engine.mutation.blocks.MutatedText;
+import art.arcane.adapt.engine.mutation.MutatedText;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.pack.DeliveredResources;
 import art.arcane.adapt.pack.FakeMenuHost;
@@ -126,11 +125,6 @@ class AddonMutationPackTest {
         int tint = MutationIcons.tint(mutated.parents().lead());
         assertNotEquals(IconSprites.NO_TINT, tint);
         assertTrue(MutationIcons.tints(adapt.core().assets()).contains(tint), "the lead's tint is baked");
-        AdaptationView glyph = view.adaptations().stream()
-            .filter((AdaptationView adaptation) -> IconSprites.layers(adaptation.icon().spriteId()).size() == 3)
-            .findFirst().orElseThrow();
-        SlotLook drawn = resources.icon(glyph.icon(), PackResources.kit(PAIR.key(), 0).kit(), false);
-        assertTrue(drawn.colours().contains(tint), "glyph drawn in the lead's tint: " + drawn.colours());
 
         assertEquals(new PackResources.PageKit("orbit:comet", false), PackResources.kit(PAIR.key(), 0));
         assertEquals(new PackResources.PageKit("adapt:pickaxe", true), PackResources.kit(PAIR.key(), 1));

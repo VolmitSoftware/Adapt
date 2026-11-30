@@ -1,21 +1,17 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
-import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.entity.PotionSplashEvent;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.world.BlockRef;
-import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
-import art.arcane.adapt.testkit.FakeItemEntity;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
@@ -28,17 +24,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Nether leading Brewing replaces Graft with Brimstone Flask: splash potions leave a ring that doses again. */
+/** Nether leading Brewing fills the first ability slot with Brimstone Flask: splash potions leave a ring that doses again. */
 class BrimstoneFlaskTest {
   private static final Id SPEED = Id.minecraft("speed");
   private static final Id POISON = Id.minecraft("poison");
-  private static final Id SAND = Id.minecraft("sand");
 
   @TempDir
   Path data;
@@ -70,8 +64,8 @@ class BrimstoneFlaskTest {
   @Test
   void theRingDosesEveryoneInsideOnceMoreAndSparesTheThrower() {
     kit.mutate("nether", "brewing");
-    kit.learn("nether", "brewing", Recipe.GRAFT, 5);
-    assertThat(kit.adaptation("nether", "brewing", Recipe.GRAFT).getSignature()).isInstanceOf(BrimstoneFlask.class);
+    kit.learn("nether", "brewing", AbilitySlot.FIRST, 5);
+    assertThat(kit.adaptation("nether", "brewing", AbilitySlot.FIRST).getSignature()).isInstanceOf(BrimstoneFlask.class);
 
     splash(5D, 5D);
     platform.scheduler().advance(2);
@@ -85,7 +79,7 @@ class BrimstoneFlaskTest {
   @Test
   void standingInTheRingDosesOnlyOnce() {
     kit.mutate("nether", "brewing");
-    kit.learn("nether", "brewing", Recipe.GRAFT, 1);
+    kit.learn("nether", "brewing", AbilitySlot.FIRST, 1);
     splash(5D, 5D);
     platform.scheduler().advance(2);
     assertThat(zombie.effect(POISON).durationTicks()).isEqualTo(100);
@@ -99,7 +93,7 @@ class BrimstoneFlaskTest {
   @Test
   void theRingBurnsOutAfterFourSeconds() {
     kit.mutate("nether", "brewing");
-    kit.learn("nether", "brewing", Recipe.GRAFT, 1);
+    kit.learn("nether", "brewing", AbilitySlot.FIRST, 1);
     splash(20D, 20D);
     platform.scheduler().advance(85);
     FakeLiving late = MutationKit.zombie(platform.world(), 20D, 61D, 20D);
@@ -112,7 +106,7 @@ class BrimstoneFlaskTest {
   @Test
   void theNextRingWaitsForTheCooldown() {
     kit.mutate("nether", "brewing");
-    kit.learn("nether", "brewing", Recipe.GRAFT, 5);
+    kit.learn("nether", "brewing", AbilitySlot.FIRST, 5);
     splash(20D, 20D);
     platform.scheduler().advance(2);
 
@@ -126,40 +120,11 @@ class BrimstoneFlaskTest {
   void brewingLeadingNetherOrNoMutationLeavesNoRing() {
     splash(5D, 5D);
     kit.mutate("brewing", "nether");
-    kit.learn("brewing", "nether", Recipe.GRAFT, 5);
+    kit.learn("brewing", "nether", AbilitySlot.FIRST, 5);
     splash(5D, 5D);
     platform.scheduler().advance(20);
 
     assertThat(zombie.hasEffect(POISON)).isFalse();
-  }
-
-  @Test
-  void theEchoPrimesSmeltingOnASplashTheRingDidNotTake() {
-    kit.mutate("nether", "brewing");
-    kit.learn("nether", "brewing", Recipe.ECHO, 1);
-
-    splash(5D, 5D);
-
-    assertThat(brokenSandDrops()).isEqualTo(Id.minecraft("glass"));
-  }
-
-  @Test
-  void aSplashTheRingTookDoesNotAlsoSetOffTheEcho() {
-    kit.mutate("nether", "brewing");
-    kit.learn("nether", "brewing", Recipe.GRAFT, 1);
-    kit.learn("nether", "brewing", Recipe.ECHO, 1);
-
-    splash(5D, 5D);
-
-    assertThat(brokenSandDrops()).isEqualTo(SAND);
-  }
-
-  private Id brokenSandDrops() {
-    BlockRef block = platform.world().blockAt(5, 60, 5);
-    FakeItemEntity drop = new FakeItemEntity(block.center(), new FakeItem(SAND, 1));
-    BlockDropItemEvent dropped = adapt.post(new BlockDropItemEvent(player, block, FakeBlockState.of("sand"),
-        new ArrayList<>(List.of(drop)), null));
-    return dropped.items().getFirst().item().type();
   }
 
   private void splash(double x, double z) {

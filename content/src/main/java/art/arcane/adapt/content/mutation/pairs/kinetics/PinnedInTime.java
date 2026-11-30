@@ -1,0 +1,136 @@
+package art.arcane.adapt.content.mutation.pairs.kinetics;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation.MeleeContext;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Kinetics leading Chronos, first ability: an Impale Pin hit freezes the target and holds its damage until it thaws. */
+public final class PinnedInTime extends PairAbility<PinnedInTime.Config> {
+  private static final Vec3 STILL = new Vec3(0D, 0D, 0D);
+  private static final Id MAGIC = Id.minecraft("magic");
+  private final Map<UUID, Frozen> frozen = new ConcurrentHashMap<>();
+
+  public PinnedInTime(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("repeater"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(byLevel(getConfig().freezeTicksByLevel, level) * 50D, 1), 1);
+    statLore(v, Format.pc(byLevel(getConfig().releaseBonusByLevel, level), 0), 2);
+  }
+
+  @Override
+  public void unregister() {
+    frozen.clear();
+    super.unregister();
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    if (e.isCancelled() || frozen.containsKey(e.entity().uuid())) {
+      return;
+    }
+    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSpear);
+    if (combat != null && !(combat.target() instanceof PlayerRef) && KineticsKit.pins(combat.attacker(), combat.target())) {
+      fire(combat.attacker(), combat.target(), combat.target().location(), false);
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void hold(EntityDamageEvent e) {
+    Frozen held = frozen.isEmpty() || e.isCancelled() ? null : frozen.get(e.entity().uuid());
+    if (held != null) {
+      held.add(e.damage());
+      e.setCancelled(true);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    LivingRef target = use.target();
+    if (target == null || !target.isValid() || frozen.containsKey(target.uuid())) {
+      return Outcome.MISSED;
+    }
+    PlayerRef p = use.player();
+    int ticks = byLevel(getConfig().freezeTicksByLevel, use.level());
+    double bonus = byLevel(getConfig().releaseBonusByLevel, use.level());
+    Frozen held = new Frozen(target.hasAi());
+    frozen.put(target.uuid(), held);
+    target.setAi(false);
+    target.setVelocity(STILL);
+    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p)
+        .ring(Particles.END_ROD, 0.6D, 10, 0.2D);
+    AdaptApi.scheduler().runEntity(target, () -> thaw(p, target, held, bonus), ticks,
+        () -> frozen.remove(target.uuid()));
+    return Outcome.lasting(target, ticks);
+  }
+
+  private void thaw(PlayerRef p, LivingRef target, Frozen held, double bonus) {
+    frozen.remove(target.uuid());
+    if (!target.isValid()) {
+      return;
+    }
+    target.setAi(held.hadAi());
+    double owed = held.total() * (1D + bonus);
+    if (owed > 0D) {
+      target.damage(owed, MAGIC, p.isOnline() ? p : null);
+    }
+  }
+
+  private static final class Frozen {
+    private final boolean hadAi;
+    private double total;
+
+    private Frozen(boolean hadAi) {
+      this.hadAi = hadAi;
+    }
+
+    synchronized void add(double damage) {
+      total += Math.max(0D, damage);
+    }
+
+    synchronized double total() {
+      return total;
+    }
+
+    boolean hadAi() {
+      return hadAi;
+    }
+  }
+
+  @ConfigDescription("An Impale Pin spear hit freezes the target; damage it takes while frozen lands all at once when it thaws.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Freeze length at levels 1, 2 and 3, in ticks.", impact = "Higher values hold the target longer.")
+    int[] freezeTicksByLevel = {10, 20, 30};
+    @ConfigDoc(value = "Extra share of the held damage dealt on release at levels 1, 2 and 3.", impact = "Higher values make the thaw hit harder.")
+    double[] releaseBonusByLevel = {0D, 0.1D, 0.2D};
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{12_000L, 10_000L, 8_000L};
+    }
+  }
+}

@@ -1,0 +1,58 @@
+package art.arcane.adapt.content.mutation.pairs.excavation;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.value.Id;
+
+/**
+ * Excavation leading Nether, first ability: clods of soul sand and soul soil burn and set what they hit on fire.
+ * Netherrack and magma are pickaxe blocks Clod Hurler never digs, so the shovel's Nether ground carries the fire.
+ */
+public final class BurningClods extends PairAbility<BurningClods.Config> {
+  public BurningClods(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("soul_soil"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(byLevel(getConfig().fireTicksByLevel, level) * 50D, 1), 1);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(ProjectileHitEvent e) {
+    Clods.Hit hit = Clods.of(e);
+    if (hit != null && getActiveLevel(hit.owner()) > 0 && Digging.is(hit.block(), "soul_sand", "soul_soil")) {
+      fire(hit.owner(), hit.target(), hit.impact(), false);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    if (use.target() == null || !use.target().isValid()) {
+      return Outcome.MISSED;
+    }
+    int ticks = byLevel(getConfig().fireTicksByLevel, use.level());
+    use.target().setFireTicks(Math.max(use.target().fireTicks(), ticks));
+    fx(use.target().location().add(0D, 0.8D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+        .particle(Particles.SOUL_FIRE_FLAME, 10, 0, 0.3D, 0, 0.3D, 0.03D);
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("Clods of soul sand and soul soil set what they hit on fire.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Fire on the hit mob at levels 1, 2 and 3, in ticks.", impact = "Higher values burn the target longer.")
+    int[] fireTicksByLevel = {40, 60, 80};
+  }
+}

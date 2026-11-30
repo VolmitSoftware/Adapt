@@ -42,6 +42,7 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.MockedStatic;
 import org.mockito.InOrder;
 
+import java.util.Set;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -183,6 +184,31 @@ class GolemRegistryTest extends AdaptTestBase {
 
     assertThat(GolemState.read(golem).orElseThrow().hostileDamagePool()).isEqualTo(12D);
     assertThat(golem.data().get(HostileDamagePool.POOL_KEY)).isNull();
+  }
+
+  @Test
+  void theFitsLineNamesExactlyTheBodiesTheBindingAccepts() {
+    MobRef golem = golem(new AtomicReference<>(at(0, 64, 0)));
+    onlineOwner();
+    for (GolemSettings rules : List.of(GolemSettings.defaults(), withIronCores(Set.of(GolemCoreType.SORTER)))) {
+      settings.set(rules);
+      for (GolemCoreType core : GolemCoreType.values()) {
+        boolean refused = registry.bindBlock(owner, golem, GolemBody.IRON, core).filter(GolemRegistry.BindBlock.CORE_NOT_ALLOWED::equals).isPresent();
+        assertThat(GolemFit.core(rules, core).contains(GolemBody.IRON)).as("%s", core).isEqualTo(!refused);
+      }
+    }
+    assertThat(GolemFit.core(GolemSettings.defaults(), GolemCoreType.SORTER)).containsExactly(GolemBody.COPPER);
+    assertThat(GolemFit.core(GolemSettings.defaults(), GolemCoreType.GUARDIAN))
+        .containsExactlyInAnyOrder(GolemBody.FROST, GolemBody.IRON, GolemBody.BONE);
+  }
+
+  private static GolemSettings withIronCores(Set<GolemCoreType> cores) {
+    GolemSettings base = GolemSettings.defaults();
+    Map<GolemBody, Set<GolemCoreType>> allowed = new HashMap<>(base.allowedCores());
+    allowed.put(GolemBody.IRON, cores);
+    return new GolemSettings(base.dormantInvulnerable(), base.guardWhileOwnerOffline(), base.serverMaxActiveGolems(),
+        base.maxBoundGolemsPerChunk(), base.hardCapPerPlayer(), base.bodyScales(), base.bodyCarry(), allowed,
+        base.deathDropCoreChance(), base.deathDropRuneChance());
   }
 
   @Test
@@ -1842,7 +1868,7 @@ class GolemRegistryTest extends AdaptTestBase {
     handle.addKills(4L);
     AtomicReference<PackedGolem> packed = new AtomicReference<>();
     ItemRef shatteredCore = mock(ItemRef.class);
-    items.when(() -> GolemItems.shatteredCore(any(PackedGolem.class))).thenAnswer(invocation -> {
+    items.when(() -> GolemItems.shatteredCore(any(PackedGolem.class), any(GolemBody.class))).thenAnswer(invocation -> {
       packed.set(invocation.getArgument(0));
       return shatteredCore;
     });
@@ -1891,7 +1917,7 @@ class GolemRegistryTest extends AdaptTestBase {
     GolemRoster roster = onlineOwner();
     MobRef golem = golem(new AtomicReference<>(at(0, 64, 0)));
     GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BLANK);
-    items.when(() -> GolemItems.shatteredCore(any(PackedGolem.class))).thenReturn(mock(ItemRef.class));
+    items.when(() -> GolemItems.shatteredCore(any(PackedGolem.class), any(GolemBody.class))).thenReturn(mock(ItemRef.class));
     int savesBefore = platform.changes(OWNER);
     List<String> order = new ArrayList<>();
     platform.rosterListener = changed -> order.add("save:" + roster.golem(handle.id()).orElseThrow().status());
@@ -3293,7 +3319,7 @@ class GolemRegistryTest extends AdaptTestBase {
     ItemRef heart = mock(ItemRef.class);
     items.when(GolemItems::masterworkHeart).thenReturn(heart);
     AtomicReference<PackedGolem> packed = new AtomicReference<>();
-    items.when(() -> GolemItems.shatteredCore(any(PackedGolem.class))).thenAnswer(invocation -> {
+    items.when(() -> GolemItems.shatteredCore(any(PackedGolem.class), any(GolemBody.class))).thenAnswer(invocation -> {
       packed.set(invocation.getArgument(0));
       return mock(ItemRef.class);
     });

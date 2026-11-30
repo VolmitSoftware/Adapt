@@ -4463,8 +4463,10 @@ rune_remove = "Klik om deze rune terug te nemen"
 rune_active = "Actief"
 rune_over_tier = "Inert: rang {tier} vereist Runenversterkingen niveau {level}"
 rune_slot_locked = "Inert: dit slot vereist Runenversterkingen niveau {level}"
-rune_blocked = "Inert: {aspect}-runen werken niet in een {body}golem"
-rune_duplicate = "Inert: deze golem heeft al een {aspect}-rune"
+rune_blocked = "Inert: {aspect}-runen werken niet in een {body}golem. {fits}"
+rune_share = "Sterkte: {value}%"
+rune_total = "{aspect} ×{count}"
+rune_next = "Volgende rune van rang {tier}"
 rune_unpowered = "Inert: je Runenversterkingen zijn niet genoeg voor deze rune"
 channels = "Kanalen: {channels}"
 channels_lore = "Klik om tot {count} kanalen te kiezen"
@@ -4544,8 +4546,7 @@ rune_needed = "Pak eerst een rune op"
 equipment_needed = "Pak eerst een voorwerp op"
 equipment_refused = "Dat voorwerp past niet in het {slot}-slot"
 rune_no_slot = "Deze golem heeft geen vrij runeslot"
-rune_duplicate = "Deze golem heeft al een {aspect}-rune"
-rune_blocked = "{aspect}-runen werken niet in een {body}golem"
+rune_blocked = "{aspect}-runen werken niet in een {body}golem. {fits}"
 channels_full = "Deze golem kan maar {count} kanalen gebruiken"
 crook_channel = "Je staf seint nu: {channel}"
 crook_needed = "Houd je staf in je hoofdhand om het kanaal in te stellen"
@@ -4557,7 +4558,7 @@ not_owner = "Die skeletdienaar is van een andere speler"
 village = "Alleen golems die spelers hebben gebouwd kunnen worden gebonden"
 builder = "Alleen de speler die deze golem heeft gebouwd kan hem nu binden"
 body_locked = "Je kunt nog geen {body}golems binden"
-core_not_allowed = "Een {body}golem kan geen {core}-kern aannemen"
+core_not_allowed = "Een {body}golem kan geen {core}-kern aannemen. {fits}"
 core_locked = "Je hebt nog niet geleerd {core}-kernen te binden"
 protected = "Je kunt hier geen golems binden"
 unavailable = "Je golemlijst is nog niet klaar"
@@ -4630,7 +4631,6 @@ rune_tier = "Werkt op rang {tier} bij je dienaren"
 channel = "Dienaarkanaal: {channel}"
 channel_set = "Je dienaren gebruiken nu het kanaal {channel}"
 refused_aspect = "{aspect}-runen passen niet in een Botrooster"
-duplicate = "Je Botrooster heeft al een {aspect}-rune"
 no_slot = "Je Botrooster heeft geen vrij slot"
 time_left = "nog {seconds} s"
 no_expiry = "Verloopt niet"
@@ -4968,6 +4968,177 @@ lore4 = "Knooppuntprioriteit 1-5"
 lore5 = "Redstonesturing"
 lore6 = "Zwarte-lijst- en tagfilters"
 lore = ["Knooppunten die je kunt bezitten", "Straal van het werkgebied in blokken", "Filtervakken", "Knooppuntprioriteit 1-5", "Redstonesturing", "Zwarte-lijst- en tagfilters"]
+
+[adapt.golemancy.guide]
+fits = "Past bij"
+rune_tier = "{aspect}-rune, niveau {tier}"
+golem = "{body}golem"
+
+[adapt.golemancy.guide.section]
+start = "Aan de slag"
+work = "Werk en knooppunten"
+runes = "Runen en upgrades"
+items = "Voorwerpen"
+
+[adapt.golemancy.guide.build]
+title = "Een golem bouwen"
+line = "Bouw het lichaam zoals in vanilla. Het hoofd komt als laatste."
+snow = "Sneeuwgolem: twee sneeuwblokken, daarop een uitgesneden pompoen."
+iron = "IJzergolem: vier ijzerblokken in een T, daarop een uitgesneden pompoen."
+copper = "Kopergolem: een koperblok, daarop een uitgesneden pompoen."
+bone = "Een botgolem is een van je eigen TragOul-skeletdienaren."
+
+[adapt.golemancy.guide.bind]
+title = "Een golem binden"
+core = "Maak een Lege animuskern."
+frame = "Koper-, ijzer- en botgolems hebben eerst hun Frame-aanpassing nodig. Sneeuwgolems niet."
+ritual = "Houd de kern vast, sluip en klik met rechts op de golem. Blijf binnen 4 blokken tot het ritueel eindigt."
+tithe = "Binden kost een paar ervaringsniveaus, afgetrokken aan het einde van het ritueel."
+example = "Voorbeeld: bind een sneeuwgolem met een Lege animuskern. Hij volgt je en vecht voor je."
+
+[adapt.golemancy.guide.crook]
+title = "De Staf gebruiken"
+window = "Rechtsklik op je golem: opent zijn venster."
+roster = "Sluip en rechtsklik in de lucht: opent je lijst."
+node = "Rechtsklik op een knooppunt: opent de instellingen."
+channel = "Linksklik op een knooppunt: volgend kanaal."
+remove = "Sluip en linksklik op een knooppunt: oppakken."
+signal = "Linksklik in de lucht: stuurt je Opziener-signaal. Sluip om het te wisselen."
+
+[adapt.golemancy.guide.role]
+title = "Een golem een rol geven"
+line = "Een golem vervult de rol van de kern waarmee hij is gebonden."
+learn = "Leer een Kern-aanpassing en maak die kern rond een Lege animuskern."
+bind = "Bind een nieuwe golem met de rolkern."
+change = "Om de rol te wijzigen, laat je de golem los in zijn venster en bind je hem opnieuw."
+roles = "Rollen"
+guardian = "Vecht tegen monsters om je heen, bij zijn thuis of bij zijn Bewakingsknooppunten."
+gatherer = "Raapt voorwerpen op en brengt ze naar een kist."
+harvester = "Oogst en herplant gewassen in zijn Oogstknooppunten."
+lumber = "Kapt bomen in zijn Houtkapknooppunten en plant ze opnieuw."
+breaker = "Mijnt de blokken die zijn Mijnbouwknooppunt noemt."
+rancher = "Fokt, scheert en melkt de dieren in zijn Weideknooppunten."
+sorter = "Leegt de kist van een Invoerknooppunt in kisten met dezelfde voorwerpen."
+angler = "Vist bij zijn Visserijknooppunten."
+
+[adapt.golemancy.guide.care]
+title = "Een golem genezen"
+line = "Rechtsklik op je golem met het voorwerp waar zijn lichaam van is gemaakt."
+iron = "IJzer"
+copper = "Koper"
+frost = "Sneeuw"
+bone = "Bot"
+
+[adapt.golemancy.guide.pack]
+title = "Een golem inpakken"
+pack = "Houd de Staf vast, sluip en rechtsklik op je golem."
+wake = "Plaats de Sluimerende golem om hem wakker te maken."
+keeps = "Hij behoudt zijn kernen, runen, voorwerpen en thuis."
+
+[adapt.golemancy.guide.nodes]
+title = "Een knooppunt plaatsen"
+line = "Knooppunten vertellen golems waar ze werken en waar ze afleveren."
+craft = "Maak het knooppunt dat je nodig hebt van een Leeg knooppunt."
+place = "Houd het knooppunt vast, sluip en rechtsklik op de zijkant van een blok."
+edit = "Rechtsklik met de Staf op het knooppunt om gebied, kanaal en filter in te stellen."
+containers = "Opslag-, Invoer- en Filterknooppunten komen op een kist of vat."
+
+[adapt.golemancy.guide.channels]
+title = "Kanalen"
+none = "Een knooppunt zonder kanaal werkt met al je golems."
+colour = "Een knooppunt met een kleur werkt alleen met golems van die kleur."
+golem = "Stel het kanaal van een golem in via zijn venster."
+node = "Stel het kanaal van een knooppunt in: houd een verfstof vast, met de Staf in je andere hand, en rechtsklik op het knooppunt."
+order = "Orde-runen laten een golem meer kanalen gebruiken."
+
+[adapt.golemancy.guide.gather]
+title = "Voorbeeld: verzamelen in een kist"
+bind = "Bind een ijzergolem met een Verzamelaar-kern."
+area = "Plaats een Verzamelingsknooppunt en pas het gebied aan met de Staf."
+chest = "Plaats een Opslagknooppunt op een kist."
+channel = "Geef de golem en beide knooppunten hetzelfde kanaal, of laat alle drie zonder kanaal."
+result = "De golem raapt de voorwerpen in het gebied op en brengt ze naar de kist."
+
+[adapt.golemancy.guide.sort]
+title = "Voorbeeld: een kist sorteren"
+bind = "Bind een kopergolem met een Sorteerder-kern."
+input = "Plaats een Invoerknooppunt op de kist die leeg moet."
+filter = "Plaats een Filterknooppunt op een doelkist en voeg een voorwerp aan het filter toe."
+plain = "Zonder filter gaat een voorwerp naar een kist in de buurt die het al bevat."
+
+[adapt.golemancy.guide.guard]
+title = "Voorbeeld: een gebied bewaken"
+bind = "Bind een ijzergolem met een Beschermer-kern."
+node = "Plaats een Bewakingsknooppunt waar hij de wacht moet houden."
+line = "Bewakingsknooppunten tellen mee zolang de golem op Werken staat."
+
+[adapt.golemancy.guide.plinth]
+title = "Een Animussokkel bouwen"
+center = "Plaats een zeilsteen."
+pedestals = "Plaats vier gebeitelde koperblokken, twee blokken ten noorden, oosten, zuiden en westen ervan."
+load = "Sluip en rechtsklik op de zeilsteen met het middelste voorwerp, daarna op elk voetstuk met één ingrediënt."
+start = "Rechtsklik met de Staf op de zeilsteen. Blijf binnen 8 blokken tot het klaar is."
+cost = "Elke infusie kost ervaringsniveaus, afgetrokken aan het einde."
+
+[adapt.golemancy.guide.runes]
+title = "Runen"
+craft = "Maak Lege runen."
+infuse = "Doordrenk een Lege rune op de Animussokkel."
+slot = "Open het venster van je golem en klik op een runeslot met de rune op je cursor."
+slots = "IJzergolems hebben de meeste runeslots, sneeuwgolems de minste. Runenversterkingen voegt er meer toe."
+tiers = "Doordrenk een rune opnieuw om het niveau te verhogen."
+stack = "Runen van hetzelfde soort stapelen. De sterkste telt volledig mee en elke volgende telt voor {share}% van de vorige."
+example = "Voorbeeld: drie Snelheid-runen van hetzelfde niveau geven 100%, {second}% en {third}% van de snelheid van één rune."
+
+[adapt.golemancy.guide.masterwork]
+title = "Meesterwerkgolems"
+line = "Een Meesterwerkhart maakt van een golem een meesterwerk: een runeslot extra en meer gezondheid. Hogere Meesterwerkniveaus voegen een tweede kern en sterkere runen toe."
+slot = "Open het venster van de golem en klik op het Meesterwerkslot met het hart op je cursor."
+remove = "Klik nogmaals op het hart om het terug te nemen."
+
+[adapt.golemancy.guide.item]
+crook = "Opent golem- en knooppuntvensters, stuurt signalen en start infusies."
+blank_core = "Bindt een golem als metgezel. Elke rolkern begint met er een."
+blank_node = "Elk knooppunt begint met er een."
+blank_rune = "Elke rune begint met er een, op de Animussokkel."
+
+[adapt.golemancy.guide.shattered]
+title = "Verbrijzelde kern"
+line = "Een golem die sterft laat een Verbrijzelde kern achter met zijn kernen en runen."
+rebuild = "Bouw een nieuwe golem met hetzelfde lichaam, sluip en rechtsklik erop met de kern."
+same = "De golem komt direct terug, zonder ritueel en zonder kosten."
+
+[adapt.golemancy.guide.node]
+guard = "Markeert een gebied dat een Beschermer bewaakt."
+collection = "Markeert een gebied waar een Verzamelaar voorwerpen opraapt."
+deposit = "Komt op een kist. Golems leveren hun voorwerpen daar af."
+harvest = "Markeert gewassen voor een Oogster."
+lumber = "Markeert bomen voor een Houthakker-golem."
+breaker = "Markeert blokken voor een Breker. Noem de blokken in zijn filter."
+pasture = "Markeert een weide voor een Veehoeder."
+input = "Komt op de kist die een Sorteerder leegt."
+filter = "Komt op een kist die een Sorteerder vult. Het filter kiest de voorwerpen."
+fishing = "Komt op de zijkant van een blok bij water, voor een Visser."
+
+[adapt.golemancy.guide.rune]
+tier = "Niveau {tier}: doordrenk op de Animussokkel voor {levels} niveaus."
+effect = "Niveau {tier}: {effect}"
+
+[adapt.golemancy.guide.heart]
+title = "Meesterwerkhart"
+infuse = "Doordrenk op de Animussokkel: {levels} niveaus."
+line = "Klik het in het Meesterwerkslot van een golem."
+
+[adapt.golemancy.guide.dormant]
+title = "Sluimerende golem"
+line = "Een ingepakte golem. Plaats hem om de golem wakker te maken."
+bodies = "Uiterlijk"
+
+[adapt.golemancy.fits]
+any = "Past bij: elke golem"
+none = "Past bij: geen golem"
+some = "Past bij: {bodies}"
+list = "{first}, {rest}"
 
 [adapt.golemancy.plinth]
 loading = "Deze sokkel wordt nog geladen"
@@ -33610,50 +33781,16 @@ raised_state = "Behouden op niveau {kept}, verhoogd naar {level}"
 [adapt.mutated.stat]
 strength = "Sterkte"
 cooldown = "Afkoeltijd"
-interval = "Interval"
 
 [adapt.mutated.name]
 mutation = "{noun} {adjective}"
-adaptation = "{recipe} {adjective}"
-block = "{slot} van {skill}"
+fuel = "Brandstof van {skill}"
 
 [adapt.mutated.template]
-triggered = "Wanneer je {trigger}: {strike}."
-either = "{fight} als er een vijandige mob binnen 6 blokken is; anders: {work}"
-barter = "{gesture} om {fuel} te besteden: je krijgt {boon}."
-barter_unavailable = "Niet beschikbaar: deze twee vaardigheden gebruiken samen elk Ruilgebaar."
-attunement = "Zolang {condition}, krijg je elke 20 s {boon}."
-convergence = "Wanneer je {trigger} en {condition}: {strike}. Daarnaast: {also}. {seconds} s afkoeltijd."
 skill = "{lead} en {partner} in één vaardigheid: {lead} leidt, {partner} is eraan gebonden, en beide brengen hun upgrades mee."
 
 [adapt.mutated.default]
-trigger = "{skill}-XP verdient"
-strike_fight = "het doelwit wordt kort verzwakt en vertraagd"
-strike_work = "je krijgt kort Haast"
-boon = "een beetje regeneratie en verzadiging"
 fuel = "een beetje honger"
-state = "je de laatste seconden {skill}-XP hebt verdiend"
-
-[adapt.mutated.recipe]
-graft = "Ent"
-echo = "Echo"
-barter = "Ruilhandel"
-attunement = "Afstemming"
-convergence = "Convergentie"
-
-[adapt.mutated.slot]
-trigger = "Trigger"
-strike_fight = "Gevechtsslag"
-strike_work = "Werkslag"
-boon = "Zegen"
-fuel = "Brandstof"
-state = "Toestand"
-
-[adapt.mutated.gesture]
-sneak_swap = "Sluip en wissel van hand"
-double_sneak = "Tik twee keer op sluipen"
-sneak_left_click = "Sluip en klik links in de lucht"
-sneak_scroll = "Sluip en scroll door je sneltoetsbalk"
 
 [adapt.mutated.noun]
 swords = "Duellist"
@@ -33733,1586 +33870,286 @@ golemancy = "Golemantie"
 seaborne = "Zeevaarder"
 nether = "Nether"
 
-[adapt.mutated.block.swords.trigger]
-description = "een kritieke treffer met je zwaard uitdeelt"
-
-[adapt.mutated.block.swords.strike_fight]
-description = "het doelwit bloedt 4 s lang"
-
-[adapt.mutated.block.swords.strike_work]
-description = "gras, bladeren en gewassen in een boog van 3 blokken worden gemaaid en verzameld"
-
-[adapt.mutated.block.swords.boon]
-description = "+15% aanvalssnelheid gedurende 5 s"
-
-[adapt.mutated.block.swords.fuel]
+[adapt.mutated.fuel.swords]
 description = "5 duurzaamheid van je zwaard"
 
-[adapt.mutated.block.swords.state]
-description = "je de afgelopen 4 s een vijand met een zwaard hebt geraakt"
-
-[adapt.mutated.block.axes.trigger]
-description = "een volledig opgeladen bijlslag uitdeelt"
-
-[adapt.mutated.block.axes.strike_fight]
-description = "het pantser van het doelwit wordt 6 s lang met 15% verminderd"
-
-[adapt.mutated.block.axes.strike_work]
-description = "de volgende boom die je velt, laat ontschorste stammen of planken vallen en herplant zichzelf"
-
-[adapt.mutated.block.axes.boon]
-description = "2 absorptieharten gedurende 6 s"
-
-[adapt.mutated.block.axes.fuel]
+[adapt.mutated.fuel.axes]
 description = "5 duurzaamheid van je bijl"
 
-[adapt.mutated.block.axes.state]
-description = "je de afgelopen 4 s hout hebt gehakt of met een bijl hebt geslagen"
-
-[adapt.mutated.block.unarmed.trigger]
-description = "voor de derde keer op rij met blote handen raak slaat"
-
-[adapt.mutated.block.unarmed.strike_fight]
-description = "het doelwit wordt teruggeslagen en 3 s lang verzwakt"
-
-[adapt.mutated.block.unarmed.strike_work]
-description = "binnen 30 s 3 s lang stil sluipen geeft absorptieharten"
-
-[adapt.mutated.block.unarmed.boon]
-description = "regeneratie gedurende 3 s, en kills met blote handen herstellen 15 s lang voedsel"
-
-[adapt.mutated.block.unarmed.fuel]
+[adapt.mutated.fuel.unarmed]
 description = "1 hongerpunt"
 
-[adapt.mutated.block.unarmed.state]
-description = "je handen leeg zijn en je in gevecht bent"
-
-[adapt.mutated.block.ranged.trigger]
-description = "vanaf 15 of meer blokken raak schiet met een projectiel"
-
-[adapt.mutated.block.ranged.strike_fight]
-description = "er wordt een spectrale pijl op het doelwit afgevuurd"
-
-[adapt.mutated.block.ranged.strike_work]
-description = "drops binnen 8 blokken vliegen naar je toe"
-
-[adapt.mutated.block.ranged.boon]
-description = "direct volle spanning bij je volgende schot"
-
-[adapt.mutated.block.ranged.fuel]
+[adapt.mutated.fuel.ranged]
 description = "1 pijl"
 
-[adapt.mutated.block.ranged.state]
-description = "je boog volledig gespannen is"
-
-[adapt.mutated.block.blocking.trigger]
-description = "een treffer met je schild blokkeert"
-
-[adapt.mutated.block.blocking.strike_fight]
-description = "het doelwit wankelt en kan 2 s lang niet blokkeren"
-
-[adapt.mutated.block.blocking.strike_work]
-description = "de volgende treffer die je binnen 10 s krijgt, wordt gehalveerd"
-
-[adapt.mutated.block.blocking.boon]
-description = "30% weerstand tegen terugslag en projectielen gedurende 5 s"
-
-[adapt.mutated.block.blocking.fuel]
+[adapt.mutated.fuel.blocking]
 description = "10 schildduurzaamheid"
 
-[adapt.mutated.block.blocking.state]
-description = "je schild geheven is"
-
-[adapt.mutated.block.stealth.trigger]
-description = "een doelwit aanvalt dat niet naar je kijkt"
-
-[adapt.mutated.block.stealth.strike_fight]
-description = "mobs binnen 8 blokken verliezen je 3 s lang uit het oog"
-
-[adapt.mutated.block.stealth.strike_work]
-description = "je voetstappen en blokgeluiden zijn stil en mobs negeren je 5 s lang"
-
-[adapt.mutated.block.stealth.boon]
-description = "onzichtbaarheid gedurende 3 s"
-
-[adapt.mutated.block.stealth.fuel]
+[adapt.mutated.fuel.stealth]
 description = "je dekking en 2 hongerpunten (je wordt zichtbaar)"
 
-[adapt.mutated.block.stealth.state]
-description = "je sluipt en geen enkele mob op je gericht is"
-
-[adapt.mutated.block.hunter.trigger]
-description = "een natuurlijke mob doodt"
-
-[adapt.mutated.block.hunter.strike_fight]
-description = "het doelwit wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je"
-
-[adapt.mutated.block.hunter.strike_work]
-description = "dieren en mobs binnen 16 blokken lichten 5 s lang voor je op"
-
-[adapt.mutated.block.hunter.boon]
-description = "snelheid gedurende 5 s"
-
-[adapt.mutated.block.hunter.fuel]
+[adapt.mutated.fuel.hunter]
 description = "2 hongerpunten"
 
-[adapt.mutated.block.hunter.state]
-description = "je minder dan de helft van je gezondheid hebt"
-
-[adapt.mutated.block.tragoul.trigger]
-description = "2 of meer harten verliest door één treffer"
-
-[adapt.mutated.block.tragoul.strike_fight]
-description = "je tapt 1 hart af van het doelwit"
-
-[adapt.mutated.block.tragoul.strike_work]
-description = "1 hongerpunt wordt omgezet in een half hart"
-
-[adapt.mutated.block.tragoul.boon]
-description = "1,5 harten genezing"
-
-[adapt.mutated.block.tragoul.fuel]
+[adapt.mutated.fuel.tragoul]
 description = "1 hart van je eigen gezondheid"
 
-[adapt.mutated.block.tragoul.state]
-description = "je 3 harten of minder hebt"
-
-[adapt.mutated.block.agility.trigger]
-description = "een sprintsprong maakt"
-
-[adapt.mutated.block.agility.strike_fight]
-description = "je maakt een dash van 3 blokken in je kijkrichting"
-
-[adapt.mutated.block.agility.strike_work]
-description = "je krijgt 4 s lang snelheid II"
-
-[adapt.mutated.block.agility.boon]
-description = "sprongkracht en een veilige landing gedurende 4 s"
-
-[adapt.mutated.block.agility.fuel]
+[adapt.mutated.fuel.agility]
 description = "je vaart en 2 hongerpunten (je stopt)"
 
-[adapt.mutated.block.agility.state]
-description = "je 3 s zonder te stoppen hebt gesprint"
-
-[adapt.mutated.block.kinetics.trigger]
-description = "landt na een val van 4 of meer blokken"
-
-[adapt.mutated.block.kinetics.strike_fight]
-description = "het doelwit wordt omhooggelanceerd"
-
-[adapt.mutated.block.kinetics.strike_work]
-description = "je volgende sprong binnen 5 s is 3 blokken hoog"
-
-[adapt.mutated.block.kinetics.boon]
-description = "vertraagde val gedurende 3 s"
-
-[adapt.mutated.block.kinetics.fuel]
+[adapt.mutated.fuel.kinetics]
 description = "je valhoogte en 2 hongerpunten (de landing wordt geannuleerd)"
 
-[adapt.mutated.block.kinetics.state]
-description = "je in de lucht bent"
-
-[adapt.mutated.block.rift.trigger]
-description = "met een parel, blink of chorusvrucht teleporteert"
-
-[adapt.mutated.block.rift.strike_fight]
-description = "het doelwit wordt 4 blokken van je weg geteleporteerd"
-
-[adapt.mutated.block.rift.strike_work]
-description = "drops binnen 6 blokken gaan naar je enderkist"
-
-[adapt.mutated.block.rift.boon]
-description = "weerstand gedurende 3 s"
-
-[adapt.mutated.block.rift.fuel]
+[adapt.mutated.fuel.rift]
 description = "1 enderparel"
 
-[adapt.mutated.block.rift.state]
-description = "je de afgelopen 5 s hebt geteleporteerd"
-
-[adapt.mutated.block.chronos.trigger]
-description = "sluipt en van hand wisselt terwijl je een klok draagt"
-
-[adapt.mutated.block.chronos.strike_fight]
-description = "het doelwit wordt 2 s lang vertraagd"
-
-[adapt.mutated.block.chronos.strike_work]
-description = "gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit"
-
-[adapt.mutated.block.chronos.boon]
-description = "5 s extra op je actieve drankeffecten"
-
-[adapt.mutated.block.chronos.fuel]
+[adapt.mutated.fuel.chronos]
 description = "een afkoeltijd van 20 s op je klok"
 
-[adapt.mutated.block.chronos.state]
-description = "een klok in je andere hand zit"
-
-[adapt.mutated.block.pickaxe.trigger]
-description = "een erts uithakt"
-
-[adapt.mutated.block.pickaxe.strike_fight]
-description = "het doelwit wordt 1 s lang verdoofd door een uitbarsting van steen"
-
-[adapt.mutated.block.pickaxe.strike_work]
-description = "ertsen binnen 6 blokken lichten 5 s lang voor je op"
-
-[adapt.mutated.block.pickaxe.boon]
-description = "haast gedurende 6 s"
-
-[adapt.mutated.block.pickaxe.fuel]
+[adapt.mutated.fuel.pickaxe]
 description = "5 duurzaamheid van je houweel"
 
-[adapt.mutated.block.pickaxe.state]
-description = "je de afgelopen 4 s een blok hebt uitgehakt"
-
-[adapt.mutated.block.excavation.trigger]
-description = "binnen 5 s 8 zachte blokken uitgraaft"
-
-[adapt.mutated.block.excavation.strike_fight]
-description = "de grond onder het doelwit wordt modder en vertraagt het 3 s lang"
-
-[adapt.mutated.block.excavation.strike_work]
-description = "de 3 bij 3 zachte blokken rond je laatste graafplek breken en laten hun drops vallen"
-
-[adapt.mutated.block.excavation.boon]
-description = "een veilige landing bij je volgende val"
-
-[adapt.mutated.block.excavation.fuel]
+[adapt.mutated.fuel.excavation]
 description = "8 aarde, zand of grind"
 
-[adapt.mutated.block.excavation.state]
-description = "je de afgelopen 4 s een zacht blok hebt uitgegraven"
-
-[adapt.mutated.block.herbalism.trigger]
-description = "een volgroeid gewas oogst"
-
-[adapt.mutated.block.herbalism.strike_fight]
-description = "het doelwit wordt 2 s lang vastgehouden door ranken"
-
-[adapt.mutated.block.herbalism.strike_work]
-description = "gewassen en jonge boompjes binnen 4 blokken groeien één fase"
-
-[adapt.mutated.block.herbalism.boon]
-description = "2 herstelde hongerpunten"
-
-[adapt.mutated.block.herbalism.fuel]
+[adapt.mutated.fuel.herbalism]
 description = "3 zaden of gewassen"
 
-[adapt.mutated.block.herbalism.state]
-description = "je in gewassen, gras of bloemen staat"
-
-[adapt.mutated.block.architect.trigger]
-description = "binnen 5 s 8 blokken plaatst"
-
-[adapt.mutated.block.architect.strike_fight]
-description = "er rijst een tijdelijke muur van 2 hoog op tussen jou en het doelwit"
-
-[adapt.mutated.block.architect.strike_work]
-description = "5 s lang reiken je plaatsingen 3 blokken verder en klikken ze vast aan je krijtgeleider"
-
-[adapt.mutated.block.architect.boon]
-description = "explosie- en vuurbestendigheid voor je volgende 8 plaatsingen, 60 s lang"
-
-[adapt.mutated.block.architect.fuel]
+[adapt.mutated.fuel.architect]
 description = "4 blokken uit je hand"
 
-[adapt.mutated.block.architect.state]
-description = "je de afgelopen 4 s een blok hebt geplaatst"
-
-[adapt.mutated.block.crafting.trigger]
-description = "een gereedschap, wapen of pantserstuk maakt"
-
-[adapt.mutated.block.crafting.strike_fight]
-description = "je volgende treffer binnen 5 s negeert 20% van het pantser van het doelwit"
-
-[adapt.mutated.block.crafting.strike_work]
-description = "het gereedschap in je hand krijgt 20 s lang Efficiëntie +1"
-
-[adapt.mutated.block.crafting.boon]
-description = "6 duurzaamheid op het voorwerp in je hand"
-
-[adapt.mutated.block.crafting.fuel]
+[adapt.mutated.fuel.crafting]
 description = "1 ijzerklompje"
 
-[adapt.mutated.block.crafting.state]
-description = "je de afgelopen 10 s iets hebt gemaakt"
-
-[adapt.mutated.block.enchanting.trigger]
-description = "een voorwerp betovert of in één keer 10 vanilla XP verzamelt"
-
-[adapt.mutated.block.enchanting.strike_fight]
-description = "het doelwit licht op, en een natuurlijke mob die binnen 5 s wordt gedood, laat anderhalf keer zoveel XP vallen"
-
-[adapt.mutated.block.enchanting.strike_work]
-description = "bij je volgende gebroken blok telt Fortuin één niveau hoger"
-
-[adapt.mutated.block.enchanting.boon]
-description = "geluk gedurende 8 s"
-
-[adapt.mutated.block.enchanting.fuel]
+[adapt.mutated.fuel.enchanting]
 description = "1 vanilla XP-niveau"
 
-[adapt.mutated.block.enchanting.state]
-description = "je 20 of meer vanilla XP-niveaus hebt"
-
-[adapt.mutated.block.brewing.trigger]
-description = "een drankje drinkt of gooit"
-
-[adapt.mutated.block.brewing.strike_fight]
-description = "het drankje in je Bandelier of andere hand spat op het doelwit, wat een kwart fles kost"
-
-[adapt.mutated.block.brewing.strike_work]
-description = "het drankje in je Bandelier of andere hand werkt op jou met de halve duur, wat een kwart fles kost"
-
-[adapt.mutated.block.brewing.boon]
-description = "een willekeurig gunstig drankeffect gedurende 6 s"
-
-[adapt.mutated.block.brewing.fuel]
+[adapt.mutated.fuel.brewing]
 description = "een kwart van het drankje in je Bandelier of andere hand"
 
-[adapt.mutated.block.brewing.state]
-description = "een drankje dat je hebt gedronken actief is"
-
-[adapt.mutated.block.discovery.trigger]
-description = "iets nieuws ontdekt"
-
-[adapt.mutated.block.discovery.strike_fight]
-description = "de statistieken van het doelwit worden onthuld en je volgende treffer erop doet 20% meer schade"
-
-[adapt.mutated.block.discovery.strike_work]
-description = "de dichtstbijzijnde kist, spawner of structuur binnen 24 blokken geeft je een signaal"
-
-[adapt.mutated.block.discovery.boon]
-description = "nachtzicht en oplichtende kisten gedurende 8 s"
-
-[adapt.mutated.block.discovery.fuel]
+[adapt.mutated.fuel.discovery]
 description = "1 papier of kaart"
 
-[adapt.mutated.block.discovery.state]
-description = "je in een chunk bent waar je nog nooit was"
-
-[adapt.mutated.block.taming.trigger]
-description = "een huisdier een treffer laat maken"
-
-[adapt.mutated.block.taming.strike_fight]
-description = "je dichtstbijzijnde huisdier springt op het doelwit af"
-
-[adapt.mutated.block.taming.strike_work]
-description = "huisdieren binnen 8 blokken genezen 1 hart en houden 5 s lang je tempo bij"
-
-[adapt.mutated.block.taming.boon]
-description = "2 harten genezing per huisdier in de buurt, maximaal 3 harten"
-
-[adapt.mutated.block.taming.fuel]
+[adapt.mutated.fuel.taming]
 description = "1 bot of stuk vlees"
 
-[adapt.mutated.block.taming.state]
-description = "een huisdier van je aan het vechten is"
-
-[adapt.mutated.block.golemancy.trigger]
-description = "een golem van je een taak laat voltooien"
-
-[adapt.mutated.block.golemancy.strike_fight]
-description = "je dichtstbijzijnde golem keert zich tegen het doelwit"
-
-[adapt.mutated.block.golemancy.strike_work]
-description = "je dichtstbijzijnde golem herhaalt de taak die je net deed op het volgende passende blok"
-
-[adapt.mutated.block.golemancy.boon]
-description = "50% sneller golemwerk gedurende 10 s"
-
-[adapt.mutated.block.golemancy.fuel]
+[adapt.mutated.fuel.golemancy]
 description = "1 koper- of ijzerklompje"
 
-[adapt.mutated.block.golemancy.state]
-description = "een golem van je binnen 16 blokken aan het werk is"
-
-[adapt.mutated.block.seaborne.trigger]
-description = "in water duikt of geraakt wordt terwijl je nat bent"
-
-[adapt.mutated.block.seaborne.strike_fight]
-description = "een waterstoot duwt het doelwit terug en dooft vuur"
-
-[adapt.mutated.block.seaborne.strike_work]
-description = "vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd"
-
-[adapt.mutated.block.seaborne.boon]
-description = "waterademing en snel zwemmen gedurende 6 s"
-
-[adapt.mutated.block.seaborne.fuel]
+[adapt.mutated.fuel.seaborne]
 description = "3 luchtbellen en 2 hongerpunten"
 
-[adapt.mutated.block.seaborne.state]
-description = "je nat bent"
-
-[adapt.mutated.block.nether.trigger]
-description = "vuurschade oploopt"
-
-[adapt.mutated.block.nether.strike_fight]
-description = "het doelwit brandt 4 s lang"
-
-[adapt.mutated.block.nether.strike_work]
-description = "de volgende 3 blokken die je breekt, worden omgesmolten"
-
-[adapt.mutated.block.nether.boon]
-description = "vuurbestendigheid gedurende 6 s"
-
-[adapt.mutated.block.nether.fuel]
+[adapt.mutated.fuel.nether]
 description = "1 blazepoeder"
 
-[adapt.mutated.block.nether.state]
-description = "je in de Nether bent of in brand staat"
-
-[adapt.mutated.override.swords.unarmed]
-convergence = "Wanneer je een kritieke treffer met je zwaard uitdeelt en je de afgelopen 4 s met blote handen raak hebt geslagen: het doelwit bloedt 4 s lang. Daarnaast: het doelwit wordt teruggeslagen en 3 s lang verzwakt. 45 s afkoeltijd."
-
-[adapt.mutated.override.swords.ranged]
-convergence = "Wanneer je een kritieke treffer met je zwaard uitdeelt en je de afgelopen 4 s een volledig gespannen schot hebt gelost: het doelwit bloedt 4 s lang. Daarnaast: er wordt een spectrale pijl op het doelwit afgevuurd. 45 s afkoeltijd."
-
-[adapt.mutated.override.swords.blocking]
-convergence = "Wanneer je een kritieke treffer met je zwaard uitdeelt en je de afgelopen 4 s een treffer met je schild hebt geblokkeerd: het doelwit bloedt 4 s lang. Daarnaast: het doelwit wankelt en kan 2 s lang niet blokkeren. 45 s afkoeltijd."
-
-[adapt.mutated.override.swords.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken bloedt 4 s lang."
-
-[adapt.mutated.override.swords.agility]
-convergence = "Wanneer je een kritieke treffer met je zwaard uitdeelt en je de afgelopen 4 s een sprint van 3 s of langer hebt beëindigd: het doelwit bloedt 4 s lang. Daarnaast: je maakt een dash van 3 blokken in je kijkrichting. 45 s afkoeltijd."
-
-[adapt.mutated.override.swords.herbalism]
-echo = "Wanneer je een volgroeid gewas oogst: gras, bladeren en volgroeide gewassen in een boog van 3 blokken worden gemaaid en verzameld."
-
-[adapt.mutated.override.swords.taming]
-echo = "Wanneer je huisdier een treffer maakt: het doelwit bloedt 4 s lang."
-
-[adapt.mutated.override.swords.golemancy]
-echo = "Wanneer een golem van je een taak voltooit: gras, bladeren en gewassen in een boog van 3 blokken worden gemaaid en verzameld."
-
-[adapt.mutated.signature.swords.chronos.convergence]
-name = "Echoslag"
-description = "Elke derde zwaardtreffer slaat 1 s later opnieuw toe als nabeeld, dat nooit kritiek is en geen andere effecten activeert."
-lore1 = "Echoschade"
-lore2 = "Zwaardtreffers per echo"
-
-[adapt.mutated.signature.swords.stealth.convergence]
+[adapt.mutated.signature.swords.stealth.first]
 name = "Onzichtbaar lemmet"
 description = "Een kritieke zwaardtreffer op een wezen dat je niet kan zien, stopt zijn genezing en laat het hevig bloeden. Sterft het binnen 3 s, dan verdwijn je 2 s, tenzij een ander mob op je jaagt. 20 s afkoeltijd."
 lore1 = "Geen genezing"
 lore2 = "Bloedingsschade"
 lore3 = "Verdwijnen"
 
-[adapt.mutated.override.axes.unarmed]
-convergence = "Wanneer je een volledig opgeladen bijlslag uitdeelt en je de afgelopen 4 s met blote handen raak hebt geslagen: het pantser van het doelwit wordt 6 s lang met 15% verminderd. Daarnaast: het doelwit wordt teruggeslagen en 3 s lang verzwakt. 45 s afkoeltijd."
-
-[adapt.mutated.override.axes.ranged]
-convergence = "Wanneer je een volledig opgeladen bijlslag uitdeelt en je de afgelopen 4 s een volledig gespannen schot hebt gelost: het pantser van het doelwit wordt 6 s lang met 15% verminderd. Daarnaast: er wordt een spectrale pijl op het doelwit afgevuurd. 45 s afkoeltijd."
-
-[adapt.mutated.override.axes.blocking]
-convergence = "Wanneer je een volledig opgeladen bijlslag uitdeelt en je de afgelopen 4 s een treffer met je schild hebt geblokkeerd: het pantser van het doelwit wordt 6 s lang met 15% verminderd. Daarnaast: het doelwit wankelt en kan 2 s lang niet blokkeren. 45 s afkoeltijd."
-
-[adapt.mutated.override.axes.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: het pantser van de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 6 s lang met 15% verminderd."
-
-[adapt.mutated.override.axes.taming]
-echo = "Wanneer je huisdier een treffer maakt: het pantser van het doelwit wordt 6 s lang met 15% verminderd."
-
-[adapt.mutated.override.axes.golemancy]
-echo = "Wanneer een golem van je een taak voltooit: de volgende boom die je velt, laat ontschorste stammen of planken vallen en herplant zichzelf."
-
-[adapt.mutated.signature.axes.herbalism.convergence]
+[adapt.mutated.signature.axes.herbalism.first]
 name = "Boswachter"
 description = "Elke natuurlijke boom die Boomval velt, plant zichzelf opnieuw met een boompje dat je bij je hebt, en de boompjes eromheen groeien één fase."
 lore1 = "Gegroeide boompjes per boom"
 lore2 = "Zoekstraal voor boompjes"
 
-[adapt.mutated.signature.axes.architect.convergence]
+[adapt.mutated.signature.axes.architect.first]
 name = "Vakwerk"
 description = "Stammen die Boomval velt, vallen geschild; vanaf niveau 2 zaagt je keuze voor gevelde stammen ze in plaats daarvan tot elk 4 planken."
 lore1 = "Bewerkte stammen per boom"
 lore2 = "Planken per stam"
 
-[adapt.mutated.override.unarmed.ranged]
-convergence = "Wanneer je voor de derde keer op rij met blote handen raak slaat en je de afgelopen 4 s een volledig gespannen schot hebt gelost: het doelwit wordt teruggeslagen en 3 s lang verzwakt. Daarnaast: er wordt een spectrale pijl op het doelwit afgevuurd. 45 s afkoeltijd."
-
-[adapt.mutated.signature.unarmed.blocking.convergence]
+[adapt.mutated.signature.unarmed.blocking.first]
 name = "IJzeren wacht"
 description = "Klik rechts op een blok of wezen met beide handen leeg vlak voor een treffer om die zonder schild te pareren: de treffer vervalt, de helft gaat terug naar de aanvaller, de aanvaller wankelt en je volgende treffer met blote hand binnen 3 s raakt harder."
 lore1 = "Pareervenster"
 lore2 = "Teruggestuurde schade"
 lore3 = "Counterschade"
 
-[adapt.mutated.override.unarmed.stealth]
-convergence = "Wanneer je voor de derde keer op rij met blote handen raak slaat en je de afgelopen 4 s ongezien hebt geslopen: het doelwit wordt teruggeslagen en 3 s lang verzwakt. Daarnaast: mobs binnen 8 blokken verliezen je 3 s lang uit het oog. 45 s afkoeltijd."
-
-[adapt.mutated.override.unarmed.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt teruggeslagen en 3 s lang verzwakt."
-
-[adapt.mutated.override.unarmed.crafting]
-attunement = "Zolang je handen leeg zijn en je in gevecht bent, krijg je elke 20 s 6 duurzaamheid op je meest beschadigde pantserstuk."
-
-[adapt.mutated.override.unarmed.taming]
-echo = "Wanneer je huisdier een treffer maakt: het doelwit wordt teruggeslagen en 3 s lang verzwakt."
-
-[adapt.mutated.override.unarmed.golemancy]
-echo = "Wanneer een golem van je een taak voltooit: binnen 30 s 3 s lang stil sluipen geeft absorptieharten."
-
-[adapt.mutated.signature.unarmed.tragoul.convergence]
-name = "Bloedknokkels"
-description = "Elke treffer met blote hand in een reeks op een vijandig wezen of een speler heelt je per stapel, per seconde begrensd zoals bij Karmozijnen Vloed, en de afmaker van Ongebroken Combo heelt je voor de helft van zijn schade."
-lore1 = "Leven per stapel"
-lore2 = "Meeste leven per seconde"
-lore3 = "Geheelde afmakerschade"
-
-[adapt.mutated.override.ranged.unarmed]
-convergence = "Wanneer je vanaf 15 of meer blokken raak schiet met een projectiel en je de afgelopen 4 s met blote handen raak hebt geslagen: er wordt een spectrale pijl op het doelwit afgevuurd. Daarnaast: het doelwit wordt teruggeslagen en 3 s lang verzwakt. 45 s afkoeltijd."
-
-[adapt.mutated.override.ranged.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: er wordt een spectrale pijl op de dichtstbijzijnde andere vijandige mob binnen 6 blokken afgevuurd."
-
-[adapt.mutated.signature.ranged.agility.convergence]
+[adapt.mutated.signature.ranged.agility.first]
 name = "Spannen in de lucht"
 description = "Een boog spannen in de lucht vertraagt je val, een pijl die je in de lucht minstens half gespannen afschiet vliegt alsof hij volledig gespannen is, en je eerste pijltreffer in de lucht vult eenmaal per sprong de ladingen van Hemelloper aan."
 lore1 = "Vertraagde val per sprong"
 
-[adapt.mutated.override.ranged.taming]
-echo = "Wanneer je huisdier een treffer maakt: er wordt een spectrale pijl op het doelwit afgevuurd."
-
-[adapt.mutated.override.ranged.golemancy]
-echo = "Wanneer een golem van je een taak voltooit: drops binnen 8 blokken vliegen naar je toe."
-
-[adapt.mutated.signature.ranged.chronos.convergence]
+[adapt.mutated.signature.ranged.chronos.first]
 name = "Herhaald schot"
 description = "Een volledig gespannen boogschot wordt 1,5 s later opnieuw afgevuurd vanaf de plek waar het vertrok, langs dezelfde baan, zonder een pijl te gebruiken. De herhaling activeert geen Afstandswapens-effecten."
 lore1 = "Schade van de herhaling"
 
-[adapt.mutated.signature.ranged.hunter.convergence]
-name = "Aangekondigd schot"
-description = "Het dichtstbijzijnde natuurlijke wezen van de soort van je Spoorzoekerskompas gloeit voor jou ver voorbij het bereik van het kompas, en een boog die je erop spant zet zich erop vast zodat de pijl het zoekt."
-lore1 = "Gloeibereik"
-lore2 = "Vergrendelbereik"
-
-[adapt.mutated.override.blocking.unarmed]
-convergence = "Wanneer je een treffer met je schild blokkeert en je de afgelopen 4 s met blote handen raak hebt geslagen: het doelwit wankelt en kan 2 s lang niet blokkeren. Daarnaast: het doelwit wordt teruggeslagen en 3 s lang verzwakt. 45 s afkoeltijd."
-
-[adapt.mutated.signature.blocking.unarmed.convergence]
-name = "IJzeren wacht"
-description = "Klik rechts op een blok of wezen met beide handen leeg vlak voor een treffer om die zonder schild te pareren: de treffer vervalt, de helft gaat terug naar de aanvaller, de aanvaller wankelt en je volgende treffer met blote hand binnen 3 s raakt harder."
-lore1 = "Pareervenster"
-lore2 = "Teruggestuurde schade"
-lore3 = "Counterschade"
-
-[adapt.mutated.override.blocking.ranged]
-convergence = "Wanneer je een treffer met je schild blokkeert en je de afgelopen 4 s een volledig gespannen schot hebt gelost: het doelwit wankelt en kan 2 s lang niet blokkeren. Daarnaast: er wordt een spectrale pijl op het doelwit afgevuurd. 45 s afkoeltijd."
-
-[adapt.mutated.override.blocking.stealth]
-convergence = "Wanneer je een treffer met je schild blokkeert en je de afgelopen 4 s ongezien hebt geslopen: het doelwit wankelt en kan 2 s lang niet blokkeren. Daarnaast: mobs binnen 8 blokken verliezen je 3 s lang uit het oog. 45 s afkoeltijd."
-
-[adapt.mutated.override.blocking.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wankelt en kan 2 s lang niet blokkeren."
-
-[adapt.mutated.override.blocking.agility]
-convergence = "Wanneer je een treffer met je schild blokkeert en je de afgelopen 4 s een sprint van 3 s of langer hebt beëindigd: het doelwit wankelt en kan 2 s lang niet blokkeren. Daarnaast: je maakt een dash van 3 blokken in je kijkrichting. 45 s afkoeltijd."
-
-[adapt.mutated.override.blocking.brewing]
-graft = "Wanneer je een treffer met je schild blokkeert: het eerste drankje in je sneltoetsbalk spat op het doelwit, wat een kwart fles kost."
-convergence = "Wanneer je een treffer met je schild blokkeert en een drankje dat je hebt gedronken actief is: het doelwit wankelt en kan 2 s lang niet blokkeren. Daarnaast: het eerste drankje in je sneltoetsbalk spat op het doelwit, wat een kwart fles kost. 45 s afkoeltijd."
-
-[adapt.mutated.override.blocking.taming]
-echo = "Wanneer je huisdier een treffer maakt: het doelwit wankelt en kan 2 s lang niet blokkeren."
-
-[adapt.mutated.override.blocking.golemancy]
-echo = "Wanneer een golem van je een taak voltooit: de volgende treffer die je binnen 10 s krijgt, wordt gehalveerd."
-
-[adapt.mutated.signature.blocking.taming.convergence]
+[adapt.mutated.signature.blocking.taming.first]
 name = "Roedel van de schilddrager"
 description = "Je eigen huisdieren achter je opgeheven schild of je geplante schildmuur krijgen geen projectielschade en genezen langzaam."
 lore1 = "Dekkingsdiepte"
 lore2 = "Huisdiergenezing per seconde"
 
-[adapt.mutated.override.stealth.ranged]
-convergence = "Wanneer je een doelwit aanvalt dat niet naar je kijkt en je de afgelopen 4 s een volledig gespannen schot hebt gelost: mobs binnen 8 blokken verliezen je 3 s lang uit het oog. Daarnaast: er wordt een spectrale pijl op het doelwit afgevuurd. 45 s afkoeltijd."
-
-[adapt.mutated.override.stealth.blocking]
-convergence = "Wanneer je een doelwit aanvalt dat niet naar je kijkt en je de afgelopen 4 s een treffer met je schild hebt geblokkeerd: mobs binnen 8 blokken verliezen je 3 s lang uit het oog. Daarnaast: het doelwit wankelt en kan 2 s lang niet blokkeren. 45 s afkoeltijd."
-
-[adapt.mutated.override.stealth.taming]
-echo = "Wanneer je huisdier een treffer maakt: mobs binnen 8 blokken verliezen je 3 s lang uit het oog."
-
-[adapt.mutated.override.stealth.golemancy]
-echo = "Wanneer een golem van je een taak voltooit: je voetstappen en blokgeluiden zijn stil en mobs negeren je 5 s lang."
-
-[adapt.mutated.signature.stealth.swords.convergence]
+[adapt.mutated.signature.stealth.swords.first]
 name = "Schaduwriposte"
 description = "Terwijl je sluipt en geen ander mob op je jaagt, wordt een melee-treffer die je krijgt deels gepareerd en zet een gratis schaduwstap je achter de aanvaller, waar je volgende treffer op hem een Doodsmerk-opening is. Vereist een gereedstaande schaduwstap en ruimte achter hem. 15 s afkoeltijd."
 lore1 = "Gepareerd"
 
-[adapt.mutated.signature.stealth.rift.convergence]
+[adapt.mutated.signature.stealth.rift.first]
 name = "Leegtestap"
 description = "Kort na een flits klik je met lege hand met rechts op een wezen dat je niet kan zien om zonder Rookbommetje een schaduwstap achter het te zetten, met het bereik en de afkoeltijd van je schaduwstap. Zolang geen mob op je jaagt, laten Fasestap-flitsen geen deeltjes of geluid achter."
 lore1 = "Tijd na een flits"
 
-[adapt.mutated.override.hunter.swords]
-graft = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken bloedt 4 s lang."
-convergence = "Wanneer je een natuurlijke mob doodt en je de afgelopen 4 s een vijand met een zwaard hebt geraakt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: de dichtstbijzijnde andere vijandige mob binnen 6 blokken bloedt 4 s lang. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.axes]
-graft = "Wanneer je een natuurlijke mob doodt: het pantser van de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 6 s lang met 15% verminderd."
-convergence = "Wanneer je een natuurlijke mob doodt en je de afgelopen 4 s hout hebt gehakt of met een bijl hebt geslagen: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: het pantser van de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 6 s lang met 15% verminderd. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.unarmed]
-graft = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt teruggeslagen en 3 s lang verzwakt."
-convergence = "Wanneer je een natuurlijke mob doodt en je handen leeg zijn en je in gevecht bent: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt teruggeslagen en 3 s lang verzwakt. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.ranged]
-graft = "Wanneer je een natuurlijke mob doodt: er wordt een spectrale pijl op de dichtstbijzijnde andere vijandige mob binnen 6 blokken afgevuurd."
-
-[adapt.mutated.override.hunter.blocking]
-graft = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wankelt en kan 2 s lang niet blokkeren."
-convergence = "Wanneer je een natuurlijke mob doodt en je schild geheven is: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wankelt en kan 2 s lang niet blokkeren. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.stealth]
-convergence = "Wanneer je een natuurlijke mob doodt en je sluipt en geen enkele mob op je gericht is: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: mobs binnen 8 blokken verliezen je 3 s lang uit het oog. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.tragoul]
-graft = "Wanneer je een natuurlijke mob doodt: je tapt 1 hart af van de dichtstbijzijnde andere vijandige mob binnen 6 blokken."
-convergence = "Wanneer je een natuurlijke mob doodt en je 3 harten of minder hebt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: je tapt 1 hart af van de dichtstbijzijnde andere vijandige mob binnen 6 blokken. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.agility]
-convergence = "Wanneer je een natuurlijke mob doodt en je 3 s zonder te stoppen hebt gesprint: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: je maakt een dash van 3 blokken in je kijkrichting. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.kinetics]
-graft = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt omhooggelanceerd."
-convergence = "Wanneer je een natuurlijke mob doodt en je in de lucht bent: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt omhooggelanceerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.rift]
-graft = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 4 blokken van je weg geteleporteerd."
-convergence = "Wanneer je een natuurlijke mob doodt en je de afgelopen 5 s hebt geteleporteerd: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 4 blokken van je weg geteleporteerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.chronos]
-graft = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 2 s lang vertraagd."
-convergence = "Wanneer je een natuurlijke mob doodt en een klok in je andere hand zit: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 2 s lang vertraagd. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.pickaxe]
-graft = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 1 s lang verdoofd door een uitbarsting van steen."
-convergence = "Wanneer je een natuurlijke mob doodt en je de afgelopen 4 s een blok hebt uitgehakt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 1 s lang verdoofd door een uitbarsting van steen. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.excavation]
-graft = "Wanneer je een natuurlijke mob doodt: de grond onder de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt modder en vertraagt hem 3 s lang."
-convergence = "Wanneer je een natuurlijke mob doodt en je de afgelopen 4 s een zacht blok hebt uitgegraven: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: de grond onder de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt modder en vertraagt hem 3 s lang. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.herbalism]
-graft = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 2 s lang vastgehouden door ranken."
-convergence = "Wanneer je een natuurlijke mob doodt en je in gewassen, gras of bloemen staat: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 2 s lang vastgehouden door ranken. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.architect]
-graft = "Wanneer je een natuurlijke mob doodt: er rijst een tijdelijke muur van 2 hoog op tussen jou en de dichtstbijzijnde andere vijandige mob binnen 6 blokken."
-convergence = "Wanneer je een natuurlijke mob doodt en je de afgelopen 4 s een blok hebt geplaatst: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: er rijst een tijdelijke muur van 2 hoog op tussen jou en de dichtstbijzijnde andere vijandige mob binnen 6 blokken. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.crafting]
-convergence = "Wanneer je een natuurlijke mob doodt en je de afgelopen 10 s iets hebt gemaakt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: je volgende treffer binnen 5 s negeert 20% van het pantser van het doelwit. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.enchanting]
-graft = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken licht op, en een natuurlijke mob die binnen 5 s wordt gedood, laat anderhalf keer zoveel XP vallen."
-convergence = "Wanneer je een natuurlijke mob doodt en je 20 of meer vanilla XP-niveaus hebt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: de dichtstbijzijnde andere vijandige mob binnen 6 blokken licht op, en een natuurlijke mob die binnen 5 s wordt gedood, laat anderhalf keer zoveel XP vallen. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.brewing]
-graft = "Wanneer je een natuurlijke mob doodt: het drankje in je Bandelier of andere hand spat op de dichtstbijzijnde andere vijandige mob binnen 6 blokken, wat een kwart fles kost."
-convergence = "Wanneer je een natuurlijke mob doodt en een drankje dat je hebt gedronken actief is: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: het drankje in je Bandelier of andere hand spat op de dichtstbijzijnde andere vijandige mob binnen 6 blokken, wat een kwart fles kost. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.discovery]
-graft = "Wanneer je een natuurlijke mob doodt: de statistieken van de dichtstbijzijnde andere vijandige mob binnen 6 blokken worden onthuld en je volgende treffer erop doet 20% meer schade."
-convergence = "Wanneer je een natuurlijke mob doodt en je in een chunk bent waar je nog nooit was: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: de statistieken van de dichtstbijzijnde andere vijandige mob binnen 6 blokken worden onthuld en je volgende treffer erop doet 20% meer schade. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.taming]
-graft = "Wanneer je een natuurlijke mob doodt: je dichtstbijzijnde huisdier springt op de dichtstbijzijnde andere vijandige mob binnen 6 blokken af."
-echo = "Wanneer je huisdier een treffer maakt: het doelwit wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je."
-
-[adapt.mutated.override.hunter.golemancy]
-graft = "Wanneer je een natuurlijke mob doodt: je dichtstbijzijnde golem keert zich tegen de dichtstbijzijnde andere vijandige mob binnen 6 blokken."
-echo = "Wanneer een golem van je een taak voltooit: dieren en mobs binnen 16 blokken lichten 5 s lang voor je op."
-convergence = "Wanneer je een natuurlijke mob doodt en een golem van je binnen 16 blokken aan het werk is: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: je dichtstbijzijnde golem keert zich tegen de dichtstbijzijnde andere vijandige mob binnen 6 blokken. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.seaborne]
-graft = "Wanneer je een natuurlijke mob doodt: een waterstoot duwt de dichtstbijzijnde andere vijandige mob binnen 6 blokken terug en dooft vuur."
-convergence = "Wanneer je een natuurlijke mob doodt en je nat bent: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: een waterstoot duwt de dichtstbijzijnde andere vijandige mob binnen 6 blokken terug en dooft vuur. 45 s afkoeltijd."
-
-[adapt.mutated.override.hunter.nether]
-graft = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken brandt 4 s lang."
-convergence = "Wanneer je een natuurlijke mob doodt en je in de Nether bent of in brand staat: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je. Daarnaast: de dichtstbijzijnde andere vijandige mob binnen 6 blokken brandt 4 s lang. 45 s afkoeltijd."
-
-[adapt.mutated.signature.hunter.ranged.convergence]
+[adapt.mutated.signature.hunter.ranged.first]
 name = "Aangekondigd schot"
 description = "Het dichtstbijzijnde natuurlijke wezen van de soort van je Spoorzoekerskompas gloeit voor jou ver voorbij het bereik van het kompas, en een boog die je erop spant zet zich erop vast zodat de pijl het zoekt."
 lore1 = "Gloeibereik"
 lore2 = "Vergrendelbereik"
 
-[adapt.mutated.signature.hunter.taming.convergence]
+[adapt.mutated.signature.hunter.taming.first]
 name = "Roedeljacht"
 description = "Je huisdieren volgen uit zichzelf je bloedspoor of de soort van je Spoorzoekerskompas, nooit verder dan 32 blokken van je vandaan, en hun beten op die prooi bouwen je Toproofdier-opbouw op en gebruiken die."
 lore1 = "Jachtbereik"
 lore2 = "Huisdieren per jacht"
 lore3 = "Huisdierschade per opbouwstap"
 
-[adapt.mutated.override.tragoul.stealth]
-convergence = "Wanneer je 2 of meer harten verliest door één treffer en je de afgelopen 4 s ongezien hebt geslopen: je tapt 1 hart af van het doelwit. Daarnaast: mobs binnen 8 blokken verliezen je 3 s lang uit het oog. 45 s afkoeltijd."
-
-[adapt.mutated.override.tragoul.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: je tapt 1 hart af van de dichtstbijzijnde andere vijandige mob binnen 6 blokken."
-
-[adapt.mutated.override.tragoul.taming]
-echo = "Wanneer je huisdier een treffer maakt: je tapt 1 hart af van het doelwit."
-
-[adapt.mutated.override.tragoul.golemancy]
-echo = "Wanneer een golem van je een taak voltooit: 1 hongerpunt wordt omgezet in een half hart."
-
-[adapt.mutated.signature.tragoul.golemancy.convergence]
-name = "Botlegioen"
-description = "Geef een golemkern aan een van je skeletdienaren en hij werkt als botgolem. Zijn levensduur loopt alleen terwijl hij niets doet; daarna valt hij uiteen en laat hij de kern vallen. Legionairs tellen nog steeds mee voor je dienarenlimiet."
-lore1 = "Legionairs"
-lore2 = "Levensduur in rust"
-
-[adapt.mutated.signature.agility.ranged.convergence]
-name = "Spannen in de lucht"
-description = "Een boog spannen in de lucht vertraagt je val, een pijl die je in de lucht minstens half gespannen afschiet vliegt alsof hij volledig gespannen is, en je eerste pijltreffer in de lucht vult eenmaal per sprong de ladingen van Hemelloper aan."
-lore1 = "Vertraagde val per sprong"
-
-[adapt.mutated.signature.tragoul.unarmed.convergence]
+[adapt.mutated.signature.tragoul.unarmed.first]
 name = "Bloedknokkels"
 description = "Elke treffer met blote hand in een reeks op een vijandig wezen of een speler heelt je per stapel, per seconde begrensd zoals bij Karmozijnen Vloed, en de afmaker van Ongebroken Combo heelt je voor de helft van zijn schade."
 lore1 = "Leven per stapel"
 lore2 = "Meeste leven per seconde"
 lore3 = "Geheelde afmakerschade"
 
-[adapt.mutated.signature.tragoul.nether.convergence]
+[adapt.mutated.signature.tragoul.nether.first]
 name = "Witherbloed"
 description = "Elke kill verspreidt Wither I naar de vijanden rond het lijk, en een witherskelet doden vult je bloedvoorraad."
 lore1 = "Verspreidingsstraal"
 lore2 = "Meeste verdorde vijanden"
 lore3 = "Bloed van een witherskelet"
 
-[adapt.mutated.override.agility.ranged]
-convergence = "Wanneer je een sprintsprong maakt en je de afgelopen 4 s een volledig gespannen schot hebt gelost: je maakt een dash van 3 blokken in je kijkrichting als er een vijandige mob binnen 6 blokken is; anders: je krijgt 4 s lang snelheid II. Daarnaast: er wordt een spectrale pijl op het doelwit afgevuurd als er een vijandige mob binnen 6 blokken is; anders: drops binnen 8 blokken vliegen naar je toe. 45 s afkoeltijd."
-
-[adapt.mutated.override.agility.blocking]
-convergence = "Wanneer je een sprintsprong maakt en je de afgelopen 4 s een treffer met je schild hebt geblokkeerd: je maakt een dash van 3 blokken in je kijkrichting als er een vijandige mob binnen 6 blokken is; anders: je krijgt 4 s lang snelheid II. Daarnaast: het doelwit wankelt en kan 2 s lang niet blokkeren als er een vijandige mob binnen 6 blokken is; anders: de volgende treffer die je binnen 10 s krijgt, wordt gehalveerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.agility.stealth]
-convergence = "Wanneer je een sprintsprong maakt en je de afgelopen 4 s ongezien hebt geslopen: je maakt een dash van 3 blokken in je kijkrichting als er een vijandige mob binnen 6 blokken is; anders: je krijgt 4 s lang snelheid II. Daarnaast: mobs binnen 8 blokken verliezen je 3 s lang uit het oog als er een vijandige mob binnen 6 blokken is; anders: je voetstappen en blokgeluiden zijn stil en mobs negeren je 5 s lang. 45 s afkoeltijd."
-
-[adapt.mutated.override.agility.excavation]
-graft = "Wanneer je een sprintsprong maakt: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-convergence = "Wanneer je een sprintsprong maakt en je de afgelopen 4 s een zacht blok hebt uitgegraven: je maakt een dash van 3 blokken in je kijkrichting als er een vijandige mob binnen 6 blokken is; anders: je krijgt 4 s lang snelheid II. Daarnaast: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen. 45 s afkoeltijd."
-
-[adapt.mutated.override.agility.taming]
-echo = "Wanneer je huisdier een treffer maakt: je maakt een dash van 3 blokken in je kijkrichting."
-
-[adapt.mutated.override.agility.golemancy]
-graft = "Wanneer je een sprintsprong maakt: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-echo = "Wanneer een golem van je een taak voltooit: je krijgt 4 s lang snelheid II."
-convergence = "Wanneer je een sprintsprong maakt en een golem van je binnen 16 blokken aan het werk is: je maakt een dash van 3 blokken in je kijkrichting als er een vijandige mob binnen 6 blokken is; anders: je krijgt 4 s lang snelheid II. Daarnaast: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. 45 s afkoeltijd."
-
-[adapt.mutated.signature.agility.kinetics.convergence]
+[adapt.mutated.signature.kinetics.agility.first]
 name = "Vaartbank"
 description = "De loopsnelheid die je meeneemt in een strijdknots-duik wordt opgespaard: de schokgolf van Komeet groeit ermee, tot 50% sterker, en je landt met die snelheid."
 lore1 = "Grootste schokgolfbonus"
 lore2 = "Behouden snelheid na landing"
 
-[adapt.mutated.override.kinetics.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt omhooggelanceerd."
-
-[adapt.mutated.override.kinetics.excavation]
-graft = "Wanneer je landt na een val van 4 of meer blokken: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-convergence = "Wanneer je landt na een val van 4 of meer blokken en je de afgelopen 4 s een zacht blok hebt uitgegraven: het doelwit wordt omhooggelanceerd als er een vijandige mob binnen 6 blokken is; anders: je volgende sprong binnen 5 s is 3 blokken hoog. Daarnaast: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen. 45 s afkoeltijd."
-
-[adapt.mutated.override.kinetics.taming]
-echo = "Wanneer je huisdier een treffer maakt: het doelwit wordt omhooggelanceerd."
-
-[adapt.mutated.override.kinetics.golemancy]
-graft = "Wanneer je landt na een val van 4 of meer blokken: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-echo = "Wanneer een golem van je een taak voltooit: je volgende sprong binnen 5 s is 3 blokken hoog."
-convergence = "Wanneer je landt na een val van 4 of meer blokken en een golem van je binnen 16 blokken aan het werk is: het doelwit wordt omhooggelanceerd als er een vijandige mob binnen 6 blokken is; anders: je volgende sprong binnen 5 s is 3 blokken hoog. Daarnaast: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. 45 s afkoeltijd."
-
-[adapt.mutated.signature.kinetics.agility.convergence]
-name = "Vaartbank"
-description = "De loopsnelheid die je meeneemt in een strijdknots-duik wordt opgespaard: de schokgolf van Komeet groeit ermee, tot 50% sterker, en je landt met die snelheid."
-lore1 = "Grootste schokgolfbonus"
-lore2 = "Behouden snelheid na landing"
-
-[adapt.mutated.override.rift.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 4 blokken van je weg geteleporteerd."
-
-[adapt.mutated.override.rift.excavation]
-graft = "Wanneer je met een parel, blink of chorusvrucht teleporteert: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-convergence = "Wanneer je met een parel, blink of chorusvrucht teleporteert en je de afgelopen 4 s een zacht blok hebt uitgegraven: het doelwit wordt 4 blokken van je weg geteleporteerd als er een vijandige mob binnen 6 blokken is; anders: drops binnen 6 blokken gaan naar je enderkist. Daarnaast: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen. 45 s afkoeltijd."
-
-[adapt.mutated.override.rift.taming]
-echo = "Wanneer je huisdier een treffer maakt: het doelwit wordt 4 blokken van je weg geteleporteerd."
-
-[adapt.mutated.override.rift.golemancy]
-graft = "Wanneer je met een parel, blink of chorusvrucht teleporteert: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-echo = "Wanneer een golem van je een taak voltooit: drops binnen 6 blokken gaan naar je enderkist."
-convergence = "Wanneer je met een parel, blink of chorusvrucht teleporteert en een golem van je binnen 16 blokken aan het werk is: het doelwit wordt 4 blokken van je weg geteleporteerd als er een vijandige mob binnen 6 blokken is; anders: drops binnen 6 blokken gaan naar je enderkist. Daarnaast: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. 45 s afkoeltijd."
-
-[adapt.mutated.signature.rift.chronos.convergence]
-name = "Sprong terugroepen"
-description = "Binnen 3 tot 5 s na een parel, chorusvrucht of sprong sluip je en wissel je van hand met een klok om terug te gaan naar waar je vertrok, met minstens de gezondheid die je daar had. Nooit naar een plek waar je niet in mag."
-lore1 = "Tijd om terug te gaan"
-
-[adapt.mutated.signature.rift.stealth.convergence]
-name = "Leegtestap"
-description = "Kort na een flits klik je met lege hand met rechts op een wezen dat je niet kan zien om zonder Rookbommetje een schaduwstap achter het te zetten, met het bereik en de afkoeltijd van je schaduwstap. Zolang geen mob op je jaagt, laten Fasestap-flitsen geen deeltjes of geluid achter."
-lore1 = "Tijd na een flits"
-
-[adapt.mutated.signature.rift.herbalism.convergence]
+[adapt.mutated.signature.rift.herbalism.first]
 name = "Chorusboomgaard"
 description = "Elk rijp gewas dat je oogst, laat de chorusbloemen in de buurt één stap groeien, als geforceerde groei. Chorusvruchten sturen je naar de plek waar je naar kijkt in plaats van naar een willekeurige plek."
 lore1 = "Chorusbereik"
 lore2 = "Bloemen per oogst"
 
-[adapt.mutated.signature.rift.discovery.convergence]
+[adapt.mutated.signature.rift.discovery.first]
 name = "Wegstenen"
 description = "Maak van een structuur in je atlas een wegsteen: een kloofanker zonder blok, dat meetelt voor je ankerlimiet en waar je vanuit het ankermenu heen reist zoals naar elk ander, voor zijn enderparel en kanalisatie."
 lore1 = "Wegstenen"
 
-[adapt.mutated.signature.chronos.swords.convergence]
+[adapt.mutated.signature.chronos.swords.first]
 name = "Echoslag"
 description = "Elke derde zwaardtreffer slaat 1 s later opnieuw toe als nabeeld, dat nooit kritiek is en geen andere effecten activeert."
 lore1 = "Echoschade"
 lore2 = "Zwaardtreffers per echo"
 
-[adapt.mutated.override.chronos.axes]
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je de afgelopen 4 s hout hebt gehakt of met een bijl hebt geslagen: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: het pantser van het doelwit wordt 6 s lang met 15% verminderd als er een vijandige mob binnen 6 blokken is; anders: de volgende boom die je velt, laat ontschorste stammen of planken vallen en herplant zichzelf. 45 s afkoeltijd."
-
-[adapt.mutated.override.chronos.unarmed]
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je de afgelopen 4 s met blote handen raak hebt geslagen: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: het doelwit wordt teruggeslagen en 3 s lang verzwakt als er een vijandige mob binnen 6 blokken is; anders: binnen 30 s 3 s lang stil sluipen geeft absorptieharten. 45 s afkoeltijd."
-
-[adapt.mutated.signature.chronos.ranged.convergence]
-name = "Herhaald schot"
-description = "Een volledig gespannen boogschot wordt 1,5 s later opnieuw afgevuurd vanaf de plek waar het vertrok, langs dezelfde baan, zonder een pijl te gebruiken. De herhaling activeert geen Afstandswapens-effecten."
-lore1 = "Schade van de herhaling"
-
-[adapt.mutated.override.chronos.blocking]
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je de afgelopen 4 s een treffer met je schild hebt geblokkeerd: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: het doelwit wankelt en kan 2 s lang niet blokkeren als er een vijandige mob binnen 6 blokken is; anders: de volgende treffer die je binnen 10 s krijgt, wordt gehalveerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.chronos.stealth]
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je sluipt en geen enkele mob op je gericht is: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: mobs binnen 8 blokken verliezen je 3 s lang uit het oog als er een vijandige mob binnen 6 blokken is; anders: je voetstappen en blokgeluiden zijn stil en mobs negeren je 5 s lang. 45 s afkoeltijd."
-
-[adapt.mutated.override.chronos.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 2 s lang vertraagd."
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je minder dan de helft van je gezondheid hebt: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: het doelwit wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je als er een vijandige mob binnen 6 blokken is; anders: dieren en mobs binnen 16 blokken lichten 5 s lang voor je op. 45 s afkoeltijd."
-
-[adapt.mutated.override.chronos.tragoul]
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je 3 harten of minder hebt: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: je tapt 1 hart af van het doelwit als er een vijandige mob binnen 6 blokken is; anders: 1 hongerpunt wordt omgezet in een half hart. 45 s afkoeltijd."
-
-[adapt.mutated.override.chronos.agility]
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je de afgelopen 4 s een sprint van 3 s of langer hebt beëindigd: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: je maakt een dash van 3 blokken in je kijkrichting als er een vijandige mob binnen 6 blokken is; anders: je krijgt 4 s lang snelheid II. 45 s afkoeltijd."
-
-[adapt.mutated.override.chronos.kinetics]
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je in de lucht bent: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: het doelwit wordt omhooggelanceerd als er een vijandige mob binnen 6 blokken is; anders: je volgende sprong binnen 5 s is 3 blokken hoog. 45 s afkoeltijd."
-
-[adapt.mutated.signature.chronos.rift.convergence]
+[adapt.mutated.signature.chronos.rift.first]
 name = "Sprong terugroepen"
 description = "Binnen 3 tot 5 s na een parel, chorusvrucht of sprong sluip je en wissel je van hand met een klok om terug te gaan naar waar je vertrok, met minstens de gezondheid die je daar had. Nooit naar een plek waar je niet in mag."
 lore1 = "Tijd om terug te gaan"
 
-[adapt.mutated.override.chronos.pickaxe]
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je de afgelopen 4 s een blok hebt uitgehakt: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: het doelwit wordt 1 s lang verdoofd door een uitbarsting van steen als er een vijandige mob binnen 6 blokken is; anders: ertsen binnen 6 blokken lichten 5 s lang voor je op. 45 s afkoeltijd."
-
-[adapt.mutated.override.chronos.excavation]
-graft = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je de afgelopen 4 s een zacht blok hebt uitgegraven: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen. 45 s afkoeltijd."
-
-[adapt.mutated.signature.chronos.herbalism.convergence]
+[adapt.mutated.signature.chronos.herbalism.first]
 name = "Seizoenswissel"
 description = "Eén keer per speldag sluip je en wissel je van hand met een klok om elk gewas om je heen één stadium te laten groeien. De groei telt als beendermeel."
 lore1 = "Veldstraal"
 
-[adapt.mutated.signature.chronos.architect.convergence]
+[adapt.mutated.signature.chronos.architect.first]
 name = "Lange ongedaanmaking"
 description = "Sluip en wissel van hand met een klok om je nieuwste krijtvulling, stempel, staffvlak of vervanging ongedaan te maken, tien keer verder terug dan Slopershand reikt. Elk blok dat nog staat geeft terug wat het kostte. Binnen 10 minuten zet het herstel van Tijdheer in de buurt de bouw terug, opnieuw betaald."
 lore1 = "Bereik van ongedaan maken"
 
-[adapt.mutated.override.chronos.crafting]
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je de afgelopen 10 s iets hebt gemaakt: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: je volgende treffer binnen 5 s negeert 20% van het pantser van het doelwit als er een vijandige mob binnen 6 blokken is; anders: het gereedschap in je hand krijgt 20 s lang Efficiëntie +1. 45 s afkoeltijd."
-
-[adapt.mutated.override.chronos.enchanting]
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je 20 of meer vanilla XP-niveaus hebt: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: het doelwit licht op, en een natuurlijke mob die binnen 5 s wordt gedood, laat anderhalf keer zoveel XP vallen als er een vijandige mob binnen 6 blokken is; anders: bij je volgende gebroken blok telt Fortuin één niveau hoger. 45 s afkoeltijd."
-
-[adapt.mutated.signature.chronos.brewing.convergence]
+[adapt.mutated.signature.chronos.brewing.first]
 name = "Gepauzeerde drankjes"
 description = "Sluip en wissel van hand met een klok om je gunstige drankeffecten te pauzeren. Ze komen terug met de tijd die ze nog hadden wanneer je opnieuw wisselt of de pauze afloopt."
 lore1 = "Langste pauze"
 
-[adapt.mutated.override.chronos.discovery]
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je in een chunk bent waar je nog nooit was: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: de statistieken van het doelwit worden onthuld en je volgende treffer erop doet 20% meer schade als er een vijandige mob binnen 6 blokken is; anders: de dichtstbijzijnde kist, spawner of structuur binnen 24 blokken geeft je een signaal. 45 s afkoeltijd."
-
-[adapt.mutated.override.chronos.taming]
-echo = "Wanneer je huisdier een treffer maakt: het doelwit wordt 2 s lang vertraagd."
-
-[adapt.mutated.signature.chronos.taming.convergence]
+[adapt.mutated.signature.chronos.taming.first]
 name = "Teruggespoelde metgezel"
 description = "Een huisdier dat zou sterven spoelt in plaats daarvan 4 s terug, naar waar het stond met de gezondheid die het had. Elk huisdier spoelt hoogstens één keer per 5 tot 10 minuten terug."
 lore1 = "Terugspoelen"
 lore2 = "Wachttijd per huisdier"
 
-[adapt.mutated.override.chronos.golemancy]
-graft = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-echo = "Wanneer een golem van je een taak voltooit: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit."
-
-[adapt.mutated.signature.chronos.golemancy.convergence]
+[adapt.mutated.signature.chronos.golemancy.first]
 name = "Overklokken"
 description = "Sluip en wissel van hand met een klok bij je golems om ze driemaal zo snel te laten werken, voor 60 s opgeslagen tijd uit een chronofles."
 lore1 = "Golemsnelheid"
 lore2 = "Duur"
 lore3 = "Flestijd"
 
-[adapt.mutated.override.chronos.seaborne]
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je nat bent: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. 45 s afkoeltijd."
-
-[adapt.mutated.override.chronos.nether]
-convergence = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt, en je in de Nether bent of in brand staat: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. Daarnaast: het doelwit brandt 4 s lang als er een vijandige mob binnen 6 blokken is; anders: de volgende 3 blokken die je breekt, worden omgesmolten. 45 s afkoeltijd."
-
-[adapt.mutated.override.pickaxe.unarmed]
-convergence = "Wanneer je een erts uithakt en je de afgelopen 4 s met blote handen raak hebt geslagen: ertsen binnen 6 blokken lichten 5 s lang voor je op. Daarnaast: binnen 30 s 3 s lang stil sluipen geeft absorptieharten. 45 s afkoeltijd."
-
-[adapt.mutated.override.pickaxe.ranged]
-convergence = "Wanneer je een erts uithakt en je de afgelopen 4 s een volledig gespannen schot hebt gelost: ertsen binnen 6 blokken lichten 5 s lang voor je op. Daarnaast: drops binnen 8 blokken vliegen naar je toe. 45 s afkoeltijd."
-
-[adapt.mutated.override.pickaxe.blocking]
-convergence = "Wanneer je een erts uithakt en je de afgelopen 4 s een treffer met je schild hebt geblokkeerd: ertsen binnen 6 blokken lichten 5 s lang voor je op. Daarnaast: de volgende treffer die je binnen 10 s krijgt, wordt gehalveerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.pickaxe.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 1 s lang verdoofd door een uitbarsting van steen."
-
-[adapt.mutated.override.pickaxe.agility]
-convergence = "Wanneer je een erts uithakt en je de afgelopen 4 s een sprint van 3 s of langer hebt beëindigd: ertsen binnen 6 blokken lichten 5 s lang voor je op. Daarnaast: je krijgt 4 s lang snelheid II. 45 s afkoeltijd."
-
-[adapt.mutated.override.pickaxe.excavation]
-graft = "Wanneer je een erts uithakt: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-
-[adapt.mutated.override.pickaxe.taming]
-echo = "Wanneer je huisdier een treffer maakt: het doelwit wordt 1 s lang verdoofd door een uitbarsting van steen."
-
-[adapt.mutated.override.pickaxe.golemancy]
-echo = "Wanneer een golem van je een taak voltooit: ertsen binnen 6 blokken lichten 5 s lang voor je op."
-
-[adapt.mutated.signature.pickaxe.excavation.convergence]
-name = "Gemengd front"
-description = "Nadat Aardschokker boort of Landvormer graaft, breekt de rest van het 3 bij 3-front, steen en zachte grond gelijk, met het juiste gereedschap uit je hotbar; elk niveau reikt één front dieper."
-lore1 = "Frontdiepte"
-lore2 = "Extra blokken per slag"
-
-[adapt.mutated.signature.pickaxe.architect.convergence]
+[adapt.mutated.signature.pickaxe.architect.first]
 name = "Tunnelbouwer"
 description = "Terwijl Aardschokker een vlakke tunnel boort, wordt de steen eromheen het blok uit je andere hand, eerst de vloer, dan de wanden, dan het plafond, met elke 8 blokken een fakkel uit je inventaris."
 lore1 = "Beklede blokken per boring"
 lore2 = "Blokken tussen fakkels"
 
-[adapt.mutated.override.excavation.ranged]
-convergence = "Wanneer je binnen 5 s 8 zachte blokken uitgraaft en je de afgelopen 4 s een volledig gespannen schot hebt gelost: de 3 bij 3 zachte blokken rond je laatste graafplek breken en laten hun drops vallen. Daarnaast: drops binnen 8 blokken vliegen naar je toe. 45 s afkoeltijd."
-
-[adapt.mutated.override.excavation.blocking]
-convergence = "Wanneer je binnen 5 s 8 zachte blokken uitgraaft en je de afgelopen 4 s een treffer met je schild hebt geblokkeerd: de 3 bij 3 zachte blokken rond je laatste graafplek breken en laten hun drops vallen. Daarnaast: de volgende treffer die je binnen 10 s krijgt, wordt gehalveerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.excavation.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: de grond onder de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt modder en vertraagt hem 3 s lang."
-
-[adapt.mutated.override.excavation.agility]
-echo = "Wanneer je een sprintsprong maakt: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-convergence = "Wanneer je binnen 5 s 8 zachte blokken uitgraaft en je de afgelopen 4 s een sprint van 3 s of langer hebt beëindigd: de 3 bij 3 zachte blokken rond je laatste graafplek breken en laten hun drops vallen. Daarnaast: je krijgt 4 s lang snelheid II. 45 s afkoeltijd."
-
-[adapt.mutated.override.excavation.kinetics]
-echo = "Wanneer je landt na een val van 4 of meer blokken: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-convergence = "Wanneer je binnen 5 s 8 zachte blokken uitgraaft en je de afgelopen 4 s na een sprong of val bent geland: de 3 bij 3 zachte blokken rond je laatste graafplek breken en laten hun drops vallen. Daarnaast: je volgende sprong binnen 5 s is 3 blokken hoog. 45 s afkoeltijd."
-
-[adapt.mutated.override.excavation.rift]
-echo = "Wanneer je met een parel, blink of chorusvrucht teleporteert: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-
-[adapt.mutated.override.excavation.chronos]
-echo = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-
-[adapt.mutated.override.excavation.pickaxe]
-echo = "Wanneer je een erts uithakt: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-
-[adapt.mutated.override.excavation.herbalism]
-echo = "Wanneer je een volgroeid gewas oogst: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-
-[adapt.mutated.override.excavation.architect]
-echo = "Wanneer je binnen 5 s 8 blokken plaatst: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-
-[adapt.mutated.override.excavation.crafting]
-echo = "Wanneer je een gereedschap, wapen of pantserstuk maakt: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-
-[adapt.mutated.override.excavation.enchanting]
-echo = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-
-[adapt.mutated.override.excavation.brewing]
-echo = "Wanneer je een drankje drinkt of gooit: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-
-[adapt.mutated.override.excavation.discovery]
-echo = "Wanneer je iets nieuws ontdekt: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-
-[adapt.mutated.override.excavation.taming]
-echo = "Wanneer je huisdier een treffer maakt: de grond onder het doelwit wordt modder en vertraagt het 3 s lang."
-
-[adapt.mutated.override.excavation.golemancy]
-echo = "Wanneer een golem van je een taak voltooit: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-
-[adapt.mutated.override.excavation.seaborne]
-echo = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-
-[adapt.mutated.override.excavation.nether]
-echo = "Wanneer je vuurschade oploopt: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-
-[adapt.mutated.signature.excavation.pickaxe.convergence]
+[adapt.mutated.signature.excavation.pickaxe.first]
 name = "Gemengd front"
 description = "Nadat Aardschokker boort of Landvormer graaft, breekt de rest van het 3 bij 3-front, steen en zachte grond gelijk, met het juiste gereedschap uit je hotbar; elk niveau reikt één front dieper."
 lore1 = "Frontdiepte"
 lore2 = "Extra blokken per slag"
 
-[adapt.mutated.signature.excavation.architect.convergence]
+[adapt.mutated.signature.excavation.architect.first]
 name = "Funderingsstort"
 description = "Linksklik met Egalisatiepalen om de lijn of cirkel van je krijtlijn uit te graven en als fundering te vullen met het blok uit je andere hand, per niveau één blok dieper."
 lore1 = "Funderingsdiepte"
 lore2 = "Blokken per stort"
 
-[adapt.mutated.override.herbalism.swords]
-graft = "Wanneer je een volgroeid gewas oogst: gras, bladeren en volgroeide gewassen in een boog van 3 blokken worden gemaaid en verzameld."
-convergence = "Wanneer je een volgroeid gewas oogst en je de afgelopen 4 s een vijand met een zwaard hebt geraakt: gewassen en jonge boompjes binnen 4 blokken groeien één fase. Daarnaast: gras, bladeren en volgroeide gewassen in een boog van 3 blokken worden gemaaid en verzameld. 45 s afkoeltijd."
-
-[adapt.mutated.override.herbalism.unarmed]
-barter = "{gesture} om 1 hongerpunt te besteden: gewassen en jonge boompjes binnen 4 blokken groeien één fase."
-
-[adapt.mutated.override.herbalism.ranged]
-convergence = "Wanneer je een volgroeid gewas oogst en je de afgelopen 4 s een volledig gespannen schot hebt gelost: gewassen en jonge boompjes binnen 4 blokken groeien één fase. Daarnaast: drops binnen 8 blokken vliegen naar je toe. 45 s afkoeltijd."
-
-[adapt.mutated.override.herbalism.blocking]
-convergence = "Wanneer je een volgroeid gewas oogst en je de afgelopen 4 s een treffer met je schild hebt geblokkeerd: gewassen en jonge boompjes binnen 4 blokken groeien één fase. Daarnaast: de volgende treffer die je binnen 10 s krijgt, wordt gehalveerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.herbalism.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken wordt 2 s lang vastgehouden door ranken."
-barter = "{gesture} om 2 hongerpunten te besteden: gewassen en jonge boompjes binnen 4 blokken groeien één fase."
-
-[adapt.mutated.override.herbalism.excavation]
-graft = "Wanneer je een volgroeid gewas oogst: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-convergence = "Wanneer je een volgroeid gewas oogst en je de afgelopen 4 s een zacht blok hebt uitgegraven: gewassen en jonge boompjes binnen 4 blokken groeien één fase. Daarnaast: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen. 45 s afkoeltijd."
-
-[adapt.mutated.override.herbalism.taming]
-echo = "Wanneer je huisdier een treffer maakt: het doelwit wordt 2 s lang vastgehouden door ranken."
-
-[adapt.mutated.override.herbalism.golemancy]
-echo = "Wanneer een golem van je een taak voltooit: gewassen en jonge boompjes binnen 4 blokken groeien één fase."
-
-[adapt.mutated.signature.herbalism.chronos.convergence]
-name = "Seizoenswissel"
-description = "Eén keer per speldag sluip je en wissel je van hand met een klok om elk gewas om je heen één stadium te laten groeien. De groei telt als beendermeel."
-lore1 = "Veldstraal"
-
-[adapt.mutated.signature.herbalism.axes.convergence]
-name = "Boswachter"
-description = "Elke natuurlijke boom die Boomval velt, plant zichzelf opnieuw met een boompje dat je bij je hebt, en de boompjes eromheen groeien één fase."
-lore1 = "Gegroeide boompjes per boom"
-lore2 = "Zoekstraal voor boompjes"
-
-[adapt.mutated.signature.herbalism.taming.convergence]
+[adapt.mutated.signature.herbalism.taming.first]
 name = "Veld van de herder"
 description = "Als je een gewas oogst dat vanzelf gegroeid is, voer je je huisdieren en de dieren die je gevoerd hebt binnen het bereik van Wilde Groei elk één stuk van je eigen oogst: ze genezen en grazen op hun plek zonder het veld te vertrappen, en planten zich daardoor nooit voort."
 lore1 = "Gevoerde dieren per oogst"
 lore2 = "Genezing per voeding"
 lore3 = "Graastijd"
 
-[adapt.mutated.signature.herbalism.seaborne.convergence]
-name = "Kelptuin"
-description = "Terwijl je zwemt, groeien de kelp, zeeaugurken en koraalwaaiers om je heen zoals gewassen met Wilde Groei, en je Getijdenschrijnen in de buurt tellen als velden. Een schoffel op kelp of zeeaugurken oogst de zeebodem eromheen en laat elke wortel teruggroeien."
-lore1 = "Groeistraal"
-lore2 = "Geprobeerde plekken per seconde"
-lore3 = "Oogststraal"
-
-[adapt.mutated.signature.herbalism.rift.convergence]
+[adapt.mutated.signature.herbalism.rift.first]
 name = "Kloofoogst"
 description = "De opbrengst van elke Oogstmaan-zwaai gaat naar de containers naast je gekozen kloofanker, of zonder anker naar je enderkist; zaden blijven bij jou. Sluip en klik met een schoffel met rechts op een van je ankers om het te kiezen."
 lore1 = "Stapels per zwaai"
 
-[adapt.mutated.override.architect.unarmed]
-convergence = "Wanneer je binnen 5 s 8 blokken plaatst en je de afgelopen 4 s met blote handen raak hebt geslagen: 5 s lang reiken je plaatsingen 3 blokken verder en klikken ze vast aan je krijtgeleider. Daarnaast: binnen 30 s 3 s lang stil sluipen geeft absorptieharten. 45 s afkoeltijd."
-
-[adapt.mutated.override.architect.ranged]
-convergence = "Wanneer je binnen 5 s 8 blokken plaatst en je de afgelopen 4 s een volledig gespannen schot hebt gelost: 5 s lang reiken je plaatsingen 3 blokken verder en klikken ze vast aan je krijtgeleider. Daarnaast: drops binnen 8 blokken vliegen naar je toe. 45 s afkoeltijd."
-
-[adapt.mutated.override.architect.blocking]
-convergence = "Wanneer je binnen 5 s 8 blokken plaatst en je de afgelopen 4 s een treffer met je schild hebt geblokkeerd: 5 s lang reiken je plaatsingen 3 blokken verder en klikken ze vast aan je krijtgeleider. Daarnaast: de volgende treffer die je binnen 10 s krijgt, wordt gehalveerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.architect.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: er rijst een tijdelijke muur van 2 hoog op tussen jou en de dichtstbijzijnde andere vijandige mob binnen 6 blokken."
-
-[adapt.mutated.override.architect.excavation]
-graft = "Wanneer je binnen 5 s 8 blokken plaatst: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-
-[adapt.mutated.override.architect.taming]
-echo = "Wanneer je huisdier een treffer maakt: er rijst een tijdelijke muur van 2 hoog op tussen jou en het doelwit."
-
-[adapt.mutated.override.architect.golemancy]
-graft = "Wanneer je binnen 5 s 8 blokken plaatst: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-echo = "Wanneer een golem van je een taak voltooit: 5 s lang reiken je plaatsingen 3 blokken verder en klikken ze vast aan je krijtgeleider."
-
-[adapt.mutated.signature.architect.axes.convergence]
-name = "Vakwerk"
-description = "Stammen die Boomval velt, vallen geschild; vanaf niveau 2 zaagt je keuze voor gevelde stammen ze in plaats daarvan tot elk 4 planken."
-lore1 = "Bewerkte stammen per boom"
-lore2 = "Planken per stam"
-
-[adapt.mutated.signature.architect.pickaxe.convergence]
-name = "Tunnelbouwer"
-description = "Terwijl Aardschokker een vlakke tunnel boort, wordt de steen eromheen het blok uit je andere hand, eerst de vloer, dan de wanden, dan het plafond, met elke 8 blokken een fakkel uit je inventaris."
-lore1 = "Beklede blokken per boring"
-lore2 = "Blokken tussen fakkels"
-
-[adapt.mutated.signature.architect.excavation.convergence]
-name = "Funderingsstort"
-description = "Linksklik met Egalisatiepalen om de lijn of cirkel van je krijtlijn uit te graven en als fundering te vullen met het blok uit je andere hand, per niveau één blok dieper."
-lore1 = "Funderingsdiepte"
-lore2 = "Blokken per stort"
-
-[adapt.mutated.signature.architect.crafting.convergence]
+[adapt.mutated.signature.architect.crafting.first]
 name = "Zagen onderweg"
 description = "Als een krijtvulling of sjabloonbouw zonder trappen, platen, muren of andere vormen komt te zitten, worden er meer gezaagd uit de basisblokken die je bij je hebt, met de opbrengst van de steenzaag of de werkbank."
 lore1 = "Gezaagde stukken per bouw"
 lore2 = "Basisblokken uit meegedragen containers"
 
-[adapt.mutated.signature.architect.golemancy.convergence]
-name = "Bouwgolem"
-description = "Bekijk een sjabloonafdruk vooraf en rechtsklik dan met het sjabloon op een van je golems: hij bouwt de afdruk vanuit je dichtstbijzijnde opslagknooppunt zolang je binnen 32 blokken blijft."
-lore1 = "Blokken per opdracht"
-lore2 = "Blokken per seconde"
-
-[adapt.mutated.signature.architect.chronos.convergence]
-name = "Lange ongedaanmaking"
-description = "Sluip en wissel van hand met een klok om je nieuwste krijtvulling, stempel, staffvlak of vervanging ongedaan te maken, tien keer verder terug dan Slopershand reikt. Elk blok dat nog staat geeft terug wat het kostte. Binnen 10 minuten zet het herstel van Tijdheer in de buurt de bouw terug, opnieuw betaald."
-lore1 = "Bereik van ongedaan maken"
-
-[adapt.mutated.override.crafting.swords]
-barter = "{gesture} om 5 duurzaamheid van je zwaard te besteden: elk pantserstuk dat je draagt, herstelt 6 duurzaamheid."
-
-[adapt.mutated.override.crafting.axes]
-barter = "{gesture} om 5 duurzaamheid van je bijl te besteden: elk pantserstuk dat je draagt, herstelt 6 duurzaamheid."
-
-[adapt.mutated.override.crafting.ranged]
-convergence = "Wanneer je een gereedschap, wapen of pantserstuk maakt en je de afgelopen 4 s een volledig gespannen schot hebt gelost: het gereedschap in je hand krijgt 20 s lang Efficiëntie +1. Daarnaast: drops binnen 8 blokken vliegen naar je toe. 45 s afkoeltijd."
-
-[adapt.mutated.override.crafting.blocking]
-convergence = "Wanneer je een gereedschap, wapen of pantserstuk maakt en je de afgelopen 4 s een treffer met je schild hebt geblokkeerd: het gereedschap in je hand krijgt 20 s lang Efficiëntie +1. Daarnaast: de volgende treffer die je binnen 10 s krijgt, wordt gehalveerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.crafting.agility]
-convergence = "Wanneer je een gereedschap, wapen of pantserstuk maakt en je de afgelopen 4 s een sprint van 3 s of langer hebt beëindigd: het gereedschap in je hand krijgt 20 s lang Efficiëntie +1. Daarnaast: je krijgt 4 s lang snelheid II. 45 s afkoeltijd."
-
-[adapt.mutated.override.crafting.kinetics]
-convergence = "Wanneer je een gereedschap, wapen of pantserstuk maakt en je de afgelopen 4 s na een sprong of val bent geland: het gereedschap in je hand krijgt 20 s lang Efficiëntie +1. Daarnaast: je volgende sprong binnen 5 s is 3 blokken hoog. 45 s afkoeltijd."
-
-[adapt.mutated.override.crafting.pickaxe]
-barter = "{gesture} om 5 duurzaamheid van je houweel te besteden: elk pantserstuk dat je draagt, herstelt 6 duurzaamheid."
-
-[adapt.mutated.override.crafting.excavation]
-graft = "Wanneer je een gereedschap, wapen of pantserstuk maakt: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-convergence = "Wanneer je een gereedschap, wapen of pantserstuk maakt en je de afgelopen 4 s een zacht blok hebt uitgegraven: het gereedschap in je hand krijgt 20 s lang Efficiëntie +1. Daarnaast: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen. 45 s afkoeltijd."
-
-[adapt.mutated.override.crafting.taming]
-echo = "Wanneer je huisdier een treffer maakt: je volgende treffer binnen 5 s negeert 20% van het pantser van het doelwit."
-
-[adapt.mutated.override.crafting.golemancy]
-graft = "Wanneer je een gereedschap, wapen of pantserstuk maakt: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-echo = "Wanneer een golem van je een taak voltooit: het gereedschap in je hand krijgt 20 s lang Efficiëntie +1."
-convergence = "Wanneer je een gereedschap, wapen of pantserstuk maakt en een golem van je binnen 16 blokken aan het werk is: het gereedschap in je hand krijgt 20 s lang Efficiëntie +1. Daarnaast: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. 45 s afkoeltijd."
-
-[adapt.mutated.signature.crafting.architect.convergence]
+[adapt.mutated.signature.crafting.architect.first]
 name = "Bouwpakketkist"
 description = "Een Metselaarssjabloon en een kist maken samen een kist met elk blok dat de kopie nodig heeft. Rechtsklik op een plek om de bouw te zien, linksklik om hem te draaien en rechtsklik nogmaals om hem daar uit te vouwen."
 lore1 = "Blokken per kist"
 lore2 = "Uitgevouwen blokken per tick"
 
-[adapt.mutated.signature.crafting.enchanting.convergence]
+[adapt.mutated.signature.enchanting.crafting.first]
 name = "Runensmeedwerk"
 description = "Met een runenboek in je hoofdhand en meesterwerk-uitrusting in je tweede hand druk je met rechtsklikken de meesterwerkbonus in het boek; met het volle boek en uitrusting zonder bonus zet rechtsklikken hem daar. Eén bonus per voorwerp."
 lore1 = "Behouden bonus"
 lore2 = "Snede vanaf niveau"
 
-[adapt.mutated.override.enchanting.swords]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je de afgelopen 4 s een vijand met een zwaard hebt geraakt: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: gras, bladeren en gewassen in een boog van 3 blokken worden gemaaid en verzameld. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.axes]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je de afgelopen 4 s hout hebt gehakt of met een bijl hebt geslagen: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: de volgende boom die je velt, laat ontschorste stammen of planken vallen en herplant zichzelf. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.unarmed]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je handen leeg zijn en je in gevecht bent: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: binnen 30 s 3 s lang stil sluipen geeft absorptieharten. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.ranged]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je boog volledig gespannen is: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: drops binnen 8 blokken vliegen naar je toe. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.blocking]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je schild geheven is: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: de volgende treffer die je binnen 10 s krijgt, wordt gehalveerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.stealth]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je sluipt en geen enkele mob op je gericht is: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: je voetstappen en blokgeluiden zijn stil en mobs negeren je 5 s lang. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken licht op, en een natuurlijke mob die binnen 5 s wordt gedood, laat anderhalf keer zoveel XP vallen."
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je minder dan de helft van je gezondheid hebt: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: dieren en mobs binnen 16 blokken lichten 5 s lang voor je op. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.tragoul]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je 3 harten of minder hebt: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: 1 hongerpunt wordt omgezet in een half hart. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.agility]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je 3 s zonder te stoppen hebt gesprint: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: je krijgt 4 s lang snelheid II. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.kinetics]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je in de lucht bent: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: je volgende sprong binnen 5 s is 3 blokken hoog. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.rift]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je de afgelopen 5 s hebt geteleporteerd: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: drops binnen 6 blokken gaan naar je enderkist. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.chronos]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en een klok in je andere hand zit: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.pickaxe]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je de afgelopen 4 s een blok hebt uitgehakt: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: ertsen binnen 6 blokken lichten 5 s lang voor je op. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.excavation]
-graft = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je de afgelopen 4 s een zacht blok hebt uitgegraven: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.herbalism]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je in gewassen, gras of bloemen staat: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: gewassen en jonge boompjes binnen 4 blokken groeien één fase. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.architect]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je de afgelopen 4 s een blok hebt geplaatst: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: 5 s lang reiken je plaatsingen 3 blokken verder en klikken ze vast aan je krijtgeleider. 45 s afkoeltijd."
-
-[adapt.mutated.signature.enchanting.crafting.convergence]
-name = "Runensmeedwerk"
-description = "Met een runenboek in je hoofdhand en meesterwerk-uitrusting in je tweede hand druk je met rechtsklikken de meesterwerkbonus in het boek; met het volle boek en uitrusting zonder bonus zet rechtsklikken hem daar. Eén bonus per voorwerp."
-lore1 = "Behouden bonus"
-lore2 = "Snede vanaf niveau"
-
-[adapt.mutated.override.enchanting.brewing]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en een drankje dat je hebt gedronken actief is: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: het drankje in je Bandelier of andere hand werkt op jou met de halve duur, wat een kwart fles kost. 45 s afkoeltijd."
-
-[adapt.mutated.signature.enchanting.discovery.convergence]
-name = "Hoeder van kennis"
-description = "De eerste keer dat de buit van een structuurkist wordt bepaald terwijl je hem opent, stijgen de betoveringen op één betoverd boek uit die buit elk één niveau, nooit boven het vanilla-maximum."
-lore1 = "Verhoogde betoveringen"
-
-[adapt.mutated.override.enchanting.taming]
-echo = "Wanneer je huisdier een treffer maakt: het doelwit licht op, en een natuurlijke mob die binnen 5 s wordt gedood, laat anderhalf keer zoveel XP vallen."
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en een huisdier van je aan het vechten is: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: huisdieren binnen 8 blokken genezen 1 hart en houden 5 s lang je tempo bij. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.golemancy]
-graft = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-echo = "Wanneer een golem van je een taak voltooit: bij je volgende gebroken blok telt Fortuin één niveau hoger."
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en een golem van je binnen 16 blokken aan het werk is: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.seaborne]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je nat bent: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. 45 s afkoeltijd."
-
-[adapt.mutated.override.enchanting.nether]
-convergence = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt, en je in de Nether bent of in brand staat: bij je volgende gebroken blok telt Fortuin één niveau hoger. Daarnaast: de volgende 3 blokken die je breekt, worden omgesmolten. 45 s afkoeltijd."
-
-[adapt.mutated.override.brewing.unarmed]
-convergence = "Wanneer je een drankje drinkt of gooit en je de afgelopen 4 s met blote handen raak hebt geslagen: het drankje in je Bandelier of andere hand werkt op jou met de halve duur, wat een kwart fles kost. Daarnaast: binnen 30 s 3 s lang stil sluipen geeft absorptieharten. 45 s afkoeltijd."
-
-[adapt.mutated.override.brewing.ranged]
-convergence = "Wanneer je een drankje drinkt of gooit en je de afgelopen 4 s een volledig gespannen schot hebt gelost: het drankje in je Bandelier of andere hand werkt op jou met de halve duur, wat een kwart fles kost. Daarnaast: drops binnen 8 blokken vliegen naar je toe. 45 s afkoeltijd."
-
-[adapt.mutated.override.brewing.blocking]
-echo = "Wanneer je een treffer met je schild blokkeert: het eerste drankje in je sneltoetsbalk spat op het doelwit, wat een kwart fles kost."
-convergence = "Wanneer je een drankje drinkt of gooit en je de afgelopen 4 s een treffer met je schild hebt geblokkeerd: het drankje in je Bandelier of andere hand werkt op jou met de halve duur, wat een kwart fles kost. Daarnaast: de volgende treffer die je binnen 10 s krijgt, wordt gehalveerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.brewing.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: het drankje in je Bandelier of andere hand spat op de dichtstbijzijnde andere vijandige mob binnen 6 blokken, wat een kwart fles kost."
-
-[adapt.mutated.signature.brewing.chronos.convergence]
-name = "Gepauzeerde drankjes"
-description = "Sluip en wissel van hand met een klok om je gunstige drankeffecten te pauzeren. Ze komen terug met de tijd die ze nog hadden wanneer je opnieuw wisselt of de pauze afloopt."
-lore1 = "Langste pauze"
-
-[adapt.mutated.override.brewing.excavation]
-graft = "Wanneer je een drankje drinkt of gooit: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-convergence = "Wanneer je een drankje drinkt of gooit en je de afgelopen 4 s een zacht blok hebt uitgegraven: het drankje in je Bandelier of andere hand werkt op jou met de halve duur, wat een kwart fles kost. Daarnaast: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen. 45 s afkoeltijd."
-
-[adapt.mutated.override.brewing.taming]
-echo = "Wanneer je huisdier een treffer maakt: het drankje in je Bandelier of andere hand spat op het doelwit, wat een kwart fles kost."
-
-[adapt.mutated.override.brewing.golemancy]
-graft = "Wanneer je een drankje drinkt of gooit: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-echo = "Wanneer een golem van je een taak voltooit: het drankje in je Bandelier of andere hand werkt op jou met de halve duur, wat een kwart fles kost."
-convergence = "Wanneer je een drankje drinkt of gooit en een golem van je binnen 16 blokken aan het werk is: het drankje in je Bandelier of andere hand werkt op jou met de halve duur, wat een kwart fles kost. Daarnaast: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. 45 s afkoeltijd."
-
-[adapt.mutated.signature.brewing.nether.convergence]
+[adapt.mutated.signature.brewing.nether.first]
 name = "Zielenvuurstokerij"
 description = "Je brouwstandaarden boven zielenvuur of lava brouwen Kracht, Vuurbestendigheid, Snelheid en Regeneratie een niveau hoger, tot III, voor twee derde van de duur."
 lore1 = "Versterkte drankjes per brouwsel"
 lore2 = "Behouden duur"
 
-[adapt.mutated.override.discovery.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: de statistieken van de dichtstbijzijnde andere vijandige mob binnen 6 blokken worden onthuld en je volgende treffer erop doet 20% meer schade."
-
-[adapt.mutated.override.discovery.excavation]
-graft = "Wanneer je iets nieuws ontdekt: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-convergence = "Wanneer je iets nieuws ontdekt en je de afgelopen 4 s een zacht blok hebt uitgegraven: de dichtstbijzijnde kist, spawner of structuur binnen 24 blokken geeft je een signaal. Daarnaast: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen. 45 s afkoeltijd."
-
-[adapt.mutated.override.discovery.taming]
-echo = "Wanneer je huisdier een treffer maakt: de statistieken van het doelwit worden onthuld en je volgende treffer erop doet 20% meer schade."
-
-[adapt.mutated.override.discovery.golemancy]
-graft = "Wanneer je iets nieuws ontdekt: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-echo = "Wanneer een golem van je een taak voltooit: de dichtstbijzijnde kist, spawner of structuur binnen 24 blokken geeft je een signaal."
-convergence = "Wanneer je iets nieuws ontdekt en een golem van je binnen 16 blokken aan het werk is: de dichtstbijzijnde kist, spawner of structuur binnen 24 blokken geeft je een signaal. Daarnaast: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. 45 s afkoeltijd."
-
-[adapt.mutated.signature.discovery.enchanting.convergence]
+[adapt.mutated.signature.discovery.enchanting.first]
 name = "Hoeder van kennis"
 description = "De eerste keer dat de buit van een structuurkist wordt bepaald terwijl je hem opent, stijgen de betoveringen op één betoverd boek uit die buit elk één niveau, nooit boven het vanilla-maximum."
 lore1 = "Verhoogde betoveringen"
 
-[adapt.mutated.signature.discovery.rift.convergence]
-name = "Wegstenen"
-description = "Maak van een structuur in je atlas een wegsteen: een kloofanker zonder blok, dat meetelt voor je ankerlimiet en waar je vanuit het ankermenu heen reist zoals naar elk ander, voor zijn enderparel en kanalisatie."
-lore1 = "Wegstenen"
-
-[adapt.mutated.override.taming.swords]
-graft = "Wanneer je huisdier een treffer maakt: het doelwit bloedt 4 s lang."
-convergence = "Wanneer je huisdier een treffer maakt en je de afgelopen 4 s een vijand met een zwaard hebt geraakt: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: het doelwit bloedt 4 s lang. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.axes]
-graft = "Wanneer je huisdier een treffer maakt: het pantser van het doelwit wordt 6 s lang met 15% verminderd."
-convergence = "Wanneer je huisdier een treffer maakt en je de afgelopen 4 s hout hebt gehakt of met een bijl hebt geslagen: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: het pantser van het doelwit wordt 6 s lang met 15% verminderd. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.unarmed]
-graft = "Wanneer je huisdier een treffer maakt: het doelwit wordt teruggeslagen en 3 s lang verzwakt."
-convergence = "Wanneer je huisdier een treffer maakt en je handen leeg zijn en je in gevecht bent: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: het doelwit wordt teruggeslagen en 3 s lang verzwakt. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.ranged]
-graft = "Wanneer je huisdier een treffer maakt: er wordt een spectrale pijl op het doelwit afgevuurd."
-convergence = "Wanneer je huisdier een treffer maakt en je boog volledig gespannen is: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: er wordt een spectrale pijl op het doelwit afgevuurd. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.blocking]
-graft = "Wanneer je huisdier een treffer maakt: het doelwit wankelt en kan 2 s lang niet blokkeren."
-
-[adapt.mutated.override.taming.stealth]
-graft = "Wanneer je huisdier een treffer maakt: mobs binnen 8 blokken verliezen je 3 s lang uit het oog."
-convergence = "Wanneer je huisdier een treffer maakt en je sluipt en geen enkele mob op je gericht is: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: mobs binnen 8 blokken verliezen je 3 s lang uit het oog. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.hunter]
-graft = "Wanneer je huisdier een treffer maakt: het doelwit wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je."
-echo = "Wanneer je een natuurlijke mob doodt: je dichtstbijzijnde huisdier springt op de dichtstbijzijnde andere vijandige mob binnen 6 blokken af."
-
-[adapt.mutated.override.taming.tragoul]
-graft = "Wanneer je huisdier een treffer maakt: je tapt 1 hart af van het doelwit."
-convergence = "Wanneer je huisdier een treffer maakt en je 3 harten of minder hebt: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: je tapt 1 hart af van het doelwit. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.agility]
-graft = "Wanneer je huisdier een treffer maakt: je maakt een dash van 3 blokken in je kijkrichting."
-convergence = "Wanneer je huisdier een treffer maakt en je 3 s zonder te stoppen hebt gesprint: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: je maakt een dash van 3 blokken in je kijkrichting. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.kinetics]
-graft = "Wanneer je huisdier een treffer maakt: het doelwit wordt omhooggelanceerd."
-convergence = "Wanneer je huisdier een treffer maakt en je in de lucht bent: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: het doelwit wordt omhooggelanceerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.rift]
-graft = "Wanneer je huisdier een treffer maakt: het doelwit wordt 4 blokken van je weg geteleporteerd."
-convergence = "Wanneer je huisdier een treffer maakt en je de afgelopen 5 s hebt geteleporteerd: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: het doelwit wordt 4 blokken van je weg geteleporteerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.chronos]
-graft = "Wanneer je huisdier een treffer maakt: het doelwit wordt 2 s lang vertraagd."
-
-[adapt.mutated.signature.taming.chronos.convergence]
-name = "Teruggespoelde metgezel"
-description = "Een huisdier dat zou sterven spoelt in plaats daarvan 4 s terug, naar waar het stond met de gezondheid die het had. Elk huisdier spoelt hoogstens één keer per 5 tot 10 minuten terug."
-lore1 = "Terugspoelen"
-lore2 = "Wachttijd per huisdier"
-
-[adapt.mutated.override.taming.pickaxe]
-graft = "Wanneer je huisdier een treffer maakt: het doelwit wordt 1 s lang verdoofd door een uitbarsting van steen."
-convergence = "Wanneer je huisdier een treffer maakt en je de afgelopen 4 s een blok hebt uitgehakt: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: het doelwit wordt 1 s lang verdoofd door een uitbarsting van steen. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.excavation]
-graft = "Wanneer je huisdier een treffer maakt: de grond onder het doelwit wordt modder en vertraagt het 3 s lang."
-convergence = "Wanneer je huisdier een treffer maakt en je de afgelopen 4 s een zacht blok hebt uitgegraven: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: de grond onder het doelwit wordt modder en vertraagt het 3 s lang. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.herbalism]
-graft = "Wanneer je huisdier een treffer maakt: het doelwit wordt 2 s lang vastgehouden door ranken."
-
-[adapt.mutated.override.taming.architect]
-graft = "Wanneer je huisdier een treffer maakt: er rijst een tijdelijke muur van 2 hoog op tussen jou en het doelwit."
-convergence = "Wanneer je huisdier een treffer maakt en je de afgelopen 4 s een blok hebt geplaatst: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: er rijst een tijdelijke muur van 2 hoog op tussen jou en het doelwit. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.crafting]
-graft = "Wanneer je huisdier een treffer maakt: je volgende treffer binnen 5 s negeert 20% van het pantser van het doelwit."
-convergence = "Wanneer je huisdier een treffer maakt en je de afgelopen 10 s iets hebt gemaakt: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: je volgende treffer binnen 5 s negeert 20% van het pantser van het doelwit. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.enchanting]
-graft = "Wanneer je huisdier een treffer maakt: het doelwit licht op, en een natuurlijke mob die binnen 5 s wordt gedood, laat anderhalf keer zoveel XP vallen."
-convergence = "Wanneer je huisdier een treffer maakt en je 20 of meer vanilla XP-niveaus hebt: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: het doelwit licht op, en een natuurlijke mob die binnen 5 s wordt gedood, laat anderhalf keer zoveel XP vallen. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.brewing]
-graft = "Wanneer je huisdier een treffer maakt: het drankje in je Bandelier of andere hand spat op het doelwit, wat een kwart fles kost."
-convergence = "Wanneer je huisdier een treffer maakt en een drankje dat je hebt gedronken actief is: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: het drankje in je Bandelier of andere hand spat op het doelwit, wat een kwart fles kost. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.discovery]
-graft = "Wanneer je huisdier een treffer maakt: de statistieken van het doelwit worden onthuld en je volgende treffer erop doet 20% meer schade."
-convergence = "Wanneer je huisdier een treffer maakt en je in een chunk bent waar je nog nooit was: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: de statistieken van het doelwit worden onthuld en je volgende treffer erop doet 20% meer schade. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.golemancy]
-graft = "Wanneer je huisdier een treffer maakt: je dichtstbijzijnde golem keert zich tegen het doelwit."
-echo = "Wanneer een golem van je een taak voltooit: huisdieren binnen 8 blokken genezen 1 hart en houden 5 s lang je tempo bij."
-
-[adapt.mutated.override.taming.seaborne]
-graft = "Wanneer je huisdier een treffer maakt: een waterstoot duwt het doelwit terug en dooft vuur."
-convergence = "Wanneer je huisdier een treffer maakt en je nat bent: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: een waterstoot duwt het doelwit terug en dooft vuur. 45 s afkoeltijd."
-
-[adapt.mutated.override.taming.nether]
-graft = "Wanneer je huisdier een treffer maakt: het doelwit brandt 4 s lang."
-convergence = "Wanneer je huisdier een treffer maakt en je in de Nether bent of in brand staat: je dichtstbijzijnde huisdier springt op het doelwit af. Daarnaast: het doelwit brandt 4 s lang. 45 s afkoeltijd."
-
-[adapt.mutated.signature.taming.blocking.convergence]
-name = "Roedel van de schilddrager"
-description = "Je eigen huisdieren achter je opgeheven schild of je geplante schildmuur krijgen geen projectielschade en genezen langzaam."
-lore1 = "Dekkingsdiepte"
-lore2 = "Huisdiergenezing per seconde"
-
-[adapt.mutated.signature.taming.golemancy.convergence]
+[adapt.mutated.signature.taming.golemancy.first]
 name = "Roedel van ijzer"
 description = "Je golems tellen als huisdieren: de versterkingen van Alfa bereiken ze binnen zijn aura, met Bloedband delen ze jouw treffers, en het Fluitje van de dierenmeester stuurt ze op een doel af of roept ze terug."
 lore1 = "Golemschade en -gezondheid"
 lore2 = "Met golems gedeelde treffers"
 lore3 = "Fluitbereik"
 
-[adapt.mutated.signature.taming.herbalism.convergence]
-name = "Veld van de herder"
-description = "Als je een gewas oogst dat vanzelf gegroeid is, voer je je huisdieren en de dieren die je gevoerd hebt binnen het bereik van Wilde Groei elk één stuk van je eigen oogst: ze genezen en grazen op hun plek zonder het veld te vertrappen, en planten zich daardoor nooit voort."
-lore1 = "Gevoerde dieren per oogst"
-lore2 = "Genezing per voeding"
-lore3 = "Graastijd"
-
-[adapt.mutated.signature.taming.hunter.convergence]
-name = "Roedeljacht"
-description = "Je huisdieren volgen uit zichzelf je bloedspoor of de soort van je Spoorzoekerskompas, nooit verder dan 32 blokken van je vandaan, en hun beten op die prooi bouwen je Toproofdier-opbouw op en gebruiken die."
-lore1 = "Jachtbereik"
-lore2 = "Huisdieren per jacht"
-lore3 = "Huisdierschade per opbouwstap"
-
-[adapt.mutated.override.golemancy.swords]
-graft = "Wanneer een golem van je een taak voltooit: gras, bladeren en gewassen in een boog van 3 blokken worden gemaaid en verzameld."
-convergence = "Wanneer een golem van je een taak voltooit en je de afgelopen 4 s een vijand met een zwaard hebt geraakt: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: gras, bladeren en gewassen in een boog van 3 blokken worden gemaaid en verzameld. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.axes]
-graft = "Wanneer een golem van je een taak voltooit: de volgende boom die je velt, laat ontschorste stammen of planken vallen en herplant zichzelf."
-convergence = "Wanneer een golem van je een taak voltooit en je de afgelopen 4 s hout hebt gehakt of met een bijl hebt geslagen: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: de volgende boom die je velt, laat ontschorste stammen of planken vallen en herplant zichzelf. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.unarmed]
-graft = "Wanneer een golem van je een taak voltooit: binnen 30 s 3 s lang stil sluipen geeft absorptieharten."
-convergence = "Wanneer een golem van je een taak voltooit en je handen leeg zijn en je in gevecht bent: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: binnen 30 s 3 s lang stil sluipen geeft absorptieharten. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.ranged]
-graft = "Wanneer een golem van je een taak voltooit: drops binnen 8 blokken vliegen naar je toe."
-convergence = "Wanneer een golem van je een taak voltooit en je boog volledig gespannen is: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: drops binnen 8 blokken vliegen naar je toe. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.blocking]
-graft = "Wanneer een golem van je een taak voltooit: de volgende treffer die je binnen 10 s krijgt, wordt gehalveerd."
-convergence = "Wanneer een golem van je een taak voltooit en je schild geheven is: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: de volgende treffer die je binnen 10 s krijgt, wordt gehalveerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.stealth]
-graft = "Wanneer een golem van je een taak voltooit: je voetstappen en blokgeluiden zijn stil en mobs negeren je 5 s lang."
-convergence = "Wanneer een golem van je een taak voltooit en je sluipt en geen enkele mob op je gericht is: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: je voetstappen en blokgeluiden zijn stil en mobs negeren je 5 s lang. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.hunter]
-graft = "Wanneer een golem van je een taak voltooit: dieren en mobs binnen 16 blokken lichten 5 s lang voor je op."
-echo = "Wanneer je een natuurlijke mob doodt: je dichtstbijzijnde golem keert zich tegen de dichtstbijzijnde andere vijandige mob binnen 6 blokken."
-convergence = "Wanneer een golem van je een taak voltooit en je minder dan de helft van je gezondheid hebt: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: dieren en mobs binnen 16 blokken lichten 5 s lang voor je op. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.tragoul]
-graft = "Wanneer een golem van je een taak voltooit: 1 hongerpunt wordt omgezet in een half hart."
-
-[adapt.mutated.override.golemancy.agility]
-graft = "Wanneer een golem van je een taak voltooit: je krijgt 4 s lang snelheid II."
-echo = "Wanneer je een sprintsprong maakt: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-convergence = "Wanneer een golem van je een taak voltooit en je 3 s zonder te stoppen hebt gesprint: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: je krijgt 4 s lang snelheid II. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.kinetics]
-graft = "Wanneer een golem van je een taak voltooit: je volgende sprong binnen 5 s is 3 blokken hoog."
-echo = "Wanneer je landt na een val van 4 of meer blokken: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-convergence = "Wanneer een golem van je een taak voltooit en je in de lucht bent: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: je volgende sprong binnen 5 s is 3 blokken hoog. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.rift]
-graft = "Wanneer een golem van je een taak voltooit: drops binnen 6 blokken gaan naar je enderkist."
-echo = "Wanneer je met een parel, blink of chorusvrucht teleporteert: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-convergence = "Wanneer een golem van je een taak voltooit en je de afgelopen 5 s hebt geteleporteerd: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: drops binnen 6 blokken gaan naar je enderkist. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.chronos]
-graft = "Wanneer een golem van je een taak voltooit: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit."
-echo = "Wanneer je sluipt en van hand wisselt terwijl je een klok draagt: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-
-[adapt.mutated.signature.golemancy.chronos.convergence]
-name = "Overklokken"
-description = "Sluip en wissel van hand met een klok bij je golems om ze driemaal zo snel te laten werken, voor 60 s opgeslagen tijd uit een chronofles."
-lore1 = "Golemsnelheid"
-lore2 = "Duur"
-lore3 = "Flestijd"
-
-[adapt.mutated.override.golemancy.pickaxe]
-graft = "Wanneer een golem van je een taak voltooit: ertsen binnen 6 blokken lichten 5 s lang voor je op."
-convergence = "Wanneer een golem van je een taak voltooit en je de afgelopen 4 s een blok hebt uitgehakt: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: ertsen binnen 6 blokken lichten 5 s lang voor je op. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.excavation]
-graft = "Wanneer een golem van je een taak voltooit: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-convergence = "Wanneer een golem van je een taak voltooit en je de afgelopen 4 s een zacht blok hebt uitgegraven: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.herbalism]
-graft = "Wanneer een golem van je een taak voltooit: gewassen en jonge boompjes binnen 4 blokken groeien één fase."
-convergence = "Wanneer een golem van je een taak voltooit en je in gewassen, gras of bloemen staat: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: gewassen en jonge boompjes binnen 4 blokken groeien één fase. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.architect]
-graft = "Wanneer een golem van je een taak voltooit: 5 s lang reiken je plaatsingen 3 blokken verder en klikken ze vast aan je krijtgeleider."
-echo = "Wanneer je binnen 5 s 8 blokken plaatst: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-
-[adapt.mutated.override.golemancy.crafting]
-graft = "Wanneer een golem van je een taak voltooit: het gereedschap in je hand krijgt 20 s lang Efficiëntie +1."
-echo = "Wanneer je een gereedschap, wapen of pantserstuk maakt: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-convergence = "Wanneer een golem van je een taak voltooit en je de afgelopen 10 s iets hebt gemaakt: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: het gereedschap in je hand krijgt 20 s lang Efficiëntie +1. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.enchanting]
-graft = "Wanneer een golem van je een taak voltooit: bij je volgende gebroken blok telt Fortuin één niveau hoger."
-echo = "Wanneer je een voorwerp betovert of in één keer 10 vanilla XP verzamelt: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-convergence = "Wanneer een golem van je een taak voltooit en je 20 of meer vanilla XP-niveaus hebt: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: bij je volgende gebroken blok telt Fortuin één niveau hoger. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.brewing]
-graft = "Wanneer een golem van je een taak voltooit: het drankje in je Bandelier of andere hand werkt op jou met de halve duur, wat een kwart fles kost."
-echo = "Wanneer je een drankje drinkt of gooit: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-convergence = "Wanneer een golem van je een taak voltooit en een drankje dat je hebt gedronken actief is: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: het drankje in je Bandelier of andere hand werkt op jou met de halve duur, wat een kwart fles kost. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.discovery]
-graft = "Wanneer een golem van je een taak voltooit: de dichtstbijzijnde kist, spawner of structuur binnen 24 blokken geeft je een signaal."
-echo = "Wanneer je iets nieuws ontdekt: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-convergence = "Wanneer een golem van je een taak voltooit en je in een chunk bent waar je nog nooit was: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: de dichtstbijzijnde kist, spawner of structuur binnen 24 blokken geeft je een signaal. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.taming]
-graft = "Wanneer een golem van je een taak voltooit: huisdieren binnen 8 blokken genezen 1 hart en houden 5 s lang je tempo bij."
-echo = "Wanneer je huisdier een treffer maakt: je dichtstbijzijnde golem keert zich tegen het doelwit."
-
-[adapt.mutated.override.golemancy.seaborne]
-graft = "Wanneer een golem van je een taak voltooit: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd."
-echo = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-convergence = "Wanneer een golem van je een taak voltooit en je nat bent: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. 45 s afkoeltijd."
-
-[adapt.mutated.override.golemancy.nether]
-graft = "Wanneer een golem van je een taak voltooit: de volgende 3 blokken die je breekt, worden omgesmolten."
-echo = "Wanneer je vuurschade oploopt: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-convergence = "Wanneer een golem van je een taak voltooit en je in de Nether bent of in brand staat: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. Daarnaast: de volgende 3 blokken die je breekt, worden omgesmolten. 45 s afkoeltijd."
-
-[adapt.mutated.signature.golemancy.architect.convergence]
+[adapt.mutated.signature.golemancy.architect.first]
 name = "Bouwgolem"
 description = "Bekijk een sjabloonafdruk vooraf en rechtsklik dan met het sjabloon op een van je golems: hij bouwt de afdruk vanuit je dichtstbijzijnde opslagknooppunt zolang je binnen 32 blokken blijft."
 lore1 = "Blokken per opdracht"
 lore2 = "Blokken per seconde"
 
-[adapt.mutated.signature.golemancy.taming.convergence]
+[adapt.mutated.signature.golemancy.taming.first]
 name = "Kennelkern"
 description = "Je Veehoeder-golems worden hoeders: elke ronde genezen ze je huisdieren en de dieren die je gevoerd of gefokt hebt rond hun thuis en brengen ze afgedwaalde dieren terug."
 lore1 = "Hoederbereik"
@@ -35320,123 +34157,26 @@ lore2 = "Genezing per ronde"
 lore3 = "Dieren per ronde"
 lore4 = "Rondetijd"
 
-[adapt.mutated.signature.golemancy.tragoul.convergence]
+[adapt.mutated.signature.golemancy.tragoul.first]
 name = "Botlegioen"
 description = "Geef een golemkern aan een van je skeletdienaren en hij werkt als botgolem. Zijn levensduur loopt alleen terwijl hij niets doet; daarna valt hij uiteen en laat hij de kern vallen. Legionairs tellen nog steeds mee voor je dienarenlimiet."
 lore1 = "Legionairs"
 lore2 = "Levensduur in rust"
 
-[adapt.mutated.override.seaborne.swords]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je de afgelopen 4 s een vijand met een zwaard hebt geraakt: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: het doelwit bloedt 4 s lang als er een vijandige mob binnen 6 blokken is; anders: gras, bladeren en gewassen in een boog van 3 blokken worden gemaaid en verzameld. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.axes]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je de afgelopen 4 s hout hebt gehakt of met een bijl hebt geslagen: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: het pantser van het doelwit wordt 6 s lang met 15% verminderd als er een vijandige mob binnen 6 blokken is; anders: de volgende boom die je velt, laat ontschorste stammen of planken vallen en herplant zichzelf. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.unarmed]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je handen leeg zijn en je in gevecht bent: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: het doelwit wordt teruggeslagen en 3 s lang verzwakt als er een vijandige mob binnen 6 blokken is; anders: binnen 30 s 3 s lang stil sluipen geeft absorptieharten. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.ranged]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je boog volledig gespannen is: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: er wordt een spectrale pijl op het doelwit afgevuurd als er een vijandige mob binnen 6 blokken is; anders: drops binnen 8 blokken vliegen naar je toe. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.blocking]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je schild geheven is: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: het doelwit wankelt en kan 2 s lang niet blokkeren als er een vijandige mob binnen 6 blokken is; anders: de volgende treffer die je binnen 10 s krijgt, wordt gehalveerd. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.stealth]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je sluipt en geen enkele mob op je gericht is: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: mobs binnen 8 blokken verliezen je 3 s lang uit het oog als er een vijandige mob binnen 6 blokken is; anders: je voetstappen en blokgeluiden zijn stil en mobs negeren je 5 s lang. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: een waterstoot duwt de dichtstbijzijnde andere vijandige mob binnen 6 blokken terug en dooft vuur."
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je minder dan de helft van je gezondheid hebt: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: het doelwit wordt gemarkeerd en krijgt 6 s lang 15% meer schade van je als er een vijandige mob binnen 6 blokken is; anders: dieren en mobs binnen 16 blokken lichten 5 s lang voor je op. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.tragoul]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je 3 harten of minder hebt: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: je tapt 1 hart af van het doelwit als er een vijandige mob binnen 6 blokken is; anders: 1 hongerpunt wordt omgezet in een half hart. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.agility]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je 3 s zonder te stoppen hebt gesprint: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: je maakt een dash van 3 blokken in je kijkrichting als er een vijandige mob binnen 6 blokken is; anders: je krijgt 4 s lang snelheid II. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.kinetics]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je in de lucht bent: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: het doelwit wordt omhooggelanceerd als er een vijandige mob binnen 6 blokken is; anders: je volgende sprong binnen 5 s is 3 blokken hoog. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.rift]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je de afgelopen 5 s hebt geteleporteerd: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: het doelwit wordt 4 blokken van je weg geteleporteerd als er een vijandige mob binnen 6 blokken is; anders: drops binnen 6 blokken gaan naar je enderkist. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.chronos]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en een klok in je andere hand zit: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: het doelwit wordt 2 s lang vertraagd als er een vijandige mob binnen 6 blokken is; anders: gewassen, ovens en brouwstandaarden binnen 4 blokken gaan 10 s vooruit. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.pickaxe]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je de afgelopen 4 s een blok hebt uitgehakt: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: het doelwit wordt 1 s lang verdoofd door een uitbarsting van steen als er een vijandige mob binnen 6 blokken is; anders: ertsen binnen 6 blokken lichten 5 s lang voor je op. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.excavation]
-graft = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je de afgelopen 4 s een zacht blok hebt uitgegraven: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen. 45 s afkoeltijd."
-
-[adapt.mutated.signature.seaborne.herbalism.convergence]
+[adapt.mutated.signature.seaborne.herbalism.first]
 name = "Kelptuin"
 description = "Terwijl je zwemt, groeien de kelp, zeeaugurken en koraalwaaiers om je heen zoals gewassen met Wilde Groei, en je Getijdenschrijnen in de buurt tellen als velden. Een schoffel op kelp of zeeaugurken oogst de zeebodem eromheen en laat elke wortel teruggroeien."
 lore1 = "Groeistraal"
 lore2 = "Geprobeerde plekken per seconde"
 lore3 = "Oogststraal"
 
-[adapt.mutated.override.seaborne.architect]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je de afgelopen 4 s een blok hebt geplaatst: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: er rijst een tijdelijke muur van 2 hoog op tussen jou en het doelwit als er een vijandige mob binnen 6 blokken is; anders: 5 s lang reiken je plaatsingen 3 blokken verder en klikken ze vast aan je krijtgeleider. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.crafting]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je de afgelopen 10 s iets hebt gemaakt: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: je volgende treffer binnen 5 s negeert 20% van het pantser van het doelwit als er een vijandige mob binnen 6 blokken is; anders: het gereedschap in je hand krijgt 20 s lang Efficiëntie +1. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.enchanting]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je 20 of meer vanilla XP-niveaus hebt: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: het doelwit licht op, en een natuurlijke mob die binnen 5 s wordt gedood, laat anderhalf keer zoveel XP vallen als er een vijandige mob binnen 6 blokken is; anders: bij je volgende gebroken blok telt Fortuin één niveau hoger. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.brewing]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en een drankje dat je hebt gedronken actief is: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: het drankje in je Bandelier of andere hand spat op het doelwit, wat een kwart fles kost als er een vijandige mob binnen 6 blokken is; anders: het drankje in je Bandelier of andere hand werkt op jou met de halve duur, wat een kwart fles kost. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.discovery]
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en je in een chunk bent waar je nog nooit was: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: de statistieken van het doelwit worden onthuld en je volgende treffer erop doet 20% meer schade als er een vijandige mob binnen 6 blokken is; anders: de dichtstbijzijnde kist, spawner of structuur binnen 24 blokken geeft je een signaal. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.taming]
-echo = "Wanneer je huisdier een treffer maakt: een waterstoot duwt het doelwit terug en dooft vuur."
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en een huisdier van je aan het vechten is: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: je dichtstbijzijnde huisdier springt op het doelwit af als er een vijandige mob binnen 6 blokken is; anders: huisdieren binnen 8 blokken genezen 1 hart en houden 5 s lang je tempo bij. 45 s afkoeltijd."
-
-[adapt.mutated.override.seaborne.golemancy]
-graft = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-echo = "Wanneer een golem van je een taak voltooit: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd."
-convergence = "Wanneer je in water duikt of geraakt wordt terwijl je nat bent, en een golem van je binnen 16 blokken aan het werk is: een waterstoot duwt het doelwit terug en dooft vuur als er een vijandige mob binnen 6 blokken is; anders: vuur binnen 4 blokken dooft en akkerland binnen 4 blokken wordt bewaterd. Daarnaast: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. 45 s afkoeltijd."
-
-[adapt.mutated.signature.seaborne.nether.convergence]
-name = "Stoomloper"
-description = "Stap nat op lava en die koelt even af onder je voeten en smelt dan terug. Wateremmers werken voor jou in de Nether; het water blijft stilstaan en verdampt na 30 s."
-lore1 = "Stoomloop"
-lore2 = "Padbreedte"
-lore3 = "Waterpoelen tegelijk"
-
-[adapt.mutated.override.nether.hunter]
-echo = "Wanneer je een natuurlijke mob doodt: de dichtstbijzijnde andere vijandige mob binnen 6 blokken brandt 4 s lang."
-
-[adapt.mutated.override.nether.excavation]
-graft = "Wanneer je vuurschade oploopt: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen."
-convergence = "Wanneer je vuurschade oploopt en je de afgelopen 4 s een zacht blok hebt uitgegraven: het doelwit brandt 4 s lang als er een vijandige mob binnen 6 blokken is; anders: de volgende 3 blokken die je breekt, worden omgesmolten. Daarnaast: de grond onder het doelwit wordt modder en vertraagt het 3 s lang als er een vijandige mob binnen 6 blokken is; anders: het volgende zachte blok dat je binnen 10 s uitgraaft, breekt samen met de 3 bij 3 eromheen, en alles laat zijn drops vallen. 45 s afkoeltijd."
-
-[adapt.mutated.override.nether.taming]
-echo = "Wanneer je huisdier een treffer maakt: het doelwit brandt 4 s lang."
-
-[adapt.mutated.override.nether.golemancy]
-graft = "Wanneer je vuurschade oploopt: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok."
-echo = "Wanneer een golem van je een taak voltooit: de volgende 3 blokken die je breekt, worden omgesmolten."
-convergence = "Wanneer je vuurschade oploopt en een golem van je binnen 16 blokken aan het werk is: het doelwit brandt 4 s lang als er een vijandige mob binnen 6 blokken is; anders: de volgende 3 blokken die je breekt, worden omgesmolten. Daarnaast: je dichtstbijzijnde golem keert zich tegen het doelwit als er een vijandige mob binnen 6 blokken is; anders: je dichtstbijzijnde golem herhaalt zijn eigen laatste taak op het volgende passende blok. 45 s afkoeltijd."
-
-[adapt.mutated.signature.nether.brewing.graft]
+[adapt.mutated.signature.nether.brewing.first]
 name = "Zwavelfles"
 description = "Je gegooide werpdrankjes laten 4 s lang een ring van onschadelijk zielenvuur achter die hun effecten nog eens geeft aan alles wat erin stapt. Eén ring tegelijk."
 lore1 = "Ringstraal"
 lore2 = "Duur van de tweede dosis"
 
-[adapt.mutated.signature.nether.tragoul.convergence]
-name = "Witherbloed"
-description = "Elke kill verspreidt Wither I naar de vijanden rond het lijk, en een witherskelet doden vult je bloedvoorraad."
-lore1 = "Verspreidingsstraal"
-lore2 = "Meeste verdorde vijanden"
-lore3 = "Bloed van een witherskelet"
-
-[adapt.mutated.signature.nether.seaborne.convergence]
+[adapt.mutated.signature.nether.seaborne.first]
 name = "Stoomloper"
 description = "Stap nat op lava en die koelt even af onder je voeten en smelt dan terug. Wateremmers werken voor jou in de Nether; het water blijft stilstaan en verdampt na 30 s."
 lore1 = "Stoomloop"
@@ -36022,9 +34762,6 @@ lore2 = "Honger per stationpagina"
 lore3 = "Pagina's in het grootboek"
 lore4 = "Ketendiepte van het grootboek"
 
-[adapt.tool.crafting.runed_book]
-name = "Runenboek"
-
 [adapt.tool.crafting.artisans_ledger]
 name = "Grootboek van de ambachtsman"
 empty = "Lege pagina"
@@ -36284,6 +35021,13 @@ lore4 = "Kans op extra ruilworp"
 granted_level = "{adaptation} werkt op niveau {level}"
 overcharge = "Overlading"
 
+[adapt.guide]
+title = "Gids"
+unlock = "Ontgrendelt met {adaptation}"
+
+[adapt.guide.unlocks]
+section = "Voortgang"
+title = "Wat wat ontgrendelt"
 [adapt.xp_guide]
 title = "XP verdienen"
 mutation_title = "Mutatie"

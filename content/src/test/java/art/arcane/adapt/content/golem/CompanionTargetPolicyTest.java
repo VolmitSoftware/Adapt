@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.golem;
 
+import java.util.Set;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -106,6 +107,16 @@ class CompanionTargetPolicyTest {
     augments = new GolemRunes.Augments() {
       @Override
       public List<String> describe(GolemRune rune, GolemMastery.Perks perks) {
+        return List.of();
+      }
+
+      @Override
+      public Set<GolemRuneType> blocked(GolemBody body) {
+        return Set.of();
+      }
+
+      @Override
+      public List<String> describeSlotted(List<GolemRune> runes, GolemRuneLayout layout, int index, GolemMastery.Perks perks) {
         return List.of();
       }
 

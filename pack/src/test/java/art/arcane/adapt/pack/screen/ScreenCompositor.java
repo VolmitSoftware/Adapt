@@ -1,5 +1,6 @@
 package art.arcane.adapt.pack.screen;
 
+import art.arcane.adapt.engine.item.look.ItemLook;
 import art.arcane.adapt.pack.bake.SlotGrid;
 import art.arcane.adapt.pack.raster.Raster;
 import art.arcane.adapt.pack.surface.PackSlot;
@@ -10,7 +11,9 @@ import art.arcane.adapt.pack.text.LegacyText;
 import art.arcane.adapt.pack.text.PackFontMetrics;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.MenuButton;
+import art.arcane.adapt.platform.menu.MenuIcon;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.util.common.misc.ItemLooks;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -257,7 +260,7 @@ final class ScreenCompositor {
     int x = SlotGrid.x(slot);
     int y = SlotGrid.y(slot);
     if (look == null) {
-      standIn(canvas, x, y, button.icon().type());
+      standIn(canvas, x, y, button.icon());
       return;
     }
     if (look.itemModel() == null) {
@@ -265,7 +268,7 @@ final class ScreenCompositor {
         fill(canvas, x - LEFT, y - TOP, 16, 16, HOLE);
         problems.add("slot " + slot + " (" + LegacyText.plain(String.valueOf(button.icon().name())) + "): no item model");
       } else {
-        standIn(canvas, x, y, button.icon().type());
+        standIn(canvas, x, y, button.icon());
       }
       return;
     }
@@ -283,16 +286,44 @@ final class ScreenCompositor {
   }
 
   /**
-   * A menu's own item: its vanilla item texture, its first animation frame, or its block's side or top texture when the
-   * client jar is given and has one, else a grey square.
+   * A menu's own item: the pack's art of the item look its custom model data names, else its vanilla item texture, its
+   * first animation frame, or its block's side or top texture when the client jar is given and has one, else a grey
+   * square.
    */
-  private void standIn(Raster canvas, int x, int y, Id type) {
-    Raster art = vanilla(type);
+  private void standIn(Raster canvas, int x, int y, MenuIcon icon) {
+    Raster art = look(icon);
+    if (art == null) {
+      art = vanilla(icon.type());
+    }
     if (art == null) {
       fill(canvas, x + 2 - LEFT, y + 2 - TOP, 12, 12, STAND_IN);
     } else {
       paste(canvas, art.width() > 16 ? art.crop(0, 0, 16, 16) : art, x, y);
     }
+    count(canvas, x, y, icon.amount());
+  }
+
+  /** A stack's count over its slot's bottom right as the client draws it, white over its shadow, when more than one. */
+  private void count(Raster canvas, int x, int y, int amount) {
+    if (amount <= 1) {
+      return;
+    }
+    String text = String.valueOf(amount);
+    int pen = x + 17 - metrics.width(text);
+    for (int at = 0; at < text.length(); at++) {
+      vanilla(canvas, text.charAt(at), pen + 1, y + 10, 0x3F3F3F);
+      pen += vanilla(canvas, text.charAt(at), pen, y + 9, 0xFFFFFF);
+    }
+  }
+
+  /** The pack's texture of the item look {@code icon} wears, or null. */
+  private Raster look(MenuIcon icon) {
+    for (ItemLook look : ItemLooks.LOOKS) {
+      if (look.material().equals(icon.type()) && look.number() == icon.customModelData() && files.containsKey(look.texturePath())) {
+        return Raster.decode(files.get(look.texturePath()));
+      }
+    }
+    return null;
   }
 
   private static synchronized Raster vanilla(Id type) {

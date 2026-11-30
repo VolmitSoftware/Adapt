@@ -185,7 +185,7 @@ public class TitanFists extends SkillUpgrade<TitanFists.Config> {
     BuildBatches.start(batch.build());
   }
 
-  double damage(double hit, double armor, int level) {
+  public double damage(double hit, double armor, int level) {
     return strike(hit, UnarmedGlassCannon.damage(hit, armor, getConfig().nakedFactor, getConfig().flatBonus), level);
   }
 

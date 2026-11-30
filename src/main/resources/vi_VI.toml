@@ -4463,8 +4463,10 @@ rune_remove = "Nhấp để lấy lại Cổ Tự này"
 rune_active = "Đang hoạt động"
 rune_over_tier = "Vô hiệu: bậc {tier} cần Cường hóa Rune cấp {level}"
 rune_slot_locked = "Vô hiệu: ô này cần Cường hóa Rune cấp {level}"
-rune_blocked = "Vô hiệu: Cổ Tự {aspect} không hoạt động trên golem {body}"
-rune_duplicate = "Vô hiệu: golem này đã có Cổ Tự {aspect}"
+rune_blocked = "Vô hiệu: Cổ Tự {aspect} không hoạt động trên golem {body}. {fits}"
+rune_share = "Sức mạnh: {value}%"
+rune_total = "{aspect} ×{count}"
+rune_next = "Cổ Tự bậc {tier} tiếp theo"
 rune_unpowered = "Vô hiệu: Cường hóa Rune của bạn chưa đủ cho Cổ Tự này"
 channels = "Kênh: {channels}"
 channels_lore = "Nhấp để chọn tối đa {count} kênh"
@@ -4544,8 +4546,7 @@ rune_needed = "Hãy cầm một Cổ Tự trước"
 equipment_needed = "Hãy cầm một vật phẩm trước"
 equipment_refused = "Vật phẩm đó không vừa ô {slot}"
 rune_no_slot = "Golem này không còn ô Cổ Tự trống"
-rune_duplicate = "Golem này đã có Cổ Tự {aspect}"
-rune_blocked = "Cổ Tự {aspect} không hoạt động trên golem {body}"
+rune_blocked = "Cổ Tự {aspect} không hoạt động trên golem {body}. {fits}"
 channels_full = "Golem này chỉ có thể dùng {count} kênh"
 crook_channel = "Gậy Móc của bạn giờ ra hiệu cho: {channel}"
 crook_needed = "Cầm Gậy Móc ở tay chính để đặt kênh của nó"
@@ -4557,7 +4558,7 @@ not_owner = "Tôi tớ xương đó thuộc về người chơi khác"
 village = "Chỉ có thể liên kết golem do người chơi xây dựng"
 builder = "Hiện chỉ người chơi đã xây golem này mới có thể liên kết nó"
 body_locked = "Bạn chưa thể liên kết golem {body}"
-core_not_allowed = "Golem {body} không nhận lõi {core}"
+core_not_allowed = "Golem {body} không nhận lõi {core}. {fits}"
 core_locked = "Bạn chưa học cách liên kết lõi {core}"
 protected = "Bạn không thể liên kết golem ở đây"
 unavailable = "Danh sách golem của bạn chưa sẵn sàng"
@@ -4630,7 +4631,6 @@ rune_tier = "Có tác dụng ở bậc {tier} trên tôi tớ của bạn"
 channel = "Kênh tôi tớ: {channel}"
 channel_set = "Tôi tớ của bạn giờ dùng kênh {channel}"
 refused_aspect = "Cổ Tự {aspect} không vừa với Lưới Xương"
-duplicate = "Lưới Xương của bạn đã có Cổ Tự {aspect}"
 no_slot = "Lưới Xương của bạn không còn ô trống"
 time_left = "còn {seconds} giây"
 no_expiry = "Không hết hạn"
@@ -4968,6 +4968,177 @@ lore4 = "Độ ưu tiên của nút 1-5"
 lore5 = "Điều khiển bằng redstone"
 lore6 = "Bộ lọc danh sách đen và thẻ"
 lore = ["Số nút bạn có thể sở hữu", "Bán kính vùng làm việc (khối)", "Ô bộ lọc", "Độ ưu tiên của nút 1-5", "Điều khiển bằng redstone", "Bộ lọc danh sách đen và thẻ"]
+
+[adapt.golemancy.guide]
+fits = "Phù hợp"
+rune_tier = "Cổ Tự {aspect}, bậc {tier}"
+golem = "Golem {body}"
+
+[adapt.golemancy.guide.section]
+start = "Bắt đầu"
+work = "Công việc và nút"
+runes = "Cổ Tự và nâng cấp"
+items = "Vật phẩm"
+
+[adapt.golemancy.guide.build]
+title = "Xây một golem"
+line = "Xây thân như trong game gốc. Đầu đặt sau cùng."
+snow = "Golem tuyết: hai khối tuyết, rồi một quả bí ngô khắc đặt lên trên."
+iron = "Golem sắt: bốn khối sắt xếp hình chữ T, rồi một quả bí ngô khắc đặt lên trên."
+copper = "Golem đồng: một khối đồng, rồi một quả bí ngô khắc đặt lên trên."
+bone = "Golem xương là một trong những Tôi Tớ Xương TragOul của bạn."
+
+[adapt.golemancy.guide.bind]
+title = "Liên kết một golem"
+core = "Chế tạo một Lõi Animus Trống."
+frame = "Golem đồng, sắt và xương cần năng lực thích nghi Khung của chúng trước. Golem tuyết thì không cần."
+ritual = "Cầm lõi, ngồi xổm và nhấp chuột phải vào golem. Ở trong phạm vi 4 khối đến khi nghi thức kết thúc."
+tithe = "Liên kết tốn vài cấp kinh nghiệm, trừ khi nghi thức kết thúc."
+example = "Ví dụ: liên kết một golem tuyết bằng Lõi Animus Trống. Nó đi theo và chiến đấu cho bạn."
+
+[adapt.golemancy.guide.crook]
+title = "Dùng Gậy Móc"
+window = "Nhấp chuột phải vào golem: mở cửa sổ của nó."
+roster = "Ngồi xổm và nhấp chuột phải vào không khí: mở danh sách của bạn."
+node = "Nhấp chuột phải vào nút: mở cài đặt của nó."
+channel = "Nhấp chuột trái vào nút: kênh tiếp theo."
+remove = "Ngồi xổm và nhấp chuột trái vào nút: nhặt nút lên."
+signal = "Nhấp chuột trái vào không khí: gửi tín hiệu Giám Sát. Ngồi xổm để đổi."
+
+[adapt.golemancy.guide.role]
+title = "Giao vai trò cho golem"
+line = "Golem làm vai trò của lõi mà nó được liên kết."
+learn = "Học một năng lực thích nghi Lõi, rồi chế tạo lõi đó từ một Lõi Animus Trống."
+bind = "Liên kết một golem mới bằng lõi vai trò."
+change = "Để đổi vai trò, thả golem trong cửa sổ của nó rồi liên kết lại."
+roles = "Vai trò"
+guardian = "Chiến đấu với quái quanh bạn, quanh nhà hoặc các Nút Canh Gác của nó."
+gatherer = "Nhặt vật phẩm và mang đến một cái rương."
+harvester = "Thu hoạch và trồng lại cây ở các Nút Thu Hoạch của nó."
+lumber = "Đốn cây ở các Nút Đốn Gỗ của nó và trồng lại."
+breaker = "Đào các khối mà Nút Khai Thác của nó liệt kê."
+rancher = "Nhân giống, xén lông và vắt sữa động vật ở các Nút Đồng Cỏ của nó."
+sorter = "Dọn rương của một Nút Đầu Vào sang các rương chứa cùng vật phẩm."
+angler = "Câu cá ở các Nút Câu Cá của nó."
+
+[adapt.golemancy.guide.care]
+title = "Chữa lành golem"
+line = "Nhấp chuột phải vào golem bằng vật phẩm làm nên thân nó."
+iron = "Sắt"
+copper = "Đồng"
+frost = "Tuyết"
+bone = "Xương"
+
+[adapt.golemancy.guide.pack]
+title = "Đóng gói golem"
+pack = "Cầm Gậy Móc, ngồi xổm và nhấp chuột phải vào golem."
+wake = "Đặt Golem Ngủ Đông xuống để đánh thức nó."
+keeps = "Nó giữ lại các lõi, cổ tự, vật phẩm và nhà."
+
+[adapt.golemancy.guide.nodes]
+title = "Đặt một nút"
+line = "Nút cho golem biết nơi làm việc và nơi giao hàng."
+craft = "Chế tạo nút bạn cần từ một Nút Trống."
+place = "Cầm nút, ngồi xổm và nhấp chuột phải vào mặt khối."
+edit = "Nhấp chuột phải vào nút bằng Gậy Móc để đặt vùng, kênh và bộ lọc."
+containers = "Nút Gửi Đồ, Đầu Vào và Bộ Lọc đặt trên rương hoặc thùng."
+
+[adapt.golemancy.guide.channels]
+title = "Kênh"
+none = "Nút không có kênh làm việc với mọi golem của bạn."
+colour = "Nút có màu chỉ làm việc với golem cùng màu."
+golem = "Đặt kênh của golem trong cửa sổ của nó."
+node = "Đặt kênh của nút: cầm một thuốc nhuộm, để Gậy Móc ở tay còn lại, rồi nhấp chuột phải vào nút."
+order = "Cổ Tự Trật Tự cho một golem dùng được nhiều kênh hơn."
+
+[adapt.golemancy.guide.gather]
+title = "Ví dụ: gom vào rương"
+bind = "Liên kết một golem sắt bằng Lõi Người Thu Gom."
+area = "Đặt một Nút Thu Gom và chỉnh vùng của nó bằng Gậy Móc."
+chest = "Đặt một Nút Gửi Đồ lên rương."
+channel = "Cho golem và cả hai nút cùng một kênh, hoặc để cả ba không có kênh."
+result = "Golem nhặt vật phẩm trong vùng và mang đến rương."
+
+[adapt.golemancy.guide.sort]
+title = "Ví dụ: phân loại rương"
+bind = "Liên kết một golem đồng bằng Lõi Người Phân Loại."
+input = "Đặt một Nút Đầu Vào lên rương cần dọn."
+filter = "Đặt một Nút Bộ Lọc lên rương đích và thêm một vật phẩm vào bộ lọc."
+plain = "Không có bộ lọc, vật phẩm đi vào rương gần đó đã chứa nó."
+
+[adapt.golemancy.guide.guard]
+title = "Ví dụ: canh một khu vực"
+bind = "Liên kết một golem sắt bằng Lõi Hộ Vệ."
+node = "Đặt một Nút Canh Gác nơi nó cần canh."
+line = "Nút Canh Gác có hiệu lực khi golem ở chế độ Làm việc."
+
+[adapt.golemancy.guide.plinth]
+title = "Xây một Bệ Animus"
+center = "Đặt một đá nam châm."
+pedestals = "Đặt bốn khối đồng chạm khắc, cách nó hai khối về phía bắc, đông, nam và tây."
+load = "Ngồi xổm và nhấp chuột phải vào đá nam châm bằng vật phẩm trung tâm, rồi vào từng bệ bằng một nguyên liệu."
+start = "Nhấp chuột phải vào đá nam châm bằng Gậy Móc. Ở trong phạm vi 8 khối đến khi xong."
+cost = "Mỗi lần truyền tốn cấp kinh nghiệm, trừ khi kết thúc."
+
+[adapt.golemancy.guide.runes]
+title = "Cổ Tự"
+craft = "Chế tạo Cổ Tự Trống."
+infuse = "Truyền một Cổ Tự Trống tại Bệ Animus."
+slot = "Mở cửa sổ golem và nhấp vào một ô cổ tự khi đang cầm cổ tự trên con trỏ."
+slots = "Golem sắt có nhiều ô cổ tự nhất, golem tuyết ít nhất. Cường hóa Rune thêm ô."
+tiers = "Truyền lại một cổ tự để tăng bậc của nó."
+stack = "Cổ tự cùng loại cộng dồn. Cái mạnh nhất tính đủ, mỗi cái tiếp theo tính {share}% của cái trước."
+example = "Ví dụ: ba Cổ Tự Thần Tốc cùng bậc cho 100%, {second}% và {third}% tốc độ của một cổ tự."
+
+[adapt.golemancy.guide.masterwork]
+title = "Golem kiệt tác"
+line = "Trái Tim Kiệt Tác biến golem thành kiệt tác: thêm một ô cổ tự và nhiều máu hơn. Cấp Kiệt Tác cao hơn thêm lõi thứ hai và cổ tự mạnh hơn."
+slot = "Mở cửa sổ golem và nhấp vào Ô Kiệt Tác khi đang cầm trái tim trên con trỏ."
+remove = "Nhấp vào trái tim lần nữa để lấy lại."
+
+[adapt.golemancy.guide.item]
+crook = "Mở cửa sổ golem và nút, gửi tín hiệu và bắt đầu truyền."
+blank_core = "Liên kết golem làm bạn đồng hành. Mọi lõi vai trò đều làm từ nó."
+blank_node = "Mọi nút đều làm từ nó."
+blank_rune = "Mọi cổ tự đều làm từ nó tại Bệ Animus."
+
+[adapt.golemancy.guide.shattered]
+title = "Lõi Vỡ Nát"
+line = "Golem chết để lại một Lõi Vỡ Nát chứa các lõi và cổ tự của nó."
+rebuild = "Xây một golem mới cùng thân, rồi ngồi xổm và nhấp chuột phải vào nó bằng lõi."
+same = "Golem trở lại ngay, không cần nghi thức và không tốn gì."
+
+[adapt.golemancy.guide.node]
+guard = "Đánh dấu vùng để Hộ Vệ canh."
+collection = "Đánh dấu vùng để Người Thu Gom nhặt vật phẩm."
+deposit = "Đặt trên rương. Golem giao vật phẩm đến đó."
+harvest = "Đánh dấu cây trồng cho Người Thu Hoạch."
+lumber = "Đánh dấu cây cho golem Tiều Phu."
+breaker = "Đánh dấu khối cho Kẻ Phá Vỡ. Liệt kê các khối trong bộ lọc của nó."
+pasture = "Đánh dấu chuồng cho Người Chăn Nuôi."
+input = "Đặt trên rương mà Người Phân Loại dọn."
+filter = "Đặt trên rương mà Người Phân Loại lấp đầy. Bộ lọc của nó chọn vật phẩm."
+fishing = "Đặt bên cạnh một khối gần nước cho Ngư Phủ."
+
+[adapt.golemancy.guide.rune]
+tier = "Bậc {tier}: truyền tại Bệ Animus với {levels} cấp."
+effect = "Bậc {tier}: {effect}"
+
+[adapt.golemancy.guide.heart]
+title = "Trái Tim Kiệt Tác"
+infuse = "Truyền tại Bệ Animus: {levels} cấp."
+line = "Nhấp nó vào Ô Kiệt Tác của golem."
+
+[adapt.golemancy.guide.dormant]
+title = "Golem Ngủ Đông"
+line = "Một golem đã đóng gói. Đặt xuống để đánh thức."
+bodies = "Diện mạo"
+
+[adapt.golemancy.fits]
+any = "Phù hợp: mọi golem"
+none = "Phù hợp: không golem nào"
+some = "Phù hợp: {bodies}"
+list = "{first}, {rest}"
 
 [adapt.golemancy.plinth]
 loading = "Bệ này vẫn đang tải"
@@ -33610,50 +33781,16 @@ raised_state = "Giữ ở cấp {kept}, nâng lên cấp {level}"
 [adapt.mutated.stat]
 strength = "Sức Mạnh"
 cooldown = "Hồi Chiêu"
-interval = "Chu Kỳ"
 
 [adapt.mutated.name]
 mutation = "{noun} {adjective}"
-adaptation = "{recipe} {adjective}"
-block = "{slot} {skill}"
+fuel = "Cái Giá {skill}"
 
 [adapt.mutated.template]
-triggered = "Khi bạn {trigger}, {strike}."
-either = "{fight} nếu có sinh vật thù địch trong vòng 6 khối; nếu không, {work}"
-barter = "{gesture} để tiêu hao {fuel}: bạn được {boon}."
-barter_unavailable = "Không khả dụng: hai kỹ năng này cùng dùng hết mọi cử chỉ Trao đổi."
-attunement = "Khi {condition}, cứ mỗi 20 giây bạn được {boon}."
-convergence = "Khi bạn {trigger}, nếu {condition}: {strike}. Ngoài ra, {also}. Hồi chiêu {seconds} giây."
 skill = "{lead} và {partner} trong một kỹ năng: {lead} dẫn dắt, {partner} gắn với nó, và cả hai đều mang theo các nâng cấp của mình."
 
 [adapt.mutated.default]
-trigger = "nhận XP {skill}"
-strike_fight = "mục tiêu bị suy yếu và làm chậm trong chốc lát"
-strike_work = "bạn nhận một chút Vội vã"
-boon = "một chút hồi máu và no"
 fuel = "một chút đói"
-state = "bạn đã nhận XP {skill} trong vài giây qua"
-
-[adapt.mutated.recipe]
-graft = "Cấy Ghép"
-echo = "Tiếng Vọng"
-barter = "Trao Đổi"
-attunement = "Hòa Hợp"
-convergence = "Hội Tụ"
-
-[adapt.mutated.slot]
-trigger = "Kích Hoạt"
-strike_fight = "Đòn Chiến Đấu"
-strike_work = "Đòn Lao Động"
-boon = "Lợi Ích"
-fuel = "Cái Giá"
-state = "Trạng Thái"
-
-[adapt.mutated.gesture]
-sneak_swap = "Cúi người và đổi tay"
-double_sneak = "Nhấn cúi người hai lần"
-sneak_left_click = "Cúi người và nhấp chuột trái vào không trung"
-sneak_scroll = "Cúi người và cuộn thanh công cụ"
 
 [adapt.mutated.noun]
 swords = "Đấu Sĩ"
@@ -33733,1586 +33870,286 @@ golemancy = "Thuật Golem"
 seaborne = "Hải Sinh"
 nether = "Địa Ngục"
 
-[adapt.mutated.block.swords.trigger]
-description = "tung đòn chí mạng bằng kiếm"
-
-[adapt.mutated.block.swords.strike_fight]
-description = "mục tiêu chảy máu trong 4 giây"
-
-[adapt.mutated.block.swords.strike_work]
-description = "cỏ, lá và cây trồng trong vòng cung 3 khối bị cắt và thu gom"
-
-[adapt.mutated.block.swords.boon]
-description = "+15% tốc độ tấn công trong 5 giây"
-
-[adapt.mutated.block.swords.fuel]
+[adapt.mutated.fuel.swords]
 description = "5 độ bền của kiếm"
 
-[adapt.mutated.block.swords.state]
-description = "bạn đã đánh trúng kẻ địch bằng kiếm trong 4 giây qua"
-
-[adapt.mutated.block.axes.trigger]
-description = "tung một đòn rìu nạp đầy lực"
-
-[adapt.mutated.block.axes.strike_fight]
-description = "giáp của mục tiêu bị giảm 15% trong 6 giây"
-
-[adapt.mutated.block.axes.strike_work]
-description = "cây tiếp theo bạn đốn sẽ rơi ra khúc gỗ đã bóc vỏ hoặc ván gỗ và tự trồng lại"
-
-[adapt.mutated.block.axes.boon]
-description = "2 tim hấp thụ trong 6 giây"
-
-[adapt.mutated.block.axes.fuel]
+[adapt.mutated.fuel.axes]
 description = "5 độ bền của rìu"
 
-[adapt.mutated.block.axes.state]
-description = "bạn đã chặt gỗ hoặc đánh bằng rìu trong 4 giây qua"
-
-[adapt.mutated.block.unarmed.trigger]
-description = "đánh trúng đòn tay không thứ ba liên tiếp"
-
-[adapt.mutated.block.unarmed.strike_fight]
-description = "mục tiêu bị đẩy lùi và suy yếu trong 3 giây"
-
-[adapt.mutated.block.unarmed.strike_work]
-description = "cúi người đứng yên 3 giây trong vòng 30 giây giúp bạn nhận tim hấp thụ"
-
-[adapt.mutated.block.unarmed.boon]
-description = "Hồi Phục trong 3 giây, và hạ gục bằng tay không sẽ hồi thanh đói trong 15 giây"
-
-[adapt.mutated.block.unarmed.fuel]
+[adapt.mutated.fuel.unarmed]
 description = "1 điểm đói"
 
-[adapt.mutated.block.unarmed.state]
-description = "tay bạn trống và bạn đang giao chiến"
-
-[adapt.mutated.block.ranged.trigger]
-description = "bắn trúng bằng vật phóng từ 15 khối trở lên"
-
-[adapt.mutated.block.ranged.strike_fight]
-description = "một mũi tên quang phổ bắn vào mục tiêu"
-
-[adapt.mutated.block.ranged.strike_work]
-description = "vật phẩm rơi trong vòng 8 khối bay về phía bạn"
-
-[adapt.mutated.block.ranged.boon]
-description = "kéo cung tức thì ở phát bắn tiếp theo"
-
-[adapt.mutated.block.ranged.fuel]
+[adapt.mutated.fuel.ranged]
 description = "1 mũi tên"
 
-[adapt.mutated.block.ranged.state]
-description = "bạn đang kéo căng dây cung"
-
-[adapt.mutated.block.blocking.trigger]
-description = "dùng khiên đỡ một đòn"
-
-[adapt.mutated.block.blocking.strike_fight]
-description = "mục tiêu bị loạng choạng và không thể đỡ đòn trong 2 giây"
-
-[adapt.mutated.block.blocking.strike_work]
-description = "đòn tiếp theo bạn nhận trong vòng 10 giây bị giảm một nửa"
-
-[adapt.mutated.block.blocking.boon]
-description = "30% kháng đẩy lùi và kháng vật phóng trong 5 giây"
-
-[adapt.mutated.block.blocking.fuel]
+[adapt.mutated.fuel.blocking]
 description = "10 độ bền khiên"
 
-[adapt.mutated.block.blocking.state]
-description = "khiên của bạn đang giơ lên"
-
-[adapt.mutated.block.stealth.trigger]
-description = "tấn công một mục tiêu không nhìn về phía bạn"
-
-[adapt.mutated.block.stealth.strike_fight]
-description = "các sinh vật trong vòng 8 khối mất dấu bạn trong 3 giây"
-
-[adapt.mutated.block.stealth.strike_work]
-description = "tiếng bước chân và tiếng khối của bạn im bặt và sinh vật phớt lờ bạn trong 5 giây"
-
-[adapt.mutated.block.stealth.boon]
-description = "Tàng Hình trong 3 giây"
-
-[adapt.mutated.block.stealth.fuel]
+[adapt.mutated.fuel.stealth]
 description = "chỗ ẩn nấp của bạn và 2 điểm đói (bạn bị lộ diện)"
 
-[adapt.mutated.block.stealth.state]
-description = "bạn đang cúi người và không sinh vật nào nhắm vào bạn"
-
-[adapt.mutated.block.hunter.trigger]
-description = "hạ một sinh vật tự nhiên"
-
-[adapt.mutated.block.hunter.strike_fight]
-description = "mục tiêu bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây"
-
-[adapt.mutated.block.hunter.strike_work]
-description = "động vật và sinh vật trong vòng 16 khối phát sáng với bạn trong 5 giây"
-
-[adapt.mutated.block.hunter.boon]
-description = "Tốc Độ trong 5 giây"
-
-[adapt.mutated.block.hunter.fuel]
+[adapt.mutated.fuel.hunter]
 description = "2 điểm đói"
 
-[adapt.mutated.block.hunter.state]
-description = "máu của bạn dưới một nửa"
-
-[adapt.mutated.block.tragoul.trigger]
-description = "mất 2 tim trở lên trong một đòn"
-
-[adapt.mutated.block.tragoul.strike_fight]
-description = "bạn hút 1 tim từ mục tiêu"
-
-[adapt.mutated.block.tragoul.strike_work]
-description = "1 điểm đói chuyển thành nửa tim"
-
-[adapt.mutated.block.tragoul.boon]
-description = "hồi 1.5 tim"
-
-[adapt.mutated.block.tragoul.fuel]
+[adapt.mutated.fuel.tragoul]
 description = "1 tim máu của chính bạn"
 
-[adapt.mutated.block.tragoul.state]
-description = "bạn còn 3 tim trở xuống"
-
-[adapt.mutated.block.agility.trigger]
-description = "chạy nước rút và nhảy"
-
-[adapt.mutated.block.agility.strike_fight]
-description = "bạn lướt 3 khối theo hướng nhìn"
-
-[adapt.mutated.block.agility.strike_work]
-description = "bạn được Tốc Độ II trong 4 giây"
-
-[adapt.mutated.block.agility.boon]
-description = "Nhảy Cao và tiếp đất an toàn trong 4 giây"
-
-[adapt.mutated.block.agility.fuel]
+[adapt.mutated.fuel.agility]
 description = "đà chạy của bạn và 2 điểm đói (bạn dừng lại)"
 
-[adapt.mutated.block.agility.state]
-description = "bạn đã chạy nước rút liên tục 3 giây"
-
-[adapt.mutated.block.kinetics.trigger]
-description = "tiếp đất sau cú rơi từ 4 khối trở lên"
-
-[adapt.mutated.block.kinetics.strike_fight]
-description = "mục tiêu bị hất tung lên trên"
-
-[adapt.mutated.block.kinetics.strike_work]
-description = "cú nhảy tiếp theo của bạn trong vòng 5 giây cao 3 khối"
-
-[adapt.mutated.block.kinetics.boon]
-description = "Rơi Chậm trong 3 giây"
-
-[adapt.mutated.block.kinetics.fuel]
+[adapt.mutated.fuel.kinetics]
 description = "độ cao rơi của bạn và 2 điểm đói (cú tiếp đất bị hủy)"
 
-[adapt.mutated.block.kinetics.state]
-description = "bạn đang ở trên không"
-
-[adapt.mutated.block.rift.trigger]
-description = "dịch chuyển bằng Ngọc Ender, chớp dịch chuyển hoặc quả điệp khúc"
-
-[adapt.mutated.block.rift.strike_fight]
-description = "mục tiêu bị dịch chuyển ra xa bạn 4 khối"
-
-[adapt.mutated.block.rift.strike_work]
-description = "vật phẩm rơi trong vòng 6 khối được chuyển vào rương Ender của bạn"
-
-[adapt.mutated.block.rift.boon]
-description = "Kháng Cự trong 3 giây"
-
-[adapt.mutated.block.rift.fuel]
+[adapt.mutated.fuel.rift]
 description = "1 Ngọc Ender"
 
-[adapt.mutated.block.rift.state]
-description = "bạn đã dịch chuyển trong 5 giây qua"
-
-[adapt.mutated.block.chronos.trigger]
-description = "cúi người và đổi tay khi đang mang đồng hồ"
-
-[adapt.mutated.block.chronos.strike_fight]
-description = "mục tiêu bị làm chậm trong 2 giây"
-
-[adapt.mutated.block.chronos.strike_work]
-description = "cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây"
-
-[adapt.mutated.block.chronos.boon]
-description = "thêm 5 giây cho các hiệu ứng thuốc đang có"
-
-[adapt.mutated.block.chronos.fuel]
+[adapt.mutated.fuel.chronos]
 description = "20 giây hồi chiêu cho đồng hồ của bạn"
 
-[adapt.mutated.block.chronos.state]
-description = "có đồng hồ ở tay phụ của bạn"
-
-[adapt.mutated.block.pickaxe.trigger]
-description = "khai thác một khối quặng"
-
-[adapt.mutated.block.pickaxe.strike_fight]
-description = "mục tiêu bị choáng bởi một đợt đá vụn trong 1 giây"
-
-[adapt.mutated.block.pickaxe.strike_work]
-description = "quặng trong vòng 6 khối phát sáng với bạn trong 5 giây"
-
-[adapt.mutated.block.pickaxe.boon]
-description = "Đào Nhanh trong 6 giây"
-
-[adapt.mutated.block.pickaxe.fuel]
+[adapt.mutated.fuel.pickaxe]
 description = "5 độ bền của cuốc chim"
 
-[adapt.mutated.block.pickaxe.state]
-description = "bạn đã đào một khối trong 4 giây qua"
-
-[adapt.mutated.block.excavation.trigger]
-description = "đào 8 khối mềm trong vòng 5 giây"
-
-[adapt.mutated.block.excavation.strike_fight]
-description = "mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây"
-
-[adapt.mutated.block.excavation.strike_work]
-description = "vùng 3 x 3 khối mềm quanh chỗ bạn đào cuối cùng vỡ ra và rơi vật phẩm"
-
-[adapt.mutated.block.excavation.boon]
-description = "tiếp đất an toàn ở cú rơi tiếp theo"
-
-[adapt.mutated.block.excavation.fuel]
+[adapt.mutated.fuel.excavation]
 description = "8 khối đất, cát hoặc sỏi"
 
-[adapt.mutated.block.excavation.state]
-description = "bạn đã đào một khối mềm trong 4 giây qua"
-
-[adapt.mutated.block.herbalism.trigger]
-description = "thu hoạch một cây trồng đã chín"
-
-[adapt.mutated.block.herbalism.strike_fight]
-description = "mục tiêu bị dây leo trói chân trong 2 giây"
-
-[adapt.mutated.block.herbalism.strike_work]
-description = "cây trồng và cây non trong vòng 4 khối lớn thêm một giai đoạn"
-
-[adapt.mutated.block.herbalism.boon]
-description = "hồi 2 điểm đói"
-
-[adapt.mutated.block.herbalism.fuel]
+[adapt.mutated.fuel.herbalism]
 description = "3 hạt giống hoặc nông sản"
 
-[adapt.mutated.block.herbalism.state]
-description = "bạn đứng giữa cây trồng, cỏ hoặc hoa"
-
-[adapt.mutated.block.architect.trigger]
-description = "đặt 8 khối trong vòng 5 giây"
-
-[adapt.mutated.block.architect.strike_fight]
-description = "một bức tường tạm cao 2 khối dựng lên giữa bạn và mục tiêu"
-
-[adapt.mutated.block.architect.strike_work]
-description = "trong 5 giây tầm đặt khối của bạn xa thêm 3 khối và khối bạn đặt bám theo đường dẫn phấn"
-
-[adapt.mutated.block.architect.boon]
-description = "khả năng chống nổ và chống lửa cho 8 khối tiếp theo bạn đặt trong 60 giây"
-
-[adapt.mutated.block.architect.fuel]
+[adapt.mutated.fuel.architect]
 description = "4 khối trên tay bạn"
 
-[adapt.mutated.block.architect.state]
-description = "bạn đã đặt một khối trong 4 giây qua"
-
-[adapt.mutated.block.crafting.trigger]
-description = "chế tạo một công cụ, vũ khí hoặc món giáp"
-
-[adapt.mutated.block.crafting.strike_fight]
-description = "đòn đánh tiếp theo của bạn trong vòng 5 giây bỏ qua 20% giáp của mục tiêu"
-
-[adapt.mutated.block.crafting.strike_work]
-description = "công cụ trên tay bạn nhận Hiệu Suất +1 trong 20 giây"
-
-[adapt.mutated.block.crafting.boon]
-description = "sửa 6 độ bền cho vật phẩm trên tay"
-
-[adapt.mutated.block.crafting.fuel]
+[adapt.mutated.fuel.crafting]
 description = "1 hạt sắt"
 
-[adapt.mutated.block.crafting.state]
-description = "bạn đã chế tạo thứ gì đó trong 10 giây qua"
-
-[adapt.mutated.block.enchanting.trigger]
-description = "phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc"
-
-[adapt.mutated.block.enchanting.strike_fight]
-description = "mục tiêu phát sáng, và sinh vật tự nhiên bị hạ trong vòng 5 giây rơi thêm một nửa lượng XP"
-
-[adapt.mutated.block.enchanting.strike_work]
-description = "lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp"
-
-[adapt.mutated.block.enchanting.boon]
-description = "May Mắn trong 8 giây"
-
-[adapt.mutated.block.enchanting.fuel]
+[adapt.mutated.fuel.enchanting]
 description = "1 cấp XP vanilla"
 
-[adapt.mutated.block.enchanting.state]
-description = "bạn mang từ 20 cấp XP vanilla trở lên"
-
-[adapt.mutated.block.brewing.trigger]
-description = "uống hoặc ném một lọ thuốc"
-
-[adapt.mutated.block.brewing.strike_fight]
-description = "lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ văng lên mục tiêu, tốn một phần tư lọ"
-
-[adapt.mutated.block.brewing.strike_work]
-description = "lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ tác dụng lên bạn với nửa thời lượng, tốn một phần tư lọ"
-
-[adapt.mutated.block.brewing.boon]
-description = "một hiệu ứng thuốc có lợi ngẫu nhiên trong 6 giây"
-
-[adapt.mutated.block.brewing.fuel]
+[adapt.mutated.fuel.brewing]
 description = "một phần tư lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ"
 
-[adapt.mutated.block.brewing.state]
-description = "một lọ thuốc bạn đã uống đang có hiệu lực"
-
-[adapt.mutated.block.discovery.trigger]
-description = "khám phá điều gì đó mới"
-
-[adapt.mutated.block.discovery.strike_fight]
-description = "chỉ số của mục tiêu bị lộ và đòn tiếp theo của bạn lên nó gây thêm 20%"
-
-[adapt.mutated.block.discovery.strike_work]
-description = "rương, lồng sinh vật hoặc công trình gần nhất trong vòng 24 khối được đánh dấu cho bạn"
-
-[adapt.mutated.block.discovery.boon]
-description = "Nhìn Đêm và rương phát sáng trong 8 giây"
-
-[adapt.mutated.block.discovery.fuel]
+[adapt.mutated.fuel.discovery]
 description = "1 tờ giấy hoặc bản đồ"
 
-[adapt.mutated.block.discovery.state]
-description = "bạn đang ở một chunk chưa từng đặt chân đến"
-
-[adapt.mutated.block.taming.trigger]
-description = "khiến thú cưng đánh trúng một đòn"
-
-[adapt.mutated.block.taming.strike_fight]
-description = "thú cưng gần nhất của bạn lao vào mục tiêu"
-
-[adapt.mutated.block.taming.strike_work]
-description = "thú cưng trong vòng 8 khối hồi 1 tim và theo kịp bạn trong 5 giây"
-
-[adapt.mutated.block.taming.boon]
-description = "hồi 2 tim cho mỗi thú cưng ở gần, tối đa 3 tim"
-
-[adapt.mutated.block.taming.fuel]
+[adapt.mutated.fuel.taming]
 description = "1 khúc xương hoặc miếng thịt"
 
-[adapt.mutated.block.taming.state]
-description = "một thú cưng của bạn đang chiến đấu"
-
-[adapt.mutated.block.golemancy.trigger]
-description = "khiến một golem của bạn hoàn thành một nhiệm vụ"
-
-[adapt.mutated.block.golemancy.strike_fight]
-description = "golem gần nhất của bạn quay sang tấn công mục tiêu"
-
-[adapt.mutated.block.golemancy.strike_work]
-description = "golem gần nhất của bạn lặp lại công việc bạn vừa làm trên khối phù hợp tiếp theo"
-
-[adapt.mutated.block.golemancy.boon]
-description = "tốc độ làm việc của golem nhanh hơn 50% trong 10 giây"
-
-[adapt.mutated.block.golemancy.fuel]
+[adapt.mutated.fuel.golemancy]
 description = "1 hạt đồng hoặc hạt sắt"
 
-[adapt.mutated.block.golemancy.state]
-description = "một golem của bạn đang làm việc trong vòng 16 khối"
-
-[adapt.mutated.block.seaborne.trigger]
-description = "lặn xuống nước, hoặc bị đánh trúng khi đang ướt"
-
-[adapt.mutated.block.seaborne.strike_fight]
-description = "một luồng nước đẩy lùi mục tiêu và dập lửa"
-
-[adapt.mutated.block.seaborne.strike_work]
-description = "lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước"
-
-[adapt.mutated.block.seaborne.boon]
-description = "Thở Dưới Nước và bơi nhanh trong 6 giây"
-
-[adapt.mutated.block.seaborne.fuel]
+[adapt.mutated.fuel.seaborne]
 description = "3 bong bóng khí và 2 điểm đói"
 
-[adapt.mutated.block.seaborne.state]
-description = "bạn đang ướt"
-
-[adapt.mutated.block.nether.trigger]
-description = "chịu sát thương lửa"
-
-[adapt.mutated.block.nether.strike_fight]
-description = "mục tiêu bốc cháy trong 4 giây"
-
-[adapt.mutated.block.nether.strike_work]
-description = "3 khối tiếp theo bạn phá được nung chảy"
-
-[adapt.mutated.block.nether.boon]
-description = "Kháng Lửa trong 6 giây"
-
-[adapt.mutated.block.nether.fuel]
+[adapt.mutated.fuel.nether]
 description = "1 bột Blaze"
 
-[adapt.mutated.block.nether.state]
-description = "bạn đang ở trong Nether hoặc đang cháy"
-
-[adapt.mutated.override.swords.unarmed]
-convergence = "Khi bạn tung đòn chí mạng bằng kiếm, nếu bạn đã đánh trúng bằng tay không trong 4 giây qua: mục tiêu chảy máu trong 4 giây. Ngoài ra, mục tiêu bị đẩy lùi và suy yếu trong 3 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.swords.ranged]
-convergence = "Khi bạn tung đòn chí mạng bằng kiếm, nếu bạn đã bắn một phát kéo căng hết cỡ trong 4 giây qua: mục tiêu chảy máu trong 4 giây. Ngoài ra, một mũi tên quang phổ bắn vào mục tiêu. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.swords.blocking]
-convergence = "Khi bạn tung đòn chí mạng bằng kiếm, nếu bạn đã dùng khiên đỡ một đòn trong 4 giây qua: mục tiêu chảy máu trong 4 giây. Ngoài ra, mục tiêu bị loạng choạng và không thể đỡ đòn trong 2 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.swords.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối chảy máu trong 4 giây."
-
-[adapt.mutated.override.swords.agility]
-convergence = "Khi bạn tung đòn chí mạng bằng kiếm, nếu bạn đã kết thúc một lần chạy nước rút từ 3 giây trở lên trong 4 giây qua: mục tiêu chảy máu trong 4 giây. Ngoài ra, bạn lướt 3 khối theo hướng nhìn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.swords.herbalism]
-echo = "Khi bạn thu hoạch một cây trồng đã chín, cỏ, lá và cây trồng đã chín trong vòng cung 3 khối bị cắt và thu gom."
-
-[adapt.mutated.override.swords.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu chảy máu trong 4 giây."
-
-[adapt.mutated.override.swords.golemancy]
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, cỏ, lá và cây trồng trong vòng cung 3 khối bị cắt và thu gom."
-
-[adapt.mutated.signature.swords.chronos.convergence]
-name = "Đòn Vọng"
-description = "Cứ mỗi đòn kiếm thứ ba sẽ đánh lại sau 1 giây dưới dạng một bóng ảnh, không thể chí mạng và không kích hoạt hiệu ứng khác."
-lore1 = "Sát Thương Của Đòn Vọng"
-lore2 = "Số Đòn Kiếm Mỗi Lần Vọng"
-
-[adapt.mutated.signature.swords.stealth.convergence]
+[adapt.mutated.signature.swords.stealth.first]
 name = "Lưỡi Kiếm Vô Hình"
 description = "Một đòn chí mạng bằng kiếm lên sinh vật không nhìn thấy bạn sẽ ngăn nó hồi máu và khiến nó chảy máu nặng. Nếu nó chết trong 3 giây, bạn biến mất trong 2 giây, trừ khi có mob khác đang săn bạn. Hồi chiêu 20 giây."
 lore1 = "Không hồi máu"
 lore2 = "Sát thương chảy máu"
 lore3 = "Biến mất"
 
-[adapt.mutated.override.axes.unarmed]
-convergence = "Khi bạn tung một đòn rìu nạp đầy lực, nếu bạn đã đánh trúng bằng tay không trong 4 giây qua: giáp của mục tiêu bị giảm 15% trong 6 giây. Ngoài ra, mục tiêu bị đẩy lùi và suy yếu trong 3 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.axes.ranged]
-convergence = "Khi bạn tung một đòn rìu nạp đầy lực, nếu bạn đã bắn một phát kéo căng hết cỡ trong 4 giây qua: giáp của mục tiêu bị giảm 15% trong 6 giây. Ngoài ra, một mũi tên quang phổ bắn vào mục tiêu. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.axes.blocking]
-convergence = "Khi bạn tung một đòn rìu nạp đầy lực, nếu bạn đã dùng khiên đỡ một đòn trong 4 giây qua: giáp của mục tiêu bị giảm 15% trong 6 giây. Ngoài ra, mục tiêu bị loạng choạng và không thể đỡ đòn trong 2 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.axes.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, giáp của sinh vật thù địch khác gần nhất trong vòng 6 khối bị giảm 15% trong 6 giây."
-
-[adapt.mutated.override.axes.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, giáp của mục tiêu bị giảm 15% trong 6 giây."
-
-[adapt.mutated.override.axes.golemancy]
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, cây tiếp theo bạn đốn sẽ rơi ra khúc gỗ đã bóc vỏ hoặc ván gỗ và tự trồng lại."
-
-[adapt.mutated.signature.axes.herbalism.convergence]
+[adapt.mutated.signature.axes.herbalism.first]
 name = "Người Giữ Rừng"
 description = "Mỗi cây tự nhiên bị Đốn Hạ Rừng đốn sẽ được trồng lại bằng một cây non bạn mang theo, và các cây non xung quanh lớn thêm một giai đoạn."
 lore1 = "Cây non lớn thêm mỗi cây"
 lore2 = "Bán kính tìm cây non"
 
-[adapt.mutated.signature.axes.architect.convergence]
+[adapt.mutated.signature.axes.architect.first]
 name = "Khung Gỗ"
 description = "Khúc gỗ bị Đốn Hạ Rừng đốn rơi ra đã bóc vỏ; từ cấp 2, lựa chọn gỗ đã đốn của bạn cưa chúng thành 4 tấm ván mỗi khúc."
 lore1 = "Khúc gỗ gia công mỗi cây"
 lore2 = "Ván mỗi khúc gỗ"
 
-[adapt.mutated.override.unarmed.ranged]
-convergence = "Khi bạn đánh trúng đòn tay không thứ ba liên tiếp, nếu bạn đã bắn một phát kéo căng hết cỡ trong 4 giây qua: mục tiêu bị đẩy lùi và suy yếu trong 3 giây. Ngoài ra, một mũi tên quang phổ bắn vào mục tiêu. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.unarmed.blocking.convergence]
+[adapt.mutated.signature.unarmed.blocking.first]
 name = "Hộ Vệ Sắt"
 description = "Nhấp chuột phải vào một khối hoặc sinh vật với cả hai tay trống ngay trước một đòn để đỡ nó mà không cần khiên: đòn bị vô hiệu, một nửa dội lại kẻ tấn công, kẻ tấn công loạng choạng, và đòn tay không tiếp theo của bạn trong 3 giây đánh mạnh hơn."
 lore1 = "Thời gian đỡ"
 lore2 = "Sát thương dội lại"
 lore3 = "Sát thương phản đòn"
 
-[adapt.mutated.override.unarmed.stealth]
-convergence = "Khi bạn đánh trúng đòn tay không thứ ba liên tiếp, nếu bạn đã cúi người mà không bị phát hiện trong 4 giây qua: mục tiêu bị đẩy lùi và suy yếu trong 3 giây. Ngoài ra, các sinh vật trong vòng 8 khối mất dấu bạn trong 3 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.unarmed.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bị đẩy lùi và suy yếu trong 3 giây."
-
-[adapt.mutated.override.unarmed.crafting]
-attunement = "Khi tay bạn trống và bạn đang giao chiến, cứ mỗi 20 giây bạn được sửa 6 độ bền cho món giáp hư hại nặng nhất."
-
-[adapt.mutated.override.unarmed.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị đẩy lùi và suy yếu trong 3 giây."
-
-[adapt.mutated.override.unarmed.golemancy]
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, cúi người đứng yên 3 giây trong vòng 30 giây giúp bạn nhận tim hấp thụ."
-
-[adapt.mutated.signature.unarmed.tragoul.convergence]
-name = "Nắm Đấm Máu"
-description = "Mỗi đòn tay không trong một chuỗi lên sinh vật thù địch hoặc người chơi hồi máu cho bạn theo mỗi tầng, giới hạn mỗi giây như Thủy Triều Đỏ Thẫm, và đòn kết liễu của Combo Bất Đoạn hồi cho bạn một nửa sát thương của nó."
-lore1 = "Máu mỗi tầng"
-lore2 = "Máu tối đa mỗi giây"
-lore3 = "Sát thương kết liễu được hồi"
-
-[adapt.mutated.override.ranged.unarmed]
-convergence = "Khi bạn bắn trúng bằng vật phóng từ 15 khối trở lên, nếu bạn đã đánh trúng bằng tay không trong 4 giây qua: một mũi tên quang phổ bắn vào mục tiêu. Ngoài ra, mục tiêu bị đẩy lùi và suy yếu trong 3 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.ranged.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, một mũi tên quang phổ bắn vào sinh vật thù địch khác gần nhất trong vòng 6 khối."
-
-[adapt.mutated.signature.ranged.agility.convergence]
+[adapt.mutated.signature.ranged.agility.first]
 name = "Kéo cung trên không"
 description = "Kéo cung khi đang ở trên không làm bạn rơi chậm lại, mũi tên bắn ra trên không khi đã kéo ít nhất một nửa bay như được kéo căng hết cỡ, và phát tên trúng đầu tiên khi bạn ở trên không sẽ nạp lại các lượt của Kẻ Chạy Trên Trời, một lần mỗi lần bay lên."
 lore1 = "Rơi chậm mỗi lần bay lên"
 
-[adapt.mutated.override.ranged.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, một mũi tên quang phổ bắn vào mục tiêu."
-
-[adapt.mutated.override.ranged.golemancy]
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, vật phẩm rơi trong vòng 8 khối bay về phía bạn."
-
-[adapt.mutated.signature.ranged.chronos.convergence]
+[adapt.mutated.signature.ranged.chronos.first]
 name = "Phát Bắn Lặp Lại"
 description = "Một phát cung kéo căng hết cỡ sẽ được bắn lại sau 1,5 giây từ chỗ nó rời đi, theo cùng đường bay, không tốn mũi tên. Phát lặp lại không kích hoạt hiệu ứng Tầm Xa."
 lore1 = "Sát Thương Phát Lặp Lại"
 
-[adapt.mutated.signature.ranged.hunter.convergence]
-name = "Phát bắn chỉ định"
-description = "Sinh vật tự nhiên gần nhất thuộc loài của La Bàn Thợ Săn phát sáng cho riêng bạn ở xa hơn nhiều so với tầm của la bàn, và cây cung kéo về phía nó sẽ khóa mục tiêu để mũi tên đuổi theo."
-lore1 = "Tầm phát sáng"
-lore2 = "Tầm khóa mục tiêu"
-
-[adapt.mutated.override.blocking.unarmed]
-convergence = "Khi bạn dùng khiên đỡ một đòn, nếu bạn đã đánh trúng bằng tay không trong 4 giây qua: mục tiêu bị loạng choạng và không thể đỡ đòn trong 2 giây. Ngoài ra, mục tiêu bị đẩy lùi và suy yếu trong 3 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.blocking.unarmed.convergence]
-name = "Hộ Vệ Sắt"
-description = "Nhấp chuột phải vào một khối hoặc sinh vật với cả hai tay trống ngay trước một đòn để đỡ nó mà không cần khiên: đòn bị vô hiệu, một nửa dội lại kẻ tấn công, kẻ tấn công loạng choạng, và đòn tay không tiếp theo của bạn trong 3 giây đánh mạnh hơn."
-lore1 = "Thời gian đỡ"
-lore2 = "Sát thương dội lại"
-lore3 = "Sát thương phản đòn"
-
-[adapt.mutated.override.blocking.ranged]
-convergence = "Khi bạn dùng khiên đỡ một đòn, nếu bạn đã bắn một phát kéo căng hết cỡ trong 4 giây qua: mục tiêu bị loạng choạng và không thể đỡ đòn trong 2 giây. Ngoài ra, một mũi tên quang phổ bắn vào mục tiêu. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.blocking.stealth]
-convergence = "Khi bạn dùng khiên đỡ một đòn, nếu bạn đã cúi người mà không bị phát hiện trong 4 giây qua: mục tiêu bị loạng choạng và không thể đỡ đòn trong 2 giây. Ngoài ra, các sinh vật trong vòng 8 khối mất dấu bạn trong 3 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.blocking.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bị loạng choạng và không thể đỡ đòn trong 2 giây."
-
-[adapt.mutated.override.blocking.agility]
-convergence = "Khi bạn dùng khiên đỡ một đòn, nếu bạn đã kết thúc một lần chạy nước rút từ 3 giây trở lên trong 4 giây qua: mục tiêu bị loạng choạng và không thể đỡ đòn trong 2 giây. Ngoài ra, bạn lướt 3 khối theo hướng nhìn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.blocking.brewing]
-graft = "Khi bạn dùng khiên đỡ một đòn, lọ thuốc đầu tiên trên thanh công cụ văng lên mục tiêu, tốn một phần tư lọ."
-convergence = "Khi bạn dùng khiên đỡ một đòn, nếu một lọ thuốc bạn đã uống đang có hiệu lực: mục tiêu bị loạng choạng và không thể đỡ đòn trong 2 giây. Ngoài ra, lọ thuốc đầu tiên trên thanh công cụ văng lên mục tiêu, tốn một phần tư lọ. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.blocking.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị loạng choạng và không thể đỡ đòn trong 2 giây."
-
-[adapt.mutated.override.blocking.golemancy]
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, đòn tiếp theo bạn nhận trong vòng 10 giây bị giảm một nửa."
-
-[adapt.mutated.signature.blocking.taming.convergence]
+[adapt.mutated.signature.blocking.taming.first]
 name = "Bầy của người mang khiên"
 description = "Thú cưng của bạn đứng sau khiên đang giơ hoặc bức tường khiên đã cắm của bạn không nhận sát thương từ đạn và hồi máu chậm."
 lore1 = "Độ sâu che chắn"
 lore2 = "Hồi máu thú cưng mỗi giây"
 
-[adapt.mutated.override.stealth.ranged]
-convergence = "Khi bạn tấn công một mục tiêu không nhìn về phía bạn, nếu bạn đã bắn một phát kéo căng hết cỡ trong 4 giây qua: các sinh vật trong vòng 8 khối mất dấu bạn trong 3 giây. Ngoài ra, một mũi tên quang phổ bắn vào mục tiêu. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.stealth.blocking]
-convergence = "Khi bạn tấn công một mục tiêu không nhìn về phía bạn, nếu bạn đã dùng khiên đỡ một đòn trong 4 giây qua: các sinh vật trong vòng 8 khối mất dấu bạn trong 3 giây. Ngoài ra, mục tiêu bị loạng choạng và không thể đỡ đòn trong 2 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.stealth.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, các sinh vật trong vòng 8 khối mất dấu bạn trong 3 giây."
-
-[adapt.mutated.override.stealth.golemancy]
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, tiếng bước chân và tiếng khối của bạn im bặt và sinh vật phớt lờ bạn trong 5 giây."
-
-[adapt.mutated.signature.stealth.swords.convergence]
+[adapt.mutated.signature.stealth.swords.first]
 name = "Phản Đòn Bóng Tối"
 description = "Khi bạn lén lút và không có mob nào khác săn bạn, một đòn cận chiến bạn nhận sẽ bị đỡ một phần và một bước bóng tối miễn phí đưa bạn ra sau kẻ tấn công, nơi đòn tiếp theo của bạn lên nó là đòn mở màn của Dấu Ấn Tử Thần. Cần bước bóng tối sẵn sàng và chỗ trống phía sau nó. Hồi chiêu 15 giây."
 lore1 = "Đã đỡ"
 
-[adapt.mutated.signature.stealth.rift.convergence]
+[adapt.mutated.signature.stealth.rift.first]
 name = "Bước Hư Không"
 description = "Ngay sau một lần dịch chuyển, nhấp chuột phải tay không vào sinh vật không nhìn thấy bạn để bước bóng tối ra sau nó mà không cần Viên Khói, theo tầm và hồi chiêu của bước bóng tối của bạn. Khi không có mob nào săn bạn, các lần dịch chuyển của Bước Pha không để lại hạt hay âm thanh."
 lore1 = "Thời gian sau dịch chuyển"
 
-[adapt.mutated.override.hunter.swords]
-graft = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối chảy máu trong 4 giây."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn đã đánh trúng kẻ địch bằng kiếm trong 4 giây qua: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, sinh vật thù địch khác gần nhất trong vòng 6 khối chảy máu trong 4 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.axes]
-graft = "Khi bạn hạ một sinh vật tự nhiên, giáp của sinh vật thù địch khác gần nhất trong vòng 6 khối bị giảm 15% trong 6 giây."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn đã chặt gỗ hoặc đánh bằng rìu trong 4 giây qua: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, giáp của sinh vật thù địch khác gần nhất trong vòng 6 khối bị giảm 15% trong 6 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.unarmed]
-graft = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bị đẩy lùi và suy yếu trong 3 giây."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu tay bạn trống và bạn đang giao chiến: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, sinh vật thù địch khác gần nhất trong vòng 6 khối bị đẩy lùi và suy yếu trong 3 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.ranged]
-graft = "Khi bạn hạ một sinh vật tự nhiên, một mũi tên quang phổ bắn vào sinh vật thù địch khác gần nhất trong vòng 6 khối."
-
-[adapt.mutated.override.hunter.blocking]
-graft = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bị loạng choạng và không thể đỡ đòn trong 2 giây."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu khiên của bạn đang giơ lên: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, sinh vật thù địch khác gần nhất trong vòng 6 khối bị loạng choạng và không thể đỡ đòn trong 2 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.stealth]
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn đang cúi người và không sinh vật nào nhắm vào bạn: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, các sinh vật trong vòng 8 khối mất dấu bạn trong 3 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.tragoul]
-graft = "Khi bạn hạ một sinh vật tự nhiên, bạn hút 1 tim từ sinh vật thù địch khác gần nhất trong vòng 6 khối."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn còn 3 tim trở xuống: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, bạn hút 1 tim từ sinh vật thù địch khác gần nhất trong vòng 6 khối. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.agility]
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn đã chạy nước rút liên tục 3 giây: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, bạn lướt 3 khối theo hướng nhìn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.kinetics]
-graft = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bị hất tung lên trên."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn đang ở trên không: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, sinh vật thù địch khác gần nhất trong vòng 6 khối bị hất tung lên trên. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.rift]
-graft = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bị dịch chuyển ra xa bạn 4 khối."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn đã dịch chuyển trong 5 giây qua: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, sinh vật thù địch khác gần nhất trong vòng 6 khối bị dịch chuyển ra xa bạn 4 khối. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.chronos]
-graft = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bị làm chậm trong 2 giây."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu có đồng hồ ở tay phụ của bạn: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, sinh vật thù địch khác gần nhất trong vòng 6 khối bị làm chậm trong 2 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.pickaxe]
-graft = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bị choáng bởi một đợt đá vụn trong 1 giây."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn đã đào một khối trong 4 giây qua: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, sinh vật thù địch khác gần nhất trong vòng 6 khối bị choáng bởi một đợt đá vụn trong 1 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.excavation]
-graft = "Khi bạn hạ một sinh vật tự nhiên, mặt đất dưới sinh vật thù địch khác gần nhất trong vòng 6 khối hóa bùn, làm nó chậm lại trong 3 giây."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn đã đào một khối mềm trong 4 giây qua: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, mặt đất dưới sinh vật thù địch khác gần nhất trong vòng 6 khối hóa bùn, làm nó chậm lại trong 3 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.herbalism]
-graft = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bị dây leo trói chân trong 2 giây."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn đứng giữa cây trồng, cỏ hoặc hoa: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, sinh vật thù địch khác gần nhất trong vòng 6 khối bị dây leo trói chân trong 2 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.architect]
-graft = "Khi bạn hạ một sinh vật tự nhiên, một bức tường tạm cao 2 khối dựng lên giữa bạn và sinh vật thù địch khác gần nhất trong vòng 6 khối."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn đã đặt một khối trong 4 giây qua: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, một bức tường tạm cao 2 khối dựng lên giữa bạn và sinh vật thù địch khác gần nhất trong vòng 6 khối. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.crafting]
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn đã chế tạo thứ gì đó trong 10 giây qua: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, đòn đánh tiếp theo của bạn trong vòng 5 giây bỏ qua 20% giáp của mục tiêu. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.enchanting]
-graft = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối phát sáng, và sinh vật tự nhiên bị hạ trong vòng 5 giây rơi thêm một nửa lượng XP."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn mang từ 20 cấp XP vanilla trở lên: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, sinh vật thù địch khác gần nhất trong vòng 6 khối phát sáng, và sinh vật tự nhiên bị hạ trong vòng 5 giây rơi thêm một nửa lượng XP. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.brewing]
-graft = "Khi bạn hạ một sinh vật tự nhiên, lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ văng lên sinh vật thù địch khác gần nhất trong vòng 6 khối, tốn một phần tư lọ."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu một lọ thuốc bạn đã uống đang có hiệu lực: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ văng lên sinh vật thù địch khác gần nhất trong vòng 6 khối, tốn một phần tư lọ. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.discovery]
-graft = "Khi bạn hạ một sinh vật tự nhiên, chỉ số của sinh vật thù địch khác gần nhất trong vòng 6 khối bị lộ, và đòn tiếp theo của bạn lên nó gây thêm 20%."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn đang ở một chunk chưa từng đặt chân đến: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, chỉ số của sinh vật thù địch khác gần nhất trong vòng 6 khối bị lộ, và đòn tiếp theo của bạn lên nó gây thêm 20%. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.taming]
-graft = "Khi bạn hạ một sinh vật tự nhiên, thú cưng gần nhất của bạn lao vào sinh vật thù địch khác gần nhất trong vòng 6 khối."
-echo = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây."
-
-[adapt.mutated.override.hunter.golemancy]
-graft = "Khi bạn hạ một sinh vật tự nhiên, golem gần nhất của bạn quay sang tấn công sinh vật thù địch khác gần nhất trong vòng 6 khối."
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, động vật và sinh vật trong vòng 16 khối phát sáng với bạn trong 5 giây."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu một golem của bạn đang làm việc trong vòng 16 khối: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, golem gần nhất của bạn quay sang tấn công sinh vật thù địch khác gần nhất trong vòng 6 khối. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.seaborne]
-graft = "Khi bạn hạ một sinh vật tự nhiên, một luồng nước đẩy lùi sinh vật thù địch khác gần nhất trong vòng 6 khối và dập lửa."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn đang ướt: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, một luồng nước đẩy lùi sinh vật thù địch khác gần nhất trong vòng 6 khối và dập lửa. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.hunter.nether]
-graft = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bốc cháy trong 4 giây."
-convergence = "Khi bạn hạ một sinh vật tự nhiên, nếu bạn đang ở trong Nether hoặc đang cháy: sinh vật thù địch khác gần nhất trong vòng 6 khối bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây. Ngoài ra, sinh vật thù địch khác gần nhất trong vòng 6 khối bốc cháy trong 4 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.hunter.ranged.convergence]
+[adapt.mutated.signature.hunter.ranged.first]
 name = "Phát bắn chỉ định"
 description = "Sinh vật tự nhiên gần nhất thuộc loài của La Bàn Thợ Săn phát sáng cho riêng bạn ở xa hơn nhiều so với tầm của la bàn, và cây cung kéo về phía nó sẽ khóa mục tiêu để mũi tên đuổi theo."
 lore1 = "Tầm phát sáng"
 lore2 = "Tầm khóa mục tiêu"
 
-[adapt.mutated.signature.hunter.taming.convergence]
+[adapt.mutated.signature.hunter.taming.first]
 name = "Săn theo bầy"
 description = "Thú cưng của bạn tự lần theo vệt máu hoặc loài của La Bàn Thợ Săn, không bao giờ đi xa bạn quá 32 khối, và những cú cắn của chúng vào con mồi đó tích và dùng chuỗi cộng dồn Kẻ Săn Mồi Đỉnh Cao của bạn."
 lore1 = "Phạm vi săn"
 lore2 = "Thú cưng mỗi cuộc săn"
 lore3 = "Sát thương thú cưng mỗi tầng cộng dồn"
 
-[adapt.mutated.override.tragoul.stealth]
-convergence = "Khi bạn mất 2 tim trở lên trong một đòn, nếu bạn đã cúi người mà không bị phát hiện trong 4 giây qua: bạn hút 1 tim từ mục tiêu. Ngoài ra, các sinh vật trong vòng 8 khối mất dấu bạn trong 3 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.tragoul.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, bạn hút 1 tim từ sinh vật thù địch khác gần nhất trong vòng 6 khối."
-
-[adapt.mutated.override.tragoul.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, bạn hút 1 tim từ mục tiêu."
-
-[adapt.mutated.override.tragoul.golemancy]
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, 1 điểm đói chuyển thành nửa tim."
-
-[adapt.mutated.signature.tragoul.golemancy.convergence]
-name = "Quân đoàn xương"
-description = "Trao một lõi golem cho một trong các bộ xương hầu cận của bạn và nó sẽ làm việc như một golem xương. Tuổi thọ của nó chỉ trôi khi nó nhàn rỗi; sau đó nó vỡ vụn và rơi ra lõi. Lính quân đoàn vẫn được tính vào giới hạn hầu cận của bạn."
-lore1 = "Lính quân đoàn"
-lore2 = "Tuổi thọ khi nhàn rỗi"
-
-[adapt.mutated.signature.agility.ranged.convergence]
-name = "Kéo cung trên không"
-description = "Kéo cung khi đang ở trên không làm bạn rơi chậm lại, mũi tên bắn ra trên không khi đã kéo ít nhất một nửa bay như được kéo căng hết cỡ, và phát tên trúng đầu tiên khi bạn ở trên không sẽ nạp lại các lượt của Kẻ Chạy Trên Trời, một lần mỗi lần bay lên."
-lore1 = "Rơi chậm mỗi lần bay lên"
-
-[adapt.mutated.signature.tragoul.unarmed.convergence]
+[adapt.mutated.signature.tragoul.unarmed.first]
 name = "Nắm Đấm Máu"
 description = "Mỗi đòn tay không trong một chuỗi lên sinh vật thù địch hoặc người chơi hồi máu cho bạn theo mỗi tầng, giới hạn mỗi giây như Thủy Triều Đỏ Thẫm, và đòn kết liễu của Combo Bất Đoạn hồi cho bạn một nửa sát thương của nó."
 lore1 = "Máu mỗi tầng"
 lore2 = "Máu tối đa mỗi giây"
 lore3 = "Sát thương kết liễu được hồi"
 
-[adapt.mutated.signature.tragoul.nether.convergence]
+[adapt.mutated.signature.tragoul.nether.first]
 name = "Máu Wither"
 description = "Mỗi lần hạ gục lan Wither I sang các sinh vật thù địch quanh xác, và hạ một bộ xương wither làm đầy kho máu của bạn."
 lore1 = "Bán kính lan"
 lore2 = "Số kẻ thù khô héo tối đa"
 lore3 = "Máu từ bộ xương wither"
 
-[adapt.mutated.override.agility.ranged]
-convergence = "Khi bạn chạy nước rút và nhảy, nếu bạn đã bắn một phát kéo căng hết cỡ trong 4 giây qua: bạn lướt 3 khối theo hướng nhìn nếu có sinh vật thù địch trong vòng 6 khối; nếu không, bạn được Tốc Độ II trong 4 giây. Ngoài ra, một mũi tên quang phổ bắn vào mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, vật phẩm rơi trong vòng 8 khối bay về phía bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.agility.blocking]
-convergence = "Khi bạn chạy nước rút và nhảy, nếu bạn đã dùng khiên đỡ một đòn trong 4 giây qua: bạn lướt 3 khối theo hướng nhìn nếu có sinh vật thù địch trong vòng 6 khối; nếu không, bạn được Tốc Độ II trong 4 giây. Ngoài ra, mục tiêu bị loạng choạng và không thể đỡ đòn trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, đòn tiếp theo bạn nhận trong vòng 10 giây bị giảm một nửa. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.agility.stealth]
-convergence = "Khi bạn chạy nước rút và nhảy, nếu bạn đã cúi người mà không bị phát hiện trong 4 giây qua: bạn lướt 3 khối theo hướng nhìn nếu có sinh vật thù địch trong vòng 6 khối; nếu không, bạn được Tốc Độ II trong 4 giây. Ngoài ra, các sinh vật trong vòng 8 khối mất dấu bạn trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, tiếng bước chân và tiếng khối của bạn im bặt và sinh vật phớt lờ bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.agility.excavation]
-graft = "Khi bạn chạy nước rút và nhảy, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-convergence = "Khi bạn chạy nước rút và nhảy, nếu bạn đã đào một khối mềm trong 4 giây qua: bạn lướt 3 khối theo hướng nhìn nếu có sinh vật thù địch trong vòng 6 khối; nếu không, bạn được Tốc Độ II trong 4 giây. Ngoài ra, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.agility.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, bạn lướt 3 khối theo hướng nhìn."
-
-[adapt.mutated.override.agility.golemancy]
-graft = "Khi bạn chạy nước rút và nhảy, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, bạn được Tốc Độ II trong 4 giây."
-convergence = "Khi bạn chạy nước rút và nhảy, nếu một golem của bạn đang làm việc trong vòng 16 khối: bạn lướt 3 khối theo hướng nhìn nếu có sinh vật thù địch trong vòng 6 khối; nếu không, bạn được Tốc Độ II trong 4 giây. Ngoài ra, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.agility.kinetics.convergence]
+[adapt.mutated.signature.kinetics.agility.first]
 name = "Ngân Hàng Đà"
 description = "Tốc độ chạy bạn mang vào cú bổ nhào bằng chùy được tích lại: sóng xung kích của Sao Chổi mạnh thêm nhờ nó, tới 50%, và bạn tiếp đất vẫn giữ tốc độ đó."
 lore1 = "Thưởng sóng xung kích tối đa"
 lore2 = "Tốc độ giữ sau khi tiếp đất"
 
-[adapt.mutated.override.kinetics.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bị hất tung lên trên."
-
-[adapt.mutated.override.kinetics.excavation]
-graft = "Khi bạn tiếp đất sau cú rơi từ 4 khối trở lên, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-convergence = "Khi bạn tiếp đất sau cú rơi từ 4 khối trở lên, nếu bạn đã đào một khối mềm trong 4 giây qua: mục tiêu bị hất tung lên trên nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cú nhảy tiếp theo của bạn trong vòng 5 giây cao 3 khối. Ngoài ra, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.kinetics.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị hất tung lên trên."
-
-[adapt.mutated.override.kinetics.golemancy]
-graft = "Khi bạn tiếp đất sau cú rơi từ 4 khối trở lên, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, cú nhảy tiếp theo của bạn trong vòng 5 giây cao 3 khối."
-convergence = "Khi bạn tiếp đất sau cú rơi từ 4 khối trở lên, nếu một golem của bạn đang làm việc trong vòng 16 khối: mục tiêu bị hất tung lên trên nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cú nhảy tiếp theo của bạn trong vòng 5 giây cao 3 khối. Ngoài ra, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.kinetics.agility.convergence]
-name = "Ngân Hàng Đà"
-description = "Tốc độ chạy bạn mang vào cú bổ nhào bằng chùy được tích lại: sóng xung kích của Sao Chổi mạnh thêm nhờ nó, tới 50%, và bạn tiếp đất vẫn giữ tốc độ đó."
-lore1 = "Thưởng sóng xung kích tối đa"
-lore2 = "Tốc độ giữ sau khi tiếp đất"
-
-[adapt.mutated.override.rift.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bị dịch chuyển ra xa bạn 4 khối."
-
-[adapt.mutated.override.rift.excavation]
-graft = "Khi bạn dịch chuyển bằng Ngọc Ender, chớp dịch chuyển hoặc quả điệp khúc, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-convergence = "Khi bạn dịch chuyển bằng Ngọc Ender, chớp dịch chuyển hoặc quả điệp khúc, nếu bạn đã đào một khối mềm trong 4 giây qua: mục tiêu bị dịch chuyển ra xa bạn 4 khối nếu có sinh vật thù địch trong vòng 6 khối; nếu không, vật phẩm rơi trong vòng 6 khối được chuyển vào rương Ender của bạn. Ngoài ra, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.rift.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị dịch chuyển ra xa bạn 4 khối."
-
-[adapt.mutated.override.rift.golemancy]
-graft = "Khi bạn dịch chuyển bằng Ngọc Ender, chớp dịch chuyển hoặc quả điệp khúc, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, vật phẩm rơi trong vòng 6 khối được chuyển vào rương Ender của bạn."
-convergence = "Khi bạn dịch chuyển bằng Ngọc Ender, chớp dịch chuyển hoặc quả điệp khúc, nếu một golem của bạn đang làm việc trong vòng 16 khối: mục tiêu bị dịch chuyển ra xa bạn 4 khối nếu có sinh vật thù địch trong vòng 6 khối; nếu không, vật phẩm rơi trong vòng 6 khối được chuyển vào rương Ender của bạn. Ngoài ra, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.rift.chronos.convergence]
-name = "Gọi Lại Cú Dịch Chuyển"
-description = "Trong vòng 3 đến 5 giây sau một viên ngọc, quả chorus hoặc cú dịch chuyển, hãy cúi người và đổi tay với một chiếc đồng hồ để quay về chỗ bạn rời đi, với ít nhất lượng máu bạn có ở đó. Không bao giờ vào nơi bạn không được phép vào."
-lore1 = "Thời Gian Quay Lại"
-
-[adapt.mutated.signature.rift.stealth.convergence]
-name = "Bước Hư Không"
-description = "Ngay sau một lần dịch chuyển, nhấp chuột phải tay không vào sinh vật không nhìn thấy bạn để bước bóng tối ra sau nó mà không cần Viên Khói, theo tầm và hồi chiêu của bước bóng tối của bạn. Khi không có mob nào săn bạn, các lần dịch chuyển của Bước Pha không để lại hạt hay âm thanh."
-lore1 = "Thời gian sau dịch chuyển"
-
-[adapt.mutated.signature.rift.herbalism.convergence]
+[adapt.mutated.signature.rift.herbalism.first]
 name = "Vườn Điệp Khúc"
 description = "Mỗi cây trồng chín bạn thu hoạch làm hoa điệp khúc gần đó lớn thêm một bước, được tính là tăng trưởng cưỡng ép. Quả điệp khúc đưa bạn tới chỗ bạn nhìn thay vì một chỗ ngẫu nhiên."
 lore1 = "Tầm điệp khúc"
 lore2 = "Hoa mỗi lần thu hoạch"
 
-[adapt.mutated.signature.rift.discovery.convergence]
+[adapt.mutated.signature.rift.discovery.first]
 name = "Đá Dẫn Đường"
 description = "Biến một công trình trong atlas thành đá dẫn đường: một neo khe nứt không có khối, được tính vào giới hạn neo và bạn đi tới từ menu neo như mọi neo khác, tốn ngọc ender và thời gian niệm."
 lore1 = "Đá dẫn đường"
 
-[adapt.mutated.signature.chronos.swords.convergence]
+[adapt.mutated.signature.chronos.swords.first]
 name = "Đòn Vọng"
 description = "Cứ mỗi đòn kiếm thứ ba sẽ đánh lại sau 1 giây dưới dạng một bóng ảnh, không thể chí mạng và không kích hoạt hiệu ứng khác."
 lore1 = "Sát Thương Của Đòn Vọng"
 lore2 = "Số Đòn Kiếm Mỗi Lần Vọng"
 
-[adapt.mutated.override.chronos.axes]
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu bạn đã chặt gỗ hoặc đánh bằng rìu trong 4 giây qua: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, giáp của mục tiêu bị giảm 15% trong 6 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây tiếp theo bạn đốn sẽ rơi ra khúc gỗ đã bóc vỏ hoặc ván gỗ và tự trồng lại. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.chronos.unarmed]
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu bạn đã đánh trúng bằng tay không trong 4 giây qua: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, mục tiêu bị đẩy lùi và suy yếu trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cúi người đứng yên 3 giây trong vòng 30 giây giúp bạn nhận tim hấp thụ. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.chronos.ranged.convergence]
-name = "Phát Bắn Lặp Lại"
-description = "Một phát cung kéo căng hết cỡ sẽ được bắn lại sau 1,5 giây từ chỗ nó rời đi, theo cùng đường bay, không tốn mũi tên. Phát lặp lại không kích hoạt hiệu ứng Tầm Xa."
-lore1 = "Sát Thương Phát Lặp Lại"
-
-[adapt.mutated.override.chronos.blocking]
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu bạn đã dùng khiên đỡ một đòn trong 4 giây qua: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, mục tiêu bị loạng choạng và không thể đỡ đòn trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, đòn tiếp theo bạn nhận trong vòng 10 giây bị giảm một nửa. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.chronos.stealth]
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu bạn đang cúi người và không sinh vật nào nhắm vào bạn: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, các sinh vật trong vòng 8 khối mất dấu bạn trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, tiếng bước chân và tiếng khối của bạn im bặt và sinh vật phớt lờ bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.chronos.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bị làm chậm trong 2 giây."
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu máu của bạn dưới một nửa: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, mục tiêu bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, động vật và sinh vật trong vòng 16 khối phát sáng với bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.chronos.tragoul]
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu bạn còn 3 tim trở xuống: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, bạn hút 1 tim từ mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, 1 điểm đói chuyển thành nửa tim. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.chronos.agility]
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu bạn đã kết thúc một lần chạy nước rút từ 3 giây trở lên trong 4 giây qua: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, bạn lướt 3 khối theo hướng nhìn nếu có sinh vật thù địch trong vòng 6 khối; nếu không, bạn được Tốc Độ II trong 4 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.chronos.kinetics]
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu bạn đang ở trên không: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, mục tiêu bị hất tung lên trên nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cú nhảy tiếp theo của bạn trong vòng 5 giây cao 3 khối. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.chronos.rift.convergence]
+[adapt.mutated.signature.chronos.rift.first]
 name = "Gọi Lại Cú Dịch Chuyển"
 description = "Trong vòng 3 đến 5 giây sau một viên ngọc, quả chorus hoặc cú dịch chuyển, hãy cúi người và đổi tay với một chiếc đồng hồ để quay về chỗ bạn rời đi, với ít nhất lượng máu bạn có ở đó. Không bao giờ vào nơi bạn không được phép vào."
 lore1 = "Thời Gian Quay Lại"
 
-[adapt.mutated.override.chronos.pickaxe]
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu bạn đã đào một khối trong 4 giây qua: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, mục tiêu bị choáng bởi một đợt đá vụn trong 1 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, quặng trong vòng 6 khối phát sáng với bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.chronos.excavation]
-graft = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu bạn đã đào một khối mềm trong 4 giây qua: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.chronos.herbalism.convergence]
+[adapt.mutated.signature.chronos.herbalism.first]
 name = "Xoay Mùa"
 description = "Mỗi ngày trong trò chơi một lần, hãy cúi người và đổi tay với một chiếc đồng hồ để mọi cây trồng quanh bạn lớn thêm một giai đoạn. Sự phát triển này được tính như bột xương."
 lore1 = "Bán Kính Cánh Đồng"
 
-[adapt.mutated.signature.chronos.architect.convergence]
+[adapt.mutated.signature.chronos.architect.first]
 name = "Hoàn Tác Xa"
 description = "Cúi người và đổi tay với một chiếc đồng hồ để hoàn tác lần tô phấn, đóng khuôn, mặt đũa hoặc thay thế mới nhất, xa gấp mười lần so với Bàn Tay Phá Hủy. Mỗi khối còn đứng sẽ trả lại những gì nó đã tốn. Trong 10 phút, phục hồi của Chúa Tể Thời Gian gần chỗ đó sẽ dựng lại công trình, tốn vật liệu một lần nữa."
 lore1 = "Tầm Hoàn Tác"
 
-[adapt.mutated.override.chronos.crafting]
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu bạn đã chế tạo thứ gì đó trong 10 giây qua: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, đòn đánh tiếp theo của bạn trong vòng 5 giây bỏ qua 20% giáp của mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, công cụ trên tay bạn nhận Hiệu Suất +1 trong 20 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.chronos.enchanting]
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu bạn mang từ 20 cấp XP vanilla trở lên: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, mục tiêu phát sáng, và sinh vật tự nhiên bị hạ trong vòng 5 giây rơi thêm một nửa lượng XP nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.chronos.brewing.convergence]
+[adapt.mutated.signature.chronos.brewing.first]
 name = "Thuốc Tạm Dừng"
 description = "Cúi người và đổi tay với một chiếc đồng hồ để tạm dừng các hiệu ứng thuốc có lợi. Chúng trở lại với thời gian còn lại khi bạn đổi tay lần nữa hoặc khi hết thời gian tạm dừng."
 lore1 = "Tạm Dừng Lâu Nhất"
 
-[adapt.mutated.override.chronos.discovery]
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu bạn đang ở một chunk chưa từng đặt chân đến: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, chỉ số của mục tiêu bị lộ và đòn tiếp theo của bạn lên nó gây thêm 20% nếu có sinh vật thù địch trong vòng 6 khối; nếu không, rương, lồng sinh vật hoặc công trình gần nhất trong vòng 24 khối được đánh dấu cho bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.chronos.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị làm chậm trong 2 giây."
-
-[adapt.mutated.signature.chronos.taming.convergence]
+[adapt.mutated.signature.chronos.taming.first]
 name = "Bạn Đồng Hành Tua Lại"
 description = "Thú cưng sắp chết sẽ tua lại 4 giây thay vào đó, trở về chỗ nó đứng với lượng máu nó có. Mỗi thú cưng chỉ tua lại tối đa một lần mỗi 5 đến 10 phút."
 lore1 = "Tua Lại"
 lore2 = "Chờ Mỗi Thú Cưng"
 
-[adapt.mutated.override.chronos.golemancy]
-graft = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây."
-
-[adapt.mutated.signature.chronos.golemancy.convergence]
+[adapt.mutated.signature.chronos.golemancy.first]
 name = "Ép Xung"
 description = "Cúi người và đổi tay với một chiếc đồng hồ gần các golem của bạn để chúng làm việc nhanh gấp ba, đổi lấy 60 giây thời gian lưu trong chai thời gian."
 lore1 = "Tốc Độ Golem"
 lore2 = "Thời Lượng"
 lore3 = "Thời Gian Trong Chai"
 
-[adapt.mutated.override.chronos.seaborne]
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu bạn đang ướt: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.chronos.nether]
-convergence = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, nếu bạn đang ở trong Nether hoặc đang cháy: mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Ngoài ra, mục tiêu bốc cháy trong 4 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, 3 khối tiếp theo bạn phá được nung chảy. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.pickaxe.unarmed]
-convergence = "Khi bạn khai thác một khối quặng, nếu bạn đã đánh trúng bằng tay không trong 4 giây qua: quặng trong vòng 6 khối phát sáng với bạn trong 5 giây. Ngoài ra, cúi người đứng yên 3 giây trong vòng 30 giây giúp bạn nhận tim hấp thụ. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.pickaxe.ranged]
-convergence = "Khi bạn khai thác một khối quặng, nếu bạn đã bắn một phát kéo căng hết cỡ trong 4 giây qua: quặng trong vòng 6 khối phát sáng với bạn trong 5 giây. Ngoài ra, vật phẩm rơi trong vòng 8 khối bay về phía bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.pickaxe.blocking]
-convergence = "Khi bạn khai thác một khối quặng, nếu bạn đã dùng khiên đỡ một đòn trong 4 giây qua: quặng trong vòng 6 khối phát sáng với bạn trong 5 giây. Ngoài ra, đòn tiếp theo bạn nhận trong vòng 10 giây bị giảm một nửa. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.pickaxe.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bị choáng bởi một đợt đá vụn trong 1 giây."
-
-[adapt.mutated.override.pickaxe.agility]
-convergence = "Khi bạn khai thác một khối quặng, nếu bạn đã kết thúc một lần chạy nước rút từ 3 giây trở lên trong 4 giây qua: quặng trong vòng 6 khối phát sáng với bạn trong 5 giây. Ngoài ra, bạn được Tốc Độ II trong 4 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.pickaxe.excavation]
-graft = "Khi bạn khai thác một khối quặng, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-
-[adapt.mutated.override.pickaxe.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị choáng bởi một đợt đá vụn trong 1 giây."
-
-[adapt.mutated.override.pickaxe.golemancy]
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, quặng trong vòng 6 khối phát sáng với bạn trong 5 giây."
-
-[adapt.mutated.signature.pickaxe.excavation.convergence]
-name = "Mặt Hỗn Hợp"
-description = "Sau khi Chấn Động Đất khoan hoặc Kiến Tạo Địa Hình đào, phần còn lại của mặt 3 x 3, cả đá lẫn đất mềm, vỡ bằng đúng công cụ trên thanh nóng của bạn; mỗi cấp vươn sâu thêm một mặt."
-lore1 = "Độ sâu mặt"
-lore2 = "Khối thêm mỗi nhát"
-
-[adapt.mutated.signature.pickaxe.architect.convergence]
+[adapt.mutated.signature.pickaxe.architect.first]
 name = "Thợ Đào Hầm"
 description = "Khi Chấn Động Đất khoan một đường hầm bằng phẳng, đá xung quanh trở thành khối ở tay phụ của bạn, trước là sàn, rồi tường, rồi trần, kèm một ngọn đuốc từ túi đồ mỗi 8 khối."
 lore1 = "Khối lót mỗi lần khoan"
 lore2 = "Khối giữa các ngọn đuốc"
 
-[adapt.mutated.override.excavation.ranged]
-convergence = "Khi bạn đào 8 khối mềm trong vòng 5 giây, nếu bạn đã bắn một phát kéo căng hết cỡ trong 4 giây qua: vùng 3 x 3 khối mềm quanh chỗ bạn đào cuối cùng vỡ ra và rơi vật phẩm. Ngoài ra, vật phẩm rơi trong vòng 8 khối bay về phía bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.excavation.blocking]
-convergence = "Khi bạn đào 8 khối mềm trong vòng 5 giây, nếu bạn đã dùng khiên đỡ một đòn trong 4 giây qua: vùng 3 x 3 khối mềm quanh chỗ bạn đào cuối cùng vỡ ra và rơi vật phẩm. Ngoài ra, đòn tiếp theo bạn nhận trong vòng 10 giây bị giảm một nửa. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.excavation.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, mặt đất dưới sinh vật thù địch khác gần nhất trong vòng 6 khối hóa bùn, làm nó chậm lại trong 3 giây."
-
-[adapt.mutated.override.excavation.agility]
-echo = "Khi bạn chạy nước rút và nhảy, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-convergence = "Khi bạn đào 8 khối mềm trong vòng 5 giây, nếu bạn đã kết thúc một lần chạy nước rút từ 3 giây trở lên trong 4 giây qua: vùng 3 x 3 khối mềm quanh chỗ bạn đào cuối cùng vỡ ra và rơi vật phẩm. Ngoài ra, bạn được Tốc Độ II trong 4 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.excavation.kinetics]
-echo = "Khi bạn tiếp đất sau cú rơi từ 4 khối trở lên, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-convergence = "Khi bạn đào 8 khối mềm trong vòng 5 giây, nếu bạn đã tiếp đất sau một cú nhảy hoặc rơi trong 4 giây qua: vùng 3 x 3 khối mềm quanh chỗ bạn đào cuối cùng vỡ ra và rơi vật phẩm. Ngoài ra, cú nhảy tiếp theo của bạn trong vòng 5 giây cao 3 khối. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.excavation.rift]
-echo = "Khi bạn dịch chuyển bằng Ngọc Ender, chớp dịch chuyển hoặc quả điệp khúc, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-
-[adapt.mutated.override.excavation.chronos]
-echo = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-
-[adapt.mutated.override.excavation.pickaxe]
-echo = "Khi bạn khai thác một khối quặng, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-
-[adapt.mutated.override.excavation.herbalism]
-echo = "Khi bạn thu hoạch một cây trồng đã chín, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-
-[adapt.mutated.override.excavation.architect]
-echo = "Khi bạn đặt 8 khối trong vòng 5 giây, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-
-[adapt.mutated.override.excavation.crafting]
-echo = "Khi bạn chế tạo một công cụ, vũ khí hoặc món giáp, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-
-[adapt.mutated.override.excavation.enchanting]
-echo = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-
-[adapt.mutated.override.excavation.brewing]
-echo = "Khi bạn uống hoặc ném một lọ thuốc, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-
-[adapt.mutated.override.excavation.discovery]
-echo = "Khi bạn khám phá điều gì đó mới, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-
-[adapt.mutated.override.excavation.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây."
-
-[adapt.mutated.override.excavation.golemancy]
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-
-[adapt.mutated.override.excavation.seaborne]
-echo = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-
-[adapt.mutated.override.excavation.nether]
-echo = "Khi bạn chịu sát thương lửa, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-
-[adapt.mutated.signature.excavation.pickaxe.convergence]
+[adapt.mutated.signature.excavation.pickaxe.first]
 name = "Mặt Hỗn Hợp"
 description = "Sau khi Chấn Động Đất khoan hoặc Kiến Tạo Địa Hình đào, phần còn lại của mặt 3 x 3, cả đá lẫn đất mềm, vỡ bằng đúng công cụ trên thanh nóng của bạn; mỗi cấp vươn sâu thêm một mặt."
 lore1 = "Độ sâu mặt"
 lore2 = "Khối thêm mỗi nhát"
 
-[adapt.mutated.signature.excavation.architect.convergence]
+[adapt.mutated.signature.excavation.architect.first]
 name = "Đổ Móng"
 description = "Nhấp chuột trái với Cọc San Nền để đào đường thẳng hoặc vòng tròn của đường phấn và lấp đầy bằng khối ở tay phụ làm móng, sâu thêm một khối mỗi cấp."
 lore1 = "Độ sâu móng"
 lore2 = "Khối mỗi lần đổ"
 
-[adapt.mutated.override.herbalism.swords]
-graft = "Khi bạn thu hoạch một cây trồng đã chín, cỏ, lá và cây trồng đã chín trong vòng cung 3 khối bị cắt và thu gom."
-convergence = "Khi bạn thu hoạch một cây trồng đã chín, nếu bạn đã đánh trúng kẻ địch bằng kiếm trong 4 giây qua: cây trồng và cây non trong vòng 4 khối lớn thêm một giai đoạn. Ngoài ra, cỏ, lá và cây trồng đã chín trong vòng cung 3 khối bị cắt và thu gom. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.herbalism.unarmed]
-barter = "{gesture} để tiêu hao 1 điểm đói: cây trồng và cây non trong vòng 4 khối lớn thêm một giai đoạn."
-
-[adapt.mutated.override.herbalism.ranged]
-convergence = "Khi bạn thu hoạch một cây trồng đã chín, nếu bạn đã bắn một phát kéo căng hết cỡ trong 4 giây qua: cây trồng và cây non trong vòng 4 khối lớn thêm một giai đoạn. Ngoài ra, vật phẩm rơi trong vòng 8 khối bay về phía bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.herbalism.blocking]
-convergence = "Khi bạn thu hoạch một cây trồng đã chín, nếu bạn đã dùng khiên đỡ một đòn trong 4 giây qua: cây trồng và cây non trong vòng 4 khối lớn thêm một giai đoạn. Ngoài ra, đòn tiếp theo bạn nhận trong vòng 10 giây bị giảm một nửa. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.herbalism.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bị dây leo trói chân trong 2 giây."
-barter = "{gesture} để tiêu hao 2 điểm đói: cây trồng và cây non trong vòng 4 khối lớn thêm một giai đoạn."
-
-[adapt.mutated.override.herbalism.excavation]
-graft = "Khi bạn thu hoạch một cây trồng đã chín, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-convergence = "Khi bạn thu hoạch một cây trồng đã chín, nếu bạn đã đào một khối mềm trong 4 giây qua: cây trồng và cây non trong vòng 4 khối lớn thêm một giai đoạn. Ngoài ra, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.herbalism.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị dây leo trói chân trong 2 giây."
-
-[adapt.mutated.override.herbalism.golemancy]
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, cây trồng và cây non trong vòng 4 khối lớn thêm một giai đoạn."
-
-[adapt.mutated.signature.herbalism.chronos.convergence]
-name = "Xoay Mùa"
-description = "Mỗi ngày trong trò chơi một lần, hãy cúi người và đổi tay với một chiếc đồng hồ để mọi cây trồng quanh bạn lớn thêm một giai đoạn. Sự phát triển này được tính như bột xương."
-lore1 = "Bán Kính Cánh Đồng"
-
-[adapt.mutated.signature.herbalism.axes.convergence]
-name = "Người Giữ Rừng"
-description = "Mỗi cây tự nhiên bị Đốn Hạ Rừng đốn sẽ được trồng lại bằng một cây non bạn mang theo, và các cây non xung quanh lớn thêm một giai đoạn."
-lore1 = "Cây non lớn thêm mỗi cây"
-lore2 = "Bán kính tìm cây non"
-
-[adapt.mutated.signature.herbalism.taming.convergence]
+[adapt.mutated.signature.herbalism.taming.first]
 name = "Cánh đồng của người chăn cừu"
 description = "Thu hoạch một cây trồng tự lớn sẽ cho thú cưng và những con vật bạn từng cho ăn trong phạm vi của Sinh Trưởng Hoang Dã ăn, mỗi con một món từ chính nông sản của bạn: chúng hồi máu và gặm cỏ tại chỗ mà không giẫm nát ruộng, và không bao giờ sinh sản vì việc này."
 lore1 = "Số con được cho ăn mỗi lần thu hoạch"
 lore2 = "Hồi máu mỗi lần cho ăn"
 lore3 = "Thời gian gặm cỏ"
 
-[adapt.mutated.signature.herbalism.seaborne.convergence]
-name = "Vườn Tảo Bẹ"
-description = "Khi bạn bơi, tảo bẹ, dưa chuột biển và quạt san hô quanh bạn mọc lên như cây trồng với Sinh Trưởng Hoang Dã, và các Đền thủy triều của bạn ở gần cũng được tính là ruộng. Dùng cuốc lên tảo bẹ hay dưa chuột biển sẽ thu hoạch đáy biển xung quanh, chừa lại mỗi gốc để mọc lại."
-lore1 = "Bán kính sinh trưởng"
-lore2 = "Điểm thử mỗi giây"
-lore3 = "Bán kính thu hoạch"
-
-[adapt.mutated.signature.herbalism.rift.convergence]
+[adapt.mutated.signature.herbalism.rift.first]
 name = "Thu Hoạch Khe Nứt"
 description = "Nông sản của mỗi lần quét Trăng Mùa Gặt đi vào các thùng chứa cạnh neo khe nứt bạn đã chọn, không có neo thì vào rương ender; hạt giống ở lại với bạn. Lén lút và nhấp chuột phải bằng cuốc vào một neo của bạn để chọn nó."
 lore1 = "Chồng mỗi lần quét"
 
-[adapt.mutated.override.architect.unarmed]
-convergence = "Khi bạn đặt 8 khối trong vòng 5 giây, nếu bạn đã đánh trúng bằng tay không trong 4 giây qua: trong 5 giây tầm đặt khối của bạn xa thêm 3 khối và khối bạn đặt bám theo đường dẫn phấn. Ngoài ra, cúi người đứng yên 3 giây trong vòng 30 giây giúp bạn nhận tim hấp thụ. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.architect.ranged]
-convergence = "Khi bạn đặt 8 khối trong vòng 5 giây, nếu bạn đã bắn một phát kéo căng hết cỡ trong 4 giây qua: trong 5 giây tầm đặt khối của bạn xa thêm 3 khối và khối bạn đặt bám theo đường dẫn phấn. Ngoài ra, vật phẩm rơi trong vòng 8 khối bay về phía bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.architect.blocking]
-convergence = "Khi bạn đặt 8 khối trong vòng 5 giây, nếu bạn đã dùng khiên đỡ một đòn trong 4 giây qua: trong 5 giây tầm đặt khối của bạn xa thêm 3 khối và khối bạn đặt bám theo đường dẫn phấn. Ngoài ra, đòn tiếp theo bạn nhận trong vòng 10 giây bị giảm một nửa. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.architect.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, một bức tường tạm cao 2 khối dựng lên giữa bạn và sinh vật thù địch khác gần nhất trong vòng 6 khối."
-
-[adapt.mutated.override.architect.excavation]
-graft = "Khi bạn đặt 8 khối trong vòng 5 giây, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-
-[adapt.mutated.override.architect.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, một bức tường tạm cao 2 khối dựng lên giữa bạn và mục tiêu."
-
-[adapt.mutated.override.architect.golemancy]
-graft = "Khi bạn đặt 8 khối trong vòng 5 giây, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, trong 5 giây tầm đặt khối của bạn xa thêm 3 khối và khối bạn đặt bám theo đường dẫn phấn."
-
-[adapt.mutated.signature.architect.axes.convergence]
-name = "Khung Gỗ"
-description = "Khúc gỗ bị Đốn Hạ Rừng đốn rơi ra đã bóc vỏ; từ cấp 2, lựa chọn gỗ đã đốn của bạn cưa chúng thành 4 tấm ván mỗi khúc."
-lore1 = "Khúc gỗ gia công mỗi cây"
-lore2 = "Ván mỗi khúc gỗ"
-
-[adapt.mutated.signature.architect.pickaxe.convergence]
-name = "Thợ Đào Hầm"
-description = "Khi Chấn Động Đất khoan một đường hầm bằng phẳng, đá xung quanh trở thành khối ở tay phụ của bạn, trước là sàn, rồi tường, rồi trần, kèm một ngọn đuốc từ túi đồ mỗi 8 khối."
-lore1 = "Khối lót mỗi lần khoan"
-lore2 = "Khối giữa các ngọn đuốc"
-
-[adapt.mutated.signature.architect.excavation.convergence]
-name = "Đổ Móng"
-description = "Nhấp chuột trái với Cọc San Nền để đào đường thẳng hoặc vòng tròn của đường phấn và lấp đầy bằng khối ở tay phụ làm móng, sâu thêm một khối mỗi cấp."
-lore1 = "Độ sâu móng"
-lore2 = "Khối mỗi lần đổ"
-
-[adapt.mutated.signature.architect.crafting.convergence]
+[adapt.mutated.signature.architect.crafting.first]
 name = "Cắt Tại Chỗ"
 description = "Khi một lần lấp phấn hoặc công trình theo khuôn thiếu cầu thang, phiến, tường hay hình dạng khác, sẽ cắt thêm từ các khối gốc bạn mang theo với sản lượng của máy cắt đá hoặc bàn chế tạo."
 lore1 = "Mảnh cắt mỗi công trình"
 lore2 = "Khối gốc từ hộp chứa mang theo"
 
-[adapt.mutated.signature.architect.golemancy.convergence]
-name = "Golem Thợ Xây"
-description = "Xem trước một dấu khuôn, rồi cầm khuôn nhấp phải vào một golem của bạn: nó xây dấu đó từ nút Gửi Đồ gần nhất của bạn khi bạn còn trong phạm vi 32 khối."
-lore1 = "Khối mỗi lệnh"
-lore2 = "Khối mỗi giây"
-
-[adapt.mutated.signature.architect.chronos.convergence]
-name = "Hoàn Tác Xa"
-description = "Cúi người và đổi tay với một chiếc đồng hồ để hoàn tác lần tô phấn, đóng khuôn, mặt đũa hoặc thay thế mới nhất, xa gấp mười lần so với Bàn Tay Phá Hủy. Mỗi khối còn đứng sẽ trả lại những gì nó đã tốn. Trong 10 phút, phục hồi của Chúa Tể Thời Gian gần chỗ đó sẽ dựng lại công trình, tốn vật liệu một lần nữa."
-lore1 = "Tầm Hoàn Tác"
-
-[adapt.mutated.override.crafting.swords]
-barter = "{gesture} để tiêu hao 5 độ bền của kiếm: mỗi món giáp bạn mặc được sửa 6 độ bền."
-
-[adapt.mutated.override.crafting.axes]
-barter = "{gesture} để tiêu hao 5 độ bền của rìu: mỗi món giáp bạn mặc được sửa 6 độ bền."
-
-[adapt.mutated.override.crafting.ranged]
-convergence = "Khi bạn chế tạo một công cụ, vũ khí hoặc món giáp, nếu bạn đã bắn một phát kéo căng hết cỡ trong 4 giây qua: công cụ trên tay bạn nhận Hiệu Suất +1 trong 20 giây. Ngoài ra, vật phẩm rơi trong vòng 8 khối bay về phía bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.crafting.blocking]
-convergence = "Khi bạn chế tạo một công cụ, vũ khí hoặc món giáp, nếu bạn đã dùng khiên đỡ một đòn trong 4 giây qua: công cụ trên tay bạn nhận Hiệu Suất +1 trong 20 giây. Ngoài ra, đòn tiếp theo bạn nhận trong vòng 10 giây bị giảm một nửa. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.crafting.agility]
-convergence = "Khi bạn chế tạo một công cụ, vũ khí hoặc món giáp, nếu bạn đã kết thúc một lần chạy nước rút từ 3 giây trở lên trong 4 giây qua: công cụ trên tay bạn nhận Hiệu Suất +1 trong 20 giây. Ngoài ra, bạn được Tốc Độ II trong 4 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.crafting.kinetics]
-convergence = "Khi bạn chế tạo một công cụ, vũ khí hoặc món giáp, nếu bạn đã tiếp đất sau một cú nhảy hoặc rơi trong 4 giây qua: công cụ trên tay bạn nhận Hiệu Suất +1 trong 20 giây. Ngoài ra, cú nhảy tiếp theo của bạn trong vòng 5 giây cao 3 khối. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.crafting.pickaxe]
-barter = "{gesture} để tiêu hao 5 độ bền của cuốc chim: mỗi món giáp bạn mặc được sửa 6 độ bền."
-
-[adapt.mutated.override.crafting.excavation]
-graft = "Khi bạn chế tạo một công cụ, vũ khí hoặc món giáp, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-convergence = "Khi bạn chế tạo một công cụ, vũ khí hoặc món giáp, nếu bạn đã đào một khối mềm trong 4 giây qua: công cụ trên tay bạn nhận Hiệu Suất +1 trong 20 giây. Ngoài ra, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.crafting.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, đòn đánh tiếp theo của bạn trong vòng 5 giây bỏ qua 20% giáp của mục tiêu."
-
-[adapt.mutated.override.crafting.golemancy]
-graft = "Khi bạn chế tạo một công cụ, vũ khí hoặc món giáp, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, công cụ trên tay bạn nhận Hiệu Suất +1 trong 20 giây."
-convergence = "Khi bạn chế tạo một công cụ, vũ khí hoặc món giáp, nếu một golem của bạn đang làm việc trong vòng 16 khối: công cụ trên tay bạn nhận Hiệu Suất +1 trong 20 giây. Ngoài ra, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.crafting.architect.convergence]
+[adapt.mutated.signature.crafting.architect.first]
 name = "Thùng Lắp Sẵn"
 description = "Một Khuôn thợ nề và một rương chế thành thùng chứa mọi khối mà bản sao cần. Nhấp phải vào một chỗ để xem công trình, nhấp trái để xoay, rồi nhấp phải lần nữa để mở nó ra tại đó."
 lore1 = "Khối mỗi thùng"
 lore2 = "Khối mở ra mỗi tick"
 
-[adapt.mutated.signature.crafting.enchanting.convergence]
+[adapt.mutated.signature.enchanting.crafting.first]
 name = "Rèn Lại Bằng Rune"
 description = "Cầm sách rune ở tay chính và trang bị kiệt tác ở tay phụ, nhấp chuột phải để ép phần thưởng kiệt tác vào sách; nhấp chuột phải với sách đầy và trang bị chưa có phần thưởng để đặt nó vào đó. Mỗi vật phẩm một phần thưởng."
 lore1 = "Phần thưởng giữ lại"
 lore2 = "Lưỡi từ cấp"
 
-[adapt.mutated.override.enchanting.swords]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu bạn đã đánh trúng kẻ địch bằng kiếm trong 4 giây qua: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, cỏ, lá và cây trồng trong vòng cung 3 khối bị cắt và thu gom. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.axes]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu bạn đã chặt gỗ hoặc đánh bằng rìu trong 4 giây qua: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, cây tiếp theo bạn đốn sẽ rơi ra khúc gỗ đã bóc vỏ hoặc ván gỗ và tự trồng lại. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.unarmed]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu tay bạn trống và bạn đang giao chiến: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, cúi người đứng yên 3 giây trong vòng 30 giây giúp bạn nhận tim hấp thụ. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.ranged]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu bạn đang kéo căng dây cung: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, vật phẩm rơi trong vòng 8 khối bay về phía bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.blocking]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu khiên của bạn đang giơ lên: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, đòn tiếp theo bạn nhận trong vòng 10 giây bị giảm một nửa. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.stealth]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu bạn đang cúi người và không sinh vật nào nhắm vào bạn: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, tiếng bước chân và tiếng khối của bạn im bặt và sinh vật phớt lờ bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối phát sáng, và sinh vật tự nhiên bị hạ trong vòng 5 giây rơi thêm một nửa lượng XP."
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu máu của bạn dưới một nửa: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, động vật và sinh vật trong vòng 16 khối phát sáng với bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.tragoul]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu bạn còn 3 tim trở xuống: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, 1 điểm đói chuyển thành nửa tim. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.agility]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu bạn đã chạy nước rút liên tục 3 giây: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, bạn được Tốc Độ II trong 4 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.kinetics]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu bạn đang ở trên không: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, cú nhảy tiếp theo của bạn trong vòng 5 giây cao 3 khối. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.rift]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu bạn đã dịch chuyển trong 5 giây qua: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, vật phẩm rơi trong vòng 6 khối được chuyển vào rương Ender của bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.chronos]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu có đồng hồ ở tay phụ của bạn: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.pickaxe]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu bạn đã đào một khối trong 4 giây qua: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, quặng trong vòng 6 khối phát sáng với bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.excavation]
-graft = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu bạn đã đào một khối mềm trong 4 giây qua: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.herbalism]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu bạn đứng giữa cây trồng, cỏ hoặc hoa: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, cây trồng và cây non trong vòng 4 khối lớn thêm một giai đoạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.architect]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu bạn đã đặt một khối trong 4 giây qua: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, trong 5 giây tầm đặt khối của bạn xa thêm 3 khối và khối bạn đặt bám theo đường dẫn phấn. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.enchanting.crafting.convergence]
-name = "Rèn Lại Bằng Rune"
-description = "Cầm sách rune ở tay chính và trang bị kiệt tác ở tay phụ, nhấp chuột phải để ép phần thưởng kiệt tác vào sách; nhấp chuột phải với sách đầy và trang bị chưa có phần thưởng để đặt nó vào đó. Mỗi vật phẩm một phần thưởng."
-lore1 = "Phần thưởng giữ lại"
-lore2 = "Lưỡi từ cấp"
-
-[adapt.mutated.override.enchanting.brewing]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu một lọ thuốc bạn đã uống đang có hiệu lực: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ tác dụng lên bạn với nửa thời lượng, tốn một phần tư lọ. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.enchanting.discovery.convergence]
-name = "Người Giữ Tri Thức"
-description = "Lần đầu chiến lợi phẩm của một rương công trình được tạo lúc bạn mở nó, các phù phép trên một cuốn sách phù phép từ chiến lợi phẩm đó mỗi cái tăng một cấp, không bao giờ vượt mức tối đa vanilla."
-lore1 = "Phù phép được nâng"
-
-[adapt.mutated.override.enchanting.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu phát sáng, và sinh vật tự nhiên bị hạ trong vòng 5 giây rơi thêm một nửa lượng XP."
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu một thú cưng của bạn đang chiến đấu: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, thú cưng trong vòng 8 khối hồi 1 tim và theo kịp bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.golemancy]
-graft = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp."
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu một golem của bạn đang làm việc trong vòng 16 khối: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.seaborne]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu bạn đang ướt: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.enchanting.nether]
-convergence = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, nếu bạn đang ở trong Nether hoặc đang cháy: lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Ngoài ra, 3 khối tiếp theo bạn phá được nung chảy. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.brewing.unarmed]
-convergence = "Khi bạn uống hoặc ném một lọ thuốc, nếu bạn đã đánh trúng bằng tay không trong 4 giây qua: lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ tác dụng lên bạn với nửa thời lượng, tốn một phần tư lọ. Ngoài ra, cúi người đứng yên 3 giây trong vòng 30 giây giúp bạn nhận tim hấp thụ. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.brewing.ranged]
-convergence = "Khi bạn uống hoặc ném một lọ thuốc, nếu bạn đã bắn một phát kéo căng hết cỡ trong 4 giây qua: lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ tác dụng lên bạn với nửa thời lượng, tốn một phần tư lọ. Ngoài ra, vật phẩm rơi trong vòng 8 khối bay về phía bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.brewing.blocking]
-echo = "Khi bạn dùng khiên đỡ một đòn, lọ thuốc đầu tiên trên thanh công cụ văng lên mục tiêu, tốn một phần tư lọ."
-convergence = "Khi bạn uống hoặc ném một lọ thuốc, nếu bạn đã dùng khiên đỡ một đòn trong 4 giây qua: lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ tác dụng lên bạn với nửa thời lượng, tốn một phần tư lọ. Ngoài ra, đòn tiếp theo bạn nhận trong vòng 10 giây bị giảm một nửa. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.brewing.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ văng lên sinh vật thù địch khác gần nhất trong vòng 6 khối, tốn một phần tư lọ."
-
-[adapt.mutated.signature.brewing.chronos.convergence]
-name = "Thuốc Tạm Dừng"
-description = "Cúi người và đổi tay với một chiếc đồng hồ để tạm dừng các hiệu ứng thuốc có lợi. Chúng trở lại với thời gian còn lại khi bạn đổi tay lần nữa hoặc khi hết thời gian tạm dừng."
-lore1 = "Tạm Dừng Lâu Nhất"
-
-[adapt.mutated.override.brewing.excavation]
-graft = "Khi bạn uống hoặc ném một lọ thuốc, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-convergence = "Khi bạn uống hoặc ném một lọ thuốc, nếu bạn đã đào một khối mềm trong 4 giây qua: lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ tác dụng lên bạn với nửa thời lượng, tốn một phần tư lọ. Ngoài ra, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.brewing.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ văng lên mục tiêu, tốn một phần tư lọ."
-
-[adapt.mutated.override.brewing.golemancy]
-graft = "Khi bạn uống hoặc ném một lọ thuốc, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ tác dụng lên bạn với nửa thời lượng, tốn một phần tư lọ."
-convergence = "Khi bạn uống hoặc ném một lọ thuốc, nếu một golem của bạn đang làm việc trong vòng 16 khối: lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ tác dụng lên bạn với nửa thời lượng, tốn một phần tư lọ. Ngoài ra, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.brewing.nether.convergence]
+[adapt.mutated.signature.brewing.nether.first]
 name = "Lò Chưng Lửa Linh Hồn"
 description = "Giá pha thuốc của bạn đặt trên lửa linh hồn hoặc dung nham pha Sức Mạnh, Kháng Lửa, Tốc Độ và Hồi Phục cao hơn một cấp, tối đa III, với hai phần ba thời lượng."
 lore1 = "Thuốc được tăng mỗi mẻ"
 lore2 = "Thời lượng giữ lại"
 
-[adapt.mutated.override.discovery.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, chỉ số của sinh vật thù địch khác gần nhất trong vòng 6 khối bị lộ, và đòn tiếp theo của bạn lên nó gây thêm 20%."
-
-[adapt.mutated.override.discovery.excavation]
-graft = "Khi bạn khám phá điều gì đó mới, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-convergence = "Khi bạn khám phá điều gì đó mới, nếu bạn đã đào một khối mềm trong 4 giây qua: rương, lồng sinh vật hoặc công trình gần nhất trong vòng 24 khối được đánh dấu cho bạn. Ngoài ra, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.discovery.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, chỉ số của mục tiêu bị lộ và đòn tiếp theo của bạn lên nó gây thêm 20%."
-
-[adapt.mutated.override.discovery.golemancy]
-graft = "Khi bạn khám phá điều gì đó mới, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, rương, lồng sinh vật hoặc công trình gần nhất trong vòng 24 khối được đánh dấu cho bạn."
-convergence = "Khi bạn khám phá điều gì đó mới, nếu một golem của bạn đang làm việc trong vòng 16 khối: rương, lồng sinh vật hoặc công trình gần nhất trong vòng 24 khối được đánh dấu cho bạn. Ngoài ra, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.discovery.enchanting.convergence]
+[adapt.mutated.signature.discovery.enchanting.first]
 name = "Người Giữ Tri Thức"
 description = "Lần đầu chiến lợi phẩm của một rương công trình được tạo lúc bạn mở nó, các phù phép trên một cuốn sách phù phép từ chiến lợi phẩm đó mỗi cái tăng một cấp, không bao giờ vượt mức tối đa vanilla."
 lore1 = "Phù phép được nâng"
 
-[adapt.mutated.signature.discovery.rift.convergence]
-name = "Đá Dẫn Đường"
-description = "Biến một công trình trong atlas thành đá dẫn đường: một neo khe nứt không có khối, được tính vào giới hạn neo và bạn đi tới từ menu neo như mọi neo khác, tốn ngọc ender và thời gian niệm."
-lore1 = "Đá dẫn đường"
-
-[adapt.mutated.override.taming.swords]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu chảy máu trong 4 giây."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn đã đánh trúng kẻ địch bằng kiếm trong 4 giây qua: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, mục tiêu chảy máu trong 4 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.axes]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, giáp của mục tiêu bị giảm 15% trong 6 giây."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn đã chặt gỗ hoặc đánh bằng rìu trong 4 giây qua: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, giáp của mục tiêu bị giảm 15% trong 6 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.unarmed]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị đẩy lùi và suy yếu trong 3 giây."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu tay bạn trống và bạn đang giao chiến: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, mục tiêu bị đẩy lùi và suy yếu trong 3 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.ranged]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, một mũi tên quang phổ bắn vào mục tiêu."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn đang kéo căng dây cung: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, một mũi tên quang phổ bắn vào mục tiêu. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.blocking]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị loạng choạng và không thể đỡ đòn trong 2 giây."
-
-[adapt.mutated.override.taming.stealth]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, các sinh vật trong vòng 8 khối mất dấu bạn trong 3 giây."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn đang cúi người và không sinh vật nào nhắm vào bạn: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, các sinh vật trong vòng 8 khối mất dấu bạn trong 3 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.hunter]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây."
-echo = "Khi bạn hạ một sinh vật tự nhiên, thú cưng gần nhất của bạn lao vào sinh vật thù địch khác gần nhất trong vòng 6 khối."
-
-[adapt.mutated.override.taming.tragoul]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, bạn hút 1 tim từ mục tiêu."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn còn 3 tim trở xuống: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, bạn hút 1 tim từ mục tiêu. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.agility]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, bạn lướt 3 khối theo hướng nhìn."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn đã chạy nước rút liên tục 3 giây: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, bạn lướt 3 khối theo hướng nhìn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.kinetics]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị hất tung lên trên."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn đang ở trên không: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, mục tiêu bị hất tung lên trên. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.rift]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị dịch chuyển ra xa bạn 4 khối."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn đã dịch chuyển trong 5 giây qua: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, mục tiêu bị dịch chuyển ra xa bạn 4 khối. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.chronos]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị làm chậm trong 2 giây."
-
-[adapt.mutated.signature.taming.chronos.convergence]
-name = "Bạn Đồng Hành Tua Lại"
-description = "Thú cưng sắp chết sẽ tua lại 4 giây thay vào đó, trở về chỗ nó đứng với lượng máu nó có. Mỗi thú cưng chỉ tua lại tối đa một lần mỗi 5 đến 10 phút."
-lore1 = "Tua Lại"
-lore2 = "Chờ Mỗi Thú Cưng"
-
-[adapt.mutated.override.taming.pickaxe]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị choáng bởi một đợt đá vụn trong 1 giây."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn đã đào một khối trong 4 giây qua: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, mục tiêu bị choáng bởi một đợt đá vụn trong 1 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.excavation]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn đã đào một khối mềm trong 4 giây qua: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.herbalism]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bị dây leo trói chân trong 2 giây."
-
-[adapt.mutated.override.taming.architect]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, một bức tường tạm cao 2 khối dựng lên giữa bạn và mục tiêu."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn đã đặt một khối trong 4 giây qua: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, một bức tường tạm cao 2 khối dựng lên giữa bạn và mục tiêu. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.crafting]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, đòn đánh tiếp theo của bạn trong vòng 5 giây bỏ qua 20% giáp của mục tiêu."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn đã chế tạo thứ gì đó trong 10 giây qua: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, đòn đánh tiếp theo của bạn trong vòng 5 giây bỏ qua 20% giáp của mục tiêu. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.enchanting]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu phát sáng, và sinh vật tự nhiên bị hạ trong vòng 5 giây rơi thêm một nửa lượng XP."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn mang từ 20 cấp XP vanilla trở lên: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, mục tiêu phát sáng, và sinh vật tự nhiên bị hạ trong vòng 5 giây rơi thêm một nửa lượng XP. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.brewing]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ văng lên mục tiêu, tốn một phần tư lọ."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu một lọ thuốc bạn đã uống đang có hiệu lực: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ văng lên mục tiêu, tốn một phần tư lọ. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.discovery]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, chỉ số của mục tiêu bị lộ và đòn tiếp theo của bạn lên nó gây thêm 20%."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn đang ở một chunk chưa từng đặt chân đến: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, chỉ số của mục tiêu bị lộ và đòn tiếp theo của bạn lên nó gây thêm 20%. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.golemancy]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, golem gần nhất của bạn quay sang tấn công mục tiêu."
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, thú cưng trong vòng 8 khối hồi 1 tim và theo kịp bạn trong 5 giây."
-
-[adapt.mutated.override.taming.seaborne]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, một luồng nước đẩy lùi mục tiêu và dập lửa."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn đang ướt: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, một luồng nước đẩy lùi mục tiêu và dập lửa. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.taming.nether]
-graft = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bốc cháy trong 4 giây."
-convergence = "Khi thú cưng của bạn đánh trúng một đòn, nếu bạn đang ở trong Nether hoặc đang cháy: thú cưng gần nhất của bạn lao vào mục tiêu. Ngoài ra, mục tiêu bốc cháy trong 4 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.taming.blocking.convergence]
-name = "Bầy của người mang khiên"
-description = "Thú cưng của bạn đứng sau khiên đang giơ hoặc bức tường khiên đã cắm của bạn không nhận sát thương từ đạn và hồi máu chậm."
-lore1 = "Độ sâu che chắn"
-lore2 = "Hồi máu thú cưng mỗi giây"
-
-[adapt.mutated.signature.taming.golemancy.convergence]
+[adapt.mutated.signature.taming.golemancy.first]
 name = "Bầy sắt"
 description = "Golem của bạn được tính là thú cưng: hiệu ứng tăng cường của Con Đầu Đàn đến được với chúng trong hào quang, chúng chia sẻ đòn bạn nhận với Khế Ước Máu, và Còi của chúa tể muông thú gửi chúng tới mục tiêu hoặc gọi chúng quay về."
 lore1 = "Sát thương và máu của golem"
 lore2 = "Đòn chia sẻ với golem"
 lore3 = "Tầm của còi"
 
-[adapt.mutated.signature.taming.herbalism.convergence]
-name = "Cánh đồng của người chăn cừu"
-description = "Thu hoạch một cây trồng tự lớn sẽ cho thú cưng và những con vật bạn từng cho ăn trong phạm vi của Sinh Trưởng Hoang Dã ăn, mỗi con một món từ chính nông sản của bạn: chúng hồi máu và gặm cỏ tại chỗ mà không giẫm nát ruộng, và không bao giờ sinh sản vì việc này."
-lore1 = "Số con được cho ăn mỗi lần thu hoạch"
-lore2 = "Hồi máu mỗi lần cho ăn"
-lore3 = "Thời gian gặm cỏ"
-
-[adapt.mutated.signature.taming.hunter.convergence]
-name = "Săn theo bầy"
-description = "Thú cưng của bạn tự lần theo vệt máu hoặc loài của La Bàn Thợ Săn, không bao giờ đi xa bạn quá 32 khối, và những cú cắn của chúng vào con mồi đó tích và dùng chuỗi cộng dồn Kẻ Săn Mồi Đỉnh Cao của bạn."
-lore1 = "Phạm vi săn"
-lore2 = "Thú cưng mỗi cuộc săn"
-lore3 = "Sát thương thú cưng mỗi tầng cộng dồn"
-
-[adapt.mutated.override.golemancy.swords]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, cỏ, lá và cây trồng trong vòng cung 3 khối bị cắt và thu gom."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn đã đánh trúng kẻ địch bằng kiếm trong 4 giây qua: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, cỏ, lá và cây trồng trong vòng cung 3 khối bị cắt và thu gom. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.axes]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, cây tiếp theo bạn đốn sẽ rơi ra khúc gỗ đã bóc vỏ hoặc ván gỗ và tự trồng lại."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn đã chặt gỗ hoặc đánh bằng rìu trong 4 giây qua: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, cây tiếp theo bạn đốn sẽ rơi ra khúc gỗ đã bóc vỏ hoặc ván gỗ và tự trồng lại. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.unarmed]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, cúi người đứng yên 3 giây trong vòng 30 giây giúp bạn nhận tim hấp thụ."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu tay bạn trống và bạn đang giao chiến: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, cúi người đứng yên 3 giây trong vòng 30 giây giúp bạn nhận tim hấp thụ. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.ranged]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, vật phẩm rơi trong vòng 8 khối bay về phía bạn."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn đang kéo căng dây cung: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, vật phẩm rơi trong vòng 8 khối bay về phía bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.blocking]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, đòn tiếp theo bạn nhận trong vòng 10 giây bị giảm một nửa."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu khiên của bạn đang giơ lên: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, đòn tiếp theo bạn nhận trong vòng 10 giây bị giảm một nửa. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.stealth]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, tiếng bước chân và tiếng khối của bạn im bặt và sinh vật phớt lờ bạn trong 5 giây."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn đang cúi người và không sinh vật nào nhắm vào bạn: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, tiếng bước chân và tiếng khối của bạn im bặt và sinh vật phớt lờ bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.hunter]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, động vật và sinh vật trong vòng 16 khối phát sáng với bạn trong 5 giây."
-echo = "Khi bạn hạ một sinh vật tự nhiên, golem gần nhất của bạn quay sang tấn công sinh vật thù địch khác gần nhất trong vòng 6 khối."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu máu của bạn dưới một nửa: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, động vật và sinh vật trong vòng 16 khối phát sáng với bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.tragoul]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, 1 điểm đói chuyển thành nửa tim."
-
-[adapt.mutated.override.golemancy.agility]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, bạn được Tốc Độ II trong 4 giây."
-echo = "Khi bạn chạy nước rút và nhảy, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn đã chạy nước rút liên tục 3 giây: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, bạn được Tốc Độ II trong 4 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.kinetics]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, cú nhảy tiếp theo của bạn trong vòng 5 giây cao 3 khối."
-echo = "Khi bạn tiếp đất sau cú rơi từ 4 khối trở lên, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn đang ở trên không: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, cú nhảy tiếp theo của bạn trong vòng 5 giây cao 3 khối. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.rift]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, vật phẩm rơi trong vòng 6 khối được chuyển vào rương Ender của bạn."
-echo = "Khi bạn dịch chuyển bằng Ngọc Ender, chớp dịch chuyển hoặc quả điệp khúc, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn đã dịch chuyển trong 5 giây qua: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, vật phẩm rơi trong vòng 6 khối được chuyển vào rương Ender của bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.chronos]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây."
-echo = "Khi bạn cúi người và đổi tay khi đang mang đồng hồ, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-
-[adapt.mutated.signature.golemancy.chronos.convergence]
-name = "Ép Xung"
-description = "Cúi người và đổi tay với một chiếc đồng hồ gần các golem của bạn để chúng làm việc nhanh gấp ba, đổi lấy 60 giây thời gian lưu trong chai thời gian."
-lore1 = "Tốc Độ Golem"
-lore2 = "Thời Lượng"
-lore3 = "Thời Gian Trong Chai"
-
-[adapt.mutated.override.golemancy.pickaxe]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, quặng trong vòng 6 khối phát sáng với bạn trong 5 giây."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn đã đào một khối trong 4 giây qua: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, quặng trong vòng 6 khối phát sáng với bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.excavation]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn đã đào một khối mềm trong 4 giây qua: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.herbalism]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, cây trồng và cây non trong vòng 4 khối lớn thêm một giai đoạn."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn đứng giữa cây trồng, cỏ hoặc hoa: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, cây trồng và cây non trong vòng 4 khối lớn thêm một giai đoạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.architect]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, trong 5 giây tầm đặt khối của bạn xa thêm 3 khối và khối bạn đặt bám theo đường dẫn phấn."
-echo = "Khi bạn đặt 8 khối trong vòng 5 giây, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-
-[adapt.mutated.override.golemancy.crafting]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, công cụ trên tay bạn nhận Hiệu Suất +1 trong 20 giây."
-echo = "Khi bạn chế tạo một công cụ, vũ khí hoặc món giáp, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn đã chế tạo thứ gì đó trong 10 giây qua: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, công cụ trên tay bạn nhận Hiệu Suất +1 trong 20 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.enchanting]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp."
-echo = "Khi bạn phù phép một vật phẩm, hoặc nhận 10 XP vanilla cùng lúc, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn mang từ 20 cấp XP vanilla trở lên: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.brewing]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ tác dụng lên bạn với nửa thời lượng, tốn một phần tư lọ."
-echo = "Khi bạn uống hoặc ném một lọ thuốc, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu một lọ thuốc bạn đã uống đang có hiệu lực: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ tác dụng lên bạn với nửa thời lượng, tốn một phần tư lọ. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.discovery]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, rương, lồng sinh vật hoặc công trình gần nhất trong vòng 24 khối được đánh dấu cho bạn."
-echo = "Khi bạn khám phá điều gì đó mới, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn đang ở một chunk chưa từng đặt chân đến: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, rương, lồng sinh vật hoặc công trình gần nhất trong vòng 24 khối được đánh dấu cho bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.taming]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, thú cưng trong vòng 8 khối hồi 1 tim và theo kịp bạn trong 5 giây."
-echo = "Khi thú cưng của bạn đánh trúng một đòn, golem gần nhất của bạn quay sang tấn công mục tiêu."
-
-[adapt.mutated.override.golemancy.seaborne]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước."
-echo = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn đang ướt: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.golemancy.nether]
-graft = "Khi một golem của bạn hoàn thành một nhiệm vụ, 3 khối tiếp theo bạn phá được nung chảy."
-echo = "Khi bạn chịu sát thương lửa, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-convergence = "Khi một golem của bạn hoàn thành một nhiệm vụ, nếu bạn đang ở trong Nether hoặc đang cháy: golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Ngoài ra, 3 khối tiếp theo bạn phá được nung chảy. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.golemancy.architect.convergence]
+[adapt.mutated.signature.golemancy.architect.first]
 name = "Golem Thợ Xây"
 description = "Xem trước một dấu khuôn, rồi cầm khuôn nhấp phải vào một golem của bạn: nó xây dấu đó từ nút Gửi Đồ gần nhất của bạn khi bạn còn trong phạm vi 32 khối."
 lore1 = "Khối mỗi lệnh"
 lore2 = "Khối mỗi giây"
 
-[adapt.mutated.signature.golemancy.taming.convergence]
+[adapt.mutated.signature.golemancy.taming.first]
 name = "Lõi chuồng thú"
 description = "Golem Người Chăn Nuôi của bạn trở thành người trông coi: mỗi vòng chúng hồi máu cho thú cưng và những con vật bạn từng cho ăn hoặc nhân giống quanh nhà của chúng và dẫn những con đi lạc trở về."
 lore1 = "Phạm vi trông coi"
@@ -35320,123 +34157,26 @@ lore2 = "Hồi máu mỗi vòng"
 lore3 = "Số con mỗi vòng"
 lore4 = "Thời gian mỗi vòng"
 
-[adapt.mutated.signature.golemancy.tragoul.convergence]
+[adapt.mutated.signature.golemancy.tragoul.first]
 name = "Quân đoàn xương"
 description = "Trao một lõi golem cho một trong các bộ xương hầu cận của bạn và nó sẽ làm việc như một golem xương. Tuổi thọ của nó chỉ trôi khi nó nhàn rỗi; sau đó nó vỡ vụn và rơi ra lõi. Lính quân đoàn vẫn được tính vào giới hạn hầu cận của bạn."
 lore1 = "Lính quân đoàn"
 lore2 = "Tuổi thọ khi nhàn rỗi"
 
-[adapt.mutated.override.seaborne.swords]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu bạn đã đánh trúng kẻ địch bằng kiếm trong 4 giây qua: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, mục tiêu chảy máu trong 4 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cỏ, lá và cây trồng trong vòng cung 3 khối bị cắt và thu gom. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.axes]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu bạn đã chặt gỗ hoặc đánh bằng rìu trong 4 giây qua: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, giáp của mục tiêu bị giảm 15% trong 6 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây tiếp theo bạn đốn sẽ rơi ra khúc gỗ đã bóc vỏ hoặc ván gỗ và tự trồng lại. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.unarmed]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu tay bạn trống và bạn đang giao chiến: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, mục tiêu bị đẩy lùi và suy yếu trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cúi người đứng yên 3 giây trong vòng 30 giây giúp bạn nhận tim hấp thụ. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.ranged]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu bạn đang kéo căng dây cung: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, một mũi tên quang phổ bắn vào mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, vật phẩm rơi trong vòng 8 khối bay về phía bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.blocking]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu khiên của bạn đang giơ lên: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, mục tiêu bị loạng choạng và không thể đỡ đòn trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, đòn tiếp theo bạn nhận trong vòng 10 giây bị giảm một nửa. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.stealth]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu bạn đang cúi người và không sinh vật nào nhắm vào bạn: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, các sinh vật trong vòng 8 khối mất dấu bạn trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, tiếng bước chân và tiếng khối của bạn im bặt và sinh vật phớt lờ bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, một luồng nước đẩy lùi sinh vật thù địch khác gần nhất trong vòng 6 khối và dập lửa."
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu máu của bạn dưới một nửa: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, mục tiêu bị đánh dấu và nhận thêm 15% sát thương từ bạn trong 6 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, động vật và sinh vật trong vòng 16 khối phát sáng với bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.tragoul]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu bạn còn 3 tim trở xuống: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, bạn hút 1 tim từ mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, 1 điểm đói chuyển thành nửa tim. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.agility]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu bạn đã chạy nước rút liên tục 3 giây: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, bạn lướt 3 khối theo hướng nhìn nếu có sinh vật thù địch trong vòng 6 khối; nếu không, bạn được Tốc Độ II trong 4 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.kinetics]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu bạn đang ở trên không: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, mục tiêu bị hất tung lên trên nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cú nhảy tiếp theo của bạn trong vòng 5 giây cao 3 khối. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.rift]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu bạn đã dịch chuyển trong 5 giây qua: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, mục tiêu bị dịch chuyển ra xa bạn 4 khối nếu có sinh vật thù địch trong vòng 6 khối; nếu không, vật phẩm rơi trong vòng 6 khối được chuyển vào rương Ender của bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.chronos]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu có đồng hồ ở tay phụ của bạn: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, mục tiêu bị làm chậm trong 2 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, cây trồng, lò nung và giá pha chế trong vòng 4 khối tiến nhanh 10 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.pickaxe]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu bạn đã đào một khối trong 4 giây qua: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, mục tiêu bị choáng bởi một đợt đá vụn trong 1 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, quặng trong vòng 6 khối phát sáng với bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.excavation]
-graft = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu bạn đã đào một khối mềm trong 4 giây qua: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.seaborne.herbalism.convergence]
+[adapt.mutated.signature.seaborne.herbalism.first]
 name = "Vườn Tảo Bẹ"
 description = "Khi bạn bơi, tảo bẹ, dưa chuột biển và quạt san hô quanh bạn mọc lên như cây trồng với Sinh Trưởng Hoang Dã, và các Đền thủy triều của bạn ở gần cũng được tính là ruộng. Dùng cuốc lên tảo bẹ hay dưa chuột biển sẽ thu hoạch đáy biển xung quanh, chừa lại mỗi gốc để mọc lại."
 lore1 = "Bán kính sinh trưởng"
 lore2 = "Điểm thử mỗi giây"
 lore3 = "Bán kính thu hoạch"
 
-[adapt.mutated.override.seaborne.architect]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu bạn đã đặt một khối trong 4 giây qua: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, một bức tường tạm cao 2 khối dựng lên giữa bạn và mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, trong 5 giây tầm đặt khối của bạn xa thêm 3 khối và khối bạn đặt bám theo đường dẫn phấn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.crafting]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu bạn đã chế tạo thứ gì đó trong 10 giây qua: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, đòn đánh tiếp theo của bạn trong vòng 5 giây bỏ qua 20% giáp của mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, công cụ trên tay bạn nhận Hiệu Suất +1 trong 20 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.enchanting]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu bạn mang từ 20 cấp XP vanilla trở lên: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, mục tiêu phát sáng, và sinh vật tự nhiên bị hạ trong vòng 5 giây rơi thêm một nửa lượng XP nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lần phá khối tiếp theo của bạn tính Gia Tài cao hơn một cấp. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.brewing]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu một lọ thuốc bạn đã uống đang có hiệu lực: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ văng lên mục tiêu, tốn một phần tư lọ nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lọ thuốc trong Đai thuốc của nhà giả kim hoặc ở tay phụ tác dụng lên bạn với nửa thời lượng, tốn một phần tư lọ. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.discovery]
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu bạn đang ở một chunk chưa từng đặt chân đến: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, chỉ số của mục tiêu bị lộ và đòn tiếp theo của bạn lên nó gây thêm 20% nếu có sinh vật thù địch trong vòng 6 khối; nếu không, rương, lồng sinh vật hoặc công trình gần nhất trong vòng 24 khối được đánh dấu cho bạn. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, một luồng nước đẩy lùi mục tiêu và dập lửa."
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu một thú cưng của bạn đang chiến đấu: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, thú cưng gần nhất của bạn lao vào mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, thú cưng trong vòng 8 khối hồi 1 tim và theo kịp bạn trong 5 giây. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.seaborne.golemancy]
-graft = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước."
-convergence = "Khi bạn lặn xuống nước, hoặc bị đánh trúng khi đang ướt, nếu một golem của bạn đang làm việc trong vòng 16 khối: một luồng nước đẩy lùi mục tiêu và dập lửa nếu có sinh vật thù địch trong vòng 6 khối; nếu không, lửa trong vòng 4 khối tắt và đất canh tác trong vòng 4 khối được tưới nước. Ngoài ra, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.seaborne.nether.convergence]
-name = "Kẻ Bước Hơi Nước"
-description = "Bước lên dung nham khi đang ướt và nó nguội lại dưới chân bạn trong chốc lát, rồi tan chảy lại. Xô nước hoạt động cho bạn ở Nether; nước đứng yên và bốc hơi sau 30 giây."
-lore1 = "Bước hơi nước"
-lore2 = "Độ rộng lối đi"
-lore3 = "Vũng nước cùng lúc"
-
-[adapt.mutated.override.nether.hunter]
-echo = "Khi bạn hạ một sinh vật tự nhiên, sinh vật thù địch khác gần nhất trong vòng 6 khối bốc cháy trong 4 giây."
-
-[adapt.mutated.override.nether.excavation]
-graft = "Khi bạn chịu sát thương lửa, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra."
-convergence = "Khi bạn chịu sát thương lửa, nếu bạn đã đào một khối mềm trong 4 giây qua: mục tiêu bốc cháy trong 4 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, 3 khối tiếp theo bạn phá được nung chảy. Ngoài ra, mặt đất dưới mục tiêu hóa bùn, làm nó chậm lại trong 3 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, khối mềm tiếp theo bạn đào trong vòng 10 giây phá vỡ vùng 3 x 3 quanh nó, và toàn bộ đều rơi ra. Hồi chiêu 45 giây."
-
-[adapt.mutated.override.nether.taming]
-echo = "Khi thú cưng của bạn đánh trúng một đòn, mục tiêu bốc cháy trong 4 giây."
-
-[adapt.mutated.override.nether.golemancy]
-graft = "Khi bạn chịu sát thương lửa, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo."
-echo = "Khi một golem của bạn hoàn thành một nhiệm vụ, 3 khối tiếp theo bạn phá được nung chảy."
-convergence = "Khi bạn chịu sát thương lửa, nếu một golem của bạn đang làm việc trong vòng 16 khối: mục tiêu bốc cháy trong 4 giây nếu có sinh vật thù địch trong vòng 6 khối; nếu không, 3 khối tiếp theo bạn phá được nung chảy. Ngoài ra, golem gần nhất của bạn quay sang tấn công mục tiêu nếu có sinh vật thù địch trong vòng 6 khối; nếu không, golem gần nhất của bạn lặp lại công việc gần nhất của chính nó trên khối phù hợp tiếp theo. Hồi chiêu 45 giây."
-
-[adapt.mutated.signature.nether.brewing.graft]
+[adapt.mutated.signature.nether.brewing.first]
 name = "Bình Lưu Huỳnh"
 description = "Thuốc ném bạn ném ra để lại một vòng lửa linh hồn vô hại trong 4 giây, ban hiệu ứng thêm một lần cho mọi thứ bước vào. Mỗi lúc một vòng."
 lore1 = "Bán kính vòng"
 lore2 = "Thời lượng liều thứ hai"
 
-[adapt.mutated.signature.nether.tragoul.convergence]
-name = "Máu Wither"
-description = "Mỗi lần hạ gục lan Wither I sang các sinh vật thù địch quanh xác, và hạ một bộ xương wither làm đầy kho máu của bạn."
-lore1 = "Bán kính lan"
-lore2 = "Số kẻ thù khô héo tối đa"
-lore3 = "Máu từ bộ xương wither"
-
-[adapt.mutated.signature.nether.seaborne.convergence]
+[adapt.mutated.signature.nether.seaborne.first]
 name = "Kẻ Bước Hơi Nước"
 description = "Bước lên dung nham khi đang ướt và nó nguội lại dưới chân bạn trong chốc lát, rồi tan chảy lại. Xô nước hoạt động cho bạn ở Nether; nước đứng yên và bốc hơi sau 30 giây."
 lore1 = "Bước hơi nước"
@@ -36022,9 +34762,6 @@ lore2 = "Đói Mỗi Trang Trạm"
 lore3 = "Số Trang Sổ"
 lore4 = "Độ Sâu Chuỗi Của Sổ"
 
-[adapt.tool.crafting.runed_book]
-name = "Sách Rune"
-
 [adapt.tool.crafting.artisans_ledger]
 name = "Sổ Của Thợ Thủ Công"
 empty = "Trang trống"
@@ -36284,6 +35021,13 @@ lore4 = "Tỉ Lệ Lượt Trao Đổi Thêm"
 granted_level = "{adaptation} hoạt động ở cấp {level}"
 overcharge = "Quá Tải"
 
+[adapt.guide]
+title = "Hướng dẫn"
+unlock = "Mở khóa với {adaptation}"
+
+[adapt.guide.unlocks]
+section = "Tiến trình"
+title = "Cái gì mở khóa cái gì"
 [adapt.xp_guide]
 title = "Kiếm XP"
 mutation_title = "Đột biến"

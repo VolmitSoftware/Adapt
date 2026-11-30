@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
@@ -21,7 +23,7 @@ final class ShadowSteps {
 
   /** Phantom Decoy, which owns Shadow Step and its cooldown; null without the Stealth skill. */
   static @Nullable PhantomDecoy shadowStep(Adaptation<?> owner) {
-    return PairParts.owned(Id.adapt("stealth/upgrade/phantom_decoy"), PhantomDecoy.class);
+    return PairAbility.owned(Id.adapt("stealth/upgrade/phantom_decoy"), PhantomDecoy.class);
   }
 
   /** Stealth's detection rules for {@code observer} looking for {@code player}; false without the Stealth skill. */

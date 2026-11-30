@@ -167,7 +167,7 @@ public class TragoulBloodPact extends SimpleAdaptation<TragoulBloodPact.Config> 
     }
   }
 
-  private void applyRandomBuffs(PlayerRef p, int level, double takenDamage) {
+  public void applyRandomBuffs(PlayerRef p, int level, double takenDamage) {
     int count = getBuffCount(level);
     if (takenDamage >= (getMinTriggerDamage() * 1.6)) {
       count++;
@@ -261,7 +261,7 @@ public class TragoulBloodPact extends SimpleAdaptation<TragoulBloodPact.Config> 
     return Math.max(500L, (long) Math.round(getConfig().procCooldownMillisBase - (getLevelPercent(level) * getConfig().procCooldownMillisFactor)));
   }
 
-  private int getEffectDurationTicks(int level) {
+  public int getEffectDurationTicks(int level) {
     return Math.max(40, (int) Math.round(getConfig().effectDurationTicksBase + (getLevelPercent(level) * getConfig().effectDurationTicksFactor)));
   }
 

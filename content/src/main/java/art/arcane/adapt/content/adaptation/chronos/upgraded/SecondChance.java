@@ -61,10 +61,10 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
 
   private static final DataKey<String> DEBT_STAMP = DataKey.adapt("chronos_second_chance_debt", DataCodecs.STRING);
 
-  private final ChronosRecallHistory history = new ChronosRecallHistory(playerState(), playerState());
+  public final ChronosRecallHistory history = new ChronosRecallHistory(playerState(), playerState());
   private final ChronosHourglass hourglass = new ChronosHourglass(this, playerState());
   private final Map<UUID, Rewind> pendingRewinds = playerState();
-  private final ChronosDebt debt = new ChronosDebt(DEBT_STAMP, playerState(), playerState(), new ChronosDebt.Hooks() {
+  public final ChronosDebt debt = new ChronosDebt(DEBT_STAMP, playerState(), playerState(), new ChronosDebt.Hooks() {
     @Override
     public void pay(PlayerRef player, double damage) {
       applyPlayerDamage(player, damage);
@@ -325,7 +325,7 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
     return preferenceEnabled(p, ChronosRewind.CLOCK_SOUNDS);
   }
 
-  long getRewindMillis(int level) {
+  public long getRewindMillis(int level) {
     return (long) ((getConfig().rewindSecondsBase + (level * getConfig().rewindSecondsPerLevel)) * 1000D);
   }
 

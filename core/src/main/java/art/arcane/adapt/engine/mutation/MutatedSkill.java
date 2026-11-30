@@ -4,21 +4,14 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.SkillConfig;
-import art.arcane.adapt.api.mutation.BlockKey;
-import art.arcane.adapt.api.mutation.MutationBlock;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Recipe;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.engine.addon.BuildScope;
 import art.arcane.adapt.engine.bridge.ComponentBuilder;
 import art.arcane.adapt.engine.component.ComponentHost;
-import art.arcane.adapt.engine.mutation.blocks.MutatedAdaptation;
-import art.arcane.adapt.engine.mutation.blocks.MutatedText;
-import art.arcane.adapt.engine.mutation.blocks.MutationRecipes;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
-import art.arcane.adapt.engine.mutation.engine.MutationBlocks;
-import art.arcane.adapt.engine.mutation.kit.Kits;
 import art.arcane.adapt.engine.mutation.pair.PairRegistry;
 import art.arcane.adapt.engine.mutation.tool.MutationTools;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
@@ -42,10 +35,9 @@ import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 /**
  * A skill made from two parents for the players who merged them. It is built on demand by the skill registry, has no
  * config file and is never part of the registered skill list. Its adaptations are the parents' upgrades, the lead's
- * first and then the partner's, which stay owned by their parent skill, followed by the pair's own adaptations
- * (Graft, Echo, Barter, Attunement, Convergence): a claimed signature where an addon registered one for the slot,
- * otherwise the recipe built from both parents' kit blocks. They are rebuilt, and the ones they replace retired, when
- * a parent or a pair claim changes.
+ * first and then the partner's, which stay owned by their parent skill, followed by the pair's own abilities: one per
+ * {@link AbilitySlot} an addon registered a signature for. They are rebuilt, and the ones they replace retired, when a
+ * parent or a pair claim changes.
  */
 public final class MutatedSkill extends SimpleSkill<MutatedSkill.Config> {
   private static final Config DEFAULTS = new Config();
@@ -144,7 +136,7 @@ public final class MutatedSkill extends SimpleSkill<MutatedSkill.Config> {
         trusted("level", Form.toRoman(SkillUpgrades.keptLevel(adaptation))));
   }
 
-  /** The pair's own adaptations whose blocks or signature this server can run, in recipe order. */
+  /** The pair's own abilities whose signature this server can run, in slot order. */
   public List<MutationAdaptation> getMutationAdaptations() {
     return parts().mutated();
   }
@@ -154,10 +146,10 @@ public final class MutatedSkill extends SimpleSkill<MutatedSkill.Config> {
     return parts().signatures();
   }
 
-  /** The pair's adaptation for the recipe, or null when a block or signature it needs is missing on this server. */
-  public @Nullable MutationAdaptation getMutationAdaptation(Recipe recipe) {
+  /** The pair's ability in the slot, or null when no usable signature fills it on this server. */
+  public @Nullable MutationAdaptation getMutationAdaptation(AbilitySlot ability) {
     for (MutationAdaptation adaptation : parts().mutated()) {
-      if (adaptation.getRecipe() == recipe) {
+      if (adaptation.getAbility() == ability) {
         return adaptation;
       }
     }
@@ -189,8 +181,8 @@ public final class MutatedSkill extends SimpleSkill<MutatedSkill.Config> {
   }
 
   /**
-   * Everything this page's switch governs for its players: both parents' originals, upgrades and blocks, the lead's
-   * first, then the pair's own adaptations and signatures.
+   * Everything this page's switch governs for its players: both parents' originals, upgrades and Fuels, the lead's
+   * first, then the pair's own abilities and signatures.
    */
   public List<Adaptation<?>> switchedAdaptations() {
     List<Adaptation<?>> switched = new ArrayList<>();
@@ -262,45 +254,20 @@ public final class MutatedSkill extends SimpleSkill<MutatedSkill.Config> {
       return List.of();
     }
     List<MutationAdaptation> mutated = new ArrayList<>();
-    for (MutatedAdaptation recipe : MutationRecipes.compose(pair, Kits.of(leadSkill).triggerKind(),
-        Kits.of(partnerSkill).triggerKind(), claims)) {
-      Optional<PairRegistry.Claim<Function<MutationSlot, ? extends Signature<?>>>> claim =
-          claims.signature(recipe.slot());
-      if (claim.isPresent()) {
-        Signature<?> signature = signature(recipe.slot(), claim.get());
-        if (signature != null) {
-          signatures.add(signature);
-          mutated.add(BuildScope.run(claim.get().owner(),
-              () -> ComponentBuilder.buildFor(SkillHost.of(this), () -> new MutationAdaptation(this, recipe, signature))));
-        }
+    for (AbilitySlot ability : AbilitySlot.values()) {
+      MutationSlot slot = new MutationSlot(pair, ability);
+      Optional<PairRegistry.Claim<Function<MutationSlot, ? extends Signature<?>>>> claim = claims.signature(slot);
+      if (claim.isEmpty()) {
         continue;
       }
-      List<MutationBlock<?>> blocks = blocks(recipe, leadSkill, partnerSkill);
-      if (blocks != null) {
-        mutated.add(BuildScope.run(getOwner(),
-            () -> ComponentBuilder.buildFor(SkillHost.of(this), () -> new MutationAdaptation(this, recipe, blocks))));
+      Signature<?> signature = signature(slot, claim.get());
+      if (signature != null) {
+        signatures.add(signature);
+        mutated.add(BuildScope.run(claim.get().owner(),
+            () -> ComponentBuilder.buildFor(SkillHost.of(this), () -> new MutationAdaptation(this, slot, signature))));
       }
     }
     return List.copyOf(mutated);
-  }
-
-  /** The recipe's blocks as both parents registered them, or null when one is missing on this server. */
-  private @Nullable List<MutationBlock<?>> blocks(MutatedAdaptation recipe, Skill<?> leadSkill, Skill<?> partnerSkill) {
-    List<MutationBlock<?>> blocks = new ArrayList<>();
-    for (BlockKey key : recipe.blocks()) {
-      Skill<?> owner = key.skill().equals(pair.lead()) ? leadSkill : partnerSkill;
-      MutationBlock<?> block = MutationBlocks.find(owner, key.slot());
-      if (block == null) {
-        MutationBlock<?> unavailable = MutationBlocks.findUnavailable(owner, key.slot());
-        if (unavailable != null) {
-          PlatformSupport.leaveOut("adaptation", lineKey(), MutationAdaptation.id(pair, recipe.recipe()).toString(),
-              PlatformSupport.check(unavailable.getPlatformNeeds()));
-        }
-        return null;
-      }
-      blocks.add(block);
-    }
-    return blocks;
   }
 
   /** The claimed signature built in its addon's scope; a version-gated one is logged as left out and retired. */

@@ -48,7 +48,7 @@ public class ApexPredator extends SkillUpgrade<ApexPredator.Config> {
 
   private static final Rgb APEX_RED = new Rgb(190, 40, 40);
   private static final DataKey<Byte> ROLLED_KEY = DataKey.adapt("hunter-quarry-rolled", DataCodecs.BYTE);
-  private final HunterRamp ramps = new HunterRamp(playerState());
+  public final HunterRamp ramps = new HunterRamp(playerState());
   private final Map<UUID, Set<UUID>> quarries = playerState();
   private final TrackersCompass compass;
 
@@ -211,11 +211,15 @@ public class ApexPredator extends SkillUpgrade<ApexPredator.Config> {
     return HunterBigGameHunter.isLargeQuarry(target) ? Math.max(1, getConfig().bigGameStacksPerHit) : 1;
   }
 
-  double getPerStackBonus(int level) {
+  public double getPerStackBonus(int level) {
     return getConfig().perStackBonusBase + (level * getConfig().perStackBonusPerLevel);
   }
 
-  int getRampCap(int level) {
+  public long getDecayMillis() {
+    return getConfig().decayMillis;
+  }
+
+  public int getRampCap(int level) {
     return Math.max(1, getConfig().rampCapBase + (level * getConfig().rampCapPerLevel));
   }
 

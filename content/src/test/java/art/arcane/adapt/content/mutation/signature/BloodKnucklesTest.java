@@ -4,7 +4,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
 import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.content.skill.SkillUnarmed;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.xp.MobOrigin;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
@@ -27,7 +27,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/** Unarmed and TragOul replace Convergence with Blood Knuckles: bare-hand streaks siphon, Unbroken Combo's finisher heals. */
+/** Unarmed and TragOul fill the first ability slot with Blood Knuckles: bare-hand streaks siphon, Unbroken Combo's finisher heals. */
 class BloodKnucklesTest {
   private static final int COMBO_STACKS = 6;
 
@@ -63,9 +63,9 @@ class BloodKnucklesTest {
 
   @Test
   void eachStackOfAStreakSiphonsMore() {
-    kit.mutate("unarmed", "tragoul");
-    kit.learn("unarmed", "tragoul", Recipe.CONVERGENCE, 3);
-    assertThat(kit.adaptation("unarmed", "tragoul", Recipe.CONVERGENCE).getSignature()).isInstanceOf(BloodKnuckles.class);
+    kit.mutate("tragoul", "unarmed");
+    kit.learn("tragoul", "unarmed", AbilitySlot.FIRST, 3);
+    assertThat(kit.adaptation("tragoul", "unarmed", AbilitySlot.FIRST).getSignature()).isInstanceOf(BloodKnuckles.class);
 
     punch(3);
 
@@ -74,8 +74,8 @@ class BloodKnucklesTest {
 
   @Test
   void unbrokenCombosFinisherHealsHalfItsDamage() {
-    kit.mutate("unarmed", "tragoul");
-    kit.learn("unarmed", "tragoul", Recipe.CONVERGENCE, 3);
+    kit.mutate("tragoul", "unarmed");
+    kit.learn("tragoul", "unarmed", AbilitySlot.FIRST, 3);
     learnUnbrokenCombo();
     player.setAttributeBase(Attributes.MAX_HEALTH, 1000D);
 
@@ -91,8 +91,8 @@ class BloodKnucklesTest {
 
   @Test
   void aSneakingHitAtAFullStreakHealsNothingWithoutUnbrokenCombo() {
-    kit.mutate("unarmed", "tragoul");
-    kit.learn("unarmed", "tragoul", Recipe.CONVERGENCE, 3);
+    kit.mutate("tragoul", "unarmed");
+    kit.learn("tragoul", "unarmed", AbilitySlot.FIRST, 3);
 
     punch(8);
     player.setHealth(4D);
@@ -104,8 +104,8 @@ class BloodKnucklesTest {
 
   @Test
   void theFinisherHealWaitsForItsCooldown() {
-    kit.mutate("unarmed", "tragoul");
-    kit.learn("unarmed", "tragoul", Recipe.CONVERGENCE, 3);
+    kit.mutate("tragoul", "unarmed");
+    kit.learn("tragoul", "unarmed", AbilitySlot.FIRST, 3);
     learnUnbrokenCombo();
     punch(COMBO_STACKS);
     player.setSneaking(true);
@@ -122,8 +122,8 @@ class BloodKnucklesTest {
 
   @Test
   void anArmorStandOrAPassiveMobHealsNothing() {
-    kit.mutate("unarmed", "tragoul");
-    kit.learn("unarmed", "tragoul", Recipe.CONVERGENCE, 3);
+    kit.mutate("tragoul", "unarmed");
+    kit.learn("tragoul", "unarmed", AbilitySlot.FIRST, 3);
     FakeLiving stand = platform.world().add(new FakeLiving(Id.minecraft("armor_stand"), new Loc(platform.world(), 0.5D, 61D, 2D)));
     FakeLiving cow = platform.world().add(new FakeLiving(Id.minecraft("cow"), new Loc(platform.world(), 0.5D, 61D, 2D)));
 
@@ -137,9 +137,9 @@ class BloodKnucklesTest {
 
   @Test
   void theSiphonStopsWhenTheSignatureIsTurnedOff() {
-    kit.mutate("unarmed", "tragoul");
-    kit.learn("unarmed", "tragoul", Recipe.CONVERGENCE, 3);
-    kit.adaptation("unarmed", "tragoul", Recipe.CONVERGENCE).getSignature().getConfig().enabled = false;
+    kit.mutate("tragoul", "unarmed");
+    kit.learn("tragoul", "unarmed", AbilitySlot.FIRST, 3);
+    kit.adaptation("tragoul", "unarmed", AbilitySlot.FIRST).getSignature().getConfig().enabled = false;
 
     punch(3);
 
@@ -148,8 +148,8 @@ class BloodKnucklesTest {
 
   @Test
   void siphonStopsAtThePerSecondCap() {
-    kit.mutate("unarmed", "tragoul");
-    kit.learn("unarmed", "tragoul", Recipe.CONVERGENCE, 1);
+    kit.mutate("tragoul", "unarmed");
+    kit.learn("tragoul", "unarmed", AbilitySlot.FIRST, 1);
     player.setHealth(1D);
 
     punch(8);
@@ -160,7 +160,7 @@ class BloodKnucklesTest {
   @Test
   void eitherSkillMayLead() {
     kit.mutate("tragoul", "unarmed");
-    kit.learn("tragoul", "unarmed", Recipe.CONVERGENCE, 1);
+    kit.learn("tragoul", "unarmed", AbilitySlot.FIRST, 1);
 
     punch(1);
 
@@ -170,7 +170,7 @@ class BloodKnucklesTest {
   @Test
   void nothingHealsWithoutTheLearnedAdaptation() {
     punch(3);
-    kit.mutate("unarmed", "tragoul");
+    kit.mutate("tragoul", "unarmed");
     punch(3);
 
     assertThat(player.health()).isCloseTo(10D, within(0.001D));
@@ -178,8 +178,8 @@ class BloodKnucklesTest {
 
   @Test
   void aSpawnerMobHealsNothing() {
-    kit.mutate("unarmed", "tragoul");
-    kit.learn("unarmed", "tragoul", Recipe.CONVERGENCE, 3);
+    kit.mutate("tragoul", "unarmed");
+    kit.learn("tragoul", "unarmed", AbilitySlot.FIRST, 3);
     learnUnbrokenCombo();
     MobOrigin.record(zombie, CreatureSpawnEvent.Reason.SPAWNER);
 

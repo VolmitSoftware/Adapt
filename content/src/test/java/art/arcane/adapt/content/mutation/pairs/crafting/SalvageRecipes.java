@@ -1,0 +1,26 @@
+package art.arcane.adapt.content.mutation.pairs.crafting;
+
+import art.arcane.adapt.engine.platform.EngineRecipeView;
+import art.arcane.adapt.platform.recipe.RecipeChoice;
+import art.arcane.adapt.platform.recipe.RecipeView;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.TestPlatform;
+
+import java.util.List;
+import java.util.Map;
+
+/** Server recipes the take apart tests break items back into. */
+final class SalvageRecipes {
+  private SalvageRecipes() {
+  }
+
+  /** A boat from five oak planks and an iron block from nine ingots. */
+  static void add(TestPlatform platform) {
+    platform.recipes()
+        .serverRecipe(new EngineRecipeView(Id.minecraft("oak_boat"), RecipeView.Kind.SHAPED, List.of("P P", "PPP"),
+            Map.of('P', RecipeChoice.ofTypes(List.of(Id.minecraft("oak_planks")))), List.of(), FakeItem.of("oak_boat")))
+        .serverRecipe(new EngineRecipeView(Id.minecraft("iron_block"), RecipeView.Kind.SHAPED, List.of("III", "III", "III"),
+            Map.of('I', RecipeChoice.ofTypes(List.of(Id.minecraft("iron_ingot")))), List.of(), FakeItem.of("iron_block")));
+  }
+}

@@ -27,7 +27,6 @@ import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismBeeShepherd;
@@ -45,12 +44,7 @@ import art.arcane.adapt.content.adaptation.herbalism.HerbalismRootedFooting;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismSeedSower;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismSporeBloom;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismTerralid;
-import art.arcane.adapt.content.adaptation.herbalism.blocks.HerbalismBoon;
-import art.arcane.adapt.content.adaptation.herbalism.blocks.HerbalismFightStrike;
 import art.arcane.adapt.content.adaptation.herbalism.blocks.HerbalismFuel;
-import art.arcane.adapt.content.adaptation.herbalism.blocks.HerbalismState;
-import art.arcane.adapt.content.adaptation.herbalism.blocks.HerbalismTrigger;
-import art.arcane.adapt.content.adaptation.herbalism.blocks.HerbalismWorkStrike;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.IronStomach;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.Wildgrowth;
@@ -109,11 +103,7 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
     registerAdaptation(HerbalismSporeBloom.ID, HerbalismSporeBloom::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.herbalism"), Text.key("adapt.mutated.adjective.herbalism"))
-        .trigger(TriggerKind.WORK, HerbalismTrigger::new)
-        .strikes(HerbalismFightStrike::new, HerbalismWorkStrike::new)
-        .boon(HerbalismBoon::new)
         .fuel(HerbalismFuel::new)
-        .state(HerbalismState::new)
         .upgrade(Wildgrowth.ID, Wildgrowth::new,
             List.of(HerbalismGrowthAura.ID, HerbalismBeeShepherd.ID, HerbalismSeedSower.ID), Set.of())
         .toolUpgrade(HarvestMoon.ID, HarvestMoon::new,
@@ -288,7 +278,7 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
   private void handleEvent(PlayerRef p, BlockRef block, String stat) {
     BlockStateRef state = block.state();
     if (state.age() >= 0) {
-      double integrity = XpProvenance.harvestXpMultiplier(block) * XpProvenance.fieldCycleMultiplier(p, block);
+      double integrity = XpProvenance.harvestXpMultiplier(this, block) * XpProvenance.fieldCycleMultiplier(this, p, block);
       if (integrity <= 0D) {
         return;
       }

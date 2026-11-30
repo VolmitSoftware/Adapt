@@ -1,0 +1,133 @@
+package art.arcane.adapt.content.mutation.pairs.unarmed;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Unarmed leading Architect, first ability: a mob hurled into a wall is boxed in by blocks from your hotbar, which come
+ * back to you when the box falls away.
+ */
+public final class BoxedIn extends HurlAbility<BoxedIn.Config> {
+  private static final int HOTBAR = 9;
+  private static final Id AIR = Id.minecraft("air");
+  private static final int[][] CELLS = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {1, 1, 0}, {-1, 1, 0},
+      {0, 1, 1}, {0, 1, -1}, {0, 2, 0}};
+
+  public BoxedIn(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("stone_bricks"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(byLevel(getConfig().holdTicksByLevel, level) * 50D, 1), 1);
+  }
+
+  @Override
+  protected void thrown(PlayerRef player, LivingRef target) {
+    Flight.follow(target, getConfig().maxFlightTicks, (Flight flight) -> {
+      if (flight.landed()) {
+        return true;
+      }
+      if (flight.wall() == null) {
+        return false;
+      }
+      fire(player, target, target.location(), false);
+      return true;
+    });
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    LivingRef target = use.target();
+    PlayerRef player = use.player();
+    if (target == null) {
+      return Outcome.MISSED;
+    }
+    Loc feet = target.location();
+    List<Placed> placed = new ArrayList<>(CELLS.length);
+    for (int[] cell : CELLS) {
+      BlockRef block = feet.world().blockAt(feet.blockX() + cell[0], feet.blockY() + cell[1], feet.blockZ() + cell[2]);
+      if (!block.isAir() || !canBlockPlace(player, block.location())) {
+        continue;
+      }
+      Id type = takeBlock(player);
+      if (type == null) {
+        break;
+      }
+      block.setType(type, false);
+      placed.add(new Placed(block, type));
+    }
+    if (placed.isEmpty()) {
+      return Outcome.MISSED;
+    }
+    int ticks = byLevel(getConfig().holdTicksByLevel, use.level());
+    AdaptApi.scheduler().runAt(feet, () -> collapse(player, placed), ticks);
+    fx(feet, FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_STONE_PLACE, 1F, 0.8F);
+    return Outcome.lasting(target, ticks);
+  }
+
+  private void collapse(PlayerRef player, List<Placed> placed) {
+    for (Placed block : placed) {
+      if (!block.type().equals(block.block().type())) {
+        continue;
+      }
+      block.block().setType(AIR, false);
+      ItemRef item = AdaptApi.platform().host().items().create(block.type(), 1);
+      AdaptApi.scheduler().runEntity(player, () -> {
+        for (ItemRef rest : player.inventory().addItem(item)) {
+          player.world().dropItem(player.location().position(), rest);
+        }
+      });
+    }
+  }
+
+  /** Takes one placeable block from the player's hotbar; its type, or null when none is left. */
+  private static Id takeBlock(PlayerRef player) {
+    PlayerInventoryRef inventory = player.inventory();
+    for (int slot = 0; slot < HOTBAR; slot++) {
+      ItemRef item = inventory.item(slot);
+      if (item != null && !item.isEmpty() && item.amount() > 0 && AdaptApi.platform().host().items().isBlock(item.type())) {
+        Id type = item.type();
+        item.setAmount(item.amount() - 1);
+        inventory.setItem(slot, item.amount() > 0 ? item : AdaptApi.platform().host().items().empty());
+        return type;
+      }
+    }
+    return null;
+  }
+
+  private record Placed(BlockRef block, Id type) {
+  }
+
+  @ConfigDescription("A mob hurled into a wall is boxed in by blocks from your hotbar for a short time.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Ticks the box holds at levels 1, 2 and 3.", impact = "Higher values keep the mob boxed longer.")
+    int[] holdTicksByLevel = {40, 60, 80};
+    @ConfigDoc(value = "Longest a thrown creature is watched for a wall, in ticks.", impact = "Higher values catch longer throws.")
+    int maxFlightTicks = 40;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{20_000L, 16_000L, 12_000L};
+    }
+  }
+}

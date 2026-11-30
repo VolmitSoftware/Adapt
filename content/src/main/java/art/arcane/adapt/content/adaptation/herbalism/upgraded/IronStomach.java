@@ -80,7 +80,7 @@ public class IronStomach extends SkillUpgrade<IronStomach.Config> {
     HerbalismHungryHippo.mealFx(this, p, food, level);
   }
 
-  double getEffectiveness(int level) {
+  public double getEffectiveness(int level) {
     return Math.min(getConfig().maxEffectiveness, getConfig().effectivenessBase + (level * getConfig().effectivenessPerLevel));
   }
 

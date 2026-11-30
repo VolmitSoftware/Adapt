@@ -28,10 +28,8 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.mutation.BarterGesture;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.player.SkillProgress;
 import art.arcane.adapt.api.text.Text;
@@ -48,12 +46,7 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTemporalEcho;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTimeBomb;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
-import art.arcane.adapt.content.adaptation.chronos.blocks.ChronosBoon;
-import art.arcane.adapt.content.adaptation.chronos.blocks.ChronosFightStrike;
 import art.arcane.adapt.content.adaptation.chronos.blocks.ChronosFuel;
-import art.arcane.adapt.content.adaptation.chronos.blocks.ChronosState;
-import art.arcane.adapt.content.adaptation.chronos.blocks.ChronosTrigger;
-import art.arcane.adapt.content.adaptation.chronos.blocks.ChronosWorkStrike;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.SecondChance;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.TimeLord;
@@ -138,11 +131,7 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
     registerAdaptation(ChronosDejaVu.ID, ChronosDejaVu::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.chronos"), Text.key("adapt.mutated.adjective.chronos"))
-        .trigger(TriggerKind.EITHER, ChronosTrigger::new)
-        .strikes(ChronosFightStrike::new, ChronosWorkStrike::new)
-        .boon(ChronosBoon::new)
         .fuel(ChronosFuel::new)
-        .state(ChronosState::new)
         .upgrade(SecondChance.ID, SecondChance::new,
             List.of(ChronosRewind.ID, ChronosInstantRecall.ID, ChronosHourglassGuard.ID), Set.of())
         .upgrade(TimeLord.ID, TimeLord::new,
@@ -153,7 +142,6 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
             Id.minecraft("block.note_block.bell"), Id.minecraft("block.lever.click")))
         .tint(Rgb.of(0x7ae0d0))
         // Rewind, Second Chance and the Chronos Trigger; Instant Recall's clock click.
-        .reserve(BarterGesture.SNEAK_SWAP, BarterGesture.SNEAK_LEFT_CLICK)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("clock"))

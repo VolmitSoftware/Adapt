@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.golem.item;
 
+import art.arcane.adapt.api.content.GuideItem;
+import java.util.EnumSet;
+import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.golem.GolemFit;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.item.ExactIngredient;
 import art.arcane.adapt.api.item.ExactItemResolver;
@@ -81,7 +85,7 @@ public final class GolemItems {
   public static ItemRef blankCore() {
     return build(new Spec(GolemItemKind.BLANK_CORE, baseMaterial(GolemItemKind.BLANK_CORE), GolemItemData.EMPTY,
         Text.key("adapt.golemancy.item.blank_core.name").resolve(), List.of(Text.key("adapt.golemancy.help.core.companion").resolve(),
-            Text.key("adapt.golemancy.help.core.craft").resolve(), Text.key("adapt.golemancy.help.core.bind").resolve())));
+            fits(GolemCoreType.BLANK), Text.key("adapt.golemancy.help.core.craft").resolve(), Text.key("adapt.golemancy.help.core.bind").resolve())));
   }
 
   public static ItemRef core(GolemCoreType role) {
@@ -91,7 +95,7 @@ public final class GolemItems {
     String roleName = role.displayName().resolve();
     return build(new Spec(GolemItemKind.CORE, baseMaterial(GolemItemKind.CORE), GolemItemData.role(role),
         Text.key("adapt.golemancy.item.core.name").withMarkup("role", String.valueOf(roleName)).resolve(),
-        List.of(Text.key("adapt.golemancy.item.core.lore").withMarkup("role", String.valueOf(roleName)).resolve(),
+        List.of(Text.key("adapt.golemancy.item.core.lore").withMarkup("role", String.valueOf(roleName)).resolve(), fits(role),
             Text.key("adapt.golemancy.help.core.bind").resolve())));
   }
 
@@ -117,6 +121,7 @@ public final class GolemItems {
     List<String> lore = new ArrayList<>();
     lore.add(Text.key("adapt.golemancy.item.rune.tier").withMarkup("tier", String.valueOf(pips(rune.tier()))).resolve());
     lore.addAll(GolemRunes.describe(rune, GolemMastery.Perks.NONE));
+    lore.add(GolemFit.line(GolemFit.rune(rune.aspect())).resolve());
     lore.add(Text.key("adapt.golemancy.item.rune.lore").resolve());
     return build(new Spec(GolemItemKind.RUNE, runeBase(rune.aspect()), GolemItemData.rune(rune),
         Text.key("adapt.golemancy.item.rune.name").withMarkup("aspect", String.valueOf(aspectName)).resolve(), lore));
@@ -136,14 +141,66 @@ public final class GolemItems {
         Text.key("adapt.golemancy.item.dormant_golem.name").resolve(), lore));
   }
 
-  public static ItemRef shatteredCore(PackedGolem golem) {
+  public static ItemRef shatteredCore(PackedGolem golem, GolemBody body) {
     return build(new Spec(GolemItemKind.SHATTERED_CORE, baseMaterial(GolemItemKind.SHATTERED_CORE), GolemItemData.packed(Objects.requireNonNull(golem)),
-        Text.key("adapt.golemancy.item.shattered_core.name").resolve(), List.of(Text.key("adapt.golemancy.item.shattered_core.lore").resolve())));
+        Text.key("adapt.golemancy.item.shattered_core.name").resolve(), List.of(Text.key("adapt.golemancy.item.shattered_core.lore").resolve(),
+            GolemFit.line(EnumSet.of(body)).resolve())));
   }
 
   public static ItemRef masterworkHeart() {
     return build(new Spec(GolemItemKind.MASTERWORK_HEART, baseMaterial(GolemItemKind.MASTERWORK_HEART), GolemItemData.EMPTY,
-        Text.key("adapt.golemancy.item.masterwork_heart.name").resolve(), List.of(Text.key("adapt.golemancy.item.masterwork_heart.lore").resolve())));
+        Text.key("adapt.golemancy.item.masterwork_heart.name").resolve(), List.of(Text.key("adapt.golemancy.item.masterwork_heart.lore").resolve(),
+            GolemFit.line(GolemFit.masterworkHeart()).resolve())));
+  }
+
+  private static String fits(GolemCoreType core) {
+    return GolemFit.line(GolemFit.core(GolemancyRuntime.settings(), core)).resolve();
+  }
+
+  /** {@code id}, such as {@code golemancy:core/gatherer}, as guide pages draw it; null when it names no Golemancy item. */
+  public static GuideItem guideItem(Id id) {
+    return variant(id).map((Variant variant) -> guideItem(variant.kind(), variant.data())).orElse(null);
+  }
+
+  /** The item of {@code kind} as guide pages draw it, for kinds that carry no data. */
+  public static GuideItem guideItem(GolemItemKind kind) {
+    return guideItem(kind, GolemItemData.EMPTY);
+  }
+
+  public static GuideItem guideCore(GolemCoreType role) {
+    return role == GolemCoreType.BLANK ? guideItem(GolemItemKind.BLANK_CORE) : guideItem(GolemItemKind.CORE, GolemItemData.role(role));
+  }
+
+  public static GuideItem guideNode(NodeType type) {
+    return guideItem(GolemItemKind.NODE, GolemItemData.node(type));
+  }
+
+  public static GuideItem guideRune(GolemRune rune) {
+    return guideItem(GolemItemKind.RUNE, GolemItemData.rune(rune));
+  }
+
+  private static GuideItem guideItem(GolemItemKind kind, GolemItemData data) {
+    Id base = kind == GolemItemKind.RUNE ? runeBase(data.aspect()) : baseMaterial(kind);
+    Text name = switch (kind) {
+      case CROOK -> Text.key("adapt.golemancy.item.crook.name");
+      case BLANK_CORE -> Text.key("adapt.golemancy.item.blank_core.name");
+      case CORE -> Text.key("adapt.golemancy.item.core.name").with("role", data.role().displayName());
+      case SHATTERED_CORE -> Text.key("adapt.golemancy.item.shattered_core.name");
+      case BLANK_NODE -> Text.key("adapt.golemancy.item.blank_node.name");
+      case NODE -> Text.key("adapt.golemancy.item.node.name").with("node", data.type().displayName());
+      case BLANK_RUNE -> Text.key("adapt.golemancy.item.blank_rune.name");
+      case RUNE -> Text.key("adapt.golemancy.guide.rune_tier").with("aspect", data.aspect().displayName()).with("tier", data.tier());
+      case MASTERWORK_HEART -> Text.key("adapt.golemancy.item.masterwork_heart.name");
+      case DORMANT_GOLEM -> throw new IllegalArgumentException("Dormant golems are drawn by body");
+    };
+    return GuideItem.of(base, Id.adapt(look(kind, base, data)), name);
+  }
+
+  /** A golem of {@code body} as guide pages draw it: its dormant block, named for the body. */
+  public static GuideItem guideGolem(GolemBody body) {
+    Id block = dormantBlock(body, 0, false);
+    return GuideItem.of(block, Id.adapt(look(GolemItemKind.DORMANT_GOLEM, block, GolemItemData.EMPTY)),
+        Text.key("adapt.golemancy.guide.golem").with("body", body.displayName()));
   }
 
   public static ItemRef resolve(Id id) {

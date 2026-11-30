@@ -1,0 +1,83 @@
+package art.arcane.adapt.content.mutation.pairs.unarmed;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+/** Unarmed leading Rift, second ability: what Disarm knocks out of a mob's hand drops into your ender chest. */
+public final class PocketDisarm extends DisarmAbility<PocketDisarm.Config> {
+  public PocketDisarm(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("shulker_shell"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, level >= getConfig().anyItemLevel ? 3 : level >= getConfig().shieldLevel ? 2 : 1, 1);
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Override
+  protected void disarmed(PlayerRef player, LivingRef victim, ItemRef item, @Nullable ItemEntityRef dropped) {
+    if (dropped != null) {
+      fire(player, victim, victim.location(), Mutations.farmed(player, victim), dropped);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    ItemEntityRef dropped = context(ItemEntityRef.class);
+    if (dropped == null || !dropped.isValid() || !accepts(dropped.item(), use.level())) {
+      return Outcome.MISSED;
+    }
+    PlayerRef player = use.player();
+    int amount = dropped.item().amount();
+    List<ItemRef> left = player.enderChest().addItem(dropped.item().copy());
+    if (!left.isEmpty() && left.get(0).amount() >= amount) {
+      return Outcome.MISSED;
+    }
+    fx(dropped.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+        .particle(Particles.REVERSE_PORTAL, 14, 0.2D, 0.2D, 0.2D, 0.05D, 0D)
+        .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.6F, 1.4F);
+    if (left.isEmpty()) {
+      dropped.remove();
+    } else {
+      dropped.setItem(left.get(0));
+    }
+    return Outcome.INSTANT;
+  }
+
+  private boolean accepts(ItemRef item, int level) {
+    return level >= getConfig().anyItemLevel || ItemKinds.isTool(item) || ItemKinds.isRanged(item)
+        || (level >= getConfig().shieldLevel && ItemKinds.isShield(item));
+  }
+
+  @ConfigDescription("What Disarm knocks out of a mob's hand drops into your ender chest.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Level from which shields go to the ender chest as well as weapons.", impact = "Lower values route shields sooner.")
+    int shieldLevel = 2;
+    @ConfigDoc(value = "Level from which any held item goes to the ender chest.", impact = "Lower values route everything sooner.")
+    int anyItemLevel = 3;
+  }
+}

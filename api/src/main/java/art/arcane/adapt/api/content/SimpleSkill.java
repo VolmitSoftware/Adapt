@@ -4,7 +4,6 @@ import art.arcane.adapt.api.asset.Icon;
 import art.arcane.adapt.api.internal.ComponentRuntime;
 import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.api.internal.SkillRuntime;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -80,6 +79,7 @@ public abstract non-sealed class SimpleSkill<T extends SkillConfig> extends Simp
   private final SkillRuntime runtime;
   private final Map<Id, AdaptationEntry> declaredAdaptations = new LinkedHashMap<>();
   private final List<AdaptationGroup> groups = new ArrayList<>();
+  private Supplier<List<GuidePage>> guide = List::of;
   private final List<XpSource> xpSources = new ArrayList<>();
   private final List<Text> xpGuide = new ArrayList<>();
   private final List<RecipeSpec> recipes = new ArrayList<>();
@@ -225,6 +225,25 @@ public abstract non-sealed class SimpleSkill<T extends SkillConfig> extends Simp
     }
   }
 
+  /**
+   * Gives the skill a guide. {@code pages} runs each time the guide is shown or sent, so the pages can follow the
+   * current config. Call once from the constructor.
+   */
+  @ApiStatus.Experimental
+  protected final void registerGuide(Supplier<List<GuidePage>> pages) {
+    guide = Objects.requireNonNull(pages, "pages");
+  }
+
+  @Override
+  public final List<GuidePage> getGuide() {
+    return List.copyOf(guide.get());
+  }
+
+  @Override
+  public final void openGuide(PlayerRef player, String page) {
+    runtime.openGuide(Objects.requireNonNull(player, "player"), Objects.requireNonNull(page, "page"));
+  }
+
   /** Registers a recipe every player can craft while the skill is enabled. */
   public final void registerRecipe(RecipeSpec recipe) {
     recipes.add(Objects.requireNonNull(recipe, "recipe"));
@@ -236,7 +255,7 @@ public abstract non-sealed class SimpleSkill<T extends SkillConfig> extends Simp
   }
 
   /**
-   * Gives the skill its own blocks, words, upgrades and sounds for mutations. Without it the skill still mutates,
+   * Gives the skill its own Fuel, words, upgrades and sounds for mutations. Without it the skill still mutates,
    * with the plain kit Adapt generates and no upgrades. Call once from the constructor.
    *
    * @throws IllegalStateException when a kit was already registered
@@ -262,11 +281,6 @@ public abstract non-sealed class SimpleSkill<T extends SkillConfig> extends Simp
   @Override
   public final List<Adaptation<?>> getUpgrades() {
     return runtime.upgrades();
-  }
-
-  @Override
-  public final List<MutationBlock<?>> getBlocks() {
-    return runtime.blocks();
   }
 
   /** By default only the {@link CommonPreferences#SKILL_ENABLED} switch; override to offer more. */

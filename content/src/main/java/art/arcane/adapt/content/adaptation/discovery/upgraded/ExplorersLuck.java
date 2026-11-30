@@ -113,7 +113,7 @@ public class ExplorersLuck extends SkillUpgrade<ExplorersLuck.Config> {
     AdaptApi.scheduler().runEntity(killer, () -> killOwned(killer, species));
   }
 
-  private void killOwned(PlayerRef killer, Id species) {
+  public void killOwned(PlayerRef killer, Id species) {
     int level = getActiveLevel(killer);
     if (level <= 0) {
       return;

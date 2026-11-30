@@ -67,7 +67,7 @@ class ForestKeeperTest {
 
   @Test
   void eitherSkillMayLead() {
-    bench.signature("herbalism", "axes", 1);
+    bench.signature("axes", "herbalism", 1);
     bench.upgrade("axes", Timberfall.class, 1);
     BlockRef young = sapling(6, 3);
 

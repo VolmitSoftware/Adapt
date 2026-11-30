@@ -73,4 +73,26 @@ class ChestMenuTest {
     assertNull(MenuMeta.role(MenuRole.ENTRY).progress());
     assertFalse(meta.equals(meta.withProgress(0.5)));
   }
+
+  @Test
+  void anInventoryShiftHandlerIsKeptByCopiesAndAbsentByDefault() {
+    InventoryShift shift = (MenuSession session, int slot) -> { };
+    ChestMenu menu = ChestMenu.builder("Golem", 3).onInventoryShift(shift).build();
+
+    assertSame(shift, menu.inventoryShift());
+    assertSame(shift, menu.toBuilder().build().inventoryShift());
+    assertNull(ChestMenu.builder("Golem", 3).build().inventoryShift());
+  }
+
+  @Test
+  void windowSlotsBelowTheChestMapToPlayerInventorySlots() {
+    assertEquals(9, ChestMenu.playerInventorySlot(27, 3));
+    assertEquals(35, ChestMenu.playerInventorySlot(53, 3));
+    assertEquals(0, ChestMenu.playerInventorySlot(54, 3));
+    assertEquals(8, ChestMenu.playerInventorySlot(62, 3));
+    assertEquals(9, ChestMenu.playerInventorySlot(54, 6));
+    assertEquals(-1, ChestMenu.playerInventorySlot(26, 3));
+    assertEquals(-1, ChestMenu.playerInventorySlot(63, 3));
+    assertEquals(-1, ChestMenu.playerInventorySlot(-999, 3));
+  }
 }

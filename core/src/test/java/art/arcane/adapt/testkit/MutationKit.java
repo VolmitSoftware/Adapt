@@ -3,7 +3,7 @@ package art.arcane.adapt.testkit;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.engine.mutation.SkillMutations;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -18,7 +18,7 @@ import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 
-/** Mutating, learning a mutation's own adaptations and landing hits, for block and engine tests. */
+/** Mutating, learning a mutation's abilities and landing hits, for ability and engine tests. */
 public final class MutationKit {
   private final TestAdapt adapt;
   private final AdaptPlayer profile;
@@ -52,17 +52,17 @@ public final class MutationKit {
     return registry().getMutatedSkill(new SkillPair(Id.parseAdapt(lead), Id.parseAdapt(partner)));
   }
 
-  public MutationAdaptation adaptation(String lead, String partner, Recipe recipe) {
-    MutationAdaptation adaptation = mutated(lead, partner).getMutationAdaptation(recipe);
+  public MutationAdaptation adaptation(String lead, String partner, AbilitySlot ability) {
+    MutationAdaptation adaptation = mutated(lead, partner).getMutationAdaptation(ability);
     if (adaptation == null) {
-      throw new AssertionError("No " + recipe + " for " + lead + " + " + partner);
+      throw new AssertionError("No " + ability + " ability for " + lead + " + " + partner);
     }
     return adaptation;
   }
 
-  /** Sets the recipe's level on the mutated line, as if learned. */
-  public MutationAdaptation learn(String lead, String partner, Recipe recipe, int level) {
-    MutationAdaptation adaptation = adaptation(lead, partner, recipe);
+  /** Sets the ability's level on the mutated line, as if learned. */
+  public MutationAdaptation learn(String lead, String partner, AbilitySlot ability, int level) {
+    MutationAdaptation adaptation = adaptation(lead, partner, ability);
     profile.getData().getSkillLine(lead).setAdaptation(adaptation, level);
     return adaptation;
   }

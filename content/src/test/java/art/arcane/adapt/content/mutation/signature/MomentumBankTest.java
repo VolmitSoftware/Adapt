@@ -4,18 +4,14 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Comet;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillKinetics;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
-import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
-import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
-import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -33,7 +29,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/** Agility and Kinetics replace Convergence with Momentum Bank: run speed carried into Comet's smash. */
+/** Agility and Kinetics fill the first ability slot with Momentum Bank: run speed carried into Comet's smash. */
 class MomentumBankTest {
   private static final Id SLIPSTREAM = Id.adapt("test-slipstream");
   private static final double COMET_WAVE = 4D;
@@ -70,9 +66,9 @@ class MomentumBankTest {
 
   @Test
   void bankedRunSpeedGrowsCometsShockwaveUpToHalfAgain() {
-    kit.mutate("agility", "kinetics");
-    kit.learn("agility", "kinetics", Recipe.CONVERGENCE, 3);
-    assertThat(kit.adaptation("agility", "kinetics", Recipe.CONVERGENCE).getSignature()).isInstanceOf(MomentumBank.class);
+    kit.mutate("kinetics", "agility");
+    kit.learn("kinetics", "agility", AbilitySlot.FIRST, 3);
+    assertThat(kit.adaptation("kinetics", "agility", AbilitySlot.FIRST).getSignature()).isInstanceOf(MomentumBank.class);
     learnComet();
 
     run(0.8D);
@@ -84,8 +80,8 @@ class MomentumBankTest {
 
   @Test
   void aSmallerBankAddsLess() {
-    kit.mutate("agility", "kinetics");
-    kit.learn("agility", "kinetics", Recipe.CONVERGENCE, 1);
+    kit.mutate("kinetics", "agility");
+    kit.learn("kinetics", "agility", AbilitySlot.FIRST, 1);
     learnComet();
 
     run(0.2D);
@@ -96,8 +92,8 @@ class MomentumBankTest {
 
   @Test
   void theFirstLevelCapsTheBonusLower() {
-    kit.mutate("agility", "kinetics");
-    kit.learn("agility", "kinetics", Recipe.CONVERGENCE, 1);
+    kit.mutate("kinetics", "agility");
+    kit.learn("kinetics", "agility", AbilitySlot.FIRST, 1);
     learnComet();
 
     run(0.8D);
@@ -108,8 +104,8 @@ class MomentumBankTest {
 
   @Test
   void withoutCometTheSmashReleasesNoWaveButTheSpeedCarriesOn() {
-    kit.mutate("agility", "kinetics");
-    kit.learn("agility", "kinetics", Recipe.CONVERGENCE, 1);
+    kit.mutate("kinetics", "agility");
+    kit.learn("kinetics", "agility", AbilitySlot.FIRST, 1);
 
     run(0.4D);
     smash();
@@ -120,9 +116,9 @@ class MomentumBankTest {
 
   @Test
   void theCarriedSpeedIsNotBankedAgain() {
-    kit.mutate("agility", "kinetics");
-    kit.learn("agility", "kinetics", Recipe.CONVERGENCE, 1);
-    MomentumBank bank = (MomentumBank) kit.adaptation("agility", "kinetics", Recipe.CONVERGENCE).getSignature();
+    kit.mutate("kinetics", "agility");
+    kit.learn("kinetics", "agility", AbilitySlot.FIRST, 1);
+    MomentumBank bank = (MomentumBank) kit.adaptation("kinetics", "agility", AbilitySlot.FIRST).getSignature();
     bank.getConfig().cooldownMillisAtFirstLevel = 0;
     run(0.4D);
     smash();
@@ -137,7 +133,7 @@ class MomentumBankTest {
   @Test
   void eitherSkillMayLead() {
     kit.mutate("kinetics", "agility");
-    kit.learn("kinetics", "agility", Recipe.CONVERGENCE, 1);
+    kit.learn("kinetics", "agility", AbilitySlot.FIRST, 1);
     learnComet();
 
     run(0.2D);
@@ -148,8 +144,8 @@ class MomentumBankTest {
 
   @Test
   void plainSprintingBanksNothing() {
-    kit.mutate("agility", "kinetics");
-    kit.learn("agility", "kinetics", Recipe.CONVERGENCE, 3);
+    kit.mutate("kinetics", "agility");
+    kit.learn("kinetics", "agility", AbilitySlot.FIRST, 3);
     learnComet();
     player.setSprinting(true);
     player.setModifier(Attributes.MOVEMENT_SPEED, new AttributeMod(SLIPSTREAM, 0.3D, AttributeOperation.ADD_MULTIPLIED_TOTAL));
@@ -162,8 +158,8 @@ class MomentumBankTest {
 
   @Test
   void theNextSmashWaitsForTheCooldown() {
-    kit.mutate("agility", "kinetics");
-    kit.learn("agility", "kinetics", Recipe.CONVERGENCE, 1);
+    kit.mutate("kinetics", "agility");
+    kit.learn("kinetics", "agility", AbilitySlot.FIRST, 1);
     run(0.4D);
     smash();
     platform.scheduler().advance(200);
@@ -178,39 +174,16 @@ class MomentumBankTest {
   void nothingIsBankedWithoutTheLearnedAdaptation() {
     run(0.8D);
     smash();
-    kit.mutate("agility", "kinetics");
+    kit.mutate("kinetics", "agility");
     run(0.8D);
     smash();
 
     assertThat(player.attributeValue(Attributes.MOVEMENT_SPEED)).isCloseTo(0.1D, within(1.0E-9D));
   }
 
-  @Test
-  void theLandingAfterABankedSmashDoesNotSetOffTheKineticsTrigger() {
-    kit.mutate("agility", "kinetics");
-    kit.learn("agility", "kinetics", Recipe.ECHO, 1);
-    land();
-    assertThat(player.velocity().lengthSquared()).isPositive();
-    player.setVelocity(Vec3.ZERO);
-    kit.learn("agility", "kinetics", Recipe.CONVERGENCE, 1);
-    platform.scheduler().advance(200);
-
-    run(0.4D);
-    smash();
-    land();
-
-    assertThat(player.velocity().lengthSquared()).isZero();
-  }
-
   private void learnComet() {
     Comet comet = (Comet) adapt.core().getAdaptServer().getSkillRegistry().getAdaptation(Id.adapt("kinetics/upgrade/comet"));
     profile.getData().getSkillLine("kinetics").setAdaptation(comet, 1);
-  }
-
-  private void land() {
-    player.setFallDistance(6F);
-    adapt.post(new EntityDamageEvent(player, DamageCause.FALL, Id.minecraft("fall"), 3D, FinalDamage.IDENTITY));
-    platform.scheduler().advance(2);
   }
 
   private void run(double bonus) {

@@ -1,0 +1,26 @@
+title Blank Animus Core
+H minecraft:firework_star look 4903001 "Blank Animus Core" "Blank Animus Core"
+  lore "Binds a golem as a companion. Every role core starts from one."
+
+page 1/1
+= = = = H = = = =
+. . i i i . . . .
+. . i i i a r . .
+. . i i i . . . .
+L o o o o . . . .
+B = = = = = = = =
+  r0c2 i minecraft:amethyst_shard
+  r0c3 i minecraft:redstone
+  r0c4 i minecraft:amethyst_shard
+  r1c2 i minecraft:redstone
+  r1c3 i minecraft:ender_pearl
+  r1c4 i minecraft:redstone
+  r1c6 r minecraft:firework_star look 4903001 "Blank Animus Core"
+  r2c2 i minecraft:amethyst_shard
+  r2c3 i minecraft:redstone
+  r2c4 i minecraft:amethyst_shard
+  r3c0 L "Fits"
+  r3c1 o minecraft:snow_block look 4903045 "Snow Golem"
+  r3c2 o minecraft:copper_block look 4903047 "Copper Golem"
+  r3c3 o minecraft:iron_block look 4903044 "Iron Golem"
+  r3c4 o minecraft:bone_block look 4903046 "Bone Golem"

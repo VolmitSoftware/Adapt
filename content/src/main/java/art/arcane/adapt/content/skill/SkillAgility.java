@@ -23,10 +23,8 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
-import art.arcane.adapt.api.mutation.BarterGesture;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.MovementXp;
@@ -43,12 +41,7 @@ import art.arcane.adapt.content.adaptation.agility.AgilitySuperJump;
 import art.arcane.adapt.content.adaptation.agility.AgilityVault;
 import art.arcane.adapt.content.adaptation.agility.AgilityWallJump;
 import art.arcane.adapt.content.adaptation.agility.AgilityWindUp;
-import art.arcane.adapt.content.adaptation.agility.blocks.AgilityBoon;
-import art.arcane.adapt.content.adaptation.agility.blocks.AgilityFightStrike;
 import art.arcane.adapt.content.adaptation.agility.blocks.AgilityFuel;
-import art.arcane.adapt.content.adaptation.agility.blocks.AgilityState;
-import art.arcane.adapt.content.adaptation.agility.blocks.AgilityTrigger;
-import art.arcane.adapt.content.adaptation.agility.blocks.AgilityWorkStrike;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
@@ -99,11 +92,7 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
     registerAdaptation(AgilityKipUp.ID, AgilityKipUp::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.agility"), Text.key("adapt.mutated.adjective.agility"))
-        .trigger(TriggerKind.EITHER, AgilityTrigger::new)
-        .strikes(AgilityFightStrike::new, AgilityWorkStrike::new)
-        .boon(AgilityBoon::new)
         .fuel(AgilityFuel::new)
-        .state(AgilityState::new)
         .upgrade(Slipstream.ID, Slipstream::new,
             List.of(AgilityWindUp.ID, AgilitySlipstreamSlide.ID, AgilityMarathoner.ID), Set.of())
         .toolUpgrade(Skyrunner.ID, Skyrunner::new,
@@ -114,7 +103,6 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
             Id.minecraft("item.armor.equip_elytra"), Id.minecraft("entity.horse.step")))
         .tint(Rgb.of(0x9cd86a))
         // Air Dash and Skyrunner's dash.
-        .reserve(BarterGesture.SNEAK_LEFT_CLICK)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("leather_boots"))

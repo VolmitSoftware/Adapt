@@ -31,7 +31,6 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.player.SkillProgress;
 import art.arcane.adapt.api.text.Text;
@@ -50,12 +49,7 @@ import art.arcane.adapt.content.adaptation.tragoul.TragoulPlagueBearer;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSoulSiphon;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulThorns;
-import art.arcane.adapt.content.adaptation.tragoul.blocks.TragOulBoon;
-import art.arcane.adapt.content.adaptation.tragoul.blocks.TragOulFightStrike;
 import art.arcane.adapt.content.adaptation.tragoul.blocks.TragOulFuel;
-import art.arcane.adapt.content.adaptation.tragoul.blocks.TragOulState;
-import art.arcane.adapt.content.adaptation.tragoul.blocks.TragOulTrigger;
-import art.arcane.adapt.content.adaptation.tragoul.blocks.TragOulWorkStrike;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.Deathless;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
@@ -102,11 +96,7 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
     registerAdaptation(TragoulLastRites.ID, TragoulLastRites::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.tragoul"), Text.key("adapt.mutated.adjective.tragoul"))
-        .trigger(TriggerKind.FIGHT, TragOulTrigger::new)
-        .strikes(TragOulFightStrike::new, TragOulWorkStrike::new)
-        .boon(TragOulBoon::new)
         .fuel(TragOulFuel::new)
-        .state(TragOulState::new)
         .upgrade(CrimsonTide.ID, CrimsonTide::new, List.of(TragoulSoulSiphon.ID, TragoulHealing.ID, TragoulThorns.ID), Set.of())
         .upgrade(PlagueNova.ID, PlagueNova::new,
             List.of(TragoulCorpseExplosion.ID, TragoulPlagueBearer.ID, TragoulLance.ID), Set.of())

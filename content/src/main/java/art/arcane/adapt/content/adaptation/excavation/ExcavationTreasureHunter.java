@@ -104,7 +104,7 @@ public class ExcavationTreasureHunter extends SimpleAdaptation<ExcavationTreasur
     xp(p, getConfig().xpPerTreasure);
   }
 
-  private double getTreasureChance(int level) {
+  public double getTreasureChance(int level) {
     return Math.min(getConfig().maxTreasureChance, getConfig().treasureChanceBase + (getLevelPercent(level) * getConfig().treasureChanceFactor));
   }
 

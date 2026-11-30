@@ -67,7 +67,7 @@ public class RangedLungeShot extends SimpleAdaptation<RangedLungeShot.Config> {
     registerMilestone("challenge_ranged_lunge_2500", "ranged.lunge-shot.lunges", 2500, 1000);
   }
 
-  private double getSpeed(double factor) {
+  public double getSpeed(double factor) {
     return (factor * getConfig().factor);
   }
 

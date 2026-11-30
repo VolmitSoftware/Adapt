@@ -1,11 +1,8 @@
 package art.arcane.adapt.content.adaptation.brewing.upgraded;
 
-import art.arcane.adapt.engine.mutation.kit.Kits;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.BrewingRecipe;
-import art.arcane.adapt.api.mutation.BarterGesture;
-import art.arcane.adapt.api.mutation.Recipe;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.adaptation.brewing.BrewingDoses;
@@ -39,7 +36,6 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBrewingStand;
 import art.arcane.adapt.testkit.FakeItem;
-import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.MutationKit;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -238,7 +234,6 @@ class BrewingDepthRuntimeTest {
   @Test
   void theBandolierLoadsFromTheOffHandAndFeedsDosesBehindAShield() {
     kit.mutate("brewing", "swords");
-    kit.learn("brewing", "swords", Recipe.ECHO, 1);
     MasterDistiller distiller = learn(MasterDistiller.class, 1);
     AlchemistsBandolier bandolier = (AlchemistsBandolier) distiller.getTools().getFirst();
     player.holding(bandolier.create(new AlchemistsBandolier.Data()));
@@ -248,12 +243,8 @@ class BrewingDepthRuntimeTest {
     player.inventory().setItem(8, player.inventory().mainHand());
     player.holding(FakeItem.tool("iron_sword", 250));
     player.inventory().setOffHand(FakeItem.of("shield"));
-    FakeLiving zombie = MutationKit.zombie(platform.world(), 2.5D, 61D, 0.5D);
-    kit.hit(player, zombie, 4D, true);
-
-    assertThat(zombie.effect(POISON)).isNotNull();
     assertThat(player.inventory().offHand().type()).isEqualTo(Id.minecraft("shield"));
-    for (int quarter = 2; quarter <= 4; quarter++) {
+    for (int quarter = 1; quarter <= 4; quarter++) {
       BrewingDoses.take(player, BrewingDoses.find(player));
     }
     assertThat(AlchemistsBandolier.find(player)).isNull();
@@ -356,7 +347,6 @@ class BrewingDepthRuntimeTest {
     assertThat(sneaking.isCancelled()).isTrue();
     assertThat(AlchemistsBandolier.find(player).potion().potionContents().orElseThrow().potion())
         .isEqualTo(Id.minecraft("swiftness"));
-    assertThat(Kits.of(kit.registry().getSkill("brewing")).reservedGestures()).contains(BarterGesture.SNEAK_SCROLL);
   }
 
   @Test

@@ -116,7 +116,7 @@ public class KineticsRubberSoul extends SimpleAdaptation<KineticsRubberSoul.Conf
         getBounciness(getLevel(player)));
   }
 
-  private double getBounciness(int level) {
+  public double getBounciness(int level) {
     return bounciness(getConfig().bouncinessBase, getConfig().bouncinessFactor, getLevelPercent(level));
   }
 

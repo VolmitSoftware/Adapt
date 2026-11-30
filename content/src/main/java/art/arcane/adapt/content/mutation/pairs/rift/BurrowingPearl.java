@@ -1,0 +1,169 @@
+package art.arcane.adapt.content.mutation.pairs.rift;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Rift leading Pickaxe, first ability: a pearl landing on stone bores a plug into it, the stone goes to your
+ * inventory and you arrive inside.
+ */
+public final class BurrowingPearl extends PairAbility<BurrowingPearl.Config> {
+  private static final Id AIR = Id.minecraft("air");
+  private static final Id STAND_IN_PICKAXE = Id.minecraft("stone_pickaxe");
+
+  public BurrowingPearl(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("ender_pearl"));
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, size(level, 0) + " x " + size(level, 1) + " x " + size(level, 2), 1);
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(ProjectileHitEvent e) {
+    PlayerRef player = RiftPearlRicochets.pearlThrower(e);
+    if (player == null || getActiveLevel(player) <= 0 || !PickaxeBore.STONE.contains(e.hitBlock().type())) {
+      return;
+    }
+    fire(player, null, e.hitBlock().location(), Mutations.farmed(e.hitBlock()), e);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    ProjectileHitEvent e = context(ProjectileHitEvent.class);
+    if (e == null) {
+      return Outcome.MISSED;
+    }
+    PlayerRef player = use.player();
+    BlockFace face = e.hitFace();
+    Plug plug = plug(e.hitBlock(), face, use.level());
+    for (BlockRef room : plug.room()) {
+      if (!room.isPassable() && !boreable(player, room)) {
+        return Outcome.MISSED;
+      }
+    }
+    ItemRef tool = tool(player);
+    for (BlockRef cell : plug.cells()) {
+      if (!boreable(player, cell)) {
+        continue;
+      }
+      List<ItemRef> drops = Mutations.farmed(cell) ? List.of() : cell.drops(tool, player);
+      fx(cell.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player)
+          .particle(Particles.blockCrack(cell.state()), 3, 0, 0, 0, 0.2D, 0D);
+      cell.setType(AIR, true);
+      for (ItemRef drop : drops) {
+        for (ItemRef leftover : player.inventory().addItem(drop)) {
+          player.world().dropItemNaturally(player.location().position(), leftover);
+        }
+      }
+    }
+    e.setCancelled(true);
+    e.projectile().remove();
+    Loc origin = player.location();
+    player.teleport(plug.feet().location().add(0.5D, 0D, 0.5D).withRotation(origin.yaw(), origin.pitch()),
+        TeleportCause.ENDER_PEARL);
+    return Outcome.INSTANT;
+  }
+
+  private boolean boreable(PlayerRef player, BlockRef block) {
+    return PickaxeBore.STONE.contains(block.type()) && AdaptApi.scheduler().owns(block.location())
+        && canBlockBreak(player, block.location());
+  }
+
+  private static ItemRef tool(PlayerRef player) {
+    ItemRef hand = player.inventory().mainHand();
+    return ItemKinds.isPickaxe(hand) ? hand : AdaptApi.platform().host().items().create(STAND_IN_PICKAXE, 1);
+  }
+
+  /**
+   * The blocks bored behind the struck face: across a wall {@code width} wide and {@code height} tall reaching
+   * {@code depth} in, or into a floor or ceiling {@code width} by {@code depth} and {@code height} deep.
+   */
+  private Plug plug(BlockRef hit, BlockFace face, int level) {
+    int width = size(level, 0);
+    int depth = size(level, 1);
+    int height = size(level, 2);
+    List<BlockRef> cells = new ArrayList<>();
+    BlockRef feet;
+    if (face.dy() == 0) {
+      int inX = -face.dx();
+      int inZ = -face.dz();
+      for (int d = 0; d < depth; d++) {
+        for (int h = 0; h < height; h++) {
+          for (int w = 0; w < width; w++) {
+            int across = w - ((width - 1) / 2);
+            cells.add(hit.relative((d * inX) + (across * inZ), h, (d * inZ) + (across * inX)));
+          }
+        }
+      }
+      feet = hit;
+    } else {
+      int down = face.dy() > 0 ? -1 : 1;
+      for (int h = 0; h < height; h++) {
+        for (int x = 0; x < width; x++) {
+          for (int z = 0; z < depth; z++) {
+            cells.add(hit.relative(x - ((width - 1) / 2), h * down, z - ((depth - 1) / 2)));
+          }
+        }
+      }
+      feet = down < 0 ? hit.relative(0, 1 - height, 0) : hit;
+    }
+    return new Plug(cells, feet, List.of(feet, feet.relative(BlockFace.UP)));
+  }
+
+  private int size(int level, int axis) {
+    return Math.max(1, byLevel(switch (axis) {
+      case 0 -> getConfig().widthByLevel;
+      case 1 -> getConfig().depthByLevel;
+      default -> getConfig().heightByLevel;
+    }, level));
+  }
+
+  private record Plug(List<BlockRef> cells, BlockRef feet, List<BlockRef> room) {
+  }
+
+  @ConfigDescription("An ender pearl landing on stone bores a plug into it; the stone goes to your inventory and you arrive inside.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Plug width across the struck face, in blocks, at levels 1, 2 and 3.", impact = "Higher values bore wider plugs.")
+    int[] widthByLevel = {1, 2, 3};
+    @ConfigDoc(value = "Plug depth into a wall, or second floor dimension, in blocks, at levels 1, 2 and 3.", impact = "Higher values bore deeper plugs.")
+    int[] depthByLevel = {1, 2, 3};
+    @ConfigDoc(value = "Plug height on a wall, or depth into a floor or ceiling, in blocks, at levels 1, 2 and 3; at least 2 leaves room to stand.", impact = "Higher values bore taller plugs.")
+    int[] heightByLevel = {2, 2, 3};
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+    }
+  }
+}

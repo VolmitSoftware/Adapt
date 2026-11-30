@@ -214,7 +214,7 @@ class NodeGuiTest extends AdaptTestBase {
       placeArea.invoke(gui, target, record, 10);
 
       ArgumentCaptor<GolemElement> placed = ArgumentCaptor.forClass(GolemElement.class);
-      verify(target, times(4)).setElement(anyInt(), anyInt(), placed.capture());
+      verify(target, times(5)).setElement(anyInt(), anyInt(), placed.capture());
       GolemElement x = placed.getAllValues().get(0);
       GolemElement y = placed.getAllValues().get(1);
       GolemElement z = placed.getAllValues().get(2);
@@ -252,7 +252,7 @@ class NodeGuiTest extends AdaptTestBase {
     placeArea.invoke(gui, target, record, 8);
 
     ArgumentCaptor<GolemElement> placed = ArgumentCaptor.forClass(GolemElement.class);
-    verify(target, times(4)).setElement(anyInt(), anyInt(), placed.capture());
+    verify(target, times(5)).setElement(anyInt(), anyInt(), placed.capture());
     GolemElement x = placed.getAllValues().get(0);
     GolemElement y = placed.getAllValues().get(1);
     GolemElement z = placed.getAllValues().get(2);

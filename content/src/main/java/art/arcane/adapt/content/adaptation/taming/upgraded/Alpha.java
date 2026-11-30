@@ -275,7 +275,7 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
     return getConfig().healthBoostBase + (level * getConfig().healthBoostPerLevel);
   }
 
-  double getRegeneration(int level) {
+  public double getRegeneration(int level) {
     return getConfig().regenerationBase + (level * getConfig().regenerationPerLevel);
   }
 

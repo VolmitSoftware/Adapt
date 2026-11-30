@@ -41,7 +41,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Pickaxes and Excavation, either leading, replacing Convergence: Earthshaker and Landshaper become one face that
+ * Excavation leading Pickaxes, first ability: Earthshaker and Landshaper become one face that
  * takes stone and soft ground together. After a bore or a dig, what is left of the 3 by 3 face, and from level 2 the
  * faces behind it, breaks with the right tool from your hotbar, each tool paying for its own blocks: the stone first,
  * then the soft ground, a few blocks a tick.

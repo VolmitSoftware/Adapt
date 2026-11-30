@@ -277,12 +277,12 @@ public final class RiftMagnet {
   }
 
   private static int remainingAfterMagnetPickup(PlayerRef player, ItemRef stack, RiftVoidMagnet.Destination destination) {
-    int remaining = ProtectionProbes.remainingAfterPickup(primaryInventory(player, destination), stack);
+    int remaining = primaryInventory(player, destination).remainingAfterAdd(stack);
     InventoryRef secondary = secondaryInventory(player, destination);
     if (remaining <= 0 || secondary == null) {
       return Math.max(0, remaining);
     }
-    return ProtectionProbes.remainingAfterPickup(secondary, stack.copyWithAmount(remaining));
+    return secondary.remainingAfterAdd(stack.copyWithAmount(remaining));
   }
 
   private static int depositIntoInventories(PlayerRef player, ItemRef stack, int requested,

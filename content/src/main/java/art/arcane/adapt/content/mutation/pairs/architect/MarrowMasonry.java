@@ -1,0 +1,76 @@
+package art.arcane.adapt.content.mutation.pairs.architect;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Architect leading Tragoul, second ability: when Magic Foundation runs out and leaves you over the drop, it keeps
+ * going on your health and lays bone blocks instead, stopping before you get too low.
+ */
+public final class MarrowMasonry extends PairAbility<MarrowMasonry.Config> {
+  private static final Id BONE_BLOCK = Id.minecraft("bone_block");
+  private final Map<UUID, Integer> owed = playerState();
+
+  public MarrowMasonry(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("bone_block"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, byLevel(getConfig().blocksPerHealthByLevel, level), 1);
+    statLore(v, Format.f(byLevel(getConfig().stopHeartsByLevel, level), 0), 2);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    PlayerRef player = e.player();
+    if (player.isSneaking() && !player.isOnGround() && getActiveLevel(player) > 0 && Footing.using(player)
+        && Footing.under(player).isAir()) {
+      fire(player, null, player.location(), false);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    BlockRef under = Footing.under(player);
+    double floor = byLevel(getConfig().stopHeartsByLevel, use.level()) * 2D;
+    if (!under.isAir() || player.health() - 1D < floor || !Footing.lay(this, player, under, BONE_BLOCK)) {
+      return Outcome.MISSED;
+    }
+    int laid = owed.getOrDefault(player.uuid(), 0) + 1;
+    if (laid >= byLevel(getConfig().blocksPerHealthByLevel, use.level())) {
+      player.setHealth(Math.max(floor, player.health() - 1D));
+      laid = 0;
+    }
+    owed.put(player.uuid(), laid);
+    fx(under.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 0.7F, 0.9F);
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("Magic Foundation lays bone blocks paid with your health once its glass runs out.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Bone blocks laid for each point of health at levels 1, 2 and 3.", impact = "Higher values build more per health.")
+    int[] blocksPerHealthByLevel = {4, 6, 8};
+    @ConfigDoc(value = "Hearts left at which it stops at levels 1, 2 and 3.", impact = "Lower values let it build until you are nearly dead.")
+    double[] stopHeartsByLevel = {3D, 2D, 1D};
+  }
+}

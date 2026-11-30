@@ -58,7 +58,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
   private static final Rgb LOCK_RED = new Rgb(255, 30, 60);
   private static final double BOW_FULL_DRAW_SPEED = 3.0D;
 
-  private final Map<UUID, Lock> locks = playerState();
+  public final Map<UUID, Lock> locks = playerState();
   private final Map<UUID, Flight> flights = new ConcurrentHashMap<>();
   private final Map<UUID, Long> previewedAt = playerState();
   private final Map<UUID, Volley> volleys = playerState();
@@ -449,7 +449,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
     }
   }
 
-  private record Lock(PlayerRef owner, LivingRef target, long expiresAt) {
+  public record Lock(PlayerRef owner, LivingRef target, long expiresAt) {
     boolean live(long now) {
       return expiresAt > now && target.isValid() && !target.isDead();
     }

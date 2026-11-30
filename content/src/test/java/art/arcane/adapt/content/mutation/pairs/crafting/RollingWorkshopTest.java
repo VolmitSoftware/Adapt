@@ -1,0 +1,64 @@
+package art.arcane.adapt.content.mutation.pairs.crafting;
+
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.skill.SkillKinetics;
+import art.arcane.adapt.platform.value.Vec3;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+/** Crafting leading Kinetics, first ability: Rolling Workshop gives back speed when a Portable Table closes. */
+class RollingWorkshopTest {
+  @TempDir
+  Path data;
+
+  private CraftingBench craft;
+
+  @BeforeEach
+  void start() {
+    craft = new CraftingBench(data, SkillKinetics.class, "kinetics");
+  }
+
+  @AfterEach
+  void stop() {
+    craft.close();
+  }
+
+  @Test
+  void closingGivesBackSixtyPercentAtTheFirstLevel() {
+    craft.ability(AbilitySlot.FIRST, 1, RollingWorkshop.class);
+
+    assertThat(speedAfterCraftingOnTheMove()).isCloseTo(0.6D, within(1.0E-9D));
+  }
+
+  @Test
+  void theTopLevelGivesItAllBack() {
+    craft.ability(AbilitySlot.FIRST, 3, RollingWorkshop.class);
+
+    assertThat(speedAfterCraftingOnTheMove()).isCloseTo(1D, within(1.0E-9D));
+  }
+
+  @Test
+  void standingStillGivesNothing() {
+    craft.ability(AbilitySlot.FIRST, 3, RollingWorkshop.class);
+    craft.bench.player.setVelocity(Vec3.ZERO);
+    PortableBench.open(craft);
+    PortableBench.close(craft);
+
+    assertThat(craft.bench.player.velocity().length()).isZero();
+  }
+
+  private double speedAfterCraftingOnTheMove() {
+    craft.bench.player.setVelocity(new Vec3(0D, 0D, 1D));
+    PortableBench.open(craft);
+    craft.bench.player.setVelocity(Vec3.ZERO);
+    PortableBench.close(craft);
+    return craft.bench.player.velocity().length();
+  }
+}

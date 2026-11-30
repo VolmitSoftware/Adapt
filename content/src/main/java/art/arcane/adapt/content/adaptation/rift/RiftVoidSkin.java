@@ -69,7 +69,7 @@ public class RiftVoidSkin extends SimpleAdaptation<RiftVoidSkin.Config> implemen
   public static final Set<Id> HAZARDS = Set.of(Id.minecraft("lava"), Id.minecraft("fire"), Id.minecraft("soul_fire"),
       Id.minecraft("campfire"), Id.minecraft("soul_campfire"), Id.minecraft("magma_block"), Id.minecraft("cactus"),
       Id.minecraft("powder_snow"), Id.minecraft("sweet_berry_bush"), Id.minecraft("wither_rose"));
-  private final RiftVoidEscape escape = new RiftVoidEscape(this, (PlayerRef p) -> {
+  public final RiftVoidEscape escape = new RiftVoidEscape(this, (PlayerRef p) -> {
     addStat(p, "rift.void-skin.escapes", 1);
     addStat(p, "rift.teleports", 1);
     xp(p, getConfig().xpOnEscape, "rift:void-skin:escape");

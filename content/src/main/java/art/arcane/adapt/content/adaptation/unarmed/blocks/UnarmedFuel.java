@@ -2,9 +2,8 @@ package art.arcane.adapt.content.adaptation.unarmed.blocks;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -18,12 +17,12 @@ public class UnarmedFuel extends FuelBlock<UnarmedFuel.Config> {
   }
 
   @Override
-  public boolean canPay(BlockUse use) {
+  public boolean canPay(FuelUse use) {
     return use.player().foodLevel() >= getConfig().hunger;
   }
 
   @Override
-  public boolean pay(BlockUse use) {
+  public boolean pay(FuelUse use) {
     PlayerRef player = use.player();
     int hunger = getConfig().hunger;
     return use.payer().payHungerCost(player, "fuel", hunger, () -> {
@@ -36,7 +35,7 @@ public class UnarmedFuel extends FuelBlock<UnarmedFuel.Config> {
   }
 
   @ConfigDescription("1 point of hunger.")
-  public static class Config extends MutationBlock.Config {
+  public static class Config extends FuelBlock.Config {
     @ConfigDoc(value = "Hunger points taken per use.", impact = "Higher values drain the food bar faster.")
     int hunger = 1;
   }

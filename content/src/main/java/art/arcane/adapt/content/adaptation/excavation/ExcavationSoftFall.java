@@ -138,11 +138,12 @@ public class ExcavationSoftFall extends SimpleAdaptation<ExcavationSoftFall.Conf
         .start();
   }
 
-  private boolean isSoftGround(Id type) {
+  /** Whether {@code type} is soft diggable ground that cushions a landing. */
+  public static boolean isSoftGround(Id type) {
     return type.isMinecraft() && SOFT_GROUND.contains(type.path());
   }
 
-  private double getReduction(int level) {
+  public double getReduction(int level) {
     return Math.min(getConfig().maxReduction, getConfig().reductionBase + (getLevelPercent(level) * getConfig().reductionFactor));
   }
 

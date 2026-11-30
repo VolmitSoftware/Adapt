@@ -77,7 +77,7 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
     statLore(v, TextFormat.GREEN, "+ ", Format.pc(getConfig().perStackBonus * Math.max(0, cap - 1), 0), 3);
   }
 
-  int getRampCap(int level) {
+  public int getRampCap(int level) {
     return Math.max(1, getConfig().rampCapBase + (int) Math.round(getLevelPercent(level) * getConfig().rampCapFactor));
   }
 

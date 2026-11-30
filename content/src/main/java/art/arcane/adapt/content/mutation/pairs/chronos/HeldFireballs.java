@@ -1,0 +1,190 @@
+package art.arcane.adapt.content.mutation.pairs.chronos;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.TaskHandle;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Chronos leading Nether, first ability: your field holds ghast fireballs, blaze fireballs and wither skulls in place,
+ * and when it ends it sends them back at whoever fired them.
+ */
+public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
+  private static final Set<Id> NETHER_FIRE = Set.of(Id.minecraft("fireball"), Id.minecraft("small_fireball"),
+      Id.minecraft("wither_skull"));
+  private static final int SEARCH_TICKS = 5;
+  private static final double FALLBACK_SPEED = 1D;
+
+  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this);
+  private final Map<StasisKit.Field, Catch> catches = new ConcurrentHashMap<>();
+
+  public HeldFireballs(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("fire_charge"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().maxReturnedByLevel, level), 0), 1);
+    statLore(v, Format.pc(byLevel(getConfig().speedByLevel, level), 0), 2);
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
+  public void landing(ProjectileHitEvent e) {
+    fields.landing(e);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void landed(ProjectileHitEvent e) {
+    StasisKit.Field field = fields.landed(e);
+    PlayerRef owner = field == null ? null : AdaptApi.platform().host().player(field.owner());
+    int level = owner == null ? 0 : getActiveLevel(owner);
+    if (level <= 0) {
+      return;
+    }
+    Catch held = new Catch(field, owner, level);
+    catches.put(field, held);
+    held.task = AdaptApi.scheduler().repeatAt(field.center(), held::tick, 0L, 1L);
+    field.onEnd(held::throwBack);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    fields.endAll(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    Sighting sighting = context(Sighting.class);
+    Catch held = sighting == null ? null : sighting.held();
+    if (held == null || held.field.ended()
+        || held.shots.size() >= byLevel(getConfig().maxReturnedByLevel, use.level())) {
+      return Outcome.MISSED;
+    }
+    ProjectileRef fireball = sighting.fireball();
+    Vec3 velocity = fireball.velocity();
+    held.shots.put(fireball.uuid(), new Shot(fireball, fireball.location(),
+        velocity.length() > 0.05D ? velocity.length() : FALLBACK_SPEED, fireball.shooter()));
+    fireball.setVelocity(Vec3.ZERO);
+    fx(fireball.location(), FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).ring(Particles.FLAME, 0.6D, 8, 0.02D);
+    return Outcome.INSTANT;
+  }
+
+  static boolean netherFire(ProjectileRef projectile) {
+    return projectile.has(EntityTrait.FIREBALL) && NETHER_FIRE.contains(projectile.type());
+  }
+
+  private final class Catch {
+    private final StasisKit.Field field;
+    private final PlayerRef owner;
+    private final int level;
+    private final Map<UUID, Shot> shots = new ConcurrentHashMap<>();
+    private volatile TaskHandle task;
+    private int age;
+
+    private Catch(StasisKit.Field field, PlayerRef owner, int level) {
+      this.field = field;
+      this.owner = owner;
+      this.level = level;
+    }
+
+    private void tick() {
+      if (field.ended()) {
+        throwBack();
+        return;
+      }
+      for (Shot shot : shots.values()) {
+        ProjectileRef fireball = shot.fireball();
+        if (!fireball.isValid() || fireball.isDead()) {
+          shots.remove(fireball.uuid());
+          continue;
+        }
+        fireball.teleport(shot.at(), TeleportCause.PLUGIN);
+        fireball.setVelocity(Vec3.ZERO);
+      }
+      if (age++ % SEARCH_TICKS != 0 || shots.size() >= byLevel(getConfig().maxReturnedByLevel, level)) {
+        return;
+      }
+      for (ProjectileRef fireball : StasisKit.projectiles(field, StasisKit.MAX_PINNED, HeldFireballs::netherFire)) {
+        if (!shots.containsKey(fireball.uuid()) && !owner.uuid().equals(fireball.shooterId())) {
+          fire(owner, null, fireball.location(), false, new Sighting(this, fireball));
+        }
+      }
+    }
+
+    private void throwBack() {
+      if (catches.remove(field) == null) {
+        return;
+      }
+      TaskHandle running = task;
+      if (running != null) {
+        running.cancel();
+      }
+      double share = byLevel(getConfig().speedByLevel, level);
+      for (Shot shot : shots.values()) {
+        ProjectileRef fireball = shot.fireball();
+        if (fireball.isValid() && !fireball.isDead()) {
+          fireball.setVelocity(heading(shot).multiply(shot.speed() * share));
+          if (owner.isOnline()) {
+            fireball.setShooter(owner);
+          }
+        }
+      }
+      shots.clear();
+    }
+
+    /** Toward whoever fired the shot, or straight back where it came from when they are gone. */
+    private Vec3 heading(Shot shot) {
+      Loc from = shot.fireball().location();
+      if (shot.shooter() instanceof LivingRef shooter && shooter.isValid() && !shooter.isDead()
+          && shooter.location().sameWorld(from)) {
+        Vec3 toward = shooter.eyeLocation().position().subtract(from.position());
+        if (toward.lengthSquared() > 1.0E-6D) {
+          return toward.normalize();
+        }
+      }
+      Vec3 back = from.position().subtract(field.center().position());
+      return back.lengthSquared() > 1.0E-6D ? back.normalize() : Vec3.UP;
+    }
+  }
+
+  private record Sighting(Catch held, ProjectileRef fireball) {
+  }
+
+  private record Shot(ProjectileRef fireball, Loc at, double speed, EntityRef shooter) {
+  }
+
+  @ConfigDescription("Your stasis field holds nether fireballs and wither skulls, then throws them back at the shooter.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Most fireballs or skulls held and thrown back per field at levels 1, 2 and 3.", impact = "Higher values return more of a barrage.")
+    int[] maxReturnedByLevel = {2, 3, 4};
+    @ConfigDoc(value = "Share of a shot's speed it flies back at, at levels 1, 2 and 3.", impact = "Higher values hit the shooter sooner.")
+    double[] speedByLevel = {0.5D, 0.75D, 1D};
+  }
+}

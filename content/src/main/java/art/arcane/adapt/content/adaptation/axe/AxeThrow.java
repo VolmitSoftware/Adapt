@@ -75,7 +75,7 @@ public final class AxeThrow {
   private static final long SHUTDOWN_RECOVERY_MILLIS = 2_000L;
   private static final Id SNOWBALL = Id.minecraft("snowball");
   private final Adaptation<?> owner;
-  private final Cooldowns cooldowns;
+  public final Cooldowns cooldowns;
   private final Rules rules;
   private final Map<UUID, ThrownAxe> inFlight = new ConcurrentHashMap<>();
   private final Map<UUID, Flung> flung = new ConcurrentHashMap<>();

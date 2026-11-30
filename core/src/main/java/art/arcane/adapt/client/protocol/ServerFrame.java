@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.protocol;
 
 import art.arcane.adapt.engine.notification.HudSlot;
+import art.arcane.adapt.client.view.GuideView;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.api.insight.InsightBond;
@@ -322,6 +323,17 @@ public sealed interface ServerFrame {
   record AdaptationRecipes(List<RecipeView> recipes) implements ServerFrame {
     public AdaptationRecipes {
       recipes = List.copyOf(recipes);
+    }
+  }
+
+  /**
+   * The guide of every enabled skill that has one, under the heading {@code title}; sent whole whenever the catalog or
+   * the viewer's language changes, only under {@link ClientProtocol#GUIDES}.
+   */
+  record SkillGuides(String title, List<GuideView> guides) implements ServerFrame {
+    public SkillGuides {
+      Objects.requireNonNull(title, "title");
+      guides = List.copyOf(guides);
     }
   }
 

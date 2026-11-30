@@ -1,0 +1,81 @@
+package art.arcane.adapt.content.mutation.pairs.ranged;
+
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.SkillRanged;
+import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.testkit.FakeItem;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Ranged leading Rift, first ability: Arrow Pearl teleports you to where a pearl-carrying arrow lands. */
+class ArrowPearlTest {
+  @TempDir
+  Path data;
+
+  private SignatureBench bench;
+  private Archery archery;
+
+  @BeforeEach
+  void start() {
+    bench = new SignatureBench(data, List.of(SkillRanged.class, SkillRift.class));
+    archery = new Archery(bench);
+    bench.player.inventory().setOffHand(new FakeItem(Id.minecraft("ender_pearl"), 2));
+  }
+
+  @AfterEach
+  void stop() {
+    bench.close();
+  }
+
+  @Test
+  void theArcherLandsWhereTheArrowStruckAndThePearlIsSpent() {
+    bench.ability("ranged", "rift", AbilitySlot.FIRST, 1);
+    BlockPos ground = new BlockPos(0, SignatureBench.Y - 1, 20);
+    bench.world.set(ground, FakeBlockState.of("stone"));
+
+    archery.hitBlock(archery.loose(), ground, BlockFace.UP);
+    bench.advance(1);
+
+    assertThat(bench.player.location().blockZ()).isEqualTo(20);
+    assertThat(bench.player.location().blockY()).isEqualTo(SignatureBench.Y);
+    assertThat(bench.player.inventory().offHand().amount()).isEqualTo(1);
+  }
+
+  @Test
+  void aLandingPastTheRangeCapSpendsThePearlWithoutMoving() {
+    bench.ability("ranged", "rift", AbilitySlot.FIRST, 1);
+    BlockPos ground = new BlockPos(0, SignatureBench.Y - 1, 40);
+    bench.world.set(ground, FakeBlockState.of("stone"));
+
+    archery.hitBlock(archery.loose(), ground, BlockFace.UP);
+    bench.advance(1);
+
+    assertThat(bench.player.location().blockZ()).isZero();
+    assertThat(bench.player.inventory().offHand().amount()).isEqualTo(1);
+  }
+
+  @Test
+  void withoutAPearlInHandNothingRidesTheArrow() {
+    bench.ability("ranged", "rift", AbilitySlot.FIRST, 3);
+    bench.player.inventory().setOffHand(FakeItem.empty());
+    BlockPos ground = new BlockPos(0, SignatureBench.Y - 1, 20);
+    bench.world.set(ground, FakeBlockState.of("stone"));
+
+    archery.hitBlock(archery.loose(), ground, BlockFace.UP);
+    bench.advance(1);
+
+    assertThat(bench.player.location().blockZ()).isZero();
+  }
+}

@@ -1,0 +1,75 @@
+package art.arcane.adapt.content.mutation.pairs.crafting;
+
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.skill.SkillChronos;
+import art.arcane.adapt.platform.value.Id;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Crafting leading Chronos, third ability: Familiar Pattern refunds repeated crafts. */
+class FamiliarPatternTest {
+  private static final Id PISTON = Id.minecraft("piston");
+
+  @TempDir
+  Path data;
+
+  private CraftingBench craft;
+
+  @BeforeEach
+  void start() {
+    craft = new CraftingBench(data, SkillChronos.class, "chronos");
+  }
+
+  @AfterEach
+  void stop() {
+    craft.close();
+  }
+
+  @Test
+  void theFirstCraftIsFullPriceAndTheRepeatHandsOneBack() {
+    craft.ability(AbilitySlot.THIRD, 1, FamiliarPattern.class);
+
+    piston();
+    assertThat(handedBack()).isZero();
+    piston();
+
+    assertThat(handedBack()).isEqualTo(1);
+  }
+
+  @Test
+  void theTopLevelHandsBackTwo() {
+    craft.ability(AbilitySlot.THIRD, 3, FamiliarPattern.class);
+
+    piston();
+    piston();
+
+    assertThat(handedBack()).isEqualTo(2);
+  }
+
+  @Test
+  void aRepeatAfterTheWindowIsFullPrice() {
+    FamiliarPattern pattern = craft.ability(AbilitySlot.THIRD, 3, FamiliarPattern.class);
+    pattern.getConfig().windowMillisByLevel = new long[]{-1L, -1L, -1L};
+
+    piston();
+    piston();
+
+    assertThat(handedBack()).isZero();
+  }
+
+  private void piston() {
+    craft.craft(CraftingBench.item("piston"), PISTON, CraftingBench.item("oak_planks"), CraftingBench.item("cobblestone"),
+        CraftingBench.item("iron_ingot"), CraftingBench.item("redstone"));
+  }
+
+  private int handedBack() {
+    return craft.bench.count(Id.minecraft("oak_planks")) + craft.bench.count(Id.minecraft("cobblestone"))
+        + craft.bench.count(Id.minecraft("iron_ingot")) + craft.bench.count(Id.minecraft("redstone"));
+  }
+}

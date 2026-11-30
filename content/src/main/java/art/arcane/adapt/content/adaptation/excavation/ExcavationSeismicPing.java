@@ -209,7 +209,7 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
     }
   }
 
-  static Rgb oreTint(Id type) {
+  public static Rgb oreTint(Id type) {
     if (type == null) {
       return new Rgb(110, 230, 255);
     }

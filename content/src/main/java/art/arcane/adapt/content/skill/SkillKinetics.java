@@ -12,10 +12,8 @@ import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.item.ItemKinds;
-import art.arcane.adapt.api.mutation.BarterGesture;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsBreachwright;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
@@ -35,12 +33,7 @@ import art.arcane.adapt.content.adaptation.kinetics.KineticsSoftCatch;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsSurfaceSkate;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsTerminalToggle;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
-import art.arcane.adapt.content.adaptation.kinetics.blocks.KineticsBoon;
-import art.arcane.adapt.content.adaptation.kinetics.blocks.KineticsFightStrike;
 import art.arcane.adapt.content.adaptation.kinetics.blocks.KineticsFuel;
-import art.arcane.adapt.content.adaptation.kinetics.blocks.KineticsState;
-import art.arcane.adapt.content.adaptation.kinetics.blocks.KineticsTrigger;
-import art.arcane.adapt.content.adaptation.kinetics.blocks.KineticsWorkStrike;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Comet;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Featherweight;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Lancer;
@@ -177,11 +170,7 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
     registerAdaptation(KineticsDeadZone.ID, KineticsDeadZone::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.kinetics"), Text.key("adapt.mutated.adjective.kinetics"))
-        .trigger(TriggerKind.EITHER, KineticsTrigger::new)
-        .strikes(KineticsFightStrike::new, KineticsWorkStrike::new)
-        .boon(KineticsBoon::new)
         .fuel(KineticsFuel::new)
-        .state(KineticsState::new)
         .upgrade(Comet.ID, Comet::new,
             List.of(KineticsMeteorCadence.ID, KineticsWindburst.ID, KineticsBreachwright.ID), Set.of())
         .upgrade(Lancer.ID, Lancer::new,
@@ -192,7 +181,6 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
             Id.minecraft("block.slime_block.fall"), Id.minecraft("entity.slime.squish_small")))
         .tint(Rgb.of(0xffe68a))
         // Mass Shift, and Terminal Toggle's double-tap preference.
-        .reserve(BarterGesture.SNEAK_SWAP, BarterGesture.DOUBLE_SNEAK)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("anvil"))

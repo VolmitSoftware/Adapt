@@ -1,0 +1,163 @@
+package art.arcane.adapt.content.mutation.pairs.blocking;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.TaskHandle;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Blocking leading Unarmed, first ability: a melee parry grabs the attacker with your free hand, as Grapple does.
+ * Punch, release sneak or wait out the hold to throw it along your look; a thrown mob that hits a wall takes your
+ * counter stacks as damage.
+ */
+public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
+  private final Map<UUID, Grab> grabs = new ConcurrentHashMap<>();
+
+  public CatchAndThrow(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("lead"), Hook.PARRY);
+  }
+
+  @Override
+  public void unregister() {
+    for (Grab grab : grabs.values()) {
+      grab.task().cancel();
+    }
+    grabs.clear();
+    super.unregister();
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(byLevel(getConfig().holdTicksByLevel, level) * 50D, 1), 1);
+    statLore(v, Format.f(byLevel(getConfig().stacksSpentByLevel, level), 0), 2);
+  }
+
+  @Override
+  protected void onParry(PlayerRef defender, @Nullable LivingRef attacker, EntityDamageByEntityEvent hit) {
+    if (attacker != null && !(attacker instanceof PlayerRef) && !(hit.damager() instanceof ProjectileRef)
+        && !attacker.has(EntityTrait.BOSS) && !grabs.containsKey(defender.uuid())) {
+      fire(defender, attacker, null, false);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    LivingRef mob = use.target();
+    PlayerRef p = use.player();
+    if (mob == null || !mob.isValid() || mob.isDead() || !canDamageTarget(p, mob)) {
+      return Outcome.MISSED;
+    }
+    int holdTicks = byLevel(getConfig().holdTicksByLevel, use.level());
+    int stacks = byLevel(getConfig().stacksSpentByLevel, use.level());
+    int[] held = new int[1];
+    TaskHandle task = AdaptApi.scheduler().repeatEntity(mob, () -> {
+      if (!p.isOnline() || !mob.isValid() || mob.isDead() || ++held[0] > holdTicks) {
+        release(p);
+        return;
+      }
+      Loc eye = p.eyeLocation();
+      Vec3 look = eye.direction();
+      Vec3 spot = eye.position().add(look.multiply(getConfig().holdDistance)).add(new Vec3(0, -mob.height() * 0.5D, 0));
+      mob.setVelocity(spot.subtract(mob.location().position()).multiply(0.5D));
+    }, 1L, 1L, () -> grabs.remove(p.uuid()));
+    grabs.put(p.uuid(), new Grab(mob, task, stacks));
+    return Outcome.lasting(mob, holdTicks);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void punch(PlayerInteractEvent e) {
+    if (e.action().isLeftClick() && grabs.containsKey(e.player().uuid())) {
+      release(e.player());
+    }
+  }
+
+  @Handle
+  public void unsneak(PlayerToggleSneakEvent e) {
+    if (!e.isSneaking() && grabs.containsKey(e.player().uuid())) {
+      release(e.player());
+    }
+  }
+
+  private void release(PlayerRef p) {
+    Grab grab = grabs.remove(p.uuid());
+    if (grab == null) {
+      return;
+    }
+    grab.task().cancel();
+    LivingRef mob = grab.mob();
+    if (!mob.isValid() || mob.isDead()) {
+      return;
+    }
+    Vec3 throwing = p.eyeLocation().direction().multiply(getConfig().throwSpeed).add(0, getConfig().throwLift, 0);
+    AdaptApi.scheduler().runEntity(mob, () -> {
+      mob.setVelocity(throwing);
+      watchFlight(p, mob, throwing.withY(0).length(), grab.stacks(), 0);
+    });
+    fx(mob.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1F, 0.8F);
+  }
+
+  private void watchFlight(PlayerRef p, LivingRef mob, double speed, int stacks, int tick) {
+    if (tick >= getConfig().flightTicks || !mob.isValid() || mob.isDead()) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(mob, () -> {
+      double now = mob.velocity().withY(0).length();
+      if (now < speed * getConfig().wallStop) {
+        int spent = Guard.spend(p, stacks);
+        if (spent > 0 && canDamageTarget(p, mob)) {
+          mob.setNoDamageTicks(0);
+          Guard.strike(this, p, mob, spent);
+        }
+        return;
+      }
+      watchFlight(p, mob, speed, stacks, tick + 1);
+    }, 1L);
+  }
+
+  private record Grab(LivingRef mob, TaskHandle task, int stacks) {
+  }
+
+  @ConfigDescription("A melee parry grabs the attacker; a throw that hits a wall spends your counter stacks on it.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Ticks you can hold the grabbed attacker at levels 1, 2 and 3.", impact = "Higher values hold it longer.")
+    int[] holdTicksByLevel = {20, 30, 40};
+    @ConfigDoc(value = "Most counter stacks a wall hit spends at levels 1, 2 and 3.", impact = "Higher values hit the wall harder.")
+    int[] stacksSpentByLevel = {2, 3, 4};
+    @ConfigDoc(value = "Blocks in front of your eyes the attacker is held.", impact = "Higher values hold it farther off.")
+    double holdDistance = 1.8D;
+    @ConfigDoc(value = "Speed of the throw.", impact = "Higher values throw farther.")
+    double throwSpeed = 1.6D;
+    @ConfigDoc(value = "Upward speed added to the throw.", impact = "Higher values throw higher.")
+    double throwLift = 0.3D;
+    @ConfigDoc(value = "Ticks a thrown mob is watched for a wall hit.", impact = "Higher values catch later impacts.")
+    int flightTicks = 20;
+    @ConfigDoc(value = "Share of its throw speed below which a thrown mob counts as stopped by a wall.", impact = "Higher values count softer stops.")
+    double wallStop = 0.3D;
+  }
+}

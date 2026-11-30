@@ -6,8 +6,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.PairText;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.player.PlayerSection;
 import art.arcane.adapt.api.text.Text;
@@ -64,8 +63,8 @@ public interface ContentRegistrar {
   void item(CustomItem.Definition<?> definition);
 
   /**
-   * Registers the hand-made effect of one mutation slot, replacing the adaptation the recipe would generate. Either
-   * parent may belong to any addon, and the slot applies once both are registered. One signature per slot: a second
+   * Registers the hand-made ability of one mutation slot. Either parent may belong to any addon, and the slot is
+   * offered once both are registered; a slot without a signature is not offered. One signature per slot: a second
    * addon claiming a slot another installed addon holds is refused, and the refusal names both addons.
    *
    * <p>The claim is checked when the addon is applied, and it is held whether or not the parents are registered.
@@ -76,16 +75,7 @@ public interface ContentRegistrar {
    *                                  {@link art.arcane.adapt.api.mutation.SkillPair}
    */
   @ApiStatus.Experimental
-  void signature(Id lead, Id partner, Recipe recipe, Function<MutationSlot, ? extends Signature<?>> factory);
-
-  /**
-   * Replaces the generated description of one mutation slot, and optionally the blocks it runs. Ignored for a slot
-   * that has a signature. One text per slot, refused like a second signature.
-   *
-   * @throws IllegalArgumentException when this addon already registered text for the slot, or the pair is invalid
-   */
-  @ApiStatus.Experimental
-  void pairText(Id lead, Id partner, Recipe recipe, PairText text);
+  void signature(Id lead, Id partner, AbilitySlot slot, Function<MutationSlot, ? extends Signature<?>> factory);
 
   /**
    * Names one mutation instead of the partner's adjective and the lead's noun, in this addon's messages. {@code (a, b)}

@@ -30,6 +30,13 @@ public final class ModCustomModelPort implements CustomModelPort {
     }
 
     @Override
+    public int customModelData(ItemRef item) {
+        CustomModelData data = ModRefs.item(item).get(DataComponents.CUSTOM_MODEL_DATA);
+        Float first = data == null ? null : data.getFloat(0);
+        return first == null ? 0 : Math.round(first);
+    }
+
+    @Override
     public void setHeadTexture(ItemRef item, String texture, URL skin) {
         ItemStack stack = ModRefs.item(item);
         if (!stack.is(Items.PLAYER_HEAD)) {

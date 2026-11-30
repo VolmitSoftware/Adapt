@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
@@ -29,7 +31,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Stealth leading Swords, replacing Convergence: a melee hit taken while sneaking unhunted is partly parried, and once no
+ * Stealth leading Swords, first ability: a melee hit taken while sneaking unhunted is partly parried, and once no
  * later handler cancels it, a free Shadow Step at your Phantom Decoy's level puts you behind the attacker. It needs
  * Shadow Step ready and room behind the attacker, and starts Shadow Step's cooldown.
  */
@@ -79,7 +81,7 @@ public final class ShadowRiposte extends Signature<ShadowRiposte.Config> {
       return;
     }
     Riposte riposte = pending.get(player.uuid());
-    if (riposte == null || riposte.hit() != e) {
+    if (riposte == null || riposte.hit().dispatchId() != e.dispatchId()) {
       return;
     }
     pending.remove(player.uuid());
@@ -121,7 +123,7 @@ public final class ShadowRiposte extends Signature<ShadowRiposte.Config> {
   }
 
   double parryShare(int level) {
-    return Math.min(1D, Math.max(0D, SignatureKit.scaled(level, getMaxLevel(), getConfig().parryAtFirstLevel,
+    return Math.min(1D, Math.max(0D, PairAbility.scaled(level, getMaxLevel(), getConfig().parryAtFirstLevel,
         getConfig().parryAtTopLevel)));
   }
 

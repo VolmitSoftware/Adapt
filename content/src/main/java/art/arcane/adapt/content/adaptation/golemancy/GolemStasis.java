@@ -40,6 +40,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.content.skill.golemancy.CopperCare;
+import art.arcane.adapt.content.golem.GolemFit;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemPacking;
@@ -581,7 +582,6 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
 
   private void deny(PlayerRef player, AwakenVerdict verdict, GolemSnapshot snapshot) {
     String body = snapshot == null ? "" : snapshot.body().displayName().resolve();
-    String core = snapshot == null ? "" : snapshot.primaryCore().displayName().resolve();
     switch (verdict) {
       case READY, VOID -> {
       }
@@ -590,7 +590,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
       case LOCKED -> warn(player, Text.key("adapt.golemancy.stasis.locked"));
       case UNAVAILABLE -> warn(player, Text.key("adapt.golemancy.binding.unavailable"));
       case BODY_LOCKED -> warn(player, Text.key("adapt.golemancy.stasis.body_locked").withMarkup("body", String.valueOf(body)));
-      case CORE_NOT_ALLOWED -> warn(player, Text.key("adapt.golemancy.binding.core_not_allowed").withMarkup("body", String.valueOf(body)).withMarkup("core", String.valueOf(core)));
+      case CORE_NOT_ALLOWED -> warn(player, GolemFit.coreRefusal(snapshot.body(), snapshot.primaryCore()));
       case NO_ROOM -> warn(player, Text.key("adapt.golemancy.stasis.no_room"));
       case CHUNK_CAP -> warn(player, Text.key("adapt.golemancy.binding.chunk_cap").withMarkup("count", String.valueOf(GolemancyRuntime.settings().maxBoundGolemsPerChunk())));
       case SERVER_CAP -> warn(player, Text.key("adapt.golemancy.stasis.server_cap"));

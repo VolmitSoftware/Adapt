@@ -49,7 +49,7 @@ class MixedFaceTest {
 
   @Test
   void aBoreAlsoDigsTheSoftGroundInItsFaceWithTheHotbarShovel() {
-    bench.signature("pickaxe", "excavation", 1);
+    bench.signature("excavation", "pickaxe", 1);
     bench.upgrade("pickaxe", Earthshaker.class, 1);
 
     swing(STONE);
@@ -75,7 +75,7 @@ class MixedFaceTest {
 
   @Test
   void nothingMoreBreaksWithoutTheLearnedSignature() {
-    bench.kit.mutate("pickaxe", "excavation");
+    bench.kit.mutate("excavation", "pickaxe");
     bench.upgrade("pickaxe", Earthshaker.class, 1);
 
     swing(STONE);
@@ -85,9 +85,9 @@ class MixedFaceTest {
 
   @Test
   void eachLevelReachesOneFaceDeeperAndTheCooldownHolds() {
-    bench.signature("pickaxe", "excavation", 2);
+    bench.signature("excavation", "pickaxe", 2);
     bench.upgrade("pickaxe", Earthshaker.class, 1);
-    MixedFace mixed = bench.handler("pickaxe", "excavation", MixedFace.class);
+    MixedFace mixed = bench.handler("excavation", "pickaxe", MixedFace.class);
     mixed.getConfig().cooldownMillis = 60_000L;
 
     swing(STONE);
@@ -102,7 +102,7 @@ class MixedFaceTest {
 
   @Test
   void aPlacedBlockInTheFaceIsLeftAndAPlacedFirstBlockSetsNothingOff() {
-    bench.signature("pickaxe", "excavation", 3);
+    bench.signature("excavation", "pickaxe", 3);
     bench.upgrade("pickaxe", Earthshaker.class, 1);
 
     try (MockedStatic<XpProvenance> provenance = mockStatic(XpProvenance.class, CALLS_REAL_METHODS)) {
@@ -125,9 +125,9 @@ class MixedFaceTest {
 
   @Test
   void theFaceBreaksAFewBlocksATickAndStopsWhenTheShovelIsPutAway() {
-    bench.signature("pickaxe", "excavation", 1);
+    bench.signature("excavation", "pickaxe", 1);
     bench.upgrade("pickaxe", Earthshaker.class, 1);
-    MixedFace mixed = bench.handler("pickaxe", "excavation", MixedFace.class);
+    MixedFace mixed = bench.handler("excavation", "pickaxe", MixedFace.class);
     mixed.getConfig().blocksPerTick = 1;
     BlockRef block = bench.world.blockAt(0, 60, 2);
     bench.world.set(0, 60, 2, "stone");

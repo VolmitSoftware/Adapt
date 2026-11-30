@@ -26,7 +26,7 @@ public final class NetherSkeletonHarvest {
    * The player who killed the wither skeleton by hand, or null when the death is not one to harvest: a golem kill or a
    * spawner, egg or other farmed skeleton.
    */
-  public static PlayerRef harvester(EntityDeathEvent e) {
+  public static PlayerRef harvester(Adaptation<?> owner, EntityDeathEvent e) {
     if (e.platformCancelled()) {
       return null;
     }
@@ -35,7 +35,7 @@ public final class NetherSkeletonHarvest {
       return null;
     }
     PlayerRef p = e.killer();
-    return p == null || GolemKillCredit.isGolemKill(skeleton) || !MobOrigin.paysKillReward(p, skeleton) ? null : p;
+    return p == null || GolemKillCredit.isGolemKill(skeleton) || !MobOrigin.paysKillReward(owner.getSkill(), p, skeleton) ? null : p;
   }
 
   /** Adds the bonus drops and plays the matching burst; returns whether a skull was added. */

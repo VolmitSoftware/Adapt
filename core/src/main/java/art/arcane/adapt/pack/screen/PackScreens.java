@@ -6,6 +6,8 @@ import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
+import art.arcane.adapt.client.view.GuideGate;
+import art.arcane.adapt.client.view.GuideView;
 import art.arcane.adapt.client.view.MutationSpreadView;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.PreferenceOwner;
@@ -120,6 +122,31 @@ public final class PackScreens {
       return false;
     }
     return go(viewer, PackViewer.Screen.ADAPTATION, adaptation.skillId(), adaptationId);
+  }
+
+  /**
+   * Opens {@code skillId}'s guide at page {@code pageId}, or at its index when {@code pageId} is empty, when the player
+   * may open the skill, it has a guide and the player sees that page.
+   */
+  public boolean openGuide(PlayerRef viewer, String skillId, String pageId) {
+    PlayerView player = book(viewer) ? views.player(viewer) : null;
+    GuideView guide = player != null && player.access().canOpen(skillId) ? views.skillGuide(viewer, skillId) : null;
+    if (guide == null) {
+      return false;
+    }
+    if (!pageId.isEmpty()) {
+      GuideView.Entry entry = PackGuideScreen.entry(guide, pageId);
+      if (entry == null || GuideGate.state(entry, player) == GuideGate.State.HIDDEN) {
+        return false;
+      }
+    }
+    PackViewer state = state(viewer);
+    state.go(PackViewer.Screen.GUIDE);
+    state.skillId = skillId;
+    state.adaptationId = "";
+    state.guidePage = pageId;
+    state.spread = null;
+    return show(viewer, state);
   }
 
   /** Opens the Mutate spread led by {@code lead} when that skill can lead a mutation. */
@@ -448,6 +475,12 @@ public final class PackScreens {
     notice(viewer, text);
   }
 
+  /** Opens a guide page or the guide's index from a click, with {@code sound}. */
+  void guide(PlayerRef viewer, String skillId, String pageId, MenuSounds.Action sound) {
+    sound(viewer, sound);
+    openGuide(viewer, skillId, pageId);
+  }
+
   /** Opens the Mutate spread led by {@code lead} from a click on the lead picker. */
   void lead(PlayerRef viewer, String lead) {
     sound(viewer, MenuSounds.Action.OPEN);
@@ -513,6 +546,7 @@ public final class PackScreens {
       case SKILL -> PackSkillScreen.render(frame);
       case ADAPTATION -> PackAdaptationScreen.render(frame);
       case MUTATE -> PackMutateScreen.render(frame);
+      case GUIDE -> PackGuideScreen.render(frame);
     };
     if (page == null) {
       if (state.session != null && state.session == host.window(viewer)) {

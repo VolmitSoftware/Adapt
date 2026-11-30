@@ -5,6 +5,7 @@ import art.arcane.adapt.api.item.ExactItemResolver;
 import art.arcane.adapt.api.item.RecipeItemCatalog;
 import art.arcane.adapt.api.item.ShapedRecipeParser;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.content.golem.GolemFit;
 import art.arcane.adapt.content.golem.item.ExactIngredientBook;
 import art.arcane.adapt.testkit.RuntimeSpy;
 import art.arcane.adapt.content.skill.SkillGolemancy;
@@ -314,6 +315,25 @@ class GolemRunicAugmentsTest extends AdaptTestBase {
   }
 
   @Test
+  void theFitsLineNamesExactlyTheBodiesWhoseRuneSlotsAcceptTheAspect() {
+    GolemRunicAugments learned = learned(3);
+    learned.onRuntimeActivated();
+    try {
+      for (GolemRuneType aspect : GolemRuneType.values()) {
+        for (GolemBody body : GolemBody.values()) {
+          boolean refused = learned.layout(body, OWNER, false).refuse(List.of(), aspect)
+              .filter((GolemRuneLayout.Refusal refusal) -> refusal == GolemRuneLayout.Refusal.BLOCKED).isPresent();
+          assertThat(GolemFit.rune(aspect).contains(body)).as("%s in %s", aspect, body).isEqualTo(!refused);
+        }
+      }
+      assertThat(GolemFit.rune(GolemRuneType.EMBER)).containsExactlyInAnyOrder(GolemBody.IRON, GolemBody.COPPER, GolemBody.BONE);
+      assertThat(GolemFit.rune(GolemRuneType.MIGHT)).containsExactlyInAnyOrder(GolemBody.values());
+    } finally {
+      learned.unregister();
+    }
+  }
+
+  @Test
   void aBoundBoneGolemHasTwoBaseSlotsBetweenFrostAndIronAndBlocksNoAspect() {
     GolemRunicAugments learned = learned(3);
 
@@ -364,7 +384,7 @@ class GolemRunicAugmentsTest extends AdaptTestBase {
         rune(GolemRuneType.EMBER, 2), rune(GolemRuneType.BULWARK, 1));
     GolemRunicAugments learned = learned(5);
 
-    assertThat(learned.runes(bone).slotted()).containsOnlyKeys(GolemRuneType.SWIFTNESS, GolemRuneType.MIGHT, GolemRuneType.EMBER, GolemRuneType.BULWARK);
+    assertThat(learned.runes(bone).stacks()).containsOnlyKeys(GolemRuneType.SWIFTNESS, GolemRuneType.MIGHT, GolemRuneType.EMBER, GolemRuneType.BULWARK);
     assertThat(GolemRunicAugments.runeStats(new GolemRunicAugments.Config(), learned.runes(bone))).containsExactlyInAnyOrder(
         GolemStatDelta.multiplyBase(GolemStat.MOVEMENT_SPEED, 0.10D),
         GolemStatDelta.add(GolemStat.ATTACK_DAMAGE, 2D),
@@ -402,12 +422,29 @@ class GolemRunicAugmentsTest extends AdaptTestBase {
   }
 
   @Test
+  void runesOfOneAspectStackAndTakingOneOutRestacksTheRest() {
+    GolemRunicAugments learned = learned(5);
+    GolemRunicAugments.Config config = new GolemRunicAugments.Config();
+    GolemHandle iron = bound(golem(MobRef.class), GolemBody.IRON, false,
+        rune(GolemRuneType.SWIFTNESS, 3), rune(GolemRuneType.SWIFTNESS, 1), rune(GolemRuneType.SWIFTNESS, 3));
+
+    assertThat(learned.runes(iron).stacks()).containsExactlyEntriesOf(Map.of(GolemRuneType.SWIFTNESS, List.of(3, 3, 1)));
+    assertThat(learned.runes(iron).value(config.swiftnessSpeedByTier, GolemRuneType.SWIFTNESS)).isCloseTo(0.3D + 0.15D + 0.025D, offset(1e-9));
+    assertThat(learned.layout(GolemBody.IRON, OWNER, false).refuse(iron.state().runes(), GolemRuneType.SWIFTNESS)).isEmpty();
+
+    when(iron.state().runes()).thenReturn(List.of(rune(GolemRuneType.SWIFTNESS, 1), rune(GolemRuneType.SWIFTNESS, 3)));
+
+    assertThat(learned.runes(iron).stacks()).containsExactlyEntriesOf(Map.of(GolemRuneType.SWIFTNESS, List.of(3, 1)));
+    assertThat(learned.runes(iron).value(config.swiftnessSpeedByTier, GolemRuneType.SWIFTNESS)).isCloseTo(0.3D + 0.05D, offset(1e-9));
+  }
+
+  @Test
   void overTierRunesRunesInLockedSlotsAndEmberInAFrostGolemAreInert() {
     GolemHandle copper = bound(golem(MobRef.class), GolemBody.COPPER, false,
         rune(GolemRuneType.MIGHT, 3), rune(GolemRuneType.SWIFTNESS, 1), rune(GolemRuneType.TIDE, 1));
     GolemHandle frost = bound(golem(MobRef.class), GolemBody.FROST, false, rune(GolemRuneType.EMBER, 1));
 
-    assertThat(learned(1).runes(copper).slotted()).containsExactlyEntriesOf(Map.of(GolemRuneType.SWIFTNESS, 1));
+    assertThat(learned(1).runes(copper).stacks()).containsExactlyEntriesOf(Map.of(GolemRuneType.SWIFTNESS, List.of(1)));
     assertThat(learned(5).runes(frost).isEmpty()).isTrue();
     assertThat(learned(0).effects(copper)).isEqualTo(GolemRuneEffects.NONE);
   }
@@ -423,7 +460,7 @@ class GolemRunicAugmentsTest extends AdaptTestBase {
     assertThat(effects.channelSlots()).isEqualTo(4);
     assertThat(effects.reclaimDelayMultiplier()).isCloseTo(0.25D, offset(1e-9));
     assertThat(effects.bonusYield()).isEqualTo(0.05D);
-    assertThat(GolemRunicAugments.runeEffects(new GolemRunicAugments.Config(), new ActiveRunes(Map.of(GolemRuneType.ORDER, 1), false, 0D)))
+    assertThat(GolemRunicAugments.runeEffects(new GolemRunicAugments.Config(), new ActiveRunes(List.of(rune(GolemRuneType.ORDER, 1)), false, 0D, 0.5D)))
         .isEqualTo(new GolemRuneEffects(0D, 1, 1D, 0D));
   }
 
@@ -431,20 +468,20 @@ class GolemRunicAugmentsTest extends AdaptTestBase {
   void eachAspectsStatsCarryAndWorkSpeedFollowItsTierTable() {
     GolemRunicAugments.Config config = new GolemRunicAugments.Config();
 
-    assertThat(GolemRunicAugments.runeStats(config, new ActiveRunes(Map.of(GolemRuneType.SWIFTNESS, 2), false, 0D)))
+    assertThat(GolemRunicAugments.runeStats(config, new ActiveRunes(List.of(rune(GolemRuneType.SWIFTNESS, 2)), false, 0D, 0.5D)))
         .containsExactly(GolemStatDelta.multiplyBase(GolemStat.MOVEMENT_SPEED, 0.20D));
-    assertThat(GolemRunicAugments.runeStats(config, new ActiveRunes(Map.of(GolemRuneType.MIGHT, 3), false, 0D))).containsExactly(GolemStatDelta.add(GolemStat.ATTACK_DAMAGE, 6D));
-    assertThat(GolemRunicAugments.runeStats(config, new ActiveRunes(Map.of(GolemRuneType.TIDE, 1), false, 0D))).containsExactly(GolemStatDelta.add(GolemStat.FOLLOW_RANGE, 4D));
-    assertThat(GolemRunicAugments.runeStats(config, new ActiveRunes(Map.of(GolemRuneType.TIDE, 3), false, 0D)))
+    assertThat(GolemRunicAugments.runeStats(config, new ActiveRunes(List.of(rune(GolemRuneType.MIGHT, 3)), false, 0D, 0.5D))).containsExactly(GolemStatDelta.add(GolemStat.ATTACK_DAMAGE, 6D));
+    assertThat(GolemRunicAugments.runeStats(config, new ActiveRunes(List.of(rune(GolemRuneType.TIDE, 1)), false, 0D, 0.5D))).containsExactly(GolemStatDelta.add(GolemStat.FOLLOW_RANGE, 4D));
+    assertThat(GolemRunicAugments.runeStats(config, new ActiveRunes(List.of(rune(GolemRuneType.TIDE, 3)), false, 0D, 0.5D)))
         .containsExactly(GolemStatDelta.add(GolemStat.FOLLOW_RANGE, 12D), GolemStatDelta.add(GolemStat.WATER_MOVEMENT_EFFICIENCY, 1D));
-    assertThat(GolemRunicAugments.runeStats(config, new ActiveRunes(Map.of(GolemRuneType.BULWARK, 1), false, 0D))).containsExactly(GolemStatDelta.add(GolemStat.ARMOR, 4D));
-    assertThat(GolemRunicAugments.runeStats(config, new ActiveRunes(Map.of(GolemRuneType.BULWARK, 3), false, 0D))).containsExactly(GolemStatDelta.add(GolemStat.ARMOR, 12D),
+    assertThat(GolemRunicAugments.runeStats(config, new ActiveRunes(List.of(rune(GolemRuneType.BULWARK, 1)), false, 0D, 0.5D))).containsExactly(GolemStatDelta.add(GolemStat.ARMOR, 4D));
+    assertThat(GolemRunicAugments.runeStats(config, new ActiveRunes(List.of(rune(GolemRuneType.BULWARK, 3)), false, 0D, 0.5D))).containsExactly(GolemStatDelta.add(GolemStat.ARMOR, 12D),
         GolemStatDelta.add(GolemStat.ARMOR_TOUGHNESS, 4D), GolemStatDelta.add(GolemStat.KNOCKBACK_RESISTANCE, 0.5D));
-    assertThat(GolemRunicAugments.runeStats(config, new ActiveRunes(Map.of(GolemRuneType.EMBER, 3, GolemRuneType.ORDER, 3, GolemRuneType.ENTROPY, 3), false, 0D))).isEmpty();
-    assertThat(GolemRunicAugments.runeCarry(config, new ActiveRunes(Map.of(GolemRuneType.MIGHT, 2), false, 0D))).isEqualTo(GolemCapacity.Contribution.bonus(1D));
-    assertThat(GolemRunicAugments.runeCarry(config, new ActiveRunes(Map.of(), false, 0D))).isEqualTo(GolemCapacity.Contribution.NONE);
-    assertThat(GolemRunicAugments.runeWorkInterval(config, new ActiveRunes(Map.of(GolemRuneType.SWIFTNESS, 3), false, 0D))).isCloseTo(0.7D, offset(1e-9));
-    assertThat(GolemRunicAugments.runeWorkInterval(config, new ActiveRunes(Map.of(), false, 0D))).isEqualTo(1D);
+    assertThat(GolemRunicAugments.runeStats(config, new ActiveRunes(List.of(rune(GolemRuneType.EMBER, 3), rune(GolemRuneType.ORDER, 3), rune(GolemRuneType.ENTROPY, 3)), false, 0D, 0.5D))).isEmpty();
+    assertThat(GolemRunicAugments.runeCarry(config, new ActiveRunes(List.of(rune(GolemRuneType.MIGHT, 2)), false, 0D, 0.5D))).isEqualTo(GolemCapacity.Contribution.bonus(1D));
+    assertThat(GolemRunicAugments.runeCarry(config, new ActiveRunes(List.of(), false, 0D, 0.5D))).isEqualTo(GolemCapacity.Contribution.NONE);
+    assertThat(GolemRunicAugments.runeWorkInterval(config, new ActiveRunes(List.of(rune(GolemRuneType.SWIFTNESS, 3)), false, 0D, 0.5D))).isCloseTo(0.7D, offset(1e-9));
+    assertThat(GolemRunicAugments.runeWorkInterval(config, new ActiveRunes(List.of(), false, 0D, 0.5D))).isEqualTo(1D);
   }
 
   @Test
@@ -544,8 +581,8 @@ class GolemRunicAugmentsTest extends AdaptTestBase {
       GolemHandle masterwork = masterwork(golem(MobRef.class), GolemBody.IRON, five);
       GolemHandle plain = bound(golem(MobRef.class), GolemBody.IRON, false, five);
 
-      assertThat(learned(3).runes(masterwork).slotted()).containsKey(GolemRuneType.BULWARK).hasSize(5);
-      assertThat(learned(3).runes(plain).slotted()).doesNotContainKey(GolemRuneType.BULWARK).hasSize(4);
+      assertThat(learned(3).runes(masterwork).stacks()).containsKey(GolemRuneType.BULWARK).hasSize(5);
+      assertThat(learned(3).runes(plain).stacks()).doesNotContainKey(GolemRuneType.BULWARK).hasSize(4);
     } finally {
       GolemMastery.unregister(source);
     }
@@ -554,7 +591,7 @@ class GolemRunicAugmentsTest extends AdaptTestBase {
   @Test
   void tieredUpRunesUseTheNextTiersNumbersAndTierThreeGainsTheBoost() {
     GolemRunicAugments.Config config = new GolemRunicAugments.Config();
-    ActiveRunes tieredUp = new ActiveRunes(Map.of(GolemRuneType.SWIFTNESS, 1, GolemRuneType.BULWARK, 3, GolemRuneType.MIGHT, 2), true, 0.25D);
+    ActiveRunes tieredUp = new ActiveRunes(List.of(rune(GolemRuneType.SWIFTNESS, 1), rune(GolemRuneType.BULWARK, 3), rune(GolemRuneType.MIGHT, 2)), true, 0.25D, 0.5D);
 
     assertThat(GolemRunicAugments.runeStats(config, tieredUp)).containsExactly(
         GolemStatDelta.multiplyBase(GolemStat.MOVEMENT_SPEED, 0.20D),
@@ -564,7 +601,7 @@ class GolemRunicAugmentsTest extends AdaptTestBase {
         GolemStatDelta.add(GolemStat.KNOCKBACK_RESISTANCE, 0.625D));
     assertThat(GolemRunicAugments.runeCarry(config, tieredUp)).isEqualTo(GolemCapacity.Contribution.bonus(1.5D));
     assertThat(GolemRunicAugments.runeWorkInterval(config, tieredUp)).isCloseTo(0.8D, offset(1e-9));
-    GolemRuneEffects effects = GolemRunicAugments.runeEffects(config, new ActiveRunes(Map.of(GolemRuneType.ORDER, 3, GolemRuneType.ENTROPY, 3), true, 0.25D));
+    GolemRuneEffects effects = GolemRunicAugments.runeEffects(config, new ActiveRunes(List.of(rune(GolemRuneType.ORDER, 3), rune(GolemRuneType.ENTROPY, 3)), true, 0.25D, 0.5D));
     assertThat(effects.extraChannels()).isEqualTo(4);
     assertThat(effects.reclaimDelayMultiplier()).isCloseTo(0.0625D, offset(1e-9));
     assertThat(effects.bonusYield()).isCloseTo(0.1875D, offset(1e-9));

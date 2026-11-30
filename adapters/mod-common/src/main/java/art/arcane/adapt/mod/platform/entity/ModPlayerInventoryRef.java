@@ -1,15 +1,20 @@
 package art.arcane.adapt.mod.platform.entity;
 
+import art.arcane.adapt.mod.feature.loader.LoaderInventory;
 import art.arcane.adapt.mod.platform.ModConversions;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.InventoryRoom;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.List;
 
 /**
  * Player inventory with Bukkit slot numbers, which match the vanilla inventory: 0-8 hotbar, 9-35
@@ -18,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 public final class ModPlayerInventoryRef extends ModInventoryRef implements PlayerInventoryRef {
     private static final int SIZE = 41;
     private final ModPlayerRef player;
+    private final InventoryRoom room = new InventoryRoom();
 
     public ModPlayerInventoryRef(ModPlayerRef player) {
         super(() -> player.handle().getInventory());
@@ -36,6 +42,56 @@ public final class ModPlayerInventoryRef extends ModInventoryRef implements Play
     @Override
     public int size() {
         return SIZE;
+    }
+
+    /** Adds through the inventory's own insertion, which inventory mods extend, without vanilla's creative-mode voiding. */
+    @Override
+    public List<ItemRef> addItem(ItemRef item) {
+        if (item == null || item.isEmpty()) {
+            return List.of();
+        }
+        ServerPlayer handle = player.handle();
+        Inventory inventory = handle.getInventory();
+        ItemStack remaining = ModRefs.item(item).copy();
+        Abilities abilities = handle.getAbilities();
+        boolean instabuild = abilities.instabuild;
+        abilities.instabuild = false;
+        try {
+            inventory.add(remaining);
+        } finally {
+            abilities.instabuild = instabuild;
+        }
+        changed(inventory);
+        return remaining.isEmpty() ? List.of() : List.of(ModRefs.item(remaining));
+    }
+
+    /**
+     * Room in the real player container: the loader's item handler when it offers one, else every non-equipment slot,
+     * including storage that inventory mods add past the vanilla slots. The off-hand stack takes its share first, as
+     * vanilla insertion does.
+     */
+    @Override
+    public int remainingAfterAdd(ItemRef item) {
+        if (item == null || item.isEmpty()) {
+            return 0;
+        }
+        ItemStack stack = ModRefs.item(item);
+        ServerPlayer handle = player.handle();
+        Inventory inventory = handle.getInventory();
+        int amount = stack.getCount();
+        if (!inventory.getItem(Inventory.SLOT_OFFHAND).isEmpty()) {
+            amount -= Math.min(amount, Math.max(0, accepts(inventory, Inventory.SLOT_OFFHAND, stack)));
+        }
+        long stamp = ((long) handle.level().getServer().getTickCount() << 32) | (inventory.getTimesChanged() & 0xFFFFFFFFL);
+        int loader = LoaderInventory.remainingAfterAdd(handle, stack, amount, room, stamp);
+        if (loader >= 0) {
+            return loader;
+        }
+        int items = inventory.getNonEquipmentItems().size();
+        int equipment = Inventory.EQUIPMENT_SLOT_MAPPING.size();
+        int storage = inventory.getContainerSize() - equipment;
+        return room.remaining(storage, amount,
+            (int index, int wanted) -> accepts(inventory, index < items ? index : index + equipment, stack), stack.getItem(), stamp);
     }
 
     /** Sends the change to the client at once, as Bukkit's player inventory does, instead of at the next player tick. */

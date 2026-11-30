@@ -98,7 +98,7 @@ public class ExcavationDropToInventory extends SimpleAdaptation<ExcavationDropTo
           || !preference(p, MATERIALS).allows(stack.type())) {
         continue;
       }
-      int remaining = ProtectionProbes.remainingAfterPickup(p.inventory(), stack);
+      int remaining = p.inventory().remainingAfterAdd(stack);
       if (!ProtectionProbes.attemptBlockDropPickup(p, i, remaining, e.block().location()) || i.isDead()) {
         continue;
       }

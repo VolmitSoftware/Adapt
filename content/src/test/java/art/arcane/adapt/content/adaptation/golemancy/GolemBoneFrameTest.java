@@ -42,7 +42,6 @@ import org.mockito.MockedStatic;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -273,7 +272,7 @@ class GolemBoneFrameTest extends AdaptTestBase {
     learned.summoned(owner(), servant);
     learned.struck(servant, victim);
 
-    verify(augments).lattice(Map.of(GolemRuneType.MIGHT, 2, GolemRuneType.EMBER, 2));
+    verify(augments).lattice(List.of(new GolemRune(GolemRuneType.MIGHT, 2), new GolemRune(GolemRuneType.EMBER, 2)));
     verify(learned).strengthen(servant, GolemStatDelta.add(GolemStat.ATTACK_DAMAGE, 4.0D));
     verify(learned).fireproof(servant);
     verify(augments).ignite(victim, 80);

@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.engine.skill.LegacyContentNames;
 
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.platform.RegistryKind;
@@ -23,6 +24,7 @@ import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.engine.item.look.ItemLook;
+import art.arcane.adapt.util.common.misc.CustomModelPort;
 import art.arcane.adapt.util.common.misc.ItemLooks;
 import art.arcane.volmlib.util.localization.LanguageAudience;
 
@@ -117,7 +119,8 @@ public final class RecipeViews {
         potion(mix.bottle(), mix.color().packed(), CatalogViews.plain(mix.name()), "", List.of()));
   }
 
-  private static RecipeView crafted(String page, RecipeSpec recipe, RegistryLookup registries) {
+  /** {@code recipe} as the page of adaptation {@code page} draws it. */
+  public static RecipeView crafted(String page, RecipeSpec recipe, RegistryLookup registries) {
     RecipeView.Item result = result(recipe, registries);
     return switch (recipe) {
       case RecipeSpec.Shaped shaped -> {
@@ -244,7 +247,8 @@ public final class RecipeViews {
           nameKey(stack.type(), contents.potion()), effects(contents.customEffects(), registries));
     }
     Id model = stack.itemModel();
-    return new RecipeView.Item(new IconRef(stack.type().toString(), 0, model == null ? null : model.toString(), null),
+    int look = AdaptPorts.get(CustomModelPort.class, CustomModelPort.NONE).customModelData(stack);
+    return new RecipeView.Item(new IconRef(stack.type().toString(), look, model == null ? null : model.toString(), null),
         stack.hasDisplayName() ? CatalogViews.plain(stack.displayName()) : "", "", Math.max(1, stack.amount()), List.of());
   }
 

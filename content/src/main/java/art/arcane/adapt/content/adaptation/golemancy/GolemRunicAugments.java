@@ -80,6 +80,7 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
   private static final int INFUSION_COST_LORE_BASE = 3;
   private static final int TICKS_PER_SECOND = 20;
   private static final double MIN_WORK_INTERVAL = 0.05D;
+  static final double MAX_FRACTION_STAT = 1D;
 
   private final GolemStatSource runeStats = new RuneStats();
   private final GolemCapacity.Source runeCarry = new RuneCarry();
@@ -154,7 +155,7 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     if (igniteTicks > 0) {
       ignite(victim, igniteTicks);
     }
-    int weakness = active.count(config.entropyWeaknessLevelByTier, GolemRuneType.ENTROPY);
+    int weakness = active.strongest(config.entropyWeaknessLevelByTier, GolemRuneType.ENTROPY);
     int weaknessTicks = active.count(config.entropyWeaknessSecondsByTier, GolemRuneType.ENTROPY) * TICKS_PER_SECOND;
     if (weakness > 0 && weaknessTicks > 0) {
       weaken(victim, weakness - 1, weaknessTicks);
@@ -204,6 +205,11 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     return level;
   }
 
+  /** How much each further rune of one aspect counts, relative to the one before it. */
+  public double stackFalloff() {
+    return Math.clamp(getConfig().stackFalloff, 0D, 1D);
+  }
+
   GolemRuneLayout layout(GolemBody body, UUID owner, boolean masterwork) {
     return layout(body, ownerLevel(owner), GolemLoans.runePerks(this, owner, null, masterwork, GolemMastery.perks(owner, masterwork)).extraRuneSlots());
   }
@@ -214,8 +220,8 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
       return ActiveRunes.NONE;
     }
     GolemMastery.Perks perks = GolemLoans.runePerks(this, handle.owner(), handle, handle.state().masterwork(), GolemMastery.perks(handle));
-    Map<GolemRuneType, Integer> active = layout(handle.body(), ownerLevel(handle), perks.extraRuneSlots()).active(runes);
-    return active.isEmpty() ? ActiveRunes.NONE : new ActiveRunes(active, perks.tierUp(), perks.tierThreeBoost());
+    List<GolemRune> active = layout(handle.body(), ownerLevel(handle), perks.extraRuneSlots()).active(runes);
+    return active.isEmpty() ? ActiveRunes.NONE : new ActiveRunes(active, perks.tierUp(), perks.tierThreeBoost(), getConfig().stackFalloff);
   }
 
   GolemRuneEffects effects(GolemHandle handle) {
@@ -227,7 +233,7 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     return maxTier(getConfig(), level);
   }
 
-  public Lattice lattice(Map<GolemRuneType, Integer> active) {
+  public Lattice lattice(List<GolemRune> active) {
     return lattice(getConfig(), active);
   }
 
@@ -244,10 +250,10 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     addDelta(deltas, GolemStat.MOVEMENT_SPEED, true, active.value(config.swiftnessSpeedByTier, GolemRuneType.SWIFTNESS));
     addDelta(deltas, GolemStat.ATTACK_DAMAGE, false, active.value(config.mightAttackByTier, GolemRuneType.MIGHT));
     addDelta(deltas, GolemStat.FOLLOW_RANGE, false, active.value(config.tideRadiusByTier, GolemRuneType.TIDE));
-    addDelta(deltas, GolemStat.WATER_MOVEMENT_EFFICIENCY, false, active.value(config.tideSwimSpeedByTier, GolemRuneType.TIDE));
+    addDelta(deltas, GolemStat.WATER_MOVEMENT_EFFICIENCY, false, Math.min(MAX_FRACTION_STAT, active.value(config.tideSwimSpeedByTier, GolemRuneType.TIDE)));
     addDelta(deltas, GolemStat.ARMOR, false, active.value(config.bulwarkArmorByTier, GolemRuneType.BULWARK));
     addDelta(deltas, GolemStat.ARMOR_TOUGHNESS, false, active.value(config.bulwarkToughnessByTier, GolemRuneType.BULWARK));
-    addDelta(deltas, GolemStat.KNOCKBACK_RESISTANCE, false, active.value(config.bulwarkKnockbackResistanceByTier, GolemRuneType.BULWARK));
+    addDelta(deltas, GolemStat.KNOCKBACK_RESISTANCE, false, Math.min(MAX_FRACTION_STAT, active.value(config.bulwarkKnockbackResistanceByTier, GolemRuneType.BULWARK)));
     return deltas;
   }
 
@@ -255,11 +261,11 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     return RunicAugmentsRules.maxTier(config.maxTierByLevel, level);
   }
 
-  static Lattice lattice(Config config, Map<GolemRuneType, Integer> slotted) {
+  static Lattice lattice(Config config, List<GolemRune> slotted) {
     if (slotted.isEmpty()) {
       return Lattice.NONE;
     }
-    ActiveRunes active = new ActiveRunes(slotted, false, 0D);
+    ActiveRunes active = new ActiveRunes(slotted, false, 0D, config.stackFalloff);
     return new Lattice(runeStats(config, active), active.count(config.emberIgniteSecondsByTier, GolemRuneType.EMBER) * TICKS_PER_SECOND,
         active.flag(config.emberFireImmuneByTier, GolemRuneType.EMBER));
   }
@@ -270,7 +276,7 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
   }
 
   static double runeWorkInterval(Config config, ActiveRunes active) {
-    double reduction = active.value(config.swiftnessWorkIntervalByTier, GolemRuneType.SWIFTNESS);
+    double reduction = active.chance(config.swiftnessWorkIntervalByTier, GolemRuneType.SWIFTNESS);
     return Double.isFinite(reduction) ? Math.clamp(1D - reduction, MIN_WORK_INTERVAL, 1D) : 1D;
   }
 
@@ -278,8 +284,8 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     return new GolemRuneEffects(
         active.value(config.tideRadiusByTier, GolemRuneType.TIDE),
         active.count(config.orderChannelsByTier, GolemRuneType.ORDER),
-        1D - active.value(config.orderReclaimDelayByTier, GolemRuneType.ORDER),
-        active.value(config.entropyBonusYieldByTier, GolemRuneType.ENTROPY));
+        1D - active.chance(config.orderReclaimDelayByTier, GolemRuneType.ORDER),
+        active.chance(config.entropyBonusYieldByTier, GolemRuneType.ENTROPY));
   }
 
   private GolemRuneLayout layout(GolemBody body, int level, int masterworkSlots) {
@@ -415,6 +421,11 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     }
 
     @Override
+    public Set<GolemRuneType> blocked(GolemBody body) {
+      return GolemRunicAugments.this.layout(body, 0, 0).blocked();
+    }
+
+    @Override
     public GolemRuneEffects effects(GolemHandle handle) {
       return GolemRunicAugments.this.effects(handle);
     }
@@ -422,6 +433,11 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     @Override
     public List<String> describe(GolemRune rune, GolemMastery.Perks perks) {
       return RuneLore.describe(getConfig(), rune, perks);
+    }
+
+    @Override
+    public List<String> describeSlotted(List<GolemRune> runes, GolemRuneLayout layout, int index, GolemMastery.Perks perks) {
+      return RuneLore.slotted(getConfig(), runes, layout, index, perks);
     }
   }
 
@@ -439,6 +455,8 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     int copperSlots = 2;
     @ConfigDoc(value = "Rune slots a bound iron golem has before Runic Augments adds extra slots, from 0 to 9.", impact = "Higher values let iron golems hold more runes.")
     int ironSlots = 3;
+    @ConfigDoc(value = "How much each further rune of an aspect a golem already has counts, from 0 to 1. Its strongest rune counts in full; 0.5 makes the next count 50%, then 25%, and so on.", impact = "Higher values make stacking runes of one aspect stronger; 0 makes extra copies do nothing.")
+    double stackFalloff = 0.5;
     @ConfigDoc(value = "Runes a golem body cannot use, as aspect:body entries such as ember:frost.", impact = "Listed runes cannot be slotted into that body, and any already slotted do nothing.")
     List<String> runeBodyBlocks = new ArrayList<>(List.of("ember:frost"));
     @ConfigDoc(value = "Crafting recipe for the Blank Rune, unlocked at Runic Augments level 1.", impact = "Edit the rows, keys, result or amount to change the recipe; changes apply after a restart.")

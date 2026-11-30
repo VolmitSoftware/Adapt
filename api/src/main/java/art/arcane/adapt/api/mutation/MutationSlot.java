@@ -6,21 +6,21 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * One of a mutation's five adaptations: the pair and the recipe. Signatures and pair text are registered per slot.
+ * One of a mutation's three abilities: the pair and the slot. Signatures are registered per slot.
  *
- * @param pair   the two skills of the mutation, lead first
- * @param recipe which of the five adaptations this is
+ * @param pair    the two skills of the mutation, lead first
+ * @param ability which of the three abilities this is
  */
 @ApiStatus.Experimental
-public record MutationSlot(SkillPair pair, Recipe recipe) {
+public record MutationSlot(SkillPair pair, AbilitySlot ability) {
   public MutationSlot {
     Objects.requireNonNull(pair, "pair");
-    Objects.requireNonNull(recipe, "recipe");
+    Objects.requireNonNull(ability, "ability");
   }
 
-  /** The key of this adaptation inside its mutated skill line: the recipe name in lower case. */
+  /** The key of this ability inside its mutated skill line: the slot name in lower case, such as {@code first}. */
   public String adaptationKey() {
-    return recipe.name().toLowerCase(Locale.ROOT);
+    return ability.name().toLowerCase(Locale.ROOT);
   }
 
   @Override

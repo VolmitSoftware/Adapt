@@ -43,7 +43,7 @@ import java.util.List;
 
 public class HunterBloodTrail extends SimpleAdaptation<HunterBloodTrail.Config> {
   public static final Id ID = Id.adapt("hunter/blood_trail");
-  private final HunterWounds wounds = new HunterWounds(this,
+  public final HunterWounds wounds = new HunterWounds(this,
       (PlayerRef hunter) -> addStat(hunter, "hunter.blood-trail.trails-followed", 1));
 
   public HunterBloodTrail() {
@@ -86,11 +86,11 @@ public class HunterBloodTrail extends SimpleAdaptation<HunterBloodTrail.Config> 
     return base + Math.round(levelPercent * factor);
   }
 
-  long getTrailDurationTicks(int level) {
+  public long getTrailDurationTicks(int level) {
     return trailDurationTicks(getLevelPercent(level), getConfig().trailDurationTicksBase, getConfig().trailDurationTicksFactor);
   }
 
-  double getTrackingRange(int level) {
+  public double getTrackingRange(int level) {
     return trackingRange(getLevelPercent(level), getConfig().rangeBase, getConfig().rangeFactor);
   }
 

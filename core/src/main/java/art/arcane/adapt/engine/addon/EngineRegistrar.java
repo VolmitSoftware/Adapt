@@ -8,9 +8,8 @@ import art.arcane.adapt.api.content.ContentIds;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.item.CustomItem;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.PairText;
-import art.arcane.adapt.api.mutation.Recipe;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.player.PlayerSection;
@@ -107,15 +106,9 @@ public final class EngineRegistrar implements ContentRegistrar {
   }
 
   @Override
-  public void signature(Id lead, Id partner, Recipe recipe, Function<MutationSlot, ? extends Signature<?>> factory) {
+  public void signature(Id lead, Id partner, AbilitySlot slot, Function<MutationSlot, ? extends Signature<?>> factory) {
     requireOpen();
-    pairs.signature(slot(lead, partner, recipe), factory);
-  }
-
-  @Override
-  public void pairText(Id lead, Id partner, Recipe recipe, PairText text) {
-    requireOpen();
-    pairs.text(slot(lead, partner, recipe), text);
+    pairs.signature(new MutationSlot(new SkillPair(lead, partner), Objects.requireNonNull(slot, "slot")), factory);
   }
 
   @Override
@@ -186,10 +179,6 @@ public final class EngineRegistrar implements ContentRegistrar {
       throw new IllegalArgumentException("Addon " + namespace + " declares " + what + " " + id + " twice");
     }
     return id;
-  }
-
-  private static MutationSlot slot(Id lead, Id partner, Recipe recipe) {
-    return new MutationSlot(new SkillPair(lead, partner), Objects.requireNonNull(recipe, "recipe"));
   }
 
   private void requireOpen() {

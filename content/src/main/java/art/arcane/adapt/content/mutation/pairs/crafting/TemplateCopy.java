@@ -1,0 +1,137 @@
+package art.arcane.adapt.content.mutation.pairs.crafting;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.item.MasonsTemplate;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.recipe.Ingredient;
+import art.arcane.adapt.platform.recipe.RecipeSpec;
+import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+/** Crafting leading Architect, second ability: a Mason's Template and paper craft into copies of its shape. */
+public final class TemplateCopy extends PairAbility<TemplateCopy.Config> {
+  static final Id RECIPE = Id.adapt("crafting-template-copy");
+  private static final Id PAPER = Id.minecraft("paper");
+
+  public TemplateCopy(MutationSlot slot) {
+    super(slot, Config.class, PAPER);
+    ItemRef paper = AdaptApi.platform().host().items().create(PAPER, 1);
+    Ingredient template = new Ingredient.Matching(PAPER, paper, (ItemRef item) -> shape(item) != null);
+    registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(template, Ingredient.of(PAPER)), paper));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().copiesByLevel, level)), 1);
+    statLore(v, Format.f(byLevel(getConfig().paperPerCopyByLevel, level)), 2);
+  }
+
+  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
+  public void on(PrepareItemCraftEvent e) {
+    if (!RECIPE.equals(e.recipeKey())) {
+      return;
+    }
+    MasonsTemplate.Data source = only(e.matrix());
+    MasonsTemplate tool = MasonsTemplate.find();
+    e.setResult(source == null || tool == null || getActiveLevel(e.player()) <= 0
+        ? AdaptApi.platform().host().items().empty() : tool.create(copy(source)));
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(CraftItemEvent e) {
+    if (!RECIPE.equals(e.recipeKey())) {
+      return;
+    }
+    PlayerRef player = e.player();
+    if (only(e.matrix()) == null) {
+      return;
+    }
+    if (!Refunds.takes(e) || Refunds.batch(e) || !fire(player, null, player.location(), false, e)) {
+      e.setCancelled(true);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    CraftItemEvent e = context(CraftItemEvent.class);
+    MasonsTemplate tool = MasonsTemplate.find();
+    MasonsTemplate.Data source = e == null ? null : only(e.matrix());
+    if (source == null || tool == null) {
+      return Outcome.MISSED;
+    }
+    PlayerRef player = use.player();
+    int perCopy = Math.max(1, byLevel(getConfig().paperPerCopyByLevel, use.level()));
+    int carried = 0;
+    for (ItemRef item : player.inventory().contents()) {
+      if (item != null && !item.isEmpty() && PAPER.equals(item.type()) && shape(item) == null) {
+        carried += item.amount();
+      }
+    }
+    int copies = Math.min(byLevel(getConfig().copiesByLevel, use.level()), (carried + 1) / perCopy);
+    if (copies <= 0) {
+      return Outcome.MISSED;
+    }
+    int extra = (copies * perCopy) - 1;
+    if (extra > 0 && player.inventory().removeSimilar(AdaptApi.platform().host().items().create(PAPER, 1), extra) < extra) {
+      return Outcome.MISSED;
+    }
+    e.setCurrentItem(tool.create(copy(source)));
+    for (int copy = 1; copy < copies; copy++) {
+      Refunds.give(player, tool.create(copy(source)));
+    }
+    Refunds.give(player, tool.create(source));
+    return Outcome.INSTANT;
+  }
+
+  /** The shape of the single template in the grid, or null when there is not exactly one. */
+  private static MasonsTemplate.@Nullable Data only(List<ItemRef> matrix) {
+    MasonsTemplate.Data found = null;
+    for (ItemRef cell : matrix) {
+      MasonsTemplate.Data data = shape(cell);
+      if (data != null) {
+        if (found != null) {
+          return null;
+        }
+        found = data;
+      }
+    }
+    return found;
+  }
+
+  private static MasonsTemplate.@Nullable Data shape(@Nullable ItemRef item) {
+    MasonsTemplate tool = MasonsTemplate.find();
+    MasonsTemplate.Data data = tool == null ? null : tool.read(item).orElse(null);
+    return data != null && data.hasPattern() ? data : null;
+  }
+
+  private static MasonsTemplate.Data copy(MasonsTemplate.Data source) {
+    MasonsTemplate.Data copy = new MasonsTemplate.Data();
+    copy.pattern = source.pattern;
+    copy.turns = source.turns;
+    copy.mirror = source.mirror;
+    return copy;
+  }
+
+  @ConfigDescription("A Mason's Template crafted with paper makes copies of its shape, without any blocks.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Copies one craft makes at levels 1, 2 and 3.", impact = "Higher values copy more per craft.")
+    int[] copiesByLevel = {1, 2, 3};
+    @ConfigDoc(value = "Paper each copy costs at levels 1, 2 and 3, counting the one in the grid.", impact = "Higher values make copies dearer.")
+    int[] paperPerCopyByLevel = {4, 2, 1};
+  }
+}

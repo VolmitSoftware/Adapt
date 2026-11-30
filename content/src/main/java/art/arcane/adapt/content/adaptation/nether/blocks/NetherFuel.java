@@ -3,9 +3,8 @@ package art.arcane.adapt.content.adaptation.nether.blocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -22,12 +21,12 @@ public class NetherFuel extends FuelBlock<NetherFuel.Config> {
   }
 
   @Override
-  public boolean canPay(BlockUse use) {
+  public boolean canPay(FuelUse use) {
     return use.player().inventory().contains(BLAZE_POWDER, getConfig().amount);
   }
 
   @Override
-  public boolean pay(BlockUse use) {
+  public boolean pay(FuelUse use) {
     PlayerRef player = use.player();
     int amount = getConfig().amount;
     ItemRef unit = AdaptApi.platform().host().items().create(BLAZE_POWDER, 1);
@@ -36,7 +35,7 @@ public class NetherFuel extends FuelBlock<NetherFuel.Config> {
   }
 
   @ConfigDescription("1 blaze powder.")
-  public static class Config extends MutationBlock.Config {
+  public static class Config extends FuelBlock.Config {
     @ConfigDoc(value = "Blaze powder taken per use.", impact = "Higher values cost more powder.")
     int amount = 1;
   }

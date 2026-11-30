@@ -3,6 +3,9 @@ package art.arcane.adapt.engine.mutation.upgrade;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.engine.mutation.engine.FarmRules;
+import art.arcane.adapt.engine.xp.MobOrigin;
+import art.arcane.adapt.engine.xp.XpProtection;
+import art.arcane.adapt.engine.xp.XpTuning;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -28,29 +31,39 @@ public final class UpgradeXp {
   private double used;
   private long updatedAt;
 
-  /** A living mob other than the player that is not spawner, egg, bred, minion, grave or the player's own pet. */
-  public static boolean naturalMob(PlayerRef player, EntityRef mob) {
-    return mob instanceof LivingRef && !mob.uuid().equals(player.uuid()) && !FarmRules.farmed(player, mob);
+  /**
+   * A living mob other than the player that is not a minion, grave mob or the player's own pet, nor a spawner, egg or
+   * bred mob while {@code tuning} protects against spawned mobs.
+   */
+  public static boolean naturalMob(XpTuning tuning, PlayerRef player, EntityRef mob) {
+    return mob instanceof LivingRef && !mob.uuid().equals(player.uuid())
+        && MobOrigin.paysKillReward(tuning, player, mob);
   }
 
   /** The damager, or the shooter of a projectile, is a natural mob or another player. */
-  public static boolean realAttacker(PlayerRef player, EntityRef damager) {
+  public static boolean realAttacker(XpTuning tuning, PlayerRef player, EntityRef damager) {
     EntityRef attacker = damager instanceof ProjectileRef projectile ? projectile.shooter() : damager;
-    return attacker != null && naturalMob(player, attacker);
+    return attacker != null && naturalMob(tuning, player, attacker);
   }
 
-  /** A block no player placed, broke and replaced, or grew with bone meal. */
-  public static boolean naturalBlock(BlockRef block) {
-    return block != null && !FarmRules.farmed(block);
+  /** A block no player placed, broke and replaced, or grew with bone meal; any block while {@code tuning} allows them. */
+  public static boolean naturalBlock(XpTuning tuning, BlockRef block) {
+    return block != null && (!tuning.protects(XpProtection.PLACED_BLOCKS) || !FarmRules.farmed(block));
   }
 
-  /** A crop that was not grown with bone meal. */
-  public static boolean naturalHarvest(BlockRef crop) {
-    return crop != null && !FarmRules.farmedHarvest(crop);
+  /** A crop that was not grown with bone meal; any crop while {@code tuning} allows them. */
+  public static boolean naturalHarvest(XpTuning tuning, BlockRef crop) {
+    return crop != null && (!tuning.protects(XpProtection.PLACED_BLOCKS) || !FarmRules.farmedHarvest(crop));
   }
 
-  /** What of {@code amount} {@code upgrade} may still pay the player this minute; the rest is dropped. */
+  /**
+   * What of {@code amount} {@code upgrade} may still pay the player this minute; the rest is dropped. All of it while
+   * the upgrade's skill does not cap upgrade XP.
+   */
   public static double claim(SkillUpgrade<?> upgrade, PlayerRef player, double amount) {
+    if (!XpTuning.of(upgrade.getSkill()).protects(XpProtection.UPGRADE_XP_CAP)) {
+      return amount;
+    }
     return ALLOWANCES.computeIfAbsent(upgrade, (SkillUpgrade<?> ignored) -> new ConcurrentHashMap<>())
         .computeIfAbsent(player.uuid(), (UUID ignored) -> new UpgradeXp()).claim(amount, System.currentTimeMillis());
   }

@@ -87,7 +87,7 @@ public class RangedForce extends SimpleAdaptation<RangedForce.Config> {
     statLore(v, Format.pc(getSpeed(getLevelPercent(level)), 0), 1);
   }
 
-  private double getSpeed(double factor) {
+  public double getSpeed(double factor) {
     return (factor * getConfig().speedFactor);
   }
 

@@ -29,10 +29,8 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.mutation.BarterGesture;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CraftingXpTransaction;
 import art.arcane.adapt.content.adaptation.crafting.CraftingBackpacks;
@@ -48,12 +46,7 @@ import art.arcane.adapt.content.adaptation.crafting.CraftingStations;
 import art.arcane.adapt.content.adaptation.crafting.CraftingThriftyHands;
 import art.arcane.adapt.content.adaptation.crafting.CraftingTinkerer;
 import art.arcane.adapt.content.adaptation.crafting.CraftingXP;
-import art.arcane.adapt.content.adaptation.crafting.blocks.CraftingBoon;
-import art.arcane.adapt.content.adaptation.crafting.blocks.CraftingFightStrike;
 import art.arcane.adapt.content.adaptation.crafting.blocks.CraftingFuel;
-import art.arcane.adapt.content.adaptation.crafting.blocks.CraftingState;
-import art.arcane.adapt.content.adaptation.crafting.blocks.CraftingTrigger;
-import art.arcane.adapt.content.adaptation.crafting.blocks.CraftingWorkStrike;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.FieldWorkshop;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.GrandArtisan;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.Unmaker;
@@ -105,11 +98,7 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
     registerAdaptation(CraftingProvisioner.ID, CraftingProvisioner::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.crafting"), Text.key("adapt.mutated.adjective.crafting"))
-        .trigger(TriggerKind.WORK, CraftingTrigger::new)
-        .strikes(CraftingFightStrike::new, CraftingWorkStrike::new)
-        .boon(CraftingBoon::new)
         .fuel(CraftingFuel::new)
-        .state(CraftingState::new)
         .upgrade(GrandArtisan.ID, GrandArtisan::new,
             List.of(CraftingMasterwork.ID, CraftingTinkerer.ID, CraftingThriftyHands.ID), Set.of(CraftingMasterwork.ID, CraftingTinkerer.ID, CraftingThriftyHands.ID))
         .upgrade(Unmaker.ID, Unmaker::new,
@@ -120,7 +109,6 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
             Id.minecraft("ui.loom.select_pattern"), Id.minecraft("ui.stonecutter.select_recipe")))
         .tint(Rgb.of(0xc08450))
         // Compactor and Unmaker.
-        .reserve(BarterGesture.SNEAK_SWAP)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("crafting_table")).key("challenge_craft_1k")

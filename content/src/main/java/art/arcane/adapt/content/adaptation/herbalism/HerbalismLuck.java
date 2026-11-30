@@ -112,7 +112,7 @@ public class HerbalismLuck extends SimpleAdaptation<HerbalismLuck.Config> {
     statLore(v, "(" + Format.f(getEffectiveness(level), 1) + "%) +", 2);
   }
 
-  private double getEffectiveness(double factor) {
+  public double getEffectiveness(double factor) {
     return Math.min(getConfig().highChance, factor * factor + getConfig().lowChance);
   }
 

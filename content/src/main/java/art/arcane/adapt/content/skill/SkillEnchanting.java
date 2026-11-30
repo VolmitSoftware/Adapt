@@ -30,7 +30,6 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingAnvilSavant;
@@ -47,12 +46,7 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingRuneSight;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulLink;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingTomeRebinding;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingXPReturn;
-import art.arcane.adapt.content.adaptation.enchanting.blocks.EnchantingBoon;
-import art.arcane.adapt.content.adaptation.enchanting.blocks.EnchantingFightStrike;
 import art.arcane.adapt.content.adaptation.enchanting.blocks.EnchantingFuel;
-import art.arcane.adapt.content.adaptation.enchanting.blocks.EnchantingState;
-import art.arcane.adapt.content.adaptation.enchanting.blocks.EnchantingTrigger;
-import art.arcane.adapt.content.adaptation.enchanting.blocks.EnchantingWorkStrike;
 import art.arcane.adapt.content.adaptation.enchanting.upgraded.ArcaneHand;
 import art.arcane.adapt.content.adaptation.enchanting.upgraded.FateWeaver;
 import art.arcane.adapt.content.adaptation.enchanting.upgraded.Soulforged;
@@ -97,11 +91,7 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
     registerAdaptation(EnchantingEchoOfKnowledge.ID, EnchantingEchoOfKnowledge::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.enchanting"), Text.key("adapt.mutated.adjective.enchanting"))
-        .trigger(TriggerKind.WORK, EnchantingTrigger::new)
-        .strikes(EnchantingFightStrike::new, EnchantingWorkStrike::new)
-        .boon(EnchantingBoon::new)
         .fuel(EnchantingFuel::new)
-        .state(EnchantingState::new)
         .upgrade(ArcaneHand.ID, ArcaneHand::new,
             List.of(EnchantingQuickEnchant.ID, EnchantingInfusionTransfer.ID, EnchantingTomeRebinding.ID), Set.of())
         .upgrade(FateWeaver.ID, FateWeaver::new,

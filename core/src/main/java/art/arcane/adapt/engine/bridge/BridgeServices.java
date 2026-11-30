@@ -16,21 +16,17 @@ import art.arcane.adapt.api.internal.MutationRuntime;
 import art.arcane.adapt.api.internal.TextRuntime;
 import art.arcane.adapt.api.item.ArmorRules;
 import art.arcane.adapt.api.item.CustomItem;
-import art.arcane.adapt.api.mutation.BlockSlot;
-import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
+import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.LingeringSound;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.MutationTool;
-import art.arcane.adapt.api.mutation.Recipe;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerBlock;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.client.protocol.ToastKind;
 import art.arcane.adapt.client.server.hud.AbilityGlyphs;
@@ -46,17 +42,14 @@ import art.arcane.adapt.engine.value.MaterialCount;
 import art.arcane.adapt.engine.value.MaterialRecipe;
 import art.arcane.adapt.engine.value.MaterialValuePort;
 import art.arcane.adapt.engine.addon.BuildScope;
-import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.engine.FarmRules;
-import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
-import art.arcane.adapt.engine.mutation.engine.MutationBlocks;
-import art.arcane.adapt.engine.mutation.engine.TriggerEvent;
 import art.arcane.adapt.engine.mutation.kit.Kits;
 import art.arcane.adapt.engine.mutation.sound.SoundStage;
 import art.arcane.adapt.engine.mutation.tool.MutationTools;
 import art.arcane.adapt.engine.mutation.upgrade.Lending;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.engine.mutation.upgrade.UpgradeXp;
+import art.arcane.adapt.engine.xp.XpTuning;
 import art.arcane.adapt.engine.notification.AdaptHud;
 import art.arcane.adapt.engine.skill.LegacyContentNames;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -424,15 +417,6 @@ final class BridgeServices {
 
   private final class Mutations implements MutationRuntime {
     @Override
-    public void fire(TriggerBlock<?> trigger, PlayerRef player, @Nullable EntityRef target, @Nullable Loc at,
-                     boolean slain, boolean farmed) {
-      SkillRegistry registry = registry();
-      if (registry != null) {
-        registry.getMutationEngine().fire(trigger, new TriggerEvent(player, target, at, slain, farmed));
-      }
-    }
-
-    @Override
     public boolean fire(Signature<?> signature, PlayerRef player, @Nullable EntityRef target, @Nullable Loc at,
                         boolean farmed) {
       SkillRegistry registry = registry();
@@ -465,15 +449,12 @@ final class BridgeServices {
       if (pair == null) {
         return 1D;
       }
-      MutationBlock<?> block = MutationBlocks.find(registry.getSkill(pair.other(skill.getId())), BlockSlot.FUEL);
-      MutatedSkill mutated = registry.getMutatedSkill(pair);
-      List<MutationAdaptation> own = mutated == null ? List.of() : mutated.getMutationAdaptations();
-      if (!(block instanceof FuelBlock<?> fuel) || !fuel.usable() || own.isEmpty()) {
+      Skill<?> partner = registry.getSkill(pair.other(skill.getId()));
+      FuelBlock<?> fuel = partner == null ? null : SkillHost.of(partner).getFuel();
+      if (fuel == null || !fuel.usable()) {
         return 1D;
       }
-      MutationAdaptation carrier = own.getFirst();
-      BlockUse use = new BlockUse(player, carrier, carrier.getSlot(), Math.max(1, upgrade.getLevel(player)), null,
-          player.location(), skill.getId(), upgrade);
+      FuelUse use = new FuelUse(player, upgrade);
       if (!fuel.canPay(use) || !fuel.pay(use)) {
         return 1D;
       }
@@ -552,11 +533,6 @@ final class BridgeServices {
     }
 
     @Override
-    public long recipeCooldownMillis(Recipe recipe, int level) {
-      return MutationAdaptation.recipeCooldownMillis(recipe, level);
-    }
-
-    @Override
     public String grantedLine(Adaptation<?> original, int level) {
       return SkillUpgrades.grantedLine(original, level);
     }
@@ -567,13 +543,23 @@ final class BridgeServices {
     }
 
     @Override
-    public boolean naturalMob(PlayerRef player, EntityRef mob) {
-      return UpgradeXp.naturalMob(player, mob);
+    public boolean naturalMob(Skill<?> skill, PlayerRef player, EntityRef mob) {
+      return UpgradeXp.naturalMob(XpTuning.of(skill), player, mob);
     }
 
     @Override
-    public boolean realAttacker(PlayerRef player, EntityRef damager) {
-      return UpgradeXp.realAttacker(player, damager);
+    public boolean realAttacker(Skill<?> skill, PlayerRef player, EntityRef damager) {
+      return UpgradeXp.realAttacker(XpTuning.of(skill), player, damager);
+    }
+
+    @Override
+    public boolean naturalBlock(Skill<?> skill, BlockRef block) {
+      return UpgradeXp.naturalBlock(XpTuning.of(skill), block);
+    }
+
+    @Override
+    public boolean naturalHarvest(Skill<?> skill, BlockRef crop) {
+      return UpgradeXp.naturalHarvest(XpTuning.of(skill), crop);
     }
 
     @Override

@@ -36,15 +36,16 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Every skill, adaptation, upgrade, mutated skill, mutated adaptation, signature, kept original and mutation tool the
- * catalog can show has its own art in the client resources, and every file in the mutation art folders is used. The
- * icon each one resolves to is listed in {@code build/reports/icon-art/inventory.txt}.
+ * Every skill, adaptation, upgrade, mutated skill, kept original and mutation tool the catalog can show has its own
+ * art in the client resources, and every file in the mutation art folders is used. An ability's art is optional; one
+ * without it shows its signature's item. The icon each one resolves to is listed in
+ * {@code build/reports/icon-art/inventory.txt}.
  */
 class CatalogSpritesTest {
   private static final Path REPORT = Path.of("build/reports/icon-art/inventory.txt");
   private static final Path GUI = Path.of("../adapters/client-common/src/main/resources/assets/adapt/textures/gui");
   private static final String PREFIX = IconSprites.NAMESPACE + ':' + IconSprites.ROOT;
-  private static final List<String> MUTATION_FOLDERS = List.of("emblem", "trim", "glyph", "signature", "tool");
+  private static final List<String> MUTATION_FOLDERS = List.of("emblem", "trim", "signature", "tool");
 
   @TempDir
   Path dataFolder;
@@ -80,10 +81,12 @@ class CatalogSpritesTest {
         }
         for (AdaptationView view : skill.adaptations()) {
           Adaptation<?> adaptation = owners.get(view.id());
-          boolean own = adaptation instanceof MutationAdaptation;
+          if (adaptation instanceof MutationAdaptation) {
+            checkOptional("ability " + view.id(), view.icon().spriteId(), inventory, used);
+            continue;
+          }
           check(kind(adaptation) + " " + view.id(),
-              drawn(view.icon(), own ? null : IconSprites.adaptation(IconSprites.contentId(view.id()))), inventory, used,
-              missing);
+              drawn(view.icon(), IconSprites.adaptation(IconSprites.contentId(view.id()))), inventory, used, missing);
         }
         if (mutated != null) {
           for (Adaptation<?> kept : mutated.getKept()) {
@@ -94,9 +97,7 @@ class CatalogSpritesTest {
       for (SkillPair pair : mutations) {
         for (MutationAdaptation adaptation : registry.getMutatedSkill(pair).getMutationAdaptations()) {
           Signature<?> signature = adaptation.getSignature();
-          if (signature != null) {
-            check("signature " + signature.getId().toString(), MutationIcons.signature(signature), inventory, used, missing);
-          }
+          checkOptional("signature " + signature.getId().toString(), MutationIcons.signature(signature), inventory, used);
         }
       }
       for (MutationTool<?> tool : MutationTools.all(registry)) {
@@ -118,10 +119,20 @@ class CatalogSpritesTest {
   }
 
   private static String kind(Adaptation<?> adaptation) {
-    if (adaptation instanceof MutationAdaptation mutated) {
-      return mutated.getSignature() != null ? "signature-row" : "recipe";
-    }
     return adaptation != null && adaptation.getId().path().contains("/upgrade/") ? "upgrade" : "adaptation";
+  }
+
+  /** An ability's art is optional: without its file the client draws the signature's item. */
+  private static void checkOptional(String owner, String sprite, Map<String, String> inventory, Set<String> used) {
+    List<String> files = new ArrayList<>();
+    for (IconSprites.Layer layer : IconSprites.layers(sprite)) {
+      String file = layer.spriteId().substring(PREFIX.length());
+      if (Files.isRegularFile(GUI.resolve(file))) {
+        files.add(file);
+        used.add(file);
+      }
+    }
+    inventory.put(owner, files.isEmpty() ? "item" : String.join(" + ", files));
   }
 
   /** The sprite the client draws for {@code icon}: the one the server named, else {@code convention}, or null for none. */

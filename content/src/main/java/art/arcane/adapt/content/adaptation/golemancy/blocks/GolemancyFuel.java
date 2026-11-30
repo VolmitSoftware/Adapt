@@ -3,9 +3,8 @@ package art.arcane.adapt.content.adaptation.golemancy.blocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -25,12 +24,12 @@ public class GolemancyFuel extends FuelBlock<GolemancyFuel.Config> {
   }
 
   @Override
-  public boolean canPay(BlockUse use) {
+  public boolean canPay(FuelUse use) {
     return nugget(use.player().inventory(), getConfig().amount) != null;
   }
 
   @Override
-  public boolean pay(BlockUse use) {
+  public boolean pay(FuelUse use) {
     PlayerRef player = use.player();
     int amount = getConfig().amount;
     Id nugget = nugget(player.inventory(), amount);
@@ -51,7 +50,7 @@ public class GolemancyFuel extends FuelBlock<GolemancyFuel.Config> {
   }
 
   @ConfigDescription("1 copper or iron nugget.")
-  public static class Config extends MutationBlock.Config {
+  public static class Config extends FuelBlock.Config {
     @ConfigDoc(value = "Nuggets taken per use.", impact = "Higher values cost more metal.")
     int amount = 1;
   }

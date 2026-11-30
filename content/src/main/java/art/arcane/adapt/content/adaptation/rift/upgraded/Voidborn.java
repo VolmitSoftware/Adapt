@@ -37,7 +37,7 @@ import java.util.List;
 public class Voidborn extends SkillUpgrade<Voidborn.Config> implements DeathSave {
   public static final Id ID = Id.adapt("rift/upgrade/voidborn");
 
-  private final RiftVoidEscape escape = new RiftVoidEscape(this, (PlayerRef p) -> {
+  public final RiftVoidEscape escape = new RiftVoidEscape(this, (PlayerRef p) -> {
     addStat(p, "rift.voidborn.escapes", 1);
     addStat(p, "rift.teleports", 1);
     cue(p, MutationCue.BOON);

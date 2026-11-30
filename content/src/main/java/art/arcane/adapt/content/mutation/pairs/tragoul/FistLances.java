@@ -1,0 +1,58 @@
+package art.arcane.adapt.content.mutation.pairs.tragoul;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedComboChain;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.value.Id;
+
+/**
+ * TragOul leading Unarmed, second ability: a bare hand kill mid combo fires a Corpse Lance that carries your Combo
+ * Chain, hitting harder for each stack.
+ */
+public final class FistLances extends LanceAbility<FistLances.Config> {
+  public FistLances(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("leather"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().damagePerStackByLevel, level), 2), 1);
+  }
+
+  @Override
+  protected boolean accepts(PlayerRef player, EntityDeathEvent death) {
+    return !ItemKinds.isMelee(player.inventory().mainHand()) && stacks(player) > 0;
+  }
+
+  @Override
+  protected double damage(PlayerRef player, int level, EntityDeathEvent death, double base) {
+    return base + (stacks(player) * byLevel(getConfig().damagePerStackByLevel, level));
+  }
+
+  private int stacks(PlayerRef player) {
+    UnarmedComboChain chain = PairAbility.owned(UnarmedComboChain.ID, UnarmedComboChain.class);
+    if (chain == null || !chain.isEnabled() || LanceShots.level(player, UnarmedComboChain.ID) <= 0) {
+      return 0;
+    }
+    return chain.combo.stacks(player, getConfig().comboWindowMillis, System.currentTimeMillis());
+  }
+
+  @ConfigDescription("A bare hand kill mid combo fires a lance that hits harder for each Combo Chain stack.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Lance damage added for each Combo Chain stack at levels 1, 2 and 3.", impact = "Higher values reward long combos more.")
+    double[] damagePerStackByLevel = {0.5D, 0.75D, 1D};
+    @ConfigDoc(value = "How recent your last combo hit must be for the stacks to count, in milliseconds.", impact = "Higher values let a slower combo still count.")
+    long comboWindowMillis = 3_000L;
+
+    public Config() {
+      cooldownMillisByLevel = chainSpacing();
+    }
+  }
+}

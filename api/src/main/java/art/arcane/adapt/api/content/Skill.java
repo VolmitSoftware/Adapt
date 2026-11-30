@@ -1,7 +1,6 @@
 package art.arcane.adapt.api.content;
 
 import art.arcane.adapt.api.asset.Icon;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -86,9 +85,20 @@ public interface Skill<T extends SkillConfig> extends ContentComponent {
   @ApiStatus.Experimental
   List<Adaptation<?>> getUpgrades();
 
-  /** The mutation blocks of this skill's kit built on this server, in kit order; empty for a mutated skill. */
+  /**
+   * The pages of the skill's guide in the order its pages list them, built for the current config; empty when the skill
+   * has none.
+   */
   @ApiStatus.Experimental
-  List<MutationBlock<?>> getBlocks();
+  List<GuidePage> getGuide();
+
+  /**
+   * Opens the skill's guide for {@code player} on the page {@code page}, or on its list of pages for an empty id or a page
+   * the player cannot see yet, in whichever book the player uses: the client mod's, the resource pack's or the chest
+   * menus. Does nothing when the skill has no guide or is disabled.
+   */
+  @ApiStatus.Experimental
+  void openGuide(PlayerRef player, String page);
 
   /** Recipes the skill itself registers, available to everyone. */
   List<RecipeSpec> getRecipes();

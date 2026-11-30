@@ -70,6 +70,11 @@ public enum Curves {
       xp -> (-1200 + Math.sqrt(1440000 + 400 * xp)) / 200,
       0.001
   )),
+  LINEAR_STEP_10(resolved(
+      level -> 95 * level + 5 * Math.pow(level, 2),
+      xp -> (-95 + Math.sqrt(9025 + 20 * xp)) / 10,
+      0.001
+  )),
 
   LINEAR_EXPONENTIAL_1(resolved(level -> 1000 * level + 100 * Math.pow(level, 2), xp -> {
     double a = 1000;

@@ -96,7 +96,7 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     @Override
     public void hit(PlayerRef owner, LivingRef target) {
       addStat(owner, "excavation.clod-hurler.hits", 1);
-      if (MobOrigin.paysKillReward(owner, target)) {
+      if (MobOrigin.paysKillReward(getSkill(), owner, target)) {
         xp(owner, target.location(), getConfig().xpPerHit, "excavation:clod-hurler");
       }
     }

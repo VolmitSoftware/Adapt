@@ -72,8 +72,11 @@ public final class ClientProtocol {
    * ({@link FrameCodec#S2C_PANEL_OPEN_DRESSED}, {@link FrameCodec#S2C_PANEL_UPDATE_DRESSED}). Needs {@link #PANEL}.
    */
   public static final int THEMED_PANEL = 1 << 20;
+  /** The server lists each skill's guide pages ({@link ServerFrame.SkillGuides}). */
+  public static final int GUIDES = 1 << 21;
   public static final int ALL = SCREENS | PANEL | HUD | TOASTS | ITEMS | INSIGHT | JUMPS | MUTATE | KEPT | TOOLS | MUTATE_SPREAD
-      | XP_GUIDE | SPENDING | UNMUTATE | SKILL_TOASTS | GROUP_LABELS | SHORT_NAMES | RECIPES | ASSETS | SKINS | THEMED_PANEL;
+      | XP_GUIDE | SPENDING | UNMUTATE | SKILL_TOASTS | GROUP_LABELS | SHORT_NAMES | RECIPES | ASSETS | SKINS | THEMED_PANEL
+      | GUIDES;
 
   private ClientProtocol() {
   }

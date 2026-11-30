@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -36,7 +38,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Herbalism leading Rift, replacing Convergence: the produce a Harvest Moon sweep yields goes through the void into the
+ * Herbalism leading Rift, first ability: the produce a Harvest Moon sweep yields goes through the void into the
  * containers beside the Rift Anchor you chose, or your ender chest without one, before it ever drops. Seeds stay with
  * you for replanting. Sneak and right-click one of your anchors with a hoe to choose it, again to unchoose it.
  */
@@ -202,11 +204,11 @@ public final class RiftHarvest extends Signature<RiftHarvest.Config> implements 
   }
 
   private @Nullable PocketRealm realm() {
-    return PairParts.owned(Id.adapt("rift/upgrade/pocket_realm"), PocketRealm.class);
+    return PairAbility.owned(Id.adapt("rift/upgrade/pocket_realm"), PocketRealm.class);
   }
 
   int maxStacks(int level) {
-    return (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().stacksAtFirstLevel,
+    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().stacksAtFirstLevel,
         getConfig().stacksAtTopLevel));
   }
 

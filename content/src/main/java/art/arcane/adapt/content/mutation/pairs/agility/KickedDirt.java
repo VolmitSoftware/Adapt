@@ -1,0 +1,113 @@
+package art.arcane.adapt.content.mutation.pairs.agility;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
+
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Agility leading Excavation, third ability: a recovery jump off soft ground kicks a clod out of the block at whoever
+ * hit you, and the clod blinds the attacker for a moment.
+ */
+public final class KickedDirt extends PairAbility<KickedDirt.Config> {
+  private static final Id BLINDNESS = Id.minecraft("blindness");
+  private final AgilityMoves.KipSpotter kips = new AgilityMoves.KipSpotter();
+  private final Map<UUID, EntityRef> attackers = playerState();
+
+  public KickedDirt(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("coarse_dirt"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(byLevel(getConfig().blindTicksByLevel, level) * 50L, 1), 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void struck(EntityDamageByEntityEvent e) {
+    if (e.entity() instanceof PlayerRef player && e.damager() instanceof LivingRef attacker && getActiveLevel(player) > 0) {
+      attackers.put(player.uuid(), attacker);
+    }
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
+  public void before(PlayerMoveEvent e) {
+    PlayerRef player = e.player();
+    if (getActiveLevel(player) <= 0) {
+      return;
+    }
+    BlockRef under = player.world().blockAt(e.from()).relative(BlockFace.DOWN);
+    if (ExcavationSoftFall.isSoftGround(under.type())) {
+      kips.before(e);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void after(PlayerMoveEvent e) {
+    PlayerRef player = e.player();
+    if (!kips.kipped(e)) {
+      return;
+    }
+    EntityRef attacker = attackers.remove(player.uuid());
+    if (attacker instanceof LivingRef living && living.isValid()
+        && attacker.location().position().distanceSquared(player.location().position())
+        <= getConfig().range * getConfig().range) {
+      fire(player, living, living.location(), false);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    if (!(use.target() instanceof LivingRef target)) {
+      return Outcome.MISSED;
+    }
+    target.addEffect(EffectInstance.of(BLINDNESS, (int) byLevel(getConfig().blindTicksByLevel, use.level()), 0));
+    target.damage(getConfig().clodDamage, player);
+    Vec3 line = target.eyeLocation().position().subtract(player.location().position());
+    fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+        .line(Particles.blockCrack(player.world().blockAt(player.location()).relative(BlockFace.DOWN).state()),
+            line.x(), line.y(), line.z(), 10)
+        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 1.2F);
+    fx(target.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.POOF, 4, 0.2D);
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("A recovery jump off soft ground kicks a blinding clod at your attacker.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Ticks the attacker stays blind at levels 1, 2 and 3.", impact = "Higher values buy more time to escape.")
+    long[] blindTicksByLevel = {20L, 30L, 40L};
+    @ConfigDoc(value = "Damage the clod deals.", impact = "Higher values sting more.")
+    double clodDamage = 1D;
+    @ConfigDoc(value = "Farthest the attacker can be for the clod to reach, in blocks.", impact = "Higher values reach attackers further away.")
+    double range = 10D;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{12_000L, 10_000L, 8_000L};
+    }
+  }
+}

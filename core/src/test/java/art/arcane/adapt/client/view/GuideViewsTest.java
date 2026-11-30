@@ -1,0 +1,154 @@
+package art.arcane.adapt.client.view;
+
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.content.BuiltinAddon;
+import art.arcane.adapt.engine.skill.SkillHost;
+import art.arcane.adapt.engine.skill.SkillRegistry;
+import art.arcane.adapt.testkit.TestAdapt;
+import art.arcane.adapt.testkit.TestPlatform;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * The built-in Golemancy guide as a viewer receives it: every page resolves its text, recipe and unlock, item pages draw
+ * Golemancy items in their own look, and the closing page lists every unlock the other pages name.
+ */
+class GuideViewsTest {
+  private static final String GOLEMANCY = "adapt:golemancy";
+
+  @TempDir
+  static Path data;
+
+  private static TestAdapt adapt;
+  private static SkillRegistry registry;
+  private static GuideView guide;
+
+  @BeforeAll
+  static void start() {
+    TestPlatform platform = TestPlatform.builder(data).build();
+    adapt = TestAdapt.start(platform, new BuiltinAddon());
+    registry = adapt.core().getAdaptServer().getSkillRegistry();
+    adapt.awaitTicks(registry::isRecipeRegistrationReady, 10_000L);
+    List<GuideView> guides = GuideViews.build(registry, UUID.randomUUID());
+    guide = guides.stream().filter((GuideView view) -> view.skillId().equals(GOLEMANCY)).findFirst().orElseThrow();
+  }
+
+  @AfterAll
+  static void stop() {
+    adapt.close();
+  }
+
+  @Test
+  void onlySkillsThatDeclareAGuideHaveOne() {
+    assertThat(GuideViews.build(registry, UUID.randomUUID())).extracting(GuideView::skillId).containsExactly(GOLEMANCY);
+  }
+
+  @Test
+  void everyPageHasResolvedWordsAndAUniqueId() {
+    Set<String> ids = new HashSet<>();
+    for (GuideView.Entry entry : guide.entries()) {
+      assertThat(ids.add(entry.id())).as("duplicate page %s", entry.id()).isTrue();
+      assertThat(entry.title()).as(entry.id()).isNotBlank().doesNotContain("adapt.golemancy");
+      assertThat(entry.section()).as(entry.id()).isNotBlank().doesNotContain("adapt.golemancy");
+      assertThat(entry.blocks()).as(entry.id()).isNotEmpty();
+      for (GuideView.Block block : entry.blocks()) {
+        String words = switch (block) {
+          case GuideView.Line line -> line.text();
+          case GuideView.Step step -> step.text();
+          case GuideView.Row row -> row.label();
+          case GuideView.Recipe recipe -> "recipe";
+        };
+        assertThat(words).as(entry.id()).isNotBlank().doesNotContain("adapt.golemancy").doesNotContain("{");
+      }
+    }
+  }
+
+  @Test
+  void everyGatedPageNamesAnAdaptationOfTheSkillAndALevelItReaches() {
+    Skill<?> skill = registry.getSkill(GOLEMANCY);
+    List<String> owned = new ArrayList<>();
+    for (Adaptation<?> adaptation : SkillHost.ownedAdaptations(skill)) {
+      owned.add(adaptation.getId().toString());
+    }
+    for (GuideView.Entry entry : guide.entries()) {
+      if (entry.gated()) {
+        assertThat(owned).as(entry.id()).contains(entry.adaptationId());
+        Adaptation<?> adaptation = registry.getAdaptation(art.arcane.adapt.platform.value.Id.parse(entry.adaptationId()));
+        assertThat(entry.level()).as(entry.id()).isBetween(1, adaptation.getMaxLevel());
+        assertThat(entry.unlock()).as(entry.id()).isNotBlank();
+      }
+    }
+  }
+
+  @Test
+  void everyRecipeTheSkillRegistersHasOneItemPageListedInItsLook() {
+    Skill<?> skill = registry.getSkill(GOLEMANCY);
+    Set<String> registered = new HashSet<>();
+    for (Adaptation<?> adaptation : SkillHost.ownedAdaptations(skill)) {
+      if (adaptation.isEnabled()) {
+        adaptation.getRecipes().forEach((art.arcane.adapt.platform.recipe.RecipeSpec recipe) -> registered.add(recipe.key().toString()));
+      }
+    }
+    int pages = 0;
+    for (GuideView.Entry entry : guide.entries()) {
+      for (GuideView.Block block : entry.blocks()) {
+        if (block instanceof GuideView.Recipe recipe) {
+          pages++;
+          assertThat(recipe.recipe().result().icon().itemId()).as(entry.id()).isEqualTo(entry.icon().icon().itemId());
+          assertThat(entry.icon().icon().customModelData()).as(entry.id()).isPositive();
+        }
+      }
+    }
+    assertThat(registered).isNotEmpty();
+    assertThat(pages).isEqualTo(registered.size());
+  }
+
+  @Test
+  void corePagesListTheBodiesTheCoreFits() {
+    GuideView.Row fits = (GuideView.Row) entry("core-sorter").blocks().stream().filter(GuideView.Row.class::isInstance).findFirst().orElseThrow();
+    assertThat(fits.items()).extracting(RecipeView.Item::name).containsExactly("Copper Golem");
+    GuideView.Row guardian = (GuideView.Row) entry("core-guardian").blocks().stream().filter(GuideView.Row.class::isInstance).findFirst().orElseThrow();
+    assertThat(guardian.items()).extracting(RecipeView.Item::name).containsExactly("Frost Golem", "Iron Golem", "Bone Golem");
+  }
+
+  @Test
+  void runePagesShowEachTierAsAnInfusionStep() {
+    GuideView.Entry might = entry("rune-might");
+    List<GuideView.Step> steps = might.blocks().stream().filter(GuideView.Step.class::isInstance).map(GuideView.Step.class::cast).toList();
+    assertThat(steps).hasSize(3);
+    assertThat(steps).extracting(GuideView.Step::number).containsExactly(1, 2, 3);
+    assertThat(steps.get(0).items()).hasSize(3);
+    assertThat(steps.get(0).items().get(0).icon().customModelData()).as("blank rune in the center").isPositive();
+    assertThat(steps.get(2).result().icon().customModelData()).isPositive();
+  }
+
+  @Test
+  void theClosingPageListsEveryUnlockTheOtherPagesName() {
+    GuideView.Entry unlocks = guide.entries().getLast();
+    assertThat(unlocks.id()).isEqualTo(GuideViews.UNLOCKS);
+    assertThat(unlocks.gated()).isFalse();
+    int listed = 0;
+    for (GuideView.Block block : unlocks.blocks()) {
+      listed += ((GuideView.Row) block).items().size();
+    }
+    long gated = guide.entries().stream().filter(GuideView.Entry::gated).count();
+    assertThat(listed).isEqualTo(gated);
+  }
+
+  private static GuideView.Entry entry(String id) {
+    return guide.entries().stream().filter((GuideView.Entry entry) -> entry.id().equals(id)).findFirst()
+        .orElseThrow(() -> new AssertionError("no page " + id));
+  }
+}

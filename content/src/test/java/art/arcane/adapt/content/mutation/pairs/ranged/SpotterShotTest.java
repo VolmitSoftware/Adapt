@@ -1,0 +1,80 @@
+package art.arcane.adapt.content.mutation.pairs.ranged;
+
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.SkillGolemancy;
+import art.arcane.adapt.content.skill.SkillRanged;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakeProjectile;
+import art.arcane.adapt.testkit.MutationKit;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Ranged leading Golemancy, first ability: Spotter Shot steers arrows at the mob your golem fights. */
+class SpotterShotTest {
+  @TempDir
+  Path data;
+
+  private SignatureBench bench;
+  private Archery archery;
+  private FakeLiving zombie;
+  private GolemFixture golems;
+
+  @BeforeEach
+  void start() {
+    bench = new SignatureBench(data, List.of(SkillRanged.class, SkillGolemancy.class));
+    archery = new Archery(bench);
+    golems = new GolemFixture(bench);
+    zombie = MutationKit.zombie(bench.world, 6.5D, SignatureBench.Y, 12.5D);
+  }
+
+  @AfterEach
+  void stop() {
+    golems.close();
+    bench.close();
+  }
+
+  @Test
+  void anArrowTurnsTowardTheMobTheGolemFights() {
+    bench.ability("ranged", "golemancy", AbilitySlot.FIRST, 1);
+    SpotterShot spotter = bench.handler("ranged", "golemancy", AbilitySlot.FIRST, SpotterShot.class);
+    golems.golem(4.5D, 4.5D).setTarget(zombie);
+
+    FakeProjectile arrow = archery.loose();
+    spotter.onTick();
+    bench.advance(1);
+
+    assertThat(arrow.velocity().x()).isGreaterThan(0D);
+  }
+
+  @Test
+  void arrowsPassThroughYourGolems() {
+    bench.ability("ranged", "golemancy", AbilitySlot.FIRST, 1);
+    RangedMob golem = golems.golem(0.5D, 4.5D);
+
+    ProjectileHitEvent hit = bench.adapt.post(new ProjectileHitEvent(archery.loose(), golem, null, null));
+
+    assertThat(hit.isCancelled()).isTrue();
+  }
+
+  @Test
+  void anIdleGolemGuidesNothing() {
+    bench.ability("ranged", "golemancy", AbilitySlot.FIRST, 3);
+    SpotterShot spotter = bench.handler("ranged", "golemancy", AbilitySlot.FIRST, SpotterShot.class);
+    golems.golem(4.5D, 4.5D);
+
+    FakeProjectile arrow = archery.loose();
+    spotter.onTick();
+    bench.advance(1);
+
+    assertThat(arrow.velocity().x()).isZero();
+  }
+}

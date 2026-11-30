@@ -123,7 +123,7 @@ public class Witherblade extends SkillUpgrade<Witherblade.Config> {
     return (long) (getConfig().durationMillisBase + (level * getConfig().durationMillisPerLevel));
   }
 
-  double getBleedDamage(int level) {
+  public double getBleedDamage(int level) {
     return Math.max(0.01D, getConfig().bleedDamageBase + ((level - 1) * getConfig().bleedDamagePerLevel));
   }
 

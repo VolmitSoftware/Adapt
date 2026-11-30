@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -30,7 +32,7 @@ import java.util.function.Predicate;
 
 
 /**
- * Discovery and Rift, either leading, replacing Convergence: a structure in your Atlas can be made a waystone, an
+ * Rift leading Discovery, first ability: a structure in your Atlas can be made a waystone, an
  * anchor without a block that counts against your Rift Anchor cap and is travelled to like one, pearl and channel
  * included.
  */
@@ -123,7 +125,7 @@ public final class Waystones extends Signature<Waystones.Config> implements Omni
   }
 
   private @Nullable PocketRealm realm() {
-    return PairParts.owned(Id.adapt("rift/upgrade/pocket_realm"), PocketRealm.class);
+    return PairAbility.owned(Id.adapt("rift/upgrade/pocket_realm"), PocketRealm.class);
   }
 
   int allowed(int level) {

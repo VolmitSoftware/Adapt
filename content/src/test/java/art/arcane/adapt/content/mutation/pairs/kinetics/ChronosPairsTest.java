@@ -1,0 +1,95 @@
+package art.arcane.adapt.content.mutation.pairs.kinetics;
+
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.kinetics.upgraded.Lancer;
+import art.arcane.adapt.content.skill.SkillChronos;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeLiving;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+/** Kinetics leading Chronos: Pinned in Time, Braced Debt and Recoiled Charge. */
+class ChronosPairsTest {
+  @TempDir
+  Path data;
+
+  private KineticsBench k;
+
+  @BeforeEach
+  void start() {
+    k = new KineticsBench(data, "chronos", SkillChronos.class);
+  }
+
+  @AfterEach
+  void stop() {
+    k.close();
+  }
+
+  @Test
+  void pinnedInTimeHoldsDamageUntilTheThaw() {
+    k.learn(AbilitySlot.FIRST, 1, PinnedInTime.class);
+    k.bench.upgrade("kinetics", Lancer.class, 1);
+    k.holdSpear();
+    FakeLiving zombie = k.zombie(0.5D, 4.5D);
+
+    k.bench.kit.hit(k.bench.player, zombie, 4D, false);
+    EntityDamageEvent held = k.bench.adapt.post(new EntityDamageEvent(zombie, DamageCause.MAGIC, Id.minecraft("magic"), 5D,
+        FinalDamage.IDENTITY));
+    boolean frozen = !zombie.hasAi();
+    k.bench.advance(12);
+
+    assertThat(frozen).isTrue();
+    assertThat(held.isCancelled()).isTrue();
+    assertThat(zombie.damageTaken()).isCloseTo(5D, within(1.0E-9D));
+    assertThat(zombie.hasAi()).isTrue();
+  }
+
+  @Test
+  void bracedDebtDefersMoreOfAHit() {
+    k.learn(AbilitySlot.SECOND, 3, BracedDebt.class);
+    double open = hit().damage();
+    k.brace();
+
+    double braced = hit().damage();
+
+    assertThat(braced).isLessThan(open);
+  }
+
+  @Test
+  void recoiledChargeTakesYouBackToTheStartOfTheCharge() {
+    k.learn(AbilitySlot.THIRD, 1, RecoiledCharge.class);
+    k.bench.upgrade("kinetics", Lancer.class, 1);
+    k.holdSpear();
+    Loc from = k.bench.player.location();
+    k.bench.adapt.post(new PlayerMoveEvent(k.bench.player, from, from.add(0.05D, 0D, 0D)));
+    k.bench.adapt.post(new PlayerMoveEvent(k.bench.player, from, from.add(0.3D, 0D, 0D)));
+    k.bench.kit.hit(k.bench.player, k.zombie(0.5D, 2.5D), 4D, false);
+
+    k.bench.adapt.post(new PlayerInteractEvent(k.bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        FakeItem.of("clock"), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+
+    assertThat(k.bench.player.location().x()).isCloseTo(0.55D, within(1.0E-9D));
+  }
+
+  private EntityDamageEvent hit() {
+    return k.bench.adapt.post(new EntityDamageEvent(k.bench.player, DamageCause.ENTITY_ATTACK, Id.minecraft("mob_attack"),
+        10D, FinalDamage.IDENTITY));
+  }
+}

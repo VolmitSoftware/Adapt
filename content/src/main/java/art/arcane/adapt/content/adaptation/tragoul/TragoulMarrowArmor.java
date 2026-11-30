@@ -122,7 +122,7 @@ public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Conf
     });
   }
 
-  private double getAbsorbPercent(int level) {
+  public double getAbsorbPercent(int level) {
     return Math.min(getConfig().maxAbsorbPercent,
         Math.max(0, getConfig().absorbPercentBase + (getLevelPercent(level) * getConfig().absorbPercentFactor)));
   }
@@ -137,7 +137,7 @@ public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Conf
         .sound(Sounds.BLOCK_BONE_BLOCK_HIT, 0.3F, 0.6F);
   }
 
-  static void shieldFx(Adaptation<?> owner, PlayerRef p) {
+  public static void shieldFx(Adaptation<?> owner, PlayerRef p) {
     ParticleSpec boneCrack = Particles.blockCrack(AdaptApi.platform().host().items().blockState(BONE_BLOCK));
     FxTimeline.follow(owner, p, FxKind.AESTHETIC, p)
         .duration(4)

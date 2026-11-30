@@ -63,7 +63,7 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
   public static final PlayerPreference<CommonPreferences.Scale> SPEED = CommonPreferences.scale("speed", Text.key("adapt.agilitywindup.preferences.preference_speed"));
 
   private static final double DEFAULT_WALK_SPEED = 0.2D;
-  private final AgilityRunRamp runRamp = new AgilityRunRamp(this, playerState(),
+  public final AgilityRunRamp runRamp = new AgilityRunRamp(this, playerState(),
       (PlayerRef player, double ticks) -> addStat(player, "agility.wind-up.max-speed-ticks", ticks));
 
   public AgilityWindUp() {

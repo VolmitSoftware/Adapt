@@ -71,7 +71,7 @@ public class HunterAdrenaline extends SimpleAdaptation<HunterAdrenaline.Config> 
     statLore(v, Format.pc(getDamage(level), 0), 1);
   }
 
-  private double getDamage(int level) {
+  public double getDamage(int level) {
     return ((getLevelPercent(level) * getConfig().damageFactor) + getConfig().damageBase);
   }
 

@@ -1,0 +1,16 @@
+title Artificer's Crook
+H minecraft:iron_hoe look 4903000 "Artificer's Crook" "Artificer's Crook"
+  lore "Right-click your golem to open its window. Sneak and right-click a node to edit it."
+
+page 1/1
+= = = = H = = = =
+. . g i g . . . .
+. . i i i a r . .
+. . g i g . . . .
+B = = = = = = = =
+  r0c3 i minecraft:amethyst_shard
+  r1c2 i minecraft:redstone
+  r1c3 i minecraft:iron_hoe
+  r1c4 i minecraft:redstone
+  r1c6 r minecraft:iron_hoe look 4903000 "Artificer's Crook"
+  r2c3 i minecraft:copper_ingot

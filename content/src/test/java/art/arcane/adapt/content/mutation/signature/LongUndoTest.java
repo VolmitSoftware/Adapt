@@ -8,7 +8,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.api.world.BuildResult;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.adaptation.architect.upgraded.MasterBuilder;
@@ -79,7 +79,7 @@ class LongUndoTest {
   @Test
   void theGestureUndoesTheNewestBuildAndReturnsWhatItCost() {
     kit.mutate("chronos", "architect");
-    kit.learn("chronos", "architect", Recipe.CONVERGENCE, 1);
+    kit.learn("chronos", "architect", AbilitySlot.FIRST, 1);
     build(6);
 
     assertThat(swap().isCancelled()).isTrue();
@@ -94,8 +94,8 @@ class LongUndoTest {
 
   @Test
   void architectLeadingWorksTheSameWay() {
-    kit.mutate("architect", "chronos");
-    kit.learn("architect", "chronos", Recipe.CONVERGENCE, 3);
+    kit.mutate("chronos", "architect");
+    kit.learn("chronos", "architect", AbilitySlot.FIRST, 3);
     build(3);
 
     swap();
@@ -112,7 +112,7 @@ class LongUndoTest {
     assertThat(count(STONE)).isZero();
 
     kit.mutate("chronos", "architect");
-    kit.learn("chronos", "architect", Recipe.CONVERGENCE, 1);
+    kit.learn("chronos", "architect", AbilitySlot.FIRST, 1);
     signature().getConfig().windowMinutesLevel1 = -1D;
     assertThat(swap().isCancelled()).isTrue();
     platform.scheduler().advance(2);
@@ -123,7 +123,7 @@ class LongUndoTest {
   @Test
   void aBlockBrokenOrSwappedBeforeTheUndoReturnsNothingAndNothingComesBackTwice() {
     kit.mutate("chronos", "architect");
-    kit.learn("chronos", "architect", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "architect", AbilitySlot.FIRST, 3);
     build(4);
     List<BlockRef> blocks = row(4);
     platform.world().set(blocks.get(0).pos(), AdaptCore.platform().host().items().blockState(OAK));
@@ -145,7 +145,7 @@ class LongUndoTest {
   @Test
   void timeLordsRestorationPlacesTheUndoneBuildBackPaidAgainOnce() {
     kit.mutate("chronos", "architect");
-    kit.learn("chronos", "architect", Recipe.CONVERGENCE, 1);
+    kit.learn("chronos", "architect", AbilitySlot.FIRST, 1);
     learnTimeLord();
     build(4);
     swap();
@@ -172,7 +172,7 @@ class LongUndoTest {
   @Test
   void aRedoWithoutTheItemsPlacesNothing() {
     kit.mutate("chronos", "architect");
-    kit.learn("chronos", "architect", Recipe.CONVERGENCE, 1);
+    kit.learn("chronos", "architect", AbilitySlot.FIRST, 1);
     learnTimeLord();
     build(3);
     swap();
@@ -195,7 +195,7 @@ class LongUndoTest {
   @Test
   void farFromTheUndoneBuildTheRestorationLeavesItUndone() {
     kit.mutate("chronos", "architect");
-    kit.learn("chronos", "architect", Recipe.CONVERGENCE, 1);
+    kit.learn("chronos", "architect", AbilitySlot.FIRST, 1);
     learnTimeLord();
     build(3);
     swap();
@@ -210,7 +210,7 @@ class LongUndoTest {
   @Test
   void wreckingHandsBrushForgetsTheSpotsLongUndoCleared() {
     kit.mutate("chronos", "architect");
-    kit.learn("chronos", "architect", Recipe.CONVERGENCE, 1);
+    kit.learn("chronos", "architect", AbilitySlot.FIRST, 1);
     WreckingHand wreckingHand = SkillHost.of(kit.registry().getSkill("architect")).getUpgrades().stream()
         .filter(WreckingHand.class::isInstance).map(WreckingHand.class::cast).findFirst().orElseThrow();
     profile.getData().getSkillLine("architect").setAdaptation(wreckingHand, 1);
@@ -257,7 +257,7 @@ class LongUndoTest {
 
   private LongUndo signature() {
     return (LongUndo) AdaptApi.content().mutated(new MutationSlot(new SkillPair(Id.adapt("chronos"), Id.adapt("architect")),
-        Recipe.CONVERGENCE)).orElseThrow();
+        AbilitySlot.FIRST)).orElseThrow();
   }
 
   private void build(int length) {

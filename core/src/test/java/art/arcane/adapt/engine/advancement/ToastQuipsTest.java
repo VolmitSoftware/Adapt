@@ -70,9 +70,7 @@ class ToastQuipsTest {
           }
           Set<Adaptation<?>> learned = new LinkedHashSet<>(skill.getAdaptations());
           for (MutationAdaptation own : skill.getMutationAdaptations()) {
-            if (own.getSignature() != null) {
-              learned.add(own.getSignature());
-            }
+            learned.add(own.getSignature());
           }
           for (Adaptation<?> adaptation : learned) {
             List<TextKey> pool = adaptation instanceof Signature<?> ? ToastQuips.SIGNATURE

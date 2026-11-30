@@ -6478,7 +6478,7 @@
       ],
       "sprite": {
        "source": "repo",
-       "path": "assets/adapt/textures/gui/glyph/convergence.png",
+       "path": "assets/adapt/textures/gui/signature/unseen-blade.png",
        "w": 16,
        "h": 16
       }

@@ -1,0 +1,87 @@
+package art.arcane.adapt.content.mutation.pairs.taming;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.item.ItemRef;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * A small store of stacks kept on a pet in its entity data, for the abilities that let a pet carry things: the
+ * platform exposes no pet chest, so the bag lives in the pet's own data and travels with it.
+ */
+final class PetSaddlebags {
+  private static final DataKey<byte[]> BAG = DataKey.adapt("taming_saddlebag", DataCodecs.BYTE_ARRAY);
+  private static final DataKey<Integer> SLOTS = DataKey.adapt("taming_saddlebag_slots", DataCodecs.INT);
+
+  private PetSaddlebags() {
+  }
+
+  /** The slots of the bag strapped to the pet, 0 when none is. */
+  static int slots(EntityRef pet) {
+    Integer slots = pet.data().get(SLOTS);
+    return slots == null ? 0 : slots;
+  }
+
+  /** Straps a bag of {@code slots} to the pet, keeping what it already holds. */
+  static void strap(EntityRef pet, int slots) {
+    pet.data().set(SLOTS, slots);
+  }
+
+  /** What the pet carries. */
+  static List<ItemRef> contents(EntityRef pet) {
+    byte[] bytes = pet.data().get(BAG);
+    List<ItemRef> stacks = new ArrayList<>();
+    if (bytes == null || bytes.length == 0) {
+      return stacks;
+    }
+    for (ItemRef stack : AdaptApi.platform().host().items().deserializeItems(bytes)) {
+      if (stack != null && !stack.isEmpty()) {
+        stacks.add(stack);
+      }
+    }
+    return stacks;
+  }
+
+  /** Puts {@code stack} into a bag of {@code slots}; returns what did not fit, or null when all of it did. */
+  static @Nullable ItemRef add(EntityRef pet, ItemRef stack, int slots) {
+    List<ItemRef> stacks = contents(pet);
+    int left = stack.amount();
+    for (ItemRef held : stacks) {
+      if (left <= 0) {
+        break;
+      }
+      if (held.isSimilar(stack) && held.amount() < held.maxStackSize()) {
+        int moved = Math.min(left, held.maxStackSize() - held.amount());
+        held.setAmount(held.amount() + moved);
+        left -= moved;
+      }
+    }
+    while (left > 0 && stacks.size() < slots) {
+      int moved = Math.min(left, Math.max(1, stack.maxStackSize()));
+      stacks.add(stack.copyWithAmount(moved));
+      left -= moved;
+    }
+    write(pet, stacks);
+    return left <= 0 ? null : stack.copyWithAmount(left);
+  }
+
+  /** Takes everything out of the pet's bag. */
+  static List<ItemRef> empty(EntityRef pet) {
+    List<ItemRef> stacks = contents(pet);
+    pet.data().remove(BAG);
+    return stacks;
+  }
+
+  private static void write(EntityRef pet, List<ItemRef> stacks) {
+    if (stacks.isEmpty()) {
+      pet.data().remove(BAG);
+    } else {
+      pet.data().set(BAG, AdaptApi.platform().host().items().serializeItems(stacks));
+    }
+  }
+}

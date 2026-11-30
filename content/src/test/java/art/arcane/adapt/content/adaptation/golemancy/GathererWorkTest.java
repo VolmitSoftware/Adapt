@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.content.golem.GolemRuneType;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.engine.integration.ReactSuperStackPort;
@@ -1031,6 +1032,16 @@ class GathererWorkTest extends AdaptTestBase {
     GolemRunes.Augments fixed = new GolemRunes.Augments() {
       @Override
       public List<String> describe(GolemRune rune, GolemMastery.Perks perks) {
+        return List.of();
+      }
+
+      @Override
+      public Set<GolemRuneType> blocked(GolemBody body) {
+        return Set.of();
+      }
+
+      @Override
+      public List<String> describeSlotted(List<GolemRune> runes, GolemRuneLayout layout, int index, GolemMastery.Perks perks) {
         return List.of();
       }
 

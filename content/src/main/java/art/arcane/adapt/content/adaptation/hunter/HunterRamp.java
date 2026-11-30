@@ -43,6 +43,20 @@ public final class HunterRamp {
     return stacks;
   }
 
+  /** The stacks {@code playerId} holds on {@code targetId}: 0 after a switch or once {@code decayMillis} passed. */
+  public int stacks(UUID playerId, UUID targetId, long decayMillis, long now) {
+    State state = ramps.get(playerId);
+    return state == null || !targetId.equals(state.target) || now - state.lastHitAt > decayMillis ? 0 : state.stacks;
+  }
+
+  /** Sets the ramp of {@code playerId} to {@code stacks} on {@code targetId}, as if it was hit at {@code now}. */
+  public void set(UUID playerId, UUID targetId, int stacks, long now) {
+    State state = ramps.computeIfAbsent(playerId, (UUID key) -> new State());
+    state.target = targetId;
+    state.stacks = Math.max(0, stacks);
+    state.lastHitAt = now;
+  }
+
   public static final class State {
     private UUID target;
     private int stacks;

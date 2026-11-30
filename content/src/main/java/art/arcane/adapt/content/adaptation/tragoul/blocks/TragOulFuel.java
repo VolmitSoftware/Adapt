@@ -2,9 +2,8 @@ package art.arcane.adapt.content.adaptation.tragoul.blocks;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -18,12 +17,12 @@ public class TragOulFuel extends FuelBlock<TragOulFuel.Config> {
   }
 
   @Override
-  public boolean canPay(BlockUse use) {
+  public boolean canPay(FuelUse use) {
     return use.player().health() - getConfig().health >= 1D;
   }
 
   @Override
-  public boolean pay(BlockUse use) {
+  public boolean pay(FuelUse use) {
     PlayerRef player = use.player();
     int health = getConfig().health;
     return use.payer().payHealthCost(player, "fuel", health, () -> {
@@ -36,7 +35,7 @@ public class TragOulFuel extends FuelBlock<TragOulFuel.Config> {
   }
 
   @ConfigDescription("1 heart of your own health.")
-  public static class Config extends MutationBlock.Config {
+  public static class Config extends FuelBlock.Config {
     @ConfigDoc(value = "Health taken per use.", impact = "Higher values cost more health.")
     int health = 2;
   }

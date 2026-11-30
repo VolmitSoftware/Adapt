@@ -10,7 +10,6 @@ import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Maelstrom;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.content.skill.SkillSeaborne;
 import art.arcane.adapt.content.skill.SkillTragOul;
-import art.arcane.adapt.api.mutation.Recipe;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -19,18 +18,14 @@ import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.player.EntityExhaustionEvent;
-import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.world.BlockRef;
-import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
@@ -47,7 +42,6 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -378,30 +372,6 @@ class SeaborneStormRuntimeTest {
   }
 
   @Test
-  void rainFedFoodCannotBeTurnedIntoHealthByTragOul() {
-    MutationKit kit = new MutationKit(adapt, profile);
-    kit.mutate("herbalism", "tragoul");
-    kit.learn("herbalism", "tragoul", Recipe.GRAFT, 1);
-    SeaborneRainFed fed = learn(SeaborneRainFed.class, 5);
-    player.setHealth(10D);
-    player.setFoodLevel(0);
-    player.setInWater(true);
-    for (int second = 0; second < 60; second++) {
-      fed.refill(player, System.currentTimeMillis(), 1D);
-    }
-    int fedFood = player.foodLevel();
-
-    adapt.post(new BlockBreakEvent(player, crop(1, 61, 2), true, 0));
-    assertThat(fedFood).isGreaterThan(0);
-    assertThat(player.foodLevel()).isEqualTo(fedFood);
-    assertThat(player.health()).isEqualTo(10D);
-
-    player.setFoodLevel(fedFood + 4);
-    adapt.post(new BlockBreakEvent(player, crop(1, 61, 3), true, 0));
-    assertThat(player.health()).isGreaterThan(10D);
-  }
-
-  @Test
   void stormStrikeCallsLightningOnTheTargetInTheRain() {
     openStorm(learn(SeaborneStormStrike.class, 1));
     platform.world().weather(true, false);
@@ -557,11 +527,6 @@ class SeaborneStormRuntimeTest {
 
   private float exhaust(EntityExhaustionEvent.Reason reason) {
     return adapt.post(new EntityExhaustionEvent(player, reason, 6F)).exhaustion();
-  }
-
-  private BlockRef crop(int x, int y, int z) {
-    platform.world().set(new BlockPos(x, y, z), new FakeBlockState(Id.minecraft("wheat"), Map.of("age", "7")));
-    return platform.world().blockAt(x, y, z);
   }
 
   /** A protection plugin that turns PvP off everywhere. */

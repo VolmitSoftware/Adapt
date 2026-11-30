@@ -1,0 +1,81 @@
+package art.arcane.adapt.content.mutation.pairs.axes;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterJumpBoost;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.value.Id;
+
+/** Axes leading Hunter, second ability: a Ground Smash landed under Hunter's Heights reaches wider and hits harder. */
+public final class ReboundSlam extends PairAbility<ReboundSlam.Config> {
+  private static final Id JUMP_BOOST = Id.minecraft("jump_boost");
+  private final SmashLanding landing = new SmashLanding(this);
+
+  public ReboundSlam(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("rabbit_foot"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
+    statLore(v, Format.f(byLevel(getConfig().damageByLevel, level), 0), 2);
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(PlayerToggleSneakEvent e) {
+    landing.sneak(e, getActiveLevel(e.player()));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    PlayerRef player = e.player();
+    SmashLanding.Smash smash = landing.lands(e, getActiveLevel(player));
+    if (smash == null) {
+      return;
+    }
+    boolean heights = player.hasEffect(JUMP_BOOST) && AxesKit.level(player, HunterJumpBoost.ID) > 0;
+    if (!heights || !fire(player, null, player.location(), false, smash)) {
+      landing.smash(player, player.location(), smash);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    landing.forget(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    SmashLanding.Smash smash = context(SmashLanding.Smash.class);
+    if (smash == null) {
+      return Outcome.MISSED;
+    }
+    SmashLanding.Smash rebound = smash.wider(byLevel(getConfig().radiusByLevel, use.level()))
+        .harder(byLevel(getConfig().damageByLevel, use.level()));
+    landing.smash(use.player(), use.center(), rebound);
+    fx(use.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player()).ring(Particles.CLOUD, rebound.radius(), 24, 0.1D);
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("A Ground Smash landed while Hunter's Heights is on you after a hit throws wider and harder.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Blocks added to the smash radius at levels 1, 2 and 3.", impact = "Higher values reach farther mobs.")
+    double[] radiusByLevel = {1D, 2D, 3D};
+    @ConfigDoc(value = "Damage added to the smash at levels 1, 2 and 3.", impact = "Higher values hit harder.")
+    double[] damageByLevel = {2D, 3D, 4D};
+  }
+}

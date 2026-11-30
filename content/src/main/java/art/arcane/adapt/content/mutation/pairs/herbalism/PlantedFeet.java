@@ -1,0 +1,99 @@
+package art.arcane.adapt.content.mutation.pairs.herbalism;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityKnockbackEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Herbalism leading Unarmed, third ability: standing on farmland, grass or moss roots you, so knockback barely moves
+ * you and a Disarm cannot take your off hand.
+ */
+public final class PlantedFeet extends PairAbility<PlantedFeet.Config> {
+  private final Map<UUID, ItemRef> guarded = new ConcurrentHashMap<>();
+
+  public PlantedFeet(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("moss_block"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.pc(byLevel(getConfig().resistanceByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityKnockbackEvent e) {
+    if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0 && HerbalismParts.onSoil(player)) {
+      fire(player, null, player.location(), false, e);
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void before(EntityDamageByEntityEvent e) {
+    if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0 || !HerbalismParts.onSoil(player)) {
+      return;
+    }
+    ItemRef off = player.inventory().offHand();
+    if (off != null && !off.isEmpty()) {
+      guarded.put(player.uuid(), off.copy());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void after(EntityDamageByEntityEvent e) {
+    if (!(e.entity() instanceof PlayerRef player)) {
+      return;
+    }
+    ItemRef kept = guarded.remove(player.uuid());
+    ItemRef off = player.inventory().offHand();
+    if (kept == null || (off != null && !off.isEmpty())) {
+      return;
+    }
+    for (EntityRef entity : player.nearbyEntities(2D, 2D, 2D)) {
+      if (entity instanceof ItemEntityRef dropped && dropped.isValid() && dropped.item().isSimilar(kept)
+          && dropped.item().amount() == kept.amount()) {
+        dropped.remove();
+        player.inventory().setOffHand(kept);
+        fx(player.location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+            .particle(Particles.COMPOSTER, 6, 0, 0.2D, 0, 0.3D, 0.02D);
+        return;
+      }
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    EntityKnockbackEvent e = context(EntityKnockbackEvent.class);
+    if (e == null) {
+      return Outcome.MISSED;
+    }
+    e.setKnockback(e.knockback().multiply(1D - byLevel(getConfig().resistanceByLevel, use.level())));
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("On farmland, grass or moss, knockback barely moves you and a Disarm cannot take your off hand.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Share of knockback taken away at levels 1, 2 and 3, from 0 to 1.", impact = "Higher values keep you planted more firmly.")
+    double[] resistanceByLevel = {0.3D, 0.5D, 0.7D};
+  }
+}

@@ -7,8 +7,6 @@ import art.arcane.adapt.engine.skill.SkillHost;
 
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.api.mutation.SkillPair;
-import art.arcane.adapt.engine.mutation.blocks.MutatedText;
-import art.arcane.adapt.localization.catalog.MutatedMessages;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -157,27 +155,18 @@ class AdaptationNamesTest {
     }
     for (MutatedSkill mutated : mutatedSkills()) {
       for (MutationAdaptation adaptation : mutated.getMutationAdaptations()) {
-        if (adaptation.getSignature() != null) {
-          String full = fullName(adaptation).toLowerCase(Locale.ROOT);
-          assertThat(owners.get(full)).as("signature %s shares the name of", adaptation.getId().toString()).isNull();
-        }
+        String full = fullName(adaptation).toLowerCase(Locale.ROOT);
+        assertThat(owners.get(full)).as("ability %s shares the name of", adaptation.getId().toString()).isNull();
       }
     }
     assertThat(clashes).isEmpty();
   }
 
   @Test
-  void mutationAdaptationsLeaveOutTheAdjectiveTheirSkillAlreadyCarries() {
+  void anAbilityShowsItsOwnNameAsItsShortName() {
     for (MutatedSkill mutated : mutatedSkills()) {
-      String adjective = MutatedText.adjective(MutatedText.ENGLISH, mutated.parents().partner());
       for (MutationAdaptation adaptation : mutated.getMutationAdaptations()) {
-        if (adaptation.getSignature() != null) {
-          assertThat(shortName(adaptation)).as(adaptation.getId().toString()).isEqualTo(fullName(adaptation));
-        } else {
-          assertThat(fullName(adaptation)).as(adaptation.getId().toString()).contains(adjective);
-          assertThat(shortName(adaptation)).as(adaptation.getId().toString()).doesNotContain(adjective)
-              .isEqualTo(MutatedMessages.recipe(adaptation.getRecipe()).english());
-        }
+        assertThat(shortName(adaptation)).as(adaptation.getId().toString()).isEqualTo(fullName(adaptation));
       }
     }
   }

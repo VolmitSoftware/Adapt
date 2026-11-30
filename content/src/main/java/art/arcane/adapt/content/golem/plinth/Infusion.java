@@ -9,8 +9,13 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+/**
+ * One infusion the plinth knows: {@code centerItem} and {@code pedestalItems} name the items {@code center} and
+ * {@code pedestals} match, so pages can show them.
+ */
 public record Infusion(String id, Id result, Supplier<ItemRef> resultItem, InfusionIngredient center,
-                       List<InfusionIngredient> pedestals, int essenceLevels, int durationTicks, String unlockAdaptation, int unlockLevel) {
+                       List<InfusionIngredient> pedestals, Id centerItem, List<Id> pedestalItems, int essenceLevels, int durationTicks,
+                       String unlockAdaptation, int unlockLevel) {
   static final String RUNE_PREFIX = "rune/";
 
   public Infusion {
@@ -19,6 +24,8 @@ public record Infusion(String id, Id result, Supplier<ItemRef> resultItem, Infus
     Objects.requireNonNull(resultItem);
     Objects.requireNonNull(center);
     pedestals = List.copyOf(pedestals);
+    Objects.requireNonNull(centerItem);
+    pedestalItems = List.copyOf(pedestalItems);
     Objects.requireNonNull(unlockAdaptation);
   }
 

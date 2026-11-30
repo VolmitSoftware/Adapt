@@ -34,6 +34,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.golem.ChannelMask;
 import art.arcane.adapt.content.golem.GolemRoster;
+import art.arcane.adapt.content.golem.GolemRune;
 import art.arcane.adapt.content.golem.GolemRuneType;
 import art.arcane.adapt.content.golem.GolemStatDelta;
 import art.arcane.adapt.content.golem.ServantFrame;
@@ -208,7 +209,7 @@ public class GolemBoneFrame extends SimpleAdaptation<GolemBoneFrame.Config> {
       return;
     }
     int maxTier = runic.get().maxTier(runic.get().ownerLevel(ownerId));
-    Map<GolemRuneType, Integer> active = BoneFrameRules.active(roster(ownerId).map(GolemRoster::lattice).orElse(List.of()), slots, aspects(), maxTier);
+    List<GolemRune> active = BoneFrameRules.active(roster(ownerId).map(GolemRoster::lattice).orElse(List.of()), slots, aspects(), maxTier);
     if (!active.isEmpty()) {
       applyLattice(servant, runic.get().lattice(active));
       Mutations.landed(this, owner);

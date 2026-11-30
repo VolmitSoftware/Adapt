@@ -1,0 +1,131 @@
+package art.arcane.adapt.content.mutation.pairs.agility;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Agility leading Chronos, first ability: while you hang latched on a wall, projectiles near you stop in the air as in
+ * a Stasis Field, and fly on when you let go.
+ */
+public final class WallStasis extends PairAbility<WallStasis.Config> {
+  private final Map<UUID, Boolean> latchedBefore = playerState();
+
+  public WallStasis(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("cobblestone_wall"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
+    statLore(v, Format.duration(byLevel(getConfig().holdTicksByLevel, level) * 50L, 0), 2);
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
+  public void before(PlayerToggleSneakEvent e) {
+    if (e.isSneaking() && getActiveLevel(e.player()) > 0) {
+      latchedBefore.put(e.player().uuid(), AgilityMoves.latched(e.player()));
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void after(PlayerToggleSneakEvent e) {
+    PlayerRef player = e.player();
+    Boolean was = latchedBefore.remove(player.uuid());
+    if (was != null && !was && AgilityMoves.latched(player)) {
+      fire(player, null, player.location(), false);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    int ticks = (int) byLevel(getConfig().holdTicksByLevel, use.level());
+    new Stasis(player, byLevel(getConfig().radiusByLevel, use.level()), ticks).step();
+    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+        .ring(Particles.REVERSE_PORTAL, byLevel(getConfig().radiusByLevel, use.level()), 16, 1D)
+        .sound(Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.8F);
+    return Outcome.lasting(player, ticks);
+  }
+
+  /** Holds the projectiles near a latched player still, then lets them fly on. */
+  private final class Stasis {
+    private final PlayerRef player;
+    private final double radius;
+    private final Map<UUID, Frozen> frozen = new HashMap<>();
+    private int ticksLeft;
+
+    private Stasis(PlayerRef player, double radius, int ticks) {
+      this.player = player;
+      this.radius = radius;
+      this.ticksLeft = ticks;
+    }
+
+    private void step() {
+      if (!player.isOnline() || !AgilityMoves.latched(player) || ticksLeft-- <= 0) {
+        release();
+        return;
+      }
+      for (EntityRef nearby : player.nearbyEntities(radius, radius, radius)) {
+        if (nearby instanceof ProjectileRef shot && !shot.isInBlock() && !frozen.containsKey(shot.uuid())
+            && frozen.size() < getConfig().maxProjectiles && shot.velocity().lengthSquared() > 1.0E-4D) {
+          frozen.put(shot.uuid(), new Frozen(shot, shot.velocity(), shot.hasGravity()));
+          shot.setGravity(false);
+        }
+      }
+      for (Frozen held : frozen.values()) {
+        held.shot().setVelocity(Vec3.ZERO);
+      }
+      AdaptApi.scheduler().runEntity(player, this::step, 1L);
+    }
+
+    private void release() {
+      for (Frozen held : frozen.values()) {
+        if (held.shot().isValid()) {
+          held.shot().setGravity(held.gravity());
+          held.shot().setVelocity(held.velocity());
+        }
+      }
+      frozen.clear();
+    }
+  }
+
+  private record Frozen(ProjectileRef shot, Vec3 velocity, boolean gravity) {
+  }
+
+  @ConfigDescription("Projectiles near you stop while you hang on a wall, and fly on when you let go.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Radius of the stasis at levels 1, 2 and 3, in blocks.", impact = "Higher values stop shots further away.")
+    double[] radiusByLevel = {3D, 4D, 5D};
+    @ConfigDoc(value = "Longest the stasis holds at levels 1, 2 and 3, in ticks.", impact = "Higher values hold shots longer.")
+    long[] holdTicksByLevel = {40L, 60L, 80L};
+    @ConfigDoc(value = "Most projectiles one stasis holds.", impact = "Higher values stop bigger volleys.")
+    int maxProjectiles = 16;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{16_000L, 13_000L, 10_000L};
+    }
+  }
+}

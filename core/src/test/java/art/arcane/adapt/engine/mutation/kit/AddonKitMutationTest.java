@@ -7,31 +7,19 @@ import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.mutation.BlockKey;
-import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.mutation.BoonBlock;
 import art.arcane.adapt.api.mutation.FuelBlock;
-import art.arcane.adapt.api.mutation.MutationBlock;
+import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.MutationKit;
-import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.mutation.Recipe;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
-import art.arcane.adapt.api.mutation.StateBlock;
-import art.arcane.adapt.api.mutation.StrikeBlock;
-import art.arcane.adapt.api.mutation.StrikeForm;
-import art.arcane.adapt.api.mutation.TriggerBlock;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
-import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.testkit.FakeItem;
-import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
@@ -41,7 +29,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -68,15 +55,12 @@ class AddonKitMutationTest {
   }
 
   @Test
-  void theAddonKitBuildsItsBlocksAndUpgradeOnItsOwnSkill() {
+  void theAddonKitBuildsItsFuelAndUpgradesOnItsOwnSkill() {
     SimpleSkill<?> forge = (SimpleSkill<?>) adapt.core().getAdaptServer().getSkillRegistry().getSkill(ForgeSkill.ID);
 
     assertThat(Kits.of(forge)).isSameAs(forge.getMutationKit().orElseThrow());
-    assertThat(SkillHost.of(forge).getBlocks()).extracting(MutationBlock::getKey)
-        .extracting(BlockKey::id).extracting(Id::toString)
-        .containsExactlyInAnyOrder("kittest:forge/block/trigger", "kittest:forge/block/strike_fight",
-            "kittest:forge/block/strike_work", "kittest:forge/block/boon", "kittest:forge/block/fuel",
-            "kittest:forge/block/state");
+    assertThat(SkillHost.of(forge).getFuel()).isInstanceOf(ForgeFuel.class);
+    assertThat(SkillHost.of(forge).getFuel().getId().toString()).isEqualTo("kittest:forge/fuel");
     assertThat(SkillHost.of(forge).getUpgrades()).hasExactlyElementsOfTypes(Anvil.class, Tongs.class);
     assertThat(((Anvil) SkillHost.of(forge).getUpgrades().getFirst()).getSources()).containsExactly(Hammer.ID);
   }
@@ -106,34 +90,18 @@ class AddonKitMutationTest {
   }
 
   @Test
-  void theAddonSkillLeadsAMutationWithABuiltInAndItsBlocksFire() {
+  void theAddonSkillMutatesWithABuiltInInEitherOrderAndBringsItsUpgrades() {
     Bench bench = bench("Smith");
-    MutatedSkill mutated = bench.kit().mutated("kittest:forge", "swords");
     bench.kit().mutate("kittest:forge", "swords");
+    assertUpgrades(bench.kit().mutated("kittest:forge", "swords"));
 
-    assertFiveAndUpgrades(mutated);
-    bench.kit().learn("kittest:forge", "swords", Recipe.ECHO, 1);
-    critWithASword(bench);
-
-    assertThat(strike(StrikeForm.FIGHT).uses).as("the forge Strike set off by the swords Trigger").isNotEmpty();
+    Bench squire = bench("Squire");
+    squire.kit().mutate("swords", "kittest:forge");
+    assertUpgrades(squire.kit().mutated("swords", "kittest:forge"));
   }
 
-  @Test
-  void theAddonSkillJoinsABuiltInLeadAndItsBlocksFire() {
-    Bench bench = bench("Squire");
-    bench.kit().mutate("swords", "kittest:forge");
-    MutatedSkill mutated = bench.kit().mutated("swords", "kittest:forge");
-
-    assertFiveAndUpgrades(mutated);
-    bench.kit().learn("swords", "kittest:forge", Recipe.GRAFT, 1);
-    critWithASword(bench);
-
-    assertThat(strike(StrikeForm.FIGHT).uses).as("the forge Strike set off by the swords Trigger").isNotEmpty();
-  }
-
-  private void assertFiveAndUpgrades(MutatedSkill mutated) {
-    assertThat(mutated.getMutationAdaptations()).extracting(MutationAdaptation::getRecipe)
-        .containsExactly(Recipe.values());
+  private void assertUpgrades(MutatedSkill mutated) {
+    assertThat(mutated.getMutationAdaptations()).as("no signature claims a slot of this pair").isEmpty();
     Adaptation<?> anvil = SkillHost.of(adapt.core().getAdaptServer().getSkillRegistry().getSkill(ForgeSkill.ID))
         .getUpgrades().getFirst();
     assertThat(mutated.getAdaptations()).contains(anvil);
@@ -151,21 +119,6 @@ class AddonKitMutationTest {
     return new Bench(player, profile, new art.arcane.adapt.testkit.MutationKit(adapt, profile));
   }
 
-  private void critWithASword(Bench bench) {
-    FakeLiving zombie = art.arcane.adapt.testkit.MutationKit.zombie(platform.world(), 1.5D, 61D, 0.5D);
-    bench.kit().hit(bench.player(), zombie, 4D, true);
-  }
-
-  private ForgeStrike strike(StrikeForm form) {
-    for (MutationBlock<?> block : SkillHost.of(adapt.core().getAdaptServer().getSkillRegistry().getSkill(ForgeSkill.ID))
-        .getBlocks()) {
-      if (block instanceof ForgeStrike strike && strike.form == form) {
-        return strike;
-      }
-    }
-    throw new AssertionError("No forge " + form + " Strike");
-  }
-
   public static final class ForgeSkill extends SimpleSkill<ForgeSkill.Config> {
     public static final Id ID = Id.of("kittest", "forge");
 
@@ -175,11 +128,7 @@ class AddonKitMutationTest {
       setIcon(Id.minecraft("anvil"));
       registerAdaptation(Hammer.ID, Hammer::new);
       registerMutationKit(MutationKit.builder()
-          .trigger(TriggerKind.FIGHT, ForgeTrigger::new)
-          .strikes(() -> new ForgeStrike(StrikeForm.FIGHT), () -> new ForgeStrike(StrikeForm.WORK))
-          .boon(ForgeBoon::new)
           .fuel(ForgeFuel::new)
-          .state(ForgeState::new)
           .upgrade(Anvil.ID, Anvil::new, List.of(Hammer.ID), Set.of(Hammer.ID))
           .upgrade(Tongs.ID, Tongs::new, List.of(Hammer.ID), Set.of())
           .sounds(DefaultKit.SOUNDS)
@@ -238,67 +187,19 @@ class AddonKitMutationTest {
     }
   }
 
-  static final class ForgeTrigger extends TriggerBlock<MutationBlock.Config> {
-    ForgeTrigger() {
-      super(ForgeSkill.ID);
-      registerConfiguration(MutationBlock.Config.class);
-    }
-  }
-
-  static final class ForgeStrike extends StrikeBlock<MutationBlock.Config> {
-    private final List<BlockUse> uses = new ArrayList<>();
-    private final StrikeForm form;
-
-    ForgeStrike(StrikeForm form) {
-      super(ForgeSkill.ID, form);
-      this.form = form;
-      registerConfiguration(MutationBlock.Config.class);
-    }
-
-    @Override
-    public Outcome strike(BlockUse use) {
-      uses.add(use);
-      return Outcome.INSTANT;
-    }
-  }
-
-  static final class ForgeBoon extends BoonBlock<MutationBlock.Config> {
-    ForgeBoon() {
-      super(ForgeSkill.ID);
-      registerConfiguration(MutationBlock.Config.class);
-    }
-
-    @Override
-    public Outcome grant(BlockUse use) {
-      return Outcome.INSTANT;
-    }
-  }
-
-  static final class ForgeFuel extends FuelBlock<MutationBlock.Config> {
+  static final class ForgeFuel extends FuelBlock<FuelBlock.Config> {
     ForgeFuel() {
       super(ForgeSkill.ID);
-      registerConfiguration(MutationBlock.Config.class);
+      registerConfiguration(FuelBlock.Config.class);
     }
 
     @Override
-    public boolean canPay(BlockUse use) {
+    public boolean canPay(FuelUse use) {
       return true;
     }
 
     @Override
-    public boolean pay(BlockUse use) {
-      return true;
-    }
-  }
-
-  static final class ForgeState extends StateBlock<MutationBlock.Config> {
-    ForgeState() {
-      super(ForgeSkill.ID);
-      registerConfiguration(MutationBlock.Config.class);
-    }
-
-    @Override
-    public boolean holds(PlayerRef player) {
+    public boolean pay(FuelUse use) {
       return true;
     }
   }

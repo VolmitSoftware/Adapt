@@ -3,7 +3,6 @@ package art.arcane.adapt.client.view;
 import art.arcane.adapt.platform.value.Id;
 
 import art.arcane.adapt.api.content.Skill;
-import art.arcane.adapt.api.mutation.Recipe;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.content.BuiltinAddon;
@@ -93,19 +92,13 @@ class IconSpritesTest {
   }
 
   @Test
-  void mutationArtNamesLeadEmblemPartnerTrimAndTintedGlyphs() {
+  void mutationArtNamesLeadEmblemPartnerTrimAndBrightTints() {
     List<Class<? extends SimpleSkill<?>>> types = BuiltinAddon.skills().stream()
         .<Class<? extends SimpleSkill<?>>>map(BuiltinAddon.Entry::type).toList();
     try (TestAdapt adapt = TestAdapt.start(TestPlatform.builder(dataFolder).build(), types)) {
       SkillRegistry registry = adapt.core().getAdaptServer().getSkillRegistry();
       SkillPair pair = new SkillPair(Id.adapt("swords"), Id.adapt("chronos"));
-      Skill<?> swords = skill(registry, "swords");
-      Skill<?> chronos = skill(registry, "chronos");
       assertThat(MutationIcons.tile(pair)).isEqualTo("adapt:textures/gui/emblem/swords.png|adapt:textures/gui/trim/chronos.png");
-      assertThat(IconSprites.layers(MutationIcons.glyph(swords, chronos, Recipe.ECHO))).containsExactly(
-          new IconSprites.Layer("adapt:textures/gui/glyph/echo-lead.png", MutationIcons.tint(swords)),
-          new IconSprites.Layer("adapt:textures/gui/glyph/echo-partner.png", MutationIcons.tint(chronos)),
-          new IconSprites.Layer("adapt:textures/gui/glyph/echo.png", IconSprites.NO_TINT));
       for (String skill : List.of("tragoul", "blocking", "swords", "excavation")) {
         assertThat(MutationIcons.luminance(MutationIcons.tint(skill(registry, skill)))).as(skill).isGreaterThanOrEqualTo(MutationIcons.MIN_TINT_LUMINANCE);
       }

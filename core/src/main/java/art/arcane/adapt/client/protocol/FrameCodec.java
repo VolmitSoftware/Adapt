@@ -22,6 +22,7 @@ import art.arcane.adapt.client.view.PreferenceKey;
 import art.arcane.adapt.client.view.PreferenceOwner;
 import art.arcane.adapt.client.view.PreferenceValue;
 import art.arcane.adapt.client.view.PreferenceView;
+import art.arcane.adapt.client.view.GuideView;
 import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.client.view.RequirementView;
 import art.arcane.adapt.client.view.SkillLineView;
@@ -98,12 +99,18 @@ public final class FrameCodec {
   public static final int C2S_SKIN_INPUT = 49;
   public static final int S2C_PANEL_OPEN_DRESSED = 50;
   public static final int S2C_PANEL_UPDATE_DRESSED = 51;
+  public static final int S2C_SKILL_GUIDES = 52;
+  private static final int GUIDE_LINE = 0;
+  private static final int GUIDE_RECIPE = 1;
+  private static final int GUIDE_STEP = 2;
+  private static final int GUIDE_ROW = 3;
   /** Bars travel in thousandths. */
   private static final int PROGRESS_STEPS = 1000;
   private static final int ROUTE_SKILLS = 0;
   private static final int ROUTE_SKILL = 1;
   private static final int ROUTE_ADAPTATION = 2;
   private static final int ROUTE_MUTATE = 3;
+  private static final int ROUTE_GUIDE = 4;
   private static final int ID = FrameLimits.MAX_ID_BYTES;
   private static final int TEXT = FrameLimits.MAX_TEXT_BYTES;
 
@@ -391,6 +398,11 @@ public final class FrameCodec {
           out.u8(S2C_ADAPTATION_RECIPES);
           out.list(recipes.recipes(), FrameLimits.MAX_RECIPES, FrameCodec::writeRecipe);
         }
+        case ServerFrame.SkillGuides guides -> {
+          out.u8(S2C_SKILL_GUIDES);
+          out.string(guides.title(), TEXT);
+          out.list(guides.guides(), FrameLimits.MAX_SKILLS, FrameCodec::writeSkillGuide);
+        }
         case ServerFrame.AssetManifest manifest -> {
           out.u8(S2C_ASSET_MANIFEST);
           out.list(manifest.assets(), FrameLimits.MAX_ASSETS, FrameCodec::writeAssetRef);
@@ -454,6 +466,7 @@ public final class FrameCodec {
         case S2C_GROUP_LABELS -> new ServerFrame.GroupLabels(in.list(FrameLimits.MAX_SKILLS, FrameCodec::readGroupLabels));
         case S2C_SHORT_NAMES -> new ServerFrame.ShortNames(in.list(FrameLimits.MAX_ADAPTATIONS, FrameCodec::readShortName));
         case S2C_ADAPTATION_RECIPES -> new ServerFrame.AdaptationRecipes(in.list(FrameLimits.MAX_RECIPES, FrameCodec::readRecipe));
+        case S2C_SKILL_GUIDES -> new ServerFrame.SkillGuides(in.string(TEXT), in.list(FrameLimits.MAX_SKILLS, FrameCodec::readSkillGuide));
         case S2C_ASSET_MANIFEST -> new ServerFrame.AssetManifest(in.list(FrameLimits.MAX_ASSETS, FrameCodec::readAssetRef));
         case S2C_ASSET -> new ServerFrame.Asset(in.string(ID), readHash(in), in.bytes(FrameLimits.MAX_ASSET_BYTES));
         default -> throw new IllegalArgumentException("unknown server opcode " + opcode);
@@ -491,6 +504,11 @@ public final class FrameCodec {
         out.u8(ROUTE_MUTATE);
         out.string(mutate.skillId(), ID);
       }
+      case Route.Guide guide -> {
+        out.u8(ROUTE_GUIDE);
+        out.string(guide.skillId(), ID);
+        out.string(guide.pageId(), ID);
+      }
     }
   }
 
@@ -501,6 +519,7 @@ public final class FrameCodec {
       case ROUTE_SKILL -> new Route.Skill(in.string(ID));
       case ROUTE_ADAPTATION -> new Route.Adaptation(in.string(ID));
       case ROUTE_MUTATE -> new Route.Mutate(in.string(ID));
+      case ROUTE_GUIDE -> new Route.Guide(in.string(ID), in.string(ID));
       default -> throw new IllegalArgumentException("unknown route " + kind);
     };
   }
@@ -736,6 +755,63 @@ public final class FrameCodec {
     return new XpGuideView(in.string(ID), in.list(FrameLimits.MAX_SKILLS, FrameCodec::readId),
         in.list(FrameLimits.MAX_ROW_GROUPS, (FrameReader reader) -> new XpGuideView.Section(reader.string(ID),
             reader.string(TEXT), readLines(reader))));
+  }
+
+  private static void writeSkillGuide(FrameWriter out, GuideView guide) {
+    out.string(guide.skillId(), ID);
+    out.list(guide.entries(), FrameLimits.MAX_GUIDE_PAGES, (FrameWriter writer, GuideView.Entry entry) -> {
+      writer.string(entry.id(), ID);
+      writer.string(entry.section(), TEXT);
+      writeRecipeItem(writer, entry.icon());
+      writer.string(entry.title(), TEXT);
+      writer.string(entry.adaptationId(), ID);
+      writer.varInt(entry.level());
+      writer.string(entry.unlock(), TEXT);
+      writer.list(entry.blocks(), FrameLimits.MAX_GUIDE_BLOCKS, FrameCodec::writeGuideBlock);
+    });
+  }
+
+  private static GuideView readSkillGuide(FrameReader in) {
+    return new GuideView(in.string(ID), in.list(FrameLimits.MAX_GUIDE_PAGES, (FrameReader reader) -> new GuideView.Entry(
+        reader.string(ID), reader.string(TEXT), readRecipeItem(reader), reader.string(TEXT), reader.string(ID), reader.varInt(),
+        reader.string(TEXT), reader.list(FrameLimits.MAX_GUIDE_BLOCKS, FrameCodec::readGuideBlock))));
+  }
+
+  private static void writeGuideBlock(FrameWriter out, GuideView.Block block) {
+    switch (block) {
+      case GuideView.Line line -> {
+        out.u8(GUIDE_LINE);
+        out.string(line.text(), TEXT);
+      }
+      case GuideView.Recipe recipe -> {
+        out.u8(GUIDE_RECIPE);
+        writeRecipe(out, recipe.recipe());
+      }
+      case GuideView.Step step -> {
+        out.u8(GUIDE_STEP);
+        out.varInt(step.number());
+        out.string(step.text(), TEXT);
+        out.list(step.items(), FrameLimits.MAX_GUIDE_ITEMS, FrameCodec::writeRecipeItem);
+        writeRecipeItem(out, step.result());
+      }
+      case GuideView.Row row -> {
+        out.u8(GUIDE_ROW);
+        out.string(row.label(), TEXT);
+        out.list(row.items(), FrameLimits.MAX_GUIDE_ITEMS, FrameCodec::writeRecipeItem);
+      }
+    }
+  }
+
+  private static GuideView.Block readGuideBlock(FrameReader in) {
+    int kind = in.u8();
+    return switch (kind) {
+      case GUIDE_LINE -> new GuideView.Line(in.string(TEXT));
+      case GUIDE_RECIPE -> new GuideView.Recipe(readRecipe(in));
+      case GUIDE_STEP -> new GuideView.Step(in.varInt(), in.string(TEXT), in.list(FrameLimits.MAX_GUIDE_ITEMS, FrameCodec::readRecipeItem),
+          readRecipeItem(in));
+      case GUIDE_ROW -> new GuideView.Row(in.string(TEXT), in.list(FrameLimits.MAX_GUIDE_ITEMS, FrameCodec::readRecipeItem));
+      default -> throw new IllegalArgumentException("unknown guide block " + kind);
+    };
   }
 
   private static void writeCatalog(FrameWriter out, CatalogView catalog) {

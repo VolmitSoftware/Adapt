@@ -4463,8 +4463,10 @@ rune_remove = "Bu rünü geri almak için tıklayın"
 rune_active = "Etkin"
 rune_over_tier = "Etkisiz: {tier}. kademe için Rün Güçlendirmeleri {level}. seviye gerekir"
 rune_slot_locked = "Etkisiz: bu yuva için Rün Güçlendirmeleri {level}. seviye gerekir"
-rune_blocked = "Etkisiz: {aspect} rünleri {body} Golemi'nde çalışmaz"
-rune_duplicate = "Etkisiz: bu golemde zaten bir {aspect} rünü var"
+rune_blocked = "Etkisiz: {aspect} rünleri {body} Golemi'nde çalışmaz. {fits}"
+rune_share = "Güç: {value}%"
+rune_total = "{aspect} ×{count}"
+rune_next = "Sonraki {tier}. kademe rün"
 rune_unpowered = "Etkisiz: Rün Güçlendirmeleriniz bu rün için yetmez"
 channels = "Kanallar: {channels}"
 channels_lore = "En fazla {count} kanal seçmek için tıklayın"
@@ -4544,8 +4546,7 @@ rune_needed = "Önce bir rün alın"
 equipment_needed = "Önce bir eşya alın"
 equipment_refused = "Bu eşya {slot} yuvasına uymuyor"
 rune_no_slot = "Bu golemde boş rün yuvası yok"
-rune_duplicate = "Bu golemde zaten bir {aspect} rünü var"
-rune_blocked = "{aspect} rünleri {body} Golemi'nde çalışmaz"
+rune_blocked = "{aspect} rünleri {body} Golemi'nde çalışmaz. {fits}"
 channels_full = "Bu golem yalnızca {count} kanal kullanabilir"
 crook_channel = "Asanız artık şuna işaret veriyor: {channel}"
 crook_needed = "Kanalını ayarlamak için asayı ana elinizde tutun"
@@ -4557,7 +4558,7 @@ not_owner = "Bu iskelet hizmetkâr başka bir oyuncuya ait"
 village = "Yalnızca oyuncuların yaptığı golemler bağlanabilir"
 builder = "Bu golemi şu anda yalnızca onu yapan oyuncu bağlayabilir"
 body_locked = "Henüz {body} golemlerini bağlayamazsın"
-core_not_allowed = "{body} Golemi {core} çekirdeğini kabul etmez"
+core_not_allowed = "{body} Golemi {core} çekirdeğini kabul etmez. {fits}"
 core_locked = "{core} çekirdeklerini bağlamayı henüz öğrenmedin"
 protected = "Burada golem bağlayamazsın"
 unavailable = "Golem listen henüz hazır değil"
@@ -4630,7 +4631,6 @@ rune_tier = "Hizmetkârlarında {tier}. kademede çalışır"
 channel = "Hizmetkâr kanalı: {channel}"
 channel_set = "Hizmetkârların artık {channel} kanalını kullanıyor"
 refused_aspect = "{aspect} rünleri bir Kemik Kafes'e uymaz"
-duplicate = "Kemik Kafes'inde zaten bir {aspect} rünü var"
 no_slot = "Kemik Kafes'inde boş yuva yok"
 time_left = "{seconds} sn kaldı"
 no_expiry = "Süresiz"
@@ -4968,6 +4968,177 @@ lore4 = "Düğüm önceliği 1-5"
 lore5 = "Kızıltaş denetimi"
 lore6 = "Kara liste ve etiket filtreleri"
 lore = ["Sahip olabileceğin düğümler", "Blok cinsinden çalışma alanı yarıçapı", "Filtre yuvaları", "Düğüm önceliği 1-5", "Kızıltaş denetimi", "Kara liste ve etiket filtreleri"]
+
+[adapt.golemancy.guide]
+fits = "Uyar"
+rune_tier = "{aspect} Rünü, seviye {tier}"
+golem = "{body} Golemi"
+
+[adapt.golemancy.guide.section]
+start = "Başlarken"
+work = "İş ve düğümler"
+runes = "Rünler ve yükseltmeler"
+items = "Eşyalar"
+
+[adapt.golemancy.guide.build]
+title = "Golem yap"
+line = "Gövdeyi normal oyundaki gibi yap. Kafa en son konur."
+snow = "Kar golemi: iki kar bloğu, üstüne oyulmuş bir balkabağı."
+iron = "Demir golem: T şeklinde dört demir blok, üstüne oyulmuş bir balkabağı."
+copper = "Bakır golem: bir bakır blok, üstüne oyulmuş bir balkabağı."
+bone = "Kemik golem, kendi TragOul İskelet Hizmetkârlarından biridir."
+
+[adapt.golemancy.guide.bind]
+title = "Golemi bağla"
+core = "Bir Boş Animus Çekirdeği yap."
+frame = "Bakır, demir ve kemik golemlerin önce Çatı uyarlaması gerekir. Kar golemlerinin gerekmez."
+ritual = "Çekirdeği tut, çömel ve goleme sağ tıkla. Ritüel bitene kadar 4 blok içinde kal."
+tithe = "Bağlamak birkaç tecrübe seviyesine mal olur, ritüel bitince alınır."
+example = "Örnek: bir kar golemini Boş Animus Çekirdeği ile bağla. Seni takip eder ve senin için savaşır."
+
+[adapt.golemancy.guide.crook]
+title = "Asayı kullan"
+window = "Golemine sağ tık: penceresini açar."
+roster = "Çömel ve havaya sağ tıkla: listeni açar."
+node = "Düğüme sağ tık: ayarlarını açar."
+channel = "Düğüme sol tık: sonraki kanal."
+remove = "Çömel ve düğüme sol tıkla: düğümü alırsın."
+signal = "Havaya sol tık: Gözetmen sinyalini gönderir. Değiştirmek için çömel."
+
+[adapt.golemancy.guide.role]
+title = "Goleme rol ver"
+line = "Golem, bağlandığı çekirdeğin rolünü üstlenir."
+learn = "Bir Çekirdek uyarlaması öğren, sonra o çekirdeği Boş Animus Çekirdeği ile yap."
+bind = "Yeni bir golemi rol çekirdeğiyle bağla."
+change = "Rolü değiştirmek için golemi penceresinden serbest bırak ve yeniden bağla."
+roles = "Roller"
+guardian = "Etrafındaki, evinin veya Nöbet Düğümlerinin yakınındaki canavarlarla savaşır."
+gatherer = "Eşyaları toplar ve bir sandığa taşır."
+harvester = "Hasat Düğümlerindeki ekinleri hasat eder ve yeniden eker."
+lumber = "Kesim Düğümlerindeki ağaçları keser ve yeniden diker."
+breaker = "Kazı Düğümünün listelediği blokları kazar."
+rancher = "Mera Düğümlerindeki hayvanları ürettirir, kırpar ve sağar."
+sorter = "Bir Girdi Düğümü sandığını, aynı eşyaları tutan sandıklara boşaltır."
+angler = "Balıkçılık Düğümlerinde balık tutar."
+
+[adapt.golemancy.guide.care]
+title = "Golemi iyileştir"
+line = "Golemine, gövdesinin yapıldığı eşyayla sağ tıkla."
+iron = "Demir"
+copper = "Bakır"
+frost = "Kar"
+bone = "Kemik"
+
+[adapt.golemancy.guide.pack]
+title = "Golemi paketle"
+pack = "Asayı tut, çömel ve golemine sağ tıkla."
+wake = "Uyandırmak için Uykudaki Golemi yerleştir."
+keeps = "Çekirdeklerini, rünlerini, eşyalarını ve evini korur."
+
+[adapt.golemancy.guide.nodes]
+title = "Düğüm yerleştir"
+line = "Düğümler golemlere nerede çalışacaklarını ve nereye teslim edeceklerini söyler."
+craft = "İhtiyacın olan düğümü bir Boş Düğümden yap."
+place = "Düğümü tut, çömel ve bir bloğun yüzüne sağ tıkla."
+edit = "Alanı, kanalı ve filtreyi ayarlamak için düğüme Asa ile sağ tıkla."
+containers = "Depolama, Girdi ve Filtre Düğümleri bir sandığa veya varile konur."
+
+[adapt.golemancy.guide.channels]
+title = "Kanallar"
+none = "Kanalı olmayan düğüm tüm golemlerinle çalışır."
+colour = "Rengi olan düğüm yalnızca o renkteki golemlerle çalışır."
+golem = "Golemin kanalını penceresinden ayarla."
+node = "Düğümün kanalını ayarla: elinde bir boya tut, Asa diğer elinde olsun ve düğüme sağ tıkla."
+order = "Düzen rünleri bir golemin daha fazla kanal kullanmasını sağlar."
+
+[adapt.golemancy.guide.gather]
+title = "Örnek: sandığa toplama"
+bind = "Bir demir golemi Toplayıcı Çekirdeği ile bağla."
+area = "Bir Toplama Düğümü yerleştir ve alanını Asa ile ayarla."
+chest = "Bir sandığın üzerine Depolama Düğümü yerleştir."
+channel = "Goleme ve iki düğüme aynı kanalı ver ya da üçünü de kanalsız bırak."
+result = "Golem alandaki eşyaları toplar ve sandığa taşır."
+
+[adapt.golemancy.guide.sort]
+title = "Örnek: sandık ayıklama"
+bind = "Bir bakır golemi Ayıklayıcı Çekirdeği ile bağla."
+input = "Boşaltılacak sandığa bir Girdi Düğümü yerleştir."
+filter = "Hedef sandığa bir Filtre Düğümü yerleştir ve filtresine bir eşya ekle."
+plain = "Filtre yoksa eşya, onu zaten tutan yakındaki bir sandığa gider."
+
+[adapt.golemancy.guide.guard]
+title = "Örnek: bir alanı koruma"
+bind = "Bir demir golemi Muhafız Çekirdeği ile bağla."
+node = "Nöbet tutacağı yere bir Nöbet Düğümü yerleştir."
+line = "Nöbet Düğümleri, golem Çalış modundayken geçerlidir."
+
+[adapt.golemancy.guide.plinth]
+title = "Animus Kaidesi yap"
+center = "Bir mıknatıs taşı yerleştir."
+pedestals = "Dört oyma bakır blok yerleştir; kuzeyine, doğusuna, güneyine ve batısına ikişer blok uzağa."
+load = "Çömel ve mıknatıs taşına orta eşyayla sağ tıkla, sonra her kaideye birer malzemeyle sağ tıkla."
+start = "Mıknatıs taşına Asa ile sağ tıkla. Bitene kadar 8 blok içinde kal."
+cost = "Her aşılama tecrübe seviyesine mal olur, bitince alınır."
+
+[adapt.golemancy.guide.runes]
+title = "Rünler"
+craft = "Boş Rünler yap."
+infuse = "Animus Kaidesinde bir Boş Rünü aşıla."
+slot = "Golemin penceresini aç ve rünü imlecinde tutarak bir rün yuvasına tıkla."
+slots = "Demir golemlerin en çok, kar golemlerinin en az rün yuvası vardır. Rün Güçlendirmeleri daha fazlasını ekler."
+tiers = "Seviyesini yükseltmek için rünü yeniden aşıla."
+stack = "Aynı türdeki rünler birikir. En güçlüsü tam sayılır, sonraki her biri öncekinin %{share} kadarı sayılır."
+example = "Örnek: aynı seviyeden üç Çeviklik Rünü, tek bir rünün hızının %100, %{second} ve %{third} kadarını verir."
+
+[adapt.golemancy.guide.masterwork]
+title = "Başyapıt golemler"
+line = "Başyapıt Kalbi bir golemi başyapıt yapar: bir rün yuvası daha ve daha fazla can. Yüksek Başyapıt seviyeleri ikinci bir çekirdek ve daha güçlü rünler ekler."
+slot = "Golemin penceresini aç ve kalbi imlecinde tutarak Başyapıt yuvasına tıkla."
+remove = "Kalbi geri almak için tekrar tıkla."
+
+[adapt.golemancy.guide.item]
+crook = "Golem ve düğüm pencerelerini açar, sinyal gönderir ve aşılamaları başlatır."
+blank_core = "Bir golemi yoldaş olarak bağlar. Her rol çekirdeği bundan yapılır."
+blank_node = "Her düğüm bundan yapılır."
+blank_rune = "Her rün, Animus Kaidesinde bundan yapılır."
+
+[adapt.golemancy.guide.shattered]
+title = "Parçalanmış Çekirdek"
+line = "Ölen golem, çekirdeklerini ve rünlerini taşıyan bir Parçalanmış Çekirdek bırakır."
+rebuild = "Aynı gövdeyle yeni bir golem yap, sonra çömel ve çekirdekle ona sağ tıkla."
+same = "Golem hemen geri döner, ritüelsiz ve bedelsiz."
+
+[adapt.golemancy.guide.node]
+guard = "Bir Muhafızın gözettiği alanı işaretler."
+collection = "Bir Toplayıcının eşya topladığı alanı işaretler."
+deposit = "Sandığa konur. Golemler eşyalarını oraya teslim eder."
+harvest = "Bir Hasatçı için ekinleri işaretler."
+lumber = "Bir Oduncu golemi için ağaçları işaretler."
+breaker = "Bir Yıkıcı için blokları işaretler. Blokları filtresine yaz."
+pasture = "Bir Çoban için bir ağıl işaretler."
+input = "Bir Ayıklayıcının boşalttığı sandığa konur."
+filter = "Bir Ayıklayıcının doldurduğu sandığa konur. Filtresi eşyaları seçer."
+fishing = "Suyun yanındaki bir bloğun yanına konur, Balıkçı için."
+
+[adapt.golemancy.guide.rune]
+tier = "Seviye {tier}: Animus Kaidesinde {levels} seviyeye aşıla."
+effect = "Seviye {tier}: {effect}"
+
+[adapt.golemancy.guide.heart]
+title = "Başyapıt Kalbi"
+infuse = "Animus Kaidesinde aşıla: {levels} seviye."
+line = "Golemin Başyapıt yuvasına tıkla."
+
+[adapt.golemancy.guide.dormant]
+title = "Uykudaki Golem"
+line = "Paketlenmiş bir golem. Uyandırmak için yerleştir."
+bodies = "Görünüm"
+
+[adapt.golemancy.fits]
+any = "Uyar: her golem"
+none = "Uyar: hiçbir golem"
+some = "Uyar: {bodies}"
+list = "{first}, {rest}"
 
 [adapt.golemancy.plinth]
 loading = "Bu kaide hâlâ yükleniyor"
@@ -33610,50 +33781,16 @@ raised_state = "{kept} seviyesinde korundu, {level} seviyesine yükseltildi"
 [adapt.mutated.stat]
 strength = "Güç"
 cooldown = "Bekleme Süresi"
-interval = "Aralık"
 
 [adapt.mutated.name]
 mutation = "{adjective} {noun}"
-adaptation = "{adjective} {recipe}"
-block = "{skill}: {slot}"
+fuel = "{skill}: Yakıt"
 
 [adapt.mutated.template]
-triggered = "{trigger}, {strike}."
-either = "6 blok içinde bir düşman varsa {fight}; yoksa {work}"
-barter = "{gesture}. Bedel: {fuel}. Karşılığında {boon} kazanırsın."
-barter_unavailable = "Kullanılamaz: bu iki yetenek tüm Takas hareketlerini paylaşıyor."
-attunement = "Her 20 saniyede bir, {condition}, {boon} kazanırsın."
-convergence = "{trigger}, {condition}: {strike}. Ayrıca {also}. {seconds} saniye bekleme süresi."
 skill = "{lead} ve {partner} tek bir yetenekte: {lead} öncülük eder, {partner} ona bağlıdır ve ikisi de kendi geliştirmelerini getirir."
 
 [adapt.mutated.default]
-trigger = "{skill} XP'si kazandığında"
-strike_fight = "hedef kısa süreliğine zayıflar ve yavaşlar"
-strike_work = "kısa bir Acele kazanırsın"
-boon = "biraz yenilenme ve tokluk"
 fuel = "biraz açlık"
-state = "son birkaç saniyede {skill} XP'si kazandın"
-
-[adapt.mutated.recipe]
-graft = "Aşı"
-echo = "Yankı"
-barter = "Takas"
-attunement = "Uyum"
-convergence = "Birleşim"
-
-[adapt.mutated.slot]
-trigger = "Tetikleyici"
-strike_fight = "Dövüş Vuruşu"
-strike_work = "İş Vuruşu"
-boon = "Lütuf"
-fuel = "Yakıt"
-state = "Durum"
-
-[adapt.mutated.gesture]
-sneak_swap = "Eğil ve el değiştir"
-double_sneak = "Eğilme tuşuna iki kez bas"
-sneak_left_click = "Eğil ve havaya sol tıkla"
-sneak_scroll = "Eğil ve hızlı erişim çubuğunu kaydır"
 
 [adapt.mutated.noun]
 swords = "Düellocu"
@@ -33733,1586 +33870,286 @@ golemancy = "Golemcilik"
 seaborne = "Denizci"
 nether = "Nether"
 
-[adapt.mutated.block.swords.trigger]
-description = "Kılıçla kritik vuruş yaptığında"
-
-[adapt.mutated.block.swords.strike_fight]
-description = "hedef 4 saniye boyunca kanar"
-
-[adapt.mutated.block.swords.strike_work]
-description = "3 blokluk bir yay içindeki çimenler, yapraklar ve ekinler kesilip toplanır"
-
-[adapt.mutated.block.swords.boon]
-description = "5 saniye boyunca +%15 saldırı hızı"
-
-[adapt.mutated.block.swords.fuel]
+[adapt.mutated.fuel.swords]
 description = "kılıcından 5 dayanıklılık"
 
-[adapt.mutated.block.swords.state]
-description = "son 4 saniye içinde kılıçla bir düşmana vurduysan"
-
-[adapt.mutated.block.axes.trigger]
-description = "Baltayla tam yüklü bir vuruş yaptığında"
-
-[adapt.mutated.block.axes.strike_fight]
-description = "hedefin zırhı 6 saniye boyunca %15 azalır"
-
-[adapt.mutated.block.axes.strike_work]
-description = "devirdiğin sonraki ağaç soyulmuş kütük veya kalas düşürür ve yerine kendiliğinden fidan dikilir"
-
-[adapt.mutated.block.axes.boon]
-description = "6 saniye boyunca 2 Emilim kalbi"
-
-[adapt.mutated.block.axes.fuel]
+[adapt.mutated.fuel.axes]
 description = "baltandan 5 dayanıklılık"
 
-[adapt.mutated.block.axes.state]
-description = "son 4 saniye içinde odun kestiysen veya baltayla vurduysan"
-
-[adapt.mutated.block.unarmed.trigger]
-description = "Çıplak elle art arda üçüncü vuruşunu yaptığında"
-
-[adapt.mutated.block.unarmed.strike_fight]
-description = "hedef geri savrulur ve 3 saniye boyunca zayıflar"
-
-[adapt.mutated.block.unarmed.strike_work]
-description = "30 saniye içinde 3 saniye hareketsiz eğilmek Emilim kalpleri verir"
-
-[adapt.mutated.block.unarmed.boon]
-description = "3 saniye boyunca Yenilenme ve 15 saniye boyunca çıplak elle öldürmeler açlığını doldurur"
-
-[adapt.mutated.block.unarmed.fuel]
+[adapt.mutated.fuel.unarmed]
 description = "1 açlık puanı"
 
-[adapt.mutated.block.unarmed.state]
-description = "ellerin boşsa ve savaştaysan"
-
-[adapt.mutated.block.ranged.trigger]
-description = "15 veya daha fazla blok uzaktan bir mermiyle isabet ettirdiğinde"
-
-[adapt.mutated.block.ranged.strike_fight]
-description = "hedefe bir Spektral Ok fırlatılır"
-
-[adapt.mutated.block.ranged.strike_work]
-description = "8 blok içindeki düşen eşyalar sana uçar"
-
-[adapt.mutated.block.ranged.boon]
-description = "sonraki atışın için anında germe"
-
-[adapt.mutated.block.ranged.fuel]
+[adapt.mutated.fuel.ranged]
 description = "1 ok"
 
-[adapt.mutated.block.ranged.state]
-description = "yayını sonuna kadar germişsen"
-
-[adapt.mutated.block.blocking.trigger]
-description = "Kalkanınla bir darbeyi engellediğinde"
-
-[adapt.mutated.block.blocking.strike_fight]
-description = "hedef sendeler ve 2 saniye boyunca engelleme yapamaz"
-
-[adapt.mutated.block.blocking.strike_work]
-description = "10 saniye içinde aldığın sonraki darbe yarıya iner"
-
-[adapt.mutated.block.blocking.boon]
-description = "5 saniye boyunca %30 geri savrulma ve mermi direnci"
-
-[adapt.mutated.block.blocking.fuel]
+[adapt.mutated.fuel.blocking]
 description = "10 kalkan dayanıklılığı"
 
-[adapt.mutated.block.blocking.state]
-description = "kalkanını kaldırmışsan"
-
-[adapt.mutated.block.stealth.trigger]
-description = "Sana bakmayan bir hedefe vurduğunda"
-
-[adapt.mutated.block.stealth.strike_fight]
-description = "8 blok içindeki yaratıklar 3 saniye boyunca seni gözden kaybeder"
-
-[adapt.mutated.block.stealth.strike_work]
-description = "5 saniye boyunca adımların ve blok seslerin duyulmaz ve yaratıklar seni yok sayar"
-
-[adapt.mutated.block.stealth.boon]
-description = "3 saniye boyunca Görünmezlik"
-
-[adapt.mutated.block.stealth.fuel]
+[adapt.mutated.fuel.stealth]
 description = "gizliliğin ve 2 açlık puanı (açığa çıkarsın)"
 
-[adapt.mutated.block.stealth.state]
-description = "eğiliyorsan ve hiçbir yaratık seni hedef almıyorsa"
-
-[adapt.mutated.block.hunter.trigger]
-description = "Doğal bir yaratığı öldürdüğünde"
-
-[adapt.mutated.block.hunter.strike_fight]
-description = "hedef işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır"
-
-[adapt.mutated.block.hunter.strike_work]
-description = "16 blok içindeki hayvanlar ve yaratıklar 5 saniye boyunca senin için parlar"
-
-[adapt.mutated.block.hunter.boon]
-description = "5 saniye boyunca Hız"
-
-[adapt.mutated.block.hunter.fuel]
+[adapt.mutated.fuel.hunter]
 description = "2 açlık puanı"
 
-[adapt.mutated.block.hunter.state]
-description = "canın yarının altındaysa"
-
-[adapt.mutated.block.tragoul.trigger]
-description = "Tek darbede 2 veya daha fazla kalp kaybettiğinde"
-
-[adapt.mutated.block.tragoul.strike_fight]
-description = "hedeften 1 kalp emersin"
-
-[adapt.mutated.block.tragoul.strike_work]
-description = "1 açlık puanı yarım kalbe dönüşür"
-
-[adapt.mutated.block.tragoul.boon]
-description = "1,5 kalplik iyileşme"
-
-[adapt.mutated.block.tragoul.fuel]
+[adapt.mutated.fuel.tragoul]
 description = "kendi canından 1 kalp"
 
-[adapt.mutated.block.tragoul.state]
-description = "3 veya daha az kalbin kaldıysa"
-
-[adapt.mutated.block.agility.trigger]
-description = "Koşarak zıpladığında"
-
-[adapt.mutated.block.agility.strike_fight]
-description = "baktığın yöne 3 blok atılırsın"
-
-[adapt.mutated.block.agility.strike_work]
-description = "4 saniye boyunca Hız II kazanırsın"
-
-[adapt.mutated.block.agility.boon]
-description = "4 saniye boyunca Zıplama Desteği ve güvenli iniş"
-
-[adapt.mutated.block.agility.fuel]
+[adapt.mutated.fuel.agility]
 description = "ivmen ve 2 açlık puanı (durursun)"
 
-[adapt.mutated.block.agility.state]
-description = "3 saniyedir durmadan koşuyorsan"
-
-[adapt.mutated.block.kinetics.trigger]
-description = "4 veya daha fazla blok yükseklikten düşüp yere indiğinde"
-
-[adapt.mutated.block.kinetics.strike_fight]
-description = "hedef havaya fırlatılır"
-
-[adapt.mutated.block.kinetics.strike_work]
-description = "5 saniye içindeki sonraki zıplaman 3 blok yükseğe çıkar"
-
-[adapt.mutated.block.kinetics.boon]
-description = "3 saniye boyunca Yavaş Düşüş"
-
-[adapt.mutated.block.kinetics.fuel]
+[adapt.mutated.fuel.kinetics]
 description = "düşüş yüksekliğin ve 2 açlık puanı (iniş iptal edilir)"
 
-[adapt.mutated.block.kinetics.state]
-description = "havadaysan"
-
-[adapt.mutated.block.rift.trigger]
-description = "İnci, anlık ışınlanma veya Koro Meyvesi ile ışınlandığında"
-
-[adapt.mutated.block.rift.strike_fight]
-description = "hedef senden 4 blok uzağa ışınlanır"
-
-[adapt.mutated.block.rift.strike_work]
-description = "6 blok içindeki düşen eşyalar Ender Sandığına gider"
-
-[adapt.mutated.block.rift.boon]
-description = "3 saniye boyunca Direnç"
-
-[adapt.mutated.block.rift.fuel]
+[adapt.mutated.fuel.rift]
 description = "1 Ender İncisi"
 
-[adapt.mutated.block.rift.state]
-description = "son 5 saniye içinde ışınlandıysan"
-
-[adapt.mutated.block.chronos.trigger]
-description = "Saat taşırken eğilip el değiştirdiğinde"
-
-[adapt.mutated.block.chronos.strike_fight]
-description = "hedef 2 saniye boyunca yavaşlar"
-
-[adapt.mutated.block.chronos.strike_work]
-description = "4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler"
-
-[adapt.mutated.block.chronos.boon]
-description = "etkin iksir etkilerine 5 saniye ek süre"
-
-[adapt.mutated.block.chronos.fuel]
+[adapt.mutated.fuel.chronos]
 description = "saatinde 20 saniyelik bekleme süresi"
 
-[adapt.mutated.block.chronos.state]
-description = "diğer elinde bir saat varsa"
-
-[adapt.mutated.block.pickaxe.trigger]
-description = "Bir cevher kazdığında"
-
-[adapt.mutated.block.pickaxe.strike_fight]
-description = "bir kaya patlaması hedefi 1 saniye boyunca sersemletir"
-
-[adapt.mutated.block.pickaxe.strike_work]
-description = "6 blok içindeki cevherler 5 saniye boyunca senin için parlar"
-
-[adapt.mutated.block.pickaxe.boon]
-description = "6 saniye boyunca Acele"
-
-[adapt.mutated.block.pickaxe.fuel]
+[adapt.mutated.fuel.pickaxe]
 description = "kazmandan 5 dayanıklılık"
 
-[adapt.mutated.block.pickaxe.state]
-description = "son 4 saniye içinde bir blok kırdıysan"
-
-[adapt.mutated.block.excavation.trigger]
-description = "5 saniye içinde 8 yumuşak blok kazdığında"
-
-[adapt.mutated.block.excavation.strike_fight]
-description = "hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır"
-
-[adapt.mutated.block.excavation.strike_work]
-description = "son kazdığın yerin çevresindeki 3'e 3 yumuşak blok kırılır ve düşer"
-
-[adapt.mutated.block.excavation.boon]
-description = "sonraki düşüşünde güvenli iniş"
-
-[adapt.mutated.block.excavation.fuel]
+[adapt.mutated.fuel.excavation]
 description = "8 toprak, kum veya çakıl"
 
-[adapt.mutated.block.excavation.state]
-description = "son 4 saniye içinde yumuşak bir blok kazdıysan"
-
-[adapt.mutated.block.herbalism.trigger]
-description = "Olgun bir ekini hasat ettiğinde"
-
-[adapt.mutated.block.herbalism.strike_fight]
-description = "sarmaşıklar hedefi 2 saniye boyunca yerinde tutar"
-
-[adapt.mutated.block.herbalism.strike_work]
-description = "4 blok içindeki ekinler ve fidanlar bir evre büyür"
-
-[adapt.mutated.block.herbalism.boon]
-description = "2 puanlık açlık yenilenmesi"
-
-[adapt.mutated.block.herbalism.fuel]
+[adapt.mutated.fuel.herbalism]
 description = "3 tohum veya ekin"
 
-[adapt.mutated.block.herbalism.state]
-description = "ekinlerin, çimenlerin veya çiçeklerin içinde duruyorsan"
-
-[adapt.mutated.block.architect.trigger]
-description = "5 saniye içinde 8 blok yerleştirdiğinde"
-
-[adapt.mutated.block.architect.strike_fight]
-description = "seninle hedef arasında 2 blok yüksekliğinde geçici bir duvar yükselir"
-
-[adapt.mutated.block.architect.strike_work]
-description = "5 saniye boyunca yerleştirmelerin 3 blok daha uzağa erişir ve tebeşir kılavuzuna oturur"
-
-[adapt.mutated.block.architect.boon]
-description = "sonraki 8 yerleştirmen için 60 saniye boyunca patlama ve ateş dayanıklılığı"
-
-[adapt.mutated.block.architect.fuel]
+[adapt.mutated.fuel.architect]
 description = "elindeki bloklardan 4 tane"
 
-[adapt.mutated.block.architect.state]
-description = "son 4 saniye içinde bir blok yerleştirdiysen"
-
-[adapt.mutated.block.crafting.trigger]
-description = "Bir alet, silah veya zırh parçası ürettiğinde"
-
-[adapt.mutated.block.crafting.strike_fight]
-description = "5 saniye içindeki sonraki vuruşun hedefin zırhının %20'sini yok sayar"
-
-[adapt.mutated.block.crafting.strike_work]
-description = "elindeki alet 20 saniye boyunca Verimlilik +1 kazanır"
-
-[adapt.mutated.block.crafting.boon]
-description = "elindeki eşyaya 6 dayanıklılık"
-
-[adapt.mutated.block.crafting.fuel]
+[adapt.mutated.fuel.crafting]
 description = "1 Demir Parçası"
 
-[adapt.mutated.block.crafting.state]
-description = "son 10 saniye içinde bir şey ürettiysen"
-
-[adapt.mutated.block.enchanting.trigger]
-description = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında"
-
-[adapt.mutated.block.enchanting.strike_fight]
-description = "hedef parlar ve 5 saniye içinde öldürülen doğal bir yaratık bir buçuk kat XP düşürür"
-
-[adapt.mutated.block.enchanting.strike_work]
-description = "sonraki blok kırışında Servet bir seviye yüksek hesaplanır"
-
-[adapt.mutated.block.enchanting.boon]
-description = "8 saniye boyunca Şans"
-
-[adapt.mutated.block.enchanting.fuel]
+[adapt.mutated.fuel.enchanting]
 description = "1 vanilya XP seviyesi"
 
-[adapt.mutated.block.enchanting.state]
-description = "20 veya daha fazla vanilya XP seviyen varsa"
-
-[adapt.mutated.block.brewing.trigger]
-description = "Bir iksir içtiğinde veya fırlattığında"
-
-[adapt.mutated.block.brewing.strike_fight]
-description = "Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak hedefe sıçrar"
-
-[adapt.mutated.block.brewing.strike_work]
-description = "Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak yarı süreyle sana uygulanır"
-
-[adapt.mutated.block.brewing.boon]
-description = "6 saniye boyunca rastgele yararlı bir iksir etkisi"
-
-[adapt.mutated.block.brewing.fuel]
+[adapt.mutated.fuel.brewing]
 description = "Simyacının fişekliğindeki veya diğer elindeki iksirin çeyreği"
 
-[adapt.mutated.block.brewing.state]
-description = "içtiğin bir iksirin etkisi sürüyorsa"
-
-[adapt.mutated.block.discovery.trigger]
-description = "Yeni bir şey keşfettiğinde"
-
-[adapt.mutated.block.discovery.strike_fight]
-description = "hedefin istatistikleri açığa çıkar ve ona yapacağın sonraki vuruş %20 daha fazla hasar verir"
-
-[adapt.mutated.block.discovery.strike_work]
-description = "24 blok içindeki en yakın sandık, canavar yaratıcı veya yapı senin için işaretlenir"
-
-[adapt.mutated.block.discovery.boon]
-description = "8 saniye boyunca Gece Görüşü ve parlayan sandıklar"
-
-[adapt.mutated.block.discovery.fuel]
+[adapt.mutated.fuel.discovery]
 description = "1 kâğıt veya harita"
 
-[adapt.mutated.block.discovery.state]
-description = "daha önce hiç girmediğin bir chunk'taysan"
-
-[adapt.mutated.block.taming.trigger]
-description = "Evcil hayvanın bir vuruş yaptığında"
-
-[adapt.mutated.block.taming.strike_fight]
-description = "en yakın evcil hayvanın hedefe atılır"
-
-[adapt.mutated.block.taming.strike_work]
-description = "8 blok içindeki evcil hayvanlar 1 kalp iyileşir ve 5 saniye boyunca sana ayak uydurur"
-
-[adapt.mutated.block.taming.boon]
-description = "yakındaki her evcil hayvan için 2 kalp iyileşme, en fazla 3 kalp"
-
-[adapt.mutated.block.taming.fuel]
+[adapt.mutated.fuel.taming]
 description = "1 kemik veya et"
 
-[adapt.mutated.block.taming.state]
-description = "evcil hayvanlarından biri savaşıyorsa"
-
-[adapt.mutated.block.golemancy.trigger]
-description = "Sahip olduğun bir golem bir görevi bitirdiğinde"
-
-[adapt.mutated.block.golemancy.strike_fight]
-description = "en yakın golemin hedefe saldırır"
-
-[adapt.mutated.block.golemancy.strike_work]
-description = "en yakın golemin, az önce yaptığın işi eşleşen sonraki blokta tekrarlar"
-
-[adapt.mutated.block.golemancy.boon]
-description = "10 saniye boyunca %50 daha hızlı golem çalışması"
-
-[adapt.mutated.block.golemancy.fuel]
+[adapt.mutated.fuel.golemancy]
 description = "1 Bakır Parçası veya Demir Parçası"
 
-[adapt.mutated.block.golemancy.state]
-description = "golemlerinden biri 16 blok içinde çalışıyorsa"
-
-[adapt.mutated.block.seaborne.trigger]
-description = "Suya daldığında veya ıslakken vurulduğunda"
-
-[adapt.mutated.block.seaborne.strike_fight]
-description = "bir su patlaması hedefi geri iter ve ateşi söndürür"
-
-[adapt.mutated.block.seaborne.strike_work]
-description = "4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır"
-
-[adapt.mutated.block.seaborne.boon]
-description = "6 saniye boyunca Su Altında Nefes Alma ve hızlı yüzme"
-
-[adapt.mutated.block.seaborne.fuel]
+[adapt.mutated.fuel.seaborne]
 description = "3 hava kabarcığı ve 2 açlık puanı"
 
-[adapt.mutated.block.seaborne.state]
-description = "ıslaksan"
-
-[adapt.mutated.block.nether.trigger]
-description = "Ateş hasarı aldığında"
-
-[adapt.mutated.block.nether.strike_fight]
-description = "hedef 4 saniye boyunca yanar"
-
-[adapt.mutated.block.nether.strike_work]
-description = "kırdığın sonraki 3 blok eritilir"
-
-[adapt.mutated.block.nether.boon]
-description = "6 saniye boyunca Ateş Direnci"
-
-[adapt.mutated.block.nether.fuel]
+[adapt.mutated.fuel.nether]
 description = "1 Alaz Tozu"
 
-[adapt.mutated.block.nether.state]
-description = "Nether'daysan veya yanıyorsan"
-
-[adapt.mutated.override.swords.unarmed]
-convergence = "Kılıçla kritik vuruş yaptığında, son 4 saniye içinde çıplak elle vurduysan: hedef 4 saniye boyunca kanar. Ayrıca hedef geri savrulur ve 3 saniye boyunca zayıflar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.swords.ranged]
-convergence = "Kılıçla kritik vuruş yaptığında, son 4 saniye içinde tam gerilmiş bir atış yaptıysan: hedef 4 saniye boyunca kanar. Ayrıca hedefe bir Spektral Ok fırlatılır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.swords.blocking]
-convergence = "Kılıçla kritik vuruş yaptığında, son 4 saniye içinde kalkanınla bir darbeyi engellediysen: hedef 4 saniye boyunca kanar. Ayrıca hedef sendeler ve 2 saniye boyunca engelleme yapamaz. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.swords.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman 4 saniye boyunca kanar."
-
-[adapt.mutated.override.swords.agility]
-convergence = "Kılıçla kritik vuruş yaptığında, son 4 saniye içinde 3 saniye veya daha uzun süren bir koşuyu bitirdiysen: hedef 4 saniye boyunca kanar. Ayrıca baktığın yöne 3 blok atılırsın. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.swords.herbalism]
-echo = "Olgun bir ekini hasat ettiğinde, 3 blokluk bir yay içindeki çimenler, yapraklar ve olgun ekinler kesilip toplanır."
-
-[adapt.mutated.override.swords.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, hedef 4 saniye boyunca kanar."
-
-[adapt.mutated.override.swords.golemancy]
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 3 blokluk bir yay içindeki çimenler, yapraklar ve ekinler kesilip toplanır."
-
-[adapt.mutated.signature.swords.chronos.convergence]
-name = "Yankı Vuruşu"
-description = "Her üçüncü kılıç vuruşu 1 saniye sonra bir ardıl görüntü olarak yeniden vurur; bu görüntü kritik vuramaz ve başka etkileri tetiklemez."
-lore1 = "Yankı Hasarı"
-lore2 = "Yankı Başına Kılıç Vuruşu"
-
-[adapt.mutated.signature.swords.stealth.convergence]
+[adapt.mutated.signature.swords.stealth.first]
 name = "Görünmez Kılıç"
 description = "Seni göremeyen bir yaratığa yapılan kritik kılıç vuruşu onun iyileşmesini durdurur ve şiddetle kanatır. 3 saniye içinde ölürse, başka bir yaratık seni avlamıyorsa 2 saniyeliğine gözden kaybolursun. 20 saniye bekleme süresi."
 lore1 = "İyileşme yok"
 lore2 = "Kanama hasarı"
 lore3 = "Kaybolma"
 
-[adapt.mutated.override.axes.unarmed]
-convergence = "Baltayla tam yüklü bir vuruş yaptığında, son 4 saniye içinde çıplak elle vurduysan: hedefin zırhı 6 saniye boyunca %15 azalır. Ayrıca hedef geri savrulur ve 3 saniye boyunca zayıflar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.axes.ranged]
-convergence = "Baltayla tam yüklü bir vuruş yaptığında, son 4 saniye içinde tam gerilmiş bir atış yaptıysan: hedefin zırhı 6 saniye boyunca %15 azalır. Ayrıca hedefe bir Spektral Ok fırlatılır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.axes.blocking]
-convergence = "Baltayla tam yüklü bir vuruş yaptığında, son 4 saniye içinde kalkanınla bir darbeyi engellediysen: hedefin zırhı 6 saniye boyunca %15 azalır. Ayrıca hedef sendeler ve 2 saniye boyunca engelleme yapamaz. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.axes.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşmanın zırhı 6 saniye boyunca %15 azalır."
-
-[adapt.mutated.override.axes.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, hedefin zırhı 6 saniye boyunca %15 azalır."
-
-[adapt.mutated.override.axes.golemancy]
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, devirdiğin sonraki ağaç soyulmuş kütük veya kalas düşürür ve yerine kendiliğinden fidan dikilir."
-
-[adapt.mutated.signature.axes.herbalism.convergence]
+[adapt.mutated.signature.axes.herbalism.first]
 name = "Orman Bekçisi"
 description = "Tomruk Yıkımı ile kesilen her doğal ağaç taşıdığın bir fidanla yeniden dikilir ve çevresindeki fidanlar bir evre büyür."
 lore1 = "Ağaç başına büyüyen fidan"
 lore2 = "Fidan arama yarıçapı"
 
-[adapt.mutated.signature.axes.architect.convergence]
+[adapt.mutated.signature.axes.architect.first]
 name = "Ahşap İskelet"
 description = "Tomruk Yıkımı ile kesilen kütükler soyulmuş düşer; 2. seviyeden itibaren kesilen kütükler tercihin onları bunun yerine her biri 4 tahta olacak şekilde biçer."
 lore1 = "Ağaç başına işlenen kütük"
 lore2 = "Kütük başına tahta"
 
-[adapt.mutated.override.unarmed.ranged]
-convergence = "Çıplak elle art arda üçüncü vuruşunu yaptığında, son 4 saniye içinde tam gerilmiş bir atış yaptıysan: hedef geri savrulur ve 3 saniye boyunca zayıflar. Ayrıca hedefe bir Spektral Ok fırlatılır. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.unarmed.blocking.convergence]
+[adapt.mutated.signature.unarmed.blocking.first]
 name = "Demir Savunma"
 description = "Bir vuruştan hemen önce iki elin de boşken bir bloğa ya da yaratığa sağ tıklayarak onu kalkansız savuştur: vuruş geçersiz olur, yarısı saldırgana geri döner, saldırgan sendeler ve 3 saniye içindeki bir sonraki çıplak el vuruşun daha sert vurur."
 lore1 = "Savuşturma aralığı"
 lore2 = "Geri gönderilen hasar"
 lore3 = "Karşı vuruş hasarı"
 
-[adapt.mutated.override.unarmed.stealth]
-convergence = "Çıplak elle art arda üçüncü vuruşunu yaptığında, son 4 saniye içinde görünmeden eğilmişsen: hedef geri savrulur ve 3 saniye boyunca zayıflar. Ayrıca 8 blok içindeki yaratıklar 3 saniye boyunca seni gözden kaybeder. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.unarmed.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman geri savrulur ve 3 saniye boyunca zayıflar."
-
-[adapt.mutated.override.unarmed.crafting]
-attunement = "Her 20 saniyede bir, ellerin boşsa ve savaştaysan, en çok hasar görmüş zırh parçana 6 dayanıklılık kazanırsın."
-
-[adapt.mutated.override.unarmed.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, hedef geri savrulur ve 3 saniye boyunca zayıflar."
-
-[adapt.mutated.override.unarmed.golemancy]
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 30 saniye içinde 3 saniye hareketsiz eğilmek Emilim kalpleri verir."
-
-[adapt.mutated.signature.unarmed.tragoul.convergence]
-name = "Kan Yumrukları"
-description = "Bir seride düşman bir yaratığa ya da oyuncuya yapılan her çıplak el vuruşu seni yığın başına iyileştirir, Kızıl Gelgit gibi saniye başına sınırlıdır, ve Kırılmaz Kombo'nun bitirici vuruşu hasarının yarısı kadar iyileştirir."
-lore1 = "Yığın başına can"
-lore2 = "Saniyede en fazla can"
-lore3 = "İyileşen bitirici hasarı"
-
-[adapt.mutated.override.ranged.unarmed]
-convergence = "15 veya daha fazla blok uzaktan bir mermiyle isabet ettirdiğinde, son 4 saniye içinde çıplak elle vurduysan: hedefe bir Spektral Ok fırlatılır. Ayrıca hedef geri savrulur ve 3 saniye boyunca zayıflar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.ranged.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşmana bir Spektral Ok fırlatılır."
-
-[adapt.mutated.signature.ranged.agility.convergence]
+[adapt.mutated.signature.ranged.agility.first]
 name = "Havada germe"
 description = "Havada yay germek düşüşünü yavaşlatır, havada en az yarıya kadar gerilerek atılan ok tam gerilmiş gibi uçar ve havadayken ilk ok isabetin zıplama başına bir kez Gök Koşucusu'nun yüklerini doldurur."
 lore1 = "Zıplama başına yavaşlatılmış düşüş"
 
-[adapt.mutated.override.ranged.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, hedefe bir Spektral Ok fırlatılır."
-
-[adapt.mutated.override.ranged.golemancy]
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 8 blok içindeki düşen eşyalar sana uçar."
-
-[adapt.mutated.signature.ranged.chronos.convergence]
+[adapt.mutated.signature.ranged.chronos.first]
 name = "Tekrarlanan Atış"
 description = "Tam gerilmiş bir yay atışı 1,5 saniye sonra çıktığı yerden aynı yolda yeniden atılır ve ok harcamaz. Tekrar, Menzilli etkilerini tetiklemez."
 lore1 = "Tekrar Hasarı"
 
-[adapt.mutated.signature.ranged.hunter.convergence]
-name = "İlan edilmiş atış"
-description = "İzci Pusulası'nın türünden en yakın doğal yaratık, pusulanın menzilinin çok ötesinde sadece senin için parlar ve ona doğru gerilen yay onu kilitler, böylece ok onu takip eder."
-lore1 = "Parlama menzili"
-lore2 = "Kilitlenme menzili"
-
-[adapt.mutated.override.blocking.unarmed]
-convergence = "Kalkanınla bir darbeyi engellediğinde, son 4 saniye içinde çıplak elle vurduysan: hedef sendeler ve 2 saniye boyunca engelleme yapamaz. Ayrıca hedef geri savrulur ve 3 saniye boyunca zayıflar. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.blocking.unarmed.convergence]
-name = "Demir Savunma"
-description = "Bir vuruştan hemen önce iki elin de boşken bir bloğa ya da yaratığa sağ tıklayarak onu kalkansız savuştur: vuruş geçersiz olur, yarısı saldırgana geri döner, saldırgan sendeler ve 3 saniye içindeki bir sonraki çıplak el vuruşun daha sert vurur."
-lore1 = "Savuşturma aralığı"
-lore2 = "Geri gönderilen hasar"
-lore3 = "Karşı vuruş hasarı"
-
-[adapt.mutated.override.blocking.ranged]
-convergence = "Kalkanınla bir darbeyi engellediğinde, son 4 saniye içinde tam gerilmiş bir atış yaptıysan: hedef sendeler ve 2 saniye boyunca engelleme yapamaz. Ayrıca hedefe bir Spektral Ok fırlatılır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.blocking.stealth]
-convergence = "Kalkanınla bir darbeyi engellediğinde, son 4 saniye içinde görünmeden eğilmişsen: hedef sendeler ve 2 saniye boyunca engelleme yapamaz. Ayrıca 8 blok içindeki yaratıklar 3 saniye boyunca seni gözden kaybeder. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.blocking.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman sendeler ve 2 saniye boyunca engelleme yapamaz."
-
-[adapt.mutated.override.blocking.agility]
-convergence = "Kalkanınla bir darbeyi engellediğinde, son 4 saniye içinde 3 saniye veya daha uzun süren bir koşuyu bitirdiysen: hedef sendeler ve 2 saniye boyunca engelleme yapamaz. Ayrıca baktığın yöne 3 blok atılırsın. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.blocking.brewing]
-graft = "Kalkanınla bir darbeyi engellediğinde, hızlı erişim çubuğundaki ilk iksir, çeyrek şişe harcanarak hedefe sıçrar."
-convergence = "Kalkanınla bir darbeyi engellediğinde, içtiğin bir iksirin etkisi sürüyorsa: hedef sendeler ve 2 saniye boyunca engelleme yapamaz. Ayrıca hızlı erişim çubuğundaki ilk iksir, çeyrek şişe harcanarak hedefe sıçrar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.blocking.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, hedef sendeler ve 2 saniye boyunca engelleme yapamaz."
-
-[adapt.mutated.override.blocking.golemancy]
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 10 saniye içinde aldığın sonraki darbe yarıya iner."
-
-[adapt.mutated.signature.blocking.taming.convergence]
+[adapt.mutated.signature.blocking.taming.first]
 name = "Kalkancının sürüsü"
 description = "Kaldırdığın kalkanın ya da diktiğin kalkan duvarının arkasındaki kendi evcil hayvanların mermi hasarı almaz ve yavaşça iyileşir."
 lore1 = "Siper derinliği"
 lore2 = "Saniye başına evcil hayvan iyileşmesi"
 
-[adapt.mutated.override.stealth.ranged]
-convergence = "Sana bakmayan bir hedefe vurduğunda, son 4 saniye içinde tam gerilmiş bir atış yaptıysan: 8 blok içindeki yaratıklar 3 saniye boyunca seni gözden kaybeder. Ayrıca hedefe bir Spektral Ok fırlatılır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.stealth.blocking]
-convergence = "Sana bakmayan bir hedefe vurduğunda, son 4 saniye içinde kalkanınla bir darbeyi engellediysen: 8 blok içindeki yaratıklar 3 saniye boyunca seni gözden kaybeder. Ayrıca hedef sendeler ve 2 saniye boyunca engelleme yapamaz. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.stealth.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, 8 blok içindeki yaratıklar 3 saniye boyunca seni gözden kaybeder."
-
-[adapt.mutated.override.stealth.golemancy]
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 5 saniye boyunca adımların ve blok seslerin duyulmaz ve yaratıklar seni yok sayar."
-
-[adapt.mutated.signature.stealth.swords.convergence]
+[adapt.mutated.signature.stealth.swords.first]
 name = "Gölge Karşılığı"
 description = "Eğilirken ve başka hiçbir yaratık seni avlamazken aldığın yakın dövüş vuruşu kısmen savuşturulur ve ücretsiz bir gölge adımı seni saldırganın arkasına götürür; ona vuracağın sonraki darbe bir Ölüm İşareti açılışı olur. Hazır bir gölge adımı ve arkasında yer gerekir. 15 saniye bekleme süresi."
 lore1 = "Savuşturulan"
 
-[adapt.mutated.signature.stealth.rift.convergence]
+[adapt.mutated.signature.stealth.rift.first]
 name = "Boşluk Adımı"
 description = "Bir ışınlanmadan kısa süre sonra seni göremeyen bir yaratığa boş elle sağ tıklayarak Duman Topu olmadan, kendi gölge adımının menzili ve bekleme süresiyle arkasına gölge adımı atarsın. Hiçbir yaratık seni avlamadığı sürece Faz Adımı ışınlanmaları ne parçacık ne ses bırakır."
 lore1 = "Işınlanmadan sonraki süre"
 
-[adapt.mutated.override.hunter.swords]
-graft = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman 4 saniye boyunca kanar."
-convergence = "Doğal bir yaratığı öldürdüğünde, son 4 saniye içinde kılıçla bir düşmana vurduysan: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca 6 blok içindeki en yakın diğer düşman 4 saniye boyunca kanar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.axes]
-graft = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşmanın zırhı 6 saniye boyunca %15 azalır."
-convergence = "Doğal bir yaratığı öldürdüğünde, son 4 saniye içinde odun kestiysen veya baltayla vurduysan: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca 6 blok içindeki en yakın diğer düşmanın zırhı 6 saniye boyunca %15 azalır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.unarmed]
-graft = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman geri savrulur ve 3 saniye boyunca zayıflar."
-convergence = "Doğal bir yaratığı öldürdüğünde, ellerin boşsa ve savaştaysan: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca 6 blok içindeki en yakın diğer düşman geri savrulur ve 3 saniye boyunca zayıflar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.ranged]
-graft = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşmana bir Spektral Ok fırlatılır."
-
-[adapt.mutated.override.hunter.blocking]
-graft = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman sendeler ve 2 saniye boyunca engelleme yapamaz."
-convergence = "Doğal bir yaratığı öldürdüğünde, kalkanını kaldırmışsan: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca 6 blok içindeki en yakın diğer düşman sendeler ve 2 saniye boyunca engelleme yapamaz. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.stealth]
-convergence = "Doğal bir yaratığı öldürdüğünde, eğiliyorsan ve hiçbir yaratık seni hedef almıyorsa: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca 8 blok içindeki yaratıklar 3 saniye boyunca seni gözden kaybeder. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.tragoul]
-graft = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşmandan 1 kalp emersin."
-convergence = "Doğal bir yaratığı öldürdüğünde, 3 veya daha az kalbin kaldıysa: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca 6 blok içindeki en yakın diğer düşmandan 1 kalp emersin. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.agility]
-convergence = "Doğal bir yaratığı öldürdüğünde, 3 saniyedir durmadan koşuyorsan: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca baktığın yöne 3 blok atılırsın. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.kinetics]
-graft = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman havaya fırlatılır."
-convergence = "Doğal bir yaratığı öldürdüğünde, havadaysan: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca 6 blok içindeki en yakın diğer düşman havaya fırlatılır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.rift]
-graft = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman senden 4 blok uzağa ışınlanır."
-convergence = "Doğal bir yaratığı öldürdüğünde, son 5 saniye içinde ışınlandıysan: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca 6 blok içindeki en yakın diğer düşman senden 4 blok uzağa ışınlanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.chronos]
-graft = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman 2 saniye boyunca yavaşlar."
-convergence = "Doğal bir yaratığı öldürdüğünde, diğer elinde bir saat varsa: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca 6 blok içindeki en yakın diğer düşman 2 saniye boyunca yavaşlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.pickaxe]
-graft = "Doğal bir yaratığı öldürdüğünde, bir kaya patlaması 6 blok içindeki en yakın diğer düşmanı 1 saniye boyunca sersemletir."
-convergence = "Doğal bir yaratığı öldürdüğünde, son 4 saniye içinde bir blok kırdıysan: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca bir kaya patlaması 6 blok içindeki en yakın diğer düşmanı 1 saniye boyunca sersemletir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.excavation]
-graft = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşmanın altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır."
-convergence = "Doğal bir yaratığı öldürdüğünde, son 4 saniye içinde yumuşak bir blok kazdıysan: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca 6 blok içindeki en yakın diğer düşmanın altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.herbalism]
-graft = "Doğal bir yaratığı öldürdüğünde, sarmaşıklar 6 blok içindeki en yakın diğer düşmanı 2 saniye boyunca yerinde tutar."
-convergence = "Doğal bir yaratığı öldürdüğünde, ekinlerin, çimenlerin veya çiçeklerin içinde duruyorsan: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca sarmaşıklar 6 blok içindeki en yakın diğer düşmanı 2 saniye boyunca yerinde tutar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.architect]
-graft = "Doğal bir yaratığı öldürdüğünde, seninle 6 blok içindeki en yakın diğer düşman arasında 2 blok yüksekliğinde geçici bir duvar yükselir."
-convergence = "Doğal bir yaratığı öldürdüğünde, son 4 saniye içinde bir blok yerleştirdiysen: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca seninle 6 blok içindeki en yakın diğer düşman arasında 2 blok yüksekliğinde geçici bir duvar yükselir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.crafting]
-convergence = "Doğal bir yaratığı öldürdüğünde, son 10 saniye içinde bir şey ürettiysen: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca 5 saniye içindeki sonraki vuruşun hedefin zırhının %20'sini yok sayar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.enchanting]
-graft = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman parlar ve 5 saniye içinde öldürülen doğal bir yaratık bir buçuk kat XP düşürür."
-convergence = "Doğal bir yaratığı öldürdüğünde, 20 veya daha fazla vanilya XP seviyen varsa: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca 6 blok içindeki en yakın diğer düşman parlar ve 5 saniye içinde öldürülen doğal bir yaratık bir buçuk kat XP düşürür. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.brewing]
-graft = "Doğal bir yaratığı öldürdüğünde, Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak 6 blok içindeki en yakın diğer düşmana sıçrar."
-convergence = "Doğal bir yaratığı öldürdüğünde, içtiğin bir iksirin etkisi sürüyorsa: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak 6 blok içindeki en yakın diğer düşmana sıçrar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.discovery]
-graft = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşmanın istatistikleri açığa çıkar ve ona yapacağın sonraki vuruş %20 daha fazla hasar verir."
-convergence = "Doğal bir yaratığı öldürdüğünde, daha önce hiç girmediğin bir chunk'taysan: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca 6 blok içindeki en yakın diğer düşmanın istatistikleri açığa çıkar ve ona yapacağın sonraki vuruş %20 daha fazla hasar verir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.taming]
-graft = "Doğal bir yaratığı öldürdüğünde, en yakın evcil hayvanın 6 blok içindeki en yakın diğer düşmana atılır."
-echo = "Evcil hayvanın bir vuruş yaptığında, hedef işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır."
-
-[adapt.mutated.override.hunter.golemancy]
-graft = "Doğal bir yaratığı öldürdüğünde, en yakın golemin 6 blok içindeki en yakın diğer düşmana saldırır."
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 16 blok içindeki hayvanlar ve yaratıklar 5 saniye boyunca senin için parlar."
-convergence = "Doğal bir yaratığı öldürdüğünde, golemlerinden biri 16 blok içinde çalışıyorsa: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca en yakın golemin 6 blok içindeki en yakın diğer düşmana saldırır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.seaborne]
-graft = "Doğal bir yaratığı öldürdüğünde, bir su patlaması 6 blok içindeki en yakın diğer düşmanı geri iter ve ateşi söndürür."
-convergence = "Doğal bir yaratığı öldürdüğünde, ıslaksan: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca bir su patlaması 6 blok içindeki en yakın diğer düşmanı geri iter ve ateşi söndürür. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.hunter.nether]
-graft = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman 4 saniye boyunca yanar."
-convergence = "Doğal bir yaratığı öldürdüğünde, Nether'daysan veya yanıyorsan: 6 blok içindeki en yakın diğer düşman işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır. Ayrıca 6 blok içindeki en yakın diğer düşman 4 saniye boyunca yanar. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.hunter.ranged.convergence]
+[adapt.mutated.signature.hunter.ranged.first]
 name = "İlan edilmiş atış"
 description = "İzci Pusulası'nın türünden en yakın doğal yaratık, pusulanın menzilinin çok ötesinde sadece senin için parlar ve ona doğru gerilen yay onu kilitler, böylece ok onu takip eder."
 lore1 = "Parlama menzili"
 lore2 = "Kilitlenme menzili"
 
-[adapt.mutated.signature.hunter.taming.convergence]
+[adapt.mutated.signature.hunter.taming.first]
 name = "Sürü avı"
 description = "Evcil hayvanların kan izini ya da İzci Pusulası'nın türünü kendiliğinden takip eder, senden asla 32 bloktan fazla uzaklaşmaz ve o avdaki ısırıkları Zirve Avcı yığınını büyütür ve ondan yararlanır."
 lore1 = "Av menzili"
 lore2 = "Av başına evcil hayvan"
 lore3 = "Yığın başına evcil hayvan hasarı"
 
-[adapt.mutated.override.tragoul.stealth]
-convergence = "Tek darbede 2 veya daha fazla kalp kaybettiğinde, son 4 saniye içinde görünmeden eğilmişsen: hedeften 1 kalp emersin. Ayrıca 8 blok içindeki yaratıklar 3 saniye boyunca seni gözden kaybeder. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.tragoul.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşmandan 1 kalp emersin."
-
-[adapt.mutated.override.tragoul.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, hedeften 1 kalp emersin."
-
-[adapt.mutated.override.tragoul.golemancy]
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 1 açlık puanı yarım kalbe dönüşür."
-
-[adapt.mutated.signature.tragoul.golemancy.convergence]
-name = "Kemik lejyonu"
-description = "İskelet hizmetkârlarından birine bir golem çekirdeği ver, kemik golemi olarak çalışsın. Ömrü yalnızca boştayken azalır; sonra ufalanır ve çekirdeği düşürür. Lejyonerler hizmetkâr sınırına sayılmaya devam eder."
-lore1 = "Lejyonerler"
-lore2 = "Boştaki ömür"
-
-[adapt.mutated.signature.agility.ranged.convergence]
-name = "Havada germe"
-description = "Havada yay germek düşüşünü yavaşlatır, havada en az yarıya kadar gerilerek atılan ok tam gerilmiş gibi uçar ve havadayken ilk ok isabetin zıplama başına bir kez Gök Koşucusu'nun yüklerini doldurur."
-lore1 = "Zıplama başına yavaşlatılmış düşüş"
-
-[adapt.mutated.signature.tragoul.unarmed.convergence]
+[adapt.mutated.signature.tragoul.unarmed.first]
 name = "Kan Yumrukları"
 description = "Bir seride düşman bir yaratığa ya da oyuncuya yapılan her çıplak el vuruşu seni yığın başına iyileştirir, Kızıl Gelgit gibi saniye başına sınırlıdır, ve Kırılmaz Kombo'nun bitirici vuruşu hasarının yarısı kadar iyileştirir."
 lore1 = "Yığın başına can"
 lore2 = "Saniyede en fazla can"
 lore3 = "İyileşen bitirici hasarı"
 
-[adapt.mutated.signature.tragoul.nether.convergence]
+[adapt.mutated.signature.tragoul.nether.first]
 name = "Wither Kanı"
 description = "Her öldürme cesedin etrafındaki düşmanlara Wither I yayar, bir wither iskeleti öldürmek de kan rezervini doldurur."
 lore1 = "Yayılma yarıçapı"
 lore2 = "En fazla solan düşman"
 lore3 = "Wither iskeletinden kan"
 
-[adapt.mutated.override.agility.ranged]
-convergence = "Koşarak zıpladığında, son 4 saniye içinde tam gerilmiş bir atış yaptıysan: 6 blok içinde bir düşman varsa baktığın yöne 3 blok atılırsın; yoksa 4 saniye boyunca Hız II kazanırsın. Ayrıca 6 blok içinde bir düşman varsa hedefe bir Spektral Ok fırlatılır; yoksa 8 blok içindeki düşen eşyalar sana uçar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.agility.blocking]
-convergence = "Koşarak zıpladığında, son 4 saniye içinde kalkanınla bir darbeyi engellediysen: 6 blok içinde bir düşman varsa baktığın yöne 3 blok atılırsın; yoksa 4 saniye boyunca Hız II kazanırsın. Ayrıca 6 blok içinde bir düşman varsa hedef sendeler ve 2 saniye boyunca engelleme yapamaz; yoksa 10 saniye içinde aldığın sonraki darbe yarıya iner. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.agility.stealth]
-convergence = "Koşarak zıpladığında, son 4 saniye içinde görünmeden eğilmişsen: 6 blok içinde bir düşman varsa baktığın yöne 3 blok atılırsın; yoksa 4 saniye boyunca Hız II kazanırsın. Ayrıca 6 blok içinde bir düşman varsa 8 blok içindeki yaratıklar 3 saniye boyunca seni gözden kaybeder; yoksa 5 saniye boyunca adımların ve blok seslerin duyulmaz ve yaratıklar seni yok sayar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.agility.excavation]
-graft = "Koşarak zıpladığında, 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-convergence = "Koşarak zıpladığında, son 4 saniye içinde yumuşak bir blok kazdıysan: 6 blok içinde bir düşman varsa baktığın yöne 3 blok atılırsın; yoksa 4 saniye boyunca Hız II kazanırsın. Ayrıca 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.agility.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, baktığın yöne 3 blok atılırsın."
-
-[adapt.mutated.override.agility.golemancy]
-graft = "Koşarak zıpladığında, 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 4 saniye boyunca Hız II kazanırsın."
-convergence = "Koşarak zıpladığında, golemlerinden biri 16 blok içinde çalışıyorsa: 6 blok içinde bir düşman varsa baktığın yöne 3 blok atılırsın; yoksa 4 saniye boyunca Hız II kazanırsın. Ayrıca 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.agility.kinetics.convergence]
+[adapt.mutated.signature.kinetics.agility.first]
 name = "Momentum Bankası"
 description = "Gürz dalışına taşıdığın koşu hızı biriktirilir: Kuyruklu Yıldız'ın şok dalgası onunla %50'ye kadar güçlenir ve bu hızı koruyarak inersin."
 lore1 = "En yüksek şok dalgası bonusu"
 lore2 = "İnişten sonra korunan hız"
 
-[adapt.mutated.override.kinetics.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman havaya fırlatılır."
-
-[adapt.mutated.override.kinetics.excavation]
-graft = "4 veya daha fazla blok yükseklikten düşüp yere indiğinde, 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-convergence = "4 veya daha fazla blok yükseklikten düşüp yere indiğinde, son 4 saniye içinde yumuşak bir blok kazdıysan: 6 blok içinde bir düşman varsa hedef havaya fırlatılır; yoksa 5 saniye içindeki sonraki zıplaman 3 blok yükseğe çıkar. Ayrıca 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.kinetics.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, hedef havaya fırlatılır."
-
-[adapt.mutated.override.kinetics.golemancy]
-graft = "4 veya daha fazla blok yükseklikten düşüp yere indiğinde, 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 5 saniye içindeki sonraki zıplaman 3 blok yükseğe çıkar."
-convergence = "4 veya daha fazla blok yükseklikten düşüp yere indiğinde, golemlerinden biri 16 blok içinde çalışıyorsa: 6 blok içinde bir düşman varsa hedef havaya fırlatılır; yoksa 5 saniye içindeki sonraki zıplaman 3 blok yükseğe çıkar. Ayrıca 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.kinetics.agility.convergence]
-name = "Momentum Bankası"
-description = "Gürz dalışına taşıdığın koşu hızı biriktirilir: Kuyruklu Yıldız'ın şok dalgası onunla %50'ye kadar güçlenir ve bu hızı koruyarak inersin."
-lore1 = "En yüksek şok dalgası bonusu"
-lore2 = "İnişten sonra korunan hız"
-
-[adapt.mutated.override.rift.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman senden 4 blok uzağa ışınlanır."
-
-[adapt.mutated.override.rift.excavation]
-graft = "İnci, anlık ışınlanma veya Koro Meyvesi ile ışınlandığında, 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-convergence = "İnci, anlık ışınlanma veya Koro Meyvesi ile ışınlandığında, son 4 saniye içinde yumuşak bir blok kazdıysan: 6 blok içinde bir düşman varsa hedef senden 4 blok uzağa ışınlanır; yoksa 6 blok içindeki düşen eşyalar Ender Sandığına gider. Ayrıca 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.rift.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, hedef senden 4 blok uzağa ışınlanır."
-
-[adapt.mutated.override.rift.golemancy]
-graft = "İnci, anlık ışınlanma veya Koro Meyvesi ile ışınlandığında, 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 6 blok içindeki düşen eşyalar Ender Sandığına gider."
-convergence = "İnci, anlık ışınlanma veya Koro Meyvesi ile ışınlandığında, golemlerinden biri 16 blok içinde çalışıyorsa: 6 blok içinde bir düşman varsa hedef senden 4 blok uzağa ışınlanır; yoksa 6 blok içindeki düşen eşyalar Ender Sandığına gider. Ayrıca 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.rift.chronos.convergence]
-name = "Sıçramayı Geri Al"
-description = "Bir inci, koro meyvesi ya da sıçramadan sonraki 3 ila 5 saniye içinde, bir saatle eğilip el değiştirerek ayrıldığın yere en az orada sahip olduğun canla geri dön. Girmene izin olmayan bir yere asla."
-lore1 = "Geri Dönme Süresi"
-
-[adapt.mutated.signature.rift.stealth.convergence]
-name = "Boşluk Adımı"
-description = "Bir ışınlanmadan kısa süre sonra seni göremeyen bir yaratığa boş elle sağ tıklayarak Duman Topu olmadan, kendi gölge adımının menzili ve bekleme süresiyle arkasına gölge adımı atarsın. Hiçbir yaratık seni avlamadığı sürece Faz Adımı ışınlanmaları ne parçacık ne ses bırakır."
-lore1 = "Işınlanmadan sonraki süre"
-
-[adapt.mutated.signature.rift.herbalism.convergence]
+[adapt.mutated.signature.rift.herbalism.first]
 name = "Koro Bahçesi"
 description = "Topladığın her olgun ekin, yakındaki koro çiçeklerini zorla büyütme olarak bir adım büyütür. Koro meyvesi seni rastgele bir yer yerine baktığın noktaya gönderir."
 lore1 = "Koro menzili"
 lore2 = "Hasat başına çiçek"
 
-[adapt.mutated.signature.rift.discovery.convergence]
+[adapt.mutated.signature.rift.discovery.first]
 name = "Yol Taşları"
 description = "Atlasındaki bir yapıyı yol taşına çevir: blok olmadan bir yarık çapası; çapa sınırına sayılır ve çapa menüsünden diğerleri gibi Ender İncisi ve odaklanma karşılığında oraya yolculuk edersin."
 lore1 = "Yol taşları"
 
-[adapt.mutated.signature.chronos.swords.convergence]
+[adapt.mutated.signature.chronos.swords.first]
 name = "Yankı Vuruşu"
 description = "Her üçüncü kılıç vuruşu 1 saniye sonra bir ardıl görüntü olarak yeniden vurur; bu görüntü kritik vuramaz ve başka etkileri tetiklemez."
 lore1 = "Yankı Hasarı"
 lore2 = "Yankı Başına Kılıç Vuruşu"
 
-[adapt.mutated.override.chronos.axes]
-convergence = "Saat taşırken eğilip el değiştirdiğinde, son 4 saniye içinde odun kestiysen veya baltayla vurduysan: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa hedefin zırhı 6 saniye boyunca %15 azalır; yoksa devirdiğin sonraki ağaç soyulmuş kütük veya kalas düşürür ve yerine kendiliğinden fidan dikilir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.chronos.unarmed]
-convergence = "Saat taşırken eğilip el değiştirdiğinde, son 4 saniye içinde çıplak elle vurduysan: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa hedef geri savrulur ve 3 saniye boyunca zayıflar; yoksa 30 saniye içinde 3 saniye hareketsiz eğilmek Emilim kalpleri verir. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.chronos.ranged.convergence]
-name = "Tekrarlanan Atış"
-description = "Tam gerilmiş bir yay atışı 1,5 saniye sonra çıktığı yerden aynı yolda yeniden atılır ve ok harcamaz. Tekrar, Menzilli etkilerini tetiklemez."
-lore1 = "Tekrar Hasarı"
-
-[adapt.mutated.override.chronos.blocking]
-convergence = "Saat taşırken eğilip el değiştirdiğinde, son 4 saniye içinde kalkanınla bir darbeyi engellediysen: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa hedef sendeler ve 2 saniye boyunca engelleme yapamaz; yoksa 10 saniye içinde aldığın sonraki darbe yarıya iner. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.chronos.stealth]
-convergence = "Saat taşırken eğilip el değiştirdiğinde, eğiliyorsan ve hiçbir yaratık seni hedef almıyorsa: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa 8 blok içindeki yaratıklar 3 saniye boyunca seni gözden kaybeder; yoksa 5 saniye boyunca adımların ve blok seslerin duyulmaz ve yaratıklar seni yok sayar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.chronos.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman 2 saniye boyunca yavaşlar."
-convergence = "Saat taşırken eğilip el değiştirdiğinde, canın yarının altındaysa: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa hedef işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır; yoksa 16 blok içindeki hayvanlar ve yaratıklar 5 saniye boyunca senin için parlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.chronos.tragoul]
-convergence = "Saat taşırken eğilip el değiştirdiğinde, 3 veya daha az kalbin kaldıysa: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa hedeften 1 kalp emersin; yoksa 1 açlık puanı yarım kalbe dönüşür. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.chronos.agility]
-convergence = "Saat taşırken eğilip el değiştirdiğinde, son 4 saniye içinde 3 saniye veya daha uzun süren bir koşuyu bitirdiysen: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa baktığın yöne 3 blok atılırsın; yoksa 4 saniye boyunca Hız II kazanırsın. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.chronos.kinetics]
-convergence = "Saat taşırken eğilip el değiştirdiğinde, havadaysan: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa hedef havaya fırlatılır; yoksa 5 saniye içindeki sonraki zıplaman 3 blok yükseğe çıkar. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.chronos.rift.convergence]
+[adapt.mutated.signature.chronos.rift.first]
 name = "Sıçramayı Geri Al"
 description = "Bir inci, koro meyvesi ya da sıçramadan sonraki 3 ila 5 saniye içinde, bir saatle eğilip el değiştirerek ayrıldığın yere en az orada sahip olduğun canla geri dön. Girmene izin olmayan bir yere asla."
 lore1 = "Geri Dönme Süresi"
 
-[adapt.mutated.override.chronos.pickaxe]
-convergence = "Saat taşırken eğilip el değiştirdiğinde, son 4 saniye içinde bir blok kırdıysan: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa bir kaya patlaması hedefi 1 saniye boyunca sersemletir; yoksa 6 blok içindeki cevherler 5 saniye boyunca senin için parlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.chronos.excavation]
-graft = "Saat taşırken eğilip el değiştirdiğinde, 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-convergence = "Saat taşırken eğilip el değiştirdiğinde, son 4 saniye içinde yumuşak bir blok kazdıysan: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.chronos.herbalism.convergence]
+[adapt.mutated.signature.chronos.herbalism.first]
 name = "Mevsim Dönümü"
 description = "Oyun gününde bir kez, bir saatle eğilip el değiştirerek çevrendeki her ekinin bir evre büyümesini sağla. Bu büyüme kemik tozu sayılır."
 lore1 = "Tarla Yarıçapı"
 
-[adapt.mutated.signature.chronos.architect.convergence]
+[adapt.mutated.signature.chronos.architect.first]
 name = "Uzun Geri Alma"
 description = "En son tebeşir dolgunu, damganı, asa yüzünü ya da değiştirmeni geri almak için bir saatle eğilip el değiştir; Yıkım Eli'nin ulaştığından on kat daha geriye gider. Hâlâ duran her blok maliyetini geri verir. 10 dakika içinde, Zaman Lordu'nun yakındaki onarımı yapıyı yeniden ödenmiş olarak geri koyar."
 lore1 = "Geri Alma Erimi"
 
-[adapt.mutated.override.chronos.crafting]
-convergence = "Saat taşırken eğilip el değiştirdiğinde, son 10 saniye içinde bir şey ürettiysen: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa 5 saniye içindeki sonraki vuruşun hedefin zırhının %20'sini yok sayar; yoksa elindeki alet 20 saniye boyunca Verimlilik +1 kazanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.chronos.enchanting]
-convergence = "Saat taşırken eğilip el değiştirdiğinde, 20 veya daha fazla vanilya XP seviyen varsa: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa hedef parlar ve 5 saniye içinde öldürülen doğal bir yaratık bir buçuk kat XP düşürür; yoksa sonraki blok kırışında Servet bir seviye yüksek hesaplanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.chronos.brewing.convergence]
+[adapt.mutated.signature.chronos.brewing.first]
 name = "Duraklatılmış İksirler"
 description = "Yararlı iksir etkilerini duraklatmak için bir saatle eğilip el değiştir. Yeniden değiştirdiğinde ya da duraklatma bittiğinde kalan süreleriyle geri gelirler."
 lore1 = "En Uzun Duraklatma"
 
-[adapt.mutated.override.chronos.discovery]
-convergence = "Saat taşırken eğilip el değiştirdiğinde, daha önce hiç girmediğin bir chunk'taysan: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa hedefin istatistikleri açığa çıkar ve ona yapacağın sonraki vuruş %20 daha fazla hasar verir; yoksa 24 blok içindeki en yakın sandık, canavar yaratıcı veya yapı senin için işaretlenir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.chronos.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, hedef 2 saniye boyunca yavaşlar."
-
-[adapt.mutated.signature.chronos.taming.convergence]
+[adapt.mutated.signature.chronos.taming.first]
 name = "Geri Sarılan Yoldaş"
 description = "Ölmek üzere olan bir evcil hayvan bunun yerine 4 saniye geri sarılır, durduğu yere ve sahip olduğu cana döner. Her evcil hayvan en fazla 5 ila 10 dakikada bir geri sarılır."
 lore1 = "Geri Sarma"
 lore2 = "Hayvan Başına Bekleme"
 
-[adapt.mutated.override.chronos.golemancy]
-graft = "Saat taşırken eğilip el değiştirdiğinde, 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler."
-
-[adapt.mutated.signature.chronos.golemancy.convergence]
+[adapt.mutated.signature.chronos.golemancy.first]
 name = "Hız Aşırtma"
 description = "Golemlerinin yanında bir saatle eğilip el değiştirerek onları üç kat hızlı çalıştır; bedeli bir krono şişesinde saklanan 60 saniyelik zamandır."
 lore1 = "Golem Hızı"
 lore2 = "Süre"
 lore3 = "Şişe Zamanı"
 
-[adapt.mutated.override.chronos.seaborne]
-convergence = "Saat taşırken eğilip el değiştirdiğinde, ıslaksan: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.chronos.nether]
-convergence = "Saat taşırken eğilip el değiştirdiğinde, Nether'daysan veya yanıyorsan: 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. Ayrıca 6 blok içinde bir düşman varsa hedef 4 saniye boyunca yanar; yoksa kırdığın sonraki 3 blok eritilir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.pickaxe.unarmed]
-convergence = "Bir cevher kazdığında, son 4 saniye içinde çıplak elle vurduysan: 6 blok içindeki cevherler 5 saniye boyunca senin için parlar. Ayrıca 30 saniye içinde 3 saniye hareketsiz eğilmek Emilim kalpleri verir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.pickaxe.ranged]
-convergence = "Bir cevher kazdığında, son 4 saniye içinde tam gerilmiş bir atış yaptıysan: 6 blok içindeki cevherler 5 saniye boyunca senin için parlar. Ayrıca 8 blok içindeki düşen eşyalar sana uçar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.pickaxe.blocking]
-convergence = "Bir cevher kazdığında, son 4 saniye içinde kalkanınla bir darbeyi engellediysen: 6 blok içindeki cevherler 5 saniye boyunca senin için parlar. Ayrıca 10 saniye içinde aldığın sonraki darbe yarıya iner. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.pickaxe.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, bir kaya patlaması 6 blok içindeki en yakın diğer düşmanı 1 saniye boyunca sersemletir."
-
-[adapt.mutated.override.pickaxe.agility]
-convergence = "Bir cevher kazdığında, son 4 saniye içinde 3 saniye veya daha uzun süren bir koşuyu bitirdiysen: 6 blok içindeki cevherler 5 saniye boyunca senin için parlar. Ayrıca 4 saniye boyunca Hız II kazanırsın. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.pickaxe.excavation]
-graft = "Bir cevher kazdığında, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-
-[adapt.mutated.override.pickaxe.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, bir kaya patlaması hedefi 1 saniye boyunca sersemletir."
-
-[adapt.mutated.override.pickaxe.golemancy]
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 6 blok içindeki cevherler 5 saniye boyunca senin için parlar."
-
-[adapt.mutated.signature.pickaxe.excavation.convergence]
-name = "Karışık Ayna"
-description = "Yer Sarsan kazdıktan ya da Toprak Biçimci eştikten sonra 3'e 3 aynanın geri kalanı, taş ve yumuşak toprak fark etmeksizin, kısayol çubuğundaki doğru aletle kırılır; her seviye bir ayna daha derine uzanır."
-lore1 = "Ayna derinliği"
-lore2 = "Vuruş başına ek blok"
-
-[adapt.mutated.signature.pickaxe.architect.convergence]
+[adapt.mutated.signature.pickaxe.architect.first]
 name = "Tünel Ustası"
 description = "Yer Sarsan düz bir tünel açarken çevresindeki taş ikinci elindeki bloğa dönüşür; önce zemin, sonra duvarlar, sonra tavan, ve her 8 blokta envanterinden bir meşale konur."
 lore1 = "Kazı başına kaplanan blok"
 lore2 = "Meşaleler arası blok"
 
-[adapt.mutated.override.excavation.ranged]
-convergence = "5 saniye içinde 8 yumuşak blok kazdığında, son 4 saniye içinde tam gerilmiş bir atış yaptıysan: son kazdığın yerin çevresindeki 3'e 3 yumuşak blok kırılır ve düşer. Ayrıca 8 blok içindeki düşen eşyalar sana uçar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.excavation.blocking]
-convergence = "5 saniye içinde 8 yumuşak blok kazdığında, son 4 saniye içinde kalkanınla bir darbeyi engellediysen: son kazdığın yerin çevresindeki 3'e 3 yumuşak blok kırılır ve düşer. Ayrıca 10 saniye içinde aldığın sonraki darbe yarıya iner. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.excavation.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşmanın altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır."
-
-[adapt.mutated.override.excavation.agility]
-echo = "Koşarak zıpladığında, 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-convergence = "5 saniye içinde 8 yumuşak blok kazdığında, son 4 saniye içinde 3 saniye veya daha uzun süren bir koşuyu bitirdiysen: son kazdığın yerin çevresindeki 3'e 3 yumuşak blok kırılır ve düşer. Ayrıca 4 saniye boyunca Hız II kazanırsın. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.excavation.kinetics]
-echo = "4 veya daha fazla blok yükseklikten düşüp yere indiğinde, 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-convergence = "5 saniye içinde 8 yumuşak blok kazdığında, son 4 saniye içinde bir zıplama veya düşüşten sonra yere indiysen: son kazdığın yerin çevresindeki 3'e 3 yumuşak blok kırılır ve düşer. Ayrıca 5 saniye içindeki sonraki zıplaman 3 blok yükseğe çıkar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.excavation.rift]
-echo = "İnci, anlık ışınlanma veya Koro Meyvesi ile ışınlandığında, 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-
-[adapt.mutated.override.excavation.chronos]
-echo = "Saat taşırken eğilip el değiştirdiğinde, 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-
-[adapt.mutated.override.excavation.pickaxe]
-echo = "Bir cevher kazdığında, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-
-[adapt.mutated.override.excavation.herbalism]
-echo = "Olgun bir ekini hasat ettiğinde, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-
-[adapt.mutated.override.excavation.architect]
-echo = "5 saniye içinde 8 blok yerleştirdiğinde, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-
-[adapt.mutated.override.excavation.crafting]
-echo = "Bir alet, silah veya zırh parçası ürettiğinde, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-
-[adapt.mutated.override.excavation.enchanting]
-echo = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-
-[adapt.mutated.override.excavation.brewing]
-echo = "Bir iksir içtiğinde veya fırlattığında, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-
-[adapt.mutated.override.excavation.discovery]
-echo = "Yeni bir şey keşfettiğinde, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-
-[adapt.mutated.override.excavation.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır."
-
-[adapt.mutated.override.excavation.golemancy]
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-
-[adapt.mutated.override.excavation.seaborne]
-echo = "Suya daldığında veya ıslakken vurulduğunda, 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-
-[adapt.mutated.override.excavation.nether]
-echo = "Ateş hasarı aldığında, 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-
-[adapt.mutated.signature.excavation.pickaxe.convergence]
+[adapt.mutated.signature.excavation.pickaxe.first]
 name = "Karışık Ayna"
 description = "Yer Sarsan kazdıktan ya da Toprak Biçimci eştikten sonra 3'e 3 aynanın geri kalanı, taş ve yumuşak toprak fark etmeksizin, kısayol çubuğundaki doğru aletle kırılır; her seviye bir ayna daha derine uzanır."
 lore1 = "Ayna derinliği"
 lore2 = "Vuruş başına ek blok"
 
-[adapt.mutated.signature.excavation.architect.convergence]
+[adapt.mutated.signature.excavation.architect.first]
 name = "Temel Dökümü"
 description = "Tesviye Kazıkları ile sol tıklayarak tebeşir kılavuzunun çizgisini ya da çemberini kaz ve ikinci elindeki blokla temel olarak doldur; her seviye bir blok daha derin."
 lore1 = "Temel derinliği"
 lore2 = "Döküm başına blok"
 
-[adapt.mutated.override.herbalism.swords]
-graft = "Olgun bir ekini hasat ettiğinde, 3 blokluk bir yay içindeki çimenler, yapraklar ve olgun ekinler kesilip toplanır."
-convergence = "Olgun bir ekini hasat ettiğinde, son 4 saniye içinde kılıçla bir düşmana vurduysan: 4 blok içindeki ekinler ve fidanlar bir evre büyür. Ayrıca 3 blokluk bir yay içindeki çimenler, yapraklar ve olgun ekinler kesilip toplanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.herbalism.unarmed]
-barter = "{gesture}. Bedel: 1 açlık puanı. Karşılığında 4 blok içindeki ekinler ve fidanlar bir evre büyür."
-
-[adapt.mutated.override.herbalism.ranged]
-convergence = "Olgun bir ekini hasat ettiğinde, son 4 saniye içinde tam gerilmiş bir atış yaptıysan: 4 blok içindeki ekinler ve fidanlar bir evre büyür. Ayrıca 8 blok içindeki düşen eşyalar sana uçar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.herbalism.blocking]
-convergence = "Olgun bir ekini hasat ettiğinde, son 4 saniye içinde kalkanınla bir darbeyi engellediysen: 4 blok içindeki ekinler ve fidanlar bir evre büyür. Ayrıca 10 saniye içinde aldığın sonraki darbe yarıya iner. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.herbalism.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, sarmaşıklar 6 blok içindeki en yakın diğer düşmanı 2 saniye boyunca yerinde tutar."
-barter = "{gesture}. Bedel: 2 açlık puanı. Karşılığında 4 blok içindeki ekinler ve fidanlar bir evre büyür."
-
-[adapt.mutated.override.herbalism.excavation]
-graft = "Olgun bir ekini hasat ettiğinde, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-convergence = "Olgun bir ekini hasat ettiğinde, son 4 saniye içinde yumuşak bir blok kazdıysan: 4 blok içindeki ekinler ve fidanlar bir evre büyür. Ayrıca 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.herbalism.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, sarmaşıklar hedefi 2 saniye boyunca yerinde tutar."
-
-[adapt.mutated.override.herbalism.golemancy]
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 4 blok içindeki ekinler ve fidanlar bir evre büyür."
-
-[adapt.mutated.signature.herbalism.chronos.convergence]
-name = "Mevsim Dönümü"
-description = "Oyun gününde bir kez, bir saatle eğilip el değiştirerek çevrendeki her ekinin bir evre büyümesini sağla. Bu büyüme kemik tozu sayılır."
-lore1 = "Tarla Yarıçapı"
-
-[adapt.mutated.signature.herbalism.axes.convergence]
-name = "Orman Bekçisi"
-description = "Tomruk Yıkımı ile kesilen her doğal ağaç taşıdığın bir fidanla yeniden dikilir ve çevresindeki fidanlar bir evre büyür."
-lore1 = "Ağaç başına büyüyen fidan"
-lore2 = "Fidan arama yarıçapı"
-
-[adapt.mutated.signature.herbalism.taming.convergence]
+[adapt.mutated.signature.herbalism.taming.first]
 name = "Çobanın tarlası"
 description = "Kendi kendine büyümüş bir ürünü hasat etmek, Yabani Büyüme menzilindeki evcil hayvanlarını ve beslediğin hayvanları kendi ürününden birer tane ile besler: iyileşirler ve tarlayı çiğnemeden yerlerinde otlarlar, bundan asla üremezler."
 lore1 = "Hasat başına beslenen hayvan"
 lore2 = "Besleme başına iyileşme"
 lore3 = "Otlama süresi"
 
-[adapt.mutated.signature.herbalism.seaborne.convergence]
-name = "Yosun Bahçesi"
-description = "Yüzerken etrafındaki deniz yosunu, deniz turşusu ve mercan yelpazeleri Yabani Büyüme'deki ekinler gibi büyür ve yakınındaki Gelgit tapınakların tarla sayılır. Deniz yosununa ya da deniz turşusuna çapa vurmak çevredeki deniz tabanını hasat eder ve her kökü yeniden büyümeye bırakır."
-lore1 = "Büyüme yarıçapı"
-lore2 = "Saniyede denenen nokta"
-lore3 = "Hasat yarıçapı"
-
-[adapt.mutated.signature.herbalism.rift.convergence]
+[adapt.mutated.signature.herbalism.rift.first]
 name = "Yarık Hasadı"
 description = "Her Hasat Ayı süpürmesinin ürünleri seçtiğin yarık çapasının yanındaki kaplara, çapa yoksa Ender sandığına gider; tohumlar sende kalır. Seçmek için eğilip bir çapana çapayla sağ tıkla."
 lore1 = "Süpürme başına yığın"
 
-[adapt.mutated.override.architect.unarmed]
-convergence = "5 saniye içinde 8 blok yerleştirdiğinde, son 4 saniye içinde çıplak elle vurduysan: 5 saniye boyunca yerleştirmelerin 3 blok daha uzağa erişir ve tebeşir kılavuzuna oturur. Ayrıca 30 saniye içinde 3 saniye hareketsiz eğilmek Emilim kalpleri verir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.architect.ranged]
-convergence = "5 saniye içinde 8 blok yerleştirdiğinde, son 4 saniye içinde tam gerilmiş bir atış yaptıysan: 5 saniye boyunca yerleştirmelerin 3 blok daha uzağa erişir ve tebeşir kılavuzuna oturur. Ayrıca 8 blok içindeki düşen eşyalar sana uçar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.architect.blocking]
-convergence = "5 saniye içinde 8 blok yerleştirdiğinde, son 4 saniye içinde kalkanınla bir darbeyi engellediysen: 5 saniye boyunca yerleştirmelerin 3 blok daha uzağa erişir ve tebeşir kılavuzuna oturur. Ayrıca 10 saniye içinde aldığın sonraki darbe yarıya iner. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.architect.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, seninle 6 blok içindeki en yakın diğer düşman arasında 2 blok yüksekliğinde geçici bir duvar yükselir."
-
-[adapt.mutated.override.architect.excavation]
-graft = "5 saniye içinde 8 blok yerleştirdiğinde, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-
-[adapt.mutated.override.architect.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, seninle hedef arasında 2 blok yüksekliğinde geçici bir duvar yükselir."
-
-[adapt.mutated.override.architect.golemancy]
-graft = "5 saniye içinde 8 blok yerleştirdiğinde, en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 5 saniye boyunca yerleştirmelerin 3 blok daha uzağa erişir ve tebeşir kılavuzuna oturur."
-
-[adapt.mutated.signature.architect.axes.convergence]
-name = "Ahşap İskelet"
-description = "Tomruk Yıkımı ile kesilen kütükler soyulmuş düşer; 2. seviyeden itibaren kesilen kütükler tercihin onları bunun yerine her biri 4 tahta olacak şekilde biçer."
-lore1 = "Ağaç başına işlenen kütük"
-lore2 = "Kütük başına tahta"
-
-[adapt.mutated.signature.architect.pickaxe.convergence]
-name = "Tünel Ustası"
-description = "Yer Sarsan düz bir tünel açarken çevresindeki taş ikinci elindeki bloğa dönüşür; önce zemin, sonra duvarlar, sonra tavan, ve her 8 blokta envanterinden bir meşale konur."
-lore1 = "Kazı başına kaplanan blok"
-lore2 = "Meşaleler arası blok"
-
-[adapt.mutated.signature.architect.excavation.convergence]
-name = "Temel Dökümü"
-description = "Tesviye Kazıkları ile sol tıklayarak tebeşir kılavuzunun çizgisini ya da çemberini kaz ve ikinci elindeki blokla temel olarak doldur; her seviye bir blok daha derin."
-lore1 = "Temel derinliği"
-lore2 = "Döküm başına blok"
-
-[adapt.mutated.signature.architect.crafting.convergence]
+[adapt.mutated.signature.architect.crafting.first]
 name = "Anında Kesim"
 description = "Bir tebeşir dolgusu ya da şablon yapısı merdiven, basamak, duvar veya başka şekillerden yoksun kalınca, taşıdığın temel bloklardan taş kesici ya da tezgâh verimiyle yenileri kesilir."
 lore1 = "Yapı başına kesilen parça"
 lore2 = "Taşınan kaplardan temel bloklar"
 
-[adapt.mutated.signature.architect.golemancy.convergence]
-name = "İnşaatçı Golem"
-description = "Bir şablon baskısını önizle, sonra şablonla golemlerinden birine sağ tıkla: sen 32 blok içinde kaldıkça baskıyı en yakın depolama düğümünden inşa eder."
-lore1 = "Sipariş başına blok"
-lore2 = "Saniye başına blok"
-
-[adapt.mutated.signature.architect.chronos.convergence]
-name = "Uzun Geri Alma"
-description = "En son tebeşir dolgunu, damganı, asa yüzünü ya da değiştirmeni geri almak için bir saatle eğilip el değiştir; Yıkım Eli'nin ulaştığından on kat daha geriye gider. Hâlâ duran her blok maliyetini geri verir. 10 dakika içinde, Zaman Lordu'nun yakındaki onarımı yapıyı yeniden ödenmiş olarak geri koyar."
-lore1 = "Geri Alma Erimi"
-
-[adapt.mutated.override.crafting.swords]
-barter = "{gesture}. Bedel: kılıcından 5 dayanıklılık. Karşılığında giydiğin her zırh parçasının 6 dayanıklılığı onarılır."
-
-[adapt.mutated.override.crafting.axes]
-barter = "{gesture}. Bedel: baltandan 5 dayanıklılık. Karşılığında giydiğin her zırh parçasının 6 dayanıklılığı onarılır."
-
-[adapt.mutated.override.crafting.ranged]
-convergence = "Bir alet, silah veya zırh parçası ürettiğinde, son 4 saniye içinde tam gerilmiş bir atış yaptıysan: elindeki alet 20 saniye boyunca Verimlilik +1 kazanır. Ayrıca 8 blok içindeki düşen eşyalar sana uçar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.crafting.blocking]
-convergence = "Bir alet, silah veya zırh parçası ürettiğinde, son 4 saniye içinde kalkanınla bir darbeyi engellediysen: elindeki alet 20 saniye boyunca Verimlilik +1 kazanır. Ayrıca 10 saniye içinde aldığın sonraki darbe yarıya iner. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.crafting.agility]
-convergence = "Bir alet, silah veya zırh parçası ürettiğinde, son 4 saniye içinde 3 saniye veya daha uzun süren bir koşuyu bitirdiysen: elindeki alet 20 saniye boyunca Verimlilik +1 kazanır. Ayrıca 4 saniye boyunca Hız II kazanırsın. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.crafting.kinetics]
-convergence = "Bir alet, silah veya zırh parçası ürettiğinde, son 4 saniye içinde bir zıplama veya düşüşten sonra yere indiysen: elindeki alet 20 saniye boyunca Verimlilik +1 kazanır. Ayrıca 5 saniye içindeki sonraki zıplaman 3 blok yükseğe çıkar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.crafting.pickaxe]
-barter = "{gesture}. Bedel: kazmandan 5 dayanıklılık. Karşılığında giydiğin her zırh parçasının 6 dayanıklılığı onarılır."
-
-[adapt.mutated.override.crafting.excavation]
-graft = "Bir alet, silah veya zırh parçası ürettiğinde, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-convergence = "Bir alet, silah veya zırh parçası ürettiğinde, son 4 saniye içinde yumuşak bir blok kazdıysan: elindeki alet 20 saniye boyunca Verimlilik +1 kazanır. Ayrıca 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.crafting.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, 5 saniye içindeki sonraki vuruşun hedefin zırhının %20'sini yok sayar."
-
-[adapt.mutated.override.crafting.golemancy]
-graft = "Bir alet, silah veya zırh parçası ürettiğinde, en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, elindeki alet 20 saniye boyunca Verimlilik +1 kazanır."
-convergence = "Bir alet, silah veya zırh parçası ürettiğinde, golemlerinden biri 16 blok içinde çalışıyorsa: elindeki alet 20 saniye boyunca Verimlilik +1 kazanır. Ayrıca en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.crafting.architect.convergence]
+[adapt.mutated.signature.crafting.architect.first]
 name = "Prefabrik Sandık"
 description = "Bir Duvarcı Şablonu ve bir sandık, kopyanın ihtiyaç duyduğu her bloğu tutan bir kasaya dönüşür. Yapıyı görmek için bir yere sağ tıkla, döndürmek için sol tıkla, orada açmak için yeniden sağ tıkla."
 lore1 = "Kasa başına blok"
 lore2 = "Tik başına açılan blok"
 
-[adapt.mutated.signature.crafting.enchanting.convergence]
+[adapt.mutated.signature.enchanting.crafting.first]
 name = "Rünlü Yeniden Dövme"
 description = "Ana elinde rünlü kitap, ikinci elinde başyapıt teçhizatı varken sağ tıklayarak başyapıt bonusunu kitaba bas; dolu kitapla ve bonusu olmayan teçhizatla sağ tıklayarak onu oraya koy. Eşya başına bir bonus."
 lore1 = "Korunan bonus"
 lore2 = "Keskinlik seviyesi"
 
-[adapt.mutated.override.enchanting.swords]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, son 4 saniye içinde kılıçla bir düşmana vurduysan: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 3 blokluk bir yay içindeki çimenler, yapraklar ve ekinler kesilip toplanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.axes]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, son 4 saniye içinde odun kestiysen veya baltayla vurduysan: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca devirdiğin sonraki ağaç soyulmuş kütük veya kalas düşürür ve yerine kendiliğinden fidan dikilir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.unarmed]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, ellerin boşsa ve savaştaysan: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 30 saniye içinde 3 saniye hareketsiz eğilmek Emilim kalpleri verir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.ranged]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, yayını sonuna kadar germişsen: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 8 blok içindeki düşen eşyalar sana uçar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.blocking]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, kalkanını kaldırmışsan: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 10 saniye içinde aldığın sonraki darbe yarıya iner. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.stealth]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, eğiliyorsan ve hiçbir yaratık seni hedef almıyorsa: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 5 saniye boyunca adımların ve blok seslerin duyulmaz ve yaratıklar seni yok sayar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman parlar ve 5 saniye içinde öldürülen doğal bir yaratık bir buçuk kat XP düşürür."
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, canın yarının altındaysa: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 16 blok içindeki hayvanlar ve yaratıklar 5 saniye boyunca senin için parlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.tragoul]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, 3 veya daha az kalbin kaldıysa: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 1 açlık puanı yarım kalbe dönüşür. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.agility]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, 3 saniyedir durmadan koşuyorsan: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 4 saniye boyunca Hız II kazanırsın. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.kinetics]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, havadaysan: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 5 saniye içindeki sonraki zıplaman 3 blok yükseğe çıkar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.rift]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, son 5 saniye içinde ışınlandıysan: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 6 blok içindeki düşen eşyalar Ender Sandığına gider. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.chronos]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, diğer elinde bir saat varsa: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.pickaxe]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, son 4 saniye içinde bir blok kırdıysan: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 6 blok içindeki cevherler 5 saniye boyunca senin için parlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.excavation]
-graft = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, son 4 saniye içinde yumuşak bir blok kazdıysan: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.herbalism]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, ekinlerin, çimenlerin veya çiçeklerin içinde duruyorsan: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 4 blok içindeki ekinler ve fidanlar bir evre büyür. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.architect]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, son 4 saniye içinde bir blok yerleştirdiysen: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 5 saniye boyunca yerleştirmelerin 3 blok daha uzağa erişir ve tebeşir kılavuzuna oturur. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.enchanting.crafting.convergence]
-name = "Rünlü Yeniden Dövme"
-description = "Ana elinde rünlü kitap, ikinci elinde başyapıt teçhizatı varken sağ tıklayarak başyapıt bonusunu kitaba bas; dolu kitapla ve bonusu olmayan teçhizatla sağ tıklayarak onu oraya koy. Eşya başına bir bonus."
-lore1 = "Korunan bonus"
-lore2 = "Keskinlik seviyesi"
-
-[adapt.mutated.override.enchanting.brewing]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, içtiğin bir iksirin etkisi sürüyorsa: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak yarı süreyle sana uygulanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.enchanting.discovery.convergence]
-name = "Bilgi Bekçisi"
-description = "Bir yapı sandığını ilk kez açtığında ganimeti belirlenirse, o ganimetten bir büyülü kitabın büyüleri birer seviye artar, asla vanilla üst sınırını geçmez."
-lore1 = "Artan büyü sayısı"
-
-[adapt.mutated.override.enchanting.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, hedef parlar ve 5 saniye içinde öldürülen doğal bir yaratık bir buçuk kat XP düşürür."
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, evcil hayvanlarından biri savaşıyorsa: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 8 blok içindeki evcil hayvanlar 1 kalp iyileşir ve 5 saniye boyunca sana ayak uydurur. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.golemancy]
-graft = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, sonraki blok kırışında Servet bir seviye yüksek hesaplanır."
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, golemlerinden biri 16 blok içinde çalışıyorsa: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.seaborne]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, ıslaksan: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.enchanting.nether]
-convergence = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, Nether'daysan veya yanıyorsan: sonraki blok kırışında Servet bir seviye yüksek hesaplanır. Ayrıca kırdığın sonraki 3 blok eritilir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.brewing.unarmed]
-convergence = "Bir iksir içtiğinde veya fırlattığında, son 4 saniye içinde çıplak elle vurduysan: Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak yarı süreyle sana uygulanır. Ayrıca 30 saniye içinde 3 saniye hareketsiz eğilmek Emilim kalpleri verir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.brewing.ranged]
-convergence = "Bir iksir içtiğinde veya fırlattığında, son 4 saniye içinde tam gerilmiş bir atış yaptıysan: Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak yarı süreyle sana uygulanır. Ayrıca 8 blok içindeki düşen eşyalar sana uçar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.brewing.blocking]
-echo = "Kalkanınla bir darbeyi engellediğinde, hızlı erişim çubuğundaki ilk iksir, çeyrek şişe harcanarak hedefe sıçrar."
-convergence = "Bir iksir içtiğinde veya fırlattığında, son 4 saniye içinde kalkanınla bir darbeyi engellediysen: Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak yarı süreyle sana uygulanır. Ayrıca 10 saniye içinde aldığın sonraki darbe yarıya iner. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.brewing.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak 6 blok içindeki en yakın diğer düşmana sıçrar."
-
-[adapt.mutated.signature.brewing.chronos.convergence]
-name = "Duraklatılmış İksirler"
-description = "Yararlı iksir etkilerini duraklatmak için bir saatle eğilip el değiştir. Yeniden değiştirdiğinde ya da duraklatma bittiğinde kalan süreleriyle geri gelirler."
-lore1 = "En Uzun Duraklatma"
-
-[adapt.mutated.override.brewing.excavation]
-graft = "Bir iksir içtiğinde veya fırlattığında, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-convergence = "Bir iksir içtiğinde veya fırlattığında, son 4 saniye içinde yumuşak bir blok kazdıysan: Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak yarı süreyle sana uygulanır. Ayrıca 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.brewing.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak hedefe sıçrar."
-
-[adapt.mutated.override.brewing.golemancy]
-graft = "Bir iksir içtiğinde veya fırlattığında, en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak yarı süreyle sana uygulanır."
-convergence = "Bir iksir içtiğinde veya fırlattığında, golemlerinden biri 16 blok içinde çalışıyorsa: Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak yarı süreyle sana uygulanır. Ayrıca en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.brewing.nether.convergence]
+[adapt.mutated.signature.brewing.nether.first]
 name = "Ruh Ateşi İmbiği"
 description = "Ruh ateşi ya da lav üstündeki simya standların Güç, Ateş Direnci, Hız ve Yenilenme iksirlerini bir seviye yüksek, en fazla III, sürenin üçte ikisi kadar demler."
 lore1 = "Demleme başına güçlenen iksir"
 lore2 = "Korunan süre"
 
-[adapt.mutated.override.discovery.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşmanın istatistikleri açığa çıkar ve ona yapacağın sonraki vuruş %20 daha fazla hasar verir."
-
-[adapt.mutated.override.discovery.excavation]
-graft = "Yeni bir şey keşfettiğinde, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-convergence = "Yeni bir şey keşfettiğinde, son 4 saniye içinde yumuşak bir blok kazdıysan: 24 blok içindeki en yakın sandık, canavar yaratıcı veya yapı senin için işaretlenir. Ayrıca 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.discovery.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, hedefin istatistikleri açığa çıkar ve ona yapacağın sonraki vuruş %20 daha fazla hasar verir."
-
-[adapt.mutated.override.discovery.golemancy]
-graft = "Yeni bir şey keşfettiğinde, en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 24 blok içindeki en yakın sandık, canavar yaratıcı veya yapı senin için işaretlenir."
-convergence = "Yeni bir şey keşfettiğinde, golemlerinden biri 16 blok içinde çalışıyorsa: 24 blok içindeki en yakın sandık, canavar yaratıcı veya yapı senin için işaretlenir. Ayrıca en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.discovery.enchanting.convergence]
+[adapt.mutated.signature.discovery.enchanting.first]
 name = "Bilgi Bekçisi"
 description = "Bir yapı sandığını ilk kez açtığında ganimeti belirlenirse, o ganimetten bir büyülü kitabın büyüleri birer seviye artar, asla vanilla üst sınırını geçmez."
 lore1 = "Artan büyü sayısı"
 
-[adapt.mutated.signature.discovery.rift.convergence]
-name = "Yol Taşları"
-description = "Atlasındaki bir yapıyı yol taşına çevir: blok olmadan bir yarık çapası; çapa sınırına sayılır ve çapa menüsünden diğerleri gibi Ender İncisi ve odaklanma karşılığında oraya yolculuk edersin."
-lore1 = "Yol taşları"
-
-[adapt.mutated.override.taming.swords]
-graft = "Evcil hayvanın bir vuruş yaptığında, hedef 4 saniye boyunca kanar."
-convergence = "Evcil hayvanın bir vuruş yaptığında, son 4 saniye içinde kılıçla bir düşmana vurduysan: en yakın evcil hayvanın hedefe atılır. Ayrıca hedef 4 saniye boyunca kanar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.axes]
-graft = "Evcil hayvanın bir vuruş yaptığında, hedefin zırhı 6 saniye boyunca %15 azalır."
-convergence = "Evcil hayvanın bir vuruş yaptığında, son 4 saniye içinde odun kestiysen veya baltayla vurduysan: en yakın evcil hayvanın hedefe atılır. Ayrıca hedefin zırhı 6 saniye boyunca %15 azalır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.unarmed]
-graft = "Evcil hayvanın bir vuruş yaptığında, hedef geri savrulur ve 3 saniye boyunca zayıflar."
-convergence = "Evcil hayvanın bir vuruş yaptığında, ellerin boşsa ve savaştaysan: en yakın evcil hayvanın hedefe atılır. Ayrıca hedef geri savrulur ve 3 saniye boyunca zayıflar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.ranged]
-graft = "Evcil hayvanın bir vuruş yaptığında, hedefe bir Spektral Ok fırlatılır."
-convergence = "Evcil hayvanın bir vuruş yaptığında, yayını sonuna kadar germişsen: en yakın evcil hayvanın hedefe atılır. Ayrıca hedefe bir Spektral Ok fırlatılır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.blocking]
-graft = "Evcil hayvanın bir vuruş yaptığında, hedef sendeler ve 2 saniye boyunca engelleme yapamaz."
-
-[adapt.mutated.override.taming.stealth]
-graft = "Evcil hayvanın bir vuruş yaptığında, 8 blok içindeki yaratıklar 3 saniye boyunca seni gözden kaybeder."
-convergence = "Evcil hayvanın bir vuruş yaptığında, eğiliyorsan ve hiçbir yaratık seni hedef almıyorsa: en yakın evcil hayvanın hedefe atılır. Ayrıca 8 blok içindeki yaratıklar 3 saniye boyunca seni gözden kaybeder. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.hunter]
-graft = "Evcil hayvanın bir vuruş yaptığında, hedef işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır."
-echo = "Doğal bir yaratığı öldürdüğünde, en yakın evcil hayvanın 6 blok içindeki en yakın diğer düşmana atılır."
-
-[adapt.mutated.override.taming.tragoul]
-graft = "Evcil hayvanın bir vuruş yaptığında, hedeften 1 kalp emersin."
-convergence = "Evcil hayvanın bir vuruş yaptığında, 3 veya daha az kalbin kaldıysa: en yakın evcil hayvanın hedefe atılır. Ayrıca hedeften 1 kalp emersin. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.agility]
-graft = "Evcil hayvanın bir vuruş yaptığında, baktığın yöne 3 blok atılırsın."
-convergence = "Evcil hayvanın bir vuruş yaptığında, 3 saniyedir durmadan koşuyorsan: en yakın evcil hayvanın hedefe atılır. Ayrıca baktığın yöne 3 blok atılırsın. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.kinetics]
-graft = "Evcil hayvanın bir vuruş yaptığında, hedef havaya fırlatılır."
-convergence = "Evcil hayvanın bir vuruş yaptığında, havadaysan: en yakın evcil hayvanın hedefe atılır. Ayrıca hedef havaya fırlatılır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.rift]
-graft = "Evcil hayvanın bir vuruş yaptığında, hedef senden 4 blok uzağa ışınlanır."
-convergence = "Evcil hayvanın bir vuruş yaptığında, son 5 saniye içinde ışınlandıysan: en yakın evcil hayvanın hedefe atılır. Ayrıca hedef senden 4 blok uzağa ışınlanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.chronos]
-graft = "Evcil hayvanın bir vuruş yaptığında, hedef 2 saniye boyunca yavaşlar."
-
-[adapt.mutated.signature.taming.chronos.convergence]
-name = "Geri Sarılan Yoldaş"
-description = "Ölmek üzere olan bir evcil hayvan bunun yerine 4 saniye geri sarılır, durduğu yere ve sahip olduğu cana döner. Her evcil hayvan en fazla 5 ila 10 dakikada bir geri sarılır."
-lore1 = "Geri Sarma"
-lore2 = "Hayvan Başına Bekleme"
-
-[adapt.mutated.override.taming.pickaxe]
-graft = "Evcil hayvanın bir vuruş yaptığında, bir kaya patlaması hedefi 1 saniye boyunca sersemletir."
-convergence = "Evcil hayvanın bir vuruş yaptığında, son 4 saniye içinde bir blok kırdıysan: en yakın evcil hayvanın hedefe atılır. Ayrıca bir kaya patlaması hedefi 1 saniye boyunca sersemletir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.excavation]
-graft = "Evcil hayvanın bir vuruş yaptığında, hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır."
-convergence = "Evcil hayvanın bir vuruş yaptığında, son 4 saniye içinde yumuşak bir blok kazdıysan: en yakın evcil hayvanın hedefe atılır. Ayrıca hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.herbalism]
-graft = "Evcil hayvanın bir vuruş yaptığında, sarmaşıklar hedefi 2 saniye boyunca yerinde tutar."
-
-[adapt.mutated.override.taming.architect]
-graft = "Evcil hayvanın bir vuruş yaptığında, seninle hedef arasında 2 blok yüksekliğinde geçici bir duvar yükselir."
-convergence = "Evcil hayvanın bir vuruş yaptığında, son 4 saniye içinde bir blok yerleştirdiysen: en yakın evcil hayvanın hedefe atılır. Ayrıca seninle hedef arasında 2 blok yüksekliğinde geçici bir duvar yükselir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.crafting]
-graft = "Evcil hayvanın bir vuruş yaptığında, 5 saniye içindeki sonraki vuruşun hedefin zırhının %20'sini yok sayar."
-convergence = "Evcil hayvanın bir vuruş yaptığında, son 10 saniye içinde bir şey ürettiysen: en yakın evcil hayvanın hedefe atılır. Ayrıca 5 saniye içindeki sonraki vuruşun hedefin zırhının %20'sini yok sayar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.enchanting]
-graft = "Evcil hayvanın bir vuruş yaptığında, hedef parlar ve 5 saniye içinde öldürülen doğal bir yaratık bir buçuk kat XP düşürür."
-convergence = "Evcil hayvanın bir vuruş yaptığında, 20 veya daha fazla vanilya XP seviyen varsa: en yakın evcil hayvanın hedefe atılır. Ayrıca hedef parlar ve 5 saniye içinde öldürülen doğal bir yaratık bir buçuk kat XP düşürür. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.brewing]
-graft = "Evcil hayvanın bir vuruş yaptığında, Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak hedefe sıçrar."
-convergence = "Evcil hayvanın bir vuruş yaptığında, içtiğin bir iksirin etkisi sürüyorsa: en yakın evcil hayvanın hedefe atılır. Ayrıca Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak hedefe sıçrar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.discovery]
-graft = "Evcil hayvanın bir vuruş yaptığında, hedefin istatistikleri açığa çıkar ve ona yapacağın sonraki vuruş %20 daha fazla hasar verir."
-convergence = "Evcil hayvanın bir vuruş yaptığında, daha önce hiç girmediğin bir chunk'taysan: en yakın evcil hayvanın hedefe atılır. Ayrıca hedefin istatistikleri açığa çıkar ve ona yapacağın sonraki vuruş %20 daha fazla hasar verir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.golemancy]
-graft = "Evcil hayvanın bir vuruş yaptığında, en yakın golemin hedefe saldırır."
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 8 blok içindeki evcil hayvanlar 1 kalp iyileşir ve 5 saniye boyunca sana ayak uydurur."
-
-[adapt.mutated.override.taming.seaborne]
-graft = "Evcil hayvanın bir vuruş yaptığında, bir su patlaması hedefi geri iter ve ateşi söndürür."
-convergence = "Evcil hayvanın bir vuruş yaptığında, ıslaksan: en yakın evcil hayvanın hedefe atılır. Ayrıca bir su patlaması hedefi geri iter ve ateşi söndürür. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.taming.nether]
-graft = "Evcil hayvanın bir vuruş yaptığında, hedef 4 saniye boyunca yanar."
-convergence = "Evcil hayvanın bir vuruş yaptığında, Nether'daysan veya yanıyorsan: en yakın evcil hayvanın hedefe atılır. Ayrıca hedef 4 saniye boyunca yanar. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.taming.blocking.convergence]
-name = "Kalkancının sürüsü"
-description = "Kaldırdığın kalkanın ya da diktiğin kalkan duvarının arkasındaki kendi evcil hayvanların mermi hasarı almaz ve yavaşça iyileşir."
-lore1 = "Siper derinliği"
-lore2 = "Saniye başına evcil hayvan iyileşmesi"
-
-[adapt.mutated.signature.taming.golemancy.convergence]
+[adapt.mutated.signature.taming.golemancy.first]
 name = "Demir sürü"
 description = "Golemlerin evcil hayvan sayılır: Alfa'nın güçlendirmeleri aurası içinde onlara ulaşır, Kan Bağı ile vuruşlarını paylaşırlar ve Canavar ustasının düdüğü onları bir hedefe gönderir ya da geri çağırır."
 lore1 = "Golem hasarı ve canı"
 lore2 = "Golemlerle paylaşılan vuruşlar"
 lore3 = "Düdük menzili"
 
-[adapt.mutated.signature.taming.herbalism.convergence]
-name = "Çobanın tarlası"
-description = "Kendi kendine büyümüş bir ürünü hasat etmek, Yabani Büyüme menzilindeki evcil hayvanlarını ve beslediğin hayvanları kendi ürününden birer tane ile besler: iyileşirler ve tarlayı çiğnemeden yerlerinde otlarlar, bundan asla üremezler."
-lore1 = "Hasat başına beslenen hayvan"
-lore2 = "Besleme başına iyileşme"
-lore3 = "Otlama süresi"
-
-[adapt.mutated.signature.taming.hunter.convergence]
-name = "Sürü avı"
-description = "Evcil hayvanların kan izini ya da İzci Pusulası'nın türünü kendiliğinden takip eder, senden asla 32 bloktan fazla uzaklaşmaz ve o avdaki ısırıkları Zirve Avcı yığınını büyütür ve ondan yararlanır."
-lore1 = "Av menzili"
-lore2 = "Av başına evcil hayvan"
-lore3 = "Yığın başına evcil hayvan hasarı"
-
-[adapt.mutated.override.golemancy.swords]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 3 blokluk bir yay içindeki çimenler, yapraklar ve ekinler kesilip toplanır."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, son 4 saniye içinde kılıçla bir düşmana vurduysan: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca 3 blokluk bir yay içindeki çimenler, yapraklar ve ekinler kesilip toplanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.axes]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, devirdiğin sonraki ağaç soyulmuş kütük veya kalas düşürür ve yerine kendiliğinden fidan dikilir."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, son 4 saniye içinde odun kestiysen veya baltayla vurduysan: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca devirdiğin sonraki ağaç soyulmuş kütük veya kalas düşürür ve yerine kendiliğinden fidan dikilir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.unarmed]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 30 saniye içinde 3 saniye hareketsiz eğilmek Emilim kalpleri verir."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, ellerin boşsa ve savaştaysan: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca 30 saniye içinde 3 saniye hareketsiz eğilmek Emilim kalpleri verir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.ranged]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 8 blok içindeki düşen eşyalar sana uçar."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, yayını sonuna kadar germişsen: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca 8 blok içindeki düşen eşyalar sana uçar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.blocking]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 10 saniye içinde aldığın sonraki darbe yarıya iner."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, kalkanını kaldırmışsan: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca 10 saniye içinde aldığın sonraki darbe yarıya iner. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.stealth]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 5 saniye boyunca adımların ve blok seslerin duyulmaz ve yaratıklar seni yok sayar."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, eğiliyorsan ve hiçbir yaratık seni hedef almıyorsa: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca 5 saniye boyunca adımların ve blok seslerin duyulmaz ve yaratıklar seni yok sayar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.hunter]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 16 blok içindeki hayvanlar ve yaratıklar 5 saniye boyunca senin için parlar."
-echo = "Doğal bir yaratığı öldürdüğünde, en yakın golemin 6 blok içindeki en yakın diğer düşmana saldırır."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, canın yarının altındaysa: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca 16 blok içindeki hayvanlar ve yaratıklar 5 saniye boyunca senin için parlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.tragoul]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 1 açlık puanı yarım kalbe dönüşür."
-
-[adapt.mutated.override.golemancy.agility]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 4 saniye boyunca Hız II kazanırsın."
-echo = "Koşarak zıpladığında, 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, 3 saniyedir durmadan koşuyorsan: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca 4 saniye boyunca Hız II kazanırsın. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.kinetics]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 5 saniye içindeki sonraki zıplaman 3 blok yükseğe çıkar."
-echo = "4 veya daha fazla blok yükseklikten düşüp yere indiğinde, 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, havadaysan: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca 5 saniye içindeki sonraki zıplaman 3 blok yükseğe çıkar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.rift]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 6 blok içindeki düşen eşyalar Ender Sandığına gider."
-echo = "İnci, anlık ışınlanma veya Koro Meyvesi ile ışınlandığında, 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, son 5 saniye içinde ışınlandıysan: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca 6 blok içindeki düşen eşyalar Ender Sandığına gider. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.chronos]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler."
-echo = "Saat taşırken eğilip el değiştirdiğinde, 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-
-[adapt.mutated.signature.golemancy.chronos.convergence]
-name = "Hız Aşırtma"
-description = "Golemlerinin yanında bir saatle eğilip el değiştirerek onları üç kat hızlı çalıştır; bedeli bir krono şişesinde saklanan 60 saniyelik zamandır."
-lore1 = "Golem Hızı"
-lore2 = "Süre"
-lore3 = "Şişe Zamanı"
-
-[adapt.mutated.override.golemancy.pickaxe]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 6 blok içindeki cevherler 5 saniye boyunca senin için parlar."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, son 4 saniye içinde bir blok kırdıysan: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca 6 blok içindeki cevherler 5 saniye boyunca senin için parlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.excavation]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, son 4 saniye içinde yumuşak bir blok kazdıysan: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.herbalism]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 4 blok içindeki ekinler ve fidanlar bir evre büyür."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, ekinlerin, çimenlerin veya çiçeklerin içinde duruyorsan: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca 4 blok içindeki ekinler ve fidanlar bir evre büyür. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.architect]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 5 saniye boyunca yerleştirmelerin 3 blok daha uzağa erişir ve tebeşir kılavuzuna oturur."
-echo = "5 saniye içinde 8 blok yerleştirdiğinde, en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-
-[adapt.mutated.override.golemancy.crafting]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, elindeki alet 20 saniye boyunca Verimlilik +1 kazanır."
-echo = "Bir alet, silah veya zırh parçası ürettiğinde, en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, son 10 saniye içinde bir şey ürettiysen: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca elindeki alet 20 saniye boyunca Verimlilik +1 kazanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.enchanting]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, sonraki blok kırışında Servet bir seviye yüksek hesaplanır."
-echo = "Bir eşyayı efsunladığında veya tek seferde 10 vanilya XP topladığında, en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, 20 veya daha fazla vanilya XP seviyen varsa: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca sonraki blok kırışında Servet bir seviye yüksek hesaplanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.brewing]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak yarı süreyle sana uygulanır."
-echo = "Bir iksir içtiğinde veya fırlattığında, en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, içtiğin bir iksirin etkisi sürüyorsa: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak yarı süreyle sana uygulanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.discovery]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 24 blok içindeki en yakın sandık, canavar yaratıcı veya yapı senin için işaretlenir."
-echo = "Yeni bir şey keşfettiğinde, en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, daha önce hiç girmediğin bir chunk'taysan: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca 24 blok içindeki en yakın sandık, canavar yaratıcı veya yapı senin için işaretlenir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.taming]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 8 blok içindeki evcil hayvanlar 1 kalp iyileşir ve 5 saniye boyunca sana ayak uydurur."
-echo = "Evcil hayvanın bir vuruş yaptığında, en yakın golemin hedefe saldırır."
-
-[adapt.mutated.override.golemancy.seaborne]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır."
-echo = "Suya daldığında veya ıslakken vurulduğunda, 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, ıslaksan: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.golemancy.nether]
-graft = "Sahip olduğun bir golem bir görevi bitirdiğinde, kırdığın sonraki 3 blok eritilir."
-echo = "Ateş hasarı aldığında, 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-convergence = "Sahip olduğun bir golem bir görevi bitirdiğinde, Nether'daysan veya yanıyorsan: en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. Ayrıca kırdığın sonraki 3 blok eritilir. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.golemancy.architect.convergence]
+[adapt.mutated.signature.golemancy.architect.first]
 name = "İnşaatçı Golem"
 description = "Bir şablon baskısını önizle, sonra şablonla golemlerinden birine sağ tıkla: sen 32 blok içinde kaldıkça baskıyı en yakın depolama düğümünden inşa eder."
 lore1 = "Sipariş başına blok"
 lore2 = "Saniye başına blok"
 
-[adapt.mutated.signature.golemancy.taming.convergence]
+[adapt.mutated.signature.golemancy.taming.first]
 name = "Köpek kulübesi çekirdeği"
 description = "Çoban golemlerin bakıcıya dönüşür: her turda evlerinin etrafındaki evcil hayvanlarını ve beslediğin ya da çiftleştirdiğin hayvanları iyileştirir, kaçakları geri getirirler."
 lore1 = "Bakıcı menzili"
@@ -35320,123 +34157,26 @@ lore2 = "Tur başına iyileşme"
 lore3 = "Tur başına hayvan"
 lore4 = "Tur süresi"
 
-[adapt.mutated.signature.golemancy.tragoul.convergence]
+[adapt.mutated.signature.golemancy.tragoul.first]
 name = "Kemik lejyonu"
 description = "İskelet hizmetkârlarından birine bir golem çekirdeği ver, kemik golemi olarak çalışsın. Ömrü yalnızca boştayken azalır; sonra ufalanır ve çekirdeği düşürür. Lejyonerler hizmetkâr sınırına sayılmaya devam eder."
 lore1 = "Lejyonerler"
 lore2 = "Boştaki ömür"
 
-[adapt.mutated.override.seaborne.swords]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, son 4 saniye içinde kılıçla bir düşmana vurduysan: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa hedef 4 saniye boyunca kanar; yoksa 3 blokluk bir yay içindeki çimenler, yapraklar ve ekinler kesilip toplanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.axes]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, son 4 saniye içinde odun kestiysen veya baltayla vurduysan: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa hedefin zırhı 6 saniye boyunca %15 azalır; yoksa devirdiğin sonraki ağaç soyulmuş kütük veya kalas düşürür ve yerine kendiliğinden fidan dikilir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.unarmed]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, ellerin boşsa ve savaştaysan: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa hedef geri savrulur ve 3 saniye boyunca zayıflar; yoksa 30 saniye içinde 3 saniye hareketsiz eğilmek Emilim kalpleri verir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.ranged]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, yayını sonuna kadar germişsen: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa hedefe bir Spektral Ok fırlatılır; yoksa 8 blok içindeki düşen eşyalar sana uçar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.blocking]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, kalkanını kaldırmışsan: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa hedef sendeler ve 2 saniye boyunca engelleme yapamaz; yoksa 10 saniye içinde aldığın sonraki darbe yarıya iner. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.stealth]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, eğiliyorsan ve hiçbir yaratık seni hedef almıyorsa: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa 8 blok içindeki yaratıklar 3 saniye boyunca seni gözden kaybeder; yoksa 5 saniye boyunca adımların ve blok seslerin duyulmaz ve yaratıklar seni yok sayar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, bir su patlaması 6 blok içindeki en yakın diğer düşmanı geri iter ve ateşi söndürür."
-convergence = "Suya daldığında veya ıslakken vurulduğunda, canın yarının altındaysa: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa hedef işaretlenir ve 6 saniye boyunca senden %15 daha fazla hasar alır; yoksa 16 blok içindeki hayvanlar ve yaratıklar 5 saniye boyunca senin için parlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.tragoul]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, 3 veya daha az kalbin kaldıysa: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa hedeften 1 kalp emersin; yoksa 1 açlık puanı yarım kalbe dönüşür. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.agility]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, 3 saniyedir durmadan koşuyorsan: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa baktığın yöne 3 blok atılırsın; yoksa 4 saniye boyunca Hız II kazanırsın. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.kinetics]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, havadaysan: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa hedef havaya fırlatılır; yoksa 5 saniye içindeki sonraki zıplaman 3 blok yükseğe çıkar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.rift]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, son 5 saniye içinde ışınlandıysan: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa hedef senden 4 blok uzağa ışınlanır; yoksa 6 blok içindeki düşen eşyalar Ender Sandığına gider. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.chronos]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, diğer elinde bir saat varsa: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa hedef 2 saniye boyunca yavaşlar; yoksa 4 blok içindeki ekinler, fırınlar ve simya standları 10 saniye ilerler. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.pickaxe]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, son 4 saniye içinde bir blok kırdıysan: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa bir kaya patlaması hedefi 1 saniye boyunca sersemletir; yoksa 6 blok içindeki cevherler 5 saniye boyunca senin için parlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.excavation]
-graft = "Suya daldığında veya ıslakken vurulduğunda, 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-convergence = "Suya daldığında veya ıslakken vurulduğunda, son 4 saniye içinde yumuşak bir blok kazdıysan: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.seaborne.herbalism.convergence]
+[adapt.mutated.signature.seaborne.herbalism.first]
 name = "Yosun Bahçesi"
 description = "Yüzerken etrafındaki deniz yosunu, deniz turşusu ve mercan yelpazeleri Yabani Büyüme'deki ekinler gibi büyür ve yakınındaki Gelgit tapınakların tarla sayılır. Deniz yosununa ya da deniz turşusuna çapa vurmak çevredeki deniz tabanını hasat eder ve her kökü yeniden büyümeye bırakır."
 lore1 = "Büyüme yarıçapı"
 lore2 = "Saniyede denenen nokta"
 lore3 = "Hasat yarıçapı"
 
-[adapt.mutated.override.seaborne.architect]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, son 4 saniye içinde bir blok yerleştirdiysen: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa seninle hedef arasında 2 blok yüksekliğinde geçici bir duvar yükselir; yoksa 5 saniye boyunca yerleştirmelerin 3 blok daha uzağa erişir ve tebeşir kılavuzuna oturur. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.crafting]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, son 10 saniye içinde bir şey ürettiysen: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa 5 saniye içindeki sonraki vuruşun hedefin zırhının %20'sini yok sayar; yoksa elindeki alet 20 saniye boyunca Verimlilik +1 kazanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.enchanting]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, 20 veya daha fazla vanilya XP seviyen varsa: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa hedef parlar ve 5 saniye içinde öldürülen doğal bir yaratık bir buçuk kat XP düşürür; yoksa sonraki blok kırışında Servet bir seviye yüksek hesaplanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.brewing]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, içtiğin bir iksirin etkisi sürüyorsa: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak hedefe sıçrar; yoksa Simyacının fişekliğindeki veya diğer elindeki iksir, çeyrek şişe harcanarak yarı süreyle sana uygulanır. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.discovery]
-convergence = "Suya daldığında veya ıslakken vurulduğunda, daha önce hiç girmediğin bir chunk'taysan: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa hedefin istatistikleri açığa çıkar ve ona yapacağın sonraki vuruş %20 daha fazla hasar verir; yoksa 24 blok içindeki en yakın sandık, canavar yaratıcı veya yapı senin için işaretlenir. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, bir su patlaması hedefi geri iter ve ateşi söndürür."
-convergence = "Suya daldığında veya ıslakken vurulduğunda, evcil hayvanlarından biri savaşıyorsa: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa en yakın evcil hayvanın hedefe atılır; yoksa 8 blok içindeki evcil hayvanlar 1 kalp iyileşir ve 5 saniye boyunca sana ayak uydurur. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.seaborne.golemancy]
-graft = "Suya daldığında veya ıslakken vurulduğunda, 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır."
-convergence = "Suya daldığında veya ıslakken vurulduğunda, golemlerinden biri 16 blok içinde çalışıyorsa: 6 blok içinde bir düşman varsa bir su patlaması hedefi geri iter ve ateşi söndürür; yoksa 4 blok içindeki ateş söner ve 4 blok içindeki tarlalar sulanır. Ayrıca 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.seaborne.nether.convergence]
-name = "Buhar Yürüyüşçüsü"
-description = "Islakken lavın üstüne bas, ayaklarının altında bir anlığına soğuyup sonra yeniden erisin. Su kovaları senin için Nether'da çalışır; su akmaz ve 30 saniye sonra buharlaşır."
-lore1 = "Buhar yürüyüşü"
-lore2 = "Yol genişliği"
-lore3 = "Aynı anda su birikintisi"
-
-[adapt.mutated.override.nether.hunter]
-echo = "Doğal bir yaratığı öldürdüğünde, 6 blok içindeki en yakın diğer düşman 4 saniye boyunca yanar."
-
-[adapt.mutated.override.nether.excavation]
-graft = "Ateş hasarı aldığında, 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer."
-convergence = "Ateş hasarı aldığında, son 4 saniye içinde yumuşak bir blok kazdıysan: 6 blok içinde bir düşman varsa hedef 4 saniye boyunca yanar; yoksa kırdığın sonraki 3 blok eritilir. Ayrıca 6 blok içinde bir düşman varsa hedefin altındaki zemin çamura dönüşür ve onu 3 saniye boyunca yavaşlatır; yoksa 10 saniye içinde kazdığın sonraki yumuşak blok, çevresindeki 3'e 3 alanı da kırar ve hepsi düşer. 45 saniye bekleme süresi."
-
-[adapt.mutated.override.nether.taming]
-echo = "Evcil hayvanın bir vuruş yaptığında, hedef 4 saniye boyunca yanar."
-
-[adapt.mutated.override.nether.golemancy]
-graft = "Ateş hasarı aldığında, 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar."
-echo = "Sahip olduğun bir golem bir görevi bitirdiğinde, kırdığın sonraki 3 blok eritilir."
-convergence = "Ateş hasarı aldığında, golemlerinden biri 16 blok içinde çalışıyorsa: 6 blok içinde bir düşman varsa hedef 4 saniye boyunca yanar; yoksa kırdığın sonraki 3 blok eritilir. Ayrıca 6 blok içinde bir düşman varsa en yakın golemin hedefe saldırır; yoksa en yakın golemin kendi son işini eşleşen sonraki blokta tekrarlar. 45 saniye bekleme süresi."
-
-[adapt.mutated.signature.nether.brewing.graft]
+[adapt.mutated.signature.nether.brewing.first]
 name = "Kükürt Şişesi"
 description = "Fırlattığın atılabilir iksirler 4 saniye boyunca zararsız bir ruh ateşi halkası bırakır; halka içine giren her şeye etkilerini bir kez daha verir. Aynı anda tek halka."
 lore1 = "Halka yarıçapı"
 lore2 = "İkinci doz süresi"
 
-[adapt.mutated.signature.nether.tragoul.convergence]
-name = "Wither Kanı"
-description = "Her öldürme cesedin etrafındaki düşmanlara Wither I yayar, bir wither iskeleti öldürmek de kan rezervini doldurur."
-lore1 = "Yayılma yarıçapı"
-lore2 = "En fazla solan düşman"
-lore3 = "Wither iskeletinden kan"
-
-[adapt.mutated.signature.nether.seaborne.convergence]
+[adapt.mutated.signature.nether.seaborne.first]
 name = "Buhar Yürüyüşçüsü"
 description = "Islakken lavın üstüne bas, ayaklarının altında bir anlığına soğuyup sonra yeniden erisin. Su kovaları senin için Nether'da çalışır; su akmaz ve 30 saniye sonra buharlaşır."
 lore1 = "Buhar yürüyüşü"
@@ -36022,9 +34762,6 @@ lore2 = "İstasyon Sayfası Başına Açlık"
 lore3 = "Defter Sayfaları"
 lore4 = "Defter Zincir Derinliği"
 
-[adapt.tool.crafting.runed_book]
-name = "Rünlü Kitap"
-
 [adapt.tool.crafting.artisans_ledger]
 name = "Zanaatkârın Defteri"
 empty = "Boş sayfa"
@@ -36284,6 +35021,13 @@ lore4 = "Ek Takas Hakkı Şansı"
 granted_level = "{adaptation} {level}. seviyede çalışır"
 overcharge = "Aşırı Yükleme"
 
+[adapt.guide]
+title = "Rehber"
+unlock = "{adaptation} ile açılır"
+
+[adapt.guide.unlocks]
+section = "İlerleme"
+title = "Neyi ne açar"
 [adapt.xp_guide]
 title = "XP Kazanma"
 mutation_title = "Mutasyon"

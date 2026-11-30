@@ -29,7 +29,6 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.item.Tools;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
@@ -47,12 +46,7 @@ import art.arcane.adapt.content.adaptation.pickaxe.PickaxeStoneSkin;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeTunnelBore;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeUnbreakablePact;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVeinminer;
-import art.arcane.adapt.content.adaptation.pickaxe.blocks.PickaxesBoon;
-import art.arcane.adapt.content.adaptation.pickaxe.blocks.PickaxesFightStrike;
 import art.arcane.adapt.content.adaptation.pickaxe.blocks.PickaxesFuel;
-import art.arcane.adapt.content.adaptation.pickaxe.blocks.PickaxesState;
-import art.arcane.adapt.content.adaptation.pickaxe.blocks.PickaxesTrigger;
-import art.arcane.adapt.content.adaptation.pickaxe.blocks.PickaxesWorkStrike;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.Earthshaker;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.EternalPick;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.Motherlode;
@@ -106,11 +100,7 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
     registerAdaptation(PickaxeStoneSkin.ID, PickaxeStoneSkin::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.pickaxe"), Text.key("adapt.mutated.adjective.pickaxe"))
-        .trigger(TriggerKind.WORK, PickaxesTrigger::new)
-        .strikes(PickaxesFightStrike::new, PickaxesWorkStrike::new)
-        .boon(PickaxesBoon::new)
         .fuel(PickaxesFuel::new)
-        .state(PickaxesState::new)
         .upgrade(Motherlode.ID, Motherlode::new, List.of(PickaxeVeinminer.ID, PickaxeAutosmelt.ID, PickaxeChisel.ID), Set.of())
         .toolUpgrade(Earthshaker.ID, Earthshaker::new,
             List.of(PickaxeTunnelBore.ID, PickaxeDeepCore.ID, PickaxeObsidianRush.ID), Set.of())
@@ -219,7 +209,7 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
     }
 
     shouldReturnForPlayer(p, e, () -> {
-      if (XpProvenance.breakXpMultiplier(e.block()) <= 0D) {
+      if (XpProvenance.breakXpMultiplier(this, e.block()) <= 0D) {
         return;
       }
       Id blockType = e.block().type();

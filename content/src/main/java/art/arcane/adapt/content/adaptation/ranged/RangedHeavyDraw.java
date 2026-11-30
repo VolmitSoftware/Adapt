@@ -131,7 +131,7 @@ public class RangedHeavyDraw extends SimpleAdaptation<RangedHeavyDraw.Config> {
         .chord(Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.6F, Sounds.ENTITY_ARROW_HIT, 0.6F, 0.7F);
   }
 
-  static int readHeavyLevel(ProjectileRef projectile) {
+  public static int readHeavyLevel(ProjectileRef projectile) {
     return Math.max(0, HEAVY_LEVEL.getOrDefault(projectile, 0));
   }
 
@@ -153,7 +153,7 @@ public class RangedHeavyDraw extends SimpleAdaptation<RangedHeavyDraw.Config> {
     return RangedProjectiles.isArrowLike(projectile) && !projectile.type().equals(RangedProjectiles.TRIDENT);
   }
 
-  private double getVelocityFactor(int level) {
+  public double getVelocityFactor(int level) {
     return Math.min(1D, Math.max(0.05D, 1D - getVelocityPenalty(level)));
   }
 
@@ -161,7 +161,7 @@ public class RangedHeavyDraw extends SimpleAdaptation<RangedHeavyDraw.Config> {
     return lerpByLevel(getConfig().velocityPenaltyStart, getConfig().velocityPenaltyEnd, level);
   }
 
-  private double getDamageBonus(int level) {
+  public double getDamageBonus(int level) {
     return lerpByLevel(getConfig().damageBonusStart, getConfig().damageBonusEnd, level);
   }
 

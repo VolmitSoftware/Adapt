@@ -249,7 +249,7 @@ public class RiftVoidMagnet extends SimpleAdaptation<RiftVoidMagnet.Config> {
     return magnet.start(player, level);
   }
 
-  private double getRadius(int level) {
+  public double getRadius(int level) {
     return boundedRadius(getConfig().radiusBase + (getLevelPercent(level) * getConfig().radiusFactor));
   }
 

@@ -4463,8 +4463,10 @@ rune_remove = "Klicken, um diese Rune zurückzunehmen"
 rune_active = "Aktiv"
 rune_over_tier = "Wirkungslos: Stufe {tier} braucht Runenverstärkung Stufe {level}"
 rune_slot_locked = "Wirkungslos: Dieser Platz braucht Runenverstärkung Stufe {level}"
-rune_blocked = "Wirkungslos: {aspect}-Runen wirken nicht in einem {body}golem"
-rune_duplicate = "Wirkungslos: Dieser Golem hat bereits eine {aspect}-Rune"
+rune_blocked = "Wirkungslos: {aspect}-Runen wirken nicht in einem {body}golem. {fits}"
+rune_share = "Stärke: {value}%"
+rune_total = "{aspect} ×{count}"
+rune_next = "Nächste Rune der Stufe {tier}"
 rune_unpowered = "Wirkungslos: Deine Runenverstärkung reicht für diese Rune nicht aus"
 channels = "Kanäle: {channels}"
 channels_lore = "Klicken, um bis zu {count} Kanäle zu wählen"
@@ -4544,8 +4546,7 @@ rune_needed = "Nimm zuerst eine Rune auf"
 equipment_needed = "Nimm zuerst einen Gegenstand auf"
 equipment_refused = "Dieser Gegenstand passt nicht in den {slot}-Platz"
 rune_no_slot = "Dieser Golem hat keinen freien Runenplatz"
-rune_duplicate = "Dieser Golem hat bereits eine {aspect}-Rune"
-rune_blocked = "{aspect}-Runen wirken nicht in einem {body}golem"
+rune_blocked = "{aspect}-Runen wirken nicht in einem {body}golem. {fits}"
 channels_full = "Dieser Golem kann nur {count} Kanäle nutzen"
 crook_channel = "Dein Stab signalisiert jetzt: {channel}"
 crook_needed = "Halte deinen Stab in der Haupthand, um seinen Kanal festzulegen"
@@ -4557,7 +4558,7 @@ not_owner = "Dieser Skelettdiener gehört einem anderen Spieler"
 village = "Nur von Spielern gebaute Golems können gebunden werden"
 builder = "Nur der Erbauer dieses Golems kann ihn gerade binden"
 body_locked = "Du kannst noch keine {body}golems binden"
-core_not_allowed = "Ein {body}golem kann keinen {core}-Kern aufnehmen"
+core_not_allowed = "Ein {body}golem kann keinen {core}-Kern aufnehmen. {fits}"
 core_locked = "Du hast noch nicht gelernt, {core}-Kerne zu binden"
 protected = "Hier kannst du keine Golems binden"
 unavailable = "Deine Golem-Liste ist noch nicht bereit"
@@ -4630,7 +4631,6 @@ rune_tier = "Wirkt mit Stufe {tier} auf deine Diener"
 channel = "Dienerkanal: {channel}"
 channel_set = "Deine Diener nutzen jetzt den Kanal {channel}"
 refused_aspect = "{aspect}-Runen passen nicht in ein Knochengitter"
-duplicate = "Dein Knochengitter hat bereits eine {aspect}-Rune"
 no_slot = "Dein Knochengitter hat keinen freien Platz"
 time_left = "noch {seconds} s"
 no_expiry = "Kein Ablauf"
@@ -4968,6 +4968,177 @@ lore4 = "Knotenpriorität 1-5"
 lore5 = "Redstone-Steuerung"
 lore6 = "Sperrlisten- und Tag-Filter"
 lore = ["Knoten, die du besitzen kannst", "Radius des Arbeitsbereichs in Blöcken", "Filterplätze", "Knotenpriorität 1-5", "Redstone-Steuerung", "Sperrlisten- und Tag-Filter"]
+
+[adapt.golemancy.guide]
+fits = "Passt zu"
+rune_tier = "{aspect}-Rune, Stufe {tier}"
+golem = "{body}golem"
+
+[adapt.golemancy.guide.section]
+start = "Erste Schritte"
+work = "Arbeit und Knoten"
+runes = "Runen und Verbesserungen"
+items = "Gegenstände"
+
+[adapt.golemancy.guide.build]
+title = "Golem bauen"
+line = "Baue den Körper wie im normalen Spiel. Der Kopf kommt zuletzt."
+snow = "Schneegolem: zwei Schneeblöcke, darauf ein geschnitzter Kürbis."
+iron = "Eisengolem: vier Eisenblöcke in T-Form, darauf ein geschnitzter Kürbis."
+copper = "Kupfergolem: ein Kupferblock, darauf ein geschnitzter Kürbis."
+bone = "Ein Knochengolem ist einer deiner eigenen TragOul-Skelettdiener."
+
+[adapt.golemancy.guide.bind]
+title = "Golem binden"
+core = "Stelle einen Leeren Animus-Kern her."
+frame = "Kupfer-, Eisen- und Knochengolems brauchen zuerst ihre Rahmen-Anpassung. Schneegolems brauchen keine."
+ritual = "Halte den Kern, schleiche und rechtsklicke den Golem. Bleibe bis zum Ende des Rituals im Umkreis von 4 Blöcken."
+tithe = "Das Binden kostet ein paar Erfahrungsstufen, abgezogen am Ende des Rituals."
+example = "Beispiel: Binde einen Schneegolem mit einem Leeren Animus-Kern. Er folgt dir und kämpft für dich."
+
+[adapt.golemancy.guide.crook]
+title = "Den Stab benutzen"
+window = "Rechtsklick auf deinen Golem: öffnet sein Fenster."
+roster = "Schleichen und Rechtsklick in die Luft: öffnet deine Liste."
+node = "Rechtsklick auf einen Knoten: öffnet seine Einstellungen."
+channel = "Linksklick auf einen Knoten: nächster Kanal."
+remove = "Schleichen und Linksklick auf einen Knoten: aufheben."
+signal = "Linksklick in die Luft: sendet dein Aufseher-Signal. Schleichen wechselt es."
+
+[adapt.golemancy.guide.role]
+title = "Einem Golem eine Rolle geben"
+line = "Ein Golem übernimmt die Rolle des Kerns, mit dem er gebunden wurde."
+learn = "Lerne eine Kern-Anpassung und stelle diesen Kern aus einem Leeren Animus-Kern her."
+bind = "Binde einen frischen Golem mit dem Rollenkern."
+change = "Um die Rolle zu ändern, entlasse den Golem in seinem Fenster und binde ihn neu."
+roles = "Rollen"
+guardian = "Bekämpft Monster in deiner Nähe, bei seinem Zuhause oder an seinen Wachknoten."
+gatherer = "Sammelt Gegenstände auf und bringt sie zu einer Truhe."
+harvester = "Erntet Pflanzen in seinen Erntknoten und pflanzt sie neu."
+lumber = "Fällt Bäume in seinen Holzfäll-Knoten und pflanzt sie neu."
+breaker = "Baut die Blöcke ab, die sein Abbauknoten auflistet."
+rancher = "Züchtet, schert und melkt die Tiere in seinen Weideknoten."
+sorter = "Leert die Truhe eines Eingabeknotens in Truhen mit denselben Gegenständen."
+angler = "Angelt an seinen Fischknoten."
+
+[adapt.golemancy.guide.care]
+title = "Golem heilen"
+line = "Rechtsklicke deinen Golem mit dem Gegenstand, aus dem sein Körper besteht."
+iron = "Eisen"
+copper = "Kupfer"
+frost = "Schnee"
+bone = "Knochen"
+
+[adapt.golemancy.guide.pack]
+title = "Golem einpacken"
+pack = "Halte den Stab, schleiche und rechtsklicke deinen Golem."
+wake = "Platziere den Ruhenden Golem, um ihn zu erwecken."
+keeps = "Er behält seine Kerne, Runen, Gegenstände und sein Zuhause."
+
+[adapt.golemancy.guide.nodes]
+title = "Knoten platzieren"
+line = "Knoten zeigen Golems, wo sie arbeiten und wohin sie liefern."
+craft = "Stelle den gewünschten Knoten aus einem Leeren Knoten her."
+place = "Halte den Knoten, schleiche und rechtsklicke eine Blockseite."
+edit = "Rechtsklicke den Knoten mit dem Stab, um Bereich, Kanal und Filter festzulegen."
+containers = "Ablage-, Eingabe- und Filterknoten kommen auf eine Truhe oder ein Fass."
+
+[adapt.golemancy.guide.channels]
+title = "Kanäle"
+none = "Ein Knoten ohne Kanal arbeitet mit allen deinen Golems."
+colour = "Ein Knoten mit Farbe arbeitet nur mit Golems derselben Farbe."
+golem = "Den Kanal eines Golems stellst du in seinem Fenster ein."
+node = "Den Kanal eines Knotens stellst du so ein: Farbstoff in die Hand, den Stab in die Zweithand, Rechtsklick auf den Knoten."
+order = "Mit Ordnungsrunen kann ein Golem mehr Kanäle nutzen."
+
+[adapt.golemancy.guide.gather]
+title = "Beispiel: in eine Truhe sammeln"
+bind = "Binde einen Eisengolem mit einem Sammler-Kern."
+area = "Platziere einen Sammlungsknoten und stelle seinen Bereich mit dem Stab ein."
+chest = "Platziere einen Ablageknoten auf einer Truhe."
+channel = "Gib dem Golem und beiden Knoten denselben Kanal oder lasse alle drei ohne Kanal."
+result = "Der Golem sammelt die Gegenstände im Bereich auf und bringt sie zur Truhe."
+
+[adapt.golemancy.guide.sort]
+title = "Beispiel: eine Truhe sortieren"
+bind = "Binde einen Kupfergolem mit einem Sortierer-Kern."
+input = "Platziere einen Eingabeknoten auf der Truhe, die geleert werden soll."
+filter = "Platziere einen Filterknoten auf einer Zieltruhe und füge dem Filter einen Gegenstand hinzu."
+plain = "Ohne Filter kommt ein Gegenstand in eine nahe Truhe, die ihn schon enthält."
+
+[adapt.golemancy.guide.guard]
+title = "Beispiel: einen Bereich bewachen"
+bind = "Binde einen Eisengolem mit einem Wächter-Kern."
+node = "Platziere einen Wachknoten dort, wo er Wache halten soll."
+line = "Wachknoten zählen, solange der Golem auf Arbeiten steht."
+
+[adapt.golemancy.guide.plinth]
+title = "Animus-Sockel bauen"
+center = "Platziere einen Leitstein."
+pedestals = "Platziere vier gemeißelte Kupferblöcke, je zwei Blöcke nördlich, östlich, südlich und westlich davon."
+load = "Schleiche und rechtsklicke den Leitstein mit dem Mittelgegenstand, dann jedes Podest mit je einer Zutat."
+start = "Rechtsklicke den Leitstein mit dem Stab. Bleibe bis zum Ende im Umkreis von 8 Blöcken."
+cost = "Jede Infusion kostet Erfahrungsstufen, abgezogen am Ende."
+
+[adapt.golemancy.guide.runes]
+title = "Runen"
+craft = "Stelle Leere Runen her."
+infuse = "Infundiere eine Leere Rune am Animus-Sockel."
+slot = "Öffne das Fenster deines Golems und klicke mit der Rune am Cursor auf einen Runenplatz."
+slots = "Eisengolems haben die meisten Runenplätze, Schneegolems die wenigsten. Runenverstärkung bringt mehr."
+tiers = "Infundiere eine Rune erneut, um ihre Stufe zu erhöhen."
+stack = "Runen derselben Art summieren sich. Die stärkste zählt voll, jede weitere zählt {share}% der vorherigen."
+example = "Beispiel: Drei Schnelligkeit-Runen derselben Stufe ergeben 100%, {second}% und {third}% der Geschwindigkeit einer Rune."
+
+[adapt.golemancy.guide.masterwork]
+title = "Meisterwerk-Golems"
+line = "Ein Meisterwerk-Herz macht einen Golem zum Meisterwerk: ein Runenplatz mehr und mehr Gesundheit. Höhere Meisterwerk-Stufen bringen einen zweiten Kern und stärkere Runen."
+slot = "Öffne das Fenster des Golems und klicke mit dem Herz am Cursor auf den Meisterwerk-Platz."
+remove = "Klicke das Herz erneut an, um es zurückzunehmen."
+
+[adapt.golemancy.guide.item]
+crook = "Öffnet Golem- und Knotenfenster, sendet Signale und startet Infusionen."
+blank_core = "Bindet einen Golem als Begleiter. Jeder Rollenkern entsteht aus einem."
+blank_node = "Jeder Knoten entsteht aus einem."
+blank_rune = "Jede Rune entsteht am Animus-Sockel aus einer."
+
+[adapt.golemancy.guide.shattered]
+title = "Zersplitterter Kern"
+line = "Ein gestorbener Golem hinterlässt einen Zersplitterten Kern mit seinen Kernen und Runen."
+rebuild = "Baue einen neuen Golem mit demselben Körper, dann schleiche und rechtsklicke ihn mit dem Kern."
+same = "Der Golem kehrt sofort zurück, ohne Ritual und ohne Kosten."
+
+[adapt.golemancy.guide.node]
+guard = "Markiert einen Bereich, den ein Wächter überwacht."
+collection = "Markiert einen Bereich, in dem ein Sammler Gegenstände aufliest."
+deposit = "Kommt auf eine Truhe. Golems liefern ihre Gegenstände dort ab."
+harvest = "Markiert Pflanzen für einen Ernter."
+lumber = "Markiert Bäume für einen Holzfäller-Golem."
+breaker = "Markiert Blöcke für einen Brecher. Liste die Blöcke in seinem Filter auf."
+pasture = "Markiert ein Gehege für einen Viehhüter."
+input = "Kommt auf die Truhe, die ein Sortierer leert."
+filter = "Kommt auf eine Truhe, die ein Sortierer füllt. Sein Filter wählt die Gegenstände."
+fishing = "Kommt an die Seite eines Blocks am Wasser, für einen Angler."
+
+[adapt.golemancy.guide.rune]
+tier = "Stufe {tier}: am Animus-Sockel infundieren für {levels} Stufen."
+effect = "Stufe {tier}: {effect}"
+
+[adapt.golemancy.guide.heart]
+title = "Meisterwerk-Herz"
+infuse = "Am Animus-Sockel infundieren: {levels} Stufen."
+line = "Klicke es in den Meisterwerk-Platz eines Golems."
+
+[adapt.golemancy.guide.dormant]
+title = "Ruhender Golem"
+line = "Ein eingepackter Golem. Platziere ihn, um den Golem zu erwecken."
+bodies = "Aussehen"
+
+[adapt.golemancy.fits]
+any = "Passt zu: jedem Golem"
+none = "Passt zu: keinem Golem"
+some = "Passt zu: {bodies}"
+list = "{first}, {rest}"
 
 [adapt.golemancy.plinth]
 loading = "Dieser Sockel lädt noch"
@@ -33610,50 +33781,16 @@ raised_state = "Behalten auf Stufe {kept}, erhöht auf {level}"
 [adapt.mutated.stat]
 strength = "Stärke"
 cooldown = "Abklingzeit"
-interval = "Intervall"
 
 [adapt.mutated.name]
 mutation = "{adjective}-{noun}"
-adaptation = "{adjective}-{recipe}"
-block = "{skill}: {slot}"
+fuel = "{skill}: Einsatz"
 
 [adapt.mutated.template]
-triggered = "Wenn du {trigger}, gilt: {strike}."
-either = "{fight}, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: {work}"
-barter = "{gesture}, um {fuel} einzutauschen: Du erhältst {boon}."
-barter_unavailable = "Nicht verfügbar: Diese beiden Fertigkeiten belegen zusammen jede Tausch-Geste."
-attunement = "Solange {condition}, erhältst du alle 20 s {boon}."
-convergence = "Wenn du {trigger}, während {condition}, gilt: {strike}. Zusätzlich: {also}. Abklingzeit: {seconds} s."
 skill = "{lead} und {partner} in einer Fertigkeit: {lead} führt, {partner} ist daran gebunden, und beide bringen ihre Verbesserungen mit."
 
 [adapt.mutated.default]
-trigger = "{skill}-XP erhältst"
-strike_fight = "Das Ziel wird kurz geschwächt und verlangsamt"
-strike_work = "Du erhältst kurz Eile"
-boon = "etwas Regeneration und Sättigung"
 fuel = "etwas Hunger"
-state = "du in den letzten Sekunden {skill}-XP erhalten hast"
-
-[adapt.mutated.recipe]
-graft = "Pfropfung"
-echo = "Echo"
-barter = "Tausch"
-attunement = "Einstimmung"
-convergence = "Konvergenz"
-
-[adapt.mutated.slot]
-trigger = "Auslöser"
-strike_fight = "Kampfschlag"
-strike_work = "Arbeitsschlag"
-boon = "Gabe"
-fuel = "Einsatz"
-state = "Zustand"
-
-[adapt.mutated.gesture]
-sneak_swap = "Schleiche und tausche die Hände"
-double_sneak = "Tippe zweimal auf Schleichen"
-sneak_left_click = "Schleiche und klicke mit links in die Luft"
-sneak_scroll = "Schleiche und scrolle durch die Schnellzugriffsleiste"
 
 [adapt.mutated.noun]
 swords = "Duellant"
@@ -33733,1586 +33870,286 @@ golemancy = "Golemantie"
 seaborne = "Seefahrt"
 nether = "Nether"
 
-[adapt.mutated.block.swords.trigger]
-description = "einen kritischen Schwerttreffer landest"
-
-[adapt.mutated.block.swords.strike_fight]
-description = "Das Ziel blutet 4 s lang"
-
-[adapt.mutated.block.swords.strike_work]
-description = "Gras, Laub und Feldfrüchte in einem Bogen von 3 Blöcken werden geschnitten und eingesammelt"
-
-[adapt.mutated.block.swords.boon]
-description = "+15% Angriffstempo für 5 s"
-
-[adapt.mutated.block.swords.fuel]
+[adapt.mutated.fuel.swords]
 description = "5 Haltbarkeit deines Schwerts"
 
-[adapt.mutated.block.swords.state]
-description = "du in den letzten 4 s einen Gegner mit einem Schwert getroffen hast"
-
-[adapt.mutated.block.axes.trigger]
-description = "einen voll aufgeladenen Axttreffer landest"
-
-[adapt.mutated.block.axes.strike_fight]
-description = "Die Rüstung des Ziels wird 6 s lang um 15% verringert"
-
-[adapt.mutated.block.axes.strike_work]
-description = "Der nächste Baum, den du fällst, lässt entrindete Stämme oder Bretter fallen und pflanzt sich selbst neu"
-
-[adapt.mutated.block.axes.boon]
-description = "2 Absorptionsherzen für 6 s"
-
-[adapt.mutated.block.axes.fuel]
+[adapt.mutated.fuel.axes]
 description = "5 Haltbarkeit deiner Axt"
 
-[adapt.mutated.block.axes.state]
-description = "du in den letzten 4 s Holz gehackt oder mit einer Axt getroffen hast"
-
-[adapt.mutated.block.unarmed.trigger]
-description = "den dritten Treffer mit bloßer Hand in Folge landest"
-
-[adapt.mutated.block.unarmed.strike_fight]
-description = "Das Ziel wird zurückgestoßen und 3 s lang geschwächt"
-
-[adapt.mutated.block.unarmed.strike_work]
-description = "Wenn du innerhalb von 30 s 3 s lang still schleichst, erhältst du Absorptionsherzen"
-
-[adapt.mutated.block.unarmed.boon]
-description = "Regeneration für 3 s, und 15 s lang stellen Kills mit bloßer Hand Nahrung wieder her"
-
-[adapt.mutated.block.unarmed.fuel]
+[adapt.mutated.fuel.unarmed]
 description = "1 Hungerpunkt"
 
-[adapt.mutated.block.unarmed.state]
-description = "deine Hände leer sind und du im Kampf bist"
-
-[adapt.mutated.block.ranged.trigger]
-description = "aus 15 oder mehr Blöcken Entfernung mit einem Projektil triffst"
-
-[adapt.mutated.block.ranged.strike_fight]
-description = "Ein Spektralpfeil wird auf das Ziel abgefeuert"
-
-[adapt.mutated.block.ranged.strike_work]
-description = "Drops im Umkreis von 8 Blöcken fliegen zu dir"
-
-[adapt.mutated.block.ranged.boon]
-description = "sofortiges Spannen für deinen nächsten Schuss"
-
-[adapt.mutated.block.ranged.fuel]
+[adapt.mutated.fuel.ranged]
 description = "1 Pfeil"
 
-[adapt.mutated.block.ranged.state]
-description = "du einen Schuss voll gespannt hältst"
-
-[adapt.mutated.block.blocking.trigger]
-description = "einen Treffer mit deinem Schild blockst"
-
-[adapt.mutated.block.blocking.strike_fight]
-description = "Das Ziel taumelt und kann 2 s lang nicht blocken"
-
-[adapt.mutated.block.blocking.strike_work]
-description = "Der nächste Treffer, den du innerhalb von 10 s erleidest, wird halbiert"
-
-[adapt.mutated.block.blocking.boon]
-description = "30% Rückstoß- und Projektilresistenz für 5 s"
-
-[adapt.mutated.block.blocking.fuel]
+[adapt.mutated.fuel.blocking]
 description = "10 Schildhaltbarkeit"
 
-[adapt.mutated.block.blocking.state]
-description = "dein Schild erhoben ist"
-
-[adapt.mutated.block.stealth.trigger]
-description = "ein Ziel triffst, das dich nicht ansieht"
-
-[adapt.mutated.block.stealth.strike_fight]
-description = "Mobs im Umkreis von 8 Blöcken verlieren 3 s lang deine Spur"
-
-[adapt.mutated.block.stealth.strike_work]
-description = "5 s lang sind deine Schritte und Blockgeräusche lautlos und Mobs ignorieren dich"
-
-[adapt.mutated.block.stealth.boon]
-description = "Unsichtbarkeit für 3 s"
-
-[adapt.mutated.block.stealth.fuel]
+[adapt.mutated.fuel.stealth]
 description = "deine Deckung und 2 Hungerpunkte (du wirst enttarnt)"
 
-[adapt.mutated.block.stealth.state]
-description = "du schleichst und kein Mob dich ins Visier nimmt"
-
-[adapt.mutated.block.hunter.trigger]
-description = "einen natürlichen Mob tötest"
-
-[adapt.mutated.block.hunter.strike_fight]
-description = "Das Ziel wird markiert und erleidet 6 s lang 15% mehr Schaden von dir"
-
-[adapt.mutated.block.hunter.strike_work]
-description = "Tiere und Mobs im Umkreis von 16 Blöcken leuchten 5 s lang für dich"
-
-[adapt.mutated.block.hunter.boon]
-description = "Schnelligkeit für 5 s"
-
-[adapt.mutated.block.hunter.fuel]
+[adapt.mutated.fuel.hunter]
 description = "2 Hungerpunkte"
 
-[adapt.mutated.block.hunter.state]
-description = "du unter halber Gesundheit bist"
-
-[adapt.mutated.block.tragoul.trigger]
-description = "durch einen einzigen Treffer 2 oder mehr Herzen verlierst"
-
-[adapt.mutated.block.tragoul.strike_fight]
-description = "Du entziehst dem Ziel 1 Herz"
-
-[adapt.mutated.block.tragoul.strike_work]
-description = "1 Hungerpunkt wird zu einem halben Herz"
-
-[adapt.mutated.block.tragoul.boon]
-description = "1,5 Herzen Heilung"
-
-[adapt.mutated.block.tragoul.fuel]
+[adapt.mutated.fuel.tragoul]
 description = "1 Herz deiner eigenen Gesundheit"
 
-[adapt.mutated.block.tragoul.state]
-description = "du 3 Herzen oder weniger hast"
-
-[adapt.mutated.block.agility.trigger]
-description = "einen Sprintsprung machst"
-
-[adapt.mutated.block.agility.strike_fight]
-description = "Du stürmst 3 Blöcke in Blickrichtung vor"
-
-[adapt.mutated.block.agility.strike_work]
-description = "Du erhältst 4 s lang Schnelligkeit II"
-
-[adapt.mutated.block.agility.boon]
-description = "Sprungkraft und eine sichere Landung für 4 s"
-
-[adapt.mutated.block.agility.fuel]
+[adapt.mutated.fuel.agility]
 description = "deinen Schwung und 2 Hungerpunkte (du bleibst stehen)"
 
-[adapt.mutated.block.agility.state]
-description = "du seit 3 s ohne Pause sprintest"
-
-[adapt.mutated.block.kinetics.trigger]
-description = "nach einem Fall aus 4 oder mehr Blöcken Höhe landest"
-
-[adapt.mutated.block.kinetics.strike_fight]
-description = "Das Ziel wird nach oben geschleudert"
-
-[adapt.mutated.block.kinetics.strike_work]
-description = "Dein nächster Sprung innerhalb von 5 s ist 3 Blöcke hoch"
-
-[adapt.mutated.block.kinetics.boon]
-description = "Sanften Fall für 3 s"
-
-[adapt.mutated.block.kinetics.fuel]
+[adapt.mutated.fuel.kinetics]
 description = "deine Fallhöhe und 2 Hungerpunkte (die Landung entfällt)"
 
-[adapt.mutated.block.kinetics.state]
-description = "du in der Luft bist"
-
-[adapt.mutated.block.rift.trigger]
-description = "dich per Enderperle, Blinzeln oder Chorusfrucht teleportierst"
-
-[adapt.mutated.block.rift.strike_fight]
-description = "Das Ziel wird 4 Blöcke von dir weg teleportiert"
-
-[adapt.mutated.block.rift.strike_work]
-description = "Drops im Umkreis von 6 Blöcken landen in deiner Endertruhe"
-
-[adapt.mutated.block.rift.boon]
-description = "Resistenz für 3 s"
-
-[adapt.mutated.block.rift.fuel]
+[adapt.mutated.fuel.rift]
 description = "1 Enderperle"
 
-[adapt.mutated.block.rift.state]
-description = "du dich in den letzten 5 s teleportiert hast"
-
-[adapt.mutated.block.chronos.trigger]
-description = "mit einer Uhr bei dir schleichst und die Hände tauschst"
-
-[adapt.mutated.block.chronos.strike_fight]
-description = "Das Ziel wird 2 s lang verlangsamt"
-
-[adapt.mutated.block.chronos.strike_work]
-description = "Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor"
-
-[adapt.mutated.block.chronos.boon]
-description = "5 s mehr Dauer für deine aktiven Trankeffekte"
-
-[adapt.mutated.block.chronos.fuel]
+[adapt.mutated.fuel.chronos]
 description = "eine Abklingzeit von 20 s auf deiner Uhr"
 
-[adapt.mutated.block.chronos.state]
-description = "du eine Uhr in der Zweithand hältst"
-
-[adapt.mutated.block.pickaxe.trigger]
-description = "ein Erz abbaust"
-
-[adapt.mutated.block.pickaxe.strike_fight]
-description = "Ein Gesteinsausbruch betäubt das Ziel 1 s lang"
-
-[adapt.mutated.block.pickaxe.strike_work]
-description = "Erze im Umkreis von 6 Blöcken leuchten 5 s lang für dich"
-
-[adapt.mutated.block.pickaxe.boon]
-description = "Eile für 6 s"
-
-[adapt.mutated.block.pickaxe.fuel]
+[adapt.mutated.fuel.pickaxe]
 description = "5 Haltbarkeit deiner Spitzhacke"
 
-[adapt.mutated.block.pickaxe.state]
-description = "du in den letzten 4 s einen Block abgebaut hast"
-
-[adapt.mutated.block.excavation.trigger]
-description = "innerhalb von 5 s 8 weiche Blöcke abgräbst"
-
-[adapt.mutated.block.excavation.strike_fight]
-description = "Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang"
-
-[adapt.mutated.block.excavation.strike_work]
-description = "Die weichen Blöcke im Bereich von 3 mal 3 um deine letzte Grabstelle werden abgebaut und lassen ihre Drops fallen"
-
-[adapt.mutated.block.excavation.boon]
-description = "eine sichere Landung bei deinem nächsten Fall"
-
-[adapt.mutated.block.excavation.fuel]
+[adapt.mutated.fuel.excavation]
 description = "8 Erde, Sand oder Kies"
 
-[adapt.mutated.block.excavation.state]
-description = "du in den letzten 4 s einen weichen Block abgegraben hast"
-
-[adapt.mutated.block.herbalism.trigger]
-description = "eine reife Feldfrucht erntest"
-
-[adapt.mutated.block.herbalism.strike_fight]
-description = "Ranken halten das Ziel 2 s lang fest"
-
-[adapt.mutated.block.herbalism.strike_work]
-description = "Feldfrüchte und Setzlinge im Umkreis von 4 Blöcken wachsen um eine Stufe"
-
-[adapt.mutated.block.herbalism.boon]
-description = "2 wiederhergestellte Hungerpunkte"
-
-[adapt.mutated.block.herbalism.fuel]
+[adapt.mutated.fuel.herbalism]
 description = "3 Samen oder Feldfrüchte"
 
-[adapt.mutated.block.herbalism.state]
-description = "du in Feldfrüchten, Gras oder Blumen stehst"
-
-[adapt.mutated.block.architect.trigger]
-description = "innerhalb von 5 s 8 Blöcke platzierst"
-
-[adapt.mutated.block.architect.strike_fight]
-description = "Zwischen dir und dem Ziel erhebt sich vorübergehend eine 2 Blöcke hohe Mauer"
-
-[adapt.mutated.block.architect.strike_work]
-description = "5 s lang reichen deine Platzierungen 3 Blöcke weiter und rasten an deiner Kreide-Hilfslinie ein"
-
-[adapt.mutated.block.architect.boon]
-description = "Explosions- und Feuerfestigkeit für deine nächsten 8 Platzierungen, 60 s lang"
-
-[adapt.mutated.block.architect.fuel]
+[adapt.mutated.fuel.architect]
 description = "4 Blöcke aus deiner Hand"
 
-[adapt.mutated.block.architect.state]
-description = "du in den letzten 4 s einen Block platziert hast"
-
-[adapt.mutated.block.crafting.trigger]
-description = "ein Werkzeug, eine Waffe oder ein Rüstungsteil herstellst"
-
-[adapt.mutated.block.crafting.strike_fight]
-description = "Dein nächster Treffer innerhalb von 5 s ignoriert 20% der Rüstung des Ziels"
-
-[adapt.mutated.block.crafting.strike_work]
-description = "Das Werkzeug in deiner Hand erhält 20 s lang Effizienz +1"
-
-[adapt.mutated.block.crafting.boon]
-description = "6 Haltbarkeit für den Gegenstand in deiner Hand"
-
-[adapt.mutated.block.crafting.fuel]
+[adapt.mutated.fuel.crafting]
 description = "1 Eisenklumpen"
 
-[adapt.mutated.block.crafting.state]
-description = "du in den letzten 10 s etwas hergestellt hast"
-
-[adapt.mutated.block.enchanting.trigger]
-description = "einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst"
-
-[adapt.mutated.block.enchanting.strike_fight]
-description = "Das Ziel leuchtet, und ein natürlicher Mob, der innerhalb von 5 s getötet wird, lässt anderthalbmal so viel XP fallen"
-
-[adapt.mutated.block.enchanting.strike_work]
-description = "Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher"
-
-[adapt.mutated.block.enchanting.boon]
-description = "Glück für 8 s"
-
-[adapt.mutated.block.enchanting.fuel]
+[adapt.mutated.fuel.enchanting]
 description = "1 Vanilla-XP-Stufe"
 
-[adapt.mutated.block.enchanting.state]
-description = "du 20 oder mehr Vanilla-XP-Stufen hast"
-
-[adapt.mutated.block.brewing.trigger]
-description = "einen Trank trinkst oder wirfst"
-
-[adapt.mutated.block.brewing.strike_fight]
-description = "Der Trank in deinem Bandelier oder deiner Zweithand spritzt auf das Ziel und verbraucht eine Viertelflasche"
-
-[adapt.mutated.block.brewing.strike_work]
-description = "Der Trank in deinem Bandelier oder deiner Zweithand wirkt mit halber Dauer auf dich und verbraucht eine Viertelflasche"
-
-[adapt.mutated.block.brewing.boon]
-description = "einen zufälligen positiven Trankeffekt für 6 s"
-
-[adapt.mutated.block.brewing.fuel]
+[adapt.mutated.fuel.brewing]
 description = "ein Viertel des Tranks in deinem Bandelier oder deiner Zweithand"
 
-[adapt.mutated.block.brewing.state]
-description = "ein Trank, den du getrunken hast, aktiv ist"
-
-[adapt.mutated.block.discovery.trigger]
-description = "etwas Neues entdeckst"
-
-[adapt.mutated.block.discovery.strike_fight]
-description = "Die Werte des Ziels werden aufgedeckt, und dein nächster Treffer gegen es verursacht 20% mehr Schaden"
-
-[adapt.mutated.block.discovery.strike_work]
-description = "Die nächstgelegene Truhe, Struktur oder der nächstgelegene Spawner im Umkreis von 24 Blöcken wird für dich markiert"
-
-[adapt.mutated.block.discovery.boon]
-description = "Nachtsicht und leuchtende Truhen für 8 s"
-
-[adapt.mutated.block.discovery.fuel]
+[adapt.mutated.fuel.discovery]
 description = "1 Papier oder 1 Karte"
 
-[adapt.mutated.block.discovery.state]
-description = "du in einem Chunk bist, den du noch nie betreten hattest"
-
-[adapt.mutated.block.taming.trigger]
-description = "durch ein Haustier einen Treffer landest"
-
-[adapt.mutated.block.taming.strike_fight]
-description = "Dein nächstgelegenes Haustier springt das Ziel an"
-
-[adapt.mutated.block.taming.strike_work]
-description = "Haustiere im Umkreis von 8 Blöcken heilen 1 Herz und halten 5 s lang mit dir Schritt"
-
-[adapt.mutated.block.taming.boon]
-description = "2 Herzen Heilung pro Haustier in der Nähe, höchstens 3 Herzen"
-
-[adapt.mutated.block.taming.fuel]
+[adapt.mutated.fuel.taming]
 description = "1 Knochen oder 1 Stück Fleisch"
 
-[adapt.mutated.block.taming.state]
-description = "eines deiner Haustiere kämpft"
-
-[adapt.mutated.block.golemancy.trigger]
-description = "durch einen deiner Golems eine Aufgabe erledigst"
-
-[adapt.mutated.block.golemancy.strike_fight]
-description = "Dein nächstgelegener Golem greift das Ziel an"
-
-[adapt.mutated.block.golemancy.strike_work]
-description = "Dein nächstgelegener Golem wiederholt die Arbeit, die du gerade erledigt hast, am nächsten passenden Block"
-
-[adapt.mutated.block.golemancy.boon]
-description = "50% schnellere Golemarbeit für 10 s"
-
-[adapt.mutated.block.golemancy.fuel]
+[adapt.mutated.fuel.golemancy]
 description = "1 Kupfer- oder Eisenklumpen"
 
-[adapt.mutated.block.golemancy.state]
-description = "einer deiner Golems im Umkreis von 16 Blöcken arbeitet"
-
-[adapt.mutated.block.seaborne.trigger]
-description = "ins Wasser tauchst oder in nassem Zustand getroffen wirst"
-
-[adapt.mutated.block.seaborne.strike_fight]
-description = "Ein Wasserstoß stößt das Ziel zurück und löscht Feuer"
-
-[adapt.mutated.block.seaborne.strike_work]
-description = "Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert"
-
-[adapt.mutated.block.seaborne.boon]
-description = "Unterwasseratmung und schnelles Schwimmen für 6 s"
-
-[adapt.mutated.block.seaborne.fuel]
+[adapt.mutated.fuel.seaborne]
 description = "3 Luftblasen und 2 Hungerpunkte"
 
-[adapt.mutated.block.seaborne.state]
-description = "du nass bist"
-
-[adapt.mutated.block.nether.trigger]
-description = "Feuerschaden erleidest"
-
-[adapt.mutated.block.nether.strike_fight]
-description = "Das Ziel brennt 4 s lang"
-
-[adapt.mutated.block.nether.strike_work]
-description = "Die nächsten 3 Blöcke, die du abbaust, werden geschmolzen"
-
-[adapt.mutated.block.nether.boon]
-description = "Feuerresistenz für 6 s"
-
-[adapt.mutated.block.nether.fuel]
+[adapt.mutated.fuel.nether]
 description = "1 Lohenstaub"
 
-[adapt.mutated.block.nether.state]
-description = "du im Nether bist oder brennst"
-
-[adapt.mutated.override.swords.unarmed]
-convergence = "Wenn du einen kritischen Schwerttreffer landest, während du in den letzten 4 s einen Treffer mit bloßer Hand gelandet hast, gilt: Das Ziel blutet 4 s lang. Zusätzlich: Das Ziel wird zurückgestoßen und 3 s lang geschwächt. Abklingzeit: 45 s."
-
-[adapt.mutated.override.swords.ranged]
-convergence = "Wenn du einen kritischen Schwerttreffer landest, während du in den letzten 4 s einen voll gespannten Schuss abgegeben hast, gilt: Das Ziel blutet 4 s lang. Zusätzlich: Ein Spektralpfeil wird auf das Ziel abgefeuert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.swords.blocking]
-convergence = "Wenn du einen kritischen Schwerttreffer landest, während du in den letzten 4 s einen Treffer mit deinem Schild geblockt hast, gilt: Das Ziel blutet 4 s lang. Zusätzlich: Das Ziel taumelt und kann 2 s lang nicht blocken. Abklingzeit: 45 s."
-
-[adapt.mutated.override.swords.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken blutet 4 s lang."
-
-[adapt.mutated.override.swords.agility]
-convergence = "Wenn du einen kritischen Schwerttreffer landest, während du in den letzten 4 s einen Sprint von 3 s oder mehr beendet hast, gilt: Das Ziel blutet 4 s lang. Zusätzlich: Du stürmst 3 Blöcke in Blickrichtung vor. Abklingzeit: 45 s."
-
-[adapt.mutated.override.swords.herbalism]
-echo = "Wenn du eine reife Feldfrucht erntest, gilt: Gras, Laub und reife Feldfrüchte in einem Bogen von 3 Blöcken werden geschnitten und eingesammelt."
-
-[adapt.mutated.override.swords.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel blutet 4 s lang."
-
-[adapt.mutated.override.swords.golemancy]
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Gras, Laub und Feldfrüchte in einem Bogen von 3 Blöcken werden geschnitten und eingesammelt."
-
-[adapt.mutated.signature.swords.chronos.convergence]
-name = "Echoschlag"
-description = "Jeder dritte Schwerttreffer schlägt 1 s später als Nachbild erneut zu; dieses Nachbild trifft nie kritisch und löst keine anderen Effekte aus."
-lore1 = "Echoschaden"
-lore2 = "Schwerttreffer pro Echo"
-
-[adapt.mutated.signature.swords.stealth.convergence]
+[adapt.mutated.signature.swords.stealth.first]
 name = "Unsichtbare Klinge"
 description = "Ein kritischer Schwerttreffer gegen ein Wesen, das dich nicht sehen kann, verhindert seine Heilung und lässt es stark bluten. Stirbt es innerhalb von 3 s, verschwindest du für 2 s, sofern dich kein anderer Mob jagt. Abklingzeit: 20 s."
 lore1 = "Keine Heilung"
 lore2 = "Blutungsschaden"
 lore3 = "Verschwinden"
 
-[adapt.mutated.override.axes.unarmed]
-convergence = "Wenn du einen voll aufgeladenen Axttreffer landest, während du in den letzten 4 s einen Treffer mit bloßer Hand gelandet hast, gilt: Die Rüstung des Ziels wird 6 s lang um 15% verringert. Zusätzlich: Das Ziel wird zurückgestoßen und 3 s lang geschwächt. Abklingzeit: 45 s."
-
-[adapt.mutated.override.axes.ranged]
-convergence = "Wenn du einen voll aufgeladenen Axttreffer landest, während du in den letzten 4 s einen voll gespannten Schuss abgegeben hast, gilt: Die Rüstung des Ziels wird 6 s lang um 15% verringert. Zusätzlich: Ein Spektralpfeil wird auf das Ziel abgefeuert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.axes.blocking]
-convergence = "Wenn du einen voll aufgeladenen Axttreffer landest, während du in den letzten 4 s einen Treffer mit deinem Schild geblockt hast, gilt: Die Rüstung des Ziels wird 6 s lang um 15% verringert. Zusätzlich: Das Ziel taumelt und kann 2 s lang nicht blocken. Abklingzeit: 45 s."
-
-[adapt.mutated.override.axes.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Die Rüstung des nächstgelegenen anderen feindlichen Mobs im Umkreis von 6 Blöcken wird 6 s lang um 15% verringert."
-
-[adapt.mutated.override.axes.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Die Rüstung des Ziels wird 6 s lang um 15% verringert."
-
-[adapt.mutated.override.axes.golemancy]
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Der nächste Baum, den du fällst, lässt entrindete Stämme oder Bretter fallen und pflanzt sich selbst neu."
-
-[adapt.mutated.signature.axes.herbalism.convergence]
+[adapt.mutated.signature.axes.herbalism.first]
 name = "Waldhüter"
 description = "Jeder natürliche Baum, den Baumsturz fällt, pflanzt sich mit einem Setzling aus deinem Inventar neu, und die Setzlinge um ihn wachsen eine Stufe."
 lore1 = "Gewachsene Setzlinge pro Baum"
 lore2 = "Suchradius für Setzlinge"
 
-[adapt.mutated.signature.axes.architect.convergence]
+[adapt.mutated.signature.axes.architect.first]
 name = "Fachwerk"
 description = "Von Baumsturz gefällte Stämme fallen entrindet; ab Stufe 2 schneidet deine Wahl für gefällte Stämme sie stattdessen zu je 4 Brettern."
 lore1 = "Geformte Stämme pro Baum"
 lore2 = "Bretter pro Stamm"
 
-[adapt.mutated.override.unarmed.ranged]
-convergence = "Wenn du den dritten Treffer mit bloßer Hand in Folge landest, während du in den letzten 4 s einen voll gespannten Schuss abgegeben hast, gilt: Das Ziel wird zurückgestoßen und 3 s lang geschwächt. Zusätzlich: Ein Spektralpfeil wird auf das Ziel abgefeuert. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.unarmed.blocking.convergence]
+[adapt.mutated.signature.unarmed.blocking.first]
 name = "Eisenwehr"
 description = "Rechtsklicke mit beiden Händen leer auf einen Block oder Mob kurz vor einem Treffer, um ihn ohne Schild zu parieren: Der Treffer wird aufgehoben, die Hälfte geht an den Angreifer zurück, der Angreifer taumelt und dein nächster Treffer mit bloßer Hand innerhalb von 3 s trifft härter."
 lore1 = "Parierfenster"
 lore2 = "Zurückgegebener Schaden"
 lore3 = "Konterschaden"
 
-[adapt.mutated.override.unarmed.stealth]
-convergence = "Wenn du den dritten Treffer mit bloßer Hand in Folge landest, während du in den letzten 4 s ungesehen geschlichen bist, gilt: Das Ziel wird zurückgestoßen und 3 s lang geschwächt. Zusätzlich: Mobs im Umkreis von 8 Blöcken verlieren 3 s lang deine Spur. Abklingzeit: 45 s."
-
-[adapt.mutated.override.unarmed.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird zurückgestoßen und 3 s lang geschwächt."
-
-[adapt.mutated.override.unarmed.crafting]
-attunement = "Solange deine Hände leer sind und du im Kampf bist, erhältst du alle 20 s 6 Haltbarkeit für dein am stärksten beschädigtes Rüstungsteil."
-
-[adapt.mutated.override.unarmed.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel wird zurückgestoßen und 3 s lang geschwächt."
-
-[adapt.mutated.override.unarmed.golemancy]
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Wenn du innerhalb von 30 s 3 s lang still schleichst, erhältst du Absorptionsherzen."
-
-[adapt.mutated.signature.unarmed.tragoul.convergence]
-name = "Blutknöchel"
-description = "Jeder Treffer mit bloßer Hand in einer Serie gegen einen feindlichen Mob oder Spieler heilt dich pro Stapel, pro Sekunde begrenzt wie bei Purpurflut, und der Finisher von Ungebrochene Kombo heilt dich um die Hälfte seines Schadens."
-lore1 = "Leben pro Stapel"
-lore2 = "Höchstes Leben pro Sekunde"
-lore3 = "Geheilter Finisher-Schaden"
-
-[adapt.mutated.override.ranged.unarmed]
-convergence = "Wenn du aus 15 oder mehr Blöcken Entfernung mit einem Projektil triffst, während du in den letzten 4 s einen Treffer mit bloßer Hand gelandet hast, gilt: Ein Spektralpfeil wird auf das Ziel abgefeuert. Zusätzlich: Das Ziel wird zurückgestoßen und 3 s lang geschwächt. Abklingzeit: 45 s."
-
-[adapt.mutated.override.ranged.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Ein Spektralpfeil wird auf den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken abgefeuert."
-
-[adapt.mutated.signature.ranged.agility.convergence]
+[adapt.mutated.signature.ranged.agility.first]
 name = "Luftzug"
 description = "Spannst du in der Luft einen Bogen, fällst du langsamer, ein in der Luft abgeschossener Pfeil fliegt ab halber Spannung wie voll gespannt, und dein erster Pfeiltreffer in der Luft füllt einmal pro Sprung die Ladungen von Himmelsläufer auf."
 lore1 = "Verlangsamter Fall pro Sprung"
 
-[adapt.mutated.override.ranged.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Ein Spektralpfeil wird auf das Ziel abgefeuert."
-
-[adapt.mutated.override.ranged.golemancy]
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Drops im Umkreis von 8 Blöcken fliegen zu dir."
-
-[adapt.mutated.signature.ranged.chronos.convergence]
+[adapt.mutated.signature.ranged.chronos.first]
 name = "Wiederholter Schuss"
 description = "Ein voll gespannter Bogenschuss wird 1,5 s später vom Abschussort aus auf derselben Bahn erneut abgefeuert, ohne einen Pfeil zu verbrauchen. Die Wiederholung löst keine Fernkampf-Effekte aus."
 lore1 = "Schaden der Wiederholung"
 
-[adapt.mutated.signature.ranged.hunter.convergence]
-name = "Angesagter Schuss"
-description = "Das nächste natürliche Wesen der Art deines Fährtenkompasses leuchtet für dich weit über die Reichweite des Kompasses hinaus, und ein darauf gespannter Bogen erfasst es, sodass der Pfeil es sucht."
-lore1 = "Leuchtreichweite"
-lore2 = "Erfassungsreichweite"
-
-[adapt.mutated.override.blocking.unarmed]
-convergence = "Wenn du einen Treffer mit deinem Schild blockst, während du in den letzten 4 s einen Treffer mit bloßer Hand gelandet hast, gilt: Das Ziel taumelt und kann 2 s lang nicht blocken. Zusätzlich: Das Ziel wird zurückgestoßen und 3 s lang geschwächt. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.blocking.unarmed.convergence]
-name = "Eisenwehr"
-description = "Rechtsklicke mit beiden Händen leer auf einen Block oder Mob kurz vor einem Treffer, um ihn ohne Schild zu parieren: Der Treffer wird aufgehoben, die Hälfte geht an den Angreifer zurück, der Angreifer taumelt und dein nächster Treffer mit bloßer Hand innerhalb von 3 s trifft härter."
-lore1 = "Parierfenster"
-lore2 = "Zurückgegebener Schaden"
-lore3 = "Konterschaden"
-
-[adapt.mutated.override.blocking.ranged]
-convergence = "Wenn du einen Treffer mit deinem Schild blockst, während du in den letzten 4 s einen voll gespannten Schuss abgegeben hast, gilt: Das Ziel taumelt und kann 2 s lang nicht blocken. Zusätzlich: Ein Spektralpfeil wird auf das Ziel abgefeuert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.blocking.stealth]
-convergence = "Wenn du einen Treffer mit deinem Schild blockst, während du in den letzten 4 s ungesehen geschlichen bist, gilt: Das Ziel taumelt und kann 2 s lang nicht blocken. Zusätzlich: Mobs im Umkreis von 8 Blöcken verlieren 3 s lang deine Spur. Abklingzeit: 45 s."
-
-[adapt.mutated.override.blocking.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken taumelt und kann 2 s lang nicht blocken."
-
-[adapt.mutated.override.blocking.agility]
-convergence = "Wenn du einen Treffer mit deinem Schild blockst, während du in den letzten 4 s einen Sprint von 3 s oder mehr beendet hast, gilt: Das Ziel taumelt und kann 2 s lang nicht blocken. Zusätzlich: Du stürmst 3 Blöcke in Blickrichtung vor. Abklingzeit: 45 s."
-
-[adapt.mutated.override.blocking.brewing]
-graft = "Wenn du einen Treffer mit deinem Schild blockst, gilt: Der erste Trank in deiner Schnellzugriffsleiste spritzt auf das Ziel und verbraucht eine Viertelflasche."
-convergence = "Wenn du einen Treffer mit deinem Schild blockst, während ein Trank, den du getrunken hast, aktiv ist, gilt: Das Ziel taumelt und kann 2 s lang nicht blocken. Zusätzlich: Der erste Trank in deiner Schnellzugriffsleiste spritzt auf das Ziel und verbraucht eine Viertelflasche. Abklingzeit: 45 s."
-
-[adapt.mutated.override.blocking.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel taumelt und kann 2 s lang nicht blocken."
-
-[adapt.mutated.override.blocking.golemancy]
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Der nächste Treffer, den du innerhalb von 10 s erleidest, wird halbiert."
-
-[adapt.mutated.signature.blocking.taming.convergence]
+[adapt.mutated.signature.blocking.taming.first]
 name = "Rudel des Schildträgers"
 description = "Deine eigenen Haustiere hinter deinem erhobenen Schild oder deinem gepflanzten Schildwall nehmen keinen Projektilschaden und heilen langsam."
 lore1 = "Deckungstiefe"
 lore2 = "Haustierheilung pro Sekunde"
 
-[adapt.mutated.override.stealth.ranged]
-convergence = "Wenn du ein Ziel triffst, das dich nicht ansieht, während du in den letzten 4 s einen voll gespannten Schuss abgegeben hast, gilt: Mobs im Umkreis von 8 Blöcken verlieren 3 s lang deine Spur. Zusätzlich: Ein Spektralpfeil wird auf das Ziel abgefeuert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.stealth.blocking]
-convergence = "Wenn du ein Ziel triffst, das dich nicht ansieht, während du in den letzten 4 s einen Treffer mit deinem Schild geblockt hast, gilt: Mobs im Umkreis von 8 Blöcken verlieren 3 s lang deine Spur. Zusätzlich: Das Ziel taumelt und kann 2 s lang nicht blocken. Abklingzeit: 45 s."
-
-[adapt.mutated.override.stealth.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Mobs im Umkreis von 8 Blöcken verlieren 3 s lang deine Spur."
-
-[adapt.mutated.override.stealth.golemancy]
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: 5 s lang sind deine Schritte und Blockgeräusche lautlos und Mobs ignorieren dich."
-
-[adapt.mutated.signature.stealth.swords.convergence]
+[adapt.mutated.signature.stealth.swords.first]
 name = "Schattenriposte"
 description = "Während du schleichst und dich kein anderer Mob jagt, wird ein Nahkampftreffer gegen dich teilweise pariert, und ein freier Schattenschritt bringt dich hinter den Angreifer; dein nächster Treffer gegen ihn gilt als Todesmal-Eröffnung. Braucht einen bereiten Schattenschritt und Platz hinter ihm. Abklingzeit: 15 s."
 lore1 = "Pariert"
 
-[adapt.mutated.signature.stealth.rift.convergence]
+[adapt.mutated.signature.stealth.rift.first]
 name = "Leerenschritt"
 description = "Kurz nach einem Blinzeln machst du mit leerer Hand per Rechtsklick auf ein Wesen, das dich nicht sehen kann, einen Schattenschritt hinter es, ohne Rauchkugel und mit Reichweite und Abklingzeit deines Schattenschritts. Solange dich kein Mob jagt, hinterlassen Phasenschritt-Blinzler weder Partikel noch Geräusch."
 lore1 = "Zeit nach einem Blinzeln"
 
-[adapt.mutated.override.hunter.swords]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken blutet 4 s lang."
-convergence = "Wenn du einen natürlichen Mob tötest, während du in den letzten 4 s einen Gegner mit einem Schwert getroffen hast, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken blutet 4 s lang. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.axes]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Die Rüstung des nächstgelegenen anderen feindlichen Mobs im Umkreis von 6 Blöcken wird 6 s lang um 15% verringert."
-convergence = "Wenn du einen natürlichen Mob tötest, während du in den letzten 4 s Holz gehackt oder mit einer Axt getroffen hast, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Die Rüstung des nächstgelegenen anderen feindlichen Mobs im Umkreis von 6 Blöcken wird 6 s lang um 15% verringert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.unarmed]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird zurückgestoßen und 3 s lang geschwächt."
-convergence = "Wenn du einen natürlichen Mob tötest, während deine Hände leer sind und du im Kampf bist, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird zurückgestoßen und 3 s lang geschwächt. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.ranged]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Ein Spektralpfeil wird auf den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken abgefeuert."
-
-[adapt.mutated.override.hunter.blocking]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken taumelt und kann 2 s lang nicht blocken."
-convergence = "Wenn du einen natürlichen Mob tötest, während dein Schild erhoben ist, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken taumelt und kann 2 s lang nicht blocken. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.stealth]
-convergence = "Wenn du einen natürlichen Mob tötest, während du schleichst und kein Mob dich ins Visier nimmt, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Mobs im Umkreis von 8 Blöcken verlieren 3 s lang deine Spur. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.tragoul]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Du entziehst dem nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken 1 Herz."
-convergence = "Wenn du einen natürlichen Mob tötest, während du 3 Herzen oder weniger hast, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Du entziehst dem nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken 1 Herz. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.agility]
-convergence = "Wenn du einen natürlichen Mob tötest, während du seit 3 s ohne Pause sprintest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Du stürmst 3 Blöcke in Blickrichtung vor. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.kinetics]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird nach oben geschleudert."
-convergence = "Wenn du einen natürlichen Mob tötest, während du in der Luft bist, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird nach oben geschleudert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.rift]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird 4 Blöcke von dir weg teleportiert."
-convergence = "Wenn du einen natürlichen Mob tötest, während du dich in den letzten 5 s teleportiert hast, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird 4 Blöcke von dir weg teleportiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.chronos]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird 2 s lang verlangsamt."
-convergence = "Wenn du einen natürlichen Mob tötest, während du eine Uhr in der Zweithand hältst, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird 2 s lang verlangsamt. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.pickaxe]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Ein Gesteinsausbruch betäubt den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken 1 s lang."
-convergence = "Wenn du einen natürlichen Mob tötest, während du in den letzten 4 s einen Block abgebaut hast, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Ein Gesteinsausbruch betäubt den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken 1 s lang. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.excavation]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Der Boden unter dem nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken wird zu Schlamm und verlangsamt ihn 3 s lang."
-convergence = "Wenn du einen natürlichen Mob tötest, während du in den letzten 4 s einen weichen Block abgegraben hast, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Der Boden unter dem nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken wird zu Schlamm und verlangsamt ihn 3 s lang. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.herbalism]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Ranken halten den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken 2 s lang fest."
-convergence = "Wenn du einen natürlichen Mob tötest, während du in Feldfrüchten, Gras oder Blumen stehst, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Ranken halten den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken 2 s lang fest. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.architect]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Zwischen dir und dem nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken erhebt sich vorübergehend eine 2 Blöcke hohe Mauer."
-convergence = "Wenn du einen natürlichen Mob tötest, während du in den letzten 4 s einen Block platziert hast, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Zwischen dir und dem nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken erhebt sich vorübergehend eine 2 Blöcke hohe Mauer. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.crafting]
-convergence = "Wenn du einen natürlichen Mob tötest, während du in den letzten 10 s etwas hergestellt hast, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Dein nächster Treffer innerhalb von 5 s ignoriert 20% der Rüstung des Ziels. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.enchanting]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken leuchtet, und ein natürlicher Mob, der innerhalb von 5 s getötet wird, lässt anderthalbmal so viel XP fallen."
-convergence = "Wenn du einen natürlichen Mob tötest, während du 20 oder mehr Vanilla-XP-Stufen hast, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken leuchtet, und ein natürlicher Mob, der innerhalb von 5 s getötet wird, lässt anderthalbmal so viel XP fallen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.brewing]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Der Trank in deinem Bandelier oder deiner Zweithand spritzt auf den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken und verbraucht eine Viertelflasche."
-convergence = "Wenn du einen natürlichen Mob tötest, während ein Trank, den du getrunken hast, aktiv ist, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Der Trank in deinem Bandelier oder deiner Zweithand spritzt auf den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken und verbraucht eine Viertelflasche. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.discovery]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Die Werte des nächstgelegenen anderen feindlichen Mobs im Umkreis von 6 Blöcken werden aufgedeckt, und dein nächster Treffer gegen ihn verursacht 20% mehr Schaden."
-convergence = "Wenn du einen natürlichen Mob tötest, während du in einem Chunk bist, den du noch nie betreten hattest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Die Werte des nächstgelegenen anderen feindlichen Mobs im Umkreis von 6 Blöcken werden aufgedeckt, und dein nächster Treffer gegen ihn verursacht 20% mehr Schaden. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.taming]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Dein nächstgelegenes Haustier springt den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken an."
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel wird markiert und erleidet 6 s lang 15% mehr Schaden von dir."
-
-[adapt.mutated.override.hunter.golemancy]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Dein nächstgelegener Golem greift den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken an."
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Tiere und Mobs im Umkreis von 16 Blöcken leuchten 5 s lang für dich."
-convergence = "Wenn du einen natürlichen Mob tötest, während einer deiner Golems im Umkreis von 16 Blöcken arbeitet, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Dein nächstgelegener Golem greift den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken an. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.seaborne]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Ein Wasserstoß stößt den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken zurück und löscht Feuer."
-convergence = "Wenn du einen natürlichen Mob tötest, während du nass bist, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Ein Wasserstoß stößt den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken zurück und löscht Feuer. Abklingzeit: 45 s."
-
-[adapt.mutated.override.hunter.nether]
-graft = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken brennt 4 s lang."
-convergence = "Wenn du einen natürlichen Mob tötest, während du im Nether bist oder brennst, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird markiert und erleidet 6 s lang 15% mehr Schaden von dir. Zusätzlich: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken brennt 4 s lang. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.hunter.ranged.convergence]
+[adapt.mutated.signature.hunter.ranged.first]
 name = "Angesagter Schuss"
 description = "Das nächste natürliche Wesen der Art deines Fährtenkompasses leuchtet für dich weit über die Reichweite des Kompasses hinaus, und ein darauf gespannter Bogen erfasst es, sodass der Pfeil es sucht."
 lore1 = "Leuchtreichweite"
 lore2 = "Erfassungsreichweite"
 
-[adapt.mutated.signature.hunter.taming.convergence]
+[adapt.mutated.signature.hunter.taming.first]
 name = "Rudeljagd"
 description = "Deine Haustiere nehmen von selbst deine Blutspur oder die Art deines Fährtenkompasses auf, nie weiter als 32 Blöcke von dir entfernt, und ihre Bisse auf diese Beute bauen deine Steigerung von Spitzenräuber auf und nutzen sie."
 lore1 = "Jagdreichweite"
 lore2 = "Haustiere pro Jagd"
 lore3 = "Haustierschaden pro Steigerungsstufe"
 
-[adapt.mutated.override.tragoul.stealth]
-convergence = "Wenn du durch einen einzigen Treffer 2 oder mehr Herzen verlierst, während du in den letzten 4 s ungesehen geschlichen bist, gilt: Du entziehst dem Ziel 1 Herz. Zusätzlich: Mobs im Umkreis von 8 Blöcken verlieren 3 s lang deine Spur. Abklingzeit: 45 s."
-
-[adapt.mutated.override.tragoul.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Du entziehst dem nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken 1 Herz."
-
-[adapt.mutated.override.tragoul.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Du entziehst dem Ziel 1 Herz."
-
-[adapt.mutated.override.tragoul.golemancy]
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: 1 Hungerpunkt wird zu einem halben Herz."
-
-[adapt.mutated.signature.tragoul.golemancy.convergence]
-name = "Knochenlegion"
-description = "Gib einem deiner Skelettdiener einen Golemkern, und er arbeitet als Knochengolem. Seine Lebenszeit läuft nur, solange er untätig ist; danach zerfällt er und lässt den Kern fallen. Legionäre zählen weiter zu deiner Dienergrenze."
-lore1 = "Legionäre"
-lore2 = "Untätige Lebenszeit"
-
-[adapt.mutated.signature.agility.ranged.convergence]
-name = "Luftzug"
-description = "Spannst du in der Luft einen Bogen, fällst du langsamer, ein in der Luft abgeschossener Pfeil fliegt ab halber Spannung wie voll gespannt, und dein erster Pfeiltreffer in der Luft füllt einmal pro Sprung die Ladungen von Himmelsläufer auf."
-lore1 = "Verlangsamter Fall pro Sprung"
-
-[adapt.mutated.signature.tragoul.unarmed.convergence]
+[adapt.mutated.signature.tragoul.unarmed.first]
 name = "Blutknöchel"
 description = "Jeder Treffer mit bloßer Hand in einer Serie gegen einen feindlichen Mob oder Spieler heilt dich pro Stapel, pro Sekunde begrenzt wie bei Purpurflut, und der Finisher von Ungebrochene Kombo heilt dich um die Hälfte seines Schadens."
 lore1 = "Leben pro Stapel"
 lore2 = "Höchstes Leben pro Sekunde"
 lore3 = "Geheilter Finisher-Schaden"
 
-[adapt.mutated.signature.tragoul.nether.convergence]
+[adapt.mutated.signature.tragoul.nether.first]
 name = "Wither-Blut"
 description = "Jeder Kill verbreitet Wither I auf die Feinde um die Leiche, und ein Witherskelett-Kill füllt deinen Blutvorrat."
 lore1 = "Ausbreitungsradius"
 lore2 = "Höchstens verdorrte Feinde"
 lore3 = "Blut von einem Witherskelett"
 
-[adapt.mutated.override.agility.ranged]
-convergence = "Wenn du einen Sprintsprung machst, während du in den letzten 4 s einen voll gespannten Schuss abgegeben hast, gilt: Du stürmst 3 Blöcke in Blickrichtung vor, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Du erhältst 4 s lang Schnelligkeit II. Zusätzlich: Ein Spektralpfeil wird auf das Ziel abgefeuert, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Drops im Umkreis von 8 Blöcken fliegen zu dir. Abklingzeit: 45 s."
-
-[adapt.mutated.override.agility.blocking]
-convergence = "Wenn du einen Sprintsprung machst, während du in den letzten 4 s einen Treffer mit deinem Schild geblockt hast, gilt: Du stürmst 3 Blöcke in Blickrichtung vor, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Du erhältst 4 s lang Schnelligkeit II. Zusätzlich: Das Ziel taumelt und kann 2 s lang nicht blocken, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste Treffer, den du innerhalb von 10 s erleidest, wird halbiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.agility.stealth]
-convergence = "Wenn du einen Sprintsprung machst, während du in den letzten 4 s ungesehen geschlichen bist, gilt: Du stürmst 3 Blöcke in Blickrichtung vor, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Du erhältst 4 s lang Schnelligkeit II. Zusätzlich: Mobs im Umkreis von 8 Blöcken verlieren 3 s lang deine Spur, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: 5 s lang sind deine Schritte und Blockgeräusche lautlos und Mobs ignorieren dich. Abklingzeit: 45 s."
-
-[adapt.mutated.override.agility.excavation]
-graft = "Wenn du einen Sprintsprung machst, gilt: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-convergence = "Wenn du einen Sprintsprung machst, während du in den letzten 4 s einen weichen Block abgegraben hast, gilt: Du stürmst 3 Blöcke in Blickrichtung vor, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Du erhältst 4 s lang Schnelligkeit II. Zusätzlich: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.agility.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Du stürmst 3 Blöcke in Blickrichtung vor."
-
-[adapt.mutated.override.agility.golemancy]
-graft = "Wenn du einen Sprintsprung machst, gilt: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Du erhältst 4 s lang Schnelligkeit II."
-convergence = "Wenn du einen Sprintsprung machst, während einer deiner Golems im Umkreis von 16 Blöcken arbeitet, gilt: Du stürmst 3 Blöcke in Blickrichtung vor, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Du erhältst 4 s lang Schnelligkeit II. Zusätzlich: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.agility.kinetics.convergence]
+[adapt.mutated.signature.kinetics.agility.first]
 name = "Schwungkonto"
 description = "Das Lauftempo, das du in einen Streitkolben-Sturzflug mitnimmst, wird gespeichert: Die Schockwelle von Komet wird damit bis zu 50 % stärker, und du landest mit diesem Tempo."
 lore1 = "Höchster Schockwellenbonus"
 lore2 = "Behaltenes Tempo nach der Landung"
 
-[adapt.mutated.override.kinetics.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird nach oben geschleudert."
-
-[adapt.mutated.override.kinetics.excavation]
-graft = "Wenn du nach einem Fall aus 4 oder mehr Blöcken Höhe landest, gilt: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-convergence = "Wenn du nach einem Fall aus 4 oder mehr Blöcken Höhe landest, während du in den letzten 4 s einen weichen Block abgegraben hast, gilt: Das Ziel wird nach oben geschleudert, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächster Sprung innerhalb von 5 s ist 3 Blöcke hoch. Zusätzlich: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.kinetics.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel wird nach oben geschleudert."
-
-[adapt.mutated.override.kinetics.golemancy]
-graft = "Wenn du nach einem Fall aus 4 oder mehr Blöcken Höhe landest, gilt: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Dein nächster Sprung innerhalb von 5 s ist 3 Blöcke hoch."
-convergence = "Wenn du nach einem Fall aus 4 oder mehr Blöcken Höhe landest, während einer deiner Golems im Umkreis von 16 Blöcken arbeitet, gilt: Das Ziel wird nach oben geschleudert, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächster Sprung innerhalb von 5 s ist 3 Blöcke hoch. Zusätzlich: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.kinetics.agility.convergence]
-name = "Schwungkonto"
-description = "Das Lauftempo, das du in einen Streitkolben-Sturzflug mitnimmst, wird gespeichert: Die Schockwelle von Komet wird damit bis zu 50 % stärker, und du landest mit diesem Tempo."
-lore1 = "Höchster Schockwellenbonus"
-lore2 = "Behaltenes Tempo nach der Landung"
-
-[adapt.mutated.override.rift.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird 4 Blöcke von dir weg teleportiert."
-
-[adapt.mutated.override.rift.excavation]
-graft = "Wenn du dich per Enderperle, Blinzeln oder Chorusfrucht teleportierst, gilt: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-convergence = "Wenn du dich per Enderperle, Blinzeln oder Chorusfrucht teleportierst, während du in den letzten 4 s einen weichen Block abgegraben hast, gilt: Das Ziel wird 4 Blöcke von dir weg teleportiert, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Drops im Umkreis von 6 Blöcken landen in deiner Endertruhe. Zusätzlich: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.rift.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel wird 4 Blöcke von dir weg teleportiert."
-
-[adapt.mutated.override.rift.golemancy]
-graft = "Wenn du dich per Enderperle, Blinzeln oder Chorusfrucht teleportierst, gilt: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Drops im Umkreis von 6 Blöcken landen in deiner Endertruhe."
-convergence = "Wenn du dich per Enderperle, Blinzeln oder Chorusfrucht teleportierst, während einer deiner Golems im Umkreis von 16 Blöcken arbeitet, gilt: Das Ziel wird 4 Blöcke von dir weg teleportiert, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Drops im Umkreis von 6 Blöcken landen in deiner Endertruhe. Zusätzlich: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.rift.chronos.convergence]
-name = "Rückruf des Sprungs"
-description = "Innerhalb von 3 bis 5 s nach einer Enderperle, einer Chorusfrucht oder einem Sprung schleichst du und tauschst mit einer Uhr die Hände, um dorthin zurückzukehren, wo du aufgebrochen bist, mit mindestens der Gesundheit, die du dort hattest. Nie an einen Ort, den du nicht betreten darfst."
-lore1 = "Zeit für die Rückkehr"
-
-[adapt.mutated.signature.rift.stealth.convergence]
-name = "Leerenschritt"
-description = "Kurz nach einem Blinzeln machst du mit leerer Hand per Rechtsklick auf ein Wesen, das dich nicht sehen kann, einen Schattenschritt hinter es, ohne Rauchkugel und mit Reichweite und Abklingzeit deines Schattenschritts. Solange dich kein Mob jagt, hinterlassen Phasenschritt-Blinzler weder Partikel noch Geräusch."
-lore1 = "Zeit nach einem Blinzeln"
-
-[adapt.mutated.signature.rift.herbalism.convergence]
+[adapt.mutated.signature.rift.herbalism.first]
 name = "Chorusgarten"
 description = "Jede reife Feldfrucht, die du erntest, lässt die Chorusblüten in ihrer Nähe einen Schritt wachsen, als erzwungenes Wachstum. Chorusfrüchte bringen dich an die Stelle, auf die du blickst, statt an einen zufälligen Ort."
 lore1 = "Chorusreichweite"
 lore2 = "Blüten pro Ernte"
 
-[adapt.mutated.signature.rift.discovery.convergence]
+[adapt.mutated.signature.rift.discovery.first]
 name = "Wegsteine"
 description = "Mache eine Struktur aus deinem Atlas zum Wegstein: ein Rissanker ohne Block, der zu deinem Ankerlimit zählt und zu dem du aus dem Ankermenü reist wie zu jedem anderen, für seine Enderperle und Kanalisierung."
 lore1 = "Wegsteine"
 
-[adapt.mutated.signature.chronos.swords.convergence]
+[adapt.mutated.signature.chronos.swords.first]
 name = "Echoschlag"
 description = "Jeder dritte Schwerttreffer schlägt 1 s später als Nachbild erneut zu; dieses Nachbild trifft nie kritisch und löst keine anderen Effekte aus."
 lore1 = "Echoschaden"
 lore2 = "Schwerttreffer pro Echo"
 
-[adapt.mutated.override.chronos.axes]
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du in den letzten 4 s Holz gehackt oder mit einer Axt getroffen hast, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Die Rüstung des Ziels wird 6 s lang um 15% verringert, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste Baum, den du fällst, lässt entrindete Stämme oder Bretter fallen und pflanzt sich selbst neu. Abklingzeit: 45 s."
-
-[adapt.mutated.override.chronos.unarmed]
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du in den letzten 4 s einen Treffer mit bloßer Hand gelandet hast, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Das Ziel wird zurückgestoßen und 3 s lang geschwächt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Wenn du innerhalb von 30 s 3 s lang still schleichst, erhältst du Absorptionsherzen. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.chronos.ranged.convergence]
-name = "Wiederholter Schuss"
-description = "Ein voll gespannter Bogenschuss wird 1,5 s später vom Abschussort aus auf derselben Bahn erneut abgefeuert, ohne einen Pfeil zu verbrauchen. Die Wiederholung löst keine Fernkampf-Effekte aus."
-lore1 = "Schaden der Wiederholung"
-
-[adapt.mutated.override.chronos.blocking]
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du in den letzten 4 s einen Treffer mit deinem Schild geblockt hast, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Das Ziel taumelt und kann 2 s lang nicht blocken, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste Treffer, den du innerhalb von 10 s erleidest, wird halbiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.chronos.stealth]
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du schleichst und kein Mob dich ins Visier nimmt, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Mobs im Umkreis von 8 Blöcken verlieren 3 s lang deine Spur, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: 5 s lang sind deine Schritte und Blockgeräusche lautlos und Mobs ignorieren dich. Abklingzeit: 45 s."
-
-[adapt.mutated.override.chronos.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken wird 2 s lang verlangsamt."
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du unter halber Gesundheit bist, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Das Ziel wird markiert und erleidet 6 s lang 15% mehr Schaden von dir, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Tiere und Mobs im Umkreis von 16 Blöcken leuchten 5 s lang für dich. Abklingzeit: 45 s."
-
-[adapt.mutated.override.chronos.tragoul]
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du 3 Herzen oder weniger hast, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Du entziehst dem Ziel 1 Herz, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: 1 Hungerpunkt wird zu einem halben Herz. Abklingzeit: 45 s."
-
-[adapt.mutated.override.chronos.agility]
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du in den letzten 4 s einen Sprint von 3 s oder mehr beendet hast, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Du stürmst 3 Blöcke in Blickrichtung vor, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Du erhältst 4 s lang Schnelligkeit II. Abklingzeit: 45 s."
-
-[adapt.mutated.override.chronos.kinetics]
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du in der Luft bist, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Das Ziel wird nach oben geschleudert, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächster Sprung innerhalb von 5 s ist 3 Blöcke hoch. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.chronos.rift.convergence]
+[adapt.mutated.signature.chronos.rift.first]
 name = "Rückruf des Sprungs"
 description = "Innerhalb von 3 bis 5 s nach einer Enderperle, einer Chorusfrucht oder einem Sprung schleichst du und tauschst mit einer Uhr die Hände, um dorthin zurückzukehren, wo du aufgebrochen bist, mit mindestens der Gesundheit, die du dort hattest. Nie an einen Ort, den du nicht betreten darfst."
 lore1 = "Zeit für die Rückkehr"
 
-[adapt.mutated.override.chronos.pickaxe]
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du in den letzten 4 s einen Block abgebaut hast, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Ein Gesteinsausbruch betäubt das Ziel 1 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Erze im Umkreis von 6 Blöcken leuchten 5 s lang für dich. Abklingzeit: 45 s."
-
-[adapt.mutated.override.chronos.excavation]
-graft = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, gilt: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du in den letzten 4 s einen weichen Block abgegraben hast, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.chronos.herbalism.convergence]
+[adapt.mutated.signature.chronos.herbalism.first]
 name = "Zeitenwende"
 description = "Einmal pro Spieltag schleichst du und tauschst mit einer Uhr die Hände, damit jede Feldfrucht um dich herum eine Stufe wächst. Das Wachstum zählt wie Knochenmehl."
 lore1 = "Feldradius"
 
-[adapt.mutated.signature.chronos.architect.convergence]
+[adapt.mutated.signature.chronos.architect.first]
 name = "Langes Rückgängig"
 description = "Schleiche und tausche mit einer Uhr die Hände, um deine neueste Kreidefüllung, Schablone, Zauberstabfläche oder Ersetzung rückgängig zu machen, zehnmal weiter zurück, als die Abrisshand reicht. Jeder noch stehende Block gibt zurück, was er gekostet hat. Innerhalb von 10 Minuten stellt die Wiederherstellung des Zeitherrn in der Nähe den Bau wieder hin, erneut bezahlt."
 lore1 = "Rückgängig-Reichweite"
 
-[adapt.mutated.override.chronos.crafting]
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du in den letzten 10 s etwas hergestellt hast, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Dein nächster Treffer innerhalb von 5 s ignoriert 20% der Rüstung des Ziels, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Das Werkzeug in deiner Hand erhält 20 s lang Effizienz +1. Abklingzeit: 45 s."
-
-[adapt.mutated.override.chronos.enchanting]
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du 20 oder mehr Vanilla-XP-Stufen hast, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Das Ziel leuchtet, und ein natürlicher Mob, der innerhalb von 5 s getötet wird, lässt anderthalbmal so viel XP fallen, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.chronos.brewing.convergence]
+[adapt.mutated.signature.chronos.brewing.first]
 name = "Angehaltene Tränke"
 description = "Schleiche und tausche mit einer Uhr die Hände, um deine nützlichen Trankeffekte anzuhalten. Sie kehren mit ihrer Restzeit zurück, wenn du erneut tauschst oder die Pause abläuft."
 lore1 = "Längste Pause"
 
-[adapt.mutated.override.chronos.discovery]
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du in einem Chunk bist, den du noch nie betreten hattest, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Die Werte des Ziels werden aufgedeckt, und dein nächster Treffer gegen es verursacht 20% mehr Schaden, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Die nächstgelegene Truhe, Struktur oder der nächstgelegene Spawner im Umkreis von 24 Blöcken wird für dich markiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.chronos.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel wird 2 s lang verlangsamt."
-
-[adapt.mutated.signature.chronos.taming.convergence]
+[adapt.mutated.signature.chronos.taming.first]
 name = "Zurückgespulter Gefährte"
 description = "Ein Haustier, das sterben würde, spult stattdessen 4 s zurück, an den Ort, an dem es stand, mit der Gesundheit, die es hatte. Jedes Haustier spult höchstens einmal alle 5 bis 10 Minuten zurück."
 lore1 = "Rücklauf"
 lore2 = "Wartezeit pro Haustier"
 
-[adapt.mutated.override.chronos.golemancy]
-graft = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, gilt: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor."
-
-[adapt.mutated.signature.chronos.golemancy.convergence]
+[adapt.mutated.signature.chronos.golemancy.first]
 name = "Übertaktung"
 description = "Schleiche und tausche in der Nähe deiner Golems mit einer Uhr die Hände, damit sie dreimal so schnell arbeiten, für 60 s gespeicherte Zeit aus einer Chronoflasche."
 lore1 = "Golemtempo"
 lore2 = "Dauer"
 lore3 = "Flaschenzeit"
 
-[adapt.mutated.override.chronos.seaborne]
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du nass bist, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.chronos.nether]
-convergence = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, während du im Nether bist oder brennst, gilt: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Zusätzlich: Das Ziel brennt 4 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Die nächsten 3 Blöcke, die du abbaust, werden geschmolzen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.pickaxe.unarmed]
-convergence = "Wenn du ein Erz abbaust, während du in den letzten 4 s einen Treffer mit bloßer Hand gelandet hast, gilt: Erze im Umkreis von 6 Blöcken leuchten 5 s lang für dich. Zusätzlich: Wenn du innerhalb von 30 s 3 s lang still schleichst, erhältst du Absorptionsherzen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.pickaxe.ranged]
-convergence = "Wenn du ein Erz abbaust, während du in den letzten 4 s einen voll gespannten Schuss abgegeben hast, gilt: Erze im Umkreis von 6 Blöcken leuchten 5 s lang für dich. Zusätzlich: Drops im Umkreis von 8 Blöcken fliegen zu dir. Abklingzeit: 45 s."
-
-[adapt.mutated.override.pickaxe.blocking]
-convergence = "Wenn du ein Erz abbaust, während du in den letzten 4 s einen Treffer mit deinem Schild geblockt hast, gilt: Erze im Umkreis von 6 Blöcken leuchten 5 s lang für dich. Zusätzlich: Der nächste Treffer, den du innerhalb von 10 s erleidest, wird halbiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.pickaxe.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Ein Gesteinsausbruch betäubt den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken 1 s lang."
-
-[adapt.mutated.override.pickaxe.agility]
-convergence = "Wenn du ein Erz abbaust, während du in den letzten 4 s einen Sprint von 3 s oder mehr beendet hast, gilt: Erze im Umkreis von 6 Blöcken leuchten 5 s lang für dich. Zusätzlich: Du erhältst 4 s lang Schnelligkeit II. Abklingzeit: 45 s."
-
-[adapt.mutated.override.pickaxe.excavation]
-graft = "Wenn du ein Erz abbaust, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-
-[adapt.mutated.override.pickaxe.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Ein Gesteinsausbruch betäubt das Ziel 1 s lang."
-
-[adapt.mutated.override.pickaxe.golemancy]
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Erze im Umkreis von 6 Blöcken leuchten 5 s lang für dich."
-
-[adapt.mutated.signature.pickaxe.excavation.convergence]
-name = "Gemischte Wand"
-description = "Nachdem Erderschütterer bohrt oder Landformer gräbt, bricht der Rest der 3-mal-3-Fläche, Stein und weicher Boden gleichermaßen, mit dem passenden Werkzeug aus deiner Schnellleiste; jede Stufe reicht eine Fläche tiefer."
-lore1 = "Flächentiefe"
-lore2 = "Zusätzliche Blöcke pro Schlag"
-
-[adapt.mutated.signature.pickaxe.architect.convergence]
+[adapt.mutated.signature.pickaxe.architect.first]
 name = "Tunnelbauer"
 description = "Während Erderschütterer einen ebenen Tunnel bohrt, wird der Stein darum zu deinem Block in der Nebenhand, zuerst der Boden, dann die Wände, dann die Decke, mit einer Fackel aus deinem Inventar alle 8 Blöcke."
 lore1 = "Ausgekleidete Blöcke pro Bohrung"
 lore2 = "Blöcke zwischen Fackeln"
 
-[adapt.mutated.override.excavation.ranged]
-convergence = "Wenn du innerhalb von 5 s 8 weiche Blöcke abgräbst, während du in den letzten 4 s einen voll gespannten Schuss abgegeben hast, gilt: Die weichen Blöcke im Bereich von 3 mal 3 um deine letzte Grabstelle werden abgebaut und lassen ihre Drops fallen. Zusätzlich: Drops im Umkreis von 8 Blöcken fliegen zu dir. Abklingzeit: 45 s."
-
-[adapt.mutated.override.excavation.blocking]
-convergence = "Wenn du innerhalb von 5 s 8 weiche Blöcke abgräbst, während du in den letzten 4 s einen Treffer mit deinem Schild geblockt hast, gilt: Die weichen Blöcke im Bereich von 3 mal 3 um deine letzte Grabstelle werden abgebaut und lassen ihre Drops fallen. Zusätzlich: Der nächste Treffer, den du innerhalb von 10 s erleidest, wird halbiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.excavation.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Der Boden unter dem nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken wird zu Schlamm und verlangsamt ihn 3 s lang."
-
-[adapt.mutated.override.excavation.agility]
-echo = "Wenn du einen Sprintsprung machst, gilt: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-convergence = "Wenn du innerhalb von 5 s 8 weiche Blöcke abgräbst, während du in den letzten 4 s einen Sprint von 3 s oder mehr beendet hast, gilt: Die weichen Blöcke im Bereich von 3 mal 3 um deine letzte Grabstelle werden abgebaut und lassen ihre Drops fallen. Zusätzlich: Du erhältst 4 s lang Schnelligkeit II. Abklingzeit: 45 s."
-
-[adapt.mutated.override.excavation.kinetics]
-echo = "Wenn du nach einem Fall aus 4 oder mehr Blöcken Höhe landest, gilt: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-convergence = "Wenn du innerhalb von 5 s 8 weiche Blöcke abgräbst, während du in den letzten 4 s nach einem Sprung oder Fall gelandet bist, gilt: Die weichen Blöcke im Bereich von 3 mal 3 um deine letzte Grabstelle werden abgebaut und lassen ihre Drops fallen. Zusätzlich: Dein nächster Sprung innerhalb von 5 s ist 3 Blöcke hoch. Abklingzeit: 45 s."
-
-[adapt.mutated.override.excavation.rift]
-echo = "Wenn du dich per Enderperle, Blinzeln oder Chorusfrucht teleportierst, gilt: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-
-[adapt.mutated.override.excavation.chronos]
-echo = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, gilt: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-
-[adapt.mutated.override.excavation.pickaxe]
-echo = "Wenn du ein Erz abbaust, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-
-[adapt.mutated.override.excavation.herbalism]
-echo = "Wenn du eine reife Feldfrucht erntest, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-
-[adapt.mutated.override.excavation.architect]
-echo = "Wenn du innerhalb von 5 s 8 Blöcke platzierst, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-
-[adapt.mutated.override.excavation.crafting]
-echo = "Wenn du ein Werkzeug, eine Waffe oder ein Rüstungsteil herstellst, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-
-[adapt.mutated.override.excavation.enchanting]
-echo = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-
-[adapt.mutated.override.excavation.brewing]
-echo = "Wenn du einen Trank trinkst oder wirfst, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-
-[adapt.mutated.override.excavation.discovery]
-echo = "Wenn du etwas Neues entdeckst, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-
-[adapt.mutated.override.excavation.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang."
-
-[adapt.mutated.override.excavation.golemancy]
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-
-[adapt.mutated.override.excavation.seaborne]
-echo = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, gilt: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-
-[adapt.mutated.override.excavation.nether]
-echo = "Wenn du Feuerschaden erleidest, gilt: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-
-[adapt.mutated.signature.excavation.pickaxe.convergence]
+[adapt.mutated.signature.excavation.pickaxe.first]
 name = "Gemischte Wand"
 description = "Nachdem Erderschütterer bohrt oder Landformer gräbt, bricht der Rest der 3-mal-3-Fläche, Stein und weicher Boden gleichermaßen, mit dem passenden Werkzeug aus deiner Schnellleiste; jede Stufe reicht eine Fläche tiefer."
 lore1 = "Flächentiefe"
 lore2 = "Zusätzliche Blöcke pro Schlag"
 
-[adapt.mutated.signature.excavation.architect.convergence]
+[adapt.mutated.signature.excavation.architect.first]
 name = "Fundamentguss"
 description = "Linksklicke mit Planierpflöcken, um die Linie oder den Kreis deiner Kreide-Hilfslinie auszuheben und als Fundament mit deinem Block aus der Nebenhand zu füllen, pro Stufe einen Block tiefer."
 lore1 = "Fundamenttiefe"
 lore2 = "Blöcke pro Guss"
 
-[adapt.mutated.override.herbalism.swords]
-graft = "Wenn du eine reife Feldfrucht erntest, gilt: Gras, Laub und reife Feldfrüchte in einem Bogen von 3 Blöcken werden geschnitten und eingesammelt."
-convergence = "Wenn du eine reife Feldfrucht erntest, während du in den letzten 4 s einen Gegner mit einem Schwert getroffen hast, gilt: Feldfrüchte und Setzlinge im Umkreis von 4 Blöcken wachsen um eine Stufe. Zusätzlich: Gras, Laub und reife Feldfrüchte in einem Bogen von 3 Blöcken werden geschnitten und eingesammelt. Abklingzeit: 45 s."
-
-[adapt.mutated.override.herbalism.unarmed]
-barter = "{gesture}, um 1 Hungerpunkt einzutauschen: Feldfrüchte und Setzlinge im Umkreis von 4 Blöcken wachsen um eine Stufe."
-
-[adapt.mutated.override.herbalism.ranged]
-convergence = "Wenn du eine reife Feldfrucht erntest, während du in den letzten 4 s einen voll gespannten Schuss abgegeben hast, gilt: Feldfrüchte und Setzlinge im Umkreis von 4 Blöcken wachsen um eine Stufe. Zusätzlich: Drops im Umkreis von 8 Blöcken fliegen zu dir. Abklingzeit: 45 s."
-
-[adapt.mutated.override.herbalism.blocking]
-convergence = "Wenn du eine reife Feldfrucht erntest, während du in den letzten 4 s einen Treffer mit deinem Schild geblockt hast, gilt: Feldfrüchte und Setzlinge im Umkreis von 4 Blöcken wachsen um eine Stufe. Zusätzlich: Der nächste Treffer, den du innerhalb von 10 s erleidest, wird halbiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.herbalism.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Ranken halten den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken 2 s lang fest."
-barter = "{gesture}, um 2 Hungerpunkte einzutauschen: Feldfrüchte und Setzlinge im Umkreis von 4 Blöcken wachsen um eine Stufe."
-
-[adapt.mutated.override.herbalism.excavation]
-graft = "Wenn du eine reife Feldfrucht erntest, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-convergence = "Wenn du eine reife Feldfrucht erntest, während du in den letzten 4 s einen weichen Block abgegraben hast, gilt: Feldfrüchte und Setzlinge im Umkreis von 4 Blöcken wachsen um eine Stufe. Zusätzlich: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.herbalism.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Ranken halten das Ziel 2 s lang fest."
-
-[adapt.mutated.override.herbalism.golemancy]
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Feldfrüchte und Setzlinge im Umkreis von 4 Blöcken wachsen um eine Stufe."
-
-[adapt.mutated.signature.herbalism.chronos.convergence]
-name = "Zeitenwende"
-description = "Einmal pro Spieltag schleichst du und tauschst mit einer Uhr die Hände, damit jede Feldfrucht um dich herum eine Stufe wächst. Das Wachstum zählt wie Knochenmehl."
-lore1 = "Feldradius"
-
-[adapt.mutated.signature.herbalism.axes.convergence]
-name = "Waldhüter"
-description = "Jeder natürliche Baum, den Baumsturz fällt, pflanzt sich mit einem Setzling aus deinem Inventar neu, und die Setzlinge um ihn wachsen eine Stufe."
-lore1 = "Gewachsene Setzlinge pro Baum"
-lore2 = "Suchradius für Setzlinge"
-
-[adapt.mutated.signature.herbalism.taming.convergence]
+[adapt.mutated.signature.herbalism.taming.first]
 name = "Feld des Hirten"
 description = "Erntest du eine Feldfrucht, die von selbst gewachsen ist, fütterst du deine Haustiere und die Tiere, die du gefüttert hast, in der Reichweite von Wildwuchs mit je einem Stück deiner eigenen Ernte: Sie heilen und grasen auf der Stelle, ohne das Feld zu zertrampeln, und vermehren sich dadurch nie."
 lore1 = "Gefütterte Tiere pro Ernte"
 lore2 = "Heilung pro Fütterung"
 lore3 = "Grasedauer"
 
-[adapt.mutated.signature.herbalism.seaborne.convergence]
-name = "Seetanggarten"
-description = "Während du schwimmst, wachsen Seetang, Meeresgurken und Korallenfächer um dich herum wie Feldfrüchte bei Wildwuchs, und deine Gezeitenschreine in deiner Nähe zählen als Felder. Eine Hacke auf Seetang oder Meeresgurken erntet den Meeresgrund ringsum und lässt jede Wurzel nachwachsen."
-lore1 = "Wachstumsradius"
-lore2 = "Versuchte Stellen pro Sekunde"
-lore3 = "Ernteradius"
-
-[adapt.mutated.signature.herbalism.rift.convergence]
+[adapt.mutated.signature.herbalism.rift.first]
 name = "Riss-Ernte"
 description = "Die Erträge jedes Erntemond-Schwungs landen in den Behältern neben deinem gewählten Rissanker, ohne einen in deiner Endertruhe; Samen bleiben bei dir. Schleiche und klicke mit einer Hacke rechts auf einen deiner Anker, um ihn zu wählen."
 lore1 = "Stapel pro Schwung"
 
-[adapt.mutated.override.architect.unarmed]
-convergence = "Wenn du innerhalb von 5 s 8 Blöcke platzierst, während du in den letzten 4 s einen Treffer mit bloßer Hand gelandet hast, gilt: 5 s lang reichen deine Platzierungen 3 Blöcke weiter und rasten an deiner Kreide-Hilfslinie ein. Zusätzlich: Wenn du innerhalb von 30 s 3 s lang still schleichst, erhältst du Absorptionsherzen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.architect.ranged]
-convergence = "Wenn du innerhalb von 5 s 8 Blöcke platzierst, während du in den letzten 4 s einen voll gespannten Schuss abgegeben hast, gilt: 5 s lang reichen deine Platzierungen 3 Blöcke weiter und rasten an deiner Kreide-Hilfslinie ein. Zusätzlich: Drops im Umkreis von 8 Blöcken fliegen zu dir. Abklingzeit: 45 s."
-
-[adapt.mutated.override.architect.blocking]
-convergence = "Wenn du innerhalb von 5 s 8 Blöcke platzierst, während du in den letzten 4 s einen Treffer mit deinem Schild geblockt hast, gilt: 5 s lang reichen deine Platzierungen 3 Blöcke weiter und rasten an deiner Kreide-Hilfslinie ein. Zusätzlich: Der nächste Treffer, den du innerhalb von 10 s erleidest, wird halbiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.architect.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Zwischen dir und dem nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken erhebt sich vorübergehend eine 2 Blöcke hohe Mauer."
-
-[adapt.mutated.override.architect.excavation]
-graft = "Wenn du innerhalb von 5 s 8 Blöcke platzierst, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-
-[adapt.mutated.override.architect.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Zwischen dir und dem Ziel erhebt sich vorübergehend eine 2 Blöcke hohe Mauer."
-
-[adapt.mutated.override.architect.golemancy]
-graft = "Wenn du innerhalb von 5 s 8 Blöcke platzierst, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: 5 s lang reichen deine Platzierungen 3 Blöcke weiter und rasten an deiner Kreide-Hilfslinie ein."
-
-[adapt.mutated.signature.architect.axes.convergence]
-name = "Fachwerk"
-description = "Von Baumsturz gefällte Stämme fallen entrindet; ab Stufe 2 schneidet deine Wahl für gefällte Stämme sie stattdessen zu je 4 Brettern."
-lore1 = "Geformte Stämme pro Baum"
-lore2 = "Bretter pro Stamm"
-
-[adapt.mutated.signature.architect.pickaxe.convergence]
-name = "Tunnelbauer"
-description = "Während Erderschütterer einen ebenen Tunnel bohrt, wird der Stein darum zu deinem Block in der Nebenhand, zuerst der Boden, dann die Wände, dann die Decke, mit einer Fackel aus deinem Inventar alle 8 Blöcke."
-lore1 = "Ausgekleidete Blöcke pro Bohrung"
-lore2 = "Blöcke zwischen Fackeln"
-
-[adapt.mutated.signature.architect.excavation.convergence]
-name = "Fundamentguss"
-description = "Linksklicke mit Planierpflöcken, um die Linie oder den Kreis deiner Kreide-Hilfslinie auszuheben und als Fundament mit deinem Block aus der Nebenhand zu füllen, pro Stufe einen Block tiefer."
-lore1 = "Fundamenttiefe"
-lore2 = "Blöcke pro Guss"
-
-[adapt.mutated.signature.architect.crafting.convergence]
+[adapt.mutated.signature.architect.crafting.first]
 name = "Zuschnitt unterwegs"
 description = "Wenn einer Kreidefüllung oder einem Schablonenbau Treppen, Stufen, Mauern oder andere Formen ausgehen, werden weitere aus den Grundblöcken in deinem Inventar zugeschnitten, mit der Ausbeute von Steinsäge oder Werkbank."
 lore1 = "Zugeschnittene Teile pro Bau"
 lore2 = "Grundblöcke aus mitgeführten Behältern"
 
-[adapt.mutated.signature.architect.golemancy.convergence]
-name = "Baugolem"
-description = "Zeige eine Schablonen-Vorschau an und rechtsklicke dann einen deiner Golems mit der Schablone: Er baut den Abdruck aus deinem nächsten Ablageknoten, solange du im Umkreis von 32 Blöcken bleibst."
-lore1 = "Blöcke pro Auftrag"
-lore2 = "Blöcke pro Sekunde"
-
-[adapt.mutated.signature.architect.chronos.convergence]
-name = "Langes Rückgängig"
-description = "Schleiche und tausche mit einer Uhr die Hände, um deine neueste Kreidefüllung, Schablone, Zauberstabfläche oder Ersetzung rückgängig zu machen, zehnmal weiter zurück, als die Abrisshand reicht. Jeder noch stehende Block gibt zurück, was er gekostet hat. Innerhalb von 10 Minuten stellt die Wiederherstellung des Zeitherrn in der Nähe den Bau wieder hin, erneut bezahlt."
-lore1 = "Rückgängig-Reichweite"
-
-[adapt.mutated.override.crafting.swords]
-barter = "{gesture}, um 5 Haltbarkeit deines Schwerts einzutauschen: Jedes Rüstungsteil, das du trägst, erhält 6 Haltbarkeit zurück."
-
-[adapt.mutated.override.crafting.axes]
-barter = "{gesture}, um 5 Haltbarkeit deiner Axt einzutauschen: Jedes Rüstungsteil, das du trägst, erhält 6 Haltbarkeit zurück."
-
-[adapt.mutated.override.crafting.ranged]
-convergence = "Wenn du ein Werkzeug, eine Waffe oder ein Rüstungsteil herstellst, während du in den letzten 4 s einen voll gespannten Schuss abgegeben hast, gilt: Das Werkzeug in deiner Hand erhält 20 s lang Effizienz +1. Zusätzlich: Drops im Umkreis von 8 Blöcken fliegen zu dir. Abklingzeit: 45 s."
-
-[adapt.mutated.override.crafting.blocking]
-convergence = "Wenn du ein Werkzeug, eine Waffe oder ein Rüstungsteil herstellst, während du in den letzten 4 s einen Treffer mit deinem Schild geblockt hast, gilt: Das Werkzeug in deiner Hand erhält 20 s lang Effizienz +1. Zusätzlich: Der nächste Treffer, den du innerhalb von 10 s erleidest, wird halbiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.crafting.agility]
-convergence = "Wenn du ein Werkzeug, eine Waffe oder ein Rüstungsteil herstellst, während du in den letzten 4 s einen Sprint von 3 s oder mehr beendet hast, gilt: Das Werkzeug in deiner Hand erhält 20 s lang Effizienz +1. Zusätzlich: Du erhältst 4 s lang Schnelligkeit II. Abklingzeit: 45 s."
-
-[adapt.mutated.override.crafting.kinetics]
-convergence = "Wenn du ein Werkzeug, eine Waffe oder ein Rüstungsteil herstellst, während du in den letzten 4 s nach einem Sprung oder Fall gelandet bist, gilt: Das Werkzeug in deiner Hand erhält 20 s lang Effizienz +1. Zusätzlich: Dein nächster Sprung innerhalb von 5 s ist 3 Blöcke hoch. Abklingzeit: 45 s."
-
-[adapt.mutated.override.crafting.pickaxe]
-barter = "{gesture}, um 5 Haltbarkeit deiner Spitzhacke einzutauschen: Jedes Rüstungsteil, das du trägst, erhält 6 Haltbarkeit zurück."
-
-[adapt.mutated.override.crafting.excavation]
-graft = "Wenn du ein Werkzeug, eine Waffe oder ein Rüstungsteil herstellst, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-convergence = "Wenn du ein Werkzeug, eine Waffe oder ein Rüstungsteil herstellst, während du in den letzten 4 s einen weichen Block abgegraben hast, gilt: Das Werkzeug in deiner Hand erhält 20 s lang Effizienz +1. Zusätzlich: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.crafting.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Dein nächster Treffer innerhalb von 5 s ignoriert 20% der Rüstung des Ziels."
-
-[adapt.mutated.override.crafting.golemancy]
-graft = "Wenn du ein Werkzeug, eine Waffe oder ein Rüstungsteil herstellst, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Das Werkzeug in deiner Hand erhält 20 s lang Effizienz +1."
-convergence = "Wenn du ein Werkzeug, eine Waffe oder ein Rüstungsteil herstellst, während einer deiner Golems im Umkreis von 16 Blöcken arbeitet, gilt: Das Werkzeug in deiner Hand erhält 20 s lang Effizienz +1. Zusätzlich: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.crafting.architect.convergence]
+[adapt.mutated.signature.crafting.architect.first]
 name = "Fertigbaukiste"
 description = "Eine Steinmetz-Schablone und eine Truhe ergeben eine Kiste mit jedem Block, den die Kopie braucht. Rechtsklicke eine Stelle, um den Bau zu sehen, linksklicke, um ihn zu drehen, und rechtsklicke erneut, um ihn dort zu entfalten."
 lore1 = "Blöcke pro Kiste"
 lore2 = "Entfaltete Blöcke pro Tick"
 
-[adapt.mutated.signature.crafting.enchanting.convergence]
+[adapt.mutated.signature.enchanting.crafting.first]
 name = "Runenschmiede"
 description = "Mit einem Runenbuch in der Haupthand und Meisterwerk-Ausrüstung in der Zweithand drückst du per Rechtsklick ihren Meisterwerk-Bonus in das Buch; per Rechtsklick mit dem vollen Buch und Ausrüstung ohne Bonus setzt du ihn dort ein. Ein Bonus pro Gegenstand."
 lore1 = "Erhaltener Bonus"
 lore2 = "Kante ab Stufe"
 
-[adapt.mutated.override.enchanting.swords]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du in den letzten 4 s einen Gegner mit einem Schwert getroffen hast, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Gras, Laub und Feldfrüchte in einem Bogen von 3 Blöcken werden geschnitten und eingesammelt. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.axes]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du in den letzten 4 s Holz gehackt oder mit einer Axt getroffen hast, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Der nächste Baum, den du fällst, lässt entrindete Stämme oder Bretter fallen und pflanzt sich selbst neu. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.unarmed]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während deine Hände leer sind und du im Kampf bist, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Wenn du innerhalb von 30 s 3 s lang still schleichst, erhältst du Absorptionsherzen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.ranged]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du einen Schuss voll gespannt hältst, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Drops im Umkreis von 8 Blöcken fliegen zu dir. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.blocking]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während dein Schild erhoben ist, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Der nächste Treffer, den du innerhalb von 10 s erleidest, wird halbiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.stealth]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du schleichst und kein Mob dich ins Visier nimmt, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: 5 s lang sind deine Schritte und Blockgeräusche lautlos und Mobs ignorieren dich. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken leuchtet, und ein natürlicher Mob, der innerhalb von 5 s getötet wird, lässt anderthalbmal so viel XP fallen."
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du unter halber Gesundheit bist, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Tiere und Mobs im Umkreis von 16 Blöcken leuchten 5 s lang für dich. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.tragoul]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du 3 Herzen oder weniger hast, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: 1 Hungerpunkt wird zu einem halben Herz. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.agility]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du seit 3 s ohne Pause sprintest, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Du erhältst 4 s lang Schnelligkeit II. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.kinetics]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du in der Luft bist, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Dein nächster Sprung innerhalb von 5 s ist 3 Blöcke hoch. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.rift]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du dich in den letzten 5 s teleportiert hast, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Drops im Umkreis von 6 Blöcken landen in deiner Endertruhe. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.chronos]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du eine Uhr in der Zweithand hältst, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.pickaxe]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du in den letzten 4 s einen Block abgebaut hast, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Erze im Umkreis von 6 Blöcken leuchten 5 s lang für dich. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.excavation]
-graft = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du in den letzten 4 s einen weichen Block abgegraben hast, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.herbalism]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du in Feldfrüchten, Gras oder Blumen stehst, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Feldfrüchte und Setzlinge im Umkreis von 4 Blöcken wachsen um eine Stufe. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.architect]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du in den letzten 4 s einen Block platziert hast, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: 5 s lang reichen deine Platzierungen 3 Blöcke weiter und rasten an deiner Kreide-Hilfslinie ein. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.enchanting.crafting.convergence]
-name = "Runenschmiede"
-description = "Mit einem Runenbuch in der Haupthand und Meisterwerk-Ausrüstung in der Zweithand drückst du per Rechtsklick ihren Meisterwerk-Bonus in das Buch; per Rechtsklick mit dem vollen Buch und Ausrüstung ohne Bonus setzt du ihn dort ein. Ein Bonus pro Gegenstand."
-lore1 = "Erhaltener Bonus"
-lore2 = "Kante ab Stufe"
-
-[adapt.mutated.override.enchanting.brewing]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während ein Trank, den du getrunken hast, aktiv ist, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Der Trank in deinem Bandelier oder deiner Zweithand wirkt mit halber Dauer auf dich und verbraucht eine Viertelflasche. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.enchanting.discovery.convergence]
-name = "Hüter der Lehren"
-description = "Wenn die Beute einer Strukturtruhe zum ersten Mal beim Öffnen gewürfelt wird, steigen die Verzauberungen eines verzauberten Buchs daraus um je eine Stufe, nie über das Vanilla-Maximum."
-lore1 = "Erhöhte Verzauberungen"
-
-[adapt.mutated.override.enchanting.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel leuchtet, und ein natürlicher Mob, der innerhalb von 5 s getötet wird, lässt anderthalbmal so viel XP fallen."
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während eines deiner Haustiere kämpft, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Haustiere im Umkreis von 8 Blöcken heilen 1 Herz und halten 5 s lang mit dir Schritt. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.golemancy]
-graft = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher."
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während einer deiner Golems im Umkreis von 16 Blöcken arbeitet, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.seaborne]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du nass bist, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.enchanting.nether]
-convergence = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, während du im Nether bist oder brennst, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Zusätzlich: Die nächsten 3 Blöcke, die du abbaust, werden geschmolzen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.brewing.unarmed]
-convergence = "Wenn du einen Trank trinkst oder wirfst, während du in den letzten 4 s einen Treffer mit bloßer Hand gelandet hast, gilt: Der Trank in deinem Bandelier oder deiner Zweithand wirkt mit halber Dauer auf dich und verbraucht eine Viertelflasche. Zusätzlich: Wenn du innerhalb von 30 s 3 s lang still schleichst, erhältst du Absorptionsherzen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.brewing.ranged]
-convergence = "Wenn du einen Trank trinkst oder wirfst, während du in den letzten 4 s einen voll gespannten Schuss abgegeben hast, gilt: Der Trank in deinem Bandelier oder deiner Zweithand wirkt mit halber Dauer auf dich und verbraucht eine Viertelflasche. Zusätzlich: Drops im Umkreis von 8 Blöcken fliegen zu dir. Abklingzeit: 45 s."
-
-[adapt.mutated.override.brewing.blocking]
-echo = "Wenn du einen Treffer mit deinem Schild blockst, gilt: Der erste Trank in deiner Schnellzugriffsleiste spritzt auf das Ziel und verbraucht eine Viertelflasche."
-convergence = "Wenn du einen Trank trinkst oder wirfst, während du in den letzten 4 s einen Treffer mit deinem Schild geblockt hast, gilt: Der Trank in deinem Bandelier oder deiner Zweithand wirkt mit halber Dauer auf dich und verbraucht eine Viertelflasche. Zusätzlich: Der nächste Treffer, den du innerhalb von 10 s erleidest, wird halbiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.brewing.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Der Trank in deinem Bandelier oder deiner Zweithand spritzt auf den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken und verbraucht eine Viertelflasche."
-
-[adapt.mutated.signature.brewing.chronos.convergence]
-name = "Angehaltene Tränke"
-description = "Schleiche und tausche mit einer Uhr die Hände, um deine nützlichen Trankeffekte anzuhalten. Sie kehren mit ihrer Restzeit zurück, wenn du erneut tauschst oder die Pause abläuft."
-lore1 = "Längste Pause"
-
-[adapt.mutated.override.brewing.excavation]
-graft = "Wenn du einen Trank trinkst oder wirfst, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-convergence = "Wenn du einen Trank trinkst oder wirfst, während du in den letzten 4 s einen weichen Block abgegraben hast, gilt: Der Trank in deinem Bandelier oder deiner Zweithand wirkt mit halber Dauer auf dich und verbraucht eine Viertelflasche. Zusätzlich: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.brewing.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Der Trank in deinem Bandelier oder deiner Zweithand spritzt auf das Ziel und verbraucht eine Viertelflasche."
-
-[adapt.mutated.override.brewing.golemancy]
-graft = "Wenn du einen Trank trinkst oder wirfst, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Der Trank in deinem Bandelier oder deiner Zweithand wirkt mit halber Dauer auf dich und verbraucht eine Viertelflasche."
-convergence = "Wenn du einen Trank trinkst oder wirfst, während einer deiner Golems im Umkreis von 16 Blöcken arbeitet, gilt: Der Trank in deinem Bandelier oder deiner Zweithand wirkt mit halber Dauer auf dich und verbraucht eine Viertelflasche. Zusätzlich: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.brewing.nether.convergence]
+[adapt.mutated.signature.brewing.nether.first]
 name = "Seelenfeuer-Destille"
 description = "Deine Braustände über Seelenfeuer oder Lava brauen Stärke, Feuerresistenz, Schnelligkeit und Regeneration eine Stufe höher, bis III, für zwei Drittel der Dauer."
 lore1 = "Verstärkte Tränke pro Brauvorgang"
 lore2 = "Behaltene Dauer"
 
-[adapt.mutated.override.discovery.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Die Werte des nächstgelegenen anderen feindlichen Mobs im Umkreis von 6 Blöcken werden aufgedeckt, und dein nächster Treffer gegen ihn verursacht 20% mehr Schaden."
-
-[adapt.mutated.override.discovery.excavation]
-graft = "Wenn du etwas Neues entdeckst, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-convergence = "Wenn du etwas Neues entdeckst, während du in den letzten 4 s einen weichen Block abgegraben hast, gilt: Die nächstgelegene Truhe, Struktur oder der nächstgelegene Spawner im Umkreis von 24 Blöcken wird für dich markiert. Zusätzlich: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.discovery.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Die Werte des Ziels werden aufgedeckt, und dein nächster Treffer gegen es verursacht 20% mehr Schaden."
-
-[adapt.mutated.override.discovery.golemancy]
-graft = "Wenn du etwas Neues entdeckst, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Die nächstgelegene Truhe, Struktur oder der nächstgelegene Spawner im Umkreis von 24 Blöcken wird für dich markiert."
-convergence = "Wenn du etwas Neues entdeckst, während einer deiner Golems im Umkreis von 16 Blöcken arbeitet, gilt: Die nächstgelegene Truhe, Struktur oder der nächstgelegene Spawner im Umkreis von 24 Blöcken wird für dich markiert. Zusätzlich: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.discovery.enchanting.convergence]
+[adapt.mutated.signature.discovery.enchanting.first]
 name = "Hüter der Lehren"
 description = "Wenn die Beute einer Strukturtruhe zum ersten Mal beim Öffnen gewürfelt wird, steigen die Verzauberungen eines verzauberten Buchs daraus um je eine Stufe, nie über das Vanilla-Maximum."
 lore1 = "Erhöhte Verzauberungen"
 
-[adapt.mutated.signature.discovery.rift.convergence]
-name = "Wegsteine"
-description = "Mache eine Struktur aus deinem Atlas zum Wegstein: ein Rissanker ohne Block, der zu deinem Ankerlimit zählt und zu dem du aus dem Ankermenü reist wie zu jedem anderen, für seine Enderperle und Kanalisierung."
-lore1 = "Wegsteine"
-
-[adapt.mutated.override.taming.swords]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel blutet 4 s lang."
-convergence = "Wenn dein Haustier einen Treffer landet, während du in den letzten 4 s einen Gegner mit einem Schwert getroffen hast, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Das Ziel blutet 4 s lang. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.axes]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Die Rüstung des Ziels wird 6 s lang um 15% verringert."
-convergence = "Wenn dein Haustier einen Treffer landet, während du in den letzten 4 s Holz gehackt oder mit einer Axt getroffen hast, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Die Rüstung des Ziels wird 6 s lang um 15% verringert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.unarmed]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel wird zurückgestoßen und 3 s lang geschwächt."
-convergence = "Wenn dein Haustier einen Treffer landet, während deine Hände leer sind und du im Kampf bist, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Das Ziel wird zurückgestoßen und 3 s lang geschwächt. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.ranged]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Ein Spektralpfeil wird auf das Ziel abgefeuert."
-convergence = "Wenn dein Haustier einen Treffer landet, während du einen Schuss voll gespannt hältst, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Ein Spektralpfeil wird auf das Ziel abgefeuert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.blocking]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel taumelt und kann 2 s lang nicht blocken."
-
-[adapt.mutated.override.taming.stealth]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Mobs im Umkreis von 8 Blöcken verlieren 3 s lang deine Spur."
-convergence = "Wenn dein Haustier einen Treffer landet, während du schleichst und kein Mob dich ins Visier nimmt, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Mobs im Umkreis von 8 Blöcken verlieren 3 s lang deine Spur. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.hunter]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel wird markiert und erleidet 6 s lang 15% mehr Schaden von dir."
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Dein nächstgelegenes Haustier springt den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken an."
-
-[adapt.mutated.override.taming.tragoul]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Du entziehst dem Ziel 1 Herz."
-convergence = "Wenn dein Haustier einen Treffer landet, während du 3 Herzen oder weniger hast, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Du entziehst dem Ziel 1 Herz. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.agility]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Du stürmst 3 Blöcke in Blickrichtung vor."
-convergence = "Wenn dein Haustier einen Treffer landet, während du seit 3 s ohne Pause sprintest, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Du stürmst 3 Blöcke in Blickrichtung vor. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.kinetics]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel wird nach oben geschleudert."
-convergence = "Wenn dein Haustier einen Treffer landet, während du in der Luft bist, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Das Ziel wird nach oben geschleudert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.rift]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel wird 4 Blöcke von dir weg teleportiert."
-convergence = "Wenn dein Haustier einen Treffer landet, während du dich in den letzten 5 s teleportiert hast, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Das Ziel wird 4 Blöcke von dir weg teleportiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.chronos]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel wird 2 s lang verlangsamt."
-
-[adapt.mutated.signature.taming.chronos.convergence]
-name = "Zurückgespulter Gefährte"
-description = "Ein Haustier, das sterben würde, spult stattdessen 4 s zurück, an den Ort, an dem es stand, mit der Gesundheit, die es hatte. Jedes Haustier spult höchstens einmal alle 5 bis 10 Minuten zurück."
-lore1 = "Rücklauf"
-lore2 = "Wartezeit pro Haustier"
-
-[adapt.mutated.override.taming.pickaxe]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Ein Gesteinsausbruch betäubt das Ziel 1 s lang."
-convergence = "Wenn dein Haustier einen Treffer landet, während du in den letzten 4 s einen Block abgebaut hast, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Ein Gesteinsausbruch betäubt das Ziel 1 s lang. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.excavation]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang."
-convergence = "Wenn dein Haustier einen Treffer landet, während du in den letzten 4 s einen weichen Block abgegraben hast, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.herbalism]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Ranken halten das Ziel 2 s lang fest."
-
-[adapt.mutated.override.taming.architect]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Zwischen dir und dem Ziel erhebt sich vorübergehend eine 2 Blöcke hohe Mauer."
-convergence = "Wenn dein Haustier einen Treffer landet, während du in den letzten 4 s einen Block platziert hast, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Zwischen dir und dem Ziel erhebt sich vorübergehend eine 2 Blöcke hohe Mauer. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.crafting]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Dein nächster Treffer innerhalb von 5 s ignoriert 20% der Rüstung des Ziels."
-convergence = "Wenn dein Haustier einen Treffer landet, während du in den letzten 10 s etwas hergestellt hast, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Dein nächster Treffer innerhalb von 5 s ignoriert 20% der Rüstung des Ziels. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.enchanting]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel leuchtet, und ein natürlicher Mob, der innerhalb von 5 s getötet wird, lässt anderthalbmal so viel XP fallen."
-convergence = "Wenn dein Haustier einen Treffer landet, während du 20 oder mehr Vanilla-XP-Stufen hast, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Das Ziel leuchtet, und ein natürlicher Mob, der innerhalb von 5 s getötet wird, lässt anderthalbmal so viel XP fallen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.brewing]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Der Trank in deinem Bandelier oder deiner Zweithand spritzt auf das Ziel und verbraucht eine Viertelflasche."
-convergence = "Wenn dein Haustier einen Treffer landet, während ein Trank, den du getrunken hast, aktiv ist, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Der Trank in deinem Bandelier oder deiner Zweithand spritzt auf das Ziel und verbraucht eine Viertelflasche. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.discovery]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Die Werte des Ziels werden aufgedeckt, und dein nächster Treffer gegen es verursacht 20% mehr Schaden."
-convergence = "Wenn dein Haustier einen Treffer landet, während du in einem Chunk bist, den du noch nie betreten hattest, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Die Werte des Ziels werden aufgedeckt, und dein nächster Treffer gegen es verursacht 20% mehr Schaden. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.golemancy]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Dein nächstgelegener Golem greift das Ziel an."
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Haustiere im Umkreis von 8 Blöcken heilen 1 Herz und halten 5 s lang mit dir Schritt."
-
-[adapt.mutated.override.taming.seaborne]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer."
-convergence = "Wenn dein Haustier einen Treffer landet, während du nass bist, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer. Abklingzeit: 45 s."
-
-[adapt.mutated.override.taming.nether]
-graft = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel brennt 4 s lang."
-convergence = "Wenn dein Haustier einen Treffer landet, während du im Nether bist oder brennst, gilt: Dein nächstgelegenes Haustier springt das Ziel an. Zusätzlich: Das Ziel brennt 4 s lang. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.taming.blocking.convergence]
-name = "Rudel des Schildträgers"
-description = "Deine eigenen Haustiere hinter deinem erhobenen Schild oder deinem gepflanzten Schildwall nehmen keinen Projektilschaden und heilen langsam."
-lore1 = "Deckungstiefe"
-lore2 = "Haustierheilung pro Sekunde"
-
-[adapt.mutated.signature.taming.golemancy.convergence]
+[adapt.mutated.signature.taming.golemancy.first]
 name = "Rudel aus Eisen"
 description = "Deine Golems zählen als Haustiere: Die Stärkungen von Alpha erreichen sie in seiner Aura, mit Blutsbund teilen sie deine Treffer, und die Pfeife des Tiermeisters schickt sie auf ein Ziel oder ruft sie zurück."
 lore1 = "Golemschaden und -gesundheit"
 lore2 = "Mit Golems geteilte Treffer"
 lore3 = "Pfeifenreichweite"
 
-[adapt.mutated.signature.taming.herbalism.convergence]
-name = "Feld des Hirten"
-description = "Erntest du eine Feldfrucht, die von selbst gewachsen ist, fütterst du deine Haustiere und die Tiere, die du gefüttert hast, in der Reichweite von Wildwuchs mit je einem Stück deiner eigenen Ernte: Sie heilen und grasen auf der Stelle, ohne das Feld zu zertrampeln, und vermehren sich dadurch nie."
-lore1 = "Gefütterte Tiere pro Ernte"
-lore2 = "Heilung pro Fütterung"
-lore3 = "Grasedauer"
-
-[adapt.mutated.signature.taming.hunter.convergence]
-name = "Rudeljagd"
-description = "Deine Haustiere nehmen von selbst deine Blutspur oder die Art deines Fährtenkompasses auf, nie weiter als 32 Blöcke von dir entfernt, und ihre Bisse auf diese Beute bauen deine Steigerung von Spitzenräuber auf und nutzen sie."
-lore1 = "Jagdreichweite"
-lore2 = "Haustiere pro Jagd"
-lore3 = "Haustierschaden pro Steigerungsstufe"
-
-[adapt.mutated.override.golemancy.swords]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Gras, Laub und Feldfrüchte in einem Bogen von 3 Blöcken werden geschnitten und eingesammelt."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du in den letzten 4 s einen Gegner mit einem Schwert getroffen hast, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Gras, Laub und Feldfrüchte in einem Bogen von 3 Blöcken werden geschnitten und eingesammelt. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.axes]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Der nächste Baum, den du fällst, lässt entrindete Stämme oder Bretter fallen und pflanzt sich selbst neu."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du in den letzten 4 s Holz gehackt oder mit einer Axt getroffen hast, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Der nächste Baum, den du fällst, lässt entrindete Stämme oder Bretter fallen und pflanzt sich selbst neu. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.unarmed]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Wenn du innerhalb von 30 s 3 s lang still schleichst, erhältst du Absorptionsherzen."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während deine Hände leer sind und du im Kampf bist, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Wenn du innerhalb von 30 s 3 s lang still schleichst, erhältst du Absorptionsherzen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.ranged]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Drops im Umkreis von 8 Blöcken fliegen zu dir."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du einen Schuss voll gespannt hältst, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Drops im Umkreis von 8 Blöcken fliegen zu dir. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.blocking]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Der nächste Treffer, den du innerhalb von 10 s erleidest, wird halbiert."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während dein Schild erhoben ist, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Der nächste Treffer, den du innerhalb von 10 s erleidest, wird halbiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.stealth]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: 5 s lang sind deine Schritte und Blockgeräusche lautlos und Mobs ignorieren dich."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du schleichst und kein Mob dich ins Visier nimmt, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: 5 s lang sind deine Schritte und Blockgeräusche lautlos und Mobs ignorieren dich. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.hunter]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Tiere und Mobs im Umkreis von 16 Blöcken leuchten 5 s lang für dich."
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Dein nächstgelegener Golem greift den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken an."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du unter halber Gesundheit bist, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Tiere und Mobs im Umkreis von 16 Blöcken leuchten 5 s lang für dich. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.tragoul]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: 1 Hungerpunkt wird zu einem halben Herz."
-
-[adapt.mutated.override.golemancy.agility]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Du erhältst 4 s lang Schnelligkeit II."
-echo = "Wenn du einen Sprintsprung machst, gilt: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du seit 3 s ohne Pause sprintest, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Du erhältst 4 s lang Schnelligkeit II. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.kinetics]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Dein nächster Sprung innerhalb von 5 s ist 3 Blöcke hoch."
-echo = "Wenn du nach einem Fall aus 4 oder mehr Blöcken Höhe landest, gilt: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du in der Luft bist, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Dein nächster Sprung innerhalb von 5 s ist 3 Blöcke hoch. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.rift]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Drops im Umkreis von 6 Blöcken landen in deiner Endertruhe."
-echo = "Wenn du dich per Enderperle, Blinzeln oder Chorusfrucht teleportierst, gilt: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du dich in den letzten 5 s teleportiert hast, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Drops im Umkreis von 6 Blöcken landen in deiner Endertruhe. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.chronos]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor."
-echo = "Wenn du mit einer Uhr bei dir schleichst und die Hände tauschst, gilt: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-
-[adapt.mutated.signature.golemancy.chronos.convergence]
-name = "Übertaktung"
-description = "Schleiche und tausche in der Nähe deiner Golems mit einer Uhr die Hände, damit sie dreimal so schnell arbeiten, für 60 s gespeicherte Zeit aus einer Chronoflasche."
-lore1 = "Golemtempo"
-lore2 = "Dauer"
-lore3 = "Flaschenzeit"
-
-[adapt.mutated.override.golemancy.pickaxe]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Erze im Umkreis von 6 Blöcken leuchten 5 s lang für dich."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du in den letzten 4 s einen Block abgebaut hast, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Erze im Umkreis von 6 Blöcken leuchten 5 s lang für dich. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.excavation]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du in den letzten 4 s einen weichen Block abgegraben hast, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.herbalism]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Feldfrüchte und Setzlinge im Umkreis von 4 Blöcken wachsen um eine Stufe."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du in Feldfrüchten, Gras oder Blumen stehst, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Feldfrüchte und Setzlinge im Umkreis von 4 Blöcken wachsen um eine Stufe. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.architect]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: 5 s lang reichen deine Platzierungen 3 Blöcke weiter und rasten an deiner Kreide-Hilfslinie ein."
-echo = "Wenn du innerhalb von 5 s 8 Blöcke platzierst, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-
-[adapt.mutated.override.golemancy.crafting]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Das Werkzeug in deiner Hand erhält 20 s lang Effizienz +1."
-echo = "Wenn du ein Werkzeug, eine Waffe oder ein Rüstungsteil herstellst, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du in den letzten 10 s etwas hergestellt hast, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Das Werkzeug in deiner Hand erhält 20 s lang Effizienz +1. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.enchanting]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher."
-echo = "Wenn du einen Gegenstand verzauberst oder auf einmal 10 Vanilla-XP sammelst, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du 20 oder mehr Vanilla-XP-Stufen hast, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.brewing]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Der Trank in deinem Bandelier oder deiner Zweithand wirkt mit halber Dauer auf dich und verbraucht eine Viertelflasche."
-echo = "Wenn du einen Trank trinkst oder wirfst, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während ein Trank, den du getrunken hast, aktiv ist, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Der Trank in deinem Bandelier oder deiner Zweithand wirkt mit halber Dauer auf dich und verbraucht eine Viertelflasche. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.discovery]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Die nächstgelegene Truhe, Struktur oder der nächstgelegene Spawner im Umkreis von 24 Blöcken wird für dich markiert."
-echo = "Wenn du etwas Neues entdeckst, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du in einem Chunk bist, den du noch nie betreten hattest, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Die nächstgelegene Truhe, Struktur oder der nächstgelegene Spawner im Umkreis von 24 Blöcken wird für dich markiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.taming]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Haustiere im Umkreis von 8 Blöcken heilen 1 Herz und halten 5 s lang mit dir Schritt."
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Dein nächstgelegener Golem greift das Ziel an."
-
-[adapt.mutated.override.golemancy.seaborne]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert."
-echo = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, gilt: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du nass bist, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.golemancy.nether]
-graft = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Die nächsten 3 Blöcke, die du abbaust, werden geschmolzen."
-echo = "Wenn du Feuerschaden erleidest, gilt: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-convergence = "Wenn einer deiner Golems eine Aufgabe erledigt, während du im Nether bist oder brennst, gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Zusätzlich: Die nächsten 3 Blöcke, die du abbaust, werden geschmolzen. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.golemancy.architect.convergence]
+[adapt.mutated.signature.golemancy.architect.first]
 name = "Baugolem"
 description = "Zeige eine Schablonen-Vorschau an und rechtsklicke dann einen deiner Golems mit der Schablone: Er baut den Abdruck aus deinem nächsten Ablageknoten, solange du im Umkreis von 32 Blöcken bleibst."
 lore1 = "Blöcke pro Auftrag"
 lore2 = "Blöcke pro Sekunde"
 
-[adapt.mutated.signature.golemancy.taming.convergence]
+[adapt.mutated.signature.golemancy.taming.first]
 name = "Zwingerkern"
 description = "Deine Viehhüter-Golems werden zu Hütern: Jede Runde heilen sie deine Haustiere und die Tiere, die du gefüttert oder gezüchtet hast, um ihr Zuhause und führen Streuner zurück."
 lore1 = "Hüterreichweite"
@@ -35320,123 +34157,26 @@ lore2 = "Heilung pro Runde"
 lore3 = "Tiere pro Runde"
 lore4 = "Rundendauer"
 
-[adapt.mutated.signature.golemancy.tragoul.convergence]
+[adapt.mutated.signature.golemancy.tragoul.first]
 name = "Knochenlegion"
 description = "Gib einem deiner Skelettdiener einen Golemkern, und er arbeitet als Knochengolem. Seine Lebenszeit läuft nur, solange er untätig ist; danach zerfällt er und lässt den Kern fallen. Legionäre zählen weiter zu deiner Dienergrenze."
 lore1 = "Legionäre"
 lore2 = "Untätige Lebenszeit"
 
-[adapt.mutated.override.seaborne.swords]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du in den letzten 4 s einen Gegner mit einem Schwert getroffen hast, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Das Ziel blutet 4 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Gras, Laub und Feldfrüchte in einem Bogen von 3 Blöcken werden geschnitten und eingesammelt. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.axes]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du in den letzten 4 s Holz gehackt oder mit einer Axt getroffen hast, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Die Rüstung des Ziels wird 6 s lang um 15% verringert, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste Baum, den du fällst, lässt entrindete Stämme oder Bretter fallen und pflanzt sich selbst neu. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.unarmed]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während deine Hände leer sind und du im Kampf bist, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Das Ziel wird zurückgestoßen und 3 s lang geschwächt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Wenn du innerhalb von 30 s 3 s lang still schleichst, erhältst du Absorptionsherzen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.ranged]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du einen Schuss voll gespannt hältst, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Ein Spektralpfeil wird auf das Ziel abgefeuert, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Drops im Umkreis von 8 Blöcken fliegen zu dir. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.blocking]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während dein Schild erhoben ist, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Das Ziel taumelt und kann 2 s lang nicht blocken, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste Treffer, den du innerhalb von 10 s erleidest, wird halbiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.stealth]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du schleichst und kein Mob dich ins Visier nimmt, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Mobs im Umkreis von 8 Blöcken verlieren 3 s lang deine Spur, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: 5 s lang sind deine Schritte und Blockgeräusche lautlos und Mobs ignorieren dich. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Ein Wasserstoß stößt den nächstgelegenen anderen feindlichen Mob im Umkreis von 6 Blöcken zurück und löscht Feuer."
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du unter halber Gesundheit bist, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Das Ziel wird markiert und erleidet 6 s lang 15% mehr Schaden von dir, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Tiere und Mobs im Umkreis von 16 Blöcken leuchten 5 s lang für dich. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.tragoul]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du 3 Herzen oder weniger hast, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Du entziehst dem Ziel 1 Herz, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: 1 Hungerpunkt wird zu einem halben Herz. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.agility]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du seit 3 s ohne Pause sprintest, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Du stürmst 3 Blöcke in Blickrichtung vor, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Du erhältst 4 s lang Schnelligkeit II. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.kinetics]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du in der Luft bist, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Das Ziel wird nach oben geschleudert, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächster Sprung innerhalb von 5 s ist 3 Blöcke hoch. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.rift]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du dich in den letzten 5 s teleportiert hast, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Das Ziel wird 4 Blöcke von dir weg teleportiert, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Drops im Umkreis von 6 Blöcken landen in deiner Endertruhe. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.chronos]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du eine Uhr in der Zweithand hältst, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Das Ziel wird 2 s lang verlangsamt, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feldfrüchte, Öfen und Braustände im Umkreis von 4 Blöcken springen 10 s vor. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.pickaxe]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du in den letzten 4 s einen Block abgebaut hast, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Ein Gesteinsausbruch betäubt das Ziel 1 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Erze im Umkreis von 6 Blöcken leuchten 5 s lang für dich. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.excavation]
-graft = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, gilt: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du in den letzten 4 s einen weichen Block abgegraben hast, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.seaborne.herbalism.convergence]
+[adapt.mutated.signature.seaborne.herbalism.first]
 name = "Seetanggarten"
 description = "Während du schwimmst, wachsen Seetang, Meeresgurken und Korallenfächer um dich herum wie Feldfrüchte bei Wildwuchs, und deine Gezeitenschreine in deiner Nähe zählen als Felder. Eine Hacke auf Seetang oder Meeresgurken erntet den Meeresgrund ringsum und lässt jede Wurzel nachwachsen."
 lore1 = "Wachstumsradius"
 lore2 = "Versuchte Stellen pro Sekunde"
 lore3 = "Ernteradius"
 
-[adapt.mutated.override.seaborne.architect]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du in den letzten 4 s einen Block platziert hast, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Zwischen dir und dem Ziel erhebt sich vorübergehend eine 2 Blöcke hohe Mauer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: 5 s lang reichen deine Platzierungen 3 Blöcke weiter und rasten an deiner Kreide-Hilfslinie ein. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.crafting]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du in den letzten 10 s etwas hergestellt hast, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Dein nächster Treffer innerhalb von 5 s ignoriert 20% der Rüstung des Ziels, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Das Werkzeug in deiner Hand erhält 20 s lang Effizienz +1. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.enchanting]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du 20 oder mehr Vanilla-XP-Stufen hast, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Das Ziel leuchtet, und ein natürlicher Mob, der innerhalb von 5 s getötet wird, lässt anderthalbmal so viel XP fallen, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Für deinen nächsten abgebauten Block zählt Glück eine Stufe höher. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.brewing]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während ein Trank, den du getrunken hast, aktiv ist, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Der Trank in deinem Bandelier oder deiner Zweithand spritzt auf das Ziel und verbraucht eine Viertelflasche, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der Trank in deinem Bandelier oder deiner Zweithand wirkt mit halber Dauer auf dich und verbraucht eine Viertelflasche. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.discovery]
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während du in einem Chunk bist, den du noch nie betreten hattest, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Die Werte des Ziels werden aufgedeckt, und dein nächster Treffer gegen es verursacht 20% mehr Schaden, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Die nächstgelegene Truhe, Struktur oder der nächstgelegene Spawner im Umkreis von 24 Blöcken wird für dich markiert. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer."
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während eines deiner Haustiere kämpft, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Dein nächstgelegenes Haustier springt das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Haustiere im Umkreis von 8 Blöcken heilen 1 Herz und halten 5 s lang mit dir Schritt. Abklingzeit: 45 s."
-
-[adapt.mutated.override.seaborne.golemancy]
-graft = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, gilt: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert."
-convergence = "Wenn du ins Wasser tauchst oder in nassem Zustand getroffen wirst, während einer deiner Golems im Umkreis von 16 Blöcken arbeitet, gilt: Ein Wasserstoß stößt das Ziel zurück und löscht Feuer, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Feuer im Umkreis von 4 Blöcken erlischt und Ackerboden im Umkreis von 4 Blöcken wird bewässert. Zusätzlich: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.seaborne.nether.convergence]
-name = "Dampfwanderer"
-description = "Betritt nass Lava, und sie kühlt unter deinen Füßen kurz ab und schmilzt dann zurück. Wassereimer funktionieren für dich im Nether; das Wasser bleibt still stehen und verdunstet nach 30 s."
-lore1 = "Dampfgang"
-lore2 = "Pfadbreite"
-lore3 = "Wasserbecken gleichzeitig"
-
-[adapt.mutated.override.nether.hunter]
-echo = "Wenn du einen natürlichen Mob tötest, gilt: Der nächstgelegene andere feindliche Mob im Umkreis von 6 Blöcken brennt 4 s lang."
-
-[adapt.mutated.override.nether.excavation]
-graft = "Wenn du Feuerschaden erleidest, gilt: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen."
-convergence = "Wenn du Feuerschaden erleidest, während du in den letzten 4 s einen weichen Block abgegraben hast, gilt: Das Ziel brennt 4 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Die nächsten 3 Blöcke, die du abbaust, werden geschmolzen. Zusätzlich: Der Boden unter dem Ziel wird zu Schlamm und verlangsamt es 3 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Der nächste weiche Block, den du innerhalb von 10 s abgräbst, baut den Bereich von 3 mal 3 um sich herum ab, und alle Blöcke darin lassen ihre Drops fallen. Abklingzeit: 45 s."
-
-[adapt.mutated.override.nether.taming]
-echo = "Wenn dein Haustier einen Treffer landet, gilt: Das Ziel brennt 4 s lang."
-
-[adapt.mutated.override.nether.golemancy]
-graft = "Wenn du Feuerschaden erleidest, gilt: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block."
-echo = "Wenn einer deiner Golems eine Aufgabe erledigt, gilt: Die nächsten 3 Blöcke, die du abbaust, werden geschmolzen."
-convergence = "Wenn du Feuerschaden erleidest, während einer deiner Golems im Umkreis von 16 Blöcken arbeitet, gilt: Das Ziel brennt 4 s lang, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Die nächsten 3 Blöcke, die du abbaust, werden geschmolzen. Zusätzlich: Dein nächstgelegener Golem greift das Ziel an, falls ein feindlicher Mob im Umkreis von 6 Blöcken ist; sonst gilt: Dein nächstgelegener Golem wiederholt seine eigene letzte Arbeit am nächsten passenden Block. Abklingzeit: 45 s."
-
-[adapt.mutated.signature.nether.brewing.graft]
+[adapt.mutated.signature.nether.brewing.first]
 name = "Schwefelflasche"
 description = "Deine geworfenen Wurftränke hinterlassen 4 s lang einen Ring aus harmlosem Seelenfeuer, der seine Effekte jedem, der hineintritt, noch einmal gibt. Ein Ring zur Zeit."
 lore1 = "Ringradius"
 lore2 = "Dauer der zweiten Dosis"
 
-[adapt.mutated.signature.nether.tragoul.convergence]
-name = "Wither-Blut"
-description = "Jeder Kill verbreitet Wither I auf die Feinde um die Leiche, und ein Witherskelett-Kill füllt deinen Blutvorrat."
-lore1 = "Ausbreitungsradius"
-lore2 = "Höchstens verdorrte Feinde"
-lore3 = "Blut von einem Witherskelett"
-
-[adapt.mutated.signature.nether.seaborne.convergence]
+[adapt.mutated.signature.nether.seaborne.first]
 name = "Dampfwanderer"
 description = "Betritt nass Lava, und sie kühlt unter deinen Füßen kurz ab und schmilzt dann zurück. Wassereimer funktionieren für dich im Nether; das Wasser bleibt still stehen und verdunstet nach 30 s."
 lore1 = "Dampfgang"
@@ -36022,9 +34762,6 @@ lore2 = "Hunger pro Stationsseite"
 lore3 = "Seiten im Buch"
 lore4 = "Kettentiefe im Buch"
 
-[adapt.tool.crafting.runed_book]
-name = "Runenbuch"
-
 [adapt.tool.crafting.artisans_ledger]
 name = "Handwerkerbuch"
 empty = "Leere Seite"
@@ -36284,6 +35021,13 @@ lore4 = "Chance auf zusätzlichen Tauschwurf"
 granted_level = "{adaptation} wirkt auf Stufe {level}"
 overcharge = "Überladung"
 
+[adapt.guide]
+title = "Leitfaden"
+unlock = "Wird mit {adaptation} freigeschaltet"
+
+[adapt.guide.unlocks]
+section = "Fortschritt"
+title = "Was was freischaltet"
 [adapt.xp_guide]
 title = "XP verdienen"
 mutation_title = "Mutation"

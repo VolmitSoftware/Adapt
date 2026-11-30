@@ -1,6 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.content.skill.SkillSeaborne;
@@ -38,7 +38,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Seaborne and Nether replace Convergence with Steam Walker: wet steps cool lava, buckets work in the Nether. */
+/** Seaborne and Nether fill the first ability slot with Steam Walker: wet steps cool lava, buckets work in the Nether. */
 class SteamWalkerTest {
   private static final Id LAVA = Id.minecraft("lava");
   private static final Id OBSIDIAN = Id.minecraft("obsidian");
@@ -78,9 +78,9 @@ class SteamWalkerTest {
 
   @Test
   void aWetStepCoolsTheLavaUnderYouThenItMeltsBackAsItWas() {
-    kit.mutate("seaborne", "nether");
-    kit.learn("seaborne", "nether", Recipe.CONVERGENCE, 1);
-    assertThat(kit.adaptation("seaborne", "nether", Recipe.CONVERGENCE).getSignature()).isInstanceOf(SteamWalker.class);
+    kit.mutate("nether", "seaborne");
+    kit.learn("nether", "seaborne", AbilitySlot.FIRST, 1);
+    assertThat(kit.adaptation("nether", "seaborne", AbilitySlot.FIRST).getSignature()).isInstanceOf(SteamWalker.class);
 
     wetStep();
 
@@ -98,8 +98,8 @@ class SteamWalkerTest {
 
   @Test
   void cooledBlocksSurviveExplosionsAndDropNothing() {
-    kit.mutate("seaborne", "nether");
-    kit.learn("seaborne", "nether", Recipe.CONVERGENCE, 1);
+    kit.mutate("nether", "seaborne");
+    kit.learn("nether", "seaborne", AbilitySlot.FIRST, 1);
     wetStep();
 
     EntityExplodeEvent blast = adapt.post(new EntityExplodeEvent(player, block(0, 0).location(),
@@ -113,8 +113,8 @@ class SteamWalkerTest {
 
   @Test
   void cooledLavaLeftByACrashMeltsBackWhenItsChunkLoads() {
-    kit.mutate("seaborne", "nether");
-    kit.learn("seaborne", "nether", Recipe.CONVERGENCE, 1);
+    kit.mutate("nether", "seaborne");
+    kit.learn("nether", "seaborne", AbilitySlot.FIRST, 1);
     wetStep();
     assertThat(block(0, 0).type()).isEqualTo(OBSIDIAN);
 
@@ -127,8 +127,8 @@ class SteamWalkerTest {
 
   @Test
   void netherWaterLeftByACrashEvaporatesWhenItsChunkLoads() {
-    kit.mutate("seaborne", "nether");
-    kit.learn("seaborne", "nether", Recipe.CONVERGENCE, 1);
+    kit.mutate("nether", "seaborne");
+    kit.learn("nether", "seaborne", AbilitySlot.FIRST, 1);
     player.holding(FakeItem.of("water_bucket"));
     BlockRef pool = world.blockAt(5, 61, 5);
     adapt.post(new PlayerBucketEmptyEvent(player, pool, Id.minecraft("water_bucket")));
@@ -141,8 +141,8 @@ class SteamWalkerTest {
 
   @Test
   void aPoolNeverFlowsNorHardensLava() {
-    kit.mutate("seaborne", "nether");
-    kit.learn("seaborne", "nether", Recipe.CONVERGENCE, 1);
+    kit.mutate("nether", "seaborne");
+    kit.learn("nether", "seaborne", AbilitySlot.FIRST, 1);
     player.holding(FakeItem.of("water_bucket"));
     BlockRef pool = world.blockAt(5, 61, 5);
     adapt.post(new PlayerBucketEmptyEvent(player, pool, Id.minecraft("water_bucket")));
@@ -163,8 +163,8 @@ class SteamWalkerTest {
 
   @Test
   void cooledObsidianCannotBeMined() {
-    kit.mutate("seaborne", "nether");
-    kit.learn("seaborne", "nether", Recipe.CONVERGENCE, 1);
+    kit.mutate("nether", "seaborne");
+    kit.learn("nether", "seaborne", AbilitySlot.FIRST, 1);
     wetStep();
 
     BlockBreakEvent mined = adapt.post(new BlockBreakEvent(player, block(0, 0), true, 0));
@@ -175,7 +175,7 @@ class SteamWalkerTest {
   @Test
   void eitherSkillMayLeadButADryStepCoolsNothing() {
     kit.mutate("nether", "seaborne");
-    kit.learn("nether", "seaborne", Recipe.CONVERGENCE, 1);
+    kit.learn("nether", "seaborne", AbilitySlot.FIRST, 1);
 
     step();
     assertThat(block(0, 0).type()).isEqualTo(LAVA);
@@ -186,9 +186,9 @@ class SteamWalkerTest {
 
   @Test
   void theNextWalkWaitsForTheCooldown() {
-    kit.mutate("seaborne", "nether");
-    kit.learn("seaborne", "nether", Recipe.CONVERGENCE, 1);
-    SteamWalker walker = (SteamWalker) kit.adaptation("seaborne", "nether", Recipe.CONVERGENCE).getSignature();
+    kit.mutate("nether", "seaborne");
+    kit.learn("nether", "seaborne", AbilitySlot.FIRST, 1);
+    SteamWalker walker = (SteamWalker) kit.adaptation("nether", "seaborne", AbilitySlot.FIRST).getSignature();
     walker.getConfig().walkTicksAtFirstLevel = 0;
     walker.getConfig().cooledTicks = 1;
     wetStep();
@@ -202,8 +202,8 @@ class SteamWalkerTest {
 
   @Test
   void netherWaterEvaporatesAndOnlyTheLevelsPoolsStay() {
-    kit.mutate("seaborne", "nether");
-    kit.learn("seaborne", "nether", Recipe.CONVERGENCE, 1);
+    kit.mutate("nether", "seaborne");
+    kit.learn("nether", "seaborne", AbilitySlot.FIRST, 1);
     player.holding(FakeItem.of("water_bucket"));
     BlockRef first = world.blockAt(5, 61, 5);
     BlockRef second = world.blockAt(8, 61, 8);
@@ -226,7 +226,7 @@ class SteamWalkerTest {
 
   @Test
   void nothingHappensWithoutTheLearnedAdaptation() {
-    kit.mutate("seaborne", "nether");
+    kit.mutate("nether", "seaborne");
     player.holding(FakeItem.of("water_bucket"));
 
     wetStep();

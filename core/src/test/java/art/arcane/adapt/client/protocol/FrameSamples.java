@@ -4,6 +4,7 @@ import art.arcane.adapt.engine.notification.HudSlot;
 import art.arcane.adapt.platform.menu.MenuSkin;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogView;
+import art.arcane.adapt.client.view.GuideView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.api.insight.InsightBond;
 import art.arcane.adapt.api.insight.InsightKind;
@@ -60,6 +61,7 @@ final class FrameSamples {
         new PlayerAccess(false, false, true, List.of("agility"), Map.of("agility", List.of(List.of("adapt:agility/wall_jump"))))
     )));
     frames.put("server-open-route", new ServerFrame.OpenRoute(new Route.Adaptation("adapt:agility/wall_jump")));
+    frames.put("server-open-route-guide", new ServerFrame.OpenRoute(new Route.Guide("golemancy", "crook")));
     frames.put("server-panel-open", new ServerFrame.PanelOpen(panel()));
     frames.put("server-panel-update", new ServerFrame.PanelUpdate(panel()));
     frames.put("server-panel-close", new ServerFrame.PanelClose(300));
@@ -125,6 +127,17 @@ final class FrameSamples {
             new RecipeView.Item(IconRef.item("minecraft:string"), "", "", 1, List.of()), RecipeView.Item.NONE, RecipeView.Item.NONE,
             new RecipeView.Item(IconRef.item("minecraft:stick"), "", "", 1, List.of())),
             new RecipeView.Item(new IconRef("minecraft:stick", 4902922, null, null), "Chalk Polyline Wand", "", 1, List.of())))));
+    RecipeView.Item crook = new RecipeView.Item(new IconRef("minecraft:iron_hoe", 4902969, null, null), "Golem Crook", "", 1, List.of());
+    frames.put("server-skill-guides", new ServerFrame.SkillGuides("Guide", List.of(new GuideView("adapt:golemancy", List.of(
+        new GuideView.Entry("crook", "Items", crook, "Crook", "adapt:golemancy/animus_binding", 1, "Unlocks with Animus Binding I",
+            List.of(new GuideView.Line("Right-click a golem to open its window."),
+                new GuideView.Recipe(new RecipeView("adapt:golemancy/animus_binding", RecipeView.Kind.SHAPED, 1, "crook", 1, List.of(
+                    new RecipeView.Item(IconRef.item("minecraft:iron_ingot"), "", "", 1, List.of()),
+                    new RecipeView.Item(IconRef.item("minecraft:stick"), "", "", 1, List.of())), crook)),
+                new GuideView.Step(1, "Place four iron blocks in a T.", List.of(
+                    new RecipeView.Item(IconRef.item("minecraft:iron_block"), "", "", 4, List.of())), RecipeView.Item.NONE),
+                new GuideView.Row("Fits", List.of(new RecipeView.Item(IconRef.item("minecraft:iron_block"), "Iron", "", 1, List.of()))))),
+        new GuideView.Entry("unlocks", "Progress", crook, "What unlocks what", "", 0, "", List.of()))))));
     frames.put("server-asset-manifest", new ServerFrame.AssetManifest(List.of(
         new AssetRef("adapt:textures/gui/skill/agility.png", "da39a3ee5e6b4b0d3255bfef95601890afd80709"),
         new AssetRef("alchemist:themes/alchemy.json", "0123456789abcdef0123456789abcdef01234567"))));

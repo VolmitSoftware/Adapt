@@ -73,7 +73,7 @@ public class NetherWitherHarvest extends SimpleAdaptation<NetherWitherHarvest.Co
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDeathEvent e) {
-    PlayerRef p = NetherSkeletonHarvest.harvester(e);
+    PlayerRef p = NetherSkeletonHarvest.harvester(this, e);
     if (p == null) {
       return;
     }

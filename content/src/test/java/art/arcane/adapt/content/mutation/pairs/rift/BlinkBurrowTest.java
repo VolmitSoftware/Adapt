@@ -1,0 +1,95 @@
+package art.arcane.adapt.content.mutation.pairs.rift;
+
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.SkillExcavation;
+import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
+import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeBlockState;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+/** Rift leading Excavation, second ability: Blink Burrow digs a shaft under a downward blink and drops you in it. */
+class BlinkBurrowTest {
+  private static final int Y = SignatureBench.Y;
+
+  @TempDir
+  Path data;
+
+  private SignatureBench bench;
+
+  @BeforeEach
+  void start() {
+    bench = new SignatureBench(data, List.of(SkillRift.class, SkillExcavation.class));
+    for (int y = Y - 10; y < Y; y++) {
+      bench.world.set(new BlockPos(0, y, 4), FakeBlockState.of("dirt"));
+    }
+    bench.world.set(new BlockPos(0, Y - 11, 4), FakeBlockState.of("stone"));
+    look(80F);
+  }
+
+  @AfterEach
+  void stop() {
+    bench.close();
+  }
+
+  @Test
+  void aDownwardBlinkOntoDirtDigsThreeBlocksAndLandsAtTheBottomAtTheFirstLevel() {
+    bench.ability("rift", "excavation", AbilitySlot.SECOND, 1);
+    assertThat(bench.handler("rift", "excavation", AbilitySlot.SECOND, BlinkBurrow.class)).isNotNull();
+
+    PlayerTeleportEvent e = blink();
+
+    assertThat(e.to().y()).isCloseTo(Y - 3D, within(1.0E-9D));
+    assertThat(bench.world.blockAt(0, Y - 3, 4).isAir()).isTrue();
+    assertThat(bench.world.blockAt(0, Y - 4, 4).isAir()).isFalse();
+  }
+
+  @Test
+  void theTopLevelDigsSevenBlocks() {
+    bench.ability("rift", "excavation", AbilitySlot.SECOND, 3);
+
+    assertThat(blink().to().y()).isCloseTo(Y - 7D, within(1.0E-9D));
+  }
+
+  @Test
+  void aLevelBlinkOrHardGroundDigsNothing() {
+    bench.ability("rift", "excavation", AbilitySlot.SECOND, 3);
+    look(0F);
+    assertThat(blink().to().y()).as("looking ahead").isCloseTo(Y, within(1.0E-9D));
+
+    look(80F);
+    bench.world.set(new BlockPos(0, Y - 1, 4), FakeBlockState.of("stone"));
+    assertThat(blink().to().y()).as("stone").isCloseTo(Y, within(1.0E-9D));
+  }
+
+  @Test
+  void aPlayerWhoHasNotLearnedItLandsOnTheGround() {
+    bench.kit.mutate("rift", "excavation");
+
+    assertThat(blink().to().y()).isCloseTo(Y, within(1.0E-9D));
+    assertThat(bench.world.blockAt(0, Y - 1, 4).isAir()).isFalse();
+  }
+
+  private void look(float pitch) {
+    bench.player.moveTo(new Loc(bench.world, 0.5D, Y + 4D, 0.5D, 0F, pitch));
+  }
+
+  private PlayerTeleportEvent blink() {
+    Loc to = new Loc(bench.world, 0.5D, Y, 4.5D);
+    RiftTeleports.phasing(bench.player, to);
+    return bench.adapt.post(new PlayerTeleportEvent(bench.player, bench.player.location(), to, TeleportCause.PLUGIN));
+  }
+}

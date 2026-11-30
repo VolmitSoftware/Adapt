@@ -16,7 +16,7 @@ import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
 /**
- * What blocks, upgrades and the originals they reuse ask the mutation engine: whether an action is farmed, and what
+ * What signatures, upgrades and the originals they reuse ask the mutation engine: whether an action is farmed, and what
  * level an upgrade lends an original the player no longer holds.
  *
  * <p>When a player mutates a skill, an upgrade stands in for some of the skill's originals, its sources, and fuses

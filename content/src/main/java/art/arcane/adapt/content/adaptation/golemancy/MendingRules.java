@@ -45,8 +45,13 @@ final class MendingRules {
     return Math.max(0D, Math.max(owner, home));
   }
 
+  /** Whether a golem of {@code body} leaves a Shattered Core and can be rebuilt from one. */
+  static boolean leavesCore(GolemBody body) {
+    return body != GolemBody.BONE;
+  }
+
   static boolean shatters(GolemBody body, boolean validated, boolean ownerOnline, int level, int shatterLevel) {
-    return body != GolemBody.BONE && validated && ownerOnline && GolemancyRules.unlocked(level, shatterLevel);
+    return leavesCore(body) && validated && ownerOnline && GolemancyRules.unlocked(level, shatterLevel);
   }
 
   static boolean withinReach(Vec3 eye, Box body) {

@@ -5,6 +5,7 @@ import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.InventoryShift;
 import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.api.internal.HostMenus;
@@ -113,6 +114,14 @@ public final class BukkitMenuHost implements HostMenus {
     button.action().click(new MenuClick(session.viewer(), session, slot, kind));
   }
 
+  /** Routes a shift-click on {@code slot} of the viewer's own inventory to the session's current menu, when it takes them. */
+  static void shifted(MenuSession session, int slot) {
+    InventoryShift handler = session.menu().inventoryShift();
+    if (handler != null && slot >= 0) {
+      handler.shifted(session, slot);
+    }
+  }
+
   private final class Session implements MenuSession {
     private final PlayerRef viewer;
     private final UUID owner;
@@ -126,7 +135,7 @@ public final class BukkitMenuHost implements HostMenus {
     }
 
     private void openWindow(Player player) {
-      MenuWindow created = new MenuWindow(plugin, player, menu, this::clicked, BukkitText.legacy(Objects.requireNonNullElse(menu.title(), "")));
+      MenuWindow created = new MenuWindow(plugin, player, menu, this::clicked, this::shifted, BukkitText.legacy(Objects.requireNonNullElse(menu.title(), "")));
       created.onClosed((Window closed) -> closed(created));
       created.render(menu);
       window = created;
@@ -138,6 +147,12 @@ public final class BukkitMenuHost implements HostMenus {
     private void clicked(MenuWindow clicked, int slot, ClickKind kind) {
       if (clicked == window) {
         dispatch(this, slot, kind);
+      }
+    }
+
+    private void shifted(MenuWindow clicked, int slot) {
+      if (clicked == window) {
+        BukkitMenuHost.shifted(this, slot);
       }
     }
 

@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -30,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Blocking and Taming, either leading, replacing Convergence: your own pets standing behind you while you block, or
+ * Blocking leading Taming, first ability: your own pets standing behind you while you block, or
  * behind your Planted Bulwark, take no projectile damage and slowly heal.
  */
 public final class ShieldbearersPack extends Signature<ShieldbearersPack.Config> {
@@ -102,7 +104,7 @@ public final class ShieldbearersPack extends Signature<ShieldbearersPack.Config>
     if (level <= 0 || !usable()) {
       return;
     }
-    LivingWall wall = PairParts.owned(Id.adapt("blocking/upgrade/living_wall"), LivingWall.class);
+    LivingWall wall = PairAbility.owned(Id.adapt("blocking/upgrade/living_wall"), LivingWall.class);
     if (!owner.isBlocking() && (wall == null || !wall.hasPlanted(owner.uuid()))) {
       return;
     }
@@ -117,7 +119,7 @@ public final class ShieldbearersPack extends Signature<ShieldbearersPack.Config>
 
   /** Behind the raised shield or the planted wall; with a shot's velocity, only when it comes from the front. */
   boolean sheltered(PlayerRef owner, Loc at, @Nullable Vec3 incoming, int level) {
-    LivingWall wall = PairParts.owned(Id.adapt("blocking/upgrade/living_wall"), LivingWall.class);
+    LivingWall wall = PairAbility.owned(Id.adapt("blocking/upgrade/living_wall"), LivingWall.class);
     if (wall != null && wall.shelters(owner.uuid(), at, depth(level), incoming)) {
       return true;
     }
@@ -125,15 +127,15 @@ public final class ShieldbearersPack extends Signature<ShieldbearersPack.Config>
   }
 
   double depth(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().depthAtFirstLevel, getConfig().depthAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().depthAtFirstLevel, getConfig().depthAtTopLevel);
   }
 
   double halfWidth(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().halfWidthAtFirstLevel, getConfig().halfWidthAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().halfWidthAtFirstLevel, getConfig().halfWidthAtTopLevel);
   }
 
   double healPerSecond(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().healPerSecondAtFirstLevel, getConfig().healPerSecondAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().healPerSecondAtFirstLevel, getConfig().healPerSecondAtTopLevel);
   }
 
   /** Within {@code depth} behind a player facing their look, no wider than {@code halfWidth} to either side. */

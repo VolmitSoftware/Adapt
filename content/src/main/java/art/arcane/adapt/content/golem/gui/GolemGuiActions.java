@@ -1,6 +1,14 @@
 package art.arcane.adapt.content.golem.gui;
 
+import art.arcane.adapt.platform.menu.MenuClick;
+import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.platform.menu.MenuRole;
+import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.golem.GolemFit;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.ChannelMask;
 import art.arcane.adapt.content.golem.GolemBody;
@@ -66,22 +74,35 @@ public final class GolemGuiActions {
     return names;
   }
 
+  private static final Id GOLEMANCY = Id.adapt("golemancy");
+
+  /** The guide button: opens the Golemancy guide on {@code page} after {@code close} shuts the menu it sits in. */
+  public static GolemElement guideElement(String id, PlayerRef player, String page, Runnable close) {
+    String title = Text.key("adapt.guide.title").resolve();
+    return GolemTheme.element(id, Id.minecraft("knowledge_book"), "gui", "golemancy", "guide")
+        .setName(TextFormat.YELLOW + title)
+        .onLeftClick((MenuClick clicked) -> {
+          close.run();
+          AdaptApi.content().skill(GOLEMANCY).ifPresent((Skill<?> skill) -> skill.openGuide(player, page));
+        })
+        .setRole(MenuRole.NAVIGATION)
+        .setActionLabel(ClickKind.LEFT, title);
+  }
+
   public static RuneNote runeNote(GolemRuneLayout layout, List<GolemRune> runes, int index, GolemBody body) {
     GolemRune rune = runes.get(index);
     return switch (layout.status(runes, index)) {
       case ACTIVE -> new RuneNote(Text.key("adapt.golemancy.gui.rune_active"), true);
       case OVER_TIER -> unlockNote(Text.key("adapt.golemancy.gui.rune_over_tier").withMarkup("tier", String.valueOf(rune.tier())), layout.tierUnlockLevel(rune.tier()));
       case LOCKED_SLOT -> unlockNote(Text.key("adapt.golemancy.gui.rune_slot_locked"), layout.slotUnlockLevel(index));
-      case BLOCKED -> new RuneNote(Text.key("adapt.golemancy.gui.rune_blocked").with("aspect", rune.aspect().displayName()).with("body", body.displayName()), false);
-      case DUPLICATE -> new RuneNote(Text.key("adapt.golemancy.gui.rune_duplicate").with("aspect", rune.aspect().displayName()), false);
+      case BLOCKED -> new RuneNote(GolemFit.runeRefusal("adapt.golemancy.gui.rune_blocked", rune.aspect(), body), false);
     };
   }
 
   public static Text refusalNotice(GolemRuneLayout.Refusal refusal, GolemRuneType aspect, GolemBody body) {
     return switch (refusal) {
       case NO_SLOT -> Text.key("adapt.golemancy.message.rune_no_slot");
-      case DUPLICATE -> Text.key("adapt.golemancy.message.rune_duplicate").with("aspect", aspect.displayName());
-      case BLOCKED -> Text.key("adapt.golemancy.message.rune_blocked").with("aspect", aspect.displayName()).with("body", body.displayName());
+      case BLOCKED -> GolemFit.runeRefusal("adapt.golemancy.message.rune_blocked", aspect, body);
     };
   }
 
@@ -174,7 +195,7 @@ public final class GolemGuiActions {
       case NO_SLOT -> Text.key("adapt.golemancy.masterwork.core_no_slot");
       case BLANK -> Text.key("adapt.golemancy.masterwork.core_blank");
       case DUPLICATE -> Text.key("adapt.golemancy.masterwork.core_duplicate").with("core", core.displayName());
-      case NOT_ALLOWED -> Text.key("adapt.golemancy.binding.core_not_allowed").with("body", body.displayName()).with("core", core.displayName());
+      case NOT_ALLOWED -> GolemFit.coreRefusal(body, core);
       case LOCKED -> Text.key("adapt.golemancy.binding.core_locked").with("core", core.displayName());
       case HEART -> Text.key("adapt.upgrade.golemancy.runeforged.heart_needed");
     };

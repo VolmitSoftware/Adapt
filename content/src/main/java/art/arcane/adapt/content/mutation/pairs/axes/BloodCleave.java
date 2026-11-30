@@ -1,0 +1,146 @@
+package art.arcane.adapt.content.mutation.pairs.axes;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.event.entity.EntityRegainHealthEvent;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Axes leading Trag'Oul, first ability: each extra mob a cleave hits heals you a little, as Soul Siphon does, and a
+ * cleave kill can fire a Corpse Lance from the body at the nearest enemy, on its own short cooldown.
+ */
+public final class BloodCleave extends PairAbility<BloodCleave.Config> {
+  private final AxeCleaveArc arc = new AxeCleaveArc(this, () -> false);
+  private final Map<UUID, Cleaved> cleaved = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> lanceReady = new ConcurrentHashMap<>();
+
+  public BloodCleave(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("crimson_fungus"));
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().healPerTargetByLevel, level), 2), 1);
+    statLore(v, Format.f(byLevel(getConfig().healCapByLevel, level), 0), 2);
+    statLore(v, Format.duration(byLevel(getConfig().lanceCooldownMillisByLevel, level), 0), 3);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);
+    if (hit != null) {
+      fire(hit.attacker(), hit.target(), hit.target().location(), Mutations.farmed(hit.attacker(), hit.target()));
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    LivingRef primary = use.target();
+    if (primary == null) {
+      return Outcome.MISSED;
+    }
+    PlayerRef player = use.player();
+    List<LivingRef> side = AxesKit.cleaveTargets(arc, player, primary);
+    if (side.isEmpty()) {
+      return Outcome.MISSED;
+    }
+    long until = System.currentTimeMillis() + getConfig().killWindowMillis;
+    for (LivingRef target : side) {
+      if (cleaved.size() < getConfig().maxTracked) {
+        cleaved.put(target.uuid(), new Cleaved(player.uuid(), use.level(), until));
+      }
+    }
+    double heal = Math.min(byLevel(getConfig().healCapByLevel, use.level()),
+        side.size() * byLevel(getConfig().healPerTargetByLevel, use.level()));
+    player.regainHealth(heal, EntityRegainHealthEvent.Reason.MAGIC);
+    return Outcome.INSTANT;
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDeathEvent e) {
+    Cleaved mark = cleaved.remove(e.entity().uuid());
+    long now = System.currentTimeMillis();
+    if (mark == null || mark.until() < now || lanceReady.getOrDefault(mark.player(), 0L) > now) {
+      return;
+    }
+    PlayerRef player = AdaptApi.platform().host().player(mark.player());
+    if (player == null || !player.isOnline()) {
+      return;
+    }
+    Loc body = e.entity().location();
+    LivingRef aim = AxesKit.around(player, body, getConfig().lanceRange).stream()
+        .filter((LivingRef candidate) -> !candidate.uuid().equals(e.entity().uuid()) && candidate.has(EntityTrait.ENEMY)
+            && canDamageTarget(player, candidate))
+        .min(Comparator.comparingDouble((LivingRef candidate) -> candidate.location().distanceSquared(body)))
+        .orElse(null);
+    if (aim == null) {
+      return;
+    }
+    lanceReady.put(mark.player(), now + byLevel(getConfig().lanceCooldownMillisByLevel, mark.level()));
+    AdaptApi.scheduler().runEntity(aim, () -> AbilityDamage.deal(aim, getConfig().lanceDamage, player));
+    fx(body.add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+        .line(Particles.CRIT, aim.location().x(), aim.location().y() + aim.height() * 0.5D, aim.location().z(), 10);
+  }
+
+  @Override
+  public void unregister() {
+    cleaved.clear();
+    lanceReady.clear();
+    super.unregister();
+  }
+
+  private record Cleaved(UUID player, int level, long until) {
+  }
+
+  @ConfigDescription("Each extra mob a cleave hits heals you, and a cleave kill fires a Corpse Lance from the body.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Health healed per extra mob cleaved at levels 1, 2 and 3.", impact = "Higher values heal more in a crowd.")
+    double[] healPerTargetByLevel = {0.5D, 0.75D, 1D};
+    @ConfigDoc(value = "Most health one swing heals at levels 1, 2 and 3.", impact = "Higher values heal more in big crowds.")
+    double[] healCapByLevel = {3D, 4D, 5D};
+    @ConfigDoc(value = "Time between corpse lances at levels 1, 2 and 3, in milliseconds.", impact = "Lower values fire lances more often.")
+    long[] lanceCooldownMillisByLevel = {10_000L, 8_000L, 6_000L};
+    @ConfigDoc(value = "Damage a corpse lance deals.", impact = "Higher values make lances hurt more.")
+    double lanceDamage = 4D;
+    @ConfigDoc(value = "Blocks from the body a lance seeks an enemy in.", impact = "Higher values reach farther enemies.")
+    double lanceRange = 8D;
+    @ConfigDoc(value = "Milliseconds after a cleave a death still counts as its kill.", impact = "Raise it if kills by the cleave are missed.")
+    long killWindowMillis = 1_000L;
+    @ConfigDoc(value = "Most cleaved mobs remembered at once.", impact = "Lower values bound memory in big fights.")
+    int maxTracked = 256;
+  }
+}

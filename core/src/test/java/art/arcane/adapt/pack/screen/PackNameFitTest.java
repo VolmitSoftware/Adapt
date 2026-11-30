@@ -2,7 +2,6 @@ package art.arcane.adapt.pack.screen;
 
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.Skill;
-import art.arcane.adapt.api.mutation.Recipe;
 import art.arcane.adapt.client.server.ScreenActions;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
@@ -16,8 +15,11 @@ import art.arcane.adapt.client.view.ShortNameView;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.content.BuiltinAddon;
-import art.arcane.adapt.engine.mutation.blocks.MutatedText;
-import art.arcane.adapt.localization.catalog.MutatedMessages;
+import art.arcane.adapt.engine.mutation.MutatedText;
+import art.arcane.adapt.api.mutation.SkillPair;
+import art.arcane.adapt.engine.mutation.MutatedSkill;
+import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
+import art.arcane.adapt.pack.text.LegacyText;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.pack.FakeMenuHost;
 import art.arcane.adapt.pack.FakePackWindows;
@@ -183,12 +185,24 @@ class PackNameFitTest {
   }
 
   @Test
-  void everyMutatedAdaptationNameFitsTheSkillPageListInTheDefaultFont() {
+  void everyAbilityNameFitsTheSkillPageListInTheDefaultFont() {
+    List<String> names = new ArrayList<>();
+    SkillRegistry registry = adapt.core().getAdaptServer().getSkillRegistry();
+    for (Skill<?> lead : registry.getSkills()) {
+      for (Skill<?> partner : registry.getSkills()) {
+        MutatedSkill mutated = lead == partner ? null : registry.getMutatedSkill(new SkillPair(lead.getId(), partner.getId()));
+        if (mutated != null) {
+          for (MutationAdaptation adaptation : mutated.getMutationAdaptations()) {
+            names.add(LegacyText.plain(adaptation.getDisplayName()));
+          }
+        }
+      }
+    }
+    assertThat(names).isNotEmpty();
     List<String> wide = new ArrayList<>();
     for (boolean lower : List.of(true, false)) {
       for (Card card : resources.layout().screen(PackSkillScreen.SCREEN, lower).cards()) {
-        for (Recipe recipe : Recipe.values()) {
-          String name = MutatedText.ENGLISH.text(MutatedMessages.recipe(recipe));
+        for (String name : names) {
           if (!resources.fitsDefaultFont(card.text("name"), name)) {
             wide.add(name + " at " + card.text("name").width());
           }

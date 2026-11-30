@@ -368,11 +368,10 @@ public final class EntityHooks {
             return false;
         }
         ItemStack stack = item.getItem();
-        int space = space(player.getInventory(), stack);
-        if (space <= 0) {
+        int remaining = ModRefs.player(player).inventory().remainingAfterAdd(ModRefs.item(stack));
+        if (remaining >= stack.getCount()) {
             return false;
         }
-        int remaining = Math.max(0, stack.getCount() - space);
         return ModEvents.post(new EntityPickupItemEvent(ModRefs.living(player), ModEvents.itemEntity(item), remaining)).isCancelled();
     }
 
@@ -385,26 +384,6 @@ public final class EntityHooks {
             return false;
         }
         return ModEvents.post(new EntityPickupItemEvent(ModRefs.living(mob), ModEvents.itemEntity(item), 0)).isCancelled();
-    }
-
-    private static int space(Inventory inventory, ItemStack stack) {
-        int max = Math.min(stack.getMaxStackSize(), inventory.getMaxStackSize());
-        int space = 0;
-        for (int slot = 0; slot < 36; slot++) {
-            space += room(inventory.getItem(slot), stack, max);
-        }
-        space += room(inventory.getItem(Inventory.SLOT_OFFHAND), stack, max);
-        return space;
-    }
-
-    private static int room(ItemStack existing, ItemStack stack, int max) {
-        if (existing.isEmpty()) {
-            return max;
-        }
-        if (ItemStack.isSameItemSameTags(existing, stack)) {
-            return Math.max(0, max - existing.getCount());
-        }
-        return 0;
     }
 
     private record Respawn(boolean keepInventory, boolean keepLevel, int newLevel, int newExp, int newTotalExp) {

@@ -28,10 +28,8 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.mutation.BarterGesture;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -50,12 +48,7 @@ import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
 import art.arcane.adapt.content.adaptation.rift.RiftVisage;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidSkin;
-import art.arcane.adapt.content.adaptation.rift.blocks.RiftBoon;
-import art.arcane.adapt.content.adaptation.rift.blocks.RiftFightStrike;
 import art.arcane.adapt.content.adaptation.rift.blocks.RiftFuel;
-import art.arcane.adapt.content.adaptation.rift.blocks.RiftState;
-import art.arcane.adapt.content.adaptation.rift.blocks.RiftTrigger;
-import art.arcane.adapt.content.adaptation.rift.blocks.RiftWorkStrike;
 import art.arcane.adapt.content.adaptation.rift.upgraded.PhaseStep;
 import art.arcane.adapt.content.adaptation.rift.upgraded.PocketRealm;
 import art.arcane.adapt.content.adaptation.rift.upgraded.Voidborn;
@@ -119,11 +112,7 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
     registerAdaptation(RiftConduit.ID, RiftConduit::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.rift"), Text.key("adapt.mutated.adjective.rift"))
-        .trigger(TriggerKind.EITHER, RiftTrigger::new)
-        .strikes(RiftFightStrike::new, RiftWorkStrike::new)
-        .boon(RiftBoon::new)
         .fuel(RiftFuel::new)
-        .state(RiftState::new)
         .upgrade(PhaseStep.ID, PhaseStep::new, List.of(RiftBlink.ID, RiftPearlRebound.ID, RiftResist.ID), Set.of())
         .toolUpgrade(PocketRealm.ID, PocketRealm::new,
             List.of(RiftInflatedPocketDimension.ID, RiftVoidMagnet.ID, RiftEnderchest.ID), Set.of())
@@ -132,7 +121,6 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
             Id.minecraft("entity.ender_pearl.throw"), Id.minecraft("entity.endermite.step")))
         .tint(Rgb.of(0xc89af0))
         // Pocket Realm.
-        .reserve(BarterGesture.SNEAK_LEFT_CLICK)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("ender_pearl"))
@@ -330,7 +318,7 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
     }
     double perMaxHealth = type.equals(SHULKER) ? getConfig().shulkerKillMaxHealthXpMultiplier
         : type.equals(ENDERMITE) ? getConfig().endermiteKillMaxHealthXpMultiplier : 0D;
-    if (perMaxHealth > 0D && MobOrigin.paysKillReward(p, victim)) {
+    if (perMaxHealth > 0D && MobOrigin.paysKillReward(this, p, victim)) {
       shouldReturnForPlayer(p, () -> kill.award(p, victim.location(), perMaxHealth * Math.max(0D, victim.maxHealth())));
     }
   }

@@ -29,7 +29,6 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.item.Tools;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
@@ -47,12 +46,7 @@ import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSpelunker;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationTreasureHunter;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationTunneler;
-import art.arcane.adapt.content.adaptation.excavation.blocks.ExcavationBoon;
-import art.arcane.adapt.content.adaptation.excavation.blocks.ExcavationFightStrike;
 import art.arcane.adapt.content.adaptation.excavation.blocks.ExcavationFuel;
-import art.arcane.adapt.content.adaptation.excavation.blocks.ExcavationState;
-import art.arcane.adapt.content.adaptation.excavation.blocks.ExcavationTrigger;
-import art.arcane.adapt.content.adaptation.excavation.blocks.ExcavationWorkStrike;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.DeepSight;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.Gravekeeper;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
@@ -107,11 +101,7 @@ public class SkillExcavation extends SimpleSkill<SkillExcavation.Config> {
     registerAdaptation(ExcavationClodHurler.ID, ExcavationClodHurler::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.excavation"), Text.key("adapt.mutated.adjective.excavation"))
-        .trigger(TriggerKind.WORK, ExcavationTrigger::new)
-        .strikes(ExcavationFightStrike::new, ExcavationWorkStrike::new)
-        .boon(ExcavationBoon::new)
         .fuel(ExcavationFuel::new)
-        .state(ExcavationState::new)
         .toolUpgrade(Landshaper.ID, Landshaper::new,
             List.of(ExcavationTunneler.ID, ExcavationBurrow.ID, ExcavationHaste.ID), Set.of())
         .upgrade(DeepSight.ID, DeepSight::new, List.of(ExcavationSpelunker.ID, ExcavationSeismicPing.ID), Set.of())
@@ -223,7 +213,7 @@ public class SkillExcavation extends SimpleSkill<SkillExcavation.Config> {
   }
 
   private void handleBlockBreakWithShovel(PlayerRef p, BlockBreakEvent e) {
-    if (XpProvenance.breakXpMultiplier(e.block()) <= 0) {
+    if (XpProvenance.breakXpMultiplier(this, e.block()) <= 0) {
       return;
     }
 

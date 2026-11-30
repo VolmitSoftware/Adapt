@@ -1,0 +1,373 @@
+# Abilities of the mutations kinetics leads: [mutated.signature.kinetics.<partner>.<first|second|third>]
+
+[mutated.signature.kinetics.agility.second]
+name = "Wall Plant Smash"
+description = "A mace smash started from a Wall Jump release adds the height you were latched at to the smash, so a short wall gives a full slam."
+lore1 = "Most fall added (blocks)"
+
+[mutated.signature.kinetics.agility.third]
+name = "Braced Sprint"
+description = "Armor-Up's armor steadies you while a mace or spear is in your hand: each point of it adds knockback resistance."
+lore1 = "Knockback resistance per armor"
+lore2 = "Most knockback resistance"
+
+[mutated.signature.kinetics.excavation.first]
+name = "Crater Smash"
+description = "A mace smash on dirt, sand, gravel, clay or mud blows out a crater, and the blocks fly as clods at nearby mobs."
+lore1 = "Crater width (blocks)"
+lore2 = "Clods"
+
+[mutated.signature.kinetics.excavation.second]
+name = "Kicked Dust"
+description = "A Windburst on dirt, sand or gravel throws up dust that blinds the mobs it throws."
+lore1 = "Blindness"
+
+[mutated.signature.kinetics.excavation.third]
+name = "Sandbag Brace"
+description = "Quake Guard's brace after a smash on soft ground lasts longer, and while it holds you cannot be knocked off your feet."
+lore1 = "Brace length (times)"
+
+[mutated.signature.kinetics.hunter.first]
+name = "Hunting Smash"
+description = "Every mob a mace smash or Comet's wave hits is marked as prey, and your next melee hit on it counts extra Predator Focus stacks."
+lore1 = "Extra Predator Focus stacks"
+
+[mutated.signature.kinetics.hunter.second]
+name = "Desperate Zone"
+description = "Dead Zone's reach grows as your health falls, as Adrenaline grows your damage."
+lore1 = "Extra reach at low health (blocks)"
+
+[mutated.signature.kinetics.hunter.third]
+name = "Coiled Frame"
+description = "Hits you take while braced in Heavy Frame are stored as Hunter's Strength and spent all at once on your next mace smash."
+lore1 = "Stored hits"
+lore2 = "Damage per stored hit"
+
+[mutated.signature.kinetics.pickaxe.first]
+name = "Lunge Bore"
+description = "A spear lunge into stone, deepslate or ore cuts a 1 by 2 tunnel along the dash at your hotbar pickaxe's tier. Ore it cuts drops as if mined."
+lore1 = "Tunnel length (blocks)"
+
+[mutated.signature.kinetics.pickaxe.second]
+name = "Stone Frame"
+description = "Bracing in Heavy Frame holds your Stone Skin stacks so they do not fade, and keeps their Resistance on you."
+lore1 = "Longest hold"
+
+[mutated.signature.kinetics.pickaxe.third]
+name = "Spear Chisel"
+description = "A spear strike on an ore within Phalanx Reach chisels it as Ore Chisel does, from farther than a pickaxe can reach. Your hotbar pickaxe takes the wear."
+lore1 = "Extra reach (blocks)"
+lore2 = "Extra ore chance"
+
+[mutated.signature.kinetics.taming.first]
+name = "Pack Launch"
+description = "A mace smash throws your pets nearby toward the nearest enemy. From level 2 each pet lands with a small burst of its own."
+lore1 = "Pets thrown"
+lore2 = "Pet reach (blocks)"
+
+[mutated.signature.kinetics.taming.second]
+name = "Mounted Lunge"
+description = "A spear lunge while riding your own horse carries the horse with you, and the hit stacks with Mounted Shock."
+lore1 = "Dash length (blocks)"
+
+[mutated.signature.kinetics.taming.third]
+name = "Pack Brace"
+description = "Quake Guard's brace after a smash also goes to your pets nearby."
+lore1 = "Pet reach (blocks)"
+lore2 = "Share of the brace"
+
+[mutated.signature.kinetics.axes.first]
+name = "Splitting Smash"
+description = "A mace smash with an axe in your off hand throws targets along your facing instead of in a ring. Every target it throws takes Sunder stacks, and a raised shield is broken."
+lore1 = "Sunder stacks per target"
+lore2 = "Shield down"
+
+[mutated.signature.kinetics.axes.second]
+name = "Timber Quake"
+description = "Smashing down beside a tree with a mace shakes it apart. Logs break as if chopped and fall into your inventory, and loose leaves come down with them."
+lore1 = "Most logs"
+
+[mutated.signature.kinetics.axes.third]
+name = "Pinning Sunder"
+description = "With an axe in your off hand, a spear hit that pins with Impale Pin also cracks armor as an axe would."
+lore1 = "Most Sunder stacks"
+
+[mutated.signature.kinetics.discovery.first]
+name = "Seismic Survey"
+description = "A mace smash on the ground shows you the ores, chests and spawners buried below the impact."
+lore1 = "Depth searched (blocks)"
+lore2 = "Shown for"
+
+[mutated.signature.kinetics.discovery.second]
+name = "Pocket Brushing"
+description = "In Mass Shift's Pocket form, you brush suspicious sand and gravel faster and Archaeologist can roll twice."
+lore1 = "Chance of a double stroke"
+lore2 = "Second roll chance"
+
+[mutated.signature.kinetics.discovery.third]
+name = "Mapped Ground"
+description = "Surface Skate glides faster in biomes your Trailblazer has already logged."
+lore1 = "Extra skate speed"
+
+[mutated.signature.kinetics.golemancy.first]
+name = "Lance Rally"
+description = "A Charge Lance hit at full running speed calls your nearby golems onto the same target. Each one's first hit on it carries part of your speed bonus."
+lore1 = "Golem reach (blocks)"
+lore2 = "Speed bonus carried"
+
+[mutated.signature.kinetics.golemancy.second]
+name = "Golem Anchor"
+description = "Heavy Frame draws on your golems. With one beside you, sneaking with a mace or spear makes you immovable."
+lore1 = "Golem reach (blocks)"
+lore2 = "Knockback resistance"
+
+[mutated.signature.kinetics.golemancy.third]
+name = "Golem Catapult"
+description = "Windburst from your smash throws your own golems too, toward the creature nearest each. A golem that lands on one deals part of your smash damage."
+lore1 = "Golems thrown"
+lore2 = "Share of the smash"
+
+[mutated.signature.kinetics.herbalism.first]
+name = "Seeding Smash"
+description = "A mace smash on grass, dirt or farmland blooms out: crops nearby grow, and seeds you carry plant the empty farmland in that ring."
+lore1 = "Bloom reach (blocks)"
+lore2 = "Growth stages"
+
+[mutated.signature.kinetics.herbalism.second]
+name = "Aerial Sowing"
+description = "While you hang with Terminal Toggle over farmland, seeds from your inventory fall and plant beneath you."
+lore1 = "Seeds a second"
+
+[mutated.signature.kinetics.herbalism.third]
+name = "Bramble Shove"
+description = "Dead Zone shoves a creature into sweet berry bushes that sprout at its feet, slowing and pricking it."
+lore1 = "Bushes"
+lore2 = "Bushes last"
+
+[mutated.signature.kinetics.ranged.first]
+name = "Quiver Quake"
+description = "A mace smash throws arrows stuck in the ground around you back out as live arrows at the nearest mobs."
+lore1 = "Arrow reach (blocks)"
+lore2 = "Most arrows"
+
+[mutated.signature.kinetics.ranged.second]
+name = "Driven Shafts"
+description = "A spear hit that pins with Impale Pin drives your arrows stuck in that creature deeper."
+lore1 = "Damage per arrow"
+lore2 = "Most arrows"
+
+[mutated.signature.kinetics.ranged.third]
+name = "Braced Draw"
+description = "Sneaking with Heavy Frame braces your aim. Heavy Draw's speed penalty shrinks while you hold still."
+lore1 = "Penalty cut"
+
+[mutated.signature.kinetics.tragoul.first]
+name = "Grave Smash"
+description = "Mobs a mace smash damages can drop a bone globe. A smash from 8 blocks or more also sets off a corpse blast for every mob it kills, at a wider radius."
+lore1 = "Globe chance"
+lore2 = "Blast width (times)"
+
+[mutated.signature.kinetics.tragoul.second]
+name = "Lance Drain"
+description = "A running Charge Lance hit drains health back to you as Will of Pain does. The faster you ran, the more it takes."
+lore1 = "Drain at full speed"
+
+[mutated.signature.kinetics.tragoul.third]
+name = "Braced Marrow"
+description = "A hit during a Quake Guard brace is taken by Marrow Armor without spending a bone."
+lore1 = "Free absorbs per brace"
+
+[mutated.signature.kinetics.rift.first]
+name = "Carried Fall"
+description = "Your fall distance carries through an ender pearl or Rift Blink, so a pearl thrown straight up and a mace smash on the way down hits as if you fell the whole way."
+lore1 = "Most fall carried (blocks)"
+
+[mutated.signature.kinetics.rift.second]
+name = "Soft Pearl"
+description = "Pearl landings take Soft Catch's cut on any block you land on, so a pearl hurts you less than it should."
+lore1 = "Pearl damage cut"
+
+[mutated.signature.kinetics.rift.third]
+name = "Phase Lunge"
+description = "A spear lunge at a mob out of reach blinks you to it, and Charge Lance counts the distance you crossed as speed."
+lore1 = "Blink reach (blocks)"
+
+[mutated.signature.kinetics.unarmed.first]
+name = "Titan Grip"
+description = "In Mass Shift's Titan form, Grapple's hurl flies farther."
+lore1 = "Hurl distance (times)"
+
+[mutated.signature.kinetics.unarmed.second]
+name = "Small Fists"
+description = "In Mass Shift's Pocket form, your combo's grace window is longer, so a small fighter can dart in and out without losing the chain."
+lore1 = "Grace window (times)"
+
+[mutated.signature.kinetics.unarmed.third]
+name = "Air Catch"
+description = "After a Windburst throws mobs, you can Grapple one out of the air from farther than arm's reach: swing at it to yank it to you."
+lore1 = "Catch reach (blocks)"
+lore2 = "Catch window"
+
+[mutated.signature.kinetics.blocking.first]
+name = "Shield Comet"
+description = "Dive with Meteor Cadence holding a shield and you land shield first: the smash target takes part of a Bulwark Bash and everything around you is slowed. That landing hurts you less."
+lore1 = "Bash bonus on the target"
+lore2 = "Slowness"
+lore3 = "Landing damage cut"
+
+[mutated.signature.kinetics.blocking.second]
+name = "Shielded Charge"
+description = "Running at a target with a spear and your shield raised no longer costs you Charge Lance's speed. From level 2, arrows from the front glance off while you charge."
+lore1 = "Speed kept behind the shield"
+
+[mutated.signature.kinetics.blocking.third]
+name = "Dead Zone Guard"
+description = "Each attacker Dead Zone shoves away counts as a blocked hit, adding a guard stack you spend to throw back part of the next hit that gets through."
+lore1 = "Most guard stacks"
+lore2 = "Hit thrown back"
+
+[mutated.signature.kinetics.crafting.first]
+name = "Scrap Smash"
+description = "When Breachwright strips armor from a mob that wears it, a piece can break off and fall apart into part of its materials, as Deconstruction would give."
+lore1 = "Chance per smash"
+lore2 = "Materials given back"
+
+[mutated.signature.kinetics.crafting.second]
+name = "Sweep Lunge"
+description = "A spear lunge scoops up dropped items along its path. From level 2, full stacks you carry are packed with Compactor when the dash ends."
+lore1 = "Pickup reach (blocks)"
+
+[mutated.signature.kinetics.crafting.third]
+name = "Forged Footing"
+description = "Armor you crafted yourself steadies you when you fight with a mace or spear, adding knockback resistance for each piece worn."
+lore1 = "Knockback resistance per piece"
+
+[mutated.signature.kinetics.seaborne.first]
+name = "Depth Charge"
+description = "Meteor Cadence dives through water at full speed, and a smash that lands underwater throws everything in a wider radius than Windburst's."
+lore1 = "Underwater burst width (times)"
+
+[mutated.signature.kinetics.seaborne.second]
+name = "Water Skim"
+description = "Sprinting onto water with Surface Skate carries you across the surface for a short distance before you sink, like a stone skipped over a pond."
+lore1 = "Skim time"
+
+[mutated.signature.kinetics.seaborne.third]
+name = "Thunder Smash"
+description = "A mace smash in rain or water calls Storm Strike's lightning down on the target."
+lore1 = "Lightning damage"
+
+[mutated.signature.kinetics.architect.first]
+name = "Shrapnel Smash"
+description = "A mace smash past Windburst's height throws blocks from your off hand stack at the mobs around you as Brickbats, each hitting harder the farther you fell."
+lore1 = "Most blocks thrown"
+lore2 = "Blocks fallen per extra damage"
+
+[mutated.signature.kinetics.architect.second]
+name = "Stepping Hop"
+description = "At the top of a Moon Jump sneak hop, a Scaffolder block appears under your feet from the stack you hold, so you can climb a few hops into the air. The blocks expire and come back as scaffolds do."
+lore1 = "Blocks per climb"
+lore2 = "Blocks last"
+
+[mutated.signature.kinetics.architect.third]
+name = "Wall Shove"
+description = "A Dead Zone shove that drives an attacker into a wall you built makes it hit the wall hard: it takes damage and is slowed."
+lore1 = "Slam damage"
+lore2 = "Slowness"
+
+[mutated.signature.kinetics.brewing.first]
+name = "Brewed Impact"
+description = "Speed from a Swiftness potion counts toward Charge Lance's spear bonus, and Jump Boost adds height to your mace smashes."
+lore1 = "Swiftness counted"
+lore2 = "Smash height per Jump Boost level"
+
+[mutated.signature.kinetics.brewing.second]
+name = "Tipped Spear"
+description = "A spear hit inside Impale Pin's band applies the effect of a tipped arrow from your inventory, using up the arrow."
+lore1 = "Effect length"
+
+[mutated.signature.kinetics.brewing.third]
+name = "Driven In"
+description = "Smash a mob carrying a harmful effect and the effect is driven deeper, doubling its remaining time up to a cap."
+lore1 = "Most time added"
+
+[mutated.signature.kinetics.chronos.first]
+name = "Pinned in Time"
+description = "An Impale Pin spear hit freezes the target. Damage it takes while frozen is held back and lands all at once when it thaws."
+lore1 = "Freeze"
+lore2 = "Extra on release"
+
+[mutated.signature.kinetics.chronos.second]
+name = "Braced Debt"
+description = "While Heavy Frame braces you, Borrowed Time pushes more of each hit into later payments."
+lore1 = "Deferral (times)"
+
+[mutated.signature.kinetics.chronos.third]
+name = "Recoiled Charge"
+description = "After a Charge Lance hit, a clock click takes you back to where the charge began, so you can run the same line again."
+lore1 = "Recall window"
+
+[mutated.signature.kinetics.enchanting.first]
+name = "Enchant Breaker"
+description = "A landed mace smash shuts off the highest enchantment on each piece of a mob's armor for a while. At level 3, a kill in that time can drop one of them as a book."
+lore1 = "Enchantments off for"
+lore2 = "Book chance"
+
+[mutated.signature.kinetics.enchanting.second]
+name = "Long Arm Study"
+description = "With a spear in your main hand, Phalanx Reach lets you use enchanting tables and anvils from farther away."
+lore1 = "Station reach (blocks)"
+
+[mutated.signature.kinetics.enchanting.third]
+name = "Running Edge"
+description = "Charge Lance's speed bonus also raises the Sharpness and Impaling on your spear while you are at top speed."
+lore1 = "Enchantment damage (times)"
+
+[mutated.signature.kinetics.stealth.first]
+name = "Shadow Drop"
+description = "A mace smash on a mob that has not noticed you adds part of Assassinate's multiplier to the hit."
+lore1 = "Share of Assassinate"
+
+[mutated.signature.kinetics.stealth.second]
+name = "Lunge Shade"
+description = "A spear lunge leaves a shadow where it started, so the mobs you lunged past turn back to the wrong spot."
+lore1 = "Fooled for"
+
+[mutated.signature.kinetics.stealth.third]
+name = "Pocket Hush"
+description = "In Mass Shift's Pocket form, mobs notice you from a shorter distance."
+lore1 = "Shorter notice range"
+
+[mutated.signature.kinetics.nether.first]
+name = "Hot Landing"
+description = "A mace smash on netherrack, basalt or magma throws a ring of fire around the impact, and everything Windburst throws burns. Ashwalker keeps the fire off you."
+lore1 = "Fire ring radius (blocks)"
+lore2 = "Burn time"
+
+[mutated.signature.kinetics.nether.second]
+name = "Burning Lance"
+description = "A Charge Lance hit at speed while you are on fire passes your flames to the target, and the hit gets Magma Skin's bonus."
+lore1 = "Target burns for"
+lore2 = "Magma Skin bonus"
+
+[mutated.signature.kinetics.nether.third]
+name = "Quake Shelter"
+description = "Quake Guard's brace also softens blasts and fireballs while it lasts."
+lore1 = "Less blast damage"
+
+[mutated.signature.kinetics.swords.first]
+name = "Running Wound"
+description = "A Charge Lance hit at speed opens a bleed like Bloody Blade's that ignores armor. Faster hits bleed longer."
+lore1 = "Bleed seconds at a jog"
+lore2 = "Bleed seconds at full charge"
+
+[mutated.signature.kinetics.swords.second]
+name = "Anvil to Blade"
+description = "Right after a mace smash lands, your next sword hit gets Executioner's Edge's bonus whatever the target's health."
+lore1 = "Switch window"
+lore2 = "Executioner bonus"
+
+[mutated.signature.kinetics.swords.third]
+name = "Pinned Stride"
+description = "A target hit by Impale Pin is also hamstrung: it cannot sprint for a while."
+lore1 = "Hamstrung for"

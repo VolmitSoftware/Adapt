@@ -56,7 +56,7 @@ public class AxeBarkHide extends SimpleAdaptation<AxeBarkHide.Config> {
   public static final Id ID = Id.adapt("axe/bark_hide");
   private static final String SLOT_BARK = "bark";
   private static final Id OAK_WOOD = Id.minecraft("oak_wood");
-  private final Map<UUID, BarkState> states = playerState();
+  public final Map<UUID, BarkState> states = playerState();
 
   public AxeBarkHide() {
     super(ID);
@@ -135,7 +135,7 @@ public class AxeBarkHide extends SimpleAdaptation<AxeBarkHide.Config> {
     }
   }
 
-  static int currentStacks(BarkState state, long now, long graceMs) {
+  public static int currentStacks(BarkState state, long now, long graceMs) {
     return (state == null || now - state.lastWorkAt() > graceMs) ? 0 : state.stacks();
   }
 
@@ -143,7 +143,7 @@ public class AxeBarkHide extends SimpleAdaptation<AxeBarkHide.Config> {
     return Math.min(current + 1, cap);
   }
 
-  static double absorptionPoints(int stacks) {
+  public static double absorptionPoints(int stacks) {
     return stacks * 4.0D;
   }
 
@@ -151,15 +151,15 @@ public class AxeBarkHide extends SimpleAdaptation<AxeBarkHide.Config> {
     return next > current || ceilingLost;
   }
 
-  private int getAbsorptionCap(int level) {
+  public int getAbsorptionCap(int level) {
     return Math.max(1, getConfig().absorptionCapBase + (int) Math.round(getLevelPercent(level) * getConfig().absorptionCapFactor));
   }
 
-  private int getGracePeriodTicks(int level) {
+  public int getGracePeriodTicks(int level) {
     return Math.max(20, (int) Math.round(getConfig().gracePeriodTicksBase + (getLevelPercent(level) * getConfig().gracePeriodTicksFactor)));
   }
 
-  record BarkState(int stacks, long lastWorkAt, boolean ceilingLost) {
+  public record BarkState(int stacks, long lastWorkAt, boolean ceilingLost) {
   }
 
   @ConfigDescription("Chopping logs layers on short-lived absorption that fades once you stop working.")

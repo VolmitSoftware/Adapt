@@ -3,6 +3,7 @@ package art.arcane.adapt.pack.surface;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
+import art.arcane.adapt.platform.menu.InventoryShift;
 import art.arcane.adapt.platform.menu.MenuButton;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuSession;
@@ -161,6 +162,19 @@ public final class SurfaceSession implements PackSession {
       button.action().click(new MenuClick(viewer, this, windowSlot, kind));
     } catch (RuntimeException failure) {
       host.warn("Pack menu click failed", failure);
+    }
+  }
+
+  /** A shift-click on {@code inventorySlot} of the viewer's own inventory under {@code source}; see {@link InventoryShift}. */
+  public void shifted(SurfaceWindow source, int inventorySlot) {
+    InventoryShift handler = menu.inventoryShift();
+    if (source != window || finished || handler == null || inventorySlot < 0) {
+      return;
+    }
+    try {
+      handler.shifted(this, inventorySlot);
+    } catch (RuntimeException failure) {
+      host.warn("Pack menu inventory shift failed", failure);
     }
   }
 

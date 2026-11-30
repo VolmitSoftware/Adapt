@@ -98,7 +98,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
   private static final Pattern WORLD_NAMESPACE = Pattern.compile("[a-z0-9._-]+");
   private static final Pattern WORLD_PATH = Pattern.compile("[a-z0-9/._-]+");
 
-  private final DataKey<String> ownerKey;
+  public final DataKey<String> ownerKey;
   private final DataKey<String> partnerKey;
   private final DataKey<String> linkKey;
   private final DataKey<String> taglockLocKey;
@@ -1050,7 +1050,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     }
   }
 
-  private LinkRef readLink(BlockRef container) {
+  public LinkRef readLink(BlockRef container) {
     DataHolder data = container.blockEntityData();
     if (data == null) {
       return null;
@@ -1273,7 +1273,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
   record ConduitLocation(String worldKey, int x, int y, int z) {
   }
 
-  private record LinkRef(Loc location, String linkId) {
+  public record LinkRef(Loc location, String linkId) {
   }
 
   record EndpointSnapshot(String partner, String linkId, String owner) {

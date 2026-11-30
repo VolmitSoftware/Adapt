@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.xp.MobOrigin;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
@@ -66,7 +68,7 @@ class PackHuntTest {
   @Test
   void petsGoAfterTheCompassKindOnTheirOwn() {
     kit.mutate("hunter", "taming");
-    kit.learn("hunter", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("hunter", "taming", AbilitySlot.FIRST, 1);
     PairMob wolf = PairMob.pet(platform, player, -1.5D, 0.5D);
     PairMob cow = PairMob.animal(platform, COW, 10.5D, 0.5D);
 
@@ -77,21 +79,9 @@ class PackHuntTest {
   }
 
   @Test
-  void tamingAsLeadHuntsToo() {
-    kit.mutate("taming", "hunter");
-    kit.learn("taming", "hunter", Recipe.CONVERGENCE, 1);
-    PairMob wolf = PairMob.pet(platform, player, -1.5D, 0.5D);
-    PairMob cow = PairMob.animal(platform, COW, 10.5D, 0.5D);
-
-    hunt("taming", "hunter");
-
-    assertThat(wolf.target()).isSameAs(cow);
-  }
-
-  @Test
   void petBitesOnTheQuarryRampWithApexPredatorsStacks() {
     kit.mutate("hunter", "taming");
-    kit.learn("hunter", "taming", Recipe.CONVERGENCE, 3);
+    kit.learn("hunter", "taming", AbilitySlot.FIRST, 3);
     profile.getData().getSkillLine("hunter").setAdaptation(apex(), 1);
     PairMob wolf = PairMob.pet(platform, player, -1.5D, 0.5D);
     PairMob cow = PairMob.animal(platform, COW, 10.5D, 0.5D);
@@ -109,7 +99,7 @@ class PackHuntTest {
   @Test
   void withoutApexPredatorPetBitesDoNotRamp() {
     kit.mutate("hunter", "taming");
-    kit.learn("hunter", "taming", Recipe.CONVERGENCE, 3);
+    kit.learn("hunter", "taming", AbilitySlot.FIRST, 3);
     PairMob wolf = PairMob.pet(platform, player, -1.5D, 0.5D);
     PairMob cow = PairMob.animal(platform, COW, 10.5D, 0.5D);
     hunt("hunter", "taming");
@@ -121,7 +111,7 @@ class PackHuntTest {
   @Test
   void aNewQuarryIsOnlySoughtOnceTheCooldownPassed() {
     kit.mutate("hunter", "taming");
-    kit.learn("hunter", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("hunter", "taming", AbilitySlot.FIRST, 1);
     PairMob wolf = PairMob.pet(platform, player, -1.5D, 0.5D);
     PairMob cow = PairMob.animal(platform, COW, 10.5D, 0.5D);
     hunt("hunter", "taming");
@@ -141,7 +131,7 @@ class PackHuntTest {
   @Test
   void withoutAQuarryFarPetsKeepTheirOwnTargets() {
     kit.mutate("hunter", "taming");
-    kit.learn("hunter", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("hunter", "taming", AbilitySlot.FIRST, 1);
     PairMob wolf = PairMob.pet(platform, player, 40.5D, 0.5D);
     FakeLiving zombie = MutationKit.zombie(platform.world(), 44.5D, 61D, 0.5D);
     wolf.setTarget(zombie);
@@ -155,7 +145,7 @@ class PackHuntTest {
   @Test
   void theLevelSetsTheRangeAndThePackSize() {
     kit.mutate("hunter", "taming");
-    kit.learn("hunter", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("hunter", "taming", AbilitySlot.FIRST, 1);
     PairMob first = PairMob.pet(platform, player, -1.5D, 0.5D);
     PairMob second = PairMob.pet(platform, player, -2.5D, 0.5D);
     PairMob third = PairMob.pet(platform, player, -3.5D, 0.5D);
@@ -164,7 +154,7 @@ class PackHuntTest {
     hunt("hunter", "taming");
     assertThat(first.target()).isNull();
 
-    kit.learn("hunter", "taming", Recipe.CONVERGENCE, 3);
+    kit.learn("hunter", "taming", AbilitySlot.FIRST, 3);
     hunt("hunter", "taming");
     assertThat(List.of(first.target(), second.target(), third.target())).containsOnly(far);
 
@@ -176,7 +166,7 @@ class PackHuntTest {
   @Test
   void petsPastTheLeashDropTheQuarryAndComeBack() {
     kit.mutate("hunter", "taming");
-    kit.learn("hunter", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("hunter", "taming", AbilitySlot.FIRST, 1);
     PairMob wolf = PairMob.pet(platform, player, -1.5D, 0.5D);
     PairMob cow = PairMob.animal(platform, COW, 10.5D, 0.5D);
     hunt("hunter", "taming");
@@ -192,7 +182,7 @@ class PackHuntTest {
   @Test
   void aSummonedAnimalOfTheKindIsHunted() {
     kit.mutate("hunter", "taming");
-    kit.learn("hunter", "taming", Recipe.CONVERGENCE, 3);
+    kit.learn("hunter", "taming", AbilitySlot.FIRST, 3);
     PairMob wolf = PairMob.pet(platform, player, -1.5D, 0.5D);
     PairMob summoned = PairMob.animal(platform, COW, 4.5D, 0.5D);
     MobOrigin.record(summoned, CreatureSpawnEvent.Reason.COMMAND);
@@ -205,7 +195,7 @@ class PackHuntTest {
   @Test
   void namedAndTamedAnimalsOfTheKindAreNeverHunted() {
     kit.mutate("hunter", "taming");
-    kit.learn("hunter", "taming", Recipe.CONVERGENCE, 3);
+    kit.learn("hunter", "taming", AbilitySlot.FIRST, 3);
     PairMob wolf = PairMob.pet(platform, player, -1.5D, 0.5D);
     PairMob named = PairMob.animal(platform, COW, 5.5D, 0.5D);
     named.setCustomName("Bessie", true);
@@ -226,7 +216,7 @@ class PackHuntTest {
     hunt("hunter", "taming");
     assertThat(wolf.target()).isNull();
 
-    kit.learn("hunter", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("hunter", "taming", AbilitySlot.FIRST, 1);
     player.holding(FakeItem.empty());
     hunt("hunter", "taming");
     assertThat(wolf.target()).isNull();
@@ -245,15 +235,15 @@ class PackHuntTest {
   }
 
   private PackHunt signature(String lead, String partner) {
-    return (PackHunt) kit.adaptation(lead, partner, Recipe.CONVERGENCE).getSignature();
+    return (PackHunt) kit.adaptation(lead, partner, AbilitySlot.FIRST).getSignature();
   }
 
   private ApexPredator apex() {
-    return PairParts.owned(Id.adapt("hunter/upgrade/apex_predator"), ApexPredator.class);
+    return PairAbility.owned(Id.adapt("hunter/upgrade/apex_predator"), ApexPredator.class);
   }
 
   private ItemRef compass(Id kind) {
-    TrackersCompass tool = (TrackersCompass) PairParts.owned(Id.adapt("hunter/upgrade/apex_predator"), ApexPredator.class).getTools().getFirst();
+    TrackersCompass tool = (TrackersCompass) PairAbility.owned(Id.adapt("hunter/upgrade/apex_predator"), ApexPredator.class).getTools().getFirst();
     ItemRef item = tool.create(new TrackersCompass.Data());
     item.data().set(DataKey.of(TrackersCompass.ID, DataCodecs.STRING),
         "{\"kinds\":[\"" + kind + "\"],\"selected\":0,\"killed\":[]}");

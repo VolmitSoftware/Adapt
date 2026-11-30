@@ -55,7 +55,7 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
 
   private static final long DOUBLE_TAP_MILLIS = 350L;
 
-  private final StealthSmoke smoke = new StealthSmoke((PlayerRef cause, Loc center, double radius, int pulsesLeft) ->
+  public final StealthSmoke smoke = new StealthSmoke((PlayerRef cause, Loc center, double radius, int pulsesLeft) ->
       fx(center, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause)
           .particle(Particles.SMOKE, (int) Math.max(8, radius * 6), 0, 0, 0, radius * 0.55D, 0.01D)
           .particle(Particles.SQUID_INK, (int) Math.max(2, radius), 0, 0, 0, radius * 0.4D, 0.005D));
@@ -297,7 +297,7 @@ public class PhantomDecoy extends SkillUpgrade<PhantomDecoy.Config> {
     super.unregister();
   }
 
-  int getDecoyTicks(int level) {
+  public int getDecoyTicks(int level) {
     return Math.max(20, getConfig().decoyTicksBase + (level * getConfig().decoyTicksPerLevel));
   }
 

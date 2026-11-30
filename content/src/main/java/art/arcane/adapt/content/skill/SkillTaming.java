@@ -29,10 +29,8 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.mutation.BarterGesture;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -50,12 +48,7 @@ import art.arcane.adapt.content.adaptation.taming.TamingPackLeaderAura;
 import art.arcane.adapt.content.adaptation.taming.TamingSharedPain;
 import art.arcane.adapt.content.adaptation.taming.TamingStableHand;
 import art.arcane.adapt.content.adaptation.taming.TamingWildEmpathy;
-import art.arcane.adapt.content.adaptation.taming.blocks.TamingBoon;
-import art.arcane.adapt.content.adaptation.taming.blocks.TamingFightStrike;
 import art.arcane.adapt.content.adaptation.taming.blocks.TamingFuel;
-import art.arcane.adapt.content.adaptation.taming.blocks.TamingState;
-import art.arcane.adapt.content.adaptation.taming.blocks.TamingTrigger;
-import art.arcane.adapt.content.adaptation.taming.blocks.TamingWorkStrike;
 import art.arcane.adapt.content.adaptation.taming.upgraded.Alpha;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.adaptation.taming.upgraded.OneMind;
@@ -114,11 +107,7 @@ public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
     registerAdaptation(TamingLastBreath.ID, TamingLastBreath::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.taming"), Text.key("adapt.mutated.adjective.taming"))
-        .trigger(TriggerKind.FIGHT, TamingTrigger::new)
-        .strikes(TamingFightStrike::new, TamingWorkStrike::new)
-        .boon(TamingBoon::new)
         .fuel(TamingFuel::new)
-        .state(TamingState::new)
         .upgrade(Alpha.ID, Alpha::new,
             List.of(TamingDamage.ID, TamingHealthBoost.ID, TamingHealthRegeneration.ID, TamingPackLeaderAura.ID), Set.of())
         .toolUpgrade(OneMind.ID, OneMind::new, List.of(TamingAlphasCommand.ID, TamingBeastRecall.ID, TamingFetch.ID), Set.of())
@@ -128,7 +117,6 @@ public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
             Id.minecraft("entity.parrot.fly"), Id.minecraft("entity.wolf.pant")))
         .tint(Rgb.of(0xcfc4b0))
         // Alpha's Command with a bone.
-        .reserve(BarterGesture.SNEAK_LEFT_CLICK)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("lead"))
@@ -276,7 +264,7 @@ public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
       if (p != null) {
         shouldReturnForPlayer(p, () -> {
           addStat(p, "taming.pet.kills", 1);
-          if (MobOrigin.paysKillReward(p, victim)) {
+          if (MobOrigin.paysKillReward(this, p, victim)) {
             petKill.award(p, victim.location(), petKillXp(getConfig().petKillXP, getConfig().petKillMaxHealthXpMultiplier,
                 victim.maxHealth()));
           }

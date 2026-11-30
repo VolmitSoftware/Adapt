@@ -2,7 +2,7 @@ package art.arcane.adapt.content.mutation.signature;
 
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.engine.data.WorldDataPort;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillBrewing;
@@ -32,7 +32,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Brewing leading Nether replaces Convergence with Soulfire Distillery: heated stands brew one level higher. */
+/** Brewing leading Nether fills the first ability slot with Soulfire Distillery: heated stands brew one level higher. */
 class SoulfireDistilleryTest {
   private static final Id STRENGTH = Id.minecraft("strength");
   private static final Id STRONG_STRENGTH = Id.minecraft("strong_strength");
@@ -73,8 +73,8 @@ class SoulfireDistilleryTest {
   @Test
   void aHeatedStandBrewsEveryPotionOneLevelHigherForTwoThirdsOfTheTime() {
     kit.mutate("brewing", "nether");
-    kit.learn("brewing", "nether", Recipe.CONVERGENCE, 3);
-    assertThat(kit.adaptation("brewing", "nether", Recipe.CONVERGENCE).getSignature()).isInstanceOf(SoulfireDistillery.class);
+    kit.learn("brewing", "nether", AbilitySlot.FIRST, 3);
+    assertThat(kit.adaptation("brewing", "nether", AbilitySlot.FIRST).getSignature()).isInstanceOf(SoulfireDistillery.class);
 
     List<ItemRef> results = brew(STRENGTH, STRENGTH, STRENGTH);
 
@@ -87,7 +87,7 @@ class SoulfireDistilleryTest {
   @Test
   void levelOneRaisesOnePotionOfTheBrew() {
     kit.mutate("brewing", "nether");
-    kit.learn("brewing", "nether", Recipe.CONVERGENCE, 1);
+    kit.learn("brewing", "nether", AbilitySlot.FIRST, 1);
 
     List<ItemRef> results = brew(STRENGTH, STRENGTH, STRENGTH);
 
@@ -99,7 +99,7 @@ class SoulfireDistilleryTest {
   @Test
   void rebrewingARaisedPotionNeverPassesThreeAndSpendsNothing() {
     kit.mutate("brewing", "nether");
-    kit.learn("brewing", "nether", Recipe.CONVERGENCE, 3);
+    kit.learn("brewing", "nether", AbilitySlot.FIRST, 3);
     ItemRef raised = Potions.vanilla(Potions.Type.REGULAR, STRONG_STRENGTH);
     assertThat(SoulfireDistillery.boost(raised, 0.6667D)).isTrue();
     assertThat(effect(raised).amplifier()).isEqualTo(2);
@@ -135,7 +135,7 @@ class SoulfireDistilleryTest {
   @Test
   void theNextBrewWaitsForTheCooldown() {
     kit.mutate("brewing", "nether");
-    kit.learn("brewing", "nether", Recipe.CONVERGENCE, 3);
+    kit.learn("brewing", "nether", AbilitySlot.FIRST, 3);
     brew(STRENGTH);
 
     assertThat(brew(STRENGTH).get(0).potionContents().orElseThrow().customEffects()).isEmpty();
@@ -144,7 +144,7 @@ class SoulfireDistilleryTest {
   @Test
   void aColdStandBrewsAsUsual() {
     kit.mutate("brewing", "nether");
-    kit.learn("brewing", "nether", Recipe.CONVERGENCE, 3);
+    kit.learn("brewing", "nether", AbilitySlot.FIRST, 3);
     platform.world().set(0, 60, 0, "stone");
 
     assertThat(brew(STRENGTH).get(0).potionContents().orElseThrow().customEffects()).isEmpty();
@@ -154,7 +154,7 @@ class SoulfireDistilleryTest {
   void netherLeadingBrewingOrNoMutationBrewsAsUsual() {
     assertThat(brew(STRENGTH).get(0).potionContents().orElseThrow().customEffects()).isEmpty();
     kit.mutate("nether", "brewing");
-    kit.learn("nether", "brewing", Recipe.CONVERGENCE, 3);
+    kit.learn("nether", "brewing", AbilitySlot.FIRST, 3);
 
     assertThat(brew(STRENGTH).get(0).potionContents().orElseThrow().customEffects()).isEmpty();
   }

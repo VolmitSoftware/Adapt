@@ -410,18 +410,12 @@ public final class GolemRoster {
     return List.copyOf(runes);
   }
 
-  public synchronized boolean addLattice(GolemRune rune) {
+  public synchronized void addLattice(GolemRune rune) {
     List<GolemRune> current = lattice();
-    for (GolemRune slotted : current) {
-      if (slotted.aspect() == rune.aspect()) {
-        return false;
-      }
-    }
     List<GolemRune> next = new ArrayList<>(current.size() + 1);
     next.addAll(current);
     next.add(rune);
     storeLattice(next);
-    return true;
   }
 
   public synchronized boolean removeLattice(int index, GolemRune expected) {

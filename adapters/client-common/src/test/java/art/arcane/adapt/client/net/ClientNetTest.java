@@ -331,7 +331,7 @@ class ClientNetTest {
         assertEquals(new ClientFrame.Hello(ClientProtocol.VERSION, ClientProtocol.PANEL | ClientProtocol.THEMED_PANEL | ClientProtocol.SCREENS
                 | ClientProtocol.MUTATE | ClientProtocol.KEPT | ClientProtocol.TOOLS | ClientProtocol.MUTATE_SPREAD
                 | ClientProtocol.XP_GUIDE | ClientProtocol.SPENDING | ClientProtocol.UNMUTATE | ClientProtocol.GROUP_LABELS
-                | ClientProtocol.SHORT_NAMES | ClientProtocol.RECIPES), transport.sent.get(0));
+                | ClientProtocol.SHORT_NAMES | ClientProtocol.RECIPES | ClientProtocol.GUIDES), transport.sent.get(0));
         assertEquals(List.of("reset", "open 7", "update 7", "close 7"), panels.calls);
         assertEquals(List.of(new Route.Skill("rift")), routes);
         assertEquals(List.of("FAILURE Not enough knowledge"), feedback);

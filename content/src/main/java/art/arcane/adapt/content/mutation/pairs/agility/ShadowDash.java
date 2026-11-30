@@ -1,0 +1,100 @@
+package art.arcane.adapt.content.mutation.pairs.agility;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Agility leading Stealth, second ability: an air dash made while invisible keeps you hidden, and the mobs hunting you
+ * nearby lose your trail as you go.
+ */
+public final class ShadowDash extends PairAbility<ShadowDash.Config> {
+  private static final Id INVISIBILITY = Id.minecraft("invisibility");
+  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter();
+  private final Map<UUID, Integer> used = playerState();
+
+  public ShadowDash(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("ink_sac"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().dashesByLevel, level)), 1);
+    statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 2);
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
+  public void before(PlayerInteractEvent e) {
+    if (getActiveLevel(e.player()) > 0) {
+      dashes.before(e);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void after(PlayerInteractEvent e) {
+    PlayerRef player = e.player();
+    if (!dashes.dashed(e)) {
+      return;
+    }
+    if (!hidden(player)) {
+      used.remove(player.uuid());
+      return;
+    }
+    if (used.getOrDefault(player.uuid(), 0) < byLevel(getConfig().dashesByLevel, getActiveLevel(player))) {
+      fire(player, null, player.location(), false);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    double radius = byLevel(getConfig().radiusByLevel, use.level());
+    int lost = 0;
+    for (EntityRef nearby : player.nearbyEntities(radius, radius, radius)) {
+      if (nearby instanceof MobRef mob) {
+        LivingRef target = mob.target();
+        if (target != null && target.uuid().equals(player.uuid())) {
+          mob.setTarget(null);
+          lost++;
+        }
+      }
+    }
+    if (lost == 0) {
+      return Outcome.MISSED;
+    }
+    used.merge(player.uuid(), 1, Integer::sum);
+    fx(player.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.SMOKE, 8, 0.4D);
+    return Outcome.INSTANT;
+  }
+
+  private static boolean hidden(PlayerRef player) {
+    return player.isInvisible() || player.hasEffect(INVISIBILITY);
+  }
+
+  @ConfigDescription("An air dash while invisible keeps you hidden and makes nearby hunters lose you.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Hidden dashes per stretch of invisibility at levels 1, 2 and 3.", impact = "Higher values shake hunters off more often.")
+    int[] dashesByLevel = {1, 2, 3};
+    @ConfigDoc(value = "Radius in which hunters lose you at levels 1, 2 and 3, in blocks.", impact = "Higher values shake off more hunters.")
+    double[] radiusByLevel = {6D, 8D, 10D};
+  }
+}

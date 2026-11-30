@@ -139,7 +139,7 @@ class ContentItemLooksTest {
           }
         }
       }
-      case SHATTERED_CORE -> variants.put("shattered core", GolemItems.shatteredCore(packed));
+      case SHATTERED_CORE -> variants.put("shattered core", GolemItems.shatteredCore(packed, GolemBody.IRON));
       case MASTERWORK_HEART -> variants.put("masterwork heart", GolemItems.masterworkHeart());
       default -> throw new AssertionError("No variants listed for golem item " + kind.id());
     }

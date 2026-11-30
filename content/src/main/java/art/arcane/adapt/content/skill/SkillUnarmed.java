@@ -29,10 +29,8 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
-import art.arcane.adapt.api.mutation.BarterGesture;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
@@ -49,12 +47,7 @@ import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressurePoint;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSecondWind;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedShockwaveClap;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSuckerPunch;
-import art.arcane.adapt.content.adaptation.unarmed.blocks.UnarmedBoon;
-import art.arcane.adapt.content.adaptation.unarmed.blocks.UnarmedFightStrike;
 import art.arcane.adapt.content.adaptation.unarmed.blocks.UnarmedFuel;
-import art.arcane.adapt.content.adaptation.unarmed.blocks.UnarmedState;
-import art.arcane.adapt.content.adaptation.unarmed.blocks.UnarmedTrigger;
-import art.arcane.adapt.content.adaptation.unarmed.blocks.UnarmedWorkStrike;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.SeismicThrow;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.TitanFists;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
@@ -99,11 +92,7 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
     registerAdaptation(UnarmedMeditation.ID, UnarmedMeditation::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.unarmed"), Text.key("adapt.mutated.adjective.unarmed"))
-        .trigger(TriggerKind.FIGHT, UnarmedTrigger::new)
-        .strikes(UnarmedFightStrike::new, UnarmedWorkStrike::new)
-        .boon(UnarmedBoon::new)
         .fuel(UnarmedFuel::new)
-        .state(UnarmedState::new)
         .upgrade(TitanFists.ID, TitanFists::new,
             List.of(UnarmedPower.ID, UnarmedIronFists.ID, UnarmedGlassCannon.ID, UnarmedSuckerPunch.ID, UnarmedBatteringCharge.ID), Set.of())
         .upgrade(UnbrokenCombo.ID, UnbrokenCombo::new,
@@ -113,7 +102,6 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
             Id.minecraft("item.armor.equip_generic"), Id.minecraft("block.wool.hit")))
         .tint(Rgb.of(0xf0b898))
         // Shockwave Clap.
-        .reserve(BarterGesture.SNEAK_LEFT_CLICK)
         .build());
     setIcon(Id.minecraft("fire_charge"));
     registerAdvancement(AdaptAdvancement.builder()
@@ -251,7 +239,7 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
 
       if (!ItemKinds.isMelee(hand)) {
         a.addStat("unarmed.kills", 1);
-        if (!e.platformCancelled() && checkValidEntity(victim) && MobOrigin.paysKillReward(p, victim)) {
+        if (!e.platformCancelled() && checkValidEntity(victim) && MobOrigin.paysKillReward(this, p, victim)) {
           kill.award(p, victim.location(), getConfig().killXp);
         }
         if (victim.has(EntityTrait.BOSS)) {

@@ -1,0 +1,128 @@
+package art.arcane.adapt.content.mutation.pairs.ranged;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.item.PotionContents;
+import art.arcane.adapt.platform.value.Box;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Ranged leading Brewing, second ability: an arrow that meets a thrown splash potion in the air, yours or a witch's,
+ * breaks it there with a wider cloud.
+ */
+public final class ShatteringShot extends PairAbility<ShatteringShot.Config> {
+  private static final Set<Id> THROWN_POTIONS = Set.of(Id.minecraft("splash_potion"), Id.minecraft("lingering_potion"),
+      Id.minecraft("potion"));
+  private static final int TRACKED_LIMIT = 48;
+  private final Map<UUID, Flight> flights = new ConcurrentHashMap<>();
+
+  public ShatteringShot(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("glass_bottle"));
+    setInterval(50);
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().radiusScaleByLevel, level), 2), 1);
+  }
+
+  @Override
+  public boolean hasTickDemand() {
+    return !flights.isEmpty();
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ProjectileLaunchEvent e) {
+    PlayerRef player = ArrowShots.owner(e.projectile());
+    if (e.isCancelled() || player == null || flights.size() >= TRACKED_LIMIT || getActiveLevel(player) <= 0) {
+      return;
+    }
+    flights.put(e.projectile().uuid(), new Flight(e.projectile(), player, AdaptApi.clock().tick() + getConfig().flightTicks));
+  }
+
+  @Override
+  public void onTick() {
+    long now = AdaptApi.clock().tick();
+    Iterator<Flight> it = flights.values().iterator();
+    while (it.hasNext()) {
+      Flight flight = it.next();
+      if (now > flight.untilTick() || !flight.arrow().isValid() || flight.arrow().isInBlock() || !flight.owner().isOnline()) {
+        it.remove();
+        continue;
+      }
+      AdaptApi.scheduler().runEntity(flight.arrow(), () -> sweep(flight));
+    }
+  }
+
+  private void sweep(Flight flight) {
+    ProjectileRef arrow = flight.arrow();
+    double reach = getConfig().catchRadius + (arrow.velocity().length() * 0.5D);
+    for (EntityRef entity : arrow.world().entitiesIn(Box.around(arrow.location().position(), reach, reach, reach),
+        (EntityRef candidate) -> THROWN_POTIONS.contains(candidate.type()))) {
+      if (entity instanceof ProjectileRef potion && potion.isValid()) {
+        flights.remove(arrow.uuid());
+        AdaptApi.scheduler().runEntity(flight.owner(), () -> fire(flight.owner(), null, potion.location(), false, potion));
+        return;
+      }
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    ProjectileRef potion = context(ProjectileRef.class);
+    if (potion == null || !potion.isValid()) {
+      return Outcome.MISSED;
+    }
+    ItemRef item = potion.item();
+    Optional<PotionContents> contents = item == null ? Optional.empty() : item.potionContents();
+    if (contents.isEmpty()) {
+      return Outcome.MISSED;
+    }
+    Loc at = potion.location();
+    potion.remove();
+    double radius = getConfig().splashRadius * byLevel(getConfig().radiusScaleByLevel, use.level());
+    PotionDoses.splash(this, use.player(), at, PotionDoses.effects(contents.get()), radius, 1D);
+    fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, use.player()).burst(Particles.WITCH, 20, radius * 0.5D);
+    return Outcome.INSTANT;
+  }
+
+  private record Flight(ProjectileRef arrow, PlayerRef owner, long untilTick) {
+  }
+
+  @ConfigDescription("An arrow that meets a thrown splash potion in the air breaks it there with a wider cloud.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "How many times a normal splash radius the burst reaches at levels 1, 2 and 3.", impact = "Higher values spread the potion wider.")
+    double[] radiusScaleByLevel = {1.5D, 1.75D, 2D};
+    @ConfigDoc(value = "Radius of a normal splash, in blocks.", impact = "Higher values widen every burst.")
+    double splashRadius = 4D;
+    @ConfigDoc(value = "Blocks from the arrow within which a potion counts as hit.", impact = "Higher values make potions easier to shoot.")
+    double catchRadius = 0.75D;
+    @ConfigDoc(value = "Ticks an arrow is watched for potions after it leaves the bow.", impact = "Higher values catch potions on longer shots.")
+    int flightTicks = 60;
+  }
+}

@@ -40,13 +40,13 @@ class CommandTargetsTest {
 
   @Test
   void aMutatedAdaptationIsFoundBeforeItsSkillIsBuilt() {
-    SkillPair pair = new SkillPair(Id.parseAdapt("axes"), Id.parseAdapt("swords"));
-    Id graft = pair.child("graft");
+    SkillPair pair = new SkillPair(Id.parseAdapt("axes"), Id.parseAdapt("herbalism"));
+    Id ability = pair.child("first");
 
-    Adaptation<?> found = CommandTargets.findAdaptation(graft);
+    Adaptation<?> found = CommandTargets.findAdaptation(ability);
 
     assertThat(found).isNotNull();
-    assertThat(found.getId()).isEqualTo(graft);
+    assertThat(found.getId()).isEqualTo(ability);
   }
 
   @Test
@@ -62,8 +62,8 @@ class CommandTargetsTest {
 
   @Test
   void aNameBelowNoMutationIsUnknown() {
-    assertThat(CommandTargets.findAdaptation(Id.parseAdapt("mutated/axes/adapt/axes/graft"))).isNull();
-    assertThat(CommandTargets.findAdaptation(Id.parseAdapt("mutated/axes/adapt/nothing/graft"))).isNull();
+    assertThat(CommandTargets.findAdaptation(Id.parseAdapt("mutated/axes/adapt/axes/first"))).isNull();
+    assertThat(CommandTargets.findAdaptation(Id.parseAdapt("mutated/axes/adapt/nothing/first"))).isNull();
     assertThat(CommandTargets.findAdaptation(Id.parseAdapt("mutated/axes"))).isNull();
   }
 

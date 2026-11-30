@@ -29,6 +29,10 @@ final class MenuWindow extends UIWindow {
     void clicked(MenuWindow window, int slot, ClickKind kind);
   }
 
+  interface Shifts {
+    void shifted(MenuWindow window, int inventorySlot);
+  }
+
   private static final int CENTER_OFFSET = ChestMenu.COLUMNS / 2;
   private static final Set<InventoryAction> FREE_INVENTORY_ACTIONS = EnumSet.of(
       InventoryAction.PICKUP_ALL,
@@ -41,11 +45,13 @@ final class MenuWindow extends UIWindow {
       InventoryAction.SWAP_WITH_CURSOR);
   private static final Map<UUID, MenuWindow> OPEN = new ConcurrentHashMap<>();
   private final Clicks clicks;
+  private final Shifts shifts;
   private boolean freePlayerInventory;
 
-  MenuWindow(JavaPlugin plugin, Player viewer, ChestMenu menu, Clicks clicks, String legacyTitle) {
+  MenuWindow(JavaPlugin plugin, Player viewer, ChestMenu menu, Clicks clicks, Shifts shifts, String legacyTitle) {
     super(plugin, viewer);
     this.clicks = clicks;
+    this.shifts = shifts;
     setViewportHeight(menu.rows());
     setTitle(legacyTitle);
   }
@@ -97,6 +103,11 @@ final class MenuWindow extends UIWindow {
     boolean wasCancelled = event.isCancelled();
     super.on(event);
     if (wasCancelled || !event.isCancelled()) {
+      return;
+    }
+    int shifted = MenuClicks.shiftedInventorySlot(event);
+    if (shifted >= 0) {
+      shifts.shifted(this, shifted);
       return;
     }
     ClickKind kind = MenuClicks.extraKind(event.getClick());

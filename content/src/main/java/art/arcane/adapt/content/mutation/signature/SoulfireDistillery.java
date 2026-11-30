@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -34,7 +36,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Brewing leading Nether, replacing Convergence: a stand over soul fire or lava brews Strength, Fire Resistance, Speed
+ * Brewing leading Nether, first ability: a stand over soul fire or lava brews Strength, Fire Resistance, Speed
  * and Regeneration one amplifier higher, up to III, for two thirds of the duration.
  */
 public final class SoulfireDistillery extends Signature<SoulfireDistillery.Config> {
@@ -59,6 +61,11 @@ public final class SoulfireDistillery extends Signature<SoulfireDistillery.Confi
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, potionsPerBrew(level), 1);
     statLore(v, Format.pc(getConfig().durationKept, 0), 2);
+  }
+
+  @Override
+  public long cooldownMillis(int level) {
+    return Math.max(0L, getConfig().cooldownMillis);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -151,12 +158,14 @@ public final class SoulfireDistillery extends Signature<SoulfireDistillery.Confi
   }
 
   int potionsPerBrew(int level) {
-    return Math.max(1, (int) Math.round(SignatureKit.scaled(level, getMaxLevel(), getConfig().potionsAtFirstLevel,
+    return Math.max(1, (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().potionsAtFirstLevel,
         getConfig().potionsAtTopLevel)));
   }
 
   @ConfigDescription("Stands over soul fire or lava brew Strength, Fire Resistance, Speed and Regeneration one level higher.")
   public static class Config extends Signature.Config {
+    @ConfigDoc(value = "Cooldown after the ability fires, in milliseconds.", impact = "Higher values make it fire less often.")
+    long cooldownMillis = 45_000L;
     @ConfigDoc(value = "Potions of one brew raised at level 1.", impact = "Higher values raise more of each brew.")
     double potionsAtFirstLevel = 1;
     @ConfigDoc(value = "Potions of one brew raised at the top level.", impact = "Higher values raise more of each brew.")

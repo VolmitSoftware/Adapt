@@ -2,7 +2,7 @@ package art.arcane.adapt.engine.mutation.upgrade;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
-import art.arcane.adapt.api.mutation.MutationBlock;
+import art.arcane.adapt.api.mutation.FuelBlock;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -36,12 +36,12 @@ public final class SkillUpgrades {
 
   /**
    * Whether the player may hold this adaptation: an upgrade only while they hold a mutation containing its skill, a
-   * mutated adaptation only while they hold its mutation, a mutation block never, and any other adaptation only while
-   * they have not mutated its skill, since the upgrades replace a mutated skill's originals. A signature is never held;
-   * it reads the level of the mutated adaptation it replaces.
+   * mutated adaptation only while they hold its mutation, a Fuel never, and any other adaptation only while they have
+   * not mutated its skill, since the upgrades replace a mutated skill's originals. A signature is never held; it reads
+   * the level of the ability that holds its slot.
    */
   public static boolean holdable(Adaptation<?> adaptation, PlayerData data) {
-    if (adaptation == null || data == null || adaptation.getSkill() == null || adaptation instanceof MutationBlock<?>
+    if (adaptation == null || data == null || adaptation.getSkill() == null || adaptation instanceof FuelBlock<?>
         || adaptation instanceof Signature<?>) {
       return false;
     }
@@ -115,7 +115,7 @@ public final class SkillUpgrades {
   /** Whether the adaptation is an original that no upgrade of its skill stands in for, so its skill's mutations keep it. */
   public static boolean kept(Adaptation<?> adaptation) {
     return adaptation != null && adaptation.getSkill() != null && !(adaptation instanceof SkillUpgrade<?>)
-        && !(adaptation instanceof MutationAdaptation) && !(adaptation instanceof MutationBlock<?>)
+        && !(adaptation instanceof MutationAdaptation) && !(adaptation instanceof FuelBlock<?>)
         && !(adaptation instanceof Signature<?>) && !Lending.isSource(adaptation);
   }
 

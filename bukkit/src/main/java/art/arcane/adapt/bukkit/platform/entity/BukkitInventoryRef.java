@@ -5,6 +5,7 @@ import art.arcane.adapt.bukkit.platform.BukkitResolve;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.util.common.plugin.ProtectionEventProbe;
 import org.bukkit.Material;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 /** Container slots over a Bukkit inventory (double chests included: Bukkit merges both halves). */
 public class BukkitInventoryRef implements InventoryRef {
@@ -61,6 +63,12 @@ public class BukkitInventoryRef implements InventoryRef {
       rest.add(BukkitRefs.item(remaining));
     }
     return rest;
+  }
+
+  @Override
+  public int remainingAfterAdd(ItemRef item) {
+    ItemStack stack = stackOrNull(item);
+    return stack == null ? 0 : ProtectionEventProbe.remainingAfterPickup(inventory, stack);
   }
 
   @Override
@@ -119,6 +127,22 @@ public class BukkitInventoryRef implements InventoryRef {
   public int first(Id type) {
     Material material = BukkitResolve.material(type);
     return material == null ? -1 : inventory.first(material);
+  }
+
+  @Override
+  public int forEachType(int from, int to, Consumer<Id> action) {
+    int end = Math.min(to, inventory.getSize());
+    Material previous = null;
+    for (int slot = Math.max(0, from); slot < end; slot++) {
+      ItemStack stack = inventory.getItem(slot);
+      Material material = stack == null ? null : stack.getType();
+      if (material == previous || BukkitResolve.isAir(material)) {
+        continue;
+      }
+      previous = material;
+      action.accept(BukkitResolve.id(material));
+    }
+    return Math.max(from, end);
   }
 
   @Override

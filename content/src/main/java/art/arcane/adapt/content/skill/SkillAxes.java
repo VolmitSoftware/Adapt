@@ -30,7 +30,6 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.item.Tools;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
@@ -47,12 +46,7 @@ import art.arcane.adapt.content.adaptation.axe.AxeShieldSplitter;
 import art.arcane.adapt.content.adaptation.axe.AxeSunder;
 import art.arcane.adapt.content.adaptation.axe.AxeThrowingAxe;
 import art.arcane.adapt.content.adaptation.axe.AxeWoodVeinminer;
-import art.arcane.adapt.content.adaptation.axe.blocks.AxesBoon;
-import art.arcane.adapt.content.adaptation.axe.blocks.AxesFightStrike;
 import art.arcane.adapt.content.adaptation.axe.blocks.AxesFuel;
-import art.arcane.adapt.content.adaptation.axe.blocks.AxesState;
-import art.arcane.adapt.content.adaptation.axe.blocks.AxesTrigger;
-import art.arcane.adapt.content.adaptation.axe.blocks.AxesWorkStrike;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Timberfall;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
@@ -110,11 +104,7 @@ public class SkillAxes extends SimpleSkill<SkillAxes.Config> {
     registerAdaptation(AxeShieldSplitter.ID, AxeShieldSplitter::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.axes"), Text.key("adapt.mutated.adjective.axes"))
-        .trigger(TriggerKind.FIGHT, AxesTrigger::new)
-        .strikes(AxesFightStrike::new, AxesWorkStrike::new)
-        .boon(AxesBoon::new)
         .fuel(AxesFuel::new)
-        .state(AxesState::new)
         .upgrade(Timberfall.ID, Timberfall::new, List.of(AxeChop.ID, AxeWoodVeinminer.ID, AxeLeafVeinminer.ID), Set.of())
         .upgrade(SunderingCleave.ID, SunderingCleave::new, List.of(AxeSunder.ID, AxeCleave.ID), Set.of())
         .upgrade(Worldsplitter.ID, Worldsplitter::new, List.of(AxeGroundSmash.ID, AxeThrowingAxe.ID), Set.of())
@@ -218,7 +208,7 @@ public class SkillAxes extends SimpleSkill<SkillAxes.Config> {
     }
 
     shouldReturnForPlayer(p, e, () -> {
-      if (XpProvenance.breakXpMultiplier(e.block()) <= 0D) {
+      if (XpProvenance.breakXpMultiplier(this, e.block()) <= 0D) {
         return;
       }
       Id blockType = e.block().type();

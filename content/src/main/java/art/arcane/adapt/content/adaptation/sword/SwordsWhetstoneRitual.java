@@ -60,11 +60,11 @@ import java.util.UUID;
 public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitual.Config> {
   public static final Id ID = Id.adapt("sword/whetstone_ritual");
   private static final Rgb SPARK = Rgb.of(0xFFE08A);
-  private static final String SHARP_SLOT = "sharp";
+  public static final String SHARP_SLOT = "sharp";
   private static final double STRENGTH_DAMAGE_PER_TIER = 3.0D;
   private static final Id GRINDSTONE = Id.minecraft("grindstone");
-  private final Cooldowns ritualCooldown = cooldowns();
-  private final Map<UUID, Long> sharpUntil = playerState();
+  public final Cooldowns ritualCooldown = cooldowns();
+  public final Map<UUID, Long> sharpUntil = playerState();
 
   public SwordsWhetstoneRitual() {
     super(ID);
@@ -177,7 +177,7 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
     return sharpUntil.getOrDefault(p.uuid(), 0L) > System.currentTimeMillis();
   }
 
-  private void ritualFx(PlayerRef p, int level) {
+  public void ritualFx(PlayerRef p, int level) {
     int sparks = 4 + (int) Math.round(getLevelPercent(level) * 6D);
     timeline(p, FxKind.AESTHETIC, p)
         .duration(9)
@@ -196,7 +196,7 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
         .start();
   }
 
-  private boolean applyDurabilityCost(ItemRef hand, int durabilityCost) {
+  public boolean applyDurabilityCost(ItemRef hand, int durabilityCost) {
     int max = AdaptApi.platform().host().items().maxDurability(hand.type());
     if (max <= 0) {
       return true;
@@ -219,15 +219,15 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
     return Math.max(40, (int) Math.round(durationTicksBase + (levelPercent * durationTicksFactor)));
   }
 
-  static double sharpnessDamage(int amplifier) {
+  public static double sharpnessDamage(int amplifier) {
     return STRENGTH_DAMAGE_PER_TIER * (amplifier + 1);
   }
 
-  private int getBuffStrength(int level) {
+  public int getBuffStrength(int level) {
     return buffAmplifier(getConfig().strengthBase, getConfig().strengthFactor, getLevelPercent(level));
   }
 
-  private int getBuffDurationTicks(int level) {
+  public int getBuffDurationTicks(int level) {
     return buffDurationTicks(getConfig().durationTicksBase, getConfig().durationTicksFactor, getLevelPercent(level));
   }
 

@@ -1,0 +1,63 @@
+package art.arcane.adapt.content.mutation.pairs.hunter;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.concurrent.ThreadLocalRandom;
+
+/** Hunter leading Trag'Oul, third ability: clean trophy kills can also drop a Bone Harvest globe. */
+public final class TrophyBones extends PairAbility<TrophyBones.Config> {
+  public TrophyBones(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("bone_block"));
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.pc(byLevel(getConfig().chanceByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDeathEvent e) {
+    PlayerRef killer = e.killer();
+    if (killer != null && getActiveLevel(killer) > 0 && HunterKit.level(killer, TragoulBoneHarvest.ID) > 0
+        && HunterKit.cleanKill(e, killer)) {
+      fire(killer, null, e.entity().location(), Mutations.farmed(killer, e.entity()), e);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    EntityDeathEvent e = context(EntityDeathEvent.class);
+    TragoulBoneHarvest harvest = PairAbility.owned(TragoulBoneHarvest.ID, TragoulBoneHarvest.class);
+    ThreadLocalRandom random = ThreadLocalRandom.current();
+    if (e == null || harvest == null || random.nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
+      return Outcome.MISSED;
+    }
+    harvest.dropGlobe(use.player(), e, random.nextBoolean(), harvest.getActiveLevel(use.player()));
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("Clean trophy kills can also drop a Bone Harvest globe.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Chance of the globe at levels 1, 2 and 3.", impact = "Higher values drop more globes.")
+    double[] chanceByLevel = {0.25D, 0.4D, 0.6D};
+  }
+}

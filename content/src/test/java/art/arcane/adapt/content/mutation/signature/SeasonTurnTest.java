@@ -1,6 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.xp.XpProvenance;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -64,7 +64,7 @@ class SeasonTurnTest {
   @Test
   void everyCropInTheFieldGrowsOneStageAndCountsAsForced() {
     kit.mutate("chronos", "herbalism");
-    kit.learn("chronos", "herbalism", Recipe.CONVERGENCE, 1);
+    kit.learn("chronos", "herbalism", AbilitySlot.FIRST, 1);
     BlockRef near = crop(3, 61, 0, 2);
     BlockRef edge = crop(0, 61, 8, 6);
     BlockRef ripe = crop(-2, 61, 1, 7);
@@ -84,8 +84,8 @@ class SeasonTurnTest {
 
   @Test
   void herbalismLeadingWorksTheSameWay() {
-    kit.mutate("herbalism", "chronos");
-    kit.learn("herbalism", "chronos", Recipe.CONVERGENCE, 3);
+    kit.mutate("chronos", "herbalism");
+    kit.learn("chronos", "herbalism", AbilitySlot.FIRST, 3);
     BlockRef far = crop(15, 61, 0, 0);
 
     swap();
@@ -97,7 +97,7 @@ class SeasonTurnTest {
   @Test
   void onlyOncePerInGameDay() {
     kit.mutate("chronos", "herbalism");
-    kit.learn("chronos", "herbalism", Recipe.CONVERGENCE, 3);
+    kit.learn("chronos", "herbalism", AbilitySlot.FIRST, 3);
     BlockRef wheat = crop(2, 61, 0, 0);
 
     swap();
@@ -121,7 +121,7 @@ class SeasonTurnTest {
     assertThat(wheat.state().age()).isZero();
 
     kit.mutate("chronos", "herbalism");
-    kit.learn("chronos", "herbalism", Recipe.CONVERGENCE, 1);
+    kit.learn("chronos", "herbalism", AbilitySlot.FIRST, 1);
     platform.world().set(new BlockPos(2, 61, 0), new FakeBlockState(Id.minecraft("stone"), Map.of()));
     assertThat(swap().isCancelled()).isFalse();
   }
@@ -129,7 +129,7 @@ class SeasonTurnTest {
   @Test
   void aMissedSearchWaitsBeforeTheNextOne() {
     kit.mutate("chronos", "herbalism");
-    kit.learn("chronos", "herbalism", Recipe.CONVERGENCE, 1);
+    kit.learn("chronos", "herbalism", AbilitySlot.FIRST, 1);
     swap();
 
     BlockRef wheat = crop(2, 61, 0, 0);
@@ -142,7 +142,7 @@ class SeasonTurnTest {
   @Test
   void protectedCropsDoNotGrow() {
     kit.mutate("chronos", "herbalism");
-    kit.learn("chronos", "herbalism", Recipe.CONVERGENCE, 1);
+    kit.learn("chronos", "herbalism", AbilitySlot.FIRST, 1);
     BlockRef wheat = crop(2, 61, 0, 0);
     platform.protection().deny(true);
 

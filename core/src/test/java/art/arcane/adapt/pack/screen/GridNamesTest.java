@@ -2,7 +2,6 @@ package art.arcane.adapt.pack.screen;
 
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.Skill;
-import art.arcane.adapt.api.mutation.Recipe;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
@@ -16,10 +15,9 @@ import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.content.BuiltinAddon;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
-import art.arcane.adapt.engine.mutation.blocks.MutatedText;
+import art.arcane.adapt.engine.mutation.MutatedText;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.skill.SkillRegistry;
-import art.arcane.adapt.localization.catalog.MutatedMessages;
 import art.arcane.adapt.pack.FakeMenuHost;
 import art.arcane.adapt.pack.FakePackWindows;
 import art.arcane.adapt.pack.PackResources;
@@ -196,11 +194,8 @@ class GridNamesTest {
         }
       }
     }
-    for (Recipe recipe : Recipe.values()) {
-      listNames.add(MutatedText.ENGLISH.text(MutatedMessages.recipe(recipe)));
-    }
     assertThat(pairs).isEqualTo(552);
-    assertThat(listNames).contains("Attunement", "Blood Trail");
+    assertThat(listNames).contains("Unseen Blade", "Blood Trail");
     List<String> problems = new ArrayList<>();
     int checked = 0;
     for (boolean lower : List.of(true, false)) {

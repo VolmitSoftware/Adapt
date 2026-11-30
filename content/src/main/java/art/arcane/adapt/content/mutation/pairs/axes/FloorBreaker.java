@@ -1,0 +1,109 @@
+package art.arcane.adapt.content.mutation.pairs.axes;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+
+import java.util.Set;
+
+/**
+ * Axes leading Pickaxe, first ability: a Ground Smash on stone cracks the floor around you into your inventory, ore
+ * smelted as Autosmelt does, and every block broken adds damage to the launch. The block under your feet stays.
+ */
+public final class FloorBreaker extends PairAbility<FloorBreaker.Config> {
+  private static final Set<String> STONE = Set.of("stone", "cobblestone", "deepslate", "cobbled_deepslate", "tuff",
+      "andesite", "diorite", "granite", "calcite", "blackstone", "basalt", "netherrack");
+  private final SmashLanding landing = new SmashLanding(this);
+
+  public FloorBreaker(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("cracked_stone_bricks"));
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, byLevel(getConfig().radiusByLevel, level), 1);
+    statLore(v, Format.f(byLevel(getConfig().damagePerBlockByLevel, level), 2), 2);
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(PlayerToggleSneakEvent e) {
+    landing.sneak(e, getActiveLevel(e.player()));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    PlayerRef player = e.player();
+    SmashLanding.Smash smash = landing.lands(e, getActiveLevel(player));
+    if (smash == null) {
+      return;
+    }
+    BlockRef floor = player.world().blockAt(player.location().add(0D, -0.5D, 0D));
+    if (!rock(floor) || !fire(player, null, player.location(), false, smash)) {
+      landing.smash(player, player.location(), smash);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    landing.forget(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    SmashLanding.Smash smash = context(SmashLanding.Smash.class);
+    if (smash == null) {
+      return Outcome.MISSED;
+    }
+    PlayerRef player = use.player();
+    BlockRef under = player.world().blockAt(player.location().add(0D, -0.5D, 0D));
+    Id axe = player.inventory().mainHand().type();
+    int radius = byLevel(getConfig().radiusByLevel, use.level());
+    int broken = 0;
+    for (int x = -radius; x <= radius; x++) {
+      for (int z = -radius; z <= radius; z++) {
+        BlockRef block = under.relative(x, 0, z);
+        if ((x != 0 || z != 0) && rock(block) && canBlockBreak(player, block.location())
+            && Quarrying.quarry(player, block, axe)) {
+          broken++;
+        }
+      }
+    }
+    double extra = Math.min(getConfig().maxExtraDamage, broken * byLevel(getConfig().damagePerBlockByLevel, use.level()));
+    landing.smash(player, use.center(), smash.harder(extra));
+    return Outcome.INSTANT;
+  }
+
+  static boolean rock(BlockRef block) {
+    Id type = block.type();
+    return type.isMinecraft() && (STONE.contains(type.path()) || ItemKinds.isOre(block.state()));
+  }
+
+  @ConfigDescription("A Ground Smash on stone cracks the floor around you into your inventory and hits harder per block.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Blocks of floor cracked around you at levels 1, 2 and 3.", impact = "Higher values break wider floors.")
+    int[] radiusByLevel = {1, 1, 2};
+    @ConfigDoc(value = "Damage added to the smash per block broken at levels 1, 2 and 3.", impact = "Higher values reward rocky ground.")
+    double[] damagePerBlockByLevel = {0.5D, 0.75D, 1D};
+    @ConfigDoc(value = "Most damage the broken floor may add.", impact = "Higher values let wide floors hit very hard.")
+    double maxExtraDamage = 8D;
+  }
+}

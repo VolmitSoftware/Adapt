@@ -9,6 +9,7 @@ import art.arcane.adapt.client.view.MutationSpreadView;
 import art.arcane.adapt.client.view.PlayerDelta;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.PlayerViewPatch;
+import art.arcane.adapt.client.view.GuideView;
 import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.client.view.ShortNameView;
 import art.arcane.adapt.client.view.ToolView;
@@ -36,8 +37,9 @@ public final class ClientState {
     private final List<Runnable> keptListeners = new CopyOnWriteArrayList<>();
     private final List<Runnable> toolsListeners = new CopyOnWriteArrayList<>();
     private final List<Runnable> recipeListeners = new CopyOnWriteArrayList<>();
-    private final List<Consumer<MutationSpreadView>> spreadListeners = new CopyOnWriteArrayList<>();
     private final List<Runnable> guideListeners = new CopyOnWriteArrayList<>();
+    private final List<Consumer<MutationSpreadView>> spreadListeners = new CopyOnWriteArrayList<>();
+    private final List<Runnable> skillGuideListeners = new CopyOnWriteArrayList<>();
     private final List<Runnable> spendingListeners = new CopyOnWriteArrayList<>();
     private final List<Runnable> groupLabelListeners = new CopyOnWriteArrayList<>();
     private final List<Runnable> shortNameListeners = new CopyOnWriteArrayList<>();
@@ -51,6 +53,8 @@ public final class ClientState {
     private String keptTitle = "";
     private List<ToolView> tools = List.of();
     private Map<String, List<RecipeView>> recipes = Map.of();
+    private Map<String, GuideView> skillGuides = Map.of();
+    private String skillGuideTitle = "";
     private MutationSpreadView spread;
     private Map<String, XpGuideView> xpGuides = Map.of();
     private String xpGuideTitle = "";
@@ -202,6 +206,32 @@ public final class ClientState {
 
     public ClientSubscription onRecipes(Runnable listener) {
         return add(recipeListeners, listener);
+    }
+
+    /** The skill's guide, or null when it has none or the server did not negotiate GUIDES. */
+    public GuideView skillGuide(String skillId) {
+        return skillGuides.get(skillId);
+    }
+
+    /** The heading guides are shown under, in the server's words. */
+    public String skillGuideTitle() {
+        return skillGuideTitle;
+    }
+
+    public void acceptSkillGuides(String title, List<GuideView> entries) {
+        Map<String, GuideView> indexed = new LinkedHashMap<>();
+        for (GuideView guide : entries) {
+            indexed.put(guide.skillId(), guide);
+        }
+        skillGuides = Map.copyOf(indexed);
+        skillGuideTitle = title;
+        for (Runnable listener : skillGuideListeners) {
+            listener.run();
+        }
+    }
+
+    public ClientSubscription onSkillGuides(Runnable listener) {
+        return add(skillGuideListeners, listener);
     }
 
     /** How {@code skillId} earns XP, or null unless the server negotiated XP_GUIDE and described it. */
@@ -384,6 +414,8 @@ public final class ClientState {
         keptTitle = "";
         tools = List.of();
         recipes = Map.of();
+        skillGuides = Map.of();
+        skillGuideTitle = "";
         spread = null;
         xpGuides = Map.of();
         xpGuideTitle = "";

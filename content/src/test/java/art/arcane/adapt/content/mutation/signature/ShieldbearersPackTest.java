@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.LivingWall;
@@ -60,14 +62,14 @@ class ShieldbearersPackTest {
   @Test
   void theSignatureReplacesConvergenceWithNoCooldown() {
     kit.mutate("blocking", "taming");
-    assertThat(kit.adaptation("blocking", "taming", Recipe.CONVERGENCE).getSignature()).isInstanceOf(ShieldbearersPack.class);
-    assertThat(kit.adaptation("blocking", "taming", Recipe.CONVERGENCE).getCooldownMillis(1)).isZero();
+    assertThat(kit.adaptation("blocking", "taming", AbilitySlot.FIRST).getSignature()).isInstanceOf(ShieldbearersPack.class);
+    assertThat(kit.adaptation("blocking", "taming", AbilitySlot.FIRST).getCooldownMillis(1)).isZero();
   }
 
   @Test
   void aShotFromTheFrontAtAPetBehindTheRaisedShieldIsStopped() {
     kit.mutate("blocking", "taming");
-    kit.learn("blocking", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("blocking", "taming", AbilitySlot.FIRST, 1);
     player.setBlocking(true);
     PairMob wolf = PairMob.pet(platform, player, 0.5D, -1.5D);
 
@@ -78,8 +80,8 @@ class ShieldbearersPackTest {
 
   @Test
   void tamingAsLeadCoversThePackToo() {
-    kit.mutate("taming", "blocking");
-    kit.learn("taming", "blocking", Recipe.CONVERGENCE, 1);
+    kit.mutate("blocking", "taming");
+    kit.learn("blocking", "taming", AbilitySlot.FIRST, 1);
     player.setBlocking(true);
     PairMob wolf = PairMob.pet(platform, player, 0.5D, -1.5D);
 
@@ -89,7 +91,7 @@ class ShieldbearersPackTest {
   @Test
   void noCoverWithoutTheShieldUpFromBehindOrInFront() {
     kit.mutate("blocking", "taming");
-    kit.learn("blocking", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("blocking", "taming", AbilitySlot.FIRST, 1);
     PairMob behind = PairMob.pet(platform, player, 0.5D, -1.5D);
     PairMob ahead = PairMob.pet(platform, player, 0.5D, 2.5D);
 
@@ -102,7 +104,7 @@ class ShieldbearersPackTest {
   @Test
   void someoneElsesPetOrAnyOtherMobBehindYouIsNotCovered() {
     kit.mutate("blocking", "taming");
-    kit.learn("blocking", "taming", Recipe.CONVERGENCE, 3);
+    kit.learn("blocking", "taming", AbilitySlot.FIRST, 3);
     player.setBlocking(true);
     PairMob stray = PairMob.pet(platform, player, 0.5D, -1.5D);
     stray.setTameOwner(UUID.randomUUID());
@@ -125,7 +127,7 @@ class ShieldbearersPackTest {
   @Test
   void coveredPetsHealEachSecondAndHigherLevelsCoverDeeperAndHealMore() {
     kit.mutate("blocking", "taming");
-    MutationAdaptation convergence = kit.learn("blocking", "taming", Recipe.CONVERGENCE, 1);
+    MutationAdaptation convergence = kit.learn("blocking", "taming", AbilitySlot.FIRST, 1);
     ShieldbearersPack pack = (ShieldbearersPack) convergence.getSignature();
     player.setBlocking(true);
     PairMob near = PairMob.pet(platform, player, 0.5D, -1.5D);
@@ -139,7 +141,7 @@ class ShieldbearersPackTest {
     assertThat(deep.health()).isEqualTo(10D);
     assertThat(shoot(deep, -1D).isCancelled()).isFalse();
 
-    kit.learn("blocking", "taming", Recipe.CONVERGENCE, 3);
+    kit.learn("blocking", "taming", AbilitySlot.FIRST, 3);
     pack.onTick();
     platform.scheduler().advance(2);
     assertThat(deep.health()).isGreaterThan(10D);
@@ -151,7 +153,7 @@ class ShieldbearersPackTest {
   @Test
   void aPlantedBulwarkKeepsCoveringWithTheShieldOutOfHandUntilItComesDown() {
     kit.mutate("blocking", "taming");
-    kit.learn("blocking", "taming", Recipe.CONVERGENCE, 1);
+    kit.learn("blocking", "taming", AbilitySlot.FIRST, 1);
     livingWall(1);
     player.holding(FakeItem.tool("shield", 336));
     PairMob wolf = PairMob.pet(platform, player, 0.5D, 0.0D);
@@ -170,7 +172,7 @@ class ShieldbearersPackTest {
   @Test
   void petsAreNotHealedWithTheShieldDownAndNoWallPlanted() {
     kit.mutate("blocking", "taming");
-    ShieldbearersPack pack = (ShieldbearersPack) kit.learn("blocking", "taming", Recipe.CONVERGENCE, 3).getSignature();
+    ShieldbearersPack pack = (ShieldbearersPack) kit.learn("blocking", "taming", AbilitySlot.FIRST, 3).getSignature();
     livingWall(1);
     PairMob wolf = PairMob.pet(platform, player, 0.5D, -1.5D);
     wolf.setHealth(10D);
@@ -182,7 +184,7 @@ class ShieldbearersPackTest {
   }
 
   private LivingWall livingWall(int level) {
-    LivingWall wall = PairParts.owned(Id.adapt("blocking/upgrade/living_wall"), LivingWall.class);
+    LivingWall wall = PairAbility.owned(Id.adapt("blocking/upgrade/living_wall"), LivingWall.class);
     profile.getData().getSkillLine("blocking").setAdaptation(wall, level);
     return wall;
   }

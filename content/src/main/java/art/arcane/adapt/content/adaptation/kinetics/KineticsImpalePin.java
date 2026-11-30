@@ -76,7 +76,7 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
     pin.pin(p, target, duration, tier);
   }
 
-  private double getSweetMax(int level) {
+  public double getSweetMax(int level) {
     return getConfig().sweetMaxBase + (getLevelPercent(level) * getConfig().sweetMaxFactor);
   }
 

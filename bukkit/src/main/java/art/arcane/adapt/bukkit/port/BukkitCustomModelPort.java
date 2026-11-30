@@ -29,6 +29,12 @@ final class BukkitCustomModelPort implements CustomModelPort {
   }
 
   @Override
+  public int customModelData(ItemRef item) {
+    ItemMeta meta = BukkitRefs.item(item).getItemMeta();
+    return meta != null && meta.hasCustomModelData() ? meta.getCustomModelData() : 0;
+  }
+
+  @Override
   public void setHeadTexture(ItemRef item, String texture, URL skin) {
     ItemStack stack = BukkitRefs.item(item);
     if (!(stack.getItemMeta() instanceof SkullMeta skull)) {

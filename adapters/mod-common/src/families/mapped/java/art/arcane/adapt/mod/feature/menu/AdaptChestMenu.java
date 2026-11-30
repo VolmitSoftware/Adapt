@@ -12,12 +12,18 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Server-side chest window that never lets an item move. Every click is refused before vanilla handles it,
- * then the whole window and cursor are resent so a client that predicted a pickup is corrected.
+ * then the whole window and cursor are resent so a client that predicted a pickup is corrected. A shift-click in the
+ * viewer's own rows goes to {@link Shifts} instead of moving the stack.
  */
 public final class AdaptChestMenu extends ChestMenu {
     @FunctionalInterface
     interface Clicks {
         void clicked(AdaptChestMenu menu, int slot, ClickKind kind);
+    }
+
+    @FunctionalInterface
+    interface Shifts {
+        void shifted(AdaptChestMenu menu, int inventorySlot);
     }
 
     @FunctionalInterface
@@ -27,19 +33,22 @@ public final class AdaptChestMenu extends ChestMenu {
 
     private final int size;
     private final Clicks clicks;
+    private final Shifts shifts;
     private final Closes closes;
     private boolean replaced;
     private boolean freePlayerInventory;
 
-    private AdaptChestMenu(MenuType<ChestMenu> type, int id, Inventory inventory, SimpleContainer container, int rows, Clicks clicks, Closes closes) {
+    private AdaptChestMenu(MenuType<ChestMenu> type, int id, Inventory inventory, SimpleContainer container, int rows, Clicks clicks, Shifts shifts,
+                           Closes closes) {
         super(type, id, inventory, container, rows);
         this.size = rows * 9;
         this.clicks = clicks;
+        this.shifts = shifts;
         this.closes = closes;
     }
 
-    static AdaptChestMenu create(int id, Inventory inventory, int rows, Clicks clicks, Closes closes) {
-        return new AdaptChestMenu(type(rows), id, inventory, new SimpleContainer(rows * 9), rows, clicks, closes);
+    static AdaptChestMenu create(int id, Inventory inventory, int rows, Clicks clicks, Shifts shifts, Closes closes) {
+        return new AdaptChestMenu(type(rows), id, inventory, new SimpleContainer(rows * 9), rows, clicks, shifts, closes);
     }
 
     static MenuType<ChestMenu> type(int rows) {
@@ -80,8 +89,13 @@ public final class AdaptChestMenu extends ChestMenu {
             super.clicked(slot, button, input, player);
             return;
         }
+        int shifted = shiftedInventorySlot(slot, size, slots.size(), input);
         ClickKind kind = kind(slot, size, button, input);
         sendAllDataToRemote();
+        if (shifted >= 0) {
+            shifts.shifted(this, shifted);
+            return;
+        }
         if (kind != null) {
             clicks.clicked(this, slot, kind);
         }
@@ -90,6 +104,14 @@ public final class AdaptChestMenu extends ChestMenu {
     /** A plain pick-up, place or swap with the cursor on one of the player's own slots below the window. */
     static boolean allowsPlayerInventoryClick(int slot, int size, int totalSlots, int button, ClickType input) {
         return slot >= size && slot < totalSlots && input == ClickType.PICKUP && (button == 0 || button == 1);
+    }
+
+    /** The viewer's inventory slot of a shift-click in their own rows below the window, or -1 for any other click. */
+    static int shiftedInventorySlot(int slot, int size, int totalSlots, ClickType input) {
+        if (input != ClickType.QUICK_MOVE || slot < size || slot >= totalSlots) {
+            return -1;
+        }
+        return art.arcane.adapt.platform.menu.ChestMenu.playerInventorySlot(slot, size / 9);
     }
 
     /** Maps a click on the window's own slots; drags and clicks outside or in the player's rows map to null. */

@@ -43,11 +43,11 @@ import java.util.UUID;
 public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
   public static final Id ID = Id.adapt("agility/upgrade/skyrunner");
 
-  private final Map<UUID, Integer> charges = playerState();
+  public final Map<UUID, Integer> charges = playerState();
   private final Map<UUID, Boolean> groundGrapples = playerState();
   private final Map<UUID, Boolean> wasOnGround = playerState();
-  private final Map<UUID, Integer> wallRefreshes = playerState();
-  private final AgilityWallLatch latch = new AgilityWallLatch(this, playerState());
+  public final Map<UUID, Integer> wallRefreshes = playerState();
+  public final AgilityWallLatch latch = new AgilityWallLatch(this, playerState());
   private final GrapplingLine grapple;
 
   public Skyrunner() {
@@ -249,7 +249,7 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     addStat(p, "agility.skyrunner.wall-jumps", 1);
   }
 
-  private void setCharges(PlayerRef p, int count, int full) {
+  public void setCharges(PlayerRef p, int count, int full) {
     UUID id = p.uuid();
     int next = Math.max(0, count);
     Integer previous = charges.put(id, next);
@@ -308,7 +308,7 @@ public class Skyrunner extends SkillUpgrade<Skyrunner.Config> {
     return getConfig().wallJumpVelocityBase + (level * getConfig().wallJumpVelocityPerLevel);
   }
 
-  int getMidAirCharges(int level) {
+  public int getMidAirCharges(int level) {
     return Math.max(1, Math.min(getConfig().maxMidAirCharges,
         getConfig().midAirChargesBase + (Math.max(1, level) - 1) * getConfig().midAirChargesPerLevel));
   }

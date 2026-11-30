@@ -1,0 +1,121 @@
+package art.arcane.adapt.content.mutation.pairs.excavation;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Excavation leading Crafting, first ability: your shovel's drops arrive already worked at their crafting yield: four
+ * sand make a sandstone, four clay balls a clay block, mud with a wheat from your inventory packed mud from level 2,
+ * and gravel sometimes comes out as flint. Partial batches wait for the next dig.
+ */
+public final class PackedSpoil extends PairAbility<PackedSpoil.Config> {
+  private static final Id SAND = Id.minecraft("sand");
+  private static final Id CLAY_BALL = Id.minecraft("clay_ball");
+  private static final Id MUD = Id.minecraft("mud");
+  private static final Id GRAVEL = Id.minecraft("gravel");
+  private static final Id WHEAT = Id.minecraft("wheat");
+  private final Map<UUID, Map<Id, Integer>> batches = new ConcurrentHashMap<>();
+
+  public PackedSpoil(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("sandstone"));
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, level >= getConfig().mudLevel ? "1" : "0", 1);
+    statLore(v, "1 / " + byLevel(getConfig().flintOneInByLevel, level), 2);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(BlockDropItemEvent e) {
+    PlayerRef player = e.player();
+    if (ItemKinds.isShovel(player.inventory().mainHand()) && !e.items().isEmpty() && getActiveLevel(player) > 0) {
+      fire(player, null, e.block().location(), false, e);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    batches.remove(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    BlockDropItemEvent e = context(BlockDropItemEvent.class);
+    if (e == null) {
+      return Outcome.MISSED;
+    }
+    PlayerRef player = use.player();
+    Map<Id, Integer> batch = batches.computeIfAbsent(player.uuid(), (UUID id) -> new ConcurrentHashMap<>());
+    boolean worked = false;
+    for (ItemEntityRef drop : new ArrayList<>(e.items())) {
+      ItemRef item = drop.item();
+      Id type = item.type();
+      Id result = null;
+      int amount = item.amount();
+      if (SAND.equals(type) || CLAY_BALL.equals(type)) {
+        int total = batch.getOrDefault(type, 0) + amount;
+        batch.put(type, total % 4);
+        if (total / 4 > 0) {
+          result = SAND.equals(type) ? Id.minecraft("sandstone") : Id.minecraft("clay");
+          amount = total / 4;
+        }
+        e.items().remove(drop);
+        drop.remove();
+        worked = true;
+      } else if (MUD.equals(type) && use.level() >= getConfig().mudLevel
+          && player.inventory().contains(WHEAT, amount)) {
+        player.inventory().removeItem(WHEAT, amount);
+        result = Id.minecraft("packed_mud");
+      } else if (GRAVEL.equals(type)
+          && ThreadLocalRandom.current().nextInt(byLevel(getConfig().flintOneInByLevel, use.level())) == 0) {
+        result = Id.minecraft("flint");
+      }
+      if (result == null) {
+        continue;
+      }
+      worked = true;
+      ItemRef made = AdaptApi.platform().host().items().create(result, amount);
+      if (e.items().contains(drop)) {
+        drop.setItem(made);
+      } else {
+        e.block().world().dropItemNaturally(e.block().center().position(), made);
+      }
+    }
+    return worked ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  @ConfigDescription("Shovel drops arrive worked: sandstone, clay, packed mud and flint.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Level from which mud packs with a wheat from your inventory.", impact = "Lower values pack mud sooner; above 3 turns it off.")
+    int mudLevel = 2;
+    @ConfigDoc(value = "One gravel drop in this many comes out as flint at levels 1, 2 and 3.", impact = "Lower values give more flint.")
+    int[] flintOneInByLevel = {4, 3, 2};
+  }
+}

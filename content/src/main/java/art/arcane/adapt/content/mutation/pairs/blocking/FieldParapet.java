@@ -1,0 +1,155 @@
+package art.arcane.adapt.content.mutation.pairs.blocking;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.blocking.ShieldAbility.Guard;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Blocking leading Architect, first ability: hold Bastion Stance with a block stack in your main hand and a wall of
+ * that block rises in front of you. It folds back into your stack when the stance drops.
+ */
+public final class FieldParapet extends WallMoves<FieldParapet.Config> {
+  private final Map<UUID, Raised> raised = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> nextRaise = playerState();
+
+  public FieldParapet(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("brick_wall"));
+    setInterval(250);
+  }
+
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
+  }
+
+  @Override
+  public void unregister() {
+    for (Map.Entry<UUID, Raised> entry : raised.entrySet()) {
+      PlayerRef p = AdaptApi.platform().host().player(entry.getKey());
+      fold(p, entry.getValue());
+    }
+    raised.clear();
+    wall.clear();
+    super.unregister();
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().widthByLevel, level), 0), 1);
+    statLore(v, Format.f(byLevel(getConfig().heightByLevel, level), 0), 2);
+    statLore(v, Format.duration(byLevel(getConfig().foldCooldownMillisByLevel, level), 0), 3);
+  }
+
+  @Override
+  public void onTick() {
+    long now = System.currentTimeMillis();
+    for (PlayerProfile profile : learnedCandidates(now)) {
+      PlayerRef p = profile.player();
+      if (p != null) {
+        AdaptApi.scheduler().runEntity(p, () -> watch(p, now));
+      }
+    }
+  }
+
+  private void watch(PlayerRef p, long now) {
+    Raised up = raised.get(p.uuid());
+    boolean holding = Guard.inStance(p) && getActiveLevel(p) > 0 && usable();
+    if (up != null) {
+      if (!holding || now - up.at() > getConfig().longestMillis) {
+        raised.remove(p.uuid());
+        fold(p, up);
+        nextRaise.put(p.uuid(), now + byLevel(getConfig().foldCooldownMillisByLevel, getActiveLevel(p)));
+      }
+      return;
+    }
+    ItemRef stack = p.inventory().mainHand();
+    if (holding && now >= nextRaise.getOrDefault(p.uuid(), 0L) && stack != null && !stack.isEmpty()
+        && AdaptApi.platform().host().items().isBlock(stack.type())) {
+      fire(p, null, p.location(), false);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef p = use.player();
+    ItemRef stack = p.inventory().mainHand();
+    if (stack == null || stack.isEmpty()) {
+      return Outcome.MISSED;
+    }
+    Id type = stack.type();
+    List<BlockRef> placed = new ArrayList<>();
+    for (BlockRef block : front(p, byLevel(getConfig().widthByLevel, use.level()), byLevel(getConfig().heightByLevel, use.level()), 2)) {
+      if (placed.size() >= stack.amount()) {
+        break;
+      }
+      if (wall.raise(this, p, block, type)) {
+        placed.add(block);
+      }
+    }
+    if (placed.isEmpty()) {
+      return Outcome.MISSED;
+    }
+    p.inventory().setMainHand(stack.amount() > placed.size() ? stack.copyWithAmount(stack.amount() - placed.size()) : AdaptApi.platform().host().items().empty());
+    raised.put(p.uuid(), new Raised(type, placed, System.currentTimeMillis()));
+    fx(placed.get(0).location(), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_STONE_PLACE, 0.9F, 0.8F);
+    return Outcome.INSTANT;
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void left(PlayerQuitEvent e) {
+    Raised up = raised.remove(e.player().uuid());
+    if (up != null) {
+      fold(e.player(), up);
+    }
+  }
+
+  private void fold(@Nullable PlayerRef p, Raised up) {
+    int back = 0;
+    for (BlockRef block : up.blocks()) {
+      back += wall.lower(block, up.type()) ? 1 : 0;
+    }
+    if (p != null && back > 0) {
+      CaughtArrows.give(p, AdaptApi.platform().host().items().create(up.type(), back));
+    }
+  }
+
+  private record Raised(Id type, List<BlockRef> blocks, long at) {
+  }
+
+  @ConfigDescription("Holding Bastion Stance with blocks in hand raises a wall of them that folds back into your stack.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Wall width at levels 1, 2 and 3.", impact = "Higher values cover more ground.")
+    int[] widthByLevel = {2, 3, 3};
+    @ConfigDoc(value = "Wall height at levels 1, 2 and 3.", impact = "Higher values stop more.")
+    int[] heightByLevel = {2, 2, 3};
+    @ConfigDoc(value = "Time after the wall folds before it can rise again at levels 1, 2 and 3, in milliseconds.", impact = "Lower values raise walls more often.")
+    long[] foldCooldownMillisByLevel = {20_000L, 16_000L, 12_000L};
+    @ConfigDoc(value = "Longest a wall stands before it folds on its own, in milliseconds.", impact = "Higher values hold the line longer.")
+    long longestMillis = 60_000L;
+  }
+}

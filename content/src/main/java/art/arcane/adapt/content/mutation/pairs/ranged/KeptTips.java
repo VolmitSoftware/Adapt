@@ -1,0 +1,99 @@
+package art.arcane.adapt.content.mutation.pairs.ranged;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.ranged.RangedArrowRecovery;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.ArrowPickup;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.item.PotionContents;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Ranged leading Crafting, second ability: a tipped arrow that hits a creature can come back through Arrow Recovery
+ * with its tip still on, at its full length.
+ */
+public final class KeptTips extends PairAbility<KeptTips.Config> {
+  private static final Id TIPPED_ARROW = Id.minecraft("tipped_arrow");
+  private final Map<UUID, Integer> hits = playerState();
+
+  public KeptTips(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("tipped_arrow"));
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, "1 / " + byLevel(getConfig().keepEveryByLevel, level), 1);
+  }
+
+  @Handle(priority = EventPriority.LOW)
+  public void on(ProjectileHitEvent e) {
+    ProjectileRef arrow = e.projectile();
+    PlayerRef player = ArrowShots.owner(arrow);
+    if (e.isCancelled() || player == null || !(e.hitEntity() instanceof LivingRef target) || !tipped(arrow.arrowPotion())
+        || arrow.pickupRule() != ArrowPickup.ALLOWED || getActiveLevel(player) <= 0 || !recovers(player)) {
+      return;
+    }
+    fire(player, target, target.location(), Mutations.farmed(player, target), e);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    ProjectileHitEvent e = context(ProjectileHitEvent.class);
+    if (e == null) {
+      return Outcome.MISSED;
+    }
+    int count = hits.merge(use.player().uuid(), 1, Integer::sum);
+    if (count < Math.max(1, byLevel(getConfig().keepEveryByLevel, use.level()))) {
+      return Outcome.MISSED;
+    }
+    hits.remove(use.player().uuid());
+    PotionContents tip = e.projectile().arrowPotion();
+    ItemRef kept = AdaptApi.platform().host().items().create(TIPPED_ARROW, 1);
+    kept.setPotionContents(tip);
+    PlayerRef player = use.player();
+    for (ItemRef leftover : player.inventory().addItem(kept)) {
+      player.world().dropItemNaturally(player.location().position(), leftover);
+    }
+    fx(e.projectile().location(), FxPriority.AMBIENT, FxKind.AESTHETIC, player).burst(Particles.WITCH, 5, 0.2D);
+    return Outcome.INSTANT;
+  }
+
+  private static boolean tipped(PotionContents tip) {
+    return tip != null && (tip.potion() != null || !tip.customEffects().isEmpty());
+  }
+
+  private static boolean recovers(PlayerRef player) {
+    RangedArrowRecovery recovery = PairAbility.owned(RangedArrowRecovery.ID, RangedArrowRecovery.class);
+    return recovery != null && recovery.isEnabled() && recovery.getActiveLevel(player) > 0;
+  }
+
+  @ConfigDescription("Tipped arrows Arrow Recovery returns can keep their tip at its full length.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "One in this many tipped arrow hits comes back with its tip, at levels 1, 2 and 3.", impact = "Lower values keep more tipped arrows; 1 keeps every one.")
+    int[] keepEveryByLevel = {4, 3, 2};
+  }
+}

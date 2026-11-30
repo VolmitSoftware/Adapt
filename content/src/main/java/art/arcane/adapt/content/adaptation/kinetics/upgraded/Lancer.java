@@ -129,7 +129,7 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
   }
 
   /** A spear, or a trident on versions without spears. */
-  boolean isLance(ItemRef item) {
+  public boolean isLance(ItemRef item) {
     if (spears == null) {
       spears = PlatformNeed.usable(SPEARS);
     }
@@ -144,7 +144,7 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
     return getConfig().speedDamageFactorBase + (level * getConfig().speedDamageFactorPerLevel);
   }
 
-  double getBonusCap(int level) {
+  public double getBonusCap(int level) {
     return getConfig().bonusCapBase + (level * getConfig().bonusCapPerLevel);
   }
 

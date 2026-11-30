@@ -4,7 +4,7 @@ import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.content.skill.SkillTragOul;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.xp.MobOrigin;
@@ -30,7 +30,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/** TragOul and Nether replace Convergence with Wither Blood: kills spread Wither, wither skeletons fill the reservoir. */
+/** TragOul and Nether fill the first ability slot with Wither Blood: kills spread Wither, wither skeletons fill the reservoir. */
 class WitherBloodTest {
   private static final Id WITHER = Id.minecraft("wither");
 
@@ -66,8 +66,8 @@ class WitherBloodTest {
   @Test
   void aKillWithersTheHostilesAroundTheCorpse() {
     kit.mutate("tragoul", "nether");
-    kit.learn("tragoul", "nether", Recipe.CONVERGENCE, 3);
-    assertThat(kit.adaptation("tragoul", "nether", Recipe.CONVERGENCE).getSignature()).isInstanceOf(WitherBlood.class);
+    kit.learn("tragoul", "nether", AbilitySlot.FIRST, 3);
+    assertThat(kit.adaptation("tragoul", "nether", AbilitySlot.FIRST).getSignature()).isInstanceOf(WitherBlood.class);
     FakeLiving near = MutationKit.zombie(platform.world(), 4D, 61D, 4D);
     FakeLiving far = MutationKit.zombie(platform.world(), 20D, 61D, 20D);
     FakeLiving cow = platform.world().add(new FakeLiving(Id.minecraft("cow"), new Loc(platform.world(), 3D, 61D, 3D)));
@@ -86,7 +86,7 @@ class WitherBloodTest {
   @Test
   void aWitherSkeletonKillFillsTheBloodReservoir() {
     kit.mutate("tragoul", "nether");
-    kit.learn("tragoul", "nether", Recipe.CONVERGENCE, 3);
+    kit.learn("tragoul", "nether", AbilitySlot.FIRST, 3);
     holdReservoir();
 
     kill(skeleton());
@@ -98,7 +98,7 @@ class WitherBloodTest {
   @Test
   void withoutAReservoirAWitherSkeletonKillStoresNothing() {
     kit.mutate("tragoul", "nether");
-    kit.learn("tragoul", "nether", Recipe.CONVERGENCE, 3);
+    kit.learn("tragoul", "nether", AbilitySlot.FIRST, 3);
 
     kill(skeleton());
 
@@ -108,8 +108,8 @@ class WitherBloodTest {
 
   @Test
   void eitherSkillMayLead() {
-    kit.mutate("nether", "tragoul");
-    kit.learn("nether", "tragoul", Recipe.CONVERGENCE, 1);
+    kit.mutate("tragoul", "nether");
+    kit.learn("tragoul", "nether", AbilitySlot.FIRST, 1);
     holdReservoir();
 
     kill(skeleton());
@@ -132,7 +132,7 @@ class WitherBloodTest {
   @Test
   void theNextKillWaitsForTheCooldown() {
     kit.mutate("tragoul", "nether");
-    kit.learn("tragoul", "nether", Recipe.CONVERGENCE, 3);
+    kit.learn("tragoul", "nether", AbilitySlot.FIRST, 3);
     holdReservoir();
     kill(skeleton());
 
@@ -144,7 +144,7 @@ class WitherBloodTest {
   @Test
   void aSpawnerWitherSkeletonPaysNothing() {
     kit.mutate("tragoul", "nether");
-    kit.learn("tragoul", "nether", Recipe.CONVERGENCE, 3);
+    kit.learn("tragoul", "nether", AbilitySlot.FIRST, 3);
     FakeLiving near = MutationKit.zombie(platform.world(), 4D, 61D, 4D);
     FakeLiving farmed = skeleton();
     MobOrigin.record(farmed, CreatureSpawnEvent.Reason.SPAWNER);
@@ -159,7 +159,7 @@ class WitherBloodTest {
   @Test
   void witherImmuneMobsDoNotTakeUpTheSpread() {
     kit.mutate("tragoul", "nether");
-    kit.learn("tragoul", "nether", Recipe.CONVERGENCE, 1);
+    kit.learn("tragoul", "nether", AbilitySlot.FIRST, 1);
     for (int index = 0; index < 4; index++) {
       skeleton();
     }

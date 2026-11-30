@@ -4,9 +4,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.item.ItemKinds;
-import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.content.adaptation.architect.ArchitectDemolition;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -22,14 +21,14 @@ public class ArchitectFuel extends FuelBlock<ArchitectFuel.Config> {
   }
 
   @Override
-  public boolean canPay(BlockUse use) {
+  public boolean canPay(FuelUse use) {
     ItemRef hand = use.player().inventory().mainHand();
     return ItemKinds.isItem(hand) && AdaptApi.platform().host().items().isBlock(hand.type())
         && !ArchitectDemolition.keepsContentsInItem(hand.type()) && hand.amount() >= getConfig().amount;
   }
 
   @Override
-  public boolean pay(BlockUse use) {
+  public boolean pay(FuelUse use) {
     PlayerRef player = use.player();
     ItemRef hand = player.inventory().mainHand();
     int amount = getConfig().amount;
@@ -47,7 +46,7 @@ public class ArchitectFuel extends FuelBlock<ArchitectFuel.Config> {
   }
 
   @ConfigDescription("4 blocks from your hand.")
-  public static class Config extends MutationBlock.Config {
+  public static class Config extends FuelBlock.Config {
     @ConfigDoc(value = "Blocks taken from the held stack per use.", impact = "Higher values cost more blocks.")
     int amount = 4;
   }

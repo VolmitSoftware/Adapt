@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -33,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Chronos with Herbalism, replacing Convergence: once per in-game day, the clock gesture in a field ages every crop
+ * Chronos leading Herbalism, first ability: once per in-game day, the clock gesture in a field ages every crop
  * around you one stage, a few per tick. The growth counts as forced, like bone meal.
  */
 public final class SeasonTurn extends Signature<SeasonTurn.Config> {
@@ -153,7 +155,7 @@ public final class SeasonTurn extends Signature<SeasonTurn.Config> {
   }
 
   double radius(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().radiusAtFirstLevel, getConfig().radiusAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().radiusAtFirstLevel, getConfig().radiusAtTopLevel);
   }
 
   @ConfigDescription("Once per in-game day, every crop around you grows one stage.")

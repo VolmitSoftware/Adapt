@@ -50,6 +50,8 @@ public final class PackArt {
   public static final String CHECK = "ctl/check";
   public static final String CHECK_ON = "ctl/check_on";
   public static final String LOCK_OFF = "ctl/lock_off";
+  /** The skill page's control that opens the skill's guide. */
+  public static final String GUIDE = "ctl/guide";
   /** The dark mode switch on the skills page: the moon on a button, and on the gold face while dark mode is on. */
   public static final String DARK_MODE = "ctl/dark";
   public static final String DARK_MODE_ON = "ctl/dark_on";
@@ -58,7 +60,7 @@ public final class PackArt {
   /** The design's foot-bar faces ({@code ctl13/<control>}): 13 tall, so the foot scene under the hotbar row stays clear. */
   public static final String FOOT_FACE_ART = "ctl13/";
   public static final int FOOT_FACE_HEIGHT = 13;
-  private static final List<String> FOOT_FACES = List.of("back", "back_off", "prev", "prev_off", "next", "next_off", "tab_levels",
+  private static final List<String> FOOT_FACES = List.of("back", "back_off", "prev", "prev_off", "next", "next_off", "guide", "tab_levels",
       "tab_levels_on", "tab_list", "tab_list_on", "tab_recipes", "tab_recipes_on", "tab_settings", "tab_settings_on");
   /** The seal mark resting: four glint frames of 4 ticks, then 64 ticks still. */
   public static final String SEAL_IDLE = "seal/mark_idle";
@@ -109,7 +111,7 @@ public final class PackArt {
   public static final Map<String, String> ROW_RULES = Map.of("pref.rule", "pref.rows");
   /** Labels repeated beside every slot of a role, relative to that slot. */
   public static final Map<String, String> ROW_TEXT = Map.of("pref.label", "pref.rows", "pref.label.single", "pref.rows",
-      "pref.value", "pref.rows");
+      "pref.value", "pref.rows", "guide.line", "guide.rows", "guide.label", "guide.rows", "guide.label.two", "guide.rows");
   /** The font's line height, the pitch of labels that set none. */
   public static final int LINE_HEIGHT = 9;
   public static final int OUTLINE = 0xFF896C48;
@@ -312,6 +314,7 @@ public final class PackArt {
     items.add(art(CHECK_ON));
     items.add(art(DARK_MODE));
     items.add(art(DARK_MODE_ON));
+    items.add(art(GUIDE));
     for (String tab : TABS) {
       items.add(art(tab(tab, false)));
       items.add(art(tab(tab, true)));

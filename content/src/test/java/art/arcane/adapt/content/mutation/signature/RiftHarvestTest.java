@@ -2,7 +2,7 @@ package art.arcane.adapt.content.mutation.signature;
 
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.api.mutation.MutationTool;
@@ -38,7 +38,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Herbalism leading Rift replaces Convergence with Rift Harvest. */
+/** Herbalism leading Rift fills the first ability slot with Rift Harvest. */
 class RiftHarvestTest {
   private static final Id WHEAT = Id.minecraft("wheat");
   private static final Id CARROT = Id.minecraft("carrot");
@@ -76,11 +76,11 @@ class RiftHarvestTest {
   void aHarvestMoonSweepSendsItsProduceToTheEnderChest() {
     kit.mutate("herbalism", "rift");
     harvestMoon();
-    kit.learn("herbalism", "rift", Recipe.CONVERGENCE, 1);
+    kit.learn("herbalism", "rift", AbilitySlot.FIRST, 1);
 
     sweep();
 
-    assertThat(kit.adaptation("herbalism", "rift", Recipe.CONVERGENCE).getSignature()).isInstanceOf(RiftHarvest.class);
+    assertThat(kit.adaptation("herbalism", "rift", AbilitySlot.FIRST).getSignature()).isInstanceOf(RiftHarvest.class);
     assertThat(player.enderChest().contains(WHEAT, 5)).isTrue();
     assertThat(player.inventory().contains(WHEAT, 1)).isFalse();
   }
@@ -89,7 +89,7 @@ class RiftHarvestTest {
   void riftLeadingHerbalismAndAPlayerWithoutTheAdaptationKeepTheProduce() {
     kit.mutate("rift", "herbalism");
     harvestMoon();
-    kit.learn("rift", "herbalism", Recipe.CONVERGENCE, 3);
+    kit.learn("rift", "herbalism", AbilitySlot.FIRST, 3);
 
     sweep();
 
@@ -101,7 +101,7 @@ class RiftHarvestTest {
   void eachSweepSendsAtMostTheLevelsStacks() {
     kit.mutate("herbalism", "rift");
     harvestMoon();
-    RiftHarvest harvest = (RiftHarvest) kit.learn("herbalism", "rift", Recipe.CONVERGENCE, 1).getSignature();
+    RiftHarvest harvest = (RiftHarvest) kit.learn("herbalism", "rift", AbilitySlot.FIRST, 1).getSignature();
     harvest.getConfig().stacksAtFirstLevel = 1;
     for (int x = -4; x <= 4; x++) {
       for (int z = 0; z < 8; z++) {
@@ -120,7 +120,7 @@ class RiftHarvestTest {
   @Test
   void produceThatHarvestMoonDidNotYieldStaysWhereItIs() {
     kit.mutate("herbalism", "rift");
-    kit.learn("herbalism", "rift", Recipe.CONVERGENCE, 3);
+    kit.learn("herbalism", "rift", AbilitySlot.FIRST, 3);
     BlockRef crop = platform.world().blockAt(0, 61, 3);
 
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
@@ -137,7 +137,7 @@ class RiftHarvestTest {
   void produceYouAlreadyCarriedStaysWithYou() {
     kit.mutate("herbalism", "rift");
     harvestMoon();
-    kit.learn("herbalism", "rift", Recipe.CONVERGENCE, 3);
+    kit.learn("herbalism", "rift", AbilitySlot.FIRST, 3);
     player.inventory().addItem(new FakeItem(CARROT, 32));
 
     sweep();
@@ -150,7 +150,7 @@ class RiftHarvestTest {
   void aChosenAnchorReceivesTheProduceForItsPearlAndUnchoosingFallsBackToTheEnderChest() throws InterruptedException {
     kit.mutate("herbalism", "rift");
     harvestMoon();
-    kit.learn("herbalism", "rift", Recipe.CONVERGENCE, 1);
+    kit.learn("herbalism", "rift", AbilitySlot.FIRST, 1);
     PocketRealm realm = upgrade("rift", PocketRealm.class);
     profile.getData().getSkillLine("rift").setAdaptation(realm, 1);
     InventoryRef chest = anchorWithChest(realm, 20);
@@ -183,7 +183,7 @@ class RiftHarvestTest {
   void withoutAPearlTheProduceFallsBackToTheEnderChest() {
     kit.mutate("herbalism", "rift");
     harvestMoon();
-    kit.learn("herbalism", "rift", Recipe.CONVERGENCE, 1);
+    kit.learn("herbalism", "rift", AbilitySlot.FIRST, 1);
     PocketRealm realm = upgrade("rift", PocketRealm.class);
     profile.getData().getSkillLine("rift").setAdaptation(realm, 1);
     InventoryRef chest = anchorWithChest(realm, 20);

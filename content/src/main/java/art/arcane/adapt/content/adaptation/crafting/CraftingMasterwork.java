@@ -105,7 +105,7 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
   );
 
   private static final Id ATTRIBUTE_KEY = Id.adapt("masterwork_bonus");
-  private static final DataKey<Byte> MASTERWORK_KEY = DataKey.adapt("masterwork_roll", DataCodecs.BYTE);
+  public static final DataKey<Byte> MASTERWORK_KEY = DataKey.adapt("masterwork_roll", DataCodecs.BYTE);
   private static final DataKey<Integer> REFORGES_KEY = DataKey.adapt("masterwork_reforges", DataCodecs.INT);
   private static final DataKey<Integer> BONUS_KEY = DataKey.adapt("masterwork_durability", DataCodecs.INT);
   private final Map<UUID, ShiftBatch> shiftBatches = new ConcurrentHashMap<>();
@@ -177,11 +177,11 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     return Math.max(0.0D, Math.min(1.0D, chance));
   }
 
-  private double getRollChance(int level) {
+  public double getRollChance(int level) {
     return masterworkChance(getConfig().rollChanceBase, getConfig().rollChanceFactor, getConfig().rollChanceMax, getLevelPercent(level));
   }
 
-  private double getBonusPercent(int level) {
+  public double getBonusPercent(int level) {
     return bonusPercent(getConfig().bonusPercentBase, getConfig().bonusPercentFactor, getLevelPercent(level));
   }
 

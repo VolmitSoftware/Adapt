@@ -89,7 +89,6 @@ class SoundPalettesTest {
     for (SoundPalette palette : palettes().values()) {
       sounds.addAll(palette.sounds());
     }
-    sounds.add(MutationSoundPlayer.CONVERGENCE_HIT);
 
     List<String> missing = new ArrayList<>();
     for (Map.Entry<String, FakeGameContent> version : versions.entrySet()) {
@@ -118,7 +117,6 @@ class SoundPalettesTest {
     }
 
     assertThat(repeats).isEmpty();
-    assertThat(owners).doesNotContainKey(MutationSoundPlayer.CONVERGENCE_HIT);
   }
 
   @Test

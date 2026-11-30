@@ -157,7 +157,7 @@ export default {
                 const line = await ask('mutation')
                 record.mutation = line
                 context.expect(line.pair === `${SKILL}+adapt:pickaxe` && Number(line.xp) > 0, 'The mutation and its XP came back', line)
-                context.expect(/echo=1/.test(line.line) && /motherlode=1/.test(line.line), 'Deep Echo and Motherlode came back', line)
+                context.expect(/first=1/.test(line.line) && /motherlode=1/.test(line.line), 'Fault Line and Motherlode came back', line)
                 const notes = await ask('notes')
                 record.notes = notes
                 context.expect(notes.entries === '2' && notes.section === 'example:field_notes', 'The field notes section came back', notes)
@@ -382,23 +382,23 @@ export default {
             context.expect(merged.status === 'MUTATED' && merged.pair === `${SKILL}+adapt:pickaxe`, 'Geology leads a mutation with Pickaxes', merged)
             const page = await skillPage('Deep Strata')
             record.mutatedPage = page.map(title => title.slice(0, 200))
-            for (const name of ['Graft', 'Echo', 'Barter', 'Attunement', 'Convergence', 'Motherlode']) {
+            for (const name of ['Fault Line', 'Motherlode']) {
                 context.expect(page.some(title => title.includes(name)), `The Deep Strata page shows ${name}`, record.mutatedPage)
             }
-            record.learnEcho = await ask('learn example:mutated/geology/adapt/pickaxe/echo 1 force=true')
-            context.expect(record.learnEcho.status === 'LEARNED', 'Deep Echo is learned on the mutated line', record.learnEcho)
+            record.learnFaultLine = await ask('learn example:mutated/geology/adapt/pickaxe/first 1 force=true')
+            context.expect(record.learnFaultLine.status === 'LEARNED', 'Fault Line is learned on the mutated line', record.learnFaultLine)
             record.learnUpgrade = await ask('learn adapt:pickaxe/upgrade/motherlode 1 force=true')
             context.expect(record.learnUpgrade.status === 'LEARNED', 'Motherlode is learned on the mutated line', record.learnUpgrade)
             const haste = bot.registry.effectsByName?.Haste?.id ?? 3
             await silent('/effect clear @s minecraft:haste')
             await bot.equip(bot.inventory.items().find(item => item.name === 'iron_pickaxe'), 'hand')
-            await breakAt(1, 'iron_ore')
+            await breakAt(1, 'stone')
             await context.waitUntil(() => Object.values(bot.entity.effects ?? {}).some(effect => effect.id === haste),
-                { label: 'Pickaxes Trigger sets off the Geology Work Strike (Haste)', timeoutMs: TIMEOUT })
-            record.echoHaste = true
+                { label: 'Breaking stone with a pickaxe sets off Fault Line (Haste)', timeoutMs: TIMEOUT })
+            record.faultLineHaste = true
             const line = await ask('mutation')
             record.mutation = line
-            context.expect(/echo=1/.test(line.line) && /motherlode=1/.test(line.line), 'The mutated line holds Deep Echo and Motherlode', line)
+            context.expect(/first=1/.test(line.line) && /motherlode=1/.test(line.line), 'The mutated line holds Fault Line and Motherlode', line)
         })
 
         if (!bukkit) {

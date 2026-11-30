@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** What several signatures share: the Chronos clock gesture and level scaling outside a run. */
+/** What several signatures share: the Chronos clock gesture. */
 final class SignatureKit {
   static final Id CLOCK = Id.minecraft("clock");
   private static final Set<UUID> REFUSED = ConcurrentHashMap.newKeySet();
@@ -33,11 +33,5 @@ final class SignatureKit {
     if (REFUSED.remove(e.player().uuid()) || used) {
       e.setCancelled(true);
     }
-  }
-
-  /** {@code atFirstLevel} at level 1, rising in a line to {@code atTopLevel} at {@code topLevel}. */
-  static double scaled(int level, int topLevel, double atFirstLevel, double atTopLevel) {
-    double power = topLevel <= 1 ? 1D : Math.min(1D, Math.max(0D, (level - 1D) / (topLevel - 1D)));
-    return atFirstLevel + ((atTopLevel - atFirstLevel) * power);
   }
 }

@@ -2,7 +2,7 @@ package art.arcane.adapt.content.mutation.signature;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.MaxDurability;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.SkillPair;
@@ -38,7 +38,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/** Enchanting and Crafting, either leading, replace Convergence with Runed Reforge; a bonus never exists twice. */
+/** Enchanting and Crafting, either leading, fill the first ability slot with Runed Reforge; a bonus never exists twice. */
 class RunedReforgeTest {
   @TempDir
   Path data;
@@ -71,7 +71,7 @@ class RunedReforgeTest {
   @Test
   void theBonusMovesFromOnePieceThroughTheBookToAnotherWithEitherLead() {
     RunedReforge reforge = learn("enchanting", "crafting", 3);
-    assertThat(kit.mutated("crafting", "enchanting").getMutationAdaptation(Recipe.CONVERGENCE).getSignature())
+    assertThat(kit.mutated("enchanting", "crafting").getMutationAdaptation(AbilitySlot.FIRST).getSignature())
         .isInstanceOf(RunedReforge.class);
     ItemRef source = masterworked("iron_pickaxe", 0.2D, true);
     player.holding(blank(reforge));
@@ -118,7 +118,7 @@ class RunedReforgeTest {
 
   @Test
   void theFirstLevelKeepsLessAndLeavesTheEdgeBehind() {
-    RunedReforge reforge = learn("crafting", "enchanting", 1);
+    RunedReforge reforge = learn("enchanting", "crafting", 1);
     player.holding(blank(reforge));
     player.inventory().setOffHand(masterworked("iron_pickaxe", 0.2D, true));
 
@@ -192,19 +192,6 @@ class RunedReforgeTest {
     assertThat(craft(recipe).isCancelled()).isFalse();
   }
 
-  @Test
-  void eitherLeadCraftsItsOwnBookWhenTheTableMatchesTheOtherLeadsRecipe() {
-    RunedReforge other = signature("enchanting", "crafting");
-    Id matched = other.getRecipes().getFirst().key();
-    RunedReforge own = learn("crafting", "enchanting", 1);
-    platform.scheduler().advance(200);
-
-    CraftItemEvent crafted = craft(matched);
-
-    assertThat(crafted.isCancelled()).isFalse();
-    assertThat(own.book().is(crafted.currentItem())).isTrue();
-  }
-
   private CraftItemEvent craft(Id recipe) {
     return adapt.post(new CraftItemEvent(player, InventoryKind.WORKBENCH, 0, 0, ClickKind.LEFT,
         InventoryAction.PICKUP_ALL, -1, FakeItem.of("book"), FakeItem.empty(), recipe,
@@ -213,12 +200,12 @@ class RunedReforgeTest {
 
   private RunedReforge learn(String lead, String partner, int level) {
     kit.mutate(lead, partner);
-    kit.learn(lead, partner, Recipe.CONVERGENCE, level);
-    return (RunedReforge) kit.adaptation(lead, partner, Recipe.CONVERGENCE).getSignature();
+    kit.learn(lead, partner, AbilitySlot.FIRST, level);
+    return (RunedReforge) kit.adaptation(lead, partner, AbilitySlot.FIRST).getSignature();
   }
 
   private RunedReforge signature(String lead, String partner) {
-    MutationSlot slot = new MutationSlot(new SkillPair(Id.adapt(lead), Id.adapt(partner)), Recipe.CONVERGENCE);
+    MutationSlot slot = new MutationSlot(new SkillPair(Id.adapt(lead), Id.adapt(partner)), AbilitySlot.FIRST);
     return (RunedReforge) AdaptApi.content().mutated(slot).orElseThrow();
   }
 

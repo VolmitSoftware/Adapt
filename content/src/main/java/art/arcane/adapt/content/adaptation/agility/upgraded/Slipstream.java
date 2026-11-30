@@ -41,9 +41,9 @@ import java.util.UUID;
 public class Slipstream extends SkillUpgrade<Slipstream.Config> {
   public static final Id ID = Id.adapt("agility/upgrade/slipstream");
 
-  private final AgilityRunRamp runRamp = new AgilityRunRamp(this, playerState(),
+  public final AgilityRunRamp runRamp = new AgilityRunRamp(this, playerState(),
       (PlayerRef player, double ticks) -> addStat(player, "agility.slipstream.full-speed-ticks", ticks));
-  private final AgilitySlide slide = new AgilitySlide(this);
+  public final AgilitySlide slide = new AgilitySlide(this);
   private final Cooldowns slideCooldown = cooldowns();
   private final Cooldowns lastSprint = cooldowns();
   private final Cooldowns slideCarry = cooldowns();
@@ -81,6 +81,17 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
   }
 
   /** The level Featherfoot runs at for a holder of this upgrade at {@code level}: its top level at this one's top. */
+  /** Whether the player's run has reached Slipstream's top speed. */
+  public boolean atFullSpeed(PlayerRef p) {
+    int level = getActiveLevel(p);
+    return level > 0 && runRamp.bonus(p.uuid()) >= getMaximumSpeedBonus(level) - 1.0E-6D;
+  }
+
+  /** Whether the player is in a Slipstream slide. */
+  public boolean sliding(PlayerRef p) {
+    return slide.sliding(p.uuid());
+  }
+
   public int featherfootLevel(int level) {
     return level <= 0 ? 0 : getConfig().featherfootLevelBase + level;
   }
@@ -192,13 +203,13 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
     slide.stop(p);
   }
 
-  AgilityRunRamp.Ramp ramp(int level) {
+  public AgilityRunRamp.Ramp ramp(int level) {
     double speedPerStep = getSpeedPerStep(level);
     return new AgilityRunRamp.Ramp(getConfig().ticksPerStep, false,
         (double progress) -> Math.min(getMaximumSpeedBonus(level), progress * speedPerStep), getConfig().speedLerpPerTick, getConfig().movementVelocityThreshold);
   }
 
-  double getMaximumSpeedBonus(int level) {
+  public double getMaximumSpeedBonus(int level) {
     return getConfig().maximumSpeedBonusBase + (level * getConfig().maximumSpeedBonusPerLevel);
   }
 

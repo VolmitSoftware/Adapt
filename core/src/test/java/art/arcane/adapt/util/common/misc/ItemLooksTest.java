@@ -62,8 +62,8 @@ class ItemLooksTest {
   void existingLooksKeepTheirNumbers() {
     assertThat(ItemLooks.number("tool-agility-grappling-line")).isEqualTo(4_902_900);
     assertThat(ItemLooks.number("tool-excavation-grading-stakes")).isEqualTo(4_902_906);
-    assertThat(ItemLooks.number("chalk-arc-bow")).isEqualTo(4_902_924);
-    assertThat(ItemLooks.number("experience-orb")).isEqualTo(4_902_926);
+    assertThat(ItemLooks.number("chalk-arc-bow")).isEqualTo(4_902_923);
+    assertThat(ItemLooks.number("experience-orb")).isEqualTo(4_902_925);
   }
 
   @Test

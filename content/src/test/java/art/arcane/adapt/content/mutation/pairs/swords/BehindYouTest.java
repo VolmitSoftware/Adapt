@@ -1,0 +1,65 @@
+package art.arcane.adapt.content.mutation.pairs.swords;
+
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.skill.SkillRift;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Swords leading Rift, third ability: Behind You blinks a riposte behind the target. */
+class BehindYouTest {
+  @TempDir
+  Path data;
+
+  private RiposteBench swords;
+
+  @BeforeEach
+  void start() {
+    swords = new RiposteBench(data, SkillRift.class, "rift", AbilitySlot.THIRD);
+    swords.floor(8);
+  }
+
+  @AfterEach
+  void stop() {
+    swords.close();
+  }
+
+  @Test
+  void aRiposteBlinksYouBehindTheTarget() {
+    swords.ability(1);
+    assertThat(swords.handler(BehindYou.class)).isNotNull();
+    swords.armByBlock();
+
+    swords.hit(swords.zombie, 4D);
+    swords.bench.advance(1);
+
+    assertThat(swords.bench.player.location().z()).isGreaterThan(swords.zombie.location().z() + 1.5D);
+  }
+
+  @Test
+  void theTopLevelLandsFartherBehind() {
+    swords.ability(3);
+    swords.armByBlock();
+
+    swords.hit(swords.zombie, 4D);
+    swords.bench.advance(1);
+
+    assertThat(swords.bench.player.location().z()).isGreaterThan(swords.zombie.location().z() + 3.5D);
+  }
+
+  @Test
+  void aPlainHitLeavesYouWhereYouStand() {
+    swords.ability(3);
+    swords.riposteWindow();
+
+    swords.hit(swords.zombie, 4D);
+    swords.bench.advance(1);
+
+    assertThat(swords.bench.player.location().z()).isEqualTo(0.5D);
+  }
+}

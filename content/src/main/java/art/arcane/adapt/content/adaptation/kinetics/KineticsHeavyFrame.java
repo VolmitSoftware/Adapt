@@ -197,11 +197,11 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
     }
   }
 
-  private double getKbResist(int level) {
+  public double getKbResist(int level) {
     return getConfig().kbResistBase + (getLevelPercent(level) * getConfig().kbResistFactor);
   }
 
-  private double getExplosionResist(int level) {
+  public double getExplosionResist(int level) {
     return getConfig().explosionResistBase + (getLevelPercent(level) * getConfig().explosionResistFactor);
   }
 

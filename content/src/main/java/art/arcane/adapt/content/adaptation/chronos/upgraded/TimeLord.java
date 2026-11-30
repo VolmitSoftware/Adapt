@@ -302,11 +302,11 @@ public class TimeLord extends SkillUpgrade<TimeLord.Config> {
     return DEFAULT_BOTTLE;
   }
 
-  double getBottleCapacity(int level) {
+  public double getBottleCapacity(int level) {
     return bottle.getMaxStoredSeconds(level);
   }
 
-  double getAuraRadius(int level) {
+  public double getAuraRadius(int level) {
     return getConfig().auraRadiusBase + (level * getConfig().auraRadiusPerLevel);
   }
 
@@ -323,7 +323,7 @@ public class TimeLord extends SkillUpgrade<TimeLord.Config> {
     return (long) (seconds * 1000D);
   }
 
-  double getPotionExtension(int level) {
+  public double getPotionExtension(int level) {
     return Math.min(getConfig().potionMaxExtension, getConfig().potionExtensionBase + (level * getConfig().potionExtensionPerLevel));
   }
 

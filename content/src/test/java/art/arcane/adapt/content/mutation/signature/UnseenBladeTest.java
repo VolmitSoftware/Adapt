@@ -1,7 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
 import art.arcane.adapt.api.content.AdaptationConfig;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -29,7 +29,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Swords leading Stealth replaces Convergence with Unseen Blade. */
+/** Swords leading Stealth fills the first ability slot with Unseen Blade. */
 class UnseenBladeTest {
   private static final Id INVISIBILITY = Id.minecraft("invisibility");
 
@@ -61,19 +61,19 @@ class UnseenBladeTest {
   @Test
   void itReplacesSwordsLeadingStealthOnly() {
     kit.mutate("swords", "stealth");
-    MutationAdaptation convergence = kit.adaptation("swords", "stealth", Recipe.CONVERGENCE);
+    MutationAdaptation convergence = kit.adaptation("swords", "stealth", AbilitySlot.FIRST);
 
     assertThat(convergence.getSignature()).isInstanceOf(UnseenBlade.class);
     assertThat(C.stripColor(convergence.getDisplayName())).isEqualTo("Unseen Blade");
     assertThat(convergence.getCooldownMillis(1)).isEqualTo(20_000L);
-    assertThat(kit.mutated("stealth", "swords").getMutationAdaptation(Recipe.CONVERGENCE).getSignature())
+    assertThat(kit.mutated("stealth", "swords").getMutationAdaptation(AbilitySlot.FIRST).getSignature())
         .isNotInstanceOf(UnseenBlade.class);
   }
 
   @Test
   void aCritFromStealthStopsHealingBleedsAndTheKillHidesYou() {
     kit.mutate("swords", "stealth");
-    kit.learn("swords", "stealth", Recipe.CONVERGENCE, 3);
+    kit.learn("swords", "stealth", AbilitySlot.FIRST, 3);
     StealthSignatureMob mob = StealthSignatureMob.at(platform.world(), 2.5D, 61D, 0.5D);
     player.setSneaking(true);
 
@@ -94,7 +94,7 @@ class UnseenBladeTest {
   @Test
   void aSeenCritDoesNothing() {
     kit.mutate("swords", "stealth");
-    kit.learn("swords", "stealth", Recipe.CONVERGENCE, 3);
+    kit.learn("swords", "stealth", AbilitySlot.FIRST, 3);
     StealthSignatureMob mob = StealthSignatureMob.at(platform.world(), 2.5D, 61D, 0.5D);
     player.setSneaking(false);
 
@@ -110,7 +110,7 @@ class UnseenBladeTest {
     player.setSneaking(true);
     kit.hit(player, mob, 6D, true);
     kit.mutate("stealth", "swords");
-    kit.learn("stealth", "swords", Recipe.CONVERGENCE, 3);
+    kit.learn("stealth", "swords", AbilitySlot.FIRST, 3);
     kit.hit(player, mob, 6D, true);
     platform.scheduler().advance(20);
 
@@ -120,7 +120,7 @@ class UnseenBladeTest {
   @Test
   void aSecondCritWithinTheCooldownDoesNothing() {
     kit.mutate("swords", "stealth");
-    kit.learn("swords", "stealth", Recipe.CONVERGENCE, 1);
+    kit.learn("swords", "stealth", AbilitySlot.FIRST, 1);
     StealthSignatureMob first = StealthSignatureMob.at(platform.world(), 2.5D, 61D, 0.5D);
     StealthSignatureMob second = StealthSignatureMob.at(platform.world(), 2.5D, 61D, 2.5D);
     player.setSneaking(true);
@@ -147,7 +147,7 @@ class UnseenBladeTest {
   @Test
   void withWitherbladeDisabledTheStrikeDoesNothing() {
     kit.mutate("swords", "stealth");
-    kit.learn("swords", "stealth", Recipe.CONVERGENCE, 3);
+    kit.learn("swords", "stealth", AbilitySlot.FIRST, 3);
     ((AdaptationConfig) witherblade().getConfig()).enabled = false;
     StealthSignatureMob mob = StealthSignatureMob.at(platform.world(), 2.5D, 61D, 0.5D);
     player.setSneaking(true);
@@ -161,7 +161,7 @@ class UnseenBladeTest {
   @Test
   void witherbladesTargetChoiceLimitsTheStrike() {
     kit.mutate("swords", "stealth");
-    kit.learn("swords", "stealth", Recipe.CONVERGENCE, 3);
+    kit.learn("swords", "stealth", AbilitySlot.FIRST, 3);
     profile.getData().getSkillLine("swords").setAdaptation(witherblade(), 1);
     profile.getData().getPreferences().set("adapt:swords/upgrade/witherblade", "targets", "NON_PLAYERS");
     FakePlayer rival = platform.player("Rival", 2.5D, 61D, 0.5D);
@@ -176,7 +176,7 @@ class UnseenBladeTest {
   @Test
   void theKillDoesNotHideYouWhileAnotherMobHuntsYou() {
     kit.mutate("swords", "stealth");
-    kit.learn("swords", "stealth", Recipe.CONVERGENCE, 3);
+    kit.learn("swords", "stealth", AbilitySlot.FIRST, 3);
     StealthSignatureMob mob = StealthSignatureMob.at(platform.world(), 2.5D, 61D, 0.5D);
     StealthSignatureMob hunter = StealthSignatureMob.at(platform.world(), -3.5D, 61D, 0.5D);
     player.setSneaking(true);

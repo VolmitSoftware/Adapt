@@ -107,7 +107,7 @@ public final class WorldArmor {
     return OFFSETS.size();
   }
 
-  static double computeArmorPoints(Id material, ItemOps items) {
+  public static double computeArmorPoints(Id material, ItemOps items) {
     if (!items.isBlock(material)) {
       return 0D;
     }

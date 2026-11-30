@@ -142,6 +142,13 @@
    "derivation": "kit/tile_selected.png nine-slice 16x16 (border 4) + ink pictogram with a 1 px shade"
   },
   {
+   "file": "art/ctl/guide.png",
+   "w": 16,
+   "h": 16,
+   "role": "guide",
+   "derivation": "kit/tile.png nine-slice 16x16 (border 4) + ink book pictogram with a 1 px shade"
+  },
+  {
    "file": "art/ctl/tab_levels.png",
    "w": 16,
    "h": 16,
@@ -238,6 +245,13 @@
    "h": 13,
    "role": "foot-bar face of ctl/prev_off painted under its hotbar slot, 13 tall so the foot scene below stays clear",
    "derivation": "design v5 art-v5/ctl13/prev_off.png"
+  },
+  {
+   "file": "art/ctl13/guide.png",
+   "w": 16,
+   "h": 13,
+   "role": "foot-bar face of ctl/guide painted under its hotbar slot, 13 tall so the foot scene below stays clear",
+   "derivation": "art/ctl/guide.png cut to the 13 tall foot face"
   },
   {
    "file": "art/ctl13/tab_levels.png",

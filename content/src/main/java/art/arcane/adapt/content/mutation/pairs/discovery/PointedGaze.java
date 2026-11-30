@@ -1,0 +1,112 @@
+package art.arcane.adapt.content.mutation.pairs.discovery;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.golem.overseer.GolemSignal;
+import art.arcane.adapt.content.golem.overseer.Overseer;
+import art.arcane.adapt.content.golem.overseer.OverseerSignal;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.value.Id;
+
+/**
+ * Discovery leading Golemancy, third ability: hold an Insight look on a hostile creature for a moment and your golems
+ * nearby go for it, as an Overseer attack signal would send them.
+ */
+public final class PointedGaze extends PairAbility<PointedGaze.Config> {
+  private final GazeTimer gaze = new GazeTimer();
+
+  public PointedGaze(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("ender_eye"));
+    setInterval(250);
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(gazeMillis(level), 1), 1);
+    statLore(v, Format.f(reach(level), 0), 2);
+  }
+
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
+  }
+
+  @Override
+  public void onTick() {
+    for (PlayerProfile data : learnedCandidates(System.currentTimeMillis())) {
+      PlayerRef player = data.player();
+      if (player != null) {
+        AdaptApi.scheduler().runEntity(player, () -> {
+          int level = getActiveLevel(player);
+          GazeTimer.Gaze look = level <= 0 ? null : gaze.look(player, getConfig().gazeRange);
+          if (look != null && look.target().has(EntityTrait.ENEMY) && look.heldMillis(System.currentTimeMillis()) >= gazeMillis(level)) {
+            gaze.forget(player.uuid());
+            fire(player, look.target(), null, false);
+          }
+        });
+      }
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    gaze.forget(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    LivingRef target = use.target();
+    PlayerRef player = use.player();
+    if (target == null || PairGolems.near(player, reach(use.level()), 1).isEmpty()) {
+      return Outcome.MISSED;
+    }
+    Overseer.dispatch(new OverseerSignal(player.uuid(), GolemSignal.SIC, player.location(), reach(use.level()), null, target,
+        System.currentTimeMillis() + getConfig().holdMillis, null, (EntityRef reached) -> {
+        }));
+    return Outcome.INSTANT;
+  }
+
+  @Override
+  public void unregister() {
+    gaze.clear();
+    super.unregister();
+  }
+
+  long gazeMillis(int level) {
+    return Math.max(0L, byLevel(getConfig().gazeMillisByLevel, level));
+  }
+
+  double reach(int level) {
+    return Math.max(1D, byLevel(getConfig().reachByLevel, level));
+  }
+
+  @ConfigDescription("Hold your look on a hostile creature and your golems nearby attack it.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "How long you hold the look at levels 1, 2 and 3, in milliseconds.", impact = "Lower values send golems faster.")
+    long[] gazeMillisByLevel = {1500L, 1000L, 500L};
+    @ConfigDoc(value = "Reach of the signal at levels 1, 2 and 3, in blocks.", impact = "Higher values send golems from farther away.")
+    double[] reachByLevel = {12D, 16D, 24D};
+    @ConfigDoc(value = "How long golems keep after the creature, in milliseconds.", impact = "Higher values keep golems on it longer.")
+    long holdMillis = 10_000L;
+    @ConfigDoc(value = "Farthest a creature can be marked from, in blocks.", impact = "Higher values mark from farther away.")
+    double gazeRange = 24D;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{10_000L, 8_000L, 6_000L};
+    }
+  }
+}

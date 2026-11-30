@@ -1,0 +1,121 @@
+package art.arcane.adapt.content.mutation.pairs.axes;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.item.ItemOps;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Axes leading Architect, second ability: a thrown axe that hits one of your own recent placements breaks it and the
+ * matching placements touching it, handing them back as Mason's Eraser does.
+ */
+public final class WreckingThrow extends PairAbility<WreckingThrow.Config> {
+  private static final Id AIR = Id.minecraft("air");
+
+  public WreckingThrow(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("tnt"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, byLevel(getConfig().extraBlocksByLevel, level), 1);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockPlaceEvent e) {
+    if (getActiveLevel(e.player()) > 0) {
+      Placements.record(e.player(), e.block());
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(ProjectileHitEvent e) {
+    PlayerRef player = AxesKit.thrower(e.projectile());
+    BlockRef block = e.hitBlock();
+    if (player == null || block == null || getActiveLevel(player) <= 0 || !Placements.placedBy(player, block)) {
+      return;
+    }
+    fire(player, null, block.location(), false, block);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    BlockRef origin = context(BlockRef.class);
+    if (origin == null) {
+      return Outcome.MISSED;
+    }
+    PlayerRef player = use.player();
+    Id type = origin.type();
+    int left = 1 + byLevel(getConfig().extraBlocksByLevel, use.level());
+    Set<BlockRef> seen = new HashSet<>();
+    Deque<BlockRef> open = new ArrayDeque<>();
+    open.add(origin);
+    seen.add(origin);
+    int broken = 0;
+    while (!open.isEmpty() && broken < left) {
+      BlockRef block = open.poll();
+      if (!block.type().equals(type) || !Placements.placedBy(player, block) || !canBlockBreak(player, block.location())) {
+        continue;
+      }
+      giveBack(player, type);
+      block.setType(AIR, true);
+      Placements.forget(block);
+      broken++;
+      for (int x = -1; x <= 1; x++) {
+        for (int y = -1; y <= 1; y++) {
+          for (int z = -1; z <= 1; z++) {
+            BlockRef next = block.relative(x, y, z);
+            if (seen.add(next)) {
+              open.add(next);
+            }
+          }
+        }
+      }
+    }
+    if (broken == 0) {
+      return Outcome.MISSED;
+    }
+    fx(origin.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
+        .ring(Particles.SCRAPE, 0.8D, 16, 0.2D)
+        .sound(Sounds.BLOCK_STONE_BREAK, 0.7F, 1.1F);
+    return Outcome.INSTANT;
+  }
+
+  private static void giveBack(PlayerRef player, Id type) {
+    ItemOps items = AdaptApi.platform().host().items();
+    if (!items.isItem(type)) {
+      return;
+    }
+    for (ItemRef left : player.inventory().addItem(items.create(type, 1))) {
+      player.world().dropItem(player.location().position(), left);
+    }
+  }
+
+  @ConfigDescription("A thrown axe into your own recent placements breaks them and the matching ones touching it, handed back.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Matching placements broken past the one hit, at levels 1, 2 and 3.", impact = "Higher values clear more of a build at once.")
+    int[] extraBlocksByLevel = {2, 4, 6};
+  }
+}

@@ -48,7 +48,7 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
   public static final Id ID = Id.adapt("sword/riposte_window");
   private static final Rgb GOLD = Rgb.of(0xFFC94A);
   private static final Id SHIELD = Id.minecraft("shield");
-  private final Map<UUID, Long> riposteUntil = playerState();
+  public final Map<UUID, Long> riposteUntil = playerState();
 
   public SwordsRiposteWindow() {
     super(ID);
@@ -168,11 +168,11 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
         .start();
   }
 
-  private long getWindowMillis(int level) {
+  public long getWindowMillis(int level) {
     return Math.max(150L, (long) Math.round(getConfig().windowMillisBase + (getLevelPercent(level) * getConfig().windowMillisFactor)));
   }
 
-  private double getDamageBonus(int level) {
+  public double getDamageBonus(int level) {
     return getConfig().damageBonusBase + (getLevelPercent(level) * getConfig().damageBonusFactor);
   }
 

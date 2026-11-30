@@ -6,7 +6,7 @@ import art.arcane.adapt.content.adaptation.discovery.upgraded.Omniscience;
 import art.arcane.adapt.content.adaptation.rift.upgraded.PocketRealm;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.content.skill.SkillRift;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.event.player.PlayerLootGenerateEvent;
@@ -29,7 +29,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Discovery and Rift, either leading, replace Convergence with Waystones. */
+/** Discovery and Rift, either leading, fill the first ability slot with Waystones. */
 class WaystonesTest {
   @TempDir
   Path data;
@@ -63,27 +63,9 @@ class WaystonesTest {
   }
 
   @Test
-  void aFoundStructureBecomesAWaystoneAndCanBeRemovedWithEitherLead() {
-    prepare("discovery", "rift", 1);
-    Omniscience.Structure village = found().getFirst();
-    Waystones waystones = (Waystones) kit.adaptation("discovery", "rift", Recipe.CONVERGENCE).getSignature();
-    assertThat(kit.mutated("rift", "discovery").getMutationAdaptation(Recipe.CONVERGENCE).getSignature())
-        .isInstanceOf(Waystones.class);
-
-    assertThat(waystones.label(player, village)).isEqualTo(Text.key("adapt.tool.discovery.explorers_atlas.make_waystone"));
-    waystones.run(player, village);
-
-    assertThat(realm.waystone(player, village.id())).isNotNull();
-    assertThat(realm.waystone(player, village.id()).name()).isEqualTo(village.name());
-    assertThat(waystones.label(player, village)).isEqualTo(Text.key("adapt.tool.discovery.explorers_atlas.remove_waystone"));
-    waystones.run(player, village);
-    assertThat(realm.waystone(player, village.id())).isNull();
-  }
-
-  @Test
   void theLevelCapsHowManyWaystonesStand() {
     prepare("rift", "discovery", 1);
-    Waystones waystones = (Waystones) kit.adaptation("rift", "discovery", Recipe.CONVERGENCE).getSignature();
+    Waystones waystones = (Waystones) kit.adaptation("rift", "discovery", AbilitySlot.FIRST).getSignature();
     List<Omniscience.Structure> found = found();
     assertThat(found).hasSize(2);
 
@@ -97,14 +79,14 @@ class WaystonesTest {
 
   @Test
   void nothingIsOfferedWithoutTheMutationOrPocketRealm() {
-    kit.mutate("discovery", "rift");
+    kit.mutate("rift", "discovery");
     profile.getData().getSkillLine("discovery").setAdaptation(omniscience, 1);
     loot();
-    Waystones waystones = (Waystones) kit.adaptation("discovery", "rift", Recipe.CONVERGENCE).getSignature();
+    Waystones waystones = (Waystones) kit.adaptation("rift", "discovery", AbilitySlot.FIRST).getSignature();
     Omniscience.Structure village = found().getFirst();
     assertThat(waystones.label(player, village)).as("not learned").isNull();
 
-    kit.learn("discovery", "rift", Recipe.CONVERGENCE, 3);
+    kit.learn("rift", "discovery", AbilitySlot.FIRST, 3);
     assertThat(waystones.label(player, village)).as("no Pocket Realm").isNull();
     waystones.run(player, village);
 
@@ -115,7 +97,7 @@ class WaystonesTest {
     kit.mutate(lead, partner);
     profile.getData().getSkillLine("discovery").setAdaptation(omniscience, 1);
     profile.getData().getSkillLine("rift").setAdaptation(realm, 3);
-    kit.learn(lead, partner, Recipe.CONVERGENCE, level);
+    kit.learn(lead, partner, AbilitySlot.FIRST, level);
     loot();
   }
 

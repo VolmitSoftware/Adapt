@@ -1,7 +1,6 @@
 package art.arcane.adapt.engine.mutation.pair;
 
 import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.PairText;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.text.Text;
@@ -14,7 +13,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * Per-pair content any installed addon declared: signatures and texts per slot, names per pair. Each entry carries
+ * Per-pair content any installed addon declared: signatures per slot, names per pair. Each entry carries
  * the namespace of the addon that claimed it. A claim is held whether or not its parents are registered; it applies
  * once the pair's mutated skill exists, which needs both.
  */
@@ -29,12 +28,6 @@ public final class PairRegistry {
 
   public Optional<Claim<Function<MutationSlot, ? extends Signature<?>>>> signature(MutationSlot slot) {
     return Optional.ofNullable(index.signatures().get(slot));
-  }
-
-  /** The slot's text; empty when the slot has a signature, which brings its own. */
-  public Optional<Claim<PairText>> text(MutationSlot slot) {
-    Index current = index;
-    return current.signatures().containsKey(slot) ? Optional.empty() : Optional.ofNullable(current.texts().get(slot));
   }
 
   public Optional<Claim<Text>> name(SkillPair pair) {
@@ -65,11 +58,6 @@ public final class PairRegistry {
           throw refused("signature for " + slot, held.owner(), claims.owner());
         }
       }
-      for (MutationSlot slot : claims.texts().keySet()) {
-        if (held.texts().containsKey(slot)) {
-          throw refused("pair text for " + slot, held.owner(), claims.owner());
-        }
-      }
       for (SkillPair pair : claims.names().keySet()) {
         if (held.names().containsKey(pair)) {
           throw refused("name of " + pair, held.owner(), claims.owner());
@@ -98,14 +86,12 @@ public final class PairRegistry {
 
   private void changed() {
     Map<MutationSlot, Claim<Function<MutationSlot, ? extends Signature<?>>>> signatures = new HashMap<>();
-    Map<MutationSlot, Claim<PairText>> texts = new HashMap<>();
     Map<SkillPair, Claim<Text>> names = new HashMap<>();
     for (PairClaims claims : byOwner.values()) {
       claims.signatures().forEach((slot, factory) -> signatures.put(slot, new Claim<>(claims.owner(), factory)));
-      claims.texts().forEach((slot, text) -> texts.put(slot, new Claim<>(claims.owner(), text)));
       claims.names().forEach((pair, name) -> names.put(pair, new Claim<>(claims.owner(), name)));
     }
-    index = new Index(Map.copyOf(signatures), Map.copyOf(texts), Map.copyOf(names));
+    index = new Index(Map.copyOf(signatures), Map.copyOf(names));
     revision++;
   }
 
@@ -115,7 +101,7 @@ public final class PairRegistry {
   }
 
   private record Index(Map<MutationSlot, Claim<Function<MutationSlot, ? extends Signature<?>>>> signatures,
-                       Map<MutationSlot, Claim<PairText>> texts, Map<SkillPair, Claim<Text>> names) {
-    private static final Index EMPTY = new Index(Map.of(), Map.of(), Map.of());
+                       Map<SkillPair, Claim<Text>> names) {
+    private static final Index EMPTY = new Index(Map.of(), Map.of());
   }
 }

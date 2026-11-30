@@ -18,15 +18,16 @@ class GolemRosterServantsTest {
   }
 
   @Test
-  void theLatticeHoldsOneRunePerAspectInSlotOrder() {
+  void theLatticeKeepsRunesOfOneAspectInSlotOrder() {
     GolemRoster roster = new GolemRoster();
 
     assertThat(roster.lattice()).isEmpty();
-    assertThat(roster.addLattice(new GolemRune(GolemRuneType.MIGHT, 2))).isTrue();
-    assertThat(roster.addLattice(new GolemRune(GolemRuneType.EMBER, 1))).isTrue();
-    assertThat(roster.addLattice(new GolemRune(GolemRuneType.MIGHT, 3))).isFalse();
+    roster.addLattice(new GolemRune(GolemRuneType.MIGHT, 2));
+    roster.addLattice(new GolemRune(GolemRuneType.EMBER, 1));
+    roster.addLattice(new GolemRune(GolemRuneType.MIGHT, 3));
 
-    assertThat(roster.lattice()).containsExactly(new GolemRune(GolemRuneType.MIGHT, 2), new GolemRune(GolemRuneType.EMBER, 1));
+    assertThat(roster.lattice()).containsExactly(new GolemRune(GolemRuneType.MIGHT, 2), new GolemRune(GolemRuneType.EMBER, 1),
+        new GolemRune(GolemRuneType.MIGHT, 3));
   }
 
   @Test
@@ -71,6 +72,8 @@ class GolemRosterServantsTest {
 
     assertThat(back.servantChannel()).isEmpty();
     assertThat(back.lattice()).isEmpty();
-    assertThat(back.addLattice(new GolemRune(GolemRuneType.MIGHT, 1))).isTrue();
+    back.addLattice(new GolemRune(GolemRuneType.MIGHT, 1));
+
+    assertThat(back.lattice()).containsExactly(new GolemRune(GolemRuneType.MIGHT, 1));
   }
 }

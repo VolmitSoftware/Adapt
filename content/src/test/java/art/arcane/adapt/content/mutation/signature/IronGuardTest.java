@@ -1,6 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.skill.SkillUnarmed;
@@ -31,7 +31,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/** Unarmed and Blocking replace Convergence with Iron Guard: a bare-hand parry. */
+/** Unarmed and Blocking fill the first ability slot with Iron Guard: a bare-hand parry. */
 class IronGuardTest {
   @TempDir
   Path data;
@@ -61,8 +61,8 @@ class IronGuardTest {
   @Test
   void raisedEmptyHandsParryTheHitSendHalfBackAndLoadTheCounter() {
     kit.mutate("unarmed", "blocking");
-    kit.learn("unarmed", "blocking", Recipe.CONVERGENCE, 3);
-    assertThat(kit.adaptation("unarmed", "blocking", Recipe.CONVERGENCE).getSignature()).isInstanceOf(IronGuard.class);
+    kit.learn("unarmed", "blocking", AbilitySlot.FIRST, 3);
+    assertThat(kit.adaptation("unarmed", "blocking", AbilitySlot.FIRST).getSignature()).isInstanceOf(IronGuard.class);
 
     raise();
     EntityDamageByEntityEvent hit = struck(8D);
@@ -77,8 +77,8 @@ class IronGuardTest {
 
   @Test
   void eitherSkillMayLead() {
-    kit.mutate("blocking", "unarmed");
-    kit.learn("blocking", "unarmed", Recipe.CONVERGENCE, 1);
+    kit.mutate("unarmed", "blocking");
+    kit.learn("unarmed", "blocking", AbilitySlot.FIRST, 1);
 
     raise();
 
@@ -99,11 +99,11 @@ class IronGuardTest {
   @Test
   void aLoadedCounterIsLostWhenTheSignatureIsTurnedOff() {
     kit.mutate("unarmed", "blocking");
-    kit.learn("unarmed", "blocking", Recipe.CONVERGENCE, 3);
+    kit.learn("unarmed", "blocking", AbilitySlot.FIRST, 3);
     raise();
     assertThat(struck(8D).isCancelled()).isTrue();
 
-    kit.adaptation("unarmed", "blocking", Recipe.CONVERGENCE).getSignature().getConfig().enabled = false;
+    kit.adaptation("unarmed", "blocking", AbilitySlot.FIRST).getSignature().getConfig().enabled = false;
 
     assertThat(kit.hit(player, zombie, 10D, false).damage()).isCloseTo(10D, within(0.001D));
   }
@@ -111,7 +111,7 @@ class IronGuardTest {
   @Test
   void aSecondParryWaitsForTheCooldown() {
     kit.mutate("unarmed", "blocking");
-    kit.learn("unarmed", "blocking", Recipe.CONVERGENCE, 3);
+    kit.learn("unarmed", "blocking", AbilitySlot.FIRST, 3);
 
     raise();
     assertThat(struck(8D).isCancelled()).isTrue();
@@ -123,7 +123,7 @@ class IronGuardTest {
   @Test
   void spammingRaiseWithAWeaponOrAfterTheWindowDoesNotParry() throws InterruptedException {
     kit.mutate("unarmed", "blocking");
-    kit.learn("unarmed", "blocking", Recipe.CONVERGENCE, 1);
+    kit.learn("unarmed", "blocking", AbilitySlot.FIRST, 1);
 
     player.holding(FakeItem.tool("iron_sword", 250));
     raise();

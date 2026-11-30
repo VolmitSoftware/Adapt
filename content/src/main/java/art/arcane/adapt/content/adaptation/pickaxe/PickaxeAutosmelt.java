@@ -118,7 +118,7 @@ public class PickaxeAutosmelt extends SimpleAdaptation<PickaxeAutosmelt.Config> 
     };
   }
 
-  static Id getRawDropFor(Id ore) {
+  public static Id getRawDropFor(Id ore) {
     return switch (vanillaPath(ore)) {
       case "iron_ore", "deepslate_iron_ore" -> Id.minecraft("raw_iron");
       case "gold_ore", "deepslate_gold_ore" -> Id.minecraft("raw_gold");
@@ -127,12 +127,12 @@ public class PickaxeAutosmelt extends SimpleAdaptation<PickaxeAutosmelt.Config> 
     };
   }
 
-  static boolean isNativeRawDrop(Id ore, Id drop) {
+  public static boolean isNativeRawDrop(Id ore, Id drop) {
     Id rawDrop = getRawDropFor(ore);
     return rawDrop != null && rawDrop.equals(drop);
   }
 
-  static double getExtraDropChance(int level) {
+  public static double getExtraDropChance(int level) {
     return (level * 1.25D) / 100.0D;
   }
 

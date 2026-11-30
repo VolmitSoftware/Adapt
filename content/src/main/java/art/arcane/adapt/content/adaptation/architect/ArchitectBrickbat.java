@@ -92,7 +92,7 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
     @Override
     public void hit(PlayerRef owner, LivingRef target) {
       addStat(owner, "architect.brickbat.hits", 1);
-      if (!(target instanceof PlayerRef) && MobOrigin.paysKillReward(owner, target)) {
+      if (!(target instanceof PlayerRef) && MobOrigin.paysKillReward(getSkill(), owner, target)) {
         xp(owner, target.location(), getConfig().xpPerHit, "architect:brickbat");
       }
     }

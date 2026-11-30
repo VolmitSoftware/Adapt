@@ -265,7 +265,7 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
     List<ItemRef> swept(PlayerRef p, BlockRef target, boolean farmed, List<ItemRef> produce);
   }
 
-  double getFieldRadius(int level) {
+  public double getFieldRadius(int level) {
     return getConfig().fieldRadiusBase + (level * getConfig().fieldRadiusPerLevel);
   }
 

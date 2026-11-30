@@ -23,6 +23,7 @@ import art.arcane.adapt.engine.world.PlayerData;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.content.BuiltinAddon;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.testkit.FakeGameContent;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -73,6 +74,7 @@ class ViewSpritesTest {
   private final List<String> listing = new ArrayList<>();
   private final List<String> missing = new ArrayList<>();
   private final List<String> duplicates = new ArrayList<>();
+  private final Set<String> pairAbilities = new TreeSet<>();
 
   @Test
   void everyViewIconHasItsOwnArt() throws IOException {
@@ -81,6 +83,7 @@ class ViewSpritesTest {
     try (TestAdapt adapt = TestAdapt.start(platform, new BuiltinAddon())) {
       SkillRegistry registry = adapt.core().getAdaptServer().getSkillRegistry();
       SkillPair signaturePair = signaturePair(registry);
+      pairAbilities(registry);
       AdaptPlayer fresh = adapt.join(platform.player("Fresh", 0.5D, 61D, 0.5D));
       AdaptPlayer played = adapt.join(platform.player("Played", 4.5D, 61D, 0.5D));
       FakePlayer mutatedRef = platform.player("Mutated", 8.5D, 61D, 0.5D);
@@ -257,7 +260,7 @@ class ViewSpritesTest {
     MutationOffers.Preview signed = MutationOffers.preview(player.getData(), registry.getSkill(signaturePair.lead()),
         registry.getSkill(signaturePair.partner()));
     assertThat(signed.mutated()).anyMatch((Adaptation<?> adaptation) -> adaptation instanceof MutationAdaptation own
-        && own.getSignature() != null && adaptation.getIcon().equals(own.getSignature().getIcon()));
+        && adaptation.getIcon().equals(own.getSignature().getIcon()));
     listing.addAll(duplicates);
   }
 
@@ -279,8 +282,13 @@ class ViewSpritesTest {
     List<String> files = new ArrayList<>();
     for (IconSprites.Layer layer : IconSprites.layers(sprite)) {
       String file = layer.spriteId().substring(PREFIX.length());
-      files.add(file);
-      if (!Files.isRegularFile(GUI.resolve(file))) {
+      if (Files.isRegularFile(GUI.resolve(file))) {
+        files.add(file);
+      } else if (pairAbilities.contains(id)) {
+        files.add(file + " (absent, item " + icon.itemId() + ")");
+        count(view, kind + " drawn as item");
+      } else {
+        files.add(file);
         missing.add(view + " " + kind + " " + id + " -> " + file);
       }
     }
@@ -302,22 +310,43 @@ class ViewSpritesTest {
 
   private static String kind(Adaptation<?> adaptation) {
     if (adaptation instanceof MutationAdaptation own) {
-      return own.getSignature() != null ? "signature" : "mutated";
+      return "signature";
     }
     return adaptation != null && adaptation.getId().path().contains("/upgrade/") ? "upgrade" : "adaptation";
   }
 
-  /** The first pair, in registry order, whose mutated skill has a signature in place of a recipe. */
+  /**
+   * Collects the ids of every pair ability. Their signature art is optional: without a file the client draws the
+   * ability's item, while the kept signatures must ship art.
+   */
+  private void pairAbilities(SkillRegistry registry) {
+    for (Skill<?> lead : registry.getSkills()) {
+      for (Skill<?> partner : registry.getSkills()) {
+        MutatedSkill mutated = lead == partner ? null : registry.getMutatedSkill(new SkillPair(lead.getId(), partner.getId()));
+        if (mutated == null) {
+          continue;
+        }
+        for (MutationAdaptation adaptation : mutated.getMutationAdaptations()) {
+          if (adaptation.getSignature() instanceof PairAbility<?> ability) {
+            pairAbilities.add(adaptation.getId().toString());
+            pairAbilities.add(ability.getId().toString());
+          }
+        }
+      }
+    }
+  }
+
+  /** The first pair, in registry order, whose mutated skill has an ability. */
   private static SkillPair signaturePair(SkillRegistry registry) {
     Set<String> taken = new TreeSet<>(List.of(TOOLS_PAIR_LEAD, TOOLS_PAIR_PARTNER));
     for (Skill<?> lead : registry.getSkills()) {
       for (Skill<?> partner : registry.getSkills()) {
-        if (lead == partner || taken.contains(SkillHost.lineKey(lead)) || taken.contains(SkillHost.lineKey(partner))
+        if (lead == partner || taken.contains(lead.getId().path()) || taken.contains(partner.getId().path())
             || !Kits.mergeable(lead) || !Kits.mergeable(partner)) {
           continue;
         }
         MutatedSkill mutated = registry.getMutatedSkill(new SkillPair(lead.getId(), partner.getId()));
-        if (mutated != null && mutated.getMutationAdaptations().stream().anyMatch((MutationAdaptation own) -> own.getSignature() != null)) {
+        if (mutated != null && !mutated.getMutationAdaptations().isEmpty()) {
           return mutated.getPair();
         }
       }

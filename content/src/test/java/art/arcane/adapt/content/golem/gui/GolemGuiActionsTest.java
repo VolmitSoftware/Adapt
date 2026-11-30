@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.golem.gui;
 
+import java.util.EnumSet;
+import art.arcane.adapt.content.golem.GolemFit;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.ChannelMask;
@@ -149,9 +151,9 @@ class GolemGuiActionsTest {
     assertThat(GolemGuiActions.runeNote(layout, runes, 2, GolemBody.IRON))
         .isEqualTo(runeNote(false, Text.key("adapt.golemancy.gui.rune_slot_locked").withMarkup("level", String.valueOf(5))));
     assertThat(GolemGuiActions.runeNote(layout, List.of(rune(GolemRuneType.EMBER, 1)), 0, GolemBody.FROST)).isEqualTo(runeNote(false,
-        Text.key("adapt.golemancy.gui.rune_blocked").with("aspect", Text.key("adapt.golemancy.aspect.ember")).with("body", Text.key("adapt.golemancy.body.frost"))));
+        GolemFit.runeRefusal("adapt.golemancy.gui.rune_blocked", GolemRuneType.EMBER, GolemBody.FROST)));
     assertThat(GolemGuiActions.runeNote(layout, List.of(rune(GolemRuneType.ORDER, 1), rune(GolemRuneType.ORDER, 1)), 1, GolemBody.IRON))
-        .isEqualTo(runeNote(false, Text.key("adapt.golemancy.gui.rune_duplicate").with("aspect", Text.key("adapt.golemancy.aspect.order"))));
+        .isEqualTo(runeNote(true, Text.key("adapt.golemancy.gui.rune_active")));
     assertThat(GolemGuiActions.runeNote(layout, List.of(rune(GolemRuneType.BULWARK, 3)), 0, GolemBody.IRON))
         .isEqualTo(runeNote(false, Text.key("adapt.golemancy.gui.rune_unpowered")));
     assertThat(GolemGuiActions.runeNote(GolemRuneLayout.NONE, List.of(rune(GolemRuneType.ORDER, 1)), 0, GolemBody.IRON))
@@ -164,10 +166,9 @@ class GolemGuiActionsTest {
     Text body = Text.key("adapt.golemancy.body.bone");
     assertThat(GolemGuiActions.refusalNotice(GolemRuneLayout.Refusal.NO_SLOT, GolemRuneType.MIGHT, GolemBody.BONE))
         .isEqualTo(Text.key("adapt.golemancy.message.rune_no_slot"));
-    assertThat(GolemGuiActions.refusalNotice(GolemRuneLayout.Refusal.DUPLICATE, GolemRuneType.MIGHT, GolemBody.BONE))
-        .isEqualTo(Text.key("adapt.golemancy.message.rune_duplicate").with("aspect", aspect));
     assertThat(GolemGuiActions.refusalNotice(GolemRuneLayout.Refusal.BLOCKED, GolemRuneType.MIGHT, GolemBody.BONE))
-        .isEqualTo(Text.key("adapt.golemancy.message.rune_blocked").with("aspect", aspect).with("body", body));
+        .isEqualTo(Text.key("adapt.golemancy.message.rune_blocked").with("aspect", aspect).with("body", body)
+            .with("fits", GolemFit.line(EnumSet.of(GolemBody.FROST, GolemBody.COPPER, GolemBody.IRON))));
   }
 
   @Test
@@ -331,7 +332,7 @@ class GolemGuiActionsTest {
     assertThat(GolemGuiActions.designationNotice(GolemRegistry.Designation.LOCKED, 2))
         .isEqualTo(Text.key("adapt.golemancy.masterwork.locked"));
     assertThat(GolemGuiActions.coreRefusalNotice(GolemMastery.CoreRefusal.NOT_ALLOWED, GolemCoreType.GUARDIAN, GolemBody.IRON))
-        .isEqualTo(Text.key("adapt.golemancy.binding.core_not_allowed").with("body", Text.key("adapt.golemancy.body.iron")).with("core", Text.key("adapt.golemancy.role.guardian")));
+        .isEqualTo(GolemFit.coreRefusal(GolemBody.IRON, GolemCoreType.GUARDIAN));
     assertThat(GolemGuiActions.coreRefusalNotice(GolemMastery.CoreRefusal.LOCKED, GolemCoreType.GUARDIAN, GolemBody.IRON))
         .isEqualTo(Text.key("adapt.golemancy.binding.core_locked").with("core", Text.key("adapt.golemancy.role.guardian")));
     assertThat(GolemGuiActions.coreRefusalNotice(GolemMastery.CoreRefusal.NO_SLOT, GolemCoreType.GUARDIAN, GolemBody.IRON))

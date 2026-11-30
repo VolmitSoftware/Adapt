@@ -114,11 +114,11 @@ final class EngineCatalog implements ContentCatalog {
   public Optional<Adaptation<?>> mutated(MutationSlot slot) {
     SkillRegistry registry = addons.registry();
     MutatedSkill skill = registry == null ? null : registry.getMutatedSkill(slot.pair());
-    MutationAdaptation held = skill == null ? null : skill.getMutationAdaptation(slot.recipe());
+    MutationAdaptation held = skill == null ? null : skill.getMutationAdaptation(slot.ability());
     if (held == null) {
       return Optional.empty();
     }
-    return Optional.of(held.getSignature() == null ? held : held.getSignature());
+    return Optional.of(held.getSignature());
   }
 
   @Override

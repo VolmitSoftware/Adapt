@@ -344,8 +344,9 @@ class AdaptLanguageTest extends AdaptTestBase {
   }
 
   /** Config field labels may stay English. */
+  /** Config field text and mutation ability texts are translated after their English lands. */
   private static boolean translatedLater(String id) {
-    return id.startsWith("adapt.config.fields.");
+    return id.startsWith("adapt.config.fields.") || id.startsWith("adapt.mutated.signature.");
   }
 
   @Test

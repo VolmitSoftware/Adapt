@@ -88,7 +88,7 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
     return deadlineMs > 0L && nowMs <= deadlineMs;
   }
 
-  static Vec3 shoveVector(Vec3 defenderPosition, Vec3 attackerPosition, double force) {
+  public static Vec3 shoveVector(Vec3 defenderPosition, Vec3 attackerPosition, double force) {
     Vec3 away = attackerPosition.subtract(defenderPosition).withY(0);
     if (away.lengthSquared() < 1.0E-6D) {
       away = new Vec3(0, 0, 1);
@@ -176,11 +176,11 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
         .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.6F, 1.3F);
   }
 
-  private double getDeadZoneRange(int level) {
+  public double getDeadZoneRange(int level) {
     return getConfig().deadZoneRangeBase + (getLevelPercent(level) * getConfig().deadZoneRangeFactor);
   }
 
-  private double getShoveForce(int level) {
+  public double getShoveForce(int level) {
     return getConfig().shoveForceBase + (getLevelPercent(level) * getConfig().shoveForceFactor);
   }
 

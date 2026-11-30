@@ -28,10 +28,8 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.mutation.BarterGesture;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.api.xp.MobOrigin;
@@ -50,12 +48,7 @@ import art.arcane.adapt.content.adaptation.stealth.StealthSnatch;
 import art.arcane.adapt.content.adaptation.stealth.StealthSpeed;
 import art.arcane.adapt.content.adaptation.stealth.StealthTrapSense;
 import art.arcane.adapt.content.adaptation.stealth.StealthUmbralRecovery;
-import art.arcane.adapt.content.adaptation.stealth.blocks.StealthBoon;
-import art.arcane.adapt.content.adaptation.stealth.blocks.StealthFightStrike;
 import art.arcane.adapt.content.adaptation.stealth.blocks.StealthFuel;
-import art.arcane.adapt.content.adaptation.stealth.blocks.StealthState;
-import art.arcane.adapt.content.adaptation.stealth.blocks.StealthTrigger;
-import art.arcane.adapt.content.adaptation.stealth.blocks.StealthWorkStrike;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.DeathMark;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
@@ -121,11 +114,7 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
     registerAdaptation(StealthUmbralRecovery.ID, StealthUmbralRecovery::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.stealth"), Text.key("adapt.mutated.adjective.stealth"))
-        .trigger(TriggerKind.FIGHT, StealthTrigger::new)
-        .strikes(StealthFightStrike::new, StealthWorkStrike::new)
-        .boon(StealthBoon::new)
         .fuel(StealthFuel::new)
-        .state(StealthState::new)
         .upgrade(UmbralForm.ID, UmbralForm::new, List.of(StealthShadowmeld.ID, StealthGhostArmor.ID, StealthSpeed.ID), Set.of())
         .upgrade(DeathMark.ID, DeathMark::new, List.of(StealthAssassinate.ID, StealthCutpurse.ID), Set.of())
         .upgrade(PhantomDecoy.ID, PhantomDecoy::new,
@@ -134,7 +123,6 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
             Id.minecraft("entity.illusioner.ambient"), Id.minecraft("block.moss_carpet.step")))
         .tint(Rgb.of(0xb0aabc))
         // Phantom Decoy and Decoy Swap (both gestures), Shadowmeld's and Shadow Decoy's double-tap preferences.
-        .reserve(BarterGesture.SNEAK_SWAP, BarterGesture.DOUBLE_SNEAK)
         .build());
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("leather_leggings"))
@@ -238,7 +226,7 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
 
   private void rewardOpener(PlayerRef p, MobRef victim) {
     LivingRef target = victim.target();
-    if (victim.isDead() || victim.isInvulnerable() || !MobOrigin.paysKillReward(p, victim)
+    if (victim.isDead() || victim.isInvulnerable() || !MobOrigin.paysKillReward(this, p, victim)
         || target != null && target.uuid().equals(p.uuid())
         || CombatXp.claim(OPENER_LEDGER, p, victim.uuid(), 1D, 1D) <= 0D) {
       return;
@@ -276,7 +264,7 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
     if (p.isSneaking()) {
       shouldReturnForPlayer(p, () -> {
         addStat(p, "stealth.kills.sneaking", 1);
-        if (MobOrigin.paysKillReward(p, victim)) {
+        if (MobOrigin.paysKillReward(this, p, victim)) {
           kill.award(p, victim.location(), getConfig().sneakKillXP);
         }
         fx(victim.location().add(0, 0.5D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p)

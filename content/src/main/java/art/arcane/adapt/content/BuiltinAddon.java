@@ -38,6 +38,7 @@ import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -72,11 +73,21 @@ public final class BuiltinAddon implements AdaptAddon {
       new Entry(Id.adapt("kinetics"), SkillKinetics.class, SkillKinetics::new),
       new Entry(Id.adapt("golemancy"), SkillGolemancy.class, SkillGolemancy::new));
 
-  private static final List<MessageBundle> MESSAGES = List.of(MessageBundle.resources(BuiltinAddon.class, "adapt/lang"));
+  private static final List<MessageBundle> MESSAGES = messageBundles();
 
   /** The built-in skills in registration order. */
   public static List<Entry> skills() {
     return SKILLS;
+  }
+
+  /** {@code adapt/lang}, then each lead skill's ability messages in {@code adapt/lang/pairs/<skill>}. */
+  private static List<MessageBundle> messageBundles() {
+    List<MessageBundle> bundles = new ArrayList<>(SKILLS.size() + 1);
+    bundles.add(MessageBundle.resources(BuiltinAddon.class, "adapt/lang"));
+    for (Entry skill : SKILLS) {
+      bundles.add(MessageBundle.resources(BuiltinAddon.class, "adapt/lang/pairs/" + skill.id().path()));
+    }
+    return List.copyOf(bundles);
   }
 
   /** The built-in messages; config field text comes from the {@code ConfigDoc} annotations. */

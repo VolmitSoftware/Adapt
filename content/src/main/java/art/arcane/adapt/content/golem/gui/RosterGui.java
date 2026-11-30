@@ -54,6 +54,7 @@ public final class RosterGui {
   private static final int CHANNELS_PER_ROW = 8;
   private static final int CHANNEL_ROWS = 3;
   private static final int BONE_LATTICE_CELL = 1;
+  private static final int GUIDE_CELL = -1;
 
   private RosterGui() {
   }
@@ -80,7 +81,7 @@ public final class RosterGui {
       boolean channelFilter = filtersChannels(player);
       boolean recalls = GolemPacking.recalls(player);
       boolean lattice = ServantFrame.servantMenuUnlocked(player);
-      GolemLayout.PagePlan plan = GolemLayout.plan(entries.size(), channelFilter || lattice);
+      GolemLayout.PagePlan plan = GolemLayout.plan(entries.size(), true);
       int current = GolemLayout.clampPage(page, plan.pageCount());
       int start = current * plan.itemsPerPage();
       int end = Math.min(entries.size(), start + plan.itemsPerPage());
@@ -117,6 +118,7 @@ public final class RosterGui {
       if (lattice) {
         window.setElement(BONE_LATTICE_CELL, plan.rows() - 1, boneLatticeElement(player, current));
       }
+      window.setElement(GUIDE_CELL, plan.rows() - 1, GolemGuiActions.guideElement("roster-guide", player, "crook-use", window::close));
       window.setTitle(Text.key("adapt.golemancy.roster.title").resolve());
       LiveRefresh<RosterView> live = new LiveRefresh<>(new LiveRefresh.Hooks<>(
           playerScheduler(player), playerScheduler(player),

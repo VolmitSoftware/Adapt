@@ -197,16 +197,27 @@ public final class XpProvenance {
     return stamp != null && withinTtl(stamp.bonemealedAt(), config.getBonemealTtlMillis());
   }
 
-  public static double placeXpMultiplier(BlockRef block) {
-    return isReplaceDenied(block) ? 0.0 : 1.0;
+  public static double placeXpMultiplier(XpTuning tuning, BlockRef block) {
+    return tuning.protects(XpProtection.PLACED_BLOCKS) && isReplaceDenied(block) ? 0.0 : 1.0;
   }
 
-  public static double breakXpMultiplier(BlockRef block) {
-    return isPlayerPlaced(block) || isReplaceDenied(block) ? 0.0 : 1.0;
+  public static double breakXpMultiplier(XpTuning tuning, BlockRef block) {
+    return tuning.protects(XpProtection.PLACED_BLOCKS) && (isPlayerPlaced(block) || isReplaceDenied(block)) ? 0.0 : 1.0;
   }
 
-  public static double harvestXpMultiplier(BlockRef block) {
-    return isBonemealed(block) ? AdaptConfig.get().getXpIntegrity().getBonemealHarvestMultiplier() : 1.0;
+  /**
+   * For XP paid at this block spot: 1, 1, then 1/2, 1/3 and so on each time the spot pays again, so a stone generator
+   * or a block mined over and over at one spot pays less. The count is kept when the skill's repeatBlocks rule is off,
+   * but the spot pays 1.
+   */
+  public static double repeatBreakMultiplier(XpTuning tuning, BlockRef block) {
+    double repeat = data().reportEarnings(block);
+    return tuning.protects(XpProtection.REPEAT_BLOCKS) ? repeat : 1.0;
+  }
+
+  public static double harvestXpMultiplier(XpTuning tuning, BlockRef block) {
+    return tuning.protects(XpProtection.PLACED_BLOCKS) && isBonemealed(block)
+        ? AdaptConfig.get().getXpIntegrity().getBonemealHarvestMultiplier() : 1.0;
   }
 
   private static WorldDataPort data() {

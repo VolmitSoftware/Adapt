@@ -1886,7 +1886,7 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     return clamp((int) Math.round(start + ((end - start) * progress)), 1, 1_200);
   }
 
-  private double getLockRange() {
+  public double getLockRange() {
     return clamp(getConfig().lockRange, 4D, 64D);
   }
 

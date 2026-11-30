@@ -44,6 +44,8 @@ public final class HunterSnares {
   public static final Id TRIPWIRE_HOOK = Id.minecraft("tripwire_hook");
   private static final DataKey<Byte> SNARE_ITEM_KEY = DataKey.adapt("hunter-snare-item", DataCodecs.BYTE);
   private final Adaptation<?> owner;
+  /** Told the owner and the mob each time any hunter snare roots or catches something. */
+  public static final List<BiConsumer<PlayerRef, LivingRef>> CATCH_LISTENERS = new CopyOnWriteArrayList<>();
   private final BiConsumer<PlayerRef, LivingRef> onSnared;
   private final List<Snare> snares = new CopyOnWriteArrayList<>();
   private final Capture capture;
@@ -54,7 +56,7 @@ public final class HunterSnares {
 
   public HunterSnares(Adaptation<?> owner, BiConsumer<PlayerRef, LivingRef> onSnared, Capture capture) {
     this.owner = owner;
-    this.onSnared = onSnared;
+    this.onSnared = onSnared.andThen((PlayerRef trapper, LivingRef caught) -> CATCH_LISTENERS.forEach((BiConsumer<PlayerRef, LivingRef> listener) -> listener.accept(trapper, caught)));
     this.capture = capture;
   }
 

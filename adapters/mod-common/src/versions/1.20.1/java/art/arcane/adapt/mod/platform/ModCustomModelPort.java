@@ -28,6 +28,12 @@ public final class ModCustomModelPort implements CustomModelPort {
     }
 
     @Override
+    public int customModelData(ItemRef item) {
+        ItemStack stack = ModRefs.item(item);
+        return stack.hasTag() && stack.getTag().contains(CUSTOM_MODEL_DATA) ? stack.getTag().getInt(CUSTOM_MODEL_DATA) : 0;
+    }
+
+    @Override
     public void setHeadTexture(ItemRef item, String texture, URL skin) {
         ItemStack stack = ModRefs.item(item);
         if (!stack.is(Items.PLAYER_HEAD)) {

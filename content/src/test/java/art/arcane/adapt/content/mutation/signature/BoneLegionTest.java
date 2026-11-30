@@ -9,7 +9,7 @@ import art.arcane.adapt.content.golem.GolemWorkStatus;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.ServantFrame;
 import art.arcane.adapt.content.golem.item.GolemItems;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.content.skill.SkillTragOul;
@@ -91,8 +91,8 @@ class BoneLegionTest {
 
   @Test
   void aServantHandedACoreIsBoundAsABoneGolemAndTheCoreIsSpent() {
-    kit.mutate("tragoul", "golemancy");
-    kit.learn("tragoul", "golemancy", Recipe.CONVERGENCE, 1);
+    kit.mutate("golemancy", "tragoul");
+    kit.learn("golemancy", "tragoul", AbilitySlot.FIRST, 1);
     PairMob servant = servant(player.uuid());
     player.holding(GolemItems.core(GolemCoreType.HARVESTER));
 
@@ -106,8 +106,8 @@ class BoneLegionTest {
 
   @Test
   void aRefusedBindKeepsTheServantAndTheCore() {
-    kit.mutate("tragoul", "golemancy");
-    kit.learn("tragoul", "golemancy", Recipe.CONVERGENCE, 1);
+    kit.mutate("golemancy", "tragoul");
+    kit.learn("golemancy", "tragoul", AbilitySlot.FIRST, 1);
     PairMob servant = servant(player.uuid());
     player.holding(GolemItems.core(GolemCoreType.GUARDIAN));
     when(registry.bind(any(PlayerRef.class), any(MobRef.class), eq(GolemBody.BONE), any(GolemCoreType.class)))
@@ -124,7 +124,7 @@ class BoneLegionTest {
   @Test
   void golemancyAsLeadEnlistsToo() {
     kit.mutate("golemancy", "tragoul");
-    kit.learn("golemancy", "tragoul", Recipe.CONVERGENCE, 1);
+    kit.learn("golemancy", "tragoul", AbilitySlot.FIRST, 1);
     PairMob servant = servant(player.uuid());
     player.holding(GolemItems.core(GolemCoreType.LUMBER));
 
@@ -135,8 +135,8 @@ class BoneLegionTest {
 
   @Test
   void someoneElsesServantOrAPlainSkeletonNeverTakesACore() {
-    kit.mutate("tragoul", "golemancy");
-    kit.learn("tragoul", "golemancy", Recipe.CONVERGENCE, 3);
+    kit.mutate("golemancy", "tragoul");
+    kit.learn("golemancy", "tragoul", AbilitySlot.FIRST, 3);
     PairMob theirs = servant(UUID.randomUUID());
     PairMob wild = platform.world().add(new PairMob(Id.minecraft("skeleton"), new Loc(platform.world(), 3.5D, 61D, 0.5D)));
     player.holding(GolemItems.core(GolemCoreType.HARVESTER));
@@ -150,8 +150,8 @@ class BoneLegionTest {
 
   @Test
   void theLevelCapsTheLegionAndEachLegionnaireStillCountsAsAServant() {
-    kit.mutate("tragoul", "golemancy");
-    kit.learn("tragoul", "golemancy", Recipe.CONVERGENCE, 1);
+    kit.mutate("golemancy", "tragoul");
+    kit.learn("golemancy", "tragoul", AbilitySlot.FIRST, 1);
     PairMob first = servant(player.uuid());
     PairMob second = servant(player.uuid());
     player.holding(GolemItems.core(GolemCoreType.HARVESTER));
@@ -165,8 +165,8 @@ class BoneLegionTest {
 
   @Test
   void sneakingWithACoreLeavesTheServantToAnimusBinding() {
-    kit.mutate("tragoul", "golemancy");
-    kit.learn("tragoul", "golemancy", Recipe.CONVERGENCE, 1);
+    kit.mutate("golemancy", "tragoul");
+    kit.learn("golemancy", "tragoul", AbilitySlot.FIRST, 1);
     PairMob servant = servant(player.uuid());
     player.holding(GolemItems.core(GolemCoreType.HARVESTER));
     player.setSneaking(true);
@@ -178,14 +178,14 @@ class BoneLegionTest {
 
   @Test
   void theOtherOrdersCopyLeavesALegionnaireItDidNotEnlist() {
-    kit.mutate("tragoul", "golemancy");
-    kit.learn("tragoul", "golemancy", Recipe.CONVERGENCE, 1);
+    kit.mutate("golemancy", "tragoul");
+    kit.learn("golemancy", "tragoul", AbilitySlot.FIRST, 1);
     PairMob servant = servant(player.uuid());
     player.holding(GolemItems.core(GolemCoreType.HARVESTER));
     enlist(servant);
     bound.add(registry.bind(player, servant, GolemBody.BONE, GolemCoreType.HARVESTER));
 
-    BoneLegion sibling = (BoneLegion) kit.adaptation("golemancy", "tragoul", Recipe.CONVERGENCE).getSignature();
+    BoneLegion sibling = (BoneLegion) kit.adaptation("golemancy", "tragoul", AbilitySlot.FIRST).getSignature();
     sibling.getConfig().surveyMillis = 0L;
     sibling.onTick();
     platform.scheduler().advance(2);
@@ -196,8 +196,8 @@ class BoneLegionTest {
 
   @Test
   void aLegionnaireOnlyAgesWhileIdleAndCrumblesWhenItsTimeIsUp() {
-    kit.mutate("tragoul", "golemancy");
-    kit.learn("tragoul", "golemancy", Recipe.CONVERGENCE, 1);
+    kit.mutate("golemancy", "tragoul");
+    kit.learn("golemancy", "tragoul", AbilitySlot.FIRST, 1);
     PairMob body = platform.world().add(new PairMob(Id.minecraft("skeleton"), new Loc(platform.world(), 3.5D, 61D, 0.5D)));
     body.data().set(REMAINING, 0L);
     GolemHandle working = handle(body, GolemWorkStatus.WORKING);
@@ -213,7 +213,7 @@ class BoneLegionTest {
 
   @Test
   void aLegionnaireLoadedForAnOwnerWithoutTheSignatureIsReleased() {
-    kit.mutate("tragoul", "golemancy");
+    kit.mutate("golemancy", "tragoul");
     PairMob body = platform.world().add(new PairMob(Id.minecraft("skeleton"), new Loc(platform.world(), 3.5D, 61D, 0.5D)));
     body.data().set(REMAINING, 60000L);
     GolemHandle working = handle(body, GolemWorkStatus.WORKING);
@@ -226,7 +226,7 @@ class BoneLegionTest {
 
   @Test
   void nothingIsEnlistedWithoutTheLearnedAdaptation() {
-    kit.mutate("tragoul", "golemancy");
+    kit.mutate("golemancy", "tragoul");
     PairMob servant = servant(player.uuid());
     player.holding(GolemItems.core(GolemCoreType.HARVESTER));
 
@@ -241,7 +241,7 @@ class BoneLegionTest {
   }
 
   private void age() {
-    BoneLegion legion = (BoneLegion) kit.adaptation("tragoul", "golemancy", Recipe.CONVERGENCE).getSignature();
+    BoneLegion legion = (BoneLegion) kit.adaptation("golemancy", "tragoul", AbilitySlot.FIRST).getSignature();
     legion.getConfig().surveyMillis = 0L;
     legion.onTick();
     platform.scheduler().advance(2);

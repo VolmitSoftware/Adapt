@@ -33,6 +33,11 @@ public final class RecordedLooks implements CustomModelPort {
     return numbers.getOrDefault(item, 0);
   }
 
+  @Override
+  public int customModelData(ItemRef item) {
+    return number(item);
+  }
+
   /** The registered look of this stack, or null when it carries no look number. */
   public ItemLook look(ItemRef item) {
     int number = number(item);

@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -35,7 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 
 /**
- * Enchanting and Crafting, either leading, replacing Convergence: a Runed Book in the main hand presses the Masterwork
+ * Enchanting leading Crafting, first ability: a Runed Book in the main hand presses the Masterwork
  * bonus of the gear in the off hand into itself, and a full book sets its bonus on gear that has none. Book and gear
  * change in the same tick, so a bonus is never in two places.
  */
@@ -135,7 +137,7 @@ public final class RunedReforge extends Signature<RunedReforge.Config> {
   }
 
   double kept(int level) {
-    return Math.min(1D, Math.max(0D, SignatureKit.scaled(level, getMaxLevel(), getConfig().keptAtFirstLevel,
+    return Math.min(1D, Math.max(0D, PairAbility.scaled(level, getMaxLevel(), getConfig().keptAtFirstLevel,
         getConfig().keptAtTopLevel)));
   }
 

@@ -19,7 +19,7 @@ public final class CombatXp {
     if (event.isCancelled() || !(event.entity() instanceof LivingRef victim)
         || !Tasks.isOwnedByCurrentRegion(victim) || victim.isDead() || victim.isInvulnerable()
         || victim.uuid().equals(player.uuid())
-        || !MobOrigin.paysKillReward(player, victim)) {
+        || !MobOrigin.paysKillReward(XpTuning.of(skill), player, victim)) {
       return 0D;
     }
     return ledger.claim(skill, victim.uuid(), effectiveDamage(event.finalDamage(), victim.health()),

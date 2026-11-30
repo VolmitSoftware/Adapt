@@ -4,7 +4,7 @@ import art.arcane.adapt.content.adaptation.axe.AxePreferences;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Timberfall;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillAxes;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -56,7 +56,7 @@ class TimberFrameTest {
 
   @Test
   void eitherSkillMayLead() {
-    bench.signature("architect", "axes", 1);
+    bench.signature("axes", "architect", 1);
     bench.upgrade("axes", Timberfall.class, 1);
 
     fell();
@@ -90,7 +90,7 @@ class TimberFrameTest {
 
     fell();
     int strippedAtLevelOne = bench.count(STRIPPED);
-    bench.kit.learn("axes", "architect", Recipe.CONVERGENCE, 2);
+    bench.kit.learn("axes", "architect", AbilitySlot.FIRST, 2);
     fell();
 
     assertThat(strippedAtLevelOne).isEqualTo(5);

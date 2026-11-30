@@ -3,6 +3,7 @@ package art.arcane.adapt.content.golem.gui;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
+import art.arcane.adapt.platform.menu.InventoryShift;
 import art.arcane.adapt.platform.menu.MenuHost;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuPaging;
@@ -34,6 +35,7 @@ public final class GolemWindow {
   private String title = "";
   private int viewportHeight = GolemLayout.MAX_ROWS;
   private boolean freePlayerInventory;
+  private InventoryShift inventoryShift;
   private MenuLayout layout;
   private MenuPaging paging;
   private List<String> breadcrumb = List.of();
@@ -87,6 +89,12 @@ public final class GolemWindow {
   /** Lets the viewer move items in their own inventory while the window is open (see {@link ChestMenu#freePlayerInventory()}). */
   public GolemWindow setFreePlayerInventory(boolean free) {
     this.freePlayerInventory = free;
+    return this;
+  }
+
+  /** Handles shift-clicks in the viewer's own inventory (see {@link ChestMenu#inventoryShift()}); null refuses them. */
+  public GolemWindow onInventoryShift(InventoryShift handler) {
+    this.inventoryShift = handler;
     return this;
   }
 
@@ -187,7 +195,7 @@ public final class GolemWindow {
         }
       }
     }
-    builder.freePlayerInventory(freePlayerInventory);
+    builder.freePlayerInventory(freePlayerInventory).onInventoryShift(inventoryShift);
     builder.layout(layout).paging(paging).breadcrumb(breadcrumb).skin(skin());
     builder.onClose((MenuSession closed) -> closed(closed));
     return builder.build();

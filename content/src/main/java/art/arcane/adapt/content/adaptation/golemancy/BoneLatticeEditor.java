@@ -41,10 +41,7 @@ final class BoneLatticeEditor {
     cursor.setAmount(cursor.amount() - 1);
     player.inventory().setCursor(cursor.amount() > 0 ? cursor : AdaptApi.platform().host().items().empty());
     player.saveData();
-    if (!roster.addLattice(rune)) {
-      GolemGuiItems.toPlayer(player, GolemItems.rune(rune), player.location());
-      return new Outcome(Result.DUPLICATE, rune);
-    }
+    roster.addLattice(rune);
     owner.saveNow();
     return new Outcome(Result.SLOTTED, rune);
   }
@@ -62,7 +59,6 @@ final class BoneLatticeEditor {
   private static Result refused(BoneFrameRules.Refusal refusal) {
     return switch (refusal) {
       case ASPECT -> Result.ASPECT;
-      case DUPLICATE -> Result.DUPLICATE;
       case NO_SLOT -> Result.NO_SLOT;
     };
   }
@@ -72,7 +68,6 @@ final class BoneLatticeEditor {
     TAKEN,
     NO_RUNE,
     ASPECT,
-    DUPLICATE,
     NO_SLOT,
     STALE
   }

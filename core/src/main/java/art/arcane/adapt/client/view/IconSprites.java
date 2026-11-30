@@ -28,8 +28,7 @@ import java.util.regex.Pattern;
  *   {@code preference/<owner file>/group-<group id>.png} for a toggle group heading</li>
  *   <li>{@code emblem/<lead file>.png} under {@code trim/<partner file>.png} for a mutated skill, each in its own skill's
  *   namespace, see {@link MutationIcons}</li>
- *   <li>{@code glyph/<recipe>.png} with {@code glyph/<recipe>-lead.png} and {@code glyph/<recipe>-partner.png} tinted
- *   with the parents' colours for a mutated adaptation, and {@code signature/<name>.png} for a signature</li>
+ *   <li>{@code signature/<name>.png} for a mutation ability, when the art exists</li>
  *   <li>{@code tool/<tool id>.png} for a mutation tool and {@code mark/<name>.png} for the book's resource and button
  *   marks</li>
  * </ul>

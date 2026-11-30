@@ -14,7 +14,7 @@ public final class PickaxeHardening {
   private static final Id RESISTANCE = Id.minecraft("resistance");
 
   private final Adaptation<?> owner;
-  private final Map<UUID, StackState> stacks;
+  public final Map<UUID, StackState> stacks;
 
   public PickaxeHardening(Adaptation<?> owner, Map<UUID, StackState> stacks) {
     this.owner = owner;

@@ -155,11 +155,11 @@ public class BloodFrenzy extends SkillUpgrade<BloodFrenzy.Config> {
         .build();
   }
 
-  double getScale(int level, double healthFraction) {
+  public double getScale(int level, double healthFraction) {
     return 1D + HunterStruck.lowHealthBonus(getLowHealthBoost(level), healthFraction);
   }
 
-  double getLowHealthBoost(int level) {
+  public double getLowHealthBoost(int level) {
     return getConfig().lowHealthBoostBase + (level * getConfig().lowHealthBoostPerLevel);
   }
 

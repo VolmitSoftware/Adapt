@@ -67,7 +67,7 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
   private static final Id UNLUCK_EFFECT = Id.minecraft("unluck");
   private static final Rgb LUCK_GOLD = new Rgb(255, 215, 0);
   private final Cooldowns fxCooldown = cooldowns();
-  private final Map<UUID, Long> luckUntil = playerState();
+  public final Map<UUID, Long> luckUntil = playerState();
   private final Map<UUID, Long> unluckUntil = playerState();
 
   public HunterLuck() {

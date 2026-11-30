@@ -40,10 +40,10 @@ class MobOriginTest {
     assertThat(new AdaptConfig().isRewardSpawnedMobKills()).isFalse();
     AdaptConfig previous = install(TomlCodec.fromToml("rewardSpawnedMobKills = false\n", AdaptConfig.class));
     try {
-      assertThat(MobOrigin.isFarmed(spawned(CreatureSpawnEvent.Reason.SPAWNER))).isTrue();
-      assertThat(MobOrigin.isFarmed(spawned(CreatureSpawnEvent.Reason.SPAWNER_EGG))).isTrue();
-      assertThat(MobOrigin.isFarmed(spawned(CreatureSpawnEvent.Reason.TRIAL_SPAWNER))).isTrue();
-      assertThat(MobOrigin.isFarmed(spawned(CreatureSpawnEvent.Reason.NATURAL))).isFalse();
+      assertThat(MobOrigin.isFarmed(XpTuning.GLOBAL, spawned(CreatureSpawnEvent.Reason.SPAWNER))).isTrue();
+      assertThat(MobOrigin.isFarmed(XpTuning.GLOBAL, spawned(CreatureSpawnEvent.Reason.SPAWNER_EGG))).isTrue();
+      assertThat(MobOrigin.isFarmed(XpTuning.GLOBAL, spawned(CreatureSpawnEvent.Reason.TRIAL_SPAWNER))).isTrue();
+      assertThat(MobOrigin.isFarmed(XpTuning.GLOBAL, spawned(CreatureSpawnEvent.Reason.NATURAL))).isFalse();
     } finally {
       install(previous);
     }
@@ -53,9 +53,9 @@ class MobOriginTest {
   void rewardingSpawnedMobKillsTreatsThemAsNatural() throws Exception {
     AdaptConfig previous = install(TomlCodec.fromToml("rewardSpawnedMobKills = true\n", AdaptConfig.class));
     try {
-      assertThat(MobOrigin.isFarmed(spawned(CreatureSpawnEvent.Reason.SPAWNER))).isFalse();
-      assertThat(MobOrigin.isFarmed(spawned(CreatureSpawnEvent.Reason.SPAWNER_EGG))).isFalse();
-      assertThat(MobOrigin.isFarmed(spawned(CreatureSpawnEvent.Reason.NATURAL))).isFalse();
+      assertThat(MobOrigin.isFarmed(XpTuning.GLOBAL, spawned(CreatureSpawnEvent.Reason.SPAWNER))).isFalse();
+      assertThat(MobOrigin.isFarmed(XpTuning.GLOBAL, spawned(CreatureSpawnEvent.Reason.SPAWNER_EGG))).isFalse();
+      assertThat(MobOrigin.isFarmed(XpTuning.GLOBAL, spawned(CreatureSpawnEvent.Reason.NATURAL))).isFalse();
     } finally {
       install(previous);
     }

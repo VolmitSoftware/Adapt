@@ -63,7 +63,7 @@ public final class CraftingIngredients {
     return List.of();
   }
 
-  static BatchPlan plan(List<RecipeChoice> choices, ItemRef[] storage, int maxCrafts, int reserve) {
+  public static BatchPlan plan(List<RecipeChoice> choices, ItemRef[] storage, int maxCrafts, int reserve) {
     if (choices.isEmpty() || maxCrafts <= 0) {
       return new BatchPlan(0, new int[storage.length]);
     }
@@ -152,7 +152,7 @@ public final class CraftingIngredients {
   }
 
   /** The containers a table hands back for {@code used} ingredients of {@code type}, or null when it keeps none. */
-  static @Nullable ItemRef remainder(Id type, int used) {
+  public static @Nullable ItemRef remainder(Id type, int used) {
     Id container = REMAINDERS.get(type);
     return container == null || used <= 0 ? null : AdaptApi.platform().host().items().create(container, used);
   }
@@ -225,6 +225,6 @@ public final class CraftingIngredients {
     }
   }
 
-  record BatchPlan(int crafts, int[] costs) {
+  public record BatchPlan(int crafts, int[] costs) {
   }
 }

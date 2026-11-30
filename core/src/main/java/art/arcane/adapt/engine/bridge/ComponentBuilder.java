@@ -7,9 +7,7 @@ import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.internal.AdaptationRuntime;
 import art.arcane.adapt.api.internal.ComponentHooks;
 import art.arcane.adapt.api.internal.SkillRuntime;
-import art.arcane.adapt.api.mutation.BlockKey;
-import art.arcane.adapt.api.mutation.BlockSlot;
-import art.arcane.adapt.api.mutation.MutationBlock;
+import art.arcane.adapt.api.mutation.FuelBlock;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.mutation.UpgradeDeclaration;
@@ -26,7 +24,6 @@ import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -107,19 +104,17 @@ public final class ComponentBuilder {
         host.addUpgrade(upgrade);
       }
     }
-    for (BlockSlot slot : BlockSlot.values()) {
-      MutationBlock<?> block = buildFor(host, host.getId(), kit.block(slot));
-      if (!block.getKey().equals(new BlockKey(host.getId(), slot))) {
-        block.unregister();
-        throw new IllegalStateException(built.getClass().getName() + " declares a " + slot + " block that is "
-            + block.getKey());
-      }
-      if (Id.ADAPT.equals(block.getId().namespace())) {
-        block.setLocalizationKey(Id.ADAPT + ".mutated.block." + host.getId().path() + "."
-            + slot.name().toLowerCase(Locale.ROOT));
-      }
-      AdaptationHost.of(block).placeOn(host);
-      host.addBlock(block, usable("mutation-block", host, block));
+    FuelBlock<?> fuel = buildFor(host, host.getId(), kit.fuel());
+    if (!fuel.getId().equals(FuelBlock.id(host.getId()))) {
+      fuel.unregister();
+      throw new IllegalStateException(built.getClass().getName() + " declares a Fuel that is " + fuel.getId());
+    }
+    if (Id.ADAPT.equals(fuel.getId().namespace())) {
+      fuel.setLocalizationKey(Id.ADAPT + ".mutated.fuel." + host.getId().path());
+    }
+    if (usable("mutation-fuel", host, fuel)) {
+      AdaptationHost.of(fuel).placeOn(host);
+      host.setFuel(fuel);
     }
   }
 

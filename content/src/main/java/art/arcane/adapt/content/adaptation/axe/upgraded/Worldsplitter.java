@@ -48,7 +48,7 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
         addStat(player, "axes.worldsplitter.mobs-hit", hits.size());
         xpOnMobs(player, hits, getConfig().xpPerSmashTarget);
       });
-  private final AxeThrow throwing = new AxeThrow(this, cooldowns(), new AxeThrow.Rules() {
+  public final AxeThrow throwing = new AxeThrow(this, cooldowns(), new AxeThrow.Rules() {
     @Override
     public AxeThrow.Toss toss(int level, Id axe) {
       return new AxeThrow.Toss(getCooldownMillis(level), AxeThrow.meleeBaseDamage(axe) * getDamageMultiplier(level),

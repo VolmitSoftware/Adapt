@@ -1,0 +1,384 @@
+# Abilities of the mutations discovery leads: [mutated.signature.discovery.<partner>.<first|second|third>]
+
+[mutated.signature.discovery.blocking.third]
+name = "Lesson Learned"
+description = "When Experimental Resistance saves you with a shield in hand, it takes its price from the shield instead of your experience."
+lore1 = "Shield durability per save"
+
+[mutated.signature.discovery.axes.third]
+name = "Heartwood Ward"
+description = "When Experimental Resistance saves you, it spends your Bark Hide stacks before your experience."
+lore1 = "Levels each stack covers"
+
+[mutated.signature.discovery.architect.second]
+name = "Rubble Payment"
+description = "Experimental Resistance can take building blocks from your inventory in place of levels when it saves you."
+lore1 = "Blocks per level owed"
+
+[mutated.signature.discovery.brewing.second]
+name = "Potion Pawn"
+description = "Experimental Resistance drinks a healing or regeneration potion from your inventory when it saves you, and takes fewer levels for it."
+lore1 = "Fewer levels per potion"
+
+[mutated.signature.discovery.tragoul.first]
+name = "Blood Ledger"
+description = "When Experimental Resistance saves you, it pays from your Crimson Tide blood first. From level 2 it then takes bones, before any levels."
+lore1 = "Hearts of blood per level"
+lore2 = "Bones per level"
+
+[mutated.signature.discovery.stealth.third]
+name = "Vanishing Lesson"
+description = "When Experimental Resistance saves you, you drop into a smoke cloud like a Smoke Pellet's, and nearby mobs lose you."
+lore1 = "Cloud lasts"
+
+[mutated.signature.discovery.swords.second]
+name = "Last Lesson"
+description = "When Experimental Resistance spends your levels to keep you alive, your next sword hit within a few seconds heals you for part of its damage."
+lore1 = "Damage healed"
+lore2 = "Time to strike"
+
+[mutated.signature.discovery.agility.first]
+name = "Lookout Pulse"
+description = "A Cartographer Pulse sent while you are 10 or more blocks above the ground, from a wall latch or the top of a high jump, reaches farther and can mark more than one structure."
+lore1 = "Pulse range"
+lore2 = "Structures marked"
+
+[mutated.signature.discovery.agility.second]
+name = "Perched Eye"
+description = "While you hang on a wall latch, Keen Eye outlines chests and spawners all around you, through the wall you cling to."
+lore1 = "Outline reach in blocks"
+
+[mutated.signature.discovery.agility.third]
+name = "Calculated Fall"
+description = "A fall that would drop you to Experimental Resistance's threshold rolls you out of it as a Roll Landing would, no sneak needed, paid in levels instead of food."
+lore1 = "Levels per roll"
+
+[mutated.signature.discovery.hunter.first]
+name = "Studied Prey"
+description = "Hold an Insight look on a creature for 2 seconds to mark it. A marked creature leaves a Blood Trail from full health and takes more of your Field Notes bonus."
+lore1 = "Mark lasts"
+lore2 = "Field Notes bonus"
+
+[mutated.signature.discovery.hunter.second]
+name = "Cornered in Stone"
+description = "World Armor rises for a few seconds after you take a hit, so a fight in stone tunnels gets harder to win against you."
+lore1 = "Extra armor"
+lore2 = "Lasts"
+
+[mutated.signature.discovery.hunter.third]
+name = "Lucky Dig"
+description = "While Hunter's Luck is on you after a hit, Archaeologist's rare rewards come up more often."
+lore1 = "Rare find chance"
+
+[mutated.signature.discovery.seaborne.first]
+name = "Seafloor Survey"
+description = "While you swim, Sixth Sense finds shipwrecks, ocean ruins, monuments and buried treasure farther away. From level 2, Keen Eye outlines chests through the water all around you."
+lore1 = "Sea search range"
+lore2 = "Chest outline reach"
+
+[mutated.signature.discovery.seaborne.second]
+name = "Tidal Brush"
+description = "Suspicious sand or gravel brushed while you are wet yields as if you brushed faster, and can give a nautilus shell or prismarine crystals."
+lore1 = "Brushing yield"
+lore2 = "Sea find chance"
+
+[mutated.signature.discovery.seaborne.third]
+name = "Brine Mending"
+description = "Better Mending repairs more per experience point while you are wet."
+lore1 = "Repair per point"
+
+[mutated.signature.discovery.axes.first]
+name = "Timber Survey"
+description = "Sixth Sense also points at the nearest wood you have never felled. The first log you fell of a new wood pays an experience bounty and refills Bark Hide."
+lore1 = "Bounty paid"
+lore2 = "Bark Hide stacks refilled"
+
+[mutated.signature.discovery.axes.second]
+name = "Keen Felling"
+description = "Keen Eye picks out the heart log of a tree you look at. Break that log with an axe and the whole tree comes down, without Timberfall."
+lore1 = "Most logs felled"
+
+[mutated.signature.discovery.kinetics.first]
+name = "Pulse Leap"
+description = "A Cartographer Pulse also launches you toward the structure it found, in a drifting hang like Terminal Toggle's until you land."
+lore1 = "Launch in blocks"
+
+[mutated.signature.discovery.kinetics.second]
+name = "Summit Survey"
+description = "At the top of a Moon Jump or Featherweight hop, Sixth Sense lists several structures around you for a few seconds, not only the nearest one."
+lore1 = "Structures listed"
+lore2 = "Search range"
+
+[mutated.signature.discovery.kinetics.third]
+name = "First Footfall"
+description = "Landing in a biome you have never visited costs you less fall damage, and gives you a burst of speed."
+lore1 = "Fall damage taken away"
+lore2 = "Speed burst"
+
+[mutated.signature.discovery.stealth.first]
+name = "Unseen Study"
+description = "An Insight look tells you whether a creature can see you. Study one while sneaking and it loses track of you."
+lore1 = "Study time"
+lore2 = "Wait per creature"
+seen = "Sees you"
+unseen = "Unaware of you"
+
+[mutated.signature.discovery.stealth.second]
+name = "Blindside Notes"
+description = "Your Field Notes damage bonus for a species counts for more on hits that creature never saw coming."
+lore1 = "Field Notes bonus"
+
+[mutated.signature.discovery.enchanting.second]
+name = "Brushed Tome"
+description = "Brushing suspicious sand or gravel can uncover an enchanted book alongside Archaeologist's rewards."
+lore1 = "Book chance"
+
+[mutated.signature.discovery.enchanting.third]
+name = "Rune Insight"
+description = "An Insight look on a creature or player also lists the enchantments on its gear. You know what that armor is worth before you swing."
+lore1 = "Gear read"
+lore2 = "Detail"
+armor = "Armor"
+armor_and_held = "Armor and held items"
+names_only = "Names"
+with_levels = "Names and levels"
+
+[mutated.signature.discovery.nether.first]
+name = "Ember Eye"
+description = "In the Nether, Keen Eye also outlines ancient debris, gilded blackstone and chests through the rock around you, on a slow pulse."
+lore1 = "Reach through rock"
+lore2 = "Pulse every"
+
+[mutated.signature.discovery.nether.second]
+name = "Basalt Armor"
+description = "World Armor counts basalt, blackstone and nether bricks as extra hard rock. Fortress halls and basalt deltas armor you more than deep stone."
+lore1 = "Extra weight of deepslate"
+
+[mutated.signature.discovery.nether.third]
+name = "Lava Reading"
+description = "Look at a lava lake for a second and Insight draws the shortest crossing you can make with Lava Walker, with the food it will cost."
+lore1 = "Reads up to blocks"
+crossing = "Crossing: {blocks} blocks, about {food} food"
+
+[mutated.signature.discovery.swords.first]
+name = "Studied Strike"
+description = "Study a creature with Insight and your next sword hit on it lands as an Executioner's Edge finishing blow, whatever its health."
+lore1 = "Study time"
+
+[mutated.signature.discovery.swords.third]
+name = "Ground Truth"
+description = "World Armor's bonus counts for more while you fight one foe alone. In a stone corridor, one on one, you are hard to move."
+lore1 = "World Armor"
+
+[mutated.signature.discovery.blocking.first]
+name = "Read the Strike"
+description = "While Insight is on a creature, its next attack on you is parried as a Perfect Guard if you hold a shield, raised or not. Each parry pays experience."
+lore1 = "Parry window"
+lore2 = "Wait per creature"
+
+[mutated.signature.discovery.blocking.second]
+name = "Aimed Warning"
+description = "Skeletons, pillagers and other shooters drawing on you glow through walls. Raise your shield within a moment of the glow and their first arrow is turned back as Mirror Block would."
+lore1 = "Warning reach"
+lore2 = "Time to raise the shield"
+
+[mutated.signature.discovery.crafting.first]
+name = "Novel Craft"
+description = "The first time you ever craft an item, the craft pays experience for each different material in the recipe. From level 2 it also gives a second result."
+lore1 = "Experience per material"
+lore2 = "First craft result"
+
+[mutated.signature.discovery.crafting.second]
+name = "Fine Brushwork"
+description = "A brush you crafted yourself works Archaeologist better: a finished suspicious block rolls its rewards more than once."
+lore1 = "Extra rolls"
+lore2 = "Chance per roll"
+
+[mutated.signature.discovery.crafting.third]
+name = "Appraised Salvage"
+description = "Gear you found in a structure chest can be appraised. Appraising it pays experience and breaks it down into its materials."
+lore1 = "Experience per piece"
+lore2 = "Materials back"
+
+[mutated.signature.discovery.excavation.first]
+name = "Buried Lead"
+description = "Sixth Sense also tracks buried treasure chests and suspicious sand or gravel near you, with direction and distance on the action bar."
+lore1 = "Tracking reach"
+suspicious = "Suspicious block"
+
+[mutated.signature.discovery.excavation.second]
+name = "Deep Brush"
+description = "Brushing a suspicious block to the end also rolls Treasure Hunter's loot table, so a dig site gives both kinds of finds."
+lore1 = "Treasure rolls"
+lore2 = "Chance per roll"
+
+[mutated.signature.discovery.excavation.third]
+name = "Earthen Armor"
+description = "World Armor counts packed dirt, sand, gravel and clay around you as stone while you stand in a shaft you dug yourself."
+lore1 = "Soft ground as stone"
+
+[mutated.signature.discovery.pickaxe.first]
+name = "Prospector's Eye"
+description = "Keen Eye's forward view outlines ore near you, one kind of ore for each amount of that ore you have mined."
+lore1 = "Outline reach in blocks"
+lore2 = "Mined to see a kind"
+
+[mutated.signature.discovery.pickaxe.second]
+name = "Lode Compass"
+description = "A Cartographer Pulse with ore, a raw drop or an ingot in your off hand points your compass at the nearest vein of that ore instead of a structure."
+lore1 = "Vein search reach"
+
+[mutated.signature.discovery.pickaxe.third]
+name = "Stone Bound"
+description = "While you carry Stone Skin stacks, World Armor's bonus from the rock around you goes up."
+lore1 = "World Armor per stack"
+
+[mutated.signature.discovery.taming.first]
+name = "Pack Scouts"
+description = "Your pets are your eyes: Keen Eye outlines chests and spawners near each of them. From level 2, a pet that enters a new biome or structure first earns you a Trailblazer reward."
+lore1 = "Outline reach around a pet"
+lore2 = "Pets scouting"
+
+[mutated.signature.discovery.taming.second]
+name = "Studied Taming"
+description = "Hold an Insight look on a wild animal for a moment before you feed it and Wild Empathy's instant tame is more likely to take."
+lore1 = "Study time"
+lore2 = "Tame chance"
+
+[mutated.signature.discovery.taming.third]
+name = "Pack Notes"
+description = "Kills your pets make count toward your Field Notes, so the first kill bounty and the damage bank fill while your wolves do the work."
+lore1 = "Pet kills counted"
+
+[mutated.signature.discovery.architect.first]
+name = "Pulse Chalk Line"
+description = "A Cartographer Pulse also draws a Chalk Line guide along the ground toward the structure it finds. From level 2, a block placed on the guide lays a road along it."
+lore1 = "Guide length in blocks"
+lore2 = "Road blocks per placement"
+
+[mutated.signature.discovery.architect.third]
+name = "Overlook Platform"
+description = "Finding a new biome or structure refills Magic Foundation's block budget and clears its cooldown, so you can bridge out over what you just found."
+lore1 = "Budget refilled"
+
+[mutated.signature.discovery.brewing.first]
+name = "Local Remedy"
+description = "Your first visit to a biome brews a potion suited to it into an empty bottle you carry: Fire Resistance in the Nether, Water Breathing at sea, Night Vision in deep caves, Swiftness on plains."
+lore1 = "Potion length"
+lore2 = "Longer with Master Distiller"
+potion = "Local Remedy: {effect}"
+
+[mutated.signature.discovery.brewing.third]
+name = "Specimen Jar"
+description = "The first kill of a species for Field Notes can drop a brewing ingredient taken from it: spider eyes, slime balls, blaze powder, phantom membrane or ghast tears."
+lore1 = "Ingredient chance"
+
+[mutated.signature.discovery.chronos.first]
+name = "First Sight Mark"
+description = "The first visit to a biome or structure marks the spot. For a while, a clock click returns you there."
+lore1 = "Mark lasts"
+lore2 = "Return reach in blocks"
+
+[mutated.signature.discovery.chronos.second]
+name = "Timeworn Relics"
+description = "Relic Appraiser also stores time in the Time in a Bottle you carry, more for rarer finds."
+lore1 = "Time stored per relic"
+
+[mutated.signature.discovery.chronos.third]
+name = "Stalled Spawner"
+description = "Click a clock while looking at a spawner and it stops spawning for a while."
+lore1 = "Spawner stops for"
+
+[mutated.signature.discovery.golemancy.first]
+name = "Shared Field Notes"
+description = "Your Field Notes damage bonus against each species applies to your golems' hits too. From level 2, a golem's first kill of a new species pays you its bounty."
+lore1 = "Bonus shared"
+lore2 = "Golem kill bounty"
+
+[mutated.signature.discovery.golemancy.second]
+name = "Explorer's Escort"
+description = "Your following golems share Trailblazer's reward: on a first visit to a biome or structure they are healed and sped up."
+lore1 = "Hearts healed"
+lore2 = "Speed lasts"
+
+[mutated.signature.discovery.golemancy.third]
+name = "Pointed Gaze"
+description = "Hold your Insight gaze on a hostile creature for a moment and your golems nearby go for it, as an Overseer attack signal would send them."
+lore1 = "Gaze time"
+lore2 = "Signal reach in blocks"
+
+[mutated.signature.discovery.ranged.first]
+name = "Studied Target"
+description = "Look at a creature through Insight and it stays locked for a while. Your next arrow seeks it as a Heartseeker arrow does, with no draw lock, and at level 3 even behind cover."
+lore1 = "Study time"
+lore2 = "Lock reach in blocks"
+lore3 = "Lock lasts"
+
+[mutated.signature.discovery.ranged.second]
+name = "Pulse Flare"
+description = "A Cartographer Pulse with a bow in your off hand also fires a burning flare arrow toward the structure and leaves a marker line pointing at it. It uses one arrow."
+lore1 = "Flare lasts"
+
+[mutated.signature.discovery.ranged.third]
+name = "Distant Lessons"
+description = "A bow kill from far away banks twice the Field Notes progress for that species, so a sniper learns a mob as fast as a brawler."
+lore1 = "Distance needed in blocks"
+
+[mutated.signature.discovery.tragoul.second]
+name = "Learned Bleeding"
+description = "Against species you have a Field Notes bonus on, Soul Siphon heals you more."
+lore1 = "Extra siphon healing"
+
+[mutated.signature.discovery.tragoul.third]
+name = "Pilgrim's Servant"
+description = "Each structure type you find for the first time raises a free Skeletal Servant beside you to walk in with you. It needs no bones."
+lore1 = "Servant lasts"
+
+[mutated.signature.discovery.herbalism.first]
+name = "Botanist's Atlas"
+description = "Your first visit to a biome hands you one of its native plants: a sapling, seeds or a flower. Keen Eye also outlines rare plants nearby: glow berries, cocoa, pitcher plants and spore blossoms."
+lore1 = "Rare plant reach in blocks"
+
+[mutated.signature.discovery.herbalism.second]
+name = "Seed Vault"
+description = "Brushing suspicious sand or gravel can turn up an old seed: torchflower seeds, a pitcher pod, or rarely a sniffer egg."
+lore1 = "Seed chance"
+lore2 = "Sniffer egg chance"
+
+[mutated.signature.discovery.herbalism.third]
+name = "Native Ground"
+description = "A Cartographer Pulse with a sapling or seeds in your off hand points your compass to the nearest land around you where that plant grows wild."
+lore1 = "Search reach in blocks"
+
+[mutated.signature.discovery.rift.first]
+name = "Seeker's Eye"
+description = "Pick a structure kind with a sneaking left click of an ender eye, then throw the eye: it is used up and sets off toward the nearest structure of that kind."
+lore1 = "Search reach in blocks"
+none = "No {kind} within reach"
+
+[mutated.signature.discovery.rift.second]
+name = "Survey Pearl"
+description = "An ender pearl you throw maps where it lands: chests and spawners near the landing glow for you for a few seconds."
+lore1 = "Reach around the landing"
+
+[mutated.signature.discovery.rift.third]
+name = "Atlas Recall"
+description = "When Void Skin finds no safe spot nearby, it blinks you to the nearest structure you have found instead of world spawn."
+lore1 = "Structure reach in blocks"
+
+[mutated.signature.discovery.unarmed.first]
+name = "Stone Knuckles"
+description = "World Armor's bonus also hardens your fists: each point of armor it gives adds bare hand damage, so punches deep underground hit hardest."
+lore1 = "Damage per armor point"
+lore2 = "Most extra damage"
+
+[mutated.signature.discovery.unarmed.second]
+name = "Weak Point"
+description = "Your first bare hand hit on a species you have never killed finds its weak point: Pressure Point lands two steps at once."
+lore1 = "Slowness and weakness"
+
+[mutated.signature.discovery.unarmed.third]
+name = "Bare Brushing"
+description = "You can brush suspicious sand and gravel with an empty hand, faster than a brush, and Archaeologist's rare find chance rises."
+lore1 = "Brushing speed"
+lore2 = "Rare find chance"

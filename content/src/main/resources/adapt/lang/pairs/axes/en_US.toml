@@ -1,0 +1,370 @@
+# Abilities of the mutations axes leads: [mutated.signature.axes.<partner>.<first|second|third>]
+
+[mutated.signature.axes.crafting.first]
+name = "Salvage Sunder"
+description = "Once Sunder is at its cap on an armored mob, your axe hits can knock a piece of armor off and split it into materials on the ground. Players never lose armor this way."
+lore1 = "Chance per capped hit"
+
+[mutated.signature.axes.nether.second]
+name = "Ash Smash"
+description = "A Ground Smash on netherrack, soul sand or basalt throws up ash and embers. Mobs it launches catch fire, and off soul sand they are slowed when they land."
+lore1 = "Burn time"
+lore2 = "Slow time on soul sand"
+
+[mutated.signature.axes.rift.first]
+name = "Homing Hatchet"
+description = "A thrown axe comes back to your hand through the void when it hits, and a creature it struck is dragged toward you."
+lore1 = "Return range in blocks"
+lore2 = "Blocks dragged"
+
+[mutated.signature.axes.hunter.first]
+name = "Tracking Throw"
+description = "A Throwing Axe hit starts Blood Trail on the mob at any health, and your next axe hit on it soon after lands with Predator Focus ramped up."
+lore1 = "Follow-up window"
+lore2 = "Share of the full ramp"
+
+[mutated.signature.axes.hunter.second]
+name = "Rebound Slam"
+description = "An Axe Ground Smash landed while Hunter's Heights is on you reaches wider and hits harder."
+lore1 = "Extra radius in blocks"
+lore2 = "Extra damage"
+
+[mutated.signature.axes.hunter.third]
+name = "Spreading Wounds"
+description = "Cleave's side hits on a mob below half health start a Blood Trail on it, and cleaved mobs already on a trail take extra damage."
+lore1 = "Extra damage on trailed mobs"
+
+[mutated.signature.axes.seaborne.first]
+name = "Tidebound Axe"
+description = "A Throwing Axe flies back to your hand after it hits, as a Loyalty trident does, and faster while you are wet. From level 2, in rain, Storm Strike calls lightning where it lands."
+lore1 = "Return speed while wet"
+lore2 = "Storm Strike lightning in rain"
+
+[mutated.signature.axes.seaborne.second]
+name = "Jet Cleave"
+description = "A Hydro Jet with an axe in hand makes your next axe hit cleave all the way around you."
+lore1 = "Window after the jet"
+
+[mutated.signature.axes.seaborne.third]
+name = "Driftwood Hide"
+description = "Logs you chop in the rain or standing in water feed Tidal Ward, even during its pause after a hit, up to the ward's cap."
+lore1 = "Ward per log"
+
+[mutated.signature.axes.crafting.second]
+name = "Mill Cut"
+description = "Logs a Timberfall swing fells go into your inventory as planks, four to a log, and some come with sticks."
+lore1 = "Logs that add 2 sticks"
+
+[mutated.signature.axes.crafting.third]
+name = "Tinkered Edge"
+description = "An axe you combine from two axes in a crafting grid, as Tinkerer does, holds more Sunder: past the cap its hits add extra stacks, and the mark stays on that axe."
+lore1 = "Extra Sunder stacks"
+
+[mutated.signature.axes.agility.first]
+name = "Momentum Smash"
+description = "Axe Ground Smash takes in the speed you brought to it. A smash landed out of a sprint or a high jump deals more damage and throws mobs forward along your run."
+lore1 = "Extra damage at full speed"
+lore2 = "Blocks thrown forward"
+
+[mutated.signature.axes.agility.second]
+name = "Hatchet Tether"
+description = "A Throwing Axe that sticks in a block pulls you to it like an Air Dash and spends one dash charge in the air. You land with the axe back in your hand."
+lore1 = "Pull range in blocks"
+
+[mutated.signature.axes.agility.third]
+name = "Chase Down"
+description = "Striking a creature that already carries 3 Sunder stacks puts you at Wind Up's top speed at once, so you can stay on what you cracked open."
+lore1 = "Top speed held"
+
+[mutated.signature.axes.discovery.first]
+name = "Clearing Sight"
+description = "Felling a tree with Timberfall opens the view: chests and spawners near the stump glow for you for a few seconds."
+lore1 = "Search range in blocks"
+lore2 = "Glow time"
+
+[mutated.signature.axes.discovery.second]
+name = "Scout's Hatchet"
+description = "A Throwing Axe that hits a creature reads it for you: its health, armor and where it is stay on your screen after you look away."
+lore1 = "Readout time"
+lore2 = "Throw range in blocks"
+
+[mutated.signature.axes.discovery.third]
+name = "Forest Armor"
+description = "Logs and leaves around you count as hard ground, as for World Armor, so a thick forest gives you armor the way a cave does."
+lore1 = "Most armor from trees"
+
+[mutated.signature.axes.kinetics.first]
+name = "Bouncing Hatchet"
+description = "A Throwing Axe that hits a block bounces once toward the nearest creature, and that hit throws it as Windburst does."
+lore1 = "Bounce seek range in blocks"
+lore2 = "Share of Windburst's throw"
+
+[mutated.signature.axes.kinetics.second]
+name = "Felling Dive"
+description = "With an axe in hand, holding sneak while falling dives like Meteor Cadence, and the Axe Ground Smash that ends the dive lands wider and harder for every block fallen."
+lore1 = "Extra radius in blocks"
+lore2 = "Extra damage per block fallen"
+
+[mutated.signature.axes.kinetics.third]
+name = "Barked Footing"
+description = "Each Bark Hide stack you carry makes you harder to move, as Heavy Frame does. A woodsman full of bark holds his ground."
+lore1 = "Knockback resistance per stack"
+lore2 = "Most knockback resistance"
+
+[mutated.signature.axes.stealth.first]
+name = "Silent Hatchet"
+description = "A Throwing Axe that hits a creature that cannot see you lands Assassinate damage. From level 2, if it kills, the axe comes straight back to your hand with its throw cooldown cleared."
+lore1 = "Share of an Assassinate strike"
+lore2 = "Return on a kill"
+
+[mutated.signature.axes.stealth.second]
+name = "Leaf Curtain"
+description = "Sneak-breaking leaves with an axe drops a curtain of leaves around you. You are hidden as inside a Smoke Pellet cloud, with no gunpowder spent."
+lore1 = "Hidden time"
+
+[mutated.signature.axes.stealth.third]
+name = "Blinding Splinter"
+description = "When a mob spots you while you hold an axe, a Throwing Axe at it within 2 seconds throws splinters in its eyes. It goes blind and you slip into Shadowmeld at once."
+lore1 = "Blind time"
+
+[mutated.signature.axes.enchanting.first]
+name = "Borrowed Edge"
+description = "Throw your axe with an enchanted book in your off hand and that throw carries the book's weapon enchantments, such as Fire Aspect, Knockback or Looting. The book is not used up but needs a rest between throws."
+lore1 = "Enchantments carried"
+
+[mutated.signature.axes.enchanting.second]
+name = "Unwritten Armor"
+description = "Each Sunder stack you put on a target also weakens the Protection on its armor by one level while the stack lasts. Enchanted gear stops being a wall against your axe."
+lore1 = "Most Protection levels ignored"
+
+[mutated.signature.axes.enchanting.third]
+name = "Linked Throw"
+description = "Mark your axe with Soul Link and a thrown axe that misses flies back to your hand after a moment instead of lying where it fell."
+lore1 = "Return time"
+
+[mutated.signature.axes.nether.first]
+name = "Stem Feller"
+description = "A sneaking Timberfall swing at a crimson or warped stem fells the whole fungus: stems, wart blocks, shroomlights and vines. Stems add Bark Hide absorption and stack Fire Resistance up to a cap."
+lore1 = "Fire Resistance per stem"
+lore2 = "Most Fire Resistance"
+
+[mutated.signature.axes.nether.third]
+name = "Charred Bark"
+description = "While you hold Bark Hide absorption, burning no longer eats it, and Ghast Ward's cut on fireballs and blasts is stronger."
+lore1 = "Ghast Ward cut"
+
+[mutated.signature.axes.swords.first]
+name = "Red Arc"
+description = "Mobs caught in your axe's Cleave cone start a Bloody Blade bleed, so one wide swing opens up a group. The extra bleeds are weaker than a sword's own."
+lore1 = "Mobs bled per swing"
+lore2 = "Bleed strength"
+
+[mutated.signature.axes.swords.second]
+name = "Axe Riposte"
+description = "Riposte Window arms for your axe as well as your sword. The first axe hit inside the window gets the riposte bonus and puts Sunder stacks on the target."
+lore1 = "Sunder stacks on the riposte"
+
+[mutated.signature.axes.swords.third]
+name = "Flowing Axe"
+description = "Axe hits build Blade Flow stacks, at a smaller step than a sword's, so a long axe fight speeds up instead of staying slow."
+lore1 = "Attack speed per stack"
+lore2 = "Most stacks"
+
+[mutated.signature.axes.blocking.first]
+name = "Axe and Board"
+description = "With a shield in your off hand, every axe hit adds a Counter Guard stack. A Ground Smash spends all your stacks and adds damage per stack to each creature it launches."
+lore1 = "Most stacks"
+lore2 = "Damage per stack"
+
+[mutated.signature.axes.blocking.second]
+name = "Bark Board"
+description = "While you have Bark Hide stacks, blocked hits eat bark instead of your shield's durability, and the spent bark mends your shield a little."
+lore1 = "Blocked hits per stack"
+lore2 = "Durability mended per stack"
+
+[mutated.signature.axes.blocking.third]
+name = "Board Catch"
+description = "A thrown axe that hits a creature bounces back toward you. Raise your shield as it arrives to catch it in hand, which also adds a Counter Guard stack and cuts the throw cooldown."
+lore1 = "Bounce range in blocks"
+lore2 = "Cooldown cut on a catch"
+
+[mutated.signature.axes.excavation.first]
+name = "Stump Puller"
+description = "Felling a tree with Timberfall tears up the dirt and roots under the stump into your inventory. Each felled tree rolls Treasure Hunter once on the soil it lifted."
+lore1 = "Soil depth in blocks"
+lore2 = "Share of Treasure Hunter's chance"
+
+[mutated.signature.axes.excavation.second]
+name = "Rooting Smash"
+description = "A Ground Smash that lands on dirt, grass, sand or mud sinks the creatures it hits into the soft ground. They come down stuck in place for a moment, and Soft Fall takes the edge off your own landing."
+lore1 = "Stuck time"
+
+[mutated.signature.axes.excavation.third]
+name = "Spade Haft"
+description = "Your axe digs dirt, grass and podzol as a shovel would, and what it breaks goes into your inventory, so clearing a forest floor needs no tool swap."
+lore1 = "Share of shovel speed"
+
+[mutated.signature.axes.pickaxe.first]
+name = "Floor Breaker"
+description = "A Ground Smash that lands on stone, deepslate or ore cracks the floor around you into your inventory, ore smelted as Autosmelt does. Each block it breaks adds a little damage to the launch."
+lore1 = "Radius in blocks"
+lore2 = "Damage per block"
+
+[mutated.signature.axes.pickaxe.second]
+name = "Ore Hatchet"
+description = "A thrown axe that strikes an ore block splits it out of the wall into your inventory, smelted as Autosmelt does, and from level 2 it follows the vein a short way."
+lore1 = "Ore blocks per throw"
+
+[mutated.signature.axes.pickaxe.third]
+name = "Quarry Swing"
+description = "A Cleave that catches two or more creatures adds a Stone Skin stack, so a crowd hardens you as much as a stretch of rock would."
+lore1 = "Most stacks from cleaves"
+
+[mutated.signature.axes.taming.first]
+name = "Fetch the Hatchet"
+description = "Your nearest idle wolf runs to a thrown axe and brings it back to you. A creature the axe hit is marked for your pets as with Alpha's Command, with no bone spent."
+lore1 = "Wolf range in blocks"
+lore2 = "Mark time"
+
+[mutated.signature.axes.taming.second]
+name = "Launch and Snap"
+description = "Creatures your Ground Smash launches are fair game: pets within reach leap and bite them while they are in the air, with Tame Damage added to the bite."
+lore1 = "Pet range in blocks"
+lore2 = "Bite multiplier"
+
+[mutated.signature.axes.taming.third]
+name = "Bark Coat"
+description = "Felling logs with your axe also coats your nearest pet in bark. It gets Bark Hide's absorption, which it loses as it takes hits."
+lore1 = "Most stacks on the pet"
+lore2 = "Logs per stack"
+
+[mutated.signature.axes.brewing.first]
+name = "Flask Axe"
+description = "A Throwing Axe thrown with a splash or lingering potion in your off hand carries it and breaks it where the axe hits. One potion per throw."
+lore1 = "Share of the potion's added effects"
+lore2 = "Extra throw cooldown"
+
+[mutated.signature.axes.brewing.second]
+name = "Sap Bottling"
+description = "Chop logs with an empty glass bottle in your off hand and the bottle slowly fills with sap. When it is full it becomes a Bottled Absorption potion."
+lore1 = "Logs per bottle"
+
+[mutated.signature.axes.brewing.third]
+name = "Sundered Brew"
+description = "Sunder also wears down the target's good potion effects, so a witch or a buffed player loses them faster. At full Sunder stacks one effect is cleared."
+lore1 = "Time cut per hit"
+lore2 = "Clear at full stacks"
+
+[mutated.signature.axes.golemancy.first]
+name = "Iron Echo Slam"
+description = "An Axe Ground Smash makes your golems nearby slam the ground with you, damaging and launching the mobs around each of them for part of your smash's damage."
+lore1 = "Most golems"
+lore2 = "Golem range in blocks"
+lore3 = "Share of your smash"
+
+[mutated.signature.axes.golemancy.second]
+name = "Overflow Cart"
+description = "Logs and leaves that do not fit in your inventory go to your nearest Gatherer golem instead of the ground, and it carries them home."
+lore1 = "Golem range in blocks"
+
+[mutated.signature.axes.golemancy.third]
+name = "Bark Plating"
+description = "Each log you chop while Bark Hide is up also gives your nearest golem absorption, so a long chop with your golems around leaves them padded for the next fight."
+lore1 = "Absorption per log"
+lore2 = "Most absorption"
+
+[mutated.signature.axes.ranged.first]
+name = "Ranger's Hatchet"
+description = "A Throwing Axe flies at your Force Shot speed, and Arrow Recovery puts it back in your hand when it hits. From level 2 it pierces like your arrows, and at level 3 it bounces once off a block like Ricochet Bolt."
+lore1 = "Extra throw speed"
+lore2 = "Pierce"
+lore3 = "Block bounce"
+
+[mutated.signature.axes.ranged.second]
+name = "Recoil Throw"
+description = "Throwing an axe in midair pushes you backward as Lunge Shot does, so a jump and throw doubles as a retreat."
+lore1 = "Share of Lunge Shot's push"
+
+[mutated.signature.axes.ranged.third]
+name = "Felling Blow"
+description = "An axe hit on a floating mob ends its Levitation and slams it down, dealing damage when it lands."
+lore1 = "Slam damage"
+
+[mutated.signature.axes.tragoul.first]
+name = "Blood Cleave"
+description = "Each extra mob a Cleave swing hits heals you a little. A Cleave kill can fire a Corpse Lance from that body without waiting on the lance cooldown."
+lore1 = "Heal per extra target"
+lore2 = "Most heal per swing"
+lore3 = "Time between lances"
+
+[mutated.signature.axes.tragoul.second]
+name = "Grave Hatchet"
+description = "Kill with a Throwing Axe and it bounces off the corpse at the nearest other hostile mob for half damage."
+lore1 = "Bounce range in blocks"
+lore2 = "Most bounces"
+
+[mutated.signature.axes.tragoul.third]
+name = "Bone Bark"
+description = "With no bones in your inventory, Marrow Armor can spend a Bark Hide stack instead and take part of a heavy hit with it."
+lore1 = "Share of the hit taken"
+
+[mutated.signature.axes.architect.second]
+name = "Wrecking Throw"
+description = "Throw an axe into one of your own recent placements and it breaks that block and the matching blocks touching it, handing them back as Mason's Eraser does."
+lore1 = "Extra blocks"
+
+[mutated.signature.axes.architect.third]
+name = "Felled Bridge"
+description = "A tree Timberfall fells beside a drop or over water lays its logs down across the gap, away from you. The bridge counts as your placements, so a Wrecking Throw picks it up."
+lore1 = "Longest bridge in blocks"
+
+[mutated.signature.axes.chronos.first]
+name = "Hanging Moment"
+description = "Everything Axe Ground Smash launches hangs frozen at the top of its arc, as if caught in a Stasis Field, so you can cleave it before it falls."
+lore1 = "Hang time"
+
+[mutated.signature.axes.chronos.second]
+name = "Slowing Hatchet"
+description = "A thrown axe lands several Aberrant Touch stacks at once, enough to root a target with a second throw."
+lore1 = "Stacks per throw"
+
+[mutated.signature.axes.chronos.third]
+name = "Growth Rings"
+description = "A hit that breaks your last Bark Hide stack defers part of the rest of that hit as Borrowed Time debt, paid back slowly."
+lore1 = "Share of the rest deferred"
+
+[mutated.signature.axes.herbalism.second]
+name = "Leaf Litter"
+description = "Leaves your axe chains through are composted on the spot into bone meal for you."
+lore1 = "Leaves per bone meal"
+
+[mutated.signature.axes.herbalism.third]
+name = "Pollard Cut"
+description = "Cleave's cone also harvests ripe sweet berries, glow berries and cocoa it passes through and replants them, as Harvest and Replant does."
+lore1 = "Most plants per swing"
+
+[mutated.signature.axes.rift.second]
+name = "Long Chop"
+description = "Axe Chop reaches through the void: right click a log column you are looking at from a distance and its top log comes off and lands in your inventory."
+lore1 = "Reach in blocks"
+
+[mutated.signature.axes.rift.third]
+name = "Splitting Blink"
+description = "A Shield Splitter hit on a blocking enemy blinks it backward through the void, breaking its footing."
+lore1 = "Blocks blinked"
+
+[mutated.signature.axes.unarmed.first]
+name = "Haft Shove"
+description = "Cleave's side hits shove each creature back and up the way Shockwave Clap does, and the main target can lose its weapon as from Disarm."
+lore1 = "Share of Shockwave Clap's shove"
+lore2 = "Disarm chance"
+
+[mutated.signature.axes.unarmed.second]
+name = "Empty Handed"
+description = "For a few seconds after you throw your axe, your bare hand hits add Sunder stacks as axe hits do."
+lore1 = "Window after a throw"
+
+[mutated.signature.axes.unarmed.third]
+name = "Bark Knuckles"
+description = "Each Bark Hide stack you carry hardens your fists, adding bare hand damage."
+lore1 = "Damage per stack"

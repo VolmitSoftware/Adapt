@@ -191,15 +191,15 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
     };
   }
 
-  private double getExtraRollChance(int level) {
+  public double getExtraRollChance(int level) {
     return Math.min(getConfig().maxExtraRollChance, getConfig().extraRollChanceBase + (getLevelPercent(level) * getConfig().extraRollChanceFactor));
   }
 
-  private double getRareBonusChance(int level) {
+  public double getRareBonusChance(int level) {
     return Math.min(getConfig().maxRareBonusChance, getConfig().rareBonusChanceBase + (getLevelPercent(level) * getConfig().rareBonusChanceFactor));
   }
 
-  private double getAmountMultiplier(int level) {
+  public double getAmountMultiplier(int level) {
     return Math.max(1.0, getConfig().amountMultiplierBase + (getLevelPercent(level) * getConfig().amountMultiplierFactor));
   }
 

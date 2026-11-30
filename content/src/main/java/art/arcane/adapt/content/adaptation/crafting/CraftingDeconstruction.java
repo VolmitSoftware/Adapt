@@ -124,7 +124,7 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
     return items().create(source.type(), source.amount());
   }
 
-  static List<ItemRef> getDeconstructionOfferings(ItemRef source, RecipeView recipe) {
+  public static List<ItemRef> getDeconstructionOfferings(ItemRef source, RecipeView recipe) {
     if (source == null || recipe == null || source.amount() <= 0) {
       return List.of();
     }
@@ -228,7 +228,7 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
     return count;
   }
 
-  private static Map<Id, Integer> ingredientCounts(RecipeView recipe) {
+  public static Map<Id, Integer> ingredientCounts(RecipeView recipe) {
     Map<Id, Integer> counts = new LinkedHashMap<>();
     if (recipe.kind() == RecipeView.Kind.SHAPELESS) {
       for (RecipeChoice choice : recipe.choices()) {

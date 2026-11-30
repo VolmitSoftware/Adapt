@@ -30,7 +30,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Discovery and Enchanting, either leading, replacing Convergence: the first time you open a structure chest and its
+ * Discovery leading Enchanting, first ability: the first time you open a structure chest and its
  * loot rolls, one enchanted book the roll put there rises, one level per enchantment, never past the vanilla maximum.
  */
 public final class Lorekeeper extends Signature<Lorekeeper.Config> {

@@ -10,6 +10,7 @@ import art.arcane.adapt.engine.world.AdaptServer;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.protocol.ServerFrame;
+import art.arcane.adapt.engine.gui.GuideGui;
 import art.arcane.adapt.engine.gui.MutationGui;
 import art.arcane.adapt.engine.gui.SkillsGui;
 import art.arcane.adapt.pack.link.PackDelivery;
@@ -101,7 +102,31 @@ public final class AdaptScreens {
           openMutation(player, lead);
         }
       }
+      case Route.Guide guide -> {
+        Skill<?> target = registry == null ? null : registry.getSkill(guide.skillId());
+        openGuide(player, target, guide.pageId());
+      }
     }
+  }
+
+  /**
+   * Opens {@code skill}'s guide on its page {@code pageId}, or its index for an empty id: in the client's own book when
+   * it negotiated SCREENS and GUIDES, on pack pages for pack viewers, otherwise as chest menus. False when the skill is
+   * disabled or has no guide.
+   */
+  public static boolean openGuide(PlayerRef player, Skill<?> skill, String pageId) {
+    if (player == null || skill == null || pageId == null || !skill.isEnabled() || skill.getGuide().isEmpty()) {
+      return false;
+    }
+    if (ClientUiService.negotiated(player, ClientProtocol.GUIDES) && route(player, new Route.Guide(SkillHost.lineKey(skill), pageId))) {
+      return true;
+    }
+    PackScreens pack = pack(player);
+    if (pack != null && (pack.openGuide(player, SkillHost.lineKey(skill), pageId) || pack.openGuide(player, SkillHost.lineKey(skill), ""))) {
+      return true;
+    }
+    GuideGui.open(player, skill, pageId);
+    return true;
   }
 
   /**

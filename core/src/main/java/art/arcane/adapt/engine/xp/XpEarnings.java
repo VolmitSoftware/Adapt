@@ -22,7 +22,7 @@ public final class XpEarnings {
       return 0D;
     }
     AdaptConfig.XpEarningLimits limits = AdaptConfig.get().getXpEarningLimits();
-    if (!limits.isEnabled()) {
+    if (!limits.isEnabled() || !XpTuning.of(skill).protects(XpProtection.EARNING_LIMITS)) {
       return requested;
     }
     double allowanceBoost = Math.max(1D, Math.min(limits.getMaximumAllowanceBoost(), boost));

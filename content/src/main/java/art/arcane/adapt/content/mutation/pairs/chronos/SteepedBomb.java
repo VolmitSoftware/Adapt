@@ -1,0 +1,137 @@
+package art.arcane.adapt.content.mutation.pairs.chronos;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.TaskHandle;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.item.PotionContents;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Chronos leading Brewing, second ability: a brewed potion in the off hand is steeped into the field your shard opens.
+ * Harmful effects hold on the mobs it pins, helpful ones on you while you stand inside. Frozen Moment has no recipe,
+ * so the off-hand potion takes the place of crafting it in.
+ */
+public final class SteepedBomb extends PairAbility<SteepedBomb.Config> {
+  private static final Set<Id> POTIONS = Set.of(Id.minecraft("potion"), Id.minecraft("splash_potion"),
+      Id.minecraft("lingering_potion"));
+  private static final int PULSE_TICKS = 10;
+  private static final int HOLD_TICKS = PULSE_TICKS + 10;
+
+  private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this);
+
+  public SteepedBomb(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("cauldron"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.pc(byLevel(getConfig().strengthByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
+  public void landing(ProjectileHitEvent e) {
+    fields.landing(e);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void landed(ProjectileHitEvent e) {
+    StasisKit.Field field = fields.landed(e);
+    PlayerRef owner = field == null ? null : AdaptApi.platform().host().player(field.owner());
+    if (owner != null && POTIONS.contains(owner.inventory().offHand().type())) {
+      fire(owner, null, field.center(), false, field);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    fields.endAll(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    StasisKit.Field field = context(StasisKit.Field.class);
+    PlayerRef player = use.player();
+    ItemRef potion = player.inventory().offHand();
+    List<EffectInstance> effects = field == null ? List.of() : effects(potion);
+    if (effects.isEmpty()) {
+      return Outcome.MISSED;
+    }
+    potion.setAmount(potion.amount() - 1);
+    player.inventory().setOffHand(potion);
+    List<EffectInstance> harmful = new ArrayList<>();
+    List<EffectInstance> helpful = new ArrayList<>();
+    double strength = byLevel(getConfig().strengthByLevel, use.level());
+    for (EffectInstance effect : effects) {
+      EffectInstance held = EffectInstance.of(effect.type(), HOLD_TICKS, amplifier(effect.amplifier(), strength));
+      (WatchKit.HARMFUL.contains(effect.type()) ? harmful : helpful).add(held);
+    }
+    TaskHandle task = AdaptApi.scheduler().repeatAt(field.center(), () -> steep(field, player, harmful, helpful),
+        0L, PULSE_TICKS);
+    field.onEnd(task::cancel);
+    return Outcome.lasting(player, field.ticks());
+  }
+
+  /** The amplifier at {@code strength} of a potion's level, never below level I. */
+  static int amplifier(int amplifier, double strength) {
+    return Math.max(0, (int) Math.round((amplifier + 1) * strength) - 1);
+  }
+
+  private void steep(StasisKit.Field field, PlayerRef player, List<EffectInstance> harmful,
+                     List<EffectInstance> helpful) {
+    if (field.ended() || !player.isOnline()) {
+      return;
+    }
+    if (!harmful.isEmpty()) {
+      for (LivingRef living : StasisKit.pinned(this, field, StasisKit.MAX_PINNED)) {
+        if (canPVE(player, living.location())) {
+          harmful.forEach(living::addEffect);
+        }
+      }
+    }
+    if (!helpful.isEmpty() && field.contains(player.location())) {
+      helpful.forEach(player::addEffect);
+    }
+  }
+
+  private static List<EffectInstance> effects(ItemRef potion) {
+    if (!POTIONS.contains(potion.type())) {
+      return List.of();
+    }
+    Optional<PotionContents> contents = potion.potionContents();
+    if (contents.isEmpty()) {
+      return List.of();
+    }
+    List<EffectInstance> effects = new ArrayList<>(contents.get().customEffects());
+    if (contents.get().potion() != null) {
+      effects.addAll(AdaptApi.platform().host().registries().potionEffects(contents.get().potion()));
+    }
+    effects.removeIf((EffectInstance effect) -> effect.durationTicks() <= 1 && !effect.isInfinite());
+    return effects;
+  }
+
+  @ConfigDescription("A brewed potion in your off hand is steeped into the field your shard opens.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Share of the potion's level the field gives at levels 1, 2 and 3; never below level I.", impact = "Higher values keep strong potions at full strength.")
+    double[] strengthByLevel = {0.5D, 0.75D, 1D};
+  }
+}

@@ -4463,8 +4463,10 @@ rune_remove = "Ota tämä riimu takaisin napsauttamalla"
 rune_active = "Aktiivinen"
 rune_over_tier = "Toimeton: taso {tier} vaatii Riimuvahvistusten tason {level}"
 rune_slot_locked = "Toimeton: tämä paikka vaatii Riimuvahvistusten tason {level}"
-rune_blocked = "Toimeton: {aspect}-riimut eivät toimi {body}golemissa"
-rune_duplicate = "Toimeton: tällä golemilla on jo {aspect}-riimu"
+rune_blocked = "Toimeton: {aspect}-riimut eivät toimi {body}golemissa. {fits}"
+rune_share = "Voimakkuus: {value}%"
+rune_total = "{aspect} ×{count}"
+rune_next = "Seuraava tason {tier} riimu"
 rune_unpowered = "Toimeton: Riimuvahvistuksesi eivät riitä tälle riimulle"
 channels = "Kanavat: {channels}"
 channels_lore = "Valitse enintään {count} kanavaa napsauttamalla"
@@ -4544,8 +4546,7 @@ rune_needed = "Poimi ensin riimu"
 equipment_needed = "Poimi ensin esine"
 equipment_refused = "Tuo esine ei sovi paikkaan {slot}"
 rune_no_slot = "Tällä golemilla ei ole vapaata riimupaikkaa"
-rune_duplicate = "Tällä golemilla on jo {aspect}-riimu"
-rune_blocked = "{aspect}-riimut eivät toimi {body}golemissa"
+rune_blocked = "{aspect}-riimut eivät toimi {body}golemissa. {fits}"
 channels_full = "Tämä golemi voi käyttää vain {count} kanavaa"
 crook_channel = "Sauvasi antaa nyt merkkejä kanavalle: {channel}"
 crook_needed = "Pidä sauvaa pääkädessäsi asettaaksesi sen kanavan"
@@ -4557,7 +4558,7 @@ not_owner = "Tämä luustopalvelija kuuluu toiselle pelaajalle"
 village = "Vain pelaajien rakentamia golemeja voi sitoa"
 builder = "Vain tämän golemin rakentaja voi sitoa sen juuri nyt"
 body_locked = "Et voi vielä sitoa {body}golemeja"
-core_not_allowed = "{body}golemi ei voi ottaa ydintä: {core}"
+core_not_allowed = "{body}golemi ei voi ottaa ydintä: {core}. {fits}"
 core_locked = "Et ole vielä oppinut sitomaan ytimiä: {core}"
 protected = "Et voi sitoa golemeja täällä"
 unavailable = "Golemiluettelosi ei ole vielä valmis"
@@ -4630,7 +4631,6 @@ rune_tier = "Toimii palvelijoillasi tasolla {tier}"
 channel = "Palvelijakanava: {channel}"
 channel_set = "Palvelijasi käyttävät nyt kanavaa {channel}"
 refused_aspect = "{aspect}-riimut eivät sovi Luuristikkoon"
-duplicate = "Luuristikossasi on jo {aspect}-riimu"
 no_slot = "Luuristikossasi ei ole vapaata paikkaa"
 time_left = "{seconds} s jäljellä"
 no_expiry = "Ei vanhene"
@@ -4968,6 +4968,177 @@ lore4 = "Solmun prioriteetti 1-5"
 lore5 = "Punakiviohjaus"
 lore6 = "Estolista- ja tunnistesuodattimet"
 lore = ["Omistettavat solmut", "Työalueen säde lohkoina", "Suodatinpaikat", "Solmun prioriteetti 1-5", "Punakiviohjaus", "Estolista- ja tunnistesuodattimet"]
+
+[adapt.golemancy.guide]
+fits = "Sopii"
+rune_tier = "{aspect}-riimu, taso {tier}"
+golem = "{body}golemi"
+
+[adapt.golemancy.guide.section]
+start = "Alkuun"
+work = "Työ ja solmut"
+runes = "Riimut ja parannukset"
+items = "Esineet"
+
+[adapt.golemancy.guide.build]
+title = "Rakenna golemi"
+line = "Rakenna runko kuten tavallisessa pelissä. Pää tulee viimeisenä."
+snow = "Lumigolemi: kaksi lumilohkoa ja veistetty kurpitsa päälle."
+iron = "Rautagolemi: neljä rautalohkoa T:n muotoon ja veistetty kurpitsa päälle."
+copper = "Kuparigolemi: yksi kuparilohko ja veistetty kurpitsa päälle."
+bone = "Luugolemi on yksi omista TragOul-luustopalvelijoistasi."
+
+[adapt.golemancy.guide.bind]
+title = "Sido golemi"
+core = "Valmista Tyhjä animusydin."
+frame = "Kupari-, rauta- ja luugolemit tarvitsevat ensin Runko-mukautuksensa. Lumigolemit eivät tarvitse."
+ritual = "Pidä ydintä kädessä, hiivi ja napsauta golemia hiiren oikealla. Pysy 4 lohkon sisällä, kunnes rituaali päättyy."
+tithe = "Sitominen maksaa muutaman kokemustason, jotka otetaan rituaalin päättyessä."
+example = "Esimerkki: sido lumigolemi Tyhjällä animusytimellä. Se seuraa sinua ja taistelee puolestasi."
+
+[adapt.golemancy.guide.crook]
+title = "Käytä sauvaa"
+window = "Napsauta golemia oikealla: avaa sen ikkunan."
+roster = "Hiivi ja napsauta ilmaan oikealla: avaa luettelosi."
+node = "Napsauta solmua oikealla: avaa sen asetukset."
+channel = "Napsauta solmua vasemmalla: seuraava kanava."
+remove = "Hiivi ja napsauta solmua vasemmalla: poimi se."
+signal = "Napsauta ilmaan vasemmalla: lähettää Valvojan merkin. Hiivi vaihtaaksesi sen."
+
+[adapt.golemancy.guide.role]
+title = "Anna golemille rooli"
+line = "Golemi hoitaa sen ytimen roolia, jolla se sidottiin."
+learn = "Opi Ydin-mukautus ja valmista se ydin Tyhjän animusytimen ympärille."
+bind = "Sido uusi golemi roolin ytimellä."
+change = "Vaihda rooli vapauttamalla golemi sen ikkunassa ja sitomalla se uudelleen."
+roles = "Roolit"
+guardian = "Taistelee hirviöitä vastaan ympärilläsi, kotinsa luona tai Vartiosolmujensa luona."
+gatherer = "Poimii esineitä ja kantaa ne arkkuun."
+harvester = "Korjaa ja istuttaa uudelleen viljelykset Sadonkorjuusolmuissaan."
+lumber = "Kaataa puita Puunkaatosolmuissaan ja istuttaa ne uudelleen."
+breaker = "Louhii lohkot, jotka sen Louhintasolmu luettelee."
+rancher = "Jalostaa, keritsee ja lypsää eläimet Laidunsolmuissaan."
+sorter = "Tyhjentää Syötesolmun arkun arkkuihin, joissa on samoja esineitä."
+angler = "Kalastaa Kalastussolmuillaan."
+
+[adapt.golemancy.guide.care]
+title = "Paranna golemi"
+line = "Napsauta golemia oikealla esineellä, josta sen runko on tehty."
+iron = "Rauta"
+copper = "Kupari"
+frost = "Lumi"
+bone = "Luu"
+
+[adapt.golemancy.guide.pack]
+title = "Pakkaa golemi"
+pack = "Pidä sauvaa kädessä, hiivi ja napsauta golemia oikealla."
+wake = "Aseta Uinuva golemi maahan herättääksesi sen."
+keeps = "Se säilyttää ytimensä, riimunsa, esineensä ja kotinsa."
+
+[adapt.golemancy.guide.nodes]
+title = "Aseta solmu"
+line = "Solmut kertovat golemeille, missä työskennellä ja minne toimittaa."
+craft = "Valmista tarvitsemasi solmu Tyhjästä solmusta."
+place = "Pidä solmua kädessä, hiivi ja napsauta lohkon sivua oikealla."
+edit = "Napsauta solmua sauvalla oikealla asettaaksesi alueen, kanavan ja suodattimen."
+containers = "Talletus-, Syöte- ja Suodatinsolmut asetetaan arkkuun tai tynnyriin."
+
+[adapt.golemancy.guide.channels]
+title = "Kanavat"
+none = "Solmu ilman kanavaa toimii kaikkien golemiesi kanssa."
+colour = "Värillinen solmu toimii vain saman värisen golemin kanssa."
+golem = "Aseta golemin kanava sen ikkunassa."
+node = "Aseta solmun kanava: pidä väriainetta kädessä, sauva toisessa kädessä, ja napsauta solmua oikealla."
+order = "Järjestys-riimut antavat golemille käyttöön useamman kanavan."
+
+[adapt.golemancy.guide.gather]
+title = "Esimerkki: kerääminen arkkuun"
+bind = "Sido rautagolemi Keräilijäytimellä."
+area = "Aseta Keräyssolmu ja säädä sen alue sauvalla."
+chest = "Aseta Talletussolmu arkun päälle."
+channel = "Anna golemille ja molemmille solmuille sama kanava tai jätä kaikki kolme ilman kanavaa."
+result = "Golemi poimii alueen esineet ja kantaa ne arkkuun."
+
+[adapt.golemancy.guide.sort]
+title = "Esimerkki: arkun lajittelu"
+bind = "Sido kuparigolemi Lajittelijaytimellä."
+input = "Aseta Syötesolmu tyhjennettävän arkun päälle."
+filter = "Aseta Suodatinsolmu kohdearkun päälle ja lisää esine sen suodattimeen."
+plain = "Ilman suodatinta esine menee lähellä olevaan arkkuun, jossa sitä jo on."
+
+[adapt.golemancy.guide.guard]
+title = "Esimerkki: alueen vartiointi"
+bind = "Sido rautagolemi Vartijaytimellä."
+node = "Aseta Vartiosolmu paikkaan, jota sen pitää vartioida."
+line = "Vartiosolmut ovat käytössä, kun golemi on tilassa Työ."
+
+[adapt.golemancy.guide.plinth]
+title = "Rakenna animusjalusta"
+center = "Aseta ohjauskivi."
+pedestals = "Aseta neljä taottua kuparilohkoa, kaksi lohkoa sen pohjoispuolelle, itään, etelään ja länteen."
+load = "Hiivi ja napsauta ohjauskiveä oikealla keskiesineellä, sitten jokaista jalustaa yhdellä aineksella."
+start = "Napsauta ohjauskiveä sauvalla oikealla. Pysy 8 lohkon sisällä, kunnes se päättyy."
+cost = "Jokainen infuusio maksaa kokemustasoja, jotka otetaan lopussa."
+
+[adapt.golemancy.guide.runes]
+title = "Riimut"
+craft = "Valmista Tyhjiä riimuja."
+infuse = "Infusoi Tyhjä riimu animusjalustalla."
+slot = "Avaa golemisi ikkuna ja napsauta riimupaikkaa riimu kursorissa."
+slots = "Rautagolemeilla on eniten riimupaikkoja, lumigolemeilla vähiten. Riimuvahvistukset lisäävät niitä."
+tiers = "Infusoi riimu uudelleen nostaaksesi sen tasoa."
+stack = "Samanlaiset riimut kasautuvat. Vahvin lasketaan täysimääräisenä, ja jokainen seuraava lasketaan {share}% edellisestä."
+example = "Esimerkki: kolme samantasoista Nopeus-riimua antaa 100%, {second}% ja {third}% yhden riimun nopeudesta."
+
+[adapt.golemancy.guide.masterwork]
+title = "Mestariteosgolemit"
+line = "Mestariteoksen sydän tekee golemista mestariteoksen: yksi riimupaikka lisää ja enemmän elämää. Korkeammat Mestariteos-tasot lisäävät toisen ytimen ja vahvempia riimuja."
+slot = "Avaa golemin ikkuna ja napsauta Mestariteospaikkaa sydän kursorissa."
+remove = "Napsauta sydäntä uudelleen ottaaksesi sen takaisin."
+
+[adapt.golemancy.guide.item]
+crook = "Avaa golemien ja solmujen ikkunat, lähettää merkkejä ja aloittaa infuusiot."
+blank_core = "Sitoo golemin seuralaiseksi. Jokainen roolin ydin valmistetaan yhdestä."
+blank_node = "Jokainen solmu valmistetaan yhdestä."
+blank_rune = "Jokainen riimu valmistetaan yhdestä animusjalustalla."
+
+[adapt.golemancy.guide.shattered]
+title = "Särkynyt ydin"
+line = "Kuollut golemi jättää Särkyneen ytimen, jossa on sen ytimet ja riimut."
+rebuild = "Rakenna uusi golemi samalla rungolla, sitten hiivi ja napsauta sitä oikealla ytimellä."
+same = "Golemi palaa heti, ilman rituaalia ja ilman kustannuksia."
+
+[adapt.golemancy.guide.node]
+guard = "Merkitsee alueen, jota Vartija valvoo."
+collection = "Merkitsee alueen, jolta Keräilijä poimii esineitä."
+deposit = "Asetetaan arkun päälle. Golemit toimittavat esineensä sinne."
+harvest = "Merkitsee viljelykset Sadonkorjaajalle."
+lumber = "Merkitsee puut Metsuri-golemille."
+breaker = "Merkitsee lohkot Murtajalle. Luettele lohkot sen suodattimessa."
+pasture = "Merkitsee aitauksen Karjanhoitajalle."
+input = "Asetetaan arkun päälle, jonka Lajittelija tyhjentää."
+filter = "Asetetaan arkun päälle, jonka Lajittelija täyttää. Sen suodatin valitsee esineet."
+fishing = "Asetetaan veden vieressä olevan lohkon sivulle Kalastajaa varten."
+
+[adapt.golemancy.guide.rune]
+tier = "Taso {tier}: infusoi animusjalustalla, {levels} tasoa."
+effect = "Taso {tier}: {effect}"
+
+[adapt.golemancy.guide.heart]
+title = "Mestariteoksen sydän"
+infuse = "Infusoi animusjalustalla: {levels} tasoa."
+line = "Napsauta se golemin Mestariteospaikkaan."
+
+[adapt.golemancy.guide.dormant]
+title = "Uinuva golemi"
+line = "Pakattu golemi. Aseta se maahan herättääksesi sen."
+bodies = "Ulkonäkö"
+
+[adapt.golemancy.fits]
+any = "Sopii: mihin tahansa golemiin"
+none = "Sopii: ei yhteenkään golemiin"
+some = "Sopii: {bodies}"
+list = "{first}, {rest}"
 
 [adapt.golemancy.plinth]
 loading = "Tämä jalusta latautuu vielä"
@@ -33610,50 +33781,16 @@ raised_state = "Säilytetty tasolla {kept}, nostettu tasolle {level}"
 [adapt.mutated.stat]
 strength = "Voimakkuus"
 cooldown = "Jäähyaika"
-interval = "Väli"
 
 [adapt.mutated.name]
 mutation = "{adjective} {noun}"
-adaptation = "{adjective} {recipe}"
-block = "{skill}: {slot}"
+fuel = "{skill}: Hinta"
 
 [adapt.mutated.template]
-triggered = "Kun {trigger}, {strike}."
-either = "{fight}, jos vihamielinen olento on 6 lohkon säteellä; muuten {work}"
-barter = "{gesture}. Hinta: {fuel}. Saat {boon}."
-barter_unavailable = "Ei käytettävissä: nämä kaksi taitoa käyttävät yhdessä kaikki Vaihtokaupan eleet."
-attunement = "Kun {condition}, saat 20 s välein {boon}."
-convergence = "Kun {trigger}, jos {condition}: {strike}. Lisäksi {also}. Jäähyaika {seconds} s."
 skill = "{lead} ja {partner} yhdessä taidossa: {lead} johtaa, {partner} on sidottu siihen, ja molemmat tuovat parannuksensa."
 
 [adapt.mutated.default]
-trigger = "saat {skill}-XP:tä"
-strike_fight = "kohde heikkenee ja hidastuu hetkeksi"
-strike_work = "saat lyhyen Kiireen"
-boon = "hieman uudistumista ja kylläisyyttä"
 fuel = "hieman nälkää"
-state = "olet saanut {skill}-XP:tä viime sekunteina"
-
-[adapt.mutated.recipe]
-graft = "Oksastus"
-echo = "Kaiku"
-barter = "Vaihtokauppa"
-attunement = "Viritys"
-convergence = "Yhtymä"
-
-[adapt.mutated.slot]
-trigger = "Laukaisin"
-strike_fight = "Taisteluisku"
-strike_work = "Työisku"
-boon = "Etu"
-fuel = "Hinta"
-state = "Tila"
-
-[adapt.mutated.gesture]
-sneak_swap = "Hiivi ja vaihda kädet"
-double_sneak = "Hiivi kahdesti nopeasti"
-sneak_left_click = "Hiivi ja napsauta ilmaa vasemmalla painikkeella"
-sneak_scroll = "Hiivi ja vieritä pikapalkkia"
 
 [adapt.mutated.noun]
 swords = "Kaksintaistelija"
@@ -33733,1586 +33870,286 @@ golemancy = "Golemantia"
 seaborne = "Merenkulkija"
 nether = "Nether"
 
-[adapt.mutated.block.swords.trigger]
-description = "teet miekalla kriittisen osuman"
-
-[adapt.mutated.block.swords.strike_fight]
-description = "kohde vuotaa verta 4 s ajan"
-
-[adapt.mutated.block.swords.strike_work]
-description = "ruoho, lehdet ja kasvit leikataan ja kerätään 3 lohkon kaarelta"
-
-[adapt.mutated.block.swords.boon]
-description = "+15 % hyökkäysnopeutta 5 s ajaksi"
-
-[adapt.mutated.block.swords.fuel]
+[adapt.mutated.fuel.swords]
 description = "5 kestävyyttä miekastasi"
 
-[adapt.mutated.block.swords.state]
-description = "osuit viholliseen miekalla viimeisen 4 s aikana"
-
-[adapt.mutated.block.axes.trigger]
-description = "teet täysin ladatun kirveniskun"
-
-[adapt.mutated.block.axes.strike_fight]
-description = "kohteen panssari heikkenee 15 % 6 s ajaksi"
-
-[adapt.mutated.block.axes.strike_work]
-description = "seuraava kaatamasi puu pudottaa kuorittuja tukkeja tai lankkuja ja istuttaa itsensä uudelleen"
-
-[adapt.mutated.block.axes.boon]
-description = "2 absorptiosydäntä 6 s ajaksi"
-
-[adapt.mutated.block.axes.fuel]
+[adapt.mutated.fuel.axes]
 description = "5 kestävyyttä kirveestäsi"
 
-[adapt.mutated.block.axes.state]
-description = "hakkasit puuta tai löit kirveellä viimeisen 4 s aikana"
-
-[adapt.mutated.block.unarmed.trigger]
-description = "osut paljain käsin kolmannen kerran peräkkäin"
-
-[adapt.mutated.block.unarmed.strike_fight]
-description = "kohde lennähtää taaksepäin ja heikkenee 3 s ajaksi"
-
-[adapt.mutated.block.unarmed.strike_work]
-description = "3 s liikkumaton hiipiminen 30 s sisällä antaa absorptiosydämiä"
-
-[adapt.mutated.block.unarmed.boon]
-description = "uudistumista 3 s ajaksi, ja paljain käsin tehdyt tapot palauttavat ruokaa 15 s ajan"
-
-[adapt.mutated.block.unarmed.fuel]
+[adapt.mutated.fuel.unarmed]
 description = "1 nälkäpiste"
 
-[adapt.mutated.block.unarmed.state]
-description = "kätesi ovat tyhjät ja olet taistelussa"
-
-[adapt.mutated.block.ranged.trigger]
-description = "osut ammuksella vähintään 15 lohkon päästä"
-
-[adapt.mutated.block.ranged.strike_fight]
-description = "kohteeseen ammutaan spektrinuoli"
-
-[adapt.mutated.block.ranged.strike_work]
-description = "pudonneet esineet 8 lohkon säteellä lentävät luoksesi"
-
-[adapt.mutated.block.ranged.boon]
-description = "välittömän jännityksen seuraavaan laukaukseesi"
-
-[adapt.mutated.block.ranged.fuel]
+[adapt.mutated.fuel.ranged]
 description = "1 nuoli"
 
-[adapt.mutated.block.ranged.state]
-description = "jousesi on täysin jännitetty"
-
-[adapt.mutated.block.blocking.trigger]
-description = "torjut iskun kilvelläsi"
-
-[adapt.mutated.block.blocking.strike_fight]
-description = "kohde horjahtaa eikä pysty torjumaan 2 s ajan"
-
-[adapt.mutated.block.blocking.strike_work]
-description = "seuraava 10 s sisällä saamasi isku puolittuu"
-
-[adapt.mutated.block.blocking.boon]
-description = "30 % vastustusta tönäisyille ja ammuksille 5 s ajaksi"
-
-[adapt.mutated.block.blocking.fuel]
+[adapt.mutated.fuel.blocking]
 description = "10 kilven kestävyyttä"
 
-[adapt.mutated.block.blocking.state]
-description = "kilpesi on nostettuna"
-
-[adapt.mutated.block.stealth.trigger]
-description = "lyöt kohdetta, joka ei katso sinua"
-
-[adapt.mutated.block.stealth.strike_fight]
-description = "olennot 8 lohkon säteellä kadottavat sinut 3 s ajaksi"
-
-[adapt.mutated.block.stealth.strike_work]
-description = "askeleesi ja lohkojen äänet vaimenevat, eivätkä olennot välitä sinusta 5 s ajan"
-
-[adapt.mutated.block.stealth.boon]
-description = "näkymättömyyttä 3 s ajaksi"
-
-[adapt.mutated.block.stealth.fuel]
+[adapt.mutated.fuel.stealth]
 description = "suojasi ja 2 nälkäpistettä (paljastut)"
 
-[adapt.mutated.block.stealth.state]
-description = "hiivit eikä yksikään olento tähtää sinuun"
-
-[adapt.mutated.block.hunter.trigger]
-description = "tapat luonnollisen olennon"
-
-[adapt.mutated.block.hunter.strike_fight]
-description = "kohde merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan"
-
-[adapt.mutated.block.hunter.strike_work]
-description = "eläimet ja olennot 16 lohkon säteellä hehkuvat sinulle 5 s ajan"
-
-[adapt.mutated.block.hunter.boon]
-description = "nopeutta 5 s ajaksi"
-
-[adapt.mutated.block.hunter.fuel]
+[adapt.mutated.fuel.hunter]
 description = "2 nälkäpistettä"
 
-[adapt.mutated.block.hunter.state]
-description = "terveytesi on alle puolen"
-
-[adapt.mutated.block.tragoul.trigger]
-description = "menetät vähintään 2 sydäntä yhdestä iskusta"
-
-[adapt.mutated.block.tragoul.strike_fight]
-description = "imet kohteesta 1 sydämen"
-
-[adapt.mutated.block.tragoul.strike_work]
-description = "1 nälkäpiste muuttuu puoleksi sydämeksi"
-
-[adapt.mutated.block.tragoul.boon]
-description = "1,5 sydäntä parannusta"
-
-[adapt.mutated.block.tragoul.fuel]
+[adapt.mutated.fuel.tragoul]
 description = "1 sydän omasta terveydestäsi"
 
-[adapt.mutated.block.tragoul.state]
-description = "sinulla on enintään 3 sydäntä"
-
-[adapt.mutated.block.agility.trigger]
-description = "teet juoksuhypyn"
-
-[adapt.mutated.block.agility.strike_fight]
-description = "syöksyt 3 lohkoa katseesi suuntaan"
-
-[adapt.mutated.block.agility.strike_work]
-description = "saat Nopeus II -tehosteen 4 s ajaksi"
-
-[adapt.mutated.block.agility.boon]
-description = "hyppytehostusta ja turvallisen laskeutumisen 4 s ajaksi"
-
-[adapt.mutated.block.agility.fuel]
+[adapt.mutated.fuel.agility]
 description = "vauhtisi ja 2 nälkäpistettä (pysähdyt)"
 
-[adapt.mutated.block.agility.state]
-description = "olet juossut 3 s pysähtymättä"
-
-[adapt.mutated.block.kinetics.trigger]
-description = "laskeudut vähintään 4 lohkon pudotuksesta"
-
-[adapt.mutated.block.kinetics.strike_fight]
-description = "kohde sinkoutuu ylöspäin"
-
-[adapt.mutated.block.kinetics.strike_work]
-description = "seuraava hyppysi 5 s sisällä nousee 3 lohkon korkeuteen"
-
-[adapt.mutated.block.kinetics.boon]
-description = "hidasta putoamista 3 s ajaksi"
-
-[adapt.mutated.block.kinetics.fuel]
+[adapt.mutated.fuel.kinetics]
 description = "putoamiskorkeutesi ja 2 nälkäpistettä (laskeutuminen perutaan)"
 
-[adapt.mutated.block.kinetics.state]
-description = "olet ilmassa"
-
-[adapt.mutated.block.rift.trigger]
-description = "teleporttaat helmellä, välähdyksellä tai chorus-hedelmällä"
-
-[adapt.mutated.block.rift.strike_fight]
-description = "kohde siirtyy välähtäen 4 lohkon päähän sinusta"
-
-[adapt.mutated.block.rift.strike_work]
-description = "pudonneet esineet 6 lohkon säteellä siirtyvät enderarkkuusi"
-
-[adapt.mutated.block.rift.boon]
-description = "vastustuskykyä 3 s ajaksi"
-
-[adapt.mutated.block.rift.fuel]
+[adapt.mutated.fuel.rift]
 description = "1 enderhelmi"
 
-[adapt.mutated.block.rift.state]
-description = "teleporttasit viimeisen 5 s aikana"
-
-[adapt.mutated.block.chronos.trigger]
-description = "hiivit ja vaihdat kädet kello mukanasi"
-
-[adapt.mutated.block.chronos.strike_fight]
-description = "kohde hidastuu 2 s ajaksi"
-
-[adapt.mutated.block.chronos.strike_work]
-description = "viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s"
-
-[adapt.mutated.block.chronos.boon]
-description = "5 s lisää voimassa oleviin taikajuomavaikutuksiisi"
-
-[adapt.mutated.block.chronos.fuel]
+[adapt.mutated.fuel.chronos]
 description = "20 s jäähyaika kellollesi"
 
-[adapt.mutated.block.chronos.state]
-description = "kello on toisessa kädessäsi"
-
-[adapt.mutated.block.pickaxe.trigger]
-description = "louhit malmin"
-
-[adapt.mutated.block.pickaxe.strike_fight]
-description = "kivisirpaleiden ryöppy tainnuttaa kohteen 1 s ajaksi"
-
-[adapt.mutated.block.pickaxe.strike_work]
-description = "malmit 6 lohkon säteellä hehkuvat sinulle 5 s ajan"
-
-[adapt.mutated.block.pickaxe.boon]
-description = "kiirettä 6 s ajaksi"
-
-[adapt.mutated.block.pickaxe.fuel]
+[adapt.mutated.fuel.pickaxe]
 description = "5 kestävyyttä hakustasi"
 
-[adapt.mutated.block.pickaxe.state]
-description = "louhit lohkon viimeisen 4 s aikana"
-
-[adapt.mutated.block.excavation.trigger]
-description = "kaivat 8 pehmeää lohkoa 5 s sisällä"
-
-[adapt.mutated.block.excavation.strike_fight]
-description = "kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan"
-
-[adapt.mutated.block.excavation.strike_work]
-description = "pehmeät lohkot 3 × 3 -alueella viimeisimmän kaivusi ympärillä rikkoutuvat ja putoavat"
-
-[adapt.mutated.block.excavation.boon]
-description = "turvallisen laskeutumisen seuraavasta pudotuksestasi"
-
-[adapt.mutated.block.excavation.fuel]
+[adapt.mutated.fuel.excavation]
 description = "8 lohkoa multaa, hiekkaa tai soraa"
 
-[adapt.mutated.block.excavation.state]
-description = "kaivoit pehmeän lohkon viimeisen 4 s aikana"
-
-[adapt.mutated.block.herbalism.trigger]
-description = "korjaat kypsän sadon"
-
-[adapt.mutated.block.herbalism.strike_fight]
-description = "köynnökset sitovat kohteen paikalleen 2 s ajaksi"
-
-[adapt.mutated.block.herbalism.strike_work]
-description = "viljelykasvit ja taimet 4 lohkon säteellä kasvavat yhden vaiheen"
-
-[adapt.mutated.block.herbalism.boon]
-description = "2 nälkäpistettä takaisin"
-
-[adapt.mutated.block.herbalism.fuel]
+[adapt.mutated.fuel.herbalism]
 description = "3 siementä tai satokasvia"
 
-[adapt.mutated.block.herbalism.state]
-description = "seisot viljelykasvien, ruohon tai kukkien keskellä"
-
-[adapt.mutated.block.architect.trigger]
-description = "asetat 8 lohkoa 5 s sisällä"
-
-[adapt.mutated.block.architect.strike_fight]
-description = "väliaikainen 2 lohkon korkuinen muuri nousee sinun ja kohteen väliin"
-
-[adapt.mutated.block.architect.strike_work]
-description = "5 s ajan asetat lohkoja 3 lohkoa kauempaa ja ne asettuvat liituapuviivasi mukaan"
-
-[adapt.mutated.block.architect.boon]
-description = "räjähdys- ja tulenkestävyyden seuraaville 8 asettamallesi lohkolle 60 s ajaksi"
-
-[adapt.mutated.block.architect.fuel]
+[adapt.mutated.fuel.architect]
 description = "4 lohkoa kädestäsi"
 
-[adapt.mutated.block.architect.state]
-description = "asetit lohkon viimeisen 4 s aikana"
-
-[adapt.mutated.block.crafting.trigger]
-description = "valmistat työkalun, aseen tai panssarinosan"
-
-[adapt.mutated.block.crafting.strike_fight]
-description = "seuraava iskusi 5 s sisällä ohittaa 20 % kohteen panssarista"
-
-[adapt.mutated.block.crafting.strike_work]
-description = "kädessäsi oleva työkalu saa Tehokkuus +1 -tehosteen 20 s ajaksi"
-
-[adapt.mutated.block.crafting.boon]
-description = "6 kestävyyttä kädessäsi olevaan esineeseen"
-
-[adapt.mutated.block.crafting.fuel]
+[adapt.mutated.fuel.crafting]
 description = "1 rautahippu"
 
-[adapt.mutated.block.crafting.state]
-description = "valmistit jotain viimeisen 10 s aikana"
-
-[adapt.mutated.block.enchanting.trigger]
-description = "lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä"
-
-[adapt.mutated.block.enchanting.strike_fight]
-description = "kohde hehkuu, ja 5 s sisällä tapettu luonnollinen olento pudottaa puolitoista kertaa niin paljon kokemusta"
-
-[adapt.mutated.block.enchanting.strike_work]
-description = "seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana"
-
-[adapt.mutated.block.enchanting.boon]
-description = "tuuria 8 s ajaksi"
-
-[adapt.mutated.block.enchanting.fuel]
+[adapt.mutated.fuel.enchanting]
 description = "1 vanilla-kokemustaso"
 
-[adapt.mutated.block.enchanting.state]
-description = "sinulla on vähintään 20 vanilla-kokemustasoa"
-
-[adapt.mutated.block.brewing.trigger]
-description = "juot tai heität taikajuoman"
-
-[adapt.mutated.block.brewing.strike_fight]
-description = "Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma roiskuu kohteeseen ja kuluttaa neljänneksen pullosta"
-
-[adapt.mutated.block.brewing.strike_work]
-description = "Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma vaikuttaa sinuun puolella kestolla ja kuluttaa neljänneksen pullosta"
-
-[adapt.mutated.block.brewing.boon]
-description = "satunnaisen hyödyllisen taikajuomavaikutuksen 6 s ajaksi"
-
-[adapt.mutated.block.brewing.fuel]
+[adapt.mutated.fuel.brewing]
 description = "neljännes Alkemistin bandoliirissasi tai toisessa kädessäsi olevasta taikajuomasta"
 
-[adapt.mutated.block.brewing.state]
-description = "juomasi taikajuoma on voimassa"
-
-[adapt.mutated.block.discovery.trigger]
-description = "löydät jotain uutta"
-
-[adapt.mutated.block.discovery.strike_fight]
-description = "kohteen tilastot paljastuvat ja seuraava iskusi siihen tekee 20 % enemmän vahinkoa"
-
-[adapt.mutated.block.discovery.strike_work]
-description = "lähin arkku, synnyttäjä tai rakennelma 24 lohkon säteellä merkitään sinulle"
-
-[adapt.mutated.block.discovery.boon]
-description = "yönäön ja hehkuvat arkut 8 s ajaksi"
-
-[adapt.mutated.block.discovery.fuel]
+[adapt.mutated.fuel.discovery]
 description = "1 paperi tai kartta"
 
-[adapt.mutated.block.discovery.state]
-description = "olet chunkissa, jossa et ole ennen käynyt"
-
-[adapt.mutated.block.taming.trigger]
-description = "lemmikkisi osuu kohteeseen"
-
-[adapt.mutated.block.taming.strike_fight]
-description = "lähin lemmikkisi hyppää kohteen kimppuun"
-
-[adapt.mutated.block.taming.strike_work]
-description = "lemmikit 8 lohkon säteellä parantuvat 1 sydämen verran ja pysyvät tahdissasi 5 s ajan"
-
-[adapt.mutated.block.taming.boon]
-description = "2 sydäntä parannusta jokaista lähellä olevaa lemmikkiä kohden, enintään 3 sydäntä"
-
-[adapt.mutated.block.taming.fuel]
+[adapt.mutated.fuel.taming]
 description = "1 luu tai lihapala"
 
-[adapt.mutated.block.taming.state]
-description = "jokin lemmikeistäsi taistelee"
-
-[adapt.mutated.block.golemancy.trigger]
-description = "omistamasi golem saa tehtävän valmiiksi"
-
-[adapt.mutated.block.golemancy.strike_fight]
-description = "lähin golemisi hyökkää kohteen kimppuun"
-
-[adapt.mutated.block.golemancy.strike_work]
-description = "lähin golemisi toistaa juuri tekemäsi työn seuraavaan sopivaan lohkoon"
-
-[adapt.mutated.block.golemancy.boon]
-description = "50 % nopeampaa golemien työtä 10 s ajaksi"
-
-[adapt.mutated.block.golemancy.fuel]
+[adapt.mutated.fuel.golemancy]
 description = "1 kupari- tai rautahippu"
 
-[adapt.mutated.block.golemancy.state]
-description = "jokin golemeistasi työskentelee 16 lohkon säteellä"
-
-[adapt.mutated.block.seaborne.trigger]
-description = "sukellat veteen tai sinuun osutaan märkänä"
-
-[adapt.mutated.block.seaborne.strike_fight]
-description = "vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen"
-
-[adapt.mutated.block.seaborne.strike_work]
-description = "tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu"
-
-[adapt.mutated.block.seaborne.boon]
-description = "vesihengityksen ja nopean uinnin 6 s ajaksi"
-
-[adapt.mutated.block.seaborne.fuel]
+[adapt.mutated.fuel.seaborne]
 description = "3 ilmakuplaa ja 2 nälkäpistettä"
 
-[adapt.mutated.block.seaborne.state]
-description = "olet märkä"
-
-[adapt.mutated.block.nether.trigger]
-description = "otat tulivahinkoa"
-
-[adapt.mutated.block.nether.strike_fight]
-description = "kohde palaa 4 s ajan"
-
-[adapt.mutated.block.nether.strike_work]
-description = "seuraavat 3 rikkomaasi lohkoa sulatetaan"
-
-[adapt.mutated.block.nether.boon]
-description = "tulenkestävyyttä 6 s ajaksi"
-
-[adapt.mutated.block.nether.fuel]
+[adapt.mutated.fuel.nether]
 description = "1 roihujauhe"
 
-[adapt.mutated.block.nether.state]
-description = "olet Netherissä tai palat"
-
-[adapt.mutated.override.swords.unarmed]
-convergence = "Kun teet miekalla kriittisen osuman, jos osuit paljain käsin viimeisen 4 s aikana: kohde vuotaa verta 4 s ajan. Lisäksi kohde lennähtää taaksepäin ja heikkenee 3 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.swords.ranged]
-convergence = "Kun teet miekalla kriittisen osuman, jos ammuit täysin jännitetyn laukauksen viimeisen 4 s aikana: kohde vuotaa verta 4 s ajan. Lisäksi kohteeseen ammutaan spektrinuoli. Jäähyaika 45 s."
-
-[adapt.mutated.override.swords.blocking]
-convergence = "Kun teet miekalla kriittisen osuman, jos torjuit iskun kilvelläsi viimeisen 4 s aikana: kohde vuotaa verta 4 s ajan. Lisäksi kohde horjahtaa eikä pysty torjumaan 2 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.swords.hunter]
-echo = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä vuotaa verta 4 s ajan."
-
-[adapt.mutated.override.swords.agility]
-convergence = "Kun teet miekalla kriittisen osuman, jos lopetit vähintään 3 s kestäneen pikajuoksun viimeisen 4 s aikana: kohde vuotaa verta 4 s ajan. Lisäksi syöksyt 3 lohkoa katseesi suuntaan. Jäähyaika 45 s."
-
-[adapt.mutated.override.swords.herbalism]
-echo = "Kun korjaat kypsän sadon, ruoho, lehdet ja kypsät kasvit leikataan ja kerätään 3 lohkon kaarelta."
-
-[adapt.mutated.override.swords.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, kohde vuotaa verta 4 s ajan."
-
-[adapt.mutated.override.swords.golemancy]
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, ruoho, lehdet ja kasvit leikataan ja kerätään 3 lohkon kaarelta."
-
-[adapt.mutated.signature.swords.chronos.convergence]
-name = "Kaikuisku"
-description = "Joka kolmas miekkaosuma iskee uudelleen 1 s myöhemmin jälkikuvana, joka ei voi olla kriittinen eikä laukaise muita vaikutuksia."
-lore1 = "Kaiun vahinko"
-lore2 = "Miekkaosumia kaikua kohden"
-
-[adapt.mutated.signature.swords.stealth.convergence]
+[adapt.mutated.signature.swords.stealth.first]
 name = "Näkymätön terä"
 description = "Kriittinen miekkaosuma olentoon, joka ei näe sinua, estää sen parantumisen ja saa sen vuotamaan rajusti. Jos se kuolee 3 s sisällä, katoat 2 s ajaksi, ellei toinen mobi jahtaa sinua. Jäähyaika 20 s."
 lore1 = "Ei parantumista"
 lore2 = "Verenvuotovahinko"
 lore3 = "Katoaminen"
 
-[adapt.mutated.override.axes.unarmed]
-convergence = "Kun teet täysin ladatun kirveniskun, jos osuit paljain käsin viimeisen 4 s aikana: kohteen panssari heikkenee 15 % 6 s ajaksi. Lisäksi kohde lennähtää taaksepäin ja heikkenee 3 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.axes.ranged]
-convergence = "Kun teet täysin ladatun kirveniskun, jos ammuit täysin jännitetyn laukauksen viimeisen 4 s aikana: kohteen panssari heikkenee 15 % 6 s ajaksi. Lisäksi kohteeseen ammutaan spektrinuoli. Jäähyaika 45 s."
-
-[adapt.mutated.override.axes.blocking]
-convergence = "Kun teet täysin ladatun kirveniskun, jos torjuit iskun kilvelläsi viimeisen 4 s aikana: kohteen panssari heikkenee 15 % 6 s ajaksi. Lisäksi kohde horjahtaa eikä pysty torjumaan 2 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.axes.hunter]
-echo = "Kun tapat luonnollisen olennon, 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon panssari heikkenee 15 % 6 s ajaksi."
-
-[adapt.mutated.override.axes.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, kohteen panssari heikkenee 15 % 6 s ajaksi."
-
-[adapt.mutated.override.axes.golemancy]
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, seuraava kaatamasi puu pudottaa kuorittuja tukkeja tai lankkuja ja istuttaa itsensä uudelleen."
-
-[adapt.mutated.signature.axes.herbalism.convergence]
+[adapt.mutated.signature.axes.herbalism.first]
 name = "Metsänvartija"
 description = "Jokainen Puunkaadon kaatama luonnollinen puu istuttuu uudelleen mukanasi olevasta taimesta, ja sen ympärillä olevat taimet kasvavat yhden vaiheen."
 lore1 = "Kasvaneet taimet puuta kohden"
 lore2 = "Taimien hakusäde"
 
-[adapt.mutated.signature.axes.architect.convergence]
+[adapt.mutated.signature.axes.architect.first]
 name = "Hirsikehikko"
 description = "Puunkaadon kaatamat tukit putoavat kuorittuina; tasosta 2 alkaen kaadettujen tukkien valintasi sahaa ne sen sijaan 4 lankuksi kukin."
 lore1 = "Muotoillut tukit puuta kohden"
 lore2 = "Lankkuja tukkia kohden"
 
-[adapt.mutated.override.unarmed.ranged]
-convergence = "Kun osut paljain käsin kolmannen kerran peräkkäin, jos ammuit täysin jännitetyn laukauksen viimeisen 4 s aikana: kohde lennähtää taaksepäin ja heikkenee 3 s ajaksi. Lisäksi kohteeseen ammutaan spektrinuoli. Jäähyaika 45 s."
-
-[adapt.mutated.signature.unarmed.blocking.convergence]
+[adapt.mutated.signature.unarmed.blocking.first]
 name = "Rautatorjunta"
 description = "Napsauta oikealla kuutiota tai olentoa molemmat kädet tyhjinä juuri ennen osumaa torjuaksesi sen ilman kilpeä: osuma mitätöityy, puolet palaa hyökkääjälle, hyökkääjä horjuu ja seuraava paljain käsin lyöty osumasi 3 s sisällä osuu kovempaa."
 lore1 = "Torjuntaikkuna"
 lore2 = "Palautettu vahinko"
 lore3 = "Vastaiskun vahinko"
 
-[adapt.mutated.override.unarmed.stealth]
-convergence = "Kun osut paljain käsin kolmannen kerran peräkkäin, jos hiivit huomaamatta viimeisen 4 s aikana: kohde lennähtää taaksepäin ja heikkenee 3 s ajaksi. Lisäksi olennot 8 lohkon säteellä kadottavat sinut 3 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.unarmed.hunter]
-echo = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä lennähtää taaksepäin ja heikkenee 3 s ajaksi."
-
-[adapt.mutated.override.unarmed.crafting]
-attunement = "Kun kätesi ovat tyhjät ja olet taistelussa, saat 20 s välein 6 kestävyyttä eniten vaurioituneeseen panssarinosaasi."
-
-[adapt.mutated.override.unarmed.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, kohde lennähtää taaksepäin ja heikkenee 3 s ajaksi."
-
-[adapt.mutated.override.unarmed.golemancy]
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, 3 s liikkumaton hiipiminen 30 s sisällä antaa absorptiosydämiä."
-
-[adapt.mutated.signature.unarmed.tragoul.convergence]
-name = "Veriristi"
-description = "Jokainen paljain käsin lyöty osuma sarjassa vihamieliseen olentoon tai pelaajaan parantaa sinua jokaisesta pinosta, sekuntikohtaisesti rajattuna kuten Purppuravuoksessa, ja Katkeamattoman kombon viimeistely parantaa puolet vahingostaan."
-lore1 = "Elämää pinoa kohden"
-lore2 = "Enintään elämää sekunnissa"
-lore3 = "Parannettu viimeistelyvahinko"
-
-[adapt.mutated.override.ranged.unarmed]
-convergence = "Kun osut ammuksella vähintään 15 lohkon päästä, jos osuit paljain käsin viimeisen 4 s aikana: kohteeseen ammutaan spektrinuoli. Lisäksi kohde lennähtää taaksepäin ja heikkenee 3 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.ranged.hunter]
-echo = "Kun tapat luonnollisen olennon, 6 lohkon säteellä olevaan lähimpään muuhun vihamieliseen olentoon ammutaan spektrinuoli."
-
-[adapt.mutated.signature.ranged.agility.convergence]
+[adapt.mutated.signature.ranged.agility.first]
 name = "Ilmavirittys"
 description = "Jousen jännittäminen ilmassa hidastaa putoamistasi, ilmassa vähintään puoliksi jännitettynä ammuttu nuoli lentää kuin täysin jännitettynä, ja ensimmäinen nuoliosumasi ilmassa täyttää Taivasjuoksijan lataukset kerran hyppyä kohden."
 lore1 = "Hidastettu putoaminen hyppyä kohden"
 
-[adapt.mutated.override.ranged.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, kohteeseen ammutaan spektrinuoli."
-
-[adapt.mutated.override.ranged.golemancy]
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, pudonneet esineet 8 lohkon säteellä lentävät luoksesi."
-
-[adapt.mutated.signature.ranged.chronos.convergence]
+[adapt.mutated.signature.ranged.chronos.first]
 name = "Toistettu laukaus"
 description = "Täysin jännitetty jousilaukaus laukeaa uudelleen 1,5 s myöhemmin lähtöpaikastaan samaa rataa pitkin kuluttamatta nuolta. Toisto ei laukaise Kaukotaistelun vaikutuksia."
 lore1 = "Toiston vahinko"
 
-[adapt.mutated.signature.ranged.hunter.convergence]
-name = "Nimetty laukaus"
-description = "Jäljittäjän kompassin lajin lähin luonnollinen olento hehkuu sinulle kauas kompassin kantaman yli, ja siihen jännitetty jousi lukittuu niin, että nuoli hakeutuu siihen."
-lore1 = "Hehkun kantama"
-lore2 = "Lukituksen kantama"
-
-[adapt.mutated.override.blocking.unarmed]
-convergence = "Kun torjut iskun kilvelläsi, jos osuit paljain käsin viimeisen 4 s aikana: kohde horjahtaa eikä pysty torjumaan 2 s ajan. Lisäksi kohde lennähtää taaksepäin ja heikkenee 3 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.signature.blocking.unarmed.convergence]
-name = "Rautatorjunta"
-description = "Napsauta oikealla kuutiota tai olentoa molemmat kädet tyhjinä juuri ennen osumaa torjuaksesi sen ilman kilpeä: osuma mitätöityy, puolet palaa hyökkääjälle, hyökkääjä horjuu ja seuraava paljain käsin lyöty osumasi 3 s sisällä osuu kovempaa."
-lore1 = "Torjuntaikkuna"
-lore2 = "Palautettu vahinko"
-lore3 = "Vastaiskun vahinko"
-
-[adapt.mutated.override.blocking.ranged]
-convergence = "Kun torjut iskun kilvelläsi, jos ammuit täysin jännitetyn laukauksen viimeisen 4 s aikana: kohde horjahtaa eikä pysty torjumaan 2 s ajan. Lisäksi kohteeseen ammutaan spektrinuoli. Jäähyaika 45 s."
-
-[adapt.mutated.override.blocking.stealth]
-convergence = "Kun torjut iskun kilvelläsi, jos hiivit huomaamatta viimeisen 4 s aikana: kohde horjahtaa eikä pysty torjumaan 2 s ajan. Lisäksi olennot 8 lohkon säteellä kadottavat sinut 3 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.blocking.hunter]
-echo = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä horjahtaa eikä pysty torjumaan 2 s ajan."
-
-[adapt.mutated.override.blocking.agility]
-convergence = "Kun torjut iskun kilvelläsi, jos lopetit vähintään 3 s kestäneen pikajuoksun viimeisen 4 s aikana: kohde horjahtaa eikä pysty torjumaan 2 s ajan. Lisäksi syöksyt 3 lohkoa katseesi suuntaan. Jäähyaika 45 s."
-
-[adapt.mutated.override.blocking.brewing]
-graft = "Kun torjut iskun kilvelläsi, pikapalkkisi ensimmäinen taikajuoma roiskuu kohteeseen ja kuluttaa neljänneksen pullosta."
-convergence = "Kun torjut iskun kilvelläsi, jos juomasi taikajuoma on voimassa: kohde horjahtaa eikä pysty torjumaan 2 s ajan. Lisäksi pikapalkkisi ensimmäinen taikajuoma roiskuu kohteeseen ja kuluttaa neljänneksen pullosta. Jäähyaika 45 s."
-
-[adapt.mutated.override.blocking.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, kohde horjahtaa eikä pysty torjumaan 2 s ajan."
-
-[adapt.mutated.override.blocking.golemancy]
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, seuraava 10 s sisällä saamasi isku puolittuu."
-
-[adapt.mutated.signature.blocking.taming.convergence]
+[adapt.mutated.signature.blocking.taming.first]
 name = "Kilvenkantajan lauma"
 description = "Omat lemmikkisi nostetun kilpesi tai pystytetyn kilpimuurisi takana eivät ota ammusvahinkoa ja paranevat hitaasti."
 lore1 = "Suojan syvyys"
 lore2 = "Lemmikin parannus sekunnissa"
 
-[adapt.mutated.override.stealth.ranged]
-convergence = "Kun lyöt kohdetta, joka ei katso sinua, jos ammuit täysin jännitetyn laukauksen viimeisen 4 s aikana: olennot 8 lohkon säteellä kadottavat sinut 3 s ajaksi. Lisäksi kohteeseen ammutaan spektrinuoli. Jäähyaika 45 s."
-
-[adapt.mutated.override.stealth.blocking]
-convergence = "Kun lyöt kohdetta, joka ei katso sinua, jos torjuit iskun kilvelläsi viimeisen 4 s aikana: olennot 8 lohkon säteellä kadottavat sinut 3 s ajaksi. Lisäksi kohde horjahtaa eikä pysty torjumaan 2 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.stealth.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, olennot 8 lohkon säteellä kadottavat sinut 3 s ajaksi."
-
-[adapt.mutated.override.stealth.golemancy]
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, askeleesi ja lohkojen äänet vaimenevat, eivätkä olennot välitä sinusta 5 s ajan."
-
-[adapt.mutated.signature.stealth.swords.convergence]
+[adapt.mutated.signature.stealth.swords.first]
 name = "Varjovastaisku"
 description = "Kun hiivit eikä mikään muu mobi jahtaa sinua, saamasi lähitaisteluosuma torjutaan osittain ja ilmainen varjoaskel vie sinut hyökkääjän taakse, jolloin seuraava osumasi siihen on Kuoleman merkin avaus. Tarvitsee valmiin varjoaskeleen ja tilaa sen takana. Jäähyaika 15 s."
 lore1 = "Torjuttu"
 
-[adapt.mutated.signature.stealth.rift.convergence]
+[adapt.mutated.signature.stealth.rift.first]
 name = "Tyhjyysaskel"
 description = "Pian siirtymisen jälkeen oikealla napsautuksella tyhjällä kädellä olentoon, joka ei näe sinua, otat varjoaskeleen sen taakse ilman Savupellettiä, oman varjoaskeleesi kantamalla ja jäähyajalla. Kun mikään mobi ei jahtaa sinua, Vaiheaskeleen siirtymät eivät jätä hiukkasia eivätkä ääntä."
 lore1 = "Aika siirtymisen jälkeen"
 
-[adapt.mutated.override.hunter.swords]
-graft = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä vuotaa verta 4 s ajan."
-convergence = "Kun tapat luonnollisen olennon, jos osuit viholliseen miekalla viimeisen 4 s aikana: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi lähin muu vihamielinen olento 6 lohkon säteellä vuotaa verta 4 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.axes]
-graft = "Kun tapat luonnollisen olennon, 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon panssari heikkenee 15 % 6 s ajaksi."
-convergence = "Kun tapat luonnollisen olennon, jos hakkasit puuta tai löit kirveellä viimeisen 4 s aikana: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon panssari heikkenee 15 % 6 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.unarmed]
-graft = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä lennähtää taaksepäin ja heikkenee 3 s ajaksi."
-convergence = "Kun tapat luonnollisen olennon, jos kätesi ovat tyhjät ja olet taistelussa: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi lähin muu vihamielinen olento 6 lohkon säteellä lennähtää taaksepäin ja heikkenee 3 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.ranged]
-graft = "Kun tapat luonnollisen olennon, 6 lohkon säteellä olevaan lähimpään muuhun vihamieliseen olentoon ammutaan spektrinuoli."
-
-[adapt.mutated.override.hunter.blocking]
-graft = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä horjahtaa eikä pysty torjumaan 2 s ajan."
-convergence = "Kun tapat luonnollisen olennon, jos kilpesi on nostettuna: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi lähin muu vihamielinen olento 6 lohkon säteellä horjahtaa eikä pysty torjumaan 2 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.stealth]
-convergence = "Kun tapat luonnollisen olennon, jos hiivit eikä yksikään olento tähtää sinuun: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi olennot 8 lohkon säteellä kadottavat sinut 3 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.tragoul]
-graft = "Kun tapat luonnollisen olennon, imet 1 sydämen 6 lohkon säteellä olevasta lähimmästä muusta vihamielisestä olennosta."
-convergence = "Kun tapat luonnollisen olennon, jos sinulla on enintään 3 sydäntä: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi imet 1 sydämen 6 lohkon säteellä olevasta lähimmästä muusta vihamielisestä olennosta. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.agility]
-convergence = "Kun tapat luonnollisen olennon, jos olet juossut 3 s pysähtymättä: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi syöksyt 3 lohkoa katseesi suuntaan. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.kinetics]
-graft = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä sinkoutuu ylöspäin."
-convergence = "Kun tapat luonnollisen olennon, jos olet ilmassa: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi lähin muu vihamielinen olento 6 lohkon säteellä sinkoutuu ylöspäin. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.rift]
-graft = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä siirtyy välähtäen 4 lohkon päähän sinusta."
-convergence = "Kun tapat luonnollisen olennon, jos teleporttasit viimeisen 5 s aikana: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi lähin muu vihamielinen olento 6 lohkon säteellä siirtyy välähtäen 4 lohkon päähän sinusta. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.chronos]
-graft = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä hidastuu 2 s ajaksi."
-convergence = "Kun tapat luonnollisen olennon, jos kello on toisessa kädessäsi: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi lähin muu vihamielinen olento 6 lohkon säteellä hidastuu 2 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.pickaxe]
-graft = "Kun tapat luonnollisen olennon, kivisirpaleiden ryöppy tainnuttaa 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon 1 s ajaksi."
-convergence = "Kun tapat luonnollisen olennon, jos louhit lohkon viimeisen 4 s aikana: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi kivisirpaleiden ryöppy tainnuttaa 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon 1 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.excavation]
-graft = "Kun tapat luonnollisen olennon, 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan."
-convergence = "Kun tapat luonnollisen olennon, jos kaivoit pehmeän lohkon viimeisen 4 s aikana: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.herbalism]
-graft = "Kun tapat luonnollisen olennon, köynnökset sitovat 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon paikalleen 2 s ajaksi."
-convergence = "Kun tapat luonnollisen olennon, jos seisot viljelykasvien, ruohon tai kukkien keskellä: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi köynnökset sitovat 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon paikalleen 2 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.architect]
-graft = "Kun tapat luonnollisen olennon, väliaikainen 2 lohkon korkuinen muuri nousee sinun ja 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon väliin."
-convergence = "Kun tapat luonnollisen olennon, jos asetit lohkon viimeisen 4 s aikana: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi väliaikainen 2 lohkon korkuinen muuri nousee sinun ja 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon väliin. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.crafting]
-convergence = "Kun tapat luonnollisen olennon, jos valmistit jotain viimeisen 10 s aikana: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi seuraava iskusi 5 s sisällä ohittaa 20 % kohteen panssarista. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.enchanting]
-graft = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä hehkuu, ja 5 s sisällä tapettu luonnollinen olento pudottaa puolitoista kertaa niin paljon kokemusta."
-convergence = "Kun tapat luonnollisen olennon, jos sinulla on vähintään 20 vanilla-kokemustasoa: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi lähin muu vihamielinen olento 6 lohkon säteellä hehkuu, ja 5 s sisällä tapettu luonnollinen olento pudottaa puolitoista kertaa niin paljon kokemusta. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.brewing]
-graft = "Kun tapat luonnollisen olennon, Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma roiskuu 6 lohkon säteellä olevaan lähimpään muuhun vihamieliseen olentoon ja kuluttaa neljänneksen pullosta."
-convergence = "Kun tapat luonnollisen olennon, jos juomasi taikajuoma on voimassa: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma roiskuu 6 lohkon säteellä olevaan lähimpään muuhun vihamieliseen olentoon ja kuluttaa neljänneksen pullosta. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.discovery]
-graft = "Kun tapat luonnollisen olennon, 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon tilastot paljastuvat, ja seuraava iskusi siihen tekee 20 % enemmän vahinkoa."
-convergence = "Kun tapat luonnollisen olennon, jos olet chunkissa, jossa et ole ennen käynyt: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon tilastot paljastuvat, ja seuraava iskusi siihen tekee 20 % enemmän vahinkoa. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.taming]
-graft = "Kun tapat luonnollisen olennon, lähin lemmikkisi hyppää 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon kimppuun."
-echo = "Kun lemmikkisi osuu kohteeseen, kohde merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan."
-
-[adapt.mutated.override.hunter.golemancy]
-graft = "Kun tapat luonnollisen olennon, lähin golemisi hyökkää 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon kimppuun."
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, eläimet ja olennot 16 lohkon säteellä hehkuvat sinulle 5 s ajan."
-convergence = "Kun tapat luonnollisen olennon, jos jokin golemeistasi työskentelee 16 lohkon säteellä: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi lähin golemisi hyökkää 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon kimppuun. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.seaborne]
-graft = "Kun tapat luonnollisen olennon, vesipurkaus työntää 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon taaksepäin ja sammuttaa tulen."
-convergence = "Kun tapat luonnollisen olennon, jos olet märkä: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi vesipurkaus työntää 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon taaksepäin ja sammuttaa tulen. Jäähyaika 45 s."
-
-[adapt.mutated.override.hunter.nether]
-graft = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä palaa 4 s ajan."
-convergence = "Kun tapat luonnollisen olennon, jos olet Netherissä tai palat: lähin muu vihamielinen olento 6 lohkon säteellä merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan. Lisäksi lähin muu vihamielinen olento 6 lohkon säteellä palaa 4 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.signature.hunter.ranged.convergence]
+[adapt.mutated.signature.hunter.ranged.first]
 name = "Nimetty laukaus"
 description = "Jäljittäjän kompassin lajin lähin luonnollinen olento hehkuu sinulle kauas kompassin kantaman yli, ja siihen jännitetty jousi lukittuu niin, että nuoli hakeutuu siihen."
 lore1 = "Hehkun kantama"
 lore2 = "Lukituksen kantama"
 
-[adapt.mutated.signature.hunter.taming.convergence]
+[adapt.mutated.signature.hunter.taming.first]
 name = "Laumajahti"
 description = "Lemmikkisi seuraavat itse veriälkeäsi tai Jäljittäjän kompassin lajia, eivät koskaan yli 32 kuution päähän sinusta, ja niiden puremat saaliiseen kasvattavat ja käyttävät Huippupedon kasautumaasi."
 lore1 = "Jahdin kantama"
 lore2 = "Lemmikkejä jahtia kohden"
 lore3 = "Lemmikin vahinko kasautumaa kohden"
 
-[adapt.mutated.override.tragoul.stealth]
-convergence = "Kun menetät vähintään 2 sydäntä yhdestä iskusta, jos hiivit huomaamatta viimeisen 4 s aikana: imet kohteesta 1 sydämen. Lisäksi olennot 8 lohkon säteellä kadottavat sinut 3 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.tragoul.hunter]
-echo = "Kun tapat luonnollisen olennon, imet 1 sydämen 6 lohkon säteellä olevasta lähimmästä muusta vihamielisestä olennosta."
-
-[adapt.mutated.override.tragoul.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, imet kohteesta 1 sydämen."
-
-[adapt.mutated.override.tragoul.golemancy]
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, 1 nälkäpiste muuttuu puoleksi sydämeksi."
-
-[adapt.mutated.signature.tragoul.golemancy.convergence]
-name = "Luulegioona"
-description = "Anna golemin ydin yhdelle luurankopalvelijoistasi, niin se työskentelee luugolemina. Sen elinaika kuluu vain sen ollessa toimettomana; sen jälkeen se murenee ja pudottaa ytimen. Legioonalaiset lasketaan yhä palvelijarajaasi."
-lore1 = "Legioonalaiset"
-lore2 = "Toimeton elinaika"
-
-[adapt.mutated.signature.agility.ranged.convergence]
-name = "Ilmavirittys"
-description = "Jousen jännittäminen ilmassa hidastaa putoamistasi, ilmassa vähintään puoliksi jännitettynä ammuttu nuoli lentää kuin täysin jännitettynä, ja ensimmäinen nuoliosumasi ilmassa täyttää Taivasjuoksijan lataukset kerran hyppyä kohden."
-lore1 = "Hidastettu putoaminen hyppyä kohden"
-
-[adapt.mutated.signature.tragoul.unarmed.convergence]
+[adapt.mutated.signature.tragoul.unarmed.first]
 name = "Veriristi"
 description = "Jokainen paljain käsin lyöty osuma sarjassa vihamieliseen olentoon tai pelaajaan parantaa sinua jokaisesta pinosta, sekuntikohtaisesti rajattuna kuten Purppuravuoksessa, ja Katkeamattoman kombon viimeistely parantaa puolet vahingostaan."
 lore1 = "Elämää pinoa kohden"
 lore2 = "Enintään elämää sekunnissa"
 lore3 = "Parannettu viimeistelyvahinko"
 
-[adapt.mutated.signature.tragoul.nether.convergence]
+[adapt.mutated.signature.tragoul.nether.first]
 name = "Witherveri"
 description = "Jokainen tappo levittää Wither I:n ruumiin ympärillä oleviin vihollisiin, ja wither-luurangon tappo täyttää verivarastoasi."
 lore1 = "Leviämissäde"
 lore2 = "Enintään näivettyneitä vihollisia"
 lore3 = "Verta wither-luurangosta"
 
-[adapt.mutated.override.agility.ranged]
-convergence = "Kun teet juoksuhypyn, jos ammuit täysin jännitetyn laukauksen viimeisen 4 s aikana: syöksyt 3 lohkoa katseesi suuntaan, jos vihamielinen olento on 6 lohkon säteellä; muuten saat Nopeus II -tehosteen 4 s ajaksi. Lisäksi kohteeseen ammutaan spektrinuoli, jos vihamielinen olento on 6 lohkon säteellä; muuten pudonneet esineet 8 lohkon säteellä lentävät luoksesi. Jäähyaika 45 s."
-
-[adapt.mutated.override.agility.blocking]
-convergence = "Kun teet juoksuhypyn, jos torjuit iskun kilvelläsi viimeisen 4 s aikana: syöksyt 3 lohkoa katseesi suuntaan, jos vihamielinen olento on 6 lohkon säteellä; muuten saat Nopeus II -tehosteen 4 s ajaksi. Lisäksi kohde horjahtaa eikä pysty torjumaan 2 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä saamasi isku puolittuu. Jäähyaika 45 s."
-
-[adapt.mutated.override.agility.stealth]
-convergence = "Kun teet juoksuhypyn, jos hiivit huomaamatta viimeisen 4 s aikana: syöksyt 3 lohkoa katseesi suuntaan, jos vihamielinen olento on 6 lohkon säteellä; muuten saat Nopeus II -tehosteen 4 s ajaksi. Lisäksi olennot 8 lohkon säteellä kadottavat sinut 3 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten askeleesi ja lohkojen äänet vaimenevat, eivätkä olennot välitä sinusta 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.agility.excavation]
-graft = "Kun teet juoksuhypyn, kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-convergence = "Kun teet juoksuhypyn, jos kaivoit pehmeän lohkon viimeisen 4 s aikana: syöksyt 3 lohkoa katseesi suuntaan, jos vihamielinen olento on 6 lohkon säteellä; muuten saat Nopeus II -tehosteen 4 s ajaksi. Lisäksi kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa. Jäähyaika 45 s."
-
-[adapt.mutated.override.agility.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, syöksyt 3 lohkoa katseesi suuntaan."
-
-[adapt.mutated.override.agility.golemancy]
-graft = "Kun teet juoksuhypyn, lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, saat Nopeus II -tehosteen 4 s ajaksi."
-convergence = "Kun teet juoksuhypyn, jos jokin golemeistasi työskentelee 16 lohkon säteellä: syöksyt 3 lohkoa katseesi suuntaan, jos vihamielinen olento on 6 lohkon säteellä; muuten saat Nopeus II -tehosteen 4 s ajaksi. Lisäksi lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Jäähyaika 45 s."
-
-[adapt.mutated.signature.agility.kinetics.convergence]
+[adapt.mutated.signature.kinetics.agility.first]
 name = "Liikemääräpankki"
 description = "Juoksuvauhti, jonka viet nuijasyöksyyn, talletetaan: Komeetan shokkiaalto voimistuu sillä jopa 50 %, ja laskeudut säilyttäen vauhdin."
 lore1 = "Suurin shokkiaallon lisä"
 lore2 = "Säilyvä vauhti laskeutuessa"
 
-[adapt.mutated.override.kinetics.hunter]
-echo = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä sinkoutuu ylöspäin."
-
-[adapt.mutated.override.kinetics.excavation]
-graft = "Kun laskeudut vähintään 4 lohkon pudotuksesta, kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-convergence = "Kun laskeudut vähintään 4 lohkon pudotuksesta, jos kaivoit pehmeän lohkon viimeisen 4 s aikana: kohde sinkoutuu ylöspäin, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava hyppysi 5 s sisällä nousee 3 lohkon korkeuteen. Lisäksi kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa. Jäähyaika 45 s."
-
-[adapt.mutated.override.kinetics.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, kohde sinkoutuu ylöspäin."
-
-[adapt.mutated.override.kinetics.golemancy]
-graft = "Kun laskeudut vähintään 4 lohkon pudotuksesta, lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, seuraava hyppysi 5 s sisällä nousee 3 lohkon korkeuteen."
-convergence = "Kun laskeudut vähintään 4 lohkon pudotuksesta, jos jokin golemeistasi työskentelee 16 lohkon säteellä: kohde sinkoutuu ylöspäin, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava hyppysi 5 s sisällä nousee 3 lohkon korkeuteen. Lisäksi lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Jäähyaika 45 s."
-
-[adapt.mutated.signature.kinetics.agility.convergence]
-name = "Liikemääräpankki"
-description = "Juoksuvauhti, jonka viet nuijasyöksyyn, talletetaan: Komeetan shokkiaalto voimistuu sillä jopa 50 %, ja laskeudut säilyttäen vauhdin."
-lore1 = "Suurin shokkiaallon lisä"
-lore2 = "Säilyvä vauhti laskeutuessa"
-
-[adapt.mutated.override.rift.hunter]
-echo = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä siirtyy välähtäen 4 lohkon päähän sinusta."
-
-[adapt.mutated.override.rift.excavation]
-graft = "Kun teleporttaat helmellä, välähdyksellä tai chorus-hedelmällä, kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-convergence = "Kun teleporttaat helmellä, välähdyksellä tai chorus-hedelmällä, jos kaivoit pehmeän lohkon viimeisen 4 s aikana: kohde siirtyy välähtäen 4 lohkon päähän sinusta, jos vihamielinen olento on 6 lohkon säteellä; muuten pudonneet esineet 6 lohkon säteellä siirtyvät enderarkkuusi. Lisäksi kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa. Jäähyaika 45 s."
-
-[adapt.mutated.override.rift.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, kohde siirtyy välähtäen 4 lohkon päähän sinusta."
-
-[adapt.mutated.override.rift.golemancy]
-graft = "Kun teleporttaat helmellä, välähdyksellä tai chorus-hedelmällä, lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, pudonneet esineet 6 lohkon säteellä siirtyvät enderarkkuusi."
-convergence = "Kun teleporttaat helmellä, välähdyksellä tai chorus-hedelmällä, jos jokin golemeistasi työskentelee 16 lohkon säteellä: kohde siirtyy välähtäen 4 lohkon päähän sinusta, jos vihamielinen olento on 6 lohkon säteellä; muuten pudonneet esineet 6 lohkon säteellä siirtyvät enderarkkuusi. Lisäksi lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Jäähyaika 45 s."
-
-[adapt.mutated.signature.rift.chronos.convergence]
-name = "Hypyn peruutus"
-description = "3–5 s sisällä enderhelmestä, chorus-hedelmästä tai välähdyksestä hiivi ja vaihda kädet kello mukanasi palataksesi lähtöpaikkaasi vähintään sillä terveydellä, joka sinulla siellä oli. Ei koskaan paikkaan, johon et saa mennä."
-lore1 = "Aikaa palata"
-
-[adapt.mutated.signature.rift.stealth.convergence]
-name = "Tyhjyysaskel"
-description = "Pian siirtymisen jälkeen oikealla napsautuksella tyhjällä kädellä olentoon, joka ei näe sinua, otat varjoaskeleen sen taakse ilman Savupellettiä, oman varjoaskeleesi kantamalla ja jäähyajalla. Kun mikään mobi ei jahtaa sinua, Vaiheaskeleen siirtymät eivät jätä hiukkasia eivätkä ääntä."
-lore1 = "Aika siirtymisen jälkeen"
-
-[adapt.mutated.signature.rift.herbalism.convergence]
+[adapt.mutated.signature.rift.herbalism.first]
 name = "Korustarha"
 description = "Jokainen korjaamasi kypsä viljelykasvi kasvattaa lähellä olevia korus-kukkia yhden askeleen, pakotettuna kasvuna. Korushedelmä vie sinut kohtaan, johon katsot, eikä satunnaiseen paikkaan."
 lore1 = "Korus-kantama"
 lore2 = "Kukkia per sato"
 
-[adapt.mutated.signature.rift.discovery.convergence]
+[adapt.mutated.signature.rift.discovery.first]
 name = "Polkukivet"
 description = "Tee kartastosi rakennelmasta polkukivi: repeämäankkuri ilman kuutiota, joka lasketaan ankkurirajaasi ja jonne matkustat ankkurivalikosta kuten muihinkin, sen äärihelmen ja kanavoinnin hinnalla."
 lore1 = "Polkukivet"
 
-[adapt.mutated.signature.chronos.swords.convergence]
+[adapt.mutated.signature.chronos.swords.first]
 name = "Kaikuisku"
 description = "Joka kolmas miekkaosuma iskee uudelleen 1 s myöhemmin jälkikuvana, joka ei voi olla kriittinen eikä laukaise muita vaikutuksia."
 lore1 = "Kaiun vahinko"
 lore2 = "Miekkaosumia kaikua kohden"
 
-[adapt.mutated.override.chronos.axes]
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos hakkasit puuta tai löit kirveellä viimeisen 4 s aikana: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi kohteen panssari heikkenee 15 % 6 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava kaatamasi puu pudottaa kuorittuja tukkeja tai lankkuja ja istuttaa itsensä uudelleen. Jäähyaika 45 s."
-
-[adapt.mutated.override.chronos.unarmed]
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos osuit paljain käsin viimeisen 4 s aikana: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi kohde lennähtää taaksepäin ja heikkenee 3 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten 3 s liikkumaton hiipiminen 30 s sisällä antaa absorptiosydämiä. Jäähyaika 45 s."
-
-[adapt.mutated.signature.chronos.ranged.convergence]
-name = "Toistettu laukaus"
-description = "Täysin jännitetty jousilaukaus laukeaa uudelleen 1,5 s myöhemmin lähtöpaikastaan samaa rataa pitkin kuluttamatta nuolta. Toisto ei laukaise Kaukotaistelun vaikutuksia."
-lore1 = "Toiston vahinko"
-
-[adapt.mutated.override.chronos.blocking]
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos torjuit iskun kilvelläsi viimeisen 4 s aikana: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi kohde horjahtaa eikä pysty torjumaan 2 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä saamasi isku puolittuu. Jäähyaika 45 s."
-
-[adapt.mutated.override.chronos.stealth]
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos hiivit eikä yksikään olento tähtää sinuun: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi olennot 8 lohkon säteellä kadottavat sinut 3 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten askeleesi ja lohkojen äänet vaimenevat, eivätkä olennot välitä sinusta 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.chronos.hunter]
-echo = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä hidastuu 2 s ajaksi."
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos terveytesi on alle puolen: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi kohde merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten eläimet ja olennot 16 lohkon säteellä hehkuvat sinulle 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.chronos.tragoul]
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos sinulla on enintään 3 sydäntä: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi imet kohteesta 1 sydämen, jos vihamielinen olento on 6 lohkon säteellä; muuten 1 nälkäpiste muuttuu puoleksi sydämeksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.chronos.agility]
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos lopetit vähintään 3 s kestäneen pikajuoksun viimeisen 4 s aikana: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi syöksyt 3 lohkoa katseesi suuntaan, jos vihamielinen olento on 6 lohkon säteellä; muuten saat Nopeus II -tehosteen 4 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.chronos.kinetics]
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos olet ilmassa: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi kohde sinkoutuu ylöspäin, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava hyppysi 5 s sisällä nousee 3 lohkon korkeuteen. Jäähyaika 45 s."
-
-[adapt.mutated.signature.chronos.rift.convergence]
+[adapt.mutated.signature.chronos.rift.first]
 name = "Hypyn peruutus"
 description = "3–5 s sisällä enderhelmestä, chorus-hedelmästä tai välähdyksestä hiivi ja vaihda kädet kello mukanasi palataksesi lähtöpaikkaasi vähintään sillä terveydellä, joka sinulla siellä oli. Ei koskaan paikkaan, johon et saa mennä."
 lore1 = "Aikaa palata"
 
-[adapt.mutated.override.chronos.pickaxe]
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos louhit lohkon viimeisen 4 s aikana: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi kivisirpaleiden ryöppy tainnuttaa kohteen 1 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten malmit 6 lohkon säteellä hehkuvat sinulle 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.chronos.excavation]
-graft = "Kun hiivit ja vaihdat kädet kello mukanasi, kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos kaivoit pehmeän lohkon viimeisen 4 s aikana: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa. Jäähyaika 45 s."
-
-[adapt.mutated.signature.chronos.herbalism.convergence]
+[adapt.mutated.signature.chronos.herbalism.first]
 name = "Vuodenajan kierto"
 description = "Kerran pelipäivässä hiivi ja vaihda kädet kello mukanasi, niin jokainen viljelykasvi ympärilläsi kasvaa yhden vaiheen. Kasvu lasketaan luujauhoksi."
 lore1 = "Pellon säde"
 
-[adapt.mutated.signature.chronos.architect.convergence]
+[adapt.mutated.signature.chronos.architect.first]
 name = "Pitkä kumoaminen"
 description = "Hiivi ja vaihda kädet kello mukanasi kumotaksesi uusimman liitutäyttösi, leimasi, sauvapintasi tai korvauksesi kymmenen kertaa kauempaa kuin Purkukäsi yltää. Jokainen yhä paikallaan oleva lohko palauttaa sen, mitä se maksoi. 10 minuutin ajan Ajan herran palautus paikan lähellä asettaa rakennelman takaisin, uudelleen maksettuna."
 lore1 = "Kumoamisen ulottuvuus"
 
-[adapt.mutated.override.chronos.crafting]
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos valmistit jotain viimeisen 10 s aikana: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi seuraava iskusi 5 s sisällä ohittaa 20 % kohteen panssarista, jos vihamielinen olento on 6 lohkon säteellä; muuten kädessäsi oleva työkalu saa Tehokkuus +1 -tehosteen 20 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.chronos.enchanting]
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos sinulla on vähintään 20 vanilla-kokemustasoa: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi kohde hehkuu, ja 5 s sisällä tapettu luonnollinen olento pudottaa puolitoista kertaa niin paljon kokemusta, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Jäähyaika 45 s."
-
-[adapt.mutated.signature.chronos.brewing.convergence]
+[adapt.mutated.signature.chronos.brewing.first]
 name = "Pysäytetyt taikajuomat"
 description = "Hiivi ja vaihda kädet kello mukanasi pysäyttääksesi hyödylliset taikajuomavaikutuksesi. Ne palaavat jäljellä olleella ajallaan, kun vaihdat uudelleen tai tauko päättyy."
 lore1 = "Pisin tauko"
 
-[adapt.mutated.override.chronos.discovery]
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos olet chunkissa, jossa et ole ennen käynyt: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi kohteen tilastot paljastuvat ja seuraava iskusi siihen tekee 20 % enemmän vahinkoa, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin arkku, synnyttäjä tai rakennelma 24 lohkon säteellä merkitään sinulle. Jäähyaika 45 s."
-
-[adapt.mutated.override.chronos.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, kohde hidastuu 2 s ajaksi."
-
-[adapt.mutated.signature.chronos.taming.convergence]
+[adapt.mutated.signature.chronos.taming.first]
 name = "Kelattu kumppani"
 description = "Kuolemaisillaan oleva lemmikki kelautuu sen sijaan 4 s taaksepäin, takaisin paikkaansa sillä terveydellä, joka sillä oli. Kukin lemmikki kelautuu enintään kerran 5–10 minuutissa."
 lore1 = "Kelaus"
 lore2 = "Odotus lemmikkiä kohden"
 
-[adapt.mutated.override.chronos.golemancy]
-graft = "Kun hiivit ja vaihdat kädet kello mukanasi, lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s."
-
-[adapt.mutated.signature.chronos.golemancy.convergence]
+[adapt.mutated.signature.chronos.golemancy.first]
 name = "Ylikellotus"
 description = "Hiivi ja vaihda kädet kello mukanasi golemiesi lähellä, niin ne työskentelevät kolminkertaisella nopeudella 60 sekunnin kronopulloon tallennetun ajan hinnalla."
 lore1 = "Golemien nopeus"
 lore2 = "Kesto"
 lore3 = "Pulloaika"
 
-[adapt.mutated.override.chronos.seaborne]
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos olet märkä: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Jäähyaika 45 s."
-
-[adapt.mutated.override.chronos.nether]
-convergence = "Kun hiivit ja vaihdat kädet kello mukanasi, jos olet Netherissä tai palat: kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Lisäksi kohde palaa 4 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraavat 3 rikkomaasi lohkoa sulatetaan. Jäähyaika 45 s."
-
-[adapt.mutated.override.pickaxe.unarmed]
-convergence = "Kun louhit malmin, jos osuit paljain käsin viimeisen 4 s aikana: malmit 6 lohkon säteellä hehkuvat sinulle 5 s ajan. Lisäksi 3 s liikkumaton hiipiminen 30 s sisällä antaa absorptiosydämiä. Jäähyaika 45 s."
-
-[adapt.mutated.override.pickaxe.ranged]
-convergence = "Kun louhit malmin, jos ammuit täysin jännitetyn laukauksen viimeisen 4 s aikana: malmit 6 lohkon säteellä hehkuvat sinulle 5 s ajan. Lisäksi pudonneet esineet 8 lohkon säteellä lentävät luoksesi. Jäähyaika 45 s."
-
-[adapt.mutated.override.pickaxe.blocking]
-convergence = "Kun louhit malmin, jos torjuit iskun kilvelläsi viimeisen 4 s aikana: malmit 6 lohkon säteellä hehkuvat sinulle 5 s ajan. Lisäksi seuraava 10 s sisällä saamasi isku puolittuu. Jäähyaika 45 s."
-
-[adapt.mutated.override.pickaxe.hunter]
-echo = "Kun tapat luonnollisen olennon, kivisirpaleiden ryöppy tainnuttaa 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon 1 s ajaksi."
-
-[adapt.mutated.override.pickaxe.agility]
-convergence = "Kun louhit malmin, jos lopetit vähintään 3 s kestäneen pikajuoksun viimeisen 4 s aikana: malmit 6 lohkon säteellä hehkuvat sinulle 5 s ajan. Lisäksi saat Nopeus II -tehosteen 4 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.pickaxe.excavation]
-graft = "Kun louhit malmin, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-
-[adapt.mutated.override.pickaxe.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, kivisirpaleiden ryöppy tainnuttaa kohteen 1 s ajaksi."
-
-[adapt.mutated.override.pickaxe.golemancy]
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, malmit 6 lohkon säteellä hehkuvat sinulle 5 s ajan."
-
-[adapt.mutated.signature.pickaxe.excavation.convergence]
-name = "Sekarintama"
-description = "Kun Maanjäristäjä poraa tai Maanmuokkaaja kaivaa, loput 3 kertaa 3 -rintamasta, kivi ja pehmeä maa yhtä lailla, rikkoutuvat pikapalkkisi oikealla työkalulla; jokainen taso ulottuu yhden rintaman syvemmälle."
-lore1 = "Rintaman syvyys"
-lore2 = "Lisäkuutioita iskua kohden"
-
-[adapt.mutated.signature.pickaxe.architect.convergence]
+[adapt.mutated.signature.pickaxe.architect.first]
 name = "Tunnelinrakentaja"
 description = "Kun Maanjäristäjä poraa tasaista tunnelia, sen ympärillä oleva kivi vaihtuu toisen kätesi kuutioksi, ensin lattia, sitten seinät ja sitten katto, ja soihtu tavaraluettelostasi tulee 8 kuution välein."
 lore1 = "Vuoratut kuutiot porausta kohden"
 lore2 = "Kuutioita soihtujen välillä"
 
-[adapt.mutated.override.excavation.ranged]
-convergence = "Kun kaivat 8 pehmeää lohkoa 5 s sisällä, jos ammuit täysin jännitetyn laukauksen viimeisen 4 s aikana: pehmeät lohkot 3 × 3 -alueella viimeisimmän kaivusi ympärillä rikkoutuvat ja putoavat. Lisäksi pudonneet esineet 8 lohkon säteellä lentävät luoksesi. Jäähyaika 45 s."
-
-[adapt.mutated.override.excavation.blocking]
-convergence = "Kun kaivat 8 pehmeää lohkoa 5 s sisällä, jos torjuit iskun kilvelläsi viimeisen 4 s aikana: pehmeät lohkot 3 × 3 -alueella viimeisimmän kaivusi ympärillä rikkoutuvat ja putoavat. Lisäksi seuraava 10 s sisällä saamasi isku puolittuu. Jäähyaika 45 s."
-
-[adapt.mutated.override.excavation.hunter]
-echo = "Kun tapat luonnollisen olennon, 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan."
-
-[adapt.mutated.override.excavation.agility]
-echo = "Kun teet juoksuhypyn, kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-convergence = "Kun kaivat 8 pehmeää lohkoa 5 s sisällä, jos lopetit vähintään 3 s kestäneen pikajuoksun viimeisen 4 s aikana: pehmeät lohkot 3 × 3 -alueella viimeisimmän kaivusi ympärillä rikkoutuvat ja putoavat. Lisäksi saat Nopeus II -tehosteen 4 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.excavation.kinetics]
-echo = "Kun laskeudut vähintään 4 lohkon pudotuksesta, kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-convergence = "Kun kaivat 8 pehmeää lohkoa 5 s sisällä, jos laskeuduit hypystä tai pudotuksesta viimeisen 4 s aikana: pehmeät lohkot 3 × 3 -alueella viimeisimmän kaivusi ympärillä rikkoutuvat ja putoavat. Lisäksi seuraava hyppysi 5 s sisällä nousee 3 lohkon korkeuteen. Jäähyaika 45 s."
-
-[adapt.mutated.override.excavation.rift]
-echo = "Kun teleporttaat helmellä, välähdyksellä tai chorus-hedelmällä, kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-
-[adapt.mutated.override.excavation.chronos]
-echo = "Kun hiivit ja vaihdat kädet kello mukanasi, kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-
-[adapt.mutated.override.excavation.pickaxe]
-echo = "Kun louhit malmin, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-
-[adapt.mutated.override.excavation.herbalism]
-echo = "Kun korjaat kypsän sadon, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-
-[adapt.mutated.override.excavation.architect]
-echo = "Kun asetat 8 lohkoa 5 s sisällä, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-
-[adapt.mutated.override.excavation.crafting]
-echo = "Kun valmistat työkalun, aseen tai panssarinosan, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-
-[adapt.mutated.override.excavation.enchanting]
-echo = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-
-[adapt.mutated.override.excavation.brewing]
-echo = "Kun juot tai heität taikajuoman, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-
-[adapt.mutated.override.excavation.discovery]
-echo = "Kun löydät jotain uutta, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-
-[adapt.mutated.override.excavation.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan."
-
-[adapt.mutated.override.excavation.golemancy]
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-
-[adapt.mutated.override.excavation.seaborne]
-echo = "Kun sukellat veteen tai sinuun osutaan märkänä, kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-
-[adapt.mutated.override.excavation.nether]
-echo = "Kun otat tulivahinkoa, kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-
-[adapt.mutated.signature.excavation.pickaxe.convergence]
+[adapt.mutated.signature.excavation.pickaxe.first]
 name = "Sekarintama"
 description = "Kun Maanjäristäjä poraa tai Maanmuokkaaja kaivaa, loput 3 kertaa 3 -rintamasta, kivi ja pehmeä maa yhtä lailla, rikkoutuvat pikapalkkisi oikealla työkalulla; jokainen taso ulottuu yhden rintaman syvemmälle."
 lore1 = "Rintaman syvyys"
 lore2 = "Lisäkuutioita iskua kohden"
 
-[adapt.mutated.signature.excavation.architect.convergence]
+[adapt.mutated.signature.excavation.architect.first]
 name = "Perustusvalu"
 description = "Vasen napsautus Tasauspaaluilla kaivaa liitumerkintäsi viivan tai ympyrän ja täyttää sen toisen kätesi kuutiolla perustukseksi, kuution syvemmälle tasoa kohden."
 lore1 = "Perustuksen syvyys"
 lore2 = "Kuutioita valua kohden"
 
-[adapt.mutated.override.herbalism.swords]
-graft = "Kun korjaat kypsän sadon, ruoho, lehdet ja kypsät kasvit leikataan ja kerätään 3 lohkon kaarelta."
-convergence = "Kun korjaat kypsän sadon, jos osuit viholliseen miekalla viimeisen 4 s aikana: viljelykasvit ja taimet 4 lohkon säteellä kasvavat yhden vaiheen. Lisäksi ruoho, lehdet ja kypsät kasvit leikataan ja kerätään 3 lohkon kaarelta. Jäähyaika 45 s."
-
-[adapt.mutated.override.herbalism.unarmed]
-barter = "{gesture}. Hinta: 1 nälkäpiste. Viljelykasvit ja taimet 4 lohkon säteellä kasvavat yhden vaiheen."
-
-[adapt.mutated.override.herbalism.ranged]
-convergence = "Kun korjaat kypsän sadon, jos ammuit täysin jännitetyn laukauksen viimeisen 4 s aikana: viljelykasvit ja taimet 4 lohkon säteellä kasvavat yhden vaiheen. Lisäksi pudonneet esineet 8 lohkon säteellä lentävät luoksesi. Jäähyaika 45 s."
-
-[adapt.mutated.override.herbalism.blocking]
-convergence = "Kun korjaat kypsän sadon, jos torjuit iskun kilvelläsi viimeisen 4 s aikana: viljelykasvit ja taimet 4 lohkon säteellä kasvavat yhden vaiheen. Lisäksi seuraava 10 s sisällä saamasi isku puolittuu. Jäähyaika 45 s."
-
-[adapt.mutated.override.herbalism.hunter]
-echo = "Kun tapat luonnollisen olennon, köynnökset sitovat 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon paikalleen 2 s ajaksi."
-barter = "{gesture}. Hinta: 2 nälkäpistettä. Viljelykasvit ja taimet 4 lohkon säteellä kasvavat yhden vaiheen."
-
-[adapt.mutated.override.herbalism.excavation]
-graft = "Kun korjaat kypsän sadon, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-convergence = "Kun korjaat kypsän sadon, jos kaivoit pehmeän lohkon viimeisen 4 s aikana: viljelykasvit ja taimet 4 lohkon säteellä kasvavat yhden vaiheen. Lisäksi seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa. Jäähyaika 45 s."
-
-[adapt.mutated.override.herbalism.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, köynnökset sitovat kohteen paikalleen 2 s ajaksi."
-
-[adapt.mutated.override.herbalism.golemancy]
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, viljelykasvit ja taimet 4 lohkon säteellä kasvavat yhden vaiheen."
-
-[adapt.mutated.signature.herbalism.chronos.convergence]
-name = "Vuodenajan kierto"
-description = "Kerran pelipäivässä hiivi ja vaihda kädet kello mukanasi, niin jokainen viljelykasvi ympärilläsi kasvaa yhden vaiheen. Kasvu lasketaan luujauhoksi."
-lore1 = "Pellon säde"
-
-[adapt.mutated.signature.herbalism.axes.convergence]
-name = "Metsänvartija"
-description = "Jokainen Puunkaadon kaatama luonnollinen puu istuttuu uudelleen mukanasi olevasta taimesta, ja sen ympärillä olevat taimet kasvavat yhden vaiheen."
-lore1 = "Kasvaneet taimet puuta kohden"
-lore2 = "Taimien hakusäde"
-
-[adapt.mutated.signature.herbalism.taming.convergence]
+[adapt.mutated.signature.herbalism.taming.first]
 name = "Paimenen pelto"
 description = "Kun korjaat itsestään kasvaneen sadon, ruokit Villikasvun ulottuvuudella olevat lemmikkisi ja ruokkimasi eläimet kukin yhdellä omasta sadostasi: ne paranevat ja laiduntavat paikallaan tallaamatta peltoa eivätkä lisäänny siitä koskaan."
 lore1 = "Ruokittuja eläimiä sadonkorjuuta kohden"
 lore2 = "Parannus ruokintaa kohden"
 lore3 = "Laidunnusaika"
 
-[adapt.mutated.signature.herbalism.seaborne.convergence]
-name = "Rakkolevätarha"
-description = "Uidessasi ympärilläsi olevat rakkolevät, merikurkut ja korallieuhkat kasvavat kuin viljelykset Villikasvussa, ja lähelläsi olevat Vuorovesipyhäkkösi lasketaan pelloiksi. Kuokka rakkolevään tai merikurkkuun korjaa merenpohjan ympäriltä jättäen jokaisen juuren kasvamaan uudelleen."
-lore1 = "Kasvusäde"
-lore2 = "Kokeiltuja kohtia sekunnissa"
-lore3 = "Sadonkorjuun säde"
-
-[adapt.mutated.signature.herbalism.rift.convergence]
+[adapt.mutated.signature.herbalism.rift.first]
 name = "Repeämäsato"
 description = "Jokaisen Sadonkorjuukuun pyyhkäisyn sato menee valitsemasi repeämäankkurin vieressä oleviin säiliöihin, ilman ankkuria Ääriarkkuusi; siemenet jäävät sinulle. Hiivi ja napsauta oikealla kuokalla yhtä ankkureistasi valitaksesi sen."
 lore1 = "Pinoja per pyyhkäisy"
 
-[adapt.mutated.override.architect.unarmed]
-convergence = "Kun asetat 8 lohkoa 5 s sisällä, jos osuit paljain käsin viimeisen 4 s aikana: 5 s ajan asetat lohkoja 3 lohkoa kauempaa ja ne asettuvat liituapuviivasi mukaan. Lisäksi 3 s liikkumaton hiipiminen 30 s sisällä antaa absorptiosydämiä. Jäähyaika 45 s."
-
-[adapt.mutated.override.architect.ranged]
-convergence = "Kun asetat 8 lohkoa 5 s sisällä, jos ammuit täysin jännitetyn laukauksen viimeisen 4 s aikana: 5 s ajan asetat lohkoja 3 lohkoa kauempaa ja ne asettuvat liituapuviivasi mukaan. Lisäksi pudonneet esineet 8 lohkon säteellä lentävät luoksesi. Jäähyaika 45 s."
-
-[adapt.mutated.override.architect.blocking]
-convergence = "Kun asetat 8 lohkoa 5 s sisällä, jos torjuit iskun kilvelläsi viimeisen 4 s aikana: 5 s ajan asetat lohkoja 3 lohkoa kauempaa ja ne asettuvat liituapuviivasi mukaan. Lisäksi seuraava 10 s sisällä saamasi isku puolittuu. Jäähyaika 45 s."
-
-[adapt.mutated.override.architect.hunter]
-echo = "Kun tapat luonnollisen olennon, väliaikainen 2 lohkon korkuinen muuri nousee sinun ja 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon väliin."
-
-[adapt.mutated.override.architect.excavation]
-graft = "Kun asetat 8 lohkoa 5 s sisällä, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-
-[adapt.mutated.override.architect.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, väliaikainen 2 lohkon korkuinen muuri nousee sinun ja kohteen väliin."
-
-[adapt.mutated.override.architect.golemancy]
-graft = "Kun asetat 8 lohkoa 5 s sisällä, lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, 5 s ajan asetat lohkoja 3 lohkoa kauempaa ja ne asettuvat liituapuviivasi mukaan."
-
-[adapt.mutated.signature.architect.axes.convergence]
-name = "Hirsikehikko"
-description = "Puunkaadon kaatamat tukit putoavat kuorittuina; tasosta 2 alkaen kaadettujen tukkien valintasi sahaa ne sen sijaan 4 lankuksi kukin."
-lore1 = "Muotoillut tukit puuta kohden"
-lore2 = "Lankkuja tukkia kohden"
-
-[adapt.mutated.signature.architect.pickaxe.convergence]
-name = "Tunnelinrakentaja"
-description = "Kun Maanjäristäjä poraa tasaista tunnelia, sen ympärillä oleva kivi vaihtuu toisen kätesi kuutioksi, ensin lattia, sitten seinät ja sitten katto, ja soihtu tavaraluettelostasi tulee 8 kuution välein."
-lore1 = "Vuoratut kuutiot porausta kohden"
-lore2 = "Kuutioita soihtujen välillä"
-
-[adapt.mutated.signature.architect.excavation.convergence]
-name = "Perustusvalu"
-description = "Vasen napsautus Tasauspaaluilla kaivaa liitumerkintäsi viivan tai ympyrän ja täyttää sen toisen kätesi kuutiolla perustukseksi, kuution syvemmälle tasoa kohden."
-lore1 = "Perustuksen syvyys"
-lore2 = "Kuutioita valua kohden"
-
-[adapt.mutated.signature.architect.crafting.convergence]
+[adapt.mutated.signature.architect.crafting.first]
 name = "Sahaus lennossa"
 description = "Kun liitutäytöltä tai mallinerakennukselta loppuvat portaat, laatat, muurit tai muut muodot, lisää sahataan mukanasi olevista peruskuutioista kivileikkurin tai työpöydän tuotolla."
 lore1 = "Sahattuja paloja rakennusta kohden"
 lore2 = "Peruskuutiot mukana kannetuista säiliöistä"
 
-[adapt.mutated.signature.architect.golemancy.convergence]
-name = "Rakentajagolemi"
-description = "Esikatsele mallineen jälki ja napsauta sitten mallineella oikealla yhtä golemeistasi: se rakentaa jäljen lähimmästä talletussolmustasi niin kauan kuin pysyt 32 kuution säteellä."
-lore1 = "Kuutioita tilausta kohden"
-lore2 = "Kuutioita sekunnissa"
-
-[adapt.mutated.signature.architect.chronos.convergence]
-name = "Pitkä kumoaminen"
-description = "Hiivi ja vaihda kädet kello mukanasi kumotaksesi uusimman liitutäyttösi, leimasi, sauvapintasi tai korvauksesi kymmenen kertaa kauempaa kuin Purkukäsi yltää. Jokainen yhä paikallaan oleva lohko palauttaa sen, mitä se maksoi. 10 minuutin ajan Ajan herran palautus paikan lähellä asettaa rakennelman takaisin, uudelleen maksettuna."
-lore1 = "Kumoamisen ulottuvuus"
-
-[adapt.mutated.override.crafting.swords]
-barter = "{gesture}. Hinta: 5 kestävyyttä miekastasi. Jokainen yllä oleva panssarinosasi korjaantuu 6 kestävyyden verran."
-
-[adapt.mutated.override.crafting.axes]
-barter = "{gesture}. Hinta: 5 kestävyyttä kirveestäsi. Jokainen yllä oleva panssarinosasi korjaantuu 6 kestävyyden verran."
-
-[adapt.mutated.override.crafting.ranged]
-convergence = "Kun valmistat työkalun, aseen tai panssarinosan, jos ammuit täysin jännitetyn laukauksen viimeisen 4 s aikana: kädessäsi oleva työkalu saa Tehokkuus +1 -tehosteen 20 s ajaksi. Lisäksi pudonneet esineet 8 lohkon säteellä lentävät luoksesi. Jäähyaika 45 s."
-
-[adapt.mutated.override.crafting.blocking]
-convergence = "Kun valmistat työkalun, aseen tai panssarinosan, jos torjuit iskun kilvelläsi viimeisen 4 s aikana: kädessäsi oleva työkalu saa Tehokkuus +1 -tehosteen 20 s ajaksi. Lisäksi seuraava 10 s sisällä saamasi isku puolittuu. Jäähyaika 45 s."
-
-[adapt.mutated.override.crafting.agility]
-convergence = "Kun valmistat työkalun, aseen tai panssarinosan, jos lopetit vähintään 3 s kestäneen pikajuoksun viimeisen 4 s aikana: kädessäsi oleva työkalu saa Tehokkuus +1 -tehosteen 20 s ajaksi. Lisäksi saat Nopeus II -tehosteen 4 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.crafting.kinetics]
-convergence = "Kun valmistat työkalun, aseen tai panssarinosan, jos laskeuduit hypystä tai pudotuksesta viimeisen 4 s aikana: kädessäsi oleva työkalu saa Tehokkuus +1 -tehosteen 20 s ajaksi. Lisäksi seuraava hyppysi 5 s sisällä nousee 3 lohkon korkeuteen. Jäähyaika 45 s."
-
-[adapt.mutated.override.crafting.pickaxe]
-barter = "{gesture}. Hinta: 5 kestävyyttä hakustasi. Jokainen yllä oleva panssarinosasi korjaantuu 6 kestävyyden verran."
-
-[adapt.mutated.override.crafting.excavation]
-graft = "Kun valmistat työkalun, aseen tai panssarinosan, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-convergence = "Kun valmistat työkalun, aseen tai panssarinosan, jos kaivoit pehmeän lohkon viimeisen 4 s aikana: kädessäsi oleva työkalu saa Tehokkuus +1 -tehosteen 20 s ajaksi. Lisäksi seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa. Jäähyaika 45 s."
-
-[adapt.mutated.override.crafting.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, seuraava iskusi 5 s sisällä ohittaa 20 % kohteen panssarista."
-
-[adapt.mutated.override.crafting.golemancy]
-graft = "Kun valmistat työkalun, aseen tai panssarinosan, lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, kädessäsi oleva työkalu saa Tehokkuus +1 -tehosteen 20 s ajaksi."
-convergence = "Kun valmistat työkalun, aseen tai panssarinosan, jos jokin golemeistasi työskentelee 16 lohkon säteellä: kädessäsi oleva työkalu saa Tehokkuus +1 -tehosteen 20 s ajaksi. Lisäksi lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Jäähyaika 45 s."
-
-[adapt.mutated.signature.crafting.architect.convergence]
+[adapt.mutated.signature.crafting.architect.first]
 name = "Elementtilaatikko"
 description = "Kivenhakkaajan malline ja arkku valmistuvat laatikoksi, jossa on jokainen kopion tarvitsema kuutio. Napsauta paikkaa oikealla nähdäksesi rakennuksen, vasemmalla kääntääksesi sitä ja taas oikealla avataksesi sen siihen."
 lore1 = "Kuutioita laatikossa"
 lore2 = "Avattuja kuutioita tikiä kohden"
 
-[adapt.mutated.signature.crafting.enchanting.convergence]
+[adapt.mutated.signature.enchanting.crafting.first]
 name = "Riimutakonta"
 description = "Kun pääkädessä on riimukirja ja toisessa kädessä mestariteos-varuste, oikea napsautus painaa sen mestariteosbonuksen kirjaan; oikea napsautus täydellä kirjalla ja bonuksettomalla varusteella asettaa sen siihen. Yksi bonus esinettä kohden."
 lore1 = "Säilyvä bonus"
 lore2 = "Terä tasosta"
 
-[adapt.mutated.override.enchanting.swords]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos osuit viholliseen miekalla viimeisen 4 s aikana: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi ruoho, lehdet ja kasvit leikataan ja kerätään 3 lohkon kaarelta. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.axes]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos hakkasit puuta tai löit kirveellä viimeisen 4 s aikana: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi seuraava kaatamasi puu pudottaa kuorittuja tukkeja tai lankkuja ja istuttaa itsensä uudelleen. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.unarmed]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos kätesi ovat tyhjät ja olet taistelussa: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi 3 s liikkumaton hiipiminen 30 s sisällä antaa absorptiosydämiä. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.ranged]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos jousesi on täysin jännitetty: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi pudonneet esineet 8 lohkon säteellä lentävät luoksesi. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.blocking]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos kilpesi on nostettuna: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi seuraava 10 s sisällä saamasi isku puolittuu. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.stealth]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos hiivit eikä yksikään olento tähtää sinuun: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi askeleesi ja lohkojen äänet vaimenevat, eivätkä olennot välitä sinusta 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.hunter]
-echo = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä hehkuu, ja 5 s sisällä tapettu luonnollinen olento pudottaa puolitoista kertaa niin paljon kokemusta."
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos terveytesi on alle puolen: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi eläimet ja olennot 16 lohkon säteellä hehkuvat sinulle 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.tragoul]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos sinulla on enintään 3 sydäntä: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi 1 nälkäpiste muuttuu puoleksi sydämeksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.agility]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos olet juossut 3 s pysähtymättä: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi saat Nopeus II -tehosteen 4 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.kinetics]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos olet ilmassa: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi seuraava hyppysi 5 s sisällä nousee 3 lohkon korkeuteen. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.rift]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos teleporttasit viimeisen 5 s aikana: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi pudonneet esineet 6 lohkon säteellä siirtyvät enderarkkuusi. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.chronos]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos kello on toisessa kädessäsi: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.pickaxe]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos louhit lohkon viimeisen 4 s aikana: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi malmit 6 lohkon säteellä hehkuvat sinulle 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.excavation]
-graft = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos kaivoit pehmeän lohkon viimeisen 4 s aikana: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.herbalism]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos seisot viljelykasvien, ruohon tai kukkien keskellä: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi viljelykasvit ja taimet 4 lohkon säteellä kasvavat yhden vaiheen. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.architect]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos asetit lohkon viimeisen 4 s aikana: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi 5 s ajan asetat lohkoja 3 lohkoa kauempaa ja ne asettuvat liituapuviivasi mukaan. Jäähyaika 45 s."
-
-[adapt.mutated.signature.enchanting.crafting.convergence]
-name = "Riimutakonta"
-description = "Kun pääkädessä on riimukirja ja toisessa kädessä mestariteos-varuste, oikea napsautus painaa sen mestariteosbonuksen kirjaan; oikea napsautus täydellä kirjalla ja bonuksettomalla varusteella asettaa sen siihen. Yksi bonus esinettä kohden."
-lore1 = "Säilyvä bonus"
-lore2 = "Terä tasosta"
-
-[adapt.mutated.override.enchanting.brewing]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos juomasi taikajuoma on voimassa: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma vaikuttaa sinuun puolella kestolla ja kuluttaa neljänneksen pullosta. Jäähyaika 45 s."
-
-[adapt.mutated.signature.enchanting.discovery.convergence]
-name = "Tiedonvartija"
-description = "Kun rakennelman arkun saalis arvotaan ensimmäistä kertaa avatessasi sen, yhden saaliin lumotun kirjan lumoukset nousevat kukin yhden tason, ei koskaan vanilla-maksimin yli."
-lore1 = "Nostettuja lumouksia"
-
-[adapt.mutated.override.enchanting.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, kohde hehkuu, ja 5 s sisällä tapettu luonnollinen olento pudottaa puolitoista kertaa niin paljon kokemusta."
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos jokin lemmikeistäsi taistelee: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi lemmikit 8 lohkon säteellä parantuvat 1 sydämen verran ja pysyvät tahdissasi 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.golemancy]
-graft = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana."
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos jokin golemeistasi työskentelee 16 lohkon säteellä: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.seaborne]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos olet märkä: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Jäähyaika 45 s."
-
-[adapt.mutated.override.enchanting.nether]
-convergence = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, jos olet Netherissä tai palat: seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Lisäksi seuraavat 3 rikkomaasi lohkoa sulatetaan. Jäähyaika 45 s."
-
-[adapt.mutated.override.brewing.unarmed]
-convergence = "Kun juot tai heität taikajuoman, jos osuit paljain käsin viimeisen 4 s aikana: Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma vaikuttaa sinuun puolella kestolla ja kuluttaa neljänneksen pullosta. Lisäksi 3 s liikkumaton hiipiminen 30 s sisällä antaa absorptiosydämiä. Jäähyaika 45 s."
-
-[adapt.mutated.override.brewing.ranged]
-convergence = "Kun juot tai heität taikajuoman, jos ammuit täysin jännitetyn laukauksen viimeisen 4 s aikana: Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma vaikuttaa sinuun puolella kestolla ja kuluttaa neljänneksen pullosta. Lisäksi pudonneet esineet 8 lohkon säteellä lentävät luoksesi. Jäähyaika 45 s."
-
-[adapt.mutated.override.brewing.blocking]
-echo = "Kun torjut iskun kilvelläsi, pikapalkkisi ensimmäinen taikajuoma roiskuu kohteeseen ja kuluttaa neljänneksen pullosta."
-convergence = "Kun juot tai heität taikajuoman, jos torjuit iskun kilvelläsi viimeisen 4 s aikana: Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma vaikuttaa sinuun puolella kestolla ja kuluttaa neljänneksen pullosta. Lisäksi seuraava 10 s sisällä saamasi isku puolittuu. Jäähyaika 45 s."
-
-[adapt.mutated.override.brewing.hunter]
-echo = "Kun tapat luonnollisen olennon, Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma roiskuu 6 lohkon säteellä olevaan lähimpään muuhun vihamieliseen olentoon ja kuluttaa neljänneksen pullosta."
-
-[adapt.mutated.signature.brewing.chronos.convergence]
-name = "Pysäytetyt taikajuomat"
-description = "Hiivi ja vaihda kädet kello mukanasi pysäyttääksesi hyödylliset taikajuomavaikutuksesi. Ne palaavat jäljellä olleella ajallaan, kun vaihdat uudelleen tai tauko päättyy."
-lore1 = "Pisin tauko"
-
-[adapt.mutated.override.brewing.excavation]
-graft = "Kun juot tai heität taikajuoman, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-convergence = "Kun juot tai heität taikajuoman, jos kaivoit pehmeän lohkon viimeisen 4 s aikana: Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma vaikuttaa sinuun puolella kestolla ja kuluttaa neljänneksen pullosta. Lisäksi seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa. Jäähyaika 45 s."
-
-[adapt.mutated.override.brewing.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma roiskuu kohteeseen ja kuluttaa neljänneksen pullosta."
-
-[adapt.mutated.override.brewing.golemancy]
-graft = "Kun juot tai heität taikajuoman, lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma vaikuttaa sinuun puolella kestolla ja kuluttaa neljänneksen pullosta."
-convergence = "Kun juot tai heität taikajuoman, jos jokin golemeistasi työskentelee 16 lohkon säteellä: Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma vaikuttaa sinuun puolella kestolla ja kuluttaa neljänneksen pullosta. Lisäksi lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Jäähyaika 45 s."
-
-[adapt.mutated.signature.brewing.nether.convergence]
+[adapt.mutated.signature.brewing.nether.first]
 name = "Sielutulitislaamo"
 description = "Sielutulen tai laavan päällä olevat haudutustelineesi hauduttavat Voiman, Tulenkestävyyden, Nopeuden ja Uusiutumisen tasoa korkeampana, enintään III, kahdeksi kolmasosaksi kestosta."
 lore1 = "Vahvistettuja juomia per haudutus"
 lore2 = "Säilyvä kesto"
 
-[adapt.mutated.override.discovery.hunter]
-echo = "Kun tapat luonnollisen olennon, 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon tilastot paljastuvat, ja seuraava iskusi siihen tekee 20 % enemmän vahinkoa."
-
-[adapt.mutated.override.discovery.excavation]
-graft = "Kun löydät jotain uutta, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-convergence = "Kun löydät jotain uutta, jos kaivoit pehmeän lohkon viimeisen 4 s aikana: lähin arkku, synnyttäjä tai rakennelma 24 lohkon säteellä merkitään sinulle. Lisäksi seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa. Jäähyaika 45 s."
-
-[adapt.mutated.override.discovery.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, kohteen tilastot paljastuvat ja seuraava iskusi siihen tekee 20 % enemmän vahinkoa."
-
-[adapt.mutated.override.discovery.golemancy]
-graft = "Kun löydät jotain uutta, lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, lähin arkku, synnyttäjä tai rakennelma 24 lohkon säteellä merkitään sinulle."
-convergence = "Kun löydät jotain uutta, jos jokin golemeistasi työskentelee 16 lohkon säteellä: lähin arkku, synnyttäjä tai rakennelma 24 lohkon säteellä merkitään sinulle. Lisäksi lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Jäähyaika 45 s."
-
-[adapt.mutated.signature.discovery.enchanting.convergence]
+[adapt.mutated.signature.discovery.enchanting.first]
 name = "Tiedonvartija"
 description = "Kun rakennelman arkun saalis arvotaan ensimmäistä kertaa avatessasi sen, yhden saaliin lumotun kirjan lumoukset nousevat kukin yhden tason, ei koskaan vanilla-maksimin yli."
 lore1 = "Nostettuja lumouksia"
 
-[adapt.mutated.signature.discovery.rift.convergence]
-name = "Polkukivet"
-description = "Tee kartastosi rakennelmasta polkukivi: repeämäankkuri ilman kuutiota, joka lasketaan ankkurirajaasi ja jonne matkustat ankkurivalikosta kuten muihinkin, sen äärihelmen ja kanavoinnin hinnalla."
-lore1 = "Polkukivet"
-
-[adapt.mutated.override.taming.swords]
-graft = "Kun lemmikkisi osuu kohteeseen, kohde vuotaa verta 4 s ajan."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos osuit viholliseen miekalla viimeisen 4 s aikana: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi kohde vuotaa verta 4 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.axes]
-graft = "Kun lemmikkisi osuu kohteeseen, kohteen panssari heikkenee 15 % 6 s ajaksi."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos hakkasit puuta tai löit kirveellä viimeisen 4 s aikana: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi kohteen panssari heikkenee 15 % 6 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.unarmed]
-graft = "Kun lemmikkisi osuu kohteeseen, kohde lennähtää taaksepäin ja heikkenee 3 s ajaksi."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos kätesi ovat tyhjät ja olet taistelussa: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi kohde lennähtää taaksepäin ja heikkenee 3 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.ranged]
-graft = "Kun lemmikkisi osuu kohteeseen, kohteeseen ammutaan spektrinuoli."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos jousesi on täysin jännitetty: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi kohteeseen ammutaan spektrinuoli. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.blocking]
-graft = "Kun lemmikkisi osuu kohteeseen, kohde horjahtaa eikä pysty torjumaan 2 s ajan."
-
-[adapt.mutated.override.taming.stealth]
-graft = "Kun lemmikkisi osuu kohteeseen, olennot 8 lohkon säteellä kadottavat sinut 3 s ajaksi."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos hiivit eikä yksikään olento tähtää sinuun: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi olennot 8 lohkon säteellä kadottavat sinut 3 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.hunter]
-graft = "Kun lemmikkisi osuu kohteeseen, kohde merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan."
-echo = "Kun tapat luonnollisen olennon, lähin lemmikkisi hyppää 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon kimppuun."
-
-[adapt.mutated.override.taming.tragoul]
-graft = "Kun lemmikkisi osuu kohteeseen, imet kohteesta 1 sydämen."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos sinulla on enintään 3 sydäntä: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi imet kohteesta 1 sydämen. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.agility]
-graft = "Kun lemmikkisi osuu kohteeseen, syöksyt 3 lohkoa katseesi suuntaan."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos olet juossut 3 s pysähtymättä: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi syöksyt 3 lohkoa katseesi suuntaan. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.kinetics]
-graft = "Kun lemmikkisi osuu kohteeseen, kohde sinkoutuu ylöspäin."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos olet ilmassa: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi kohde sinkoutuu ylöspäin. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.rift]
-graft = "Kun lemmikkisi osuu kohteeseen, kohde siirtyy välähtäen 4 lohkon päähän sinusta."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos teleporttasit viimeisen 5 s aikana: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi kohde siirtyy välähtäen 4 lohkon päähän sinusta. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.chronos]
-graft = "Kun lemmikkisi osuu kohteeseen, kohde hidastuu 2 s ajaksi."
-
-[adapt.mutated.signature.taming.chronos.convergence]
-name = "Kelattu kumppani"
-description = "Kuolemaisillaan oleva lemmikki kelautuu sen sijaan 4 s taaksepäin, takaisin paikkaansa sillä terveydellä, joka sillä oli. Kukin lemmikki kelautuu enintään kerran 5–10 minuutissa."
-lore1 = "Kelaus"
-lore2 = "Odotus lemmikkiä kohden"
-
-[adapt.mutated.override.taming.pickaxe]
-graft = "Kun lemmikkisi osuu kohteeseen, kivisirpaleiden ryöppy tainnuttaa kohteen 1 s ajaksi."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos louhit lohkon viimeisen 4 s aikana: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi kivisirpaleiden ryöppy tainnuttaa kohteen 1 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.excavation]
-graft = "Kun lemmikkisi osuu kohteeseen, kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos kaivoit pehmeän lohkon viimeisen 4 s aikana: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.herbalism]
-graft = "Kun lemmikkisi osuu kohteeseen, köynnökset sitovat kohteen paikalleen 2 s ajaksi."
-
-[adapt.mutated.override.taming.architect]
-graft = "Kun lemmikkisi osuu kohteeseen, väliaikainen 2 lohkon korkuinen muuri nousee sinun ja kohteen väliin."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos asetit lohkon viimeisen 4 s aikana: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi väliaikainen 2 lohkon korkuinen muuri nousee sinun ja kohteen väliin. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.crafting]
-graft = "Kun lemmikkisi osuu kohteeseen, seuraava iskusi 5 s sisällä ohittaa 20 % kohteen panssarista."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos valmistit jotain viimeisen 10 s aikana: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi seuraava iskusi 5 s sisällä ohittaa 20 % kohteen panssarista. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.enchanting]
-graft = "Kun lemmikkisi osuu kohteeseen, kohde hehkuu, ja 5 s sisällä tapettu luonnollinen olento pudottaa puolitoista kertaa niin paljon kokemusta."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos sinulla on vähintään 20 vanilla-kokemustasoa: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi kohde hehkuu, ja 5 s sisällä tapettu luonnollinen olento pudottaa puolitoista kertaa niin paljon kokemusta. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.brewing]
-graft = "Kun lemmikkisi osuu kohteeseen, Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma roiskuu kohteeseen ja kuluttaa neljänneksen pullosta."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos juomasi taikajuoma on voimassa: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma roiskuu kohteeseen ja kuluttaa neljänneksen pullosta. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.discovery]
-graft = "Kun lemmikkisi osuu kohteeseen, kohteen tilastot paljastuvat ja seuraava iskusi siihen tekee 20 % enemmän vahinkoa."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos olet chunkissa, jossa et ole ennen käynyt: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi kohteen tilastot paljastuvat ja seuraava iskusi siihen tekee 20 % enemmän vahinkoa. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.golemancy]
-graft = "Kun lemmikkisi osuu kohteeseen, lähin golemisi hyökkää kohteen kimppuun."
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, lemmikit 8 lohkon säteellä parantuvat 1 sydämen verran ja pysyvät tahdissasi 5 s ajan."
-
-[adapt.mutated.override.taming.seaborne]
-graft = "Kun lemmikkisi osuu kohteeseen, vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos olet märkä: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen. Jäähyaika 45 s."
-
-[adapt.mutated.override.taming.nether]
-graft = "Kun lemmikkisi osuu kohteeseen, kohde palaa 4 s ajan."
-convergence = "Kun lemmikkisi osuu kohteeseen, jos olet Netherissä tai palat: lähin lemmikkisi hyppää kohteen kimppuun. Lisäksi kohde palaa 4 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.signature.taming.blocking.convergence]
-name = "Kilvenkantajan lauma"
-description = "Omat lemmikkisi nostetun kilpesi tai pystytetyn kilpimuurisi takana eivät ota ammusvahinkoa ja paranevat hitaasti."
-lore1 = "Suojan syvyys"
-lore2 = "Lemmikin parannus sekunnissa"
-
-[adapt.mutated.signature.taming.golemancy.convergence]
+[adapt.mutated.signature.taming.golemancy.first]
 name = "Rautalauma"
 description = "Golemisi lasketaan lemmikeiksi: Alfan vahvistukset ulottuvat niihin sen auran sisällä, Verisiteen kanssa ne jakavat osumasi, ja Petojen mestarin pilli lähettää ne kohteeseen tai kutsuu ne takaisin."
 lore1 = "Golemin vahinko ja terveys"
 lore2 = "Golemien kanssa jaetut osumat"
 lore3 = "Pillin ulottuvuus"
 
-[adapt.mutated.signature.taming.herbalism.convergence]
-name = "Paimenen pelto"
-description = "Kun korjaat itsestään kasvaneen sadon, ruokit Villikasvun ulottuvuudella olevat lemmikkisi ja ruokkimasi eläimet kukin yhdellä omasta sadostasi: ne paranevat ja laiduntavat paikallaan tallaamatta peltoa eivätkä lisäänny siitä koskaan."
-lore1 = "Ruokittuja eläimiä sadonkorjuuta kohden"
-lore2 = "Parannus ruokintaa kohden"
-lore3 = "Laidunnusaika"
-
-[adapt.mutated.signature.taming.hunter.convergence]
-name = "Laumajahti"
-description = "Lemmikkisi seuraavat itse veriälkeäsi tai Jäljittäjän kompassin lajia, eivät koskaan yli 32 kuution päähän sinusta, ja niiden puremat saaliiseen kasvattavat ja käyttävät Huippupedon kasautumaasi."
-lore1 = "Jahdin kantama"
-lore2 = "Lemmikkejä jahtia kohden"
-lore3 = "Lemmikin vahinko kasautumaa kohden"
-
-[adapt.mutated.override.golemancy.swords]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, ruoho, lehdet ja kasvit leikataan ja kerätään 3 lohkon kaarelta."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos osuit viholliseen miekalla viimeisen 4 s aikana: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi ruoho, lehdet ja kasvit leikataan ja kerätään 3 lohkon kaarelta. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.axes]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, seuraava kaatamasi puu pudottaa kuorittuja tukkeja tai lankkuja ja istuttaa itsensä uudelleen."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos hakkasit puuta tai löit kirveellä viimeisen 4 s aikana: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi seuraava kaatamasi puu pudottaa kuorittuja tukkeja tai lankkuja ja istuttaa itsensä uudelleen. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.unarmed]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, 3 s liikkumaton hiipiminen 30 s sisällä antaa absorptiosydämiä."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos kätesi ovat tyhjät ja olet taistelussa: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi 3 s liikkumaton hiipiminen 30 s sisällä antaa absorptiosydämiä. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.ranged]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, pudonneet esineet 8 lohkon säteellä lentävät luoksesi."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos jousesi on täysin jännitetty: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi pudonneet esineet 8 lohkon säteellä lentävät luoksesi. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.blocking]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, seuraava 10 s sisällä saamasi isku puolittuu."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos kilpesi on nostettuna: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi seuraava 10 s sisällä saamasi isku puolittuu. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.stealth]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, askeleesi ja lohkojen äänet vaimenevat, eivätkä olennot välitä sinusta 5 s ajan."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos hiivit eikä yksikään olento tähtää sinuun: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi askeleesi ja lohkojen äänet vaimenevat, eivätkä olennot välitä sinusta 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.hunter]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, eläimet ja olennot 16 lohkon säteellä hehkuvat sinulle 5 s ajan."
-echo = "Kun tapat luonnollisen olennon, lähin golemisi hyökkää 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon kimppuun."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos terveytesi on alle puolen: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi eläimet ja olennot 16 lohkon säteellä hehkuvat sinulle 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.tragoul]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, 1 nälkäpiste muuttuu puoleksi sydämeksi."
-
-[adapt.mutated.override.golemancy.agility]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, saat Nopeus II -tehosteen 4 s ajaksi."
-echo = "Kun teet juoksuhypyn, lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos olet juossut 3 s pysähtymättä: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi saat Nopeus II -tehosteen 4 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.kinetics]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, seuraava hyppysi 5 s sisällä nousee 3 lohkon korkeuteen."
-echo = "Kun laskeudut vähintään 4 lohkon pudotuksesta, lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos olet ilmassa: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi seuraava hyppysi 5 s sisällä nousee 3 lohkon korkeuteen. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.rift]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, pudonneet esineet 6 lohkon säteellä siirtyvät enderarkkuusi."
-echo = "Kun teleporttaat helmellä, välähdyksellä tai chorus-hedelmällä, lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos teleporttasit viimeisen 5 s aikana: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi pudonneet esineet 6 lohkon säteellä siirtyvät enderarkkuusi. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.chronos]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s."
-echo = "Kun hiivit ja vaihdat kädet kello mukanasi, lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-
-[adapt.mutated.signature.golemancy.chronos.convergence]
-name = "Ylikellotus"
-description = "Hiivi ja vaihda kädet kello mukanasi golemiesi lähellä, niin ne työskentelevät kolminkertaisella nopeudella 60 sekunnin kronopulloon tallennetun ajan hinnalla."
-lore1 = "Golemien nopeus"
-lore2 = "Kesto"
-lore3 = "Pulloaika"
-
-[adapt.mutated.override.golemancy.pickaxe]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, malmit 6 lohkon säteellä hehkuvat sinulle 5 s ajan."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos louhit lohkon viimeisen 4 s aikana: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi malmit 6 lohkon säteellä hehkuvat sinulle 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.excavation]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos kaivoit pehmeän lohkon viimeisen 4 s aikana: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.herbalism]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, viljelykasvit ja taimet 4 lohkon säteellä kasvavat yhden vaiheen."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos seisot viljelykasvien, ruohon tai kukkien keskellä: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi viljelykasvit ja taimet 4 lohkon säteellä kasvavat yhden vaiheen. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.architect]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, 5 s ajan asetat lohkoja 3 lohkoa kauempaa ja ne asettuvat liituapuviivasi mukaan."
-echo = "Kun asetat 8 lohkoa 5 s sisällä, lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-
-[adapt.mutated.override.golemancy.crafting]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, kädessäsi oleva työkalu saa Tehokkuus +1 -tehosteen 20 s ajaksi."
-echo = "Kun valmistat työkalun, aseen tai panssarinosan, lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos valmistit jotain viimeisen 10 s aikana: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi kädessäsi oleva työkalu saa Tehokkuus +1 -tehosteen 20 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.enchanting]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana."
-echo = "Kun lumoat esineen tai keräät kerralla 10 vanilla-kokemuspistettä, lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos sinulla on vähintään 20 vanilla-kokemustasoa: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.brewing]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma vaikuttaa sinuun puolella kestolla ja kuluttaa neljänneksen pullosta."
-echo = "Kun juot tai heität taikajuoman, lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos juomasi taikajuoma on voimassa: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma vaikuttaa sinuun puolella kestolla ja kuluttaa neljänneksen pullosta. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.discovery]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, lähin arkku, synnyttäjä tai rakennelma 24 lohkon säteellä merkitään sinulle."
-echo = "Kun löydät jotain uutta, lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos olet chunkissa, jossa et ole ennen käynyt: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi lähin arkku, synnyttäjä tai rakennelma 24 lohkon säteellä merkitään sinulle. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.taming]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, lemmikit 8 lohkon säteellä parantuvat 1 sydämen verran ja pysyvät tahdissasi 5 s ajan."
-echo = "Kun lemmikkisi osuu kohteeseen, lähin golemisi hyökkää kohteen kimppuun."
-
-[adapt.mutated.override.golemancy.seaborne]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu."
-echo = "Kun sukellat veteen tai sinuun osutaan märkänä, lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos olet märkä: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Jäähyaika 45 s."
-
-[adapt.mutated.override.golemancy.nether]
-graft = "Kun omistamasi golem saa tehtävän valmiiksi, seuraavat 3 rikkomaasi lohkoa sulatetaan."
-echo = "Kun otat tulivahinkoa, lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-convergence = "Kun omistamasi golem saa tehtävän valmiiksi, jos olet Netherissä tai palat: lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Lisäksi seuraavat 3 rikkomaasi lohkoa sulatetaan. Jäähyaika 45 s."
-
-[adapt.mutated.signature.golemancy.architect.convergence]
+[adapt.mutated.signature.golemancy.architect.first]
 name = "Rakentajagolemi"
 description = "Esikatsele mallineen jälki ja napsauta sitten mallineella oikealla yhtä golemeistasi: se rakentaa jäljen lähimmästä talletussolmustasi niin kauan kuin pysyt 32 kuution säteellä."
 lore1 = "Kuutioita tilausta kohden"
 lore2 = "Kuutioita sekunnissa"
 
-[adapt.mutated.signature.golemancy.taming.convergence]
+[adapt.mutated.signature.golemancy.taming.first]
 name = "Kennelydin"
 description = "Karjanhoitaja-golemeistasi tulee hoitajia: jokaisella kierroksella ne parantavat lemmikkisi ja ruokkimasi tai kasvattamasi eläimet kotinsa ympärillä ja tuovat karkulaiset takaisin."
 lore1 = "Hoitajan ulottuvuus"
@@ -35320,123 +34157,26 @@ lore2 = "Parannus kierrosta kohden"
 lore3 = "Eläimiä kierrosta kohden"
 lore4 = "Kierroksen aika"
 
-[adapt.mutated.signature.golemancy.tragoul.convergence]
+[adapt.mutated.signature.golemancy.tragoul.first]
 name = "Luulegioona"
 description = "Anna golemin ydin yhdelle luurankopalvelijoistasi, niin se työskentelee luugolemina. Sen elinaika kuluu vain sen ollessa toimettomana; sen jälkeen se murenee ja pudottaa ytimen. Legioonalaiset lasketaan yhä palvelijarajaasi."
 lore1 = "Legioonalaiset"
 lore2 = "Toimeton elinaika"
 
-[adapt.mutated.override.seaborne.swords]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos osuit viholliseen miekalla viimeisen 4 s aikana: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi kohde vuotaa verta 4 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten ruoho, lehdet ja kasvit leikataan ja kerätään 3 lohkon kaarelta. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.axes]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos hakkasit puuta tai löit kirveellä viimeisen 4 s aikana: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi kohteen panssari heikkenee 15 % 6 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava kaatamasi puu pudottaa kuorittuja tukkeja tai lankkuja ja istuttaa itsensä uudelleen. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.unarmed]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos kätesi ovat tyhjät ja olet taistelussa: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi kohde lennähtää taaksepäin ja heikkenee 3 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten 3 s liikkumaton hiipiminen 30 s sisällä antaa absorptiosydämiä. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.ranged]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos jousesi on täysin jännitetty: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi kohteeseen ammutaan spektrinuoli, jos vihamielinen olento on 6 lohkon säteellä; muuten pudonneet esineet 8 lohkon säteellä lentävät luoksesi. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.blocking]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos kilpesi on nostettuna: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi kohde horjahtaa eikä pysty torjumaan 2 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä saamasi isku puolittuu. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.stealth]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos hiivit eikä yksikään olento tähtää sinuun: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi olennot 8 lohkon säteellä kadottavat sinut 3 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten askeleesi ja lohkojen äänet vaimenevat, eivätkä olennot välitä sinusta 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.hunter]
-echo = "Kun tapat luonnollisen olennon, vesipurkaus työntää 6 lohkon säteellä olevan lähimmän muun vihamielisen olennon taaksepäin ja sammuttaa tulen."
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos terveytesi on alle puolen: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi kohde merkitään ja ottaa sinulta 15 % enemmän vahinkoa 6 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten eläimet ja olennot 16 lohkon säteellä hehkuvat sinulle 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.tragoul]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos sinulla on enintään 3 sydäntä: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi imet kohteesta 1 sydämen, jos vihamielinen olento on 6 lohkon säteellä; muuten 1 nälkäpiste muuttuu puoleksi sydämeksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.agility]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos olet juossut 3 s pysähtymättä: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi syöksyt 3 lohkoa katseesi suuntaan, jos vihamielinen olento on 6 lohkon säteellä; muuten saat Nopeus II -tehosteen 4 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.kinetics]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos olet ilmassa: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi kohde sinkoutuu ylöspäin, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava hyppysi 5 s sisällä nousee 3 lohkon korkeuteen. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.rift]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos teleporttasit viimeisen 5 s aikana: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi kohde siirtyy välähtäen 4 lohkon päähän sinusta, jos vihamielinen olento on 6 lohkon säteellä; muuten pudonneet esineet 6 lohkon säteellä siirtyvät enderarkkuusi. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.chronos]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos kello on toisessa kädessäsi: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi kohde hidastuu 2 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten viljelykasvit, uunit ja haudutustelineet 4 lohkon säteellä etenevät 10 s. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.pickaxe]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos louhit lohkon viimeisen 4 s aikana: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi kivisirpaleiden ryöppy tainnuttaa kohteen 1 s ajaksi, jos vihamielinen olento on 6 lohkon säteellä; muuten malmit 6 lohkon säteellä hehkuvat sinulle 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.excavation]
-graft = "Kun sukellat veteen tai sinuun osutaan märkänä, kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos kaivoit pehmeän lohkon viimeisen 4 s aikana: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa. Jäähyaika 45 s."
-
-[adapt.mutated.signature.seaborne.herbalism.convergence]
+[adapt.mutated.signature.seaborne.herbalism.first]
 name = "Rakkolevätarha"
 description = "Uidessasi ympärilläsi olevat rakkolevät, merikurkut ja korallieuhkat kasvavat kuin viljelykset Villikasvussa, ja lähelläsi olevat Vuorovesipyhäkkösi lasketaan pelloiksi. Kuokka rakkolevään tai merikurkkuun korjaa merenpohjan ympäriltä jättäen jokaisen juuren kasvamaan uudelleen."
 lore1 = "Kasvusäde"
 lore2 = "Kokeiltuja kohtia sekunnissa"
 lore3 = "Sadonkorjuun säde"
 
-[adapt.mutated.override.seaborne.architect]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos asetit lohkon viimeisen 4 s aikana: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi väliaikainen 2 lohkon korkuinen muuri nousee sinun ja kohteen väliin, jos vihamielinen olento on 6 lohkon säteellä; muuten 5 s ajan asetat lohkoja 3 lohkoa kauempaa ja ne asettuvat liituapuviivasi mukaan. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.crafting]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos valmistit jotain viimeisen 10 s aikana: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi seuraava iskusi 5 s sisällä ohittaa 20 % kohteen panssarista, jos vihamielinen olento on 6 lohkon säteellä; muuten kädessäsi oleva työkalu saa Tehokkuus +1 -tehosteen 20 s ajaksi. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.enchanting]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos sinulla on vähintään 20 vanilla-kokemustasoa: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi kohde hehkuu, ja 5 s sisällä tapettu luonnollinen olento pudottaa puolitoista kertaa niin paljon kokemusta, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava rikkomasi lohko saa Onni-lumouksen yhtä tasoa korkeampana. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.brewing]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos juomasi taikajuoma on voimassa: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma roiskuu kohteeseen ja kuluttaa neljänneksen pullosta, jos vihamielinen olento on 6 lohkon säteellä; muuten Alkemistin bandoliirissasi tai toisessa kädessäsi oleva taikajuoma vaikuttaa sinuun puolella kestolla ja kuluttaa neljänneksen pullosta. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.discovery]
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos olet chunkissa, jossa et ole ennen käynyt: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi kohteen tilastot paljastuvat ja seuraava iskusi siihen tekee 20 % enemmän vahinkoa, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin arkku, synnyttäjä tai rakennelma 24 lohkon säteellä merkitään sinulle. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen."
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos jokin lemmikeistäsi taistelee: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi lähin lemmikkisi hyppää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lemmikit 8 lohkon säteellä parantuvat 1 sydämen verran ja pysyvät tahdissasi 5 s ajan. Jäähyaika 45 s."
-
-[adapt.mutated.override.seaborne.golemancy]
-graft = "Kun sukellat veteen tai sinuun osutaan märkänä, lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu."
-convergence = "Kun sukellat veteen tai sinuun osutaan märkänä, jos jokin golemeistasi työskentelee 16 lohkon säteellä: vesipurkaus työntää kohteen taaksepäin ja sammuttaa tulen, jos vihamielinen olento on 6 lohkon säteellä; muuten tuli 4 lohkon säteellä sammuu ja peltomaa 4 lohkon säteellä kastuu. Lisäksi lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Jäähyaika 45 s."
-
-[adapt.mutated.signature.seaborne.nether.convergence]
-name = "Höyrykulkija"
-description = "Astu laavaan märkänä, niin se jäähtyy hetkeksi jalkojesi alla ja sulaa sitten takaisin. Vesiämpärit toimivat sinulle Netherissä; vesi pysyy paikallaan ja haihtuu 30 s kuluttua."
-lore1 = "Höyrykävely"
-lore2 = "Polun leveys"
-lore3 = "Vesialtaita kerralla"
-
-[adapt.mutated.override.nether.hunter]
-echo = "Kun tapat luonnollisen olennon, lähin muu vihamielinen olento 6 lohkon säteellä palaa 4 s ajan."
-
-[adapt.mutated.override.nether.excavation]
-graft = "Kun otat tulivahinkoa, kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa."
-convergence = "Kun otat tulivahinkoa, jos kaivoit pehmeän lohkon viimeisen 4 s aikana: kohde palaa 4 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraavat 3 rikkomaasi lohkoa sulatetaan. Lisäksi kohteen alla oleva maa muuttuu mudaksi ja hidastaa sitä 3 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraava 10 s sisällä kaivamasi pehmeä lohko rikkoo ympäriltään 3 × 3 -alueen, ja kaikki putoaa. Jäähyaika 45 s."
-
-[adapt.mutated.override.nether.taming]
-echo = "Kun lemmikkisi osuu kohteeseen, kohde palaa 4 s ajan."
-
-[adapt.mutated.override.nether.golemancy]
-graft = "Kun otat tulivahinkoa, lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon."
-echo = "Kun omistamasi golem saa tehtävän valmiiksi, seuraavat 3 rikkomaasi lohkoa sulatetaan."
-convergence = "Kun otat tulivahinkoa, jos jokin golemeistasi työskentelee 16 lohkon säteellä: kohde palaa 4 s ajan, jos vihamielinen olento on 6 lohkon säteellä; muuten seuraavat 3 rikkomaasi lohkoa sulatetaan. Lisäksi lähin golemisi hyökkää kohteen kimppuun, jos vihamielinen olento on 6 lohkon säteellä; muuten lähin golemisi toistaa oman viimeisimmän työnsä seuraavaan sopivaan lohkoon. Jäähyaika 45 s."
-
-[adapt.mutated.signature.nether.brewing.graft]
+[adapt.mutated.signature.nether.brewing.first]
 name = "Tulikivipullo"
 description = "Heittämäsi roiskejuomat jättävät 4 s ajaksi vaarattoman sielutulirenkaan, joka antaa vaikutuksensa uudelleen kaikelle siihen astuvalle. Yksi rengas kerrallaan."
 lore1 = "Renkaan säde"
 lore2 = "Toisen annoksen kesto"
 
-[adapt.mutated.signature.nether.tragoul.convergence]
-name = "Witherveri"
-description = "Jokainen tappo levittää Wither I:n ruumiin ympärillä oleviin vihollisiin, ja wither-luurangon tappo täyttää verivarastoasi."
-lore1 = "Leviämissäde"
-lore2 = "Enintään näivettyneitä vihollisia"
-lore3 = "Verta wither-luurangosta"
-
-[adapt.mutated.signature.nether.seaborne.convergence]
+[adapt.mutated.signature.nether.seaborne.first]
 name = "Höyrykulkija"
 description = "Astu laavaan märkänä, niin se jäähtyy hetkeksi jalkojesi alla ja sulaa sitten takaisin. Vesiämpärit toimivat sinulle Netherissä; vesi pysyy paikallaan ja haihtuu 30 s kuluttua."
 lore1 = "Höyrykävely"
@@ -36022,9 +34762,6 @@ lore2 = "Nälkä asemasivua kohden"
 lore3 = "Kirjan sivut"
 lore4 = "Kirjan ketjusyvyys"
 
-[adapt.tool.crafting.runed_book]
-name = "Riimukirja"
-
 [adapt.tool.crafting.artisans_ledger]
 name = "Käsityöläisen kirja"
 empty = "Tyhjä sivu"
@@ -36284,6 +35021,13 @@ lore4 = "Ylimääräisen vaihtokaupan mahdollisuus"
 granted_level = "{adaptation} toimii tasolla {level}"
 overcharge = "Ylilataus"
 
+[adapt.guide]
+title = "Opas"
+unlock = "Avautuu: {adaptation}"
+
+[adapt.guide.unlocks]
+section = "Eteneminen"
+title = "Mikä avaa mitä"
 [adapt.xp_guide]
 title = "XP:n ansaitseminen"
 mutation_title = "Mutaatio"

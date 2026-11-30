@@ -972,7 +972,7 @@ public class SkillRegistry extends TickedObject {
     return sources.containsKey(skillName);
   }
 
-  /** The enabled adaptation, upgrade, mutation block, mutated adaptation or signature with this id, or null. */
+  /** The enabled adaptation, upgrade, Fuel, mutated adaptation or signature with this id, or null. */
   public Adaptation<?> getAdaptation(Id adaptationId) {
     if (adaptationId == null) {
       return null;
@@ -1090,7 +1090,7 @@ public class SkillRegistry extends TickedObject {
     return skill != null && skills.get(skill.getId()) == skill;
   }
 
-  /** Runs every mutation's Graft, Echo, Barter, Attunement and Convergence. */
+  /** Runs every mutation's abilities. */
   public MutationEngine getMutationEngine() {
     return mutationEngine;
   }

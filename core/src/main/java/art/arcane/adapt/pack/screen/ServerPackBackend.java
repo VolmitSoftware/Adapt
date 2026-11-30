@@ -19,6 +19,8 @@ import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.CatalogView;
 import art.arcane.adapt.client.view.CatalogViews;
 import art.arcane.adapt.client.view.GroupLabelView;
+import art.arcane.adapt.client.view.GuideView;
+import art.arcane.adapt.client.view.GuideViews;
 import art.arcane.adapt.client.view.KeptView;
 import art.arcane.adapt.client.view.MutationSpreadView;
 import art.arcane.adapt.client.view.PlayerView;
@@ -54,6 +56,7 @@ public final class ServerPackBackend implements PackViews, PackActions {
   private final Map<UUID, Catalog> catalogs = new ConcurrentHashMap<>();
   private volatile Recipes recipes;
   private volatile Tools tools;
+  private final Map<String, Guides> guides = new ConcurrentHashMap<>();
 
   /** Forgets what was cached for a player who left. */
   public void forget(UUID playerId) {
@@ -125,6 +128,26 @@ public final class ServerPackBackend implements PackViews, PackActions {
     SkillRegistry registry = registry();
     Skill<?> skill = registry == null ? null : registry.getSkill(skillId);
     return skill == null ? null : XpGuideViews.guide(registry, skill);
+  }
+
+  @Override
+  public GuideView skillGuide(PlayerRef viewer, String skillId) {
+    SkillRegistry registry = registry();
+    if (registry == null) {
+      return null;
+    }
+    String locale = AdaptLanguage.locale(viewer.uuid());
+    Guides cached = guides.get(locale);
+    if (cached == null || cached.revision() != registry.getCatalogRevision()) {
+      cached = new Guides(registry.getCatalogRevision(), GuideViews.build(registry, viewer.uuid()));
+      guides.put(locale, cached);
+    }
+    for (GuideView guide : cached.all()) {
+      if (guide.skillId().equals(skillId)) {
+        return guide;
+      }
+    }
+    return null;
   }
 
   @Override
@@ -307,5 +330,8 @@ public final class ServerPackBackend implements PackViews, PackActions {
   }
 
   private record Tools(long revision, String locale, List<ToolView> all) {
+  }
+
+  private record Guides(long revision, List<GuideView> all) {
   }
 }

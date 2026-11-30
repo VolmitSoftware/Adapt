@@ -1,0 +1,361 @@
+# Abilities of the mutations seaborne leads: [mutated.signature.seaborne.<partner>.<first|second|third>]
+
+[mutated.signature.seaborne.axes.first]
+name = "Breaching Trident"
+description = "Thrown trident hits strip armor as Sunder does and keep a raised shield down, as Shield Splitter does."
+lore1 = "Most Sunder stacks"
+lore2 = "Armor per stack"
+lore3 = "Shield down for"
+
+[mutated.signature.seaborne.discovery.third]
+name = "Studied Waters"
+description = "Thrown tridents deal more of your Field Notes bonus against drowned, guardians and other water mobs."
+lore1 = "Field Notes bonus"
+
+[mutated.signature.seaborne.herbalism.third]
+name = "Air Pockets"
+description = "Breaking seagrass or kelp underwater gives back air, as Organic Oxygen Tank would."
+lore1 = "Bubbles per plant"
+
+[mutated.signature.seaborne.nether.first]
+name = "Quenching Trident"
+description = "Trident hits on a burning target put the fire out in a burst of steam: the hit deals extra damage and the steam blinds monsters nearby. Fire from Magma Skin and Blaze Leech counts."
+lore1 = "Extra damage"
+lore2 = "Blind radius"
+
+[mutated.signature.seaborne.tragoul.first]
+name = "Leeching Trident"
+description = "Thrown trident hits heal you for part of their damage, twice as much in rain, and the trident turns home after each heal."
+lore1 = "Damage healed"
+
+[mutated.signature.seaborne.crafting.second]
+name = "Tide Mending"
+description = "A thrown trident that hits comes back with some durability restored, using a prismarine shard from your inventory."
+lore1 = "Durability per shard"
+
+[mutated.signature.seaborne.pickaxe.third]
+name = "Prospector's Trident"
+description = "A thrown trident that hits an ore breaks it as your pickaxe would, with Autosmelt, and brings the drop back to you."
+lore1 = "Drop returns after"
+
+[mutated.signature.seaborne.brewing.second]
+name = "Tipped Trident"
+description = "Throw a trident with a potion you brewed in your off hand and the trident is dipped in it. Its next few hits give the target a short dose of that potion, and the bottle is used up."
+lore1 = "Coated hits"
+lore2 = "Dose per hit"
+
+[mutated.signature.seaborne.chronos.first]
+name = "Echo Trident"
+description = "Your thrown trident leaves a Temporal Echo that hits the same target a moment later for part of the damage. From level 2 the echo can call Storm Strike's lightning."
+lore1 = "Echo damage"
+lore2 = "Echo calls lightning"
+
+[mutated.signature.seaborne.enchanting.second]
+name = "Drowned Siphon"
+description = "A drowned you kill with a trident can give up its own trident, keeping any enchantments on it."
+lore1 = "Trident drop chance"
+
+[mutated.signature.seaborne.kinetics.third]
+name = "Gust Trident"
+description = "A thrown trident that hits pushes the mobs around its target away in a small Windburst."
+lore1 = "Push radius"
+lore2 = "Most mobs pushed"
+
+[mutated.signature.seaborne.ranged.first]
+name = "Seeking Trident"
+description = "Thrown tridents take your arrow tricks: they pierce to the mob behind their target, from level 2 ricochet to another, and at level 3 home on the creature you look at."
+lore1 = "Pierce damage"
+lore2 = "Ricochet damage"
+lore3 = "Homing"
+
+[mutated.signature.seaborne.rift.second]
+name = "Pearl Trident"
+description = "Throw a trident with an ender pearl in your off hand and you follow it: where the trident lands, you arrive. The pearl is spent. Works from water at level 1 and anywhere from level 2."
+lore1 = "Works out of water"
+
+[mutated.signature.seaborne.stealth.third]
+name = "Silent Trident"
+description = "A trident you throw while sneaking or invisible, with no mob hunting you, lands as an Assassinate hit."
+lore1 = "Extra damage"
+
+[mutated.signature.seaborne.swords.third]
+name = "Bleeding Trident"
+description = "Thrown tridents start a Bloody Blade bleed on what they hit."
+lore1 = "Share of your bleed"
+lore2 = "Bleed lasts"
+
+[mutated.signature.seaborne.excavation.third]
+name = "Trident Spade"
+description = "A thrown trident that hits sand, gravel, clay or mud digs a short hole and brings the drops back with it."
+lore1 = "Blocks dug"
+
+[mutated.signature.seaborne.hunter.first]
+name = "Trident Harpoon"
+description = "Your thrown trident hooks what it hits: as it recalls, the creature is dragged toward you. In water it is also marked with a glowing blood trail."
+lore1 = "Blocks dragged"
+
+[mutated.signature.seaborne.unarmed.first]
+name = "Jet Punch"
+description = "A Hydro Jet that ends at a creature with your hands empty lands a Sucker Punch at jet speed, with extra damage."
+lore1 = "Extra damage"
+
+[mutated.signature.seaborne.blocking.first]
+name = "Ram Jet"
+description = "A Hydro Jet with a shield in your off hand becomes a ram: the first mob in your path takes Bulwark Bash damage and is shoved and slowed. The shield cools down as after a bash."
+lore1 = "Ram damage"
+
+[mutated.signature.seaborne.brewing.third]
+name = "Jet Wake"
+description = "A Hydro Jet carries your brews with it. Players you jet past get a copy of your beneficial potion effects for a short while."
+lore1 = "Copies last"
+lore2 = "Effects shared"
+
+[mutated.signature.seaborne.kinetics.first]
+name = "Jet Lance"
+description = "Hydro Jet bursts count as running speed for Charge Lance, so a jet into a mob with a spear or trident lands a charged hit."
+lore1 = "Jet counts as running speed"
+
+[mutated.signature.seaborne.stealth.second]
+name = "Jet Decoy"
+description = "A Hydro Jet leaves a Shadow Decoy where you started it. Whatever was chasing you keeps on at the decoy while you shoot away."
+lore1 = "Decoy lasts"
+
+[mutated.signature.seaborne.swords.first]
+name = "Riptide Cut"
+description = "A Hydro Jet through mobs with a sword in hand cuts them as sword hits with a Bloody Blade bleed, at Lunge Strike's reach, and the jet keeps going."
+lore1 = "Share of a sword hit"
+lore2 = "Mobs cut per jet"
+
+[mutated.signature.seaborne.agility.first]
+name = "Surface Breach"
+description = "A Hydro Jet that bursts out through the surface keeps flying: you get Air Dash charges to spend with a left click in the air, and the landing rolls on its own with no sneak."
+lore1 = "Air Dash charges"
+lore2 = "Rolls falls up to"
+
+[mutated.signature.seaborne.excavation.first]
+name = "Seabed Bore"
+description = "A Hydro Jet aimed into sand, gravel, clay or mud bores straight through, and the dug blocks land in your inventory."
+lore1 = "Blocks bored"
+
+[mutated.signature.seaborne.nether.second]
+name = "Lava Jet"
+description = "With Fire Resistance on you, sneaking in lava jets you forward as Hydro Jet does in water, at reduced strength."
+lore1 = "Share of the jet's push"
+
+[mutated.signature.seaborne.discovery.first]
+name = "Charted Catch"
+description = "Some catches come up as a sea chart naming the nearest structure you have not visited yet. Trailblazer pays when you get there."
+lore1 = "Chart chance"
+chart = "Sea Chart"
+
+[mutated.signature.seaborne.herbalism.second]
+name = "Chummed Water"
+description = "With seeds, bread or a crop in your off hand, fishing spends one per catch to raise the bonus catch chance."
+lore1 = "Bonus catch chance"
+
+[mutated.signature.seaborne.nether.third]
+name = "Lava Fishing"
+description = "With Fire Resistance on you, a bobber left in lava and reeled in can bring up quartz, magma cream, blaze rods and other Nether loot."
+lore1 = "Catch chance"
+
+[mutated.signature.seaborne.crafting.first]
+name = "Gutting Table"
+description = "Fish you catch can come with an extra portion, as Provisioner gives, and junk such as boots, bowls and rods comes up already broken into its materials."
+lore1 = "Extra portion chance"
+
+[mutated.signature.seaborne.pickaxe.first]
+name = "Deep Line"
+description = "Fishing below Y 0, catches can bring up raw iron, gold or copper, lapis, or rarely a diamond, and Autosmelt turns the raw ores into ingots."
+lore1 = "Ore share of bonus rolls"
+
+[mutated.signature.seaborne.architect.third]
+name = "Built Pond"
+description = "Fishing in water closed in on all sides by blocks you placed rolls bonus catches more often."
+lore1 = "Bonus catch chance"
+lore2 = "Smallest pond"
+
+[mutated.signature.seaborne.enchanting.first]
+name = "Deep Tome"
+description = "A catch can be an enchanted book holding one enchantment already on your rod or trident, and at level 3 one level above it."
+lore1 = "Book chance"
+lore2 = "Levels above yours"
+
+[mutated.signature.seaborne.ranged.second]
+name = "Pinning Hook"
+description = "A mob you hook with your fishing rod gets Pinning Shot's slow while the line holds it, and for a moment after it lets go."
+lore1 = "Slow after release"
+
+[mutated.signature.seaborne.rift.first]
+name = "Rift Hook"
+description = "Reel in a mob on your fishing rod and it teleports to your side instead of being dragged."
+lore1 = "Largest max health"
+
+[mutated.signature.seaborne.rift.third]
+name = "Ender Creel"
+description = "When your inventory is full, your catches go into your ender chest instead of the water: fish first, then treasure, then everything."
+lore1 = "Catches kept"
+
+[mutated.signature.seaborne.excavation.second]
+name = "Muddy Waters"
+description = "Fishing in water with a sand, clay, gravel or mud bottom can hook Treasure Hunter's loot instead of a fish."
+lore1 = "Treasure chance"
+
+[mutated.signature.seaborne.hunter.third]
+name = "Bitten Luck"
+description = "For a while after a creature hits you, your Luck doubles, Fish Whisperer's included."
+lore1 = "Luck doubled for"
+
+[mutated.signature.seaborne.taming.third]
+name = "Ship's Cat"
+description = "A cat you own near you while you fish brings you a catch of its own now and then."
+lore1 = "Cat range"
+
+[mutated.signature.seaborne.taming.first]
+name = "Pod Leader"
+description = "Feed a dolphin raw cod or salmon and it joins you as a pet for a while. It follows you, gets Tame Health and Tame Damage, and goes for whatever hits you."
+lore1 = "Dolphin stays"
+
+[mutated.signature.seaborne.axes.second]
+name = "Storm Slam"
+description = "An Axe Ground Smash in rain or water calls Storm Strike lightning on some of the mobs it throws."
+lore1 = "Mobs struck"
+
+[mutated.signature.seaborne.golemancy.first]
+name = "Storm Charge"
+description = "Storm Strike lightning arcs to your copper golems nearby and sets off Static Overdrive without hurting them."
+lore1 = "Golems charged"
+lore2 = "Arc reach"
+lore3 = "Overdrive lasts"
+
+[mutated.signature.seaborne.tragoul.third]
+name = "Thunder Pyre"
+description = "A mob killed by your Storm Strike lightning sets off a Corpse Explosion with a bigger blast."
+lore1 = "Blast radius"
+
+[mutated.signature.seaborne.unarmed.second]
+name = "Thunder Knuckle"
+description = "A bare-handed punch that ends a full Combo Chain in rain or water calls Storm Strike's lightning, even when Storm Strike is waiting."
+lore1 = "Punches in a chain"
+
+[mutated.signature.seaborne.chronos.second]
+name = "Frozen Bolt"
+description = "Storm Strike's lightning holds what it hits in a small Stasis Field for a moment, so the mob hangs in place for your next throw."
+lore1 = "Held for"
+
+[mutated.signature.seaborne.agility.third]
+name = "Thunder Dash"
+description = "In rain, an Air Dash that ends within 2 blocks of a mob calls Storm Strike's lightning down on it."
+lore1 = "Storm Strike damage"
+
+[mutated.signature.seaborne.taming.second]
+name = "Storm Pack"
+description = "In rain, every few bites of your pets call Storm Strike's lightning on what they bite."
+lore1 = "Bites per bolt"
+
+[mutated.signature.seaborne.golemancy.third]
+name = "Ward Wall"
+description = "When a golem of yours beside you takes a hit for you while you are wet, your Tidal Ward gains absorption, even during its pause after damage."
+lore1 = "Hearts per hit"
+
+[mutated.signature.seaborne.tragoul.second]
+name = "Cursed Ink"
+description = "Monsters blinded by your Ink Veil also get Curse of Frailty."
+lore1 = "Curse lasts"
+
+[mutated.signature.seaborne.unarmed.third]
+name = "Tide Meditation"
+description = "Meditation in water or rain also fills your Tidal Ward, and the ward holds more while you meditate."
+lore1 = "Extra ward hearts"
+
+[mutated.signature.seaborne.blocking.second]
+name = "Ward Shell"
+description = "Tidal Ward holds more absorption while a shield rests in your off hand. The extra builds while you stand in the rain behind it."
+lore1 = "Extra ward hearts"
+
+[mutated.signature.seaborne.swords.second]
+name = "Tidal Edge Ward"
+description = "While you are wet, each sword kill puts absorption back into your Tidal Ward, even in the middle of a fight."
+lore1 = "Hearts per kill"
+
+[mutated.signature.seaborne.stealth.first]
+name = "Ink Shroud"
+description = "Ink Veil's cloud works like a Smoke Pellet: you turn invisible inside it, and mobs in it drop their target."
+lore1 = "Invisible for"
+
+[mutated.signature.seaborne.hunter.second]
+name = "Ink Escape"
+description = "Ink Veil's cloud also hides you: monsters it blinds lose track of you completely."
+lore1 = "Lost for"
+
+[mutated.signature.seaborne.axes.third]
+name = "Mangrove Diver"
+description = "Turtle Miner's underwater speed also works for an axe on logs, roots and mangrove, and wood you cut underwater floats straight into your inventory."
+lore1 = "Share of Turtle Miner's bonus"
+
+[mutated.signature.seaborne.discovery.second]
+name = "Sunken Relics"
+description = "A sunken chest or barrel you open for the first time can hold a pottery sherd or an armor trim template."
+lore1 = "Relic chance"
+
+[mutated.signature.seaborne.golemancy.second]
+name = "Diving Bell"
+description = "Standing within 3 blocks of your iron golem underwater refills your air, as if Organic Oxygen Tank drew it from the golem."
+lore1 = "Bubbles a second"
+
+[mutated.signature.seaborne.crafting.third]
+name = "Salvager's Kit"
+description = "Damaged tools and armor in a sunken chest you open for the first time come out partly repaired, as Tinkerer would fix them."
+lore1 = "Durability restored"
+
+[mutated.signature.seaborne.pickaxe.second]
+name = "Deep Water Core"
+description = "Deep Core's speed on deepslate also counts under water, stacked with Turtle Miner, so a flooded deepslate cave mines as fast as a dry one."
+lore1 = "Deep Core under water"
+
+[mutated.signature.seaborne.architect.first]
+name = "Wet Masonry"
+description = "While you are wet, every slab, stair, fence, wall, pane or lantern you place comes waterlogged, and it keeps working for a while after you dry off."
+lore1 = "Lasts after drying"
+
+[mutated.signature.seaborne.architect.second]
+name = "Reef Breaker"
+description = "Turtle Miner mines prismarine, sea lanterns and other ocean monument blocks much faster. From level 2 they drop as themselves."
+lore1 = "Mining speed"
+lore2 = "Whole drops"
+
+[mutated.signature.seaborne.blocking.third]
+name = "Prow Guard"
+description = "While you swim with a shield in your off hand, drowned tridents, other mob projectiles and guardian beams that come at you from ahead are blocked by it."
+lore1 = "Front arc"
+
+[mutated.signature.seaborne.brewing.first]
+name = "Rain Dilution"
+description = "While you are wet, harmful effects on you wear off faster, and your helpful potion effects gain time for each second you stay wet."
+lore1 = "Harmful effects wear off"
+lore2 = "Gained per wet second"
+
+[mutated.signature.seaborne.chronos.third]
+name = "Breath Bank"
+description = "Air you have past a full bar while swimming is not wasted. It goes into your Time in a Bottle as stored time."
+lore1 = "Spare bubbles per second"
+
+[mutated.signature.seaborne.enchanting.third]
+name = "Brine Mend"
+description = "Brine Skin's healing in water also mends your gear with Mending, a little durability for each heart it gives back."
+lore1 = "Durability per heart"
+
+[mutated.signature.seaborne.kinetics.second]
+name = "Breach Leap"
+description = "Sprint swimming up out of the water throws you clear with Moon Jump's height, so you can clear a dock or a boat."
+lore1 = "Blocks of extra height"
+
+[mutated.signature.seaborne.ranged.third]
+name = "Rain Quiver"
+description = "While you are wet, Arrow Recovery gets your arrows back more often, washed out of the target and back into your quiver."
+lore1 = "Arrow Recovery chance"
+
+[mutated.signature.seaborne.agility.second]
+name = "Current Wind"
+description = "Sprint swimming builds your Wind Up as land sprinting does. You climb out of the water already at speed, and the buildup waits a few seconds for you to start running."
+lore1 = "Stored speed"
+lore2 = "Held for"

@@ -50,6 +50,11 @@ class AddonItemLookTest {
       }
 
       @Override
+      public int customModelData(ItemRef item) {
+        return 0;
+      }
+
+      @Override
       public void setHeadTexture(ItemRef item, String texture, URL skin) {
       }
 

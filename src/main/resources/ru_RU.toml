@@ -4463,8 +4463,10 @@ rune_remove = "Нажмите, чтобы забрать эту руну"
 rune_active = "Активна"
 rune_over_tier = "Бездействует: рангу {tier} нужны Рунические улучшения уровня {level}"
 rune_slot_locked = "Бездействует: этой ячейке нужны Рунические улучшения уровня {level}"
-rune_blocked = "Бездействует: {body} голем не может использовать руны: {aspect}"
-rune_duplicate = "Бездействует: у этого голема уже есть руна: {aspect}"
+rune_blocked = "Бездействует: {body} голем не может использовать руны: {aspect}. {fits}"
+rune_share = "Сила: {value}%"
+rune_total = "{aspect} ×{count}"
+rune_next = "Следующая руна ранга {tier}"
 rune_unpowered = "Бездействует: ваших Рунических улучшений не хватает для этой руны"
 channels = "Каналы: {channels}"
 channels_lore = "Нажмите, чтобы выбрать до {count} каналов"
@@ -4544,8 +4546,7 @@ rune_needed = "Сначала возьмите руну"
 equipment_needed = "Сначала возьмите предмет"
 equipment_refused = "Этот предмет не подходит для ячейки: {slot}"
 rune_no_slot = "У этого голема нет свободной ячейки руны"
-rune_duplicate = "У этого голема уже есть руна: {aspect}"
-rune_blocked = "{body} голем не может использовать руны: {aspect}"
+rune_blocked = "{body} голем не может использовать руны: {aspect}. {fits}"
 channels_full = "Этому голему доступно каналов: {count}"
 crook_channel = "Теперь посох подаёт сигналы: {channel}"
 crook_needed = "Держите посох в основной руке, чтобы задать его канал"
@@ -4557,7 +4558,7 @@ not_owner = "Этот скелетный слуга принадлежит др�
 village = "Связать можно только големов, построенных игроками"
 builder = "Сейчас связать этого голема может только тот, кто его построил"
 body_locked = "{body} голем вам пока недоступен"
-core_not_allowed = "{body} голем не принимает ядро: {core}"
+core_not_allowed = "{body} голем не принимает ядро: {core}. {fits}"
 core_locked = "Вы ещё не научились связывать ядра: {core}"
 protected = "Здесь нельзя связывать големов"
 unavailable = "Ваш список големов ещё не готов"
@@ -4630,7 +4631,6 @@ rune_tier = "Действует на ваших слуг с рангом {tier}"
 channel = "Канал слуг: {channel}"
 channel_set = "Теперь ваши слуги используют канал {channel}"
 refused_aspect = "Руны {aspect} не подходят для Костяной решётки"
-duplicate = "В вашей Костяной решётке уже есть руна: {aspect}"
 no_slot = "В вашей Костяной решётке нет свободной ячейки"
 time_left = "осталось {seconds} с"
 no_expiry = "Без срока"
@@ -4968,6 +4968,177 @@ lore4 = "Приоритет узла 1-5"
 lore5 = "Управление редстоуном"
 lore6 = "Фильтры чёрного списка и тегов"
 lore = ["Узлы, которыми можно владеть", "Радиус рабочей области в блоках", "Ячейки фильтра", "Приоритет узла 1-5", "Управление редстоуном", "Фильтры чёрного списка и тегов"]
+
+[adapt.golemancy.guide]
+fits = "Подходит"
+rune_tier = "Руна: {aspect}, уровень {tier}"
+golem = "{body} голем"
+
+[adapt.golemancy.guide.section]
+start = "Начало"
+work = "Работа и узлы"
+runes = "Руны и улучшения"
+items = "Предметы"
+
+[adapt.golemancy.guide.build]
+title = "Постройте голема"
+line = "Постройте тело как в обычной игре. Голова ставится последней."
+snow = "Снежный голем: два блока снега, сверху вырезанная тыква."
+iron = "Железный голем: четыре железных блока буквой Т, сверху вырезанная тыква."
+copper = "Медный голем: один медный блок, сверху вырезанная тыква."
+bone = "Костяной голем - один из ваших Скелетных слуг TragOul."
+
+[adapt.golemancy.guide.bind]
+title = "Привяжите голема"
+core = "Создайте Пустое ядро анимуса."
+frame = "Медным, железным и костяным големам сначала нужна адаптация Каркаса. Снежным она не нужна."
+ritual = "Возьмите ядро, пригнитесь и нажмите ПКМ по голему. Оставайтесь в 4 блоках, пока не закончится ритуал."
+tithe = "Привязка стоит несколько уровней опыта, они списываются в конце ритуала."
+example = "Пример: привяжите снежного голема Пустым ядром анимуса. Он идёт за вами и сражается за вас."
+
+[adapt.golemancy.guide.crook]
+title = "Используйте посох"
+window = "ПКМ по голему: открыть его окно."
+roster = "Пригнитесь и нажмите ПКМ в воздух: открыть ваш список."
+node = "ПКМ по узлу: открыть его настройки."
+channel = "ЛКМ по узлу: следующий канал."
+remove = "Пригнитесь и нажмите ЛКМ по узлу: подобрать его."
+signal = "ЛКМ в воздух: отправить сигнал Надзирателя. Пригнитесь, чтобы сменить его."
+
+[adapt.golemancy.guide.role]
+title = "Дайте голему роль"
+line = "Голем выполняет роль ядра, с которым он был привязан."
+learn = "Изучите адаптацию Ядра и создайте это ядро из Пустого ядра анимуса."
+bind = "Привяжите нового голема ядром роли."
+change = "Чтобы сменить роль, отпустите голема в его окне и привяжите заново."
+roles = "Роли"
+guardian = "Сражается с монстрами рядом с вами, у своего дома или у своих Узлов охраны."
+gatherer = "Подбирает предметы и несёт их в сундук."
+harvester = "Собирает урожай и заново сажает культуры в своих Узлах урожая."
+lumber = "Рубит деревья в своих Узлах рубки и сажает их заново."
+breaker = "Добывает блоки, указанные в его Узле добычи."
+rancher = "Разводит, стрижёт и доит животных в своих Узлах пастбища."
+sorter = "Опустошает сундук Узла ввода в сундуки с такими же предметами."
+angler = "Ловит рыбу у своих Узлов рыбалки."
+
+[adapt.golemancy.guide.care]
+title = "Подлечите голема"
+line = "Нажмите ПКМ по голему предметом, из которого сделано его тело."
+iron = "Железо"
+copper = "Медь"
+frost = "Снег"
+bone = "Кость"
+
+[adapt.golemancy.guide.pack]
+title = "Упакуйте голема"
+pack = "Возьмите посох, пригнитесь и нажмите ПКМ по голему."
+wake = "Поставьте Спящего голема, чтобы разбудить его."
+keeps = "Он сохраняет свои ядра, руны, предметы и дом."
+
+[adapt.golemancy.guide.nodes]
+title = "Поставьте узел"
+line = "Узлы показывают големам, где работать и куда доставлять."
+craft = "Создайте нужный узел из Пустого узла."
+place = "Возьмите узел, пригнитесь и нажмите ПКМ по грани блока."
+edit = "Нажмите ПКМ по узлу посохом, чтобы задать область, канал и фильтр."
+containers = "Узлы хранения, ввода и фильтра ставятся на сундук или бочку."
+
+[adapt.golemancy.guide.channels]
+title = "Каналы"
+none = "Узел без канала работает со всеми вашими големами."
+colour = "Узел с цветом работает только с големами этого цвета."
+golem = "Канал голема задаётся в его окне."
+node = "Канал узла задаётся так: возьмите краситель, посох держите в другой руке и нажмите ПКМ по узлу."
+order = "Руны Порядка позволяют одному голему использовать больше каналов."
+
+[adapt.golemancy.guide.gather]
+title = "Пример: сбор в сундук"
+bind = "Привяжите железного голема Ядром собирателя."
+area = "Поставьте Узел сбора и настройте его область посохом."
+chest = "Поставьте Узел хранения на сундук."
+channel = "Задайте голему и обоим узлам один канал или оставьте все три без канала."
+result = "Голем подбирает предметы в области и несёт их в сундук."
+
+[adapt.golemancy.guide.sort]
+title = "Пример: сортировка сундука"
+bind = "Привяжите медного голема Ядром сортировщика."
+input = "Поставьте Узел ввода на сундук, который нужно опустошить."
+filter = "Поставьте Узел фильтра на целевой сундук и добавьте предмет в его фильтр."
+plain = "Без фильтра предмет попадает в ближайший сундук, где такой уже есть."
+
+[adapt.golemancy.guide.guard]
+title = "Пример: охрана области"
+bind = "Привяжите железного голема Ядром стража."
+node = "Поставьте Узел охраны там, где он должен нести дозор."
+line = "Узлы охраны работают, пока голем в режиме Работа."
+
+[adapt.golemancy.guide.plinth]
+title = "Постройте пьедестал анимуса"
+center = "Поставьте магнетит."
+pedestals = "Поставьте четыре блока резной меди, по два блока к северу, востоку, югу и западу от него."
+load = "Пригнитесь и нажмите ПКМ по магнетиту центральным предметом, затем по каждому постаменту одним ингредиентом."
+start = "Нажмите ПКМ по магнетиту посохом. Оставайтесь в 8 блоках, пока всё не закончится."
+cost = "Каждое насыщение стоит уровни опыта, они списываются в конце."
+
+[adapt.golemancy.guide.runes]
+title = "Руны"
+craft = "Создайте Пустые руны."
+infuse = "Насытьте Пустую руну на пьедестале анимуса."
+slot = "Откройте окно голема и нажмите на ячейку руны, держа руну на курсоре."
+slots = "У железных големов больше всего ячеек рун, у снежных меньше всего. Рунические улучшения добавляют ещё."
+tiers = "Насытьте руну снова, чтобы повысить её уровень."
+stack = "Руны одного вида суммируются. Сильнейшая считается полностью, каждая следующая даёт {share}% от предыдущей."
+example = "Пример: три руны Стремительности одного уровня дают 100%, {second}% и {third}% скорости одной руны."
+
+[adapt.golemancy.guide.masterwork]
+title = "Големы-шедевры"
+line = "Сердце шедевра делает голема шедевром: на одну ячейку руны больше и больше здоровья. Высокие уровни Шедевра добавляют второе ядро и более сильные руны."
+slot = "Откройте окно голема и нажмите на Ячейку шедевра, держа сердце на курсоре."
+remove = "Нажмите на сердце ещё раз, чтобы забрать его."
+
+[adapt.golemancy.guide.item]
+crook = "Открывает окна големов и узлов, отправляет сигналы и запускает насыщение."
+blank_core = "Привязывает голема как спутника. Из него делается каждое ядро роли."
+blank_node = "Из него делается каждый узел."
+blank_rune = "Из неё на пьедестале анимуса делается каждая руна."
+
+[adapt.golemancy.guide.shattered]
+title = "Расколотое ядро"
+line = "Погибший голем оставляет Расколотое ядро со своими ядрами и рунами."
+rebuild = "Постройте нового голема с таким же телом, затем пригнитесь и нажмите по нему ПКМ ядром."
+same = "Голем возвращается сразу, без ритуала и без затрат."
+
+[adapt.golemancy.guide.node]
+guard = "Отмечает область, за которой следит Страж."
+collection = "Отмечает область, где Собиратель подбирает предметы."
+deposit = "Ставится на сундук. Големы доставляют туда свои предметы."
+harvest = "Отмечает посевы для Жнеца."
+lumber = "Отмечает деревья для голема-Лесоруба."
+breaker = "Отмечает блоки для Разрушителя. Перечислите блоки в его фильтре."
+pasture = "Отмечает загон для Скотовода."
+input = "Ставится на сундук, который опустошает Сортировщик."
+filter = "Ставится на сундук, который наполняет Сортировщик. Его фильтр выбирает предметы."
+fishing = "Ставится на бок блока у воды для Рыболова."
+
+[adapt.golemancy.guide.rune]
+tier = "Уровень {tier}: насытьте на пьедестале анимуса за {levels} ур."
+effect = "Уровень {tier}: {effect}"
+
+[adapt.golemancy.guide.heart]
+title = "Сердце шедевра"
+infuse = "Насытьте на пьедестале анимуса: {levels} ур."
+line = "Нажмите им на Ячейку шедевра голема."
+
+[adapt.golemancy.guide.dormant]
+title = "Спящий голем"
+line = "Упакованный голем. Поставьте его, чтобы разбудить."
+bodies = "Облик"
+
+[adapt.golemancy.fits]
+any = "Подходит: любому голему"
+none = "Подходит: ни одному голему"
+some = "Подходит: {bodies}"
+list = "{first}, {rest}"
 
 [adapt.golemancy.plinth]
 loading = "Этот пьедестал ещё загружается"
@@ -33610,50 +33781,16 @@ raised_state = "Сохранено на уровне {kept}, повышено д
 [adapt.mutated.stat]
 strength = "Сила"
 cooldown = "Перезарядка"
-interval = "Интервал"
 
 [adapt.mutated.name]
 mutation = "{noun} {adjective}"
-adaptation = "{recipe} {adjective}"
-block = "{skill}: {slot}"
+fuel = "{skill}: Топливо"
 
 [adapt.mutated.template]
-triggered = "Когда {trigger}, {strike}."
-either = "{fight}, если в радиусе 6 блоков есть враждебный моб; иначе {work}"
-barter = "{gesture}, чтобы потратить {fuel}: вы получаете {boon}."
-barter_unavailable = "Недоступно: эти два навыка вместе занимают все жесты Обмена."
-attunement = "Каждые 20 с, если {condition}, вы получаете {boon}."
-convergence = "Когда {trigger}, если при этом {condition}: {strike}. Также {also}. Перезарядка {seconds} с."
 skill = "{lead} и {partner} в одном навыке: {lead} ведёт, {partner} привязан к нему, и оба приносят свои улучшения."
 
 [adapt.mutated.default]
-trigger = "получаете XP навыка {skill}"
-strike_fight = "цель ненадолго ослаблена и замедлена"
-strike_work = "вы ненадолго получаете Спешку"
-boon = "немного регенерации и насыщения"
 fuel = "немного голода"
-state = "вы получили XP навыка {skill} за последние секунды"
-
-[adapt.mutated.recipe]
-graft = "Прививка"
-echo = "Эхо"
-barter = "Обмен"
-attunement = "Настрой"
-convergence = "Слияние"
-
-[adapt.mutated.slot]
-trigger = "Срабатывание"
-strike_fight = "Боевой удар"
-strike_work = "Рабочий удар"
-boon = "Дар"
-fuel = "Топливо"
-state = "Состояние"
-
-[adapt.mutated.gesture]
-sneak_swap = "Крадитесь и смените руки"
-double_sneak = "Дважды присядьте"
-sneak_left_click = "Крадитесь и нажмите ЛКМ по воздуху"
-sneak_scroll = "Крадитесь и прокрутите панель быстрого доступа"
 
 [adapt.mutated.noun]
 swords = "Дуэлянт"
@@ -33733,1586 +33870,286 @@ golemancy = "Големантия"
 seaborne = "Дитя моря"
 nether = "Незер"
 
-[adapt.mutated.block.swords.trigger]
-description = "вы наносите критический удар мечом"
-
-[adapt.mutated.block.swords.strike_fight]
-description = "цель истекает кровью 4 с"
-
-[adapt.mutated.block.swords.strike_work]
-description = "трава, листва и посевы по дуге в 3 блока срезаются и собираются"
-
-[adapt.mutated.block.swords.boon]
-description = "+15% к скорости атаки на 5 с"
-
-[adapt.mutated.block.swords.fuel]
+[adapt.mutated.fuel.swords]
 description = "5 прочности вашего меча"
 
-[adapt.mutated.block.swords.state]
-description = "вы ударили врага мечом за последние 4 с"
-
-[adapt.mutated.block.axes.trigger]
-description = "вы наносите полностью заряженный удар топором"
-
-[adapt.mutated.block.axes.strike_fight]
-description = "броня цели снижается на 15% на 6 с"
-
-[adapt.mutated.block.axes.strike_work]
-description = "следующее срубленное вами дерево даёт обтёсанные брёвна или доски, а на его месте сажается саженец"
-
-[adapt.mutated.block.axes.boon]
-description = "2 сердца поглощения на 6 с"
-
-[adapt.mutated.block.axes.fuel]
+[adapt.mutated.fuel.axes]
 description = "5 прочности вашего топора"
 
-[adapt.mutated.block.axes.state]
-description = "вы рубили дерево или били топором за последние 4 с"
-
-[adapt.mutated.block.unarmed.trigger]
-description = "вы наносите третий удар голой рукой подряд"
-
-[adapt.mutated.block.unarmed.strike_fight]
-description = "цель отбрасывается и ослабевает на 3 с"
-
-[adapt.mutated.block.unarmed.strike_work]
-description = "простояв крадучись 3 с в течение 30 с, вы получаете сердца поглощения"
-
-[adapt.mutated.block.unarmed.boon]
-description = "регенерацию на 3 с, а в течение 15 с убийства голыми руками восстанавливают сытость"
-
-[adapt.mutated.block.unarmed.fuel]
+[adapt.mutated.fuel.unarmed]
 description = "1 единицу голода"
 
-[adapt.mutated.block.unarmed.state]
-description = "ваши руки пусты и вы в бою"
-
-[adapt.mutated.block.ranged.trigger]
-description = "вы попадаете снарядом с расстояния 15 блоков или больше"
-
-[adapt.mutated.block.ranged.strike_fight]
-description = "в цель вылетает спектральная стрела"
-
-[adapt.mutated.block.ranged.strike_work]
-description = "выпавшие предметы в радиусе 8 блоков летят к вам"
-
-[adapt.mutated.block.ranged.boon]
-description = "мгновенное натяжение для следующего выстрела"
-
-[adapt.mutated.block.ranged.fuel]
+[adapt.mutated.fuel.ranged]
 description = "1 стрелу"
 
-[adapt.mutated.block.ranged.state]
-description = "ваш лук натянут до предела"
-
-[adapt.mutated.block.blocking.trigger]
-description = "вы блокируете удар щитом"
-
-[adapt.mutated.block.blocking.strike_fight]
-description = "цель теряет равновесие и не может блокировать 2 с"
-
-[adapt.mutated.block.blocking.strike_work]
-description = "следующий удар, полученный вами в течение 10 с, ослабевает вдвое"
-
-[adapt.mutated.block.blocking.boon]
-description = "30% сопротивления отбрасыванию и снарядам на 5 с"
-
-[adapt.mutated.block.blocking.fuel]
+[adapt.mutated.fuel.blocking]
 description = "10 прочности щита"
 
-[adapt.mutated.block.blocking.state]
-description = "ваш щит поднят"
-
-[adapt.mutated.block.stealth.trigger]
-description = "вы бьёте цель, которая на вас не смотрит"
-
-[adapt.mutated.block.stealth.strike_fight]
-description = "мобы в радиусе 8 блоков теряют вас из виду на 3 с"
-
-[adapt.mutated.block.stealth.strike_work]
-description = "на 5 с ваши шаги и звуки блоков стихают, а мобы вас игнорируют"
-
-[adapt.mutated.block.stealth.boon]
-description = "невидимость на 3 с"
-
-[adapt.mutated.block.stealth.fuel]
+[adapt.mutated.fuel.stealth]
 description = "своё укрытие и 2 единицы голода (вас обнаруживают)"
 
-[adapt.mutated.block.stealth.state]
-description = "вы крадётесь и ни один моб не нацелен на вас"
-
-[adapt.mutated.block.hunter.trigger]
-description = "вы убиваете естественного моба"
-
-[adapt.mutated.block.hunter.strike_fight]
-description = "цель помечается и 6 с получает от вас на 15% больше урона"
-
-[adapt.mutated.block.hunter.strike_work]
-description = "животные и мобы в радиусе 16 блоков подсвечиваются для вас на 5 с"
-
-[adapt.mutated.block.hunter.boon]
-description = "скорость на 5 с"
-
-[adapt.mutated.block.hunter.fuel]
+[adapt.mutated.fuel.hunter]
 description = "2 единицы голода"
 
-[adapt.mutated.block.hunter.state]
-description = "у вас меньше половины здоровья"
-
-[adapt.mutated.block.tragoul.trigger]
-description = "вы теряете 2 сердца или больше за один удар"
-
-[adapt.mutated.block.tragoul.strike_fight]
-description = "вы высасываете из цели 1 сердце"
-
-[adapt.mutated.block.tragoul.strike_work]
-description = "1 единица голода превращается в половину сердца"
-
-[adapt.mutated.block.tragoul.boon]
-description = "лечение на 1.5 сердца"
-
-[adapt.mutated.block.tragoul.fuel]
+[adapt.mutated.fuel.tragoul]
 description = "1 сердце собственного здоровья"
 
-[adapt.mutated.block.tragoul.state]
-description = "у вас 3 сердца или меньше"
-
-[adapt.mutated.block.agility.trigger]
-description = "вы прыгаете с разбега"
-
-[adapt.mutated.block.agility.strike_fight]
-description = "вы совершаете рывок на 3 блока по направлению взгляда"
-
-[adapt.mutated.block.agility.strike_work]
-description = "вы получаете скорость II на 4 с"
-
-[adapt.mutated.block.agility.boon]
-description = "прыгучесть и безопасное приземление на 4 с"
-
-[adapt.mutated.block.agility.fuel]
+[adapt.mutated.fuel.agility]
 description = "свой разгон и 2 единицы голода (вы останавливаетесь)"
 
-[adapt.mutated.block.agility.state]
-description = "вы бежите спринтом 3 с без остановки"
-
-[adapt.mutated.block.kinetics.trigger]
-description = "вы приземляетесь после падения с высоты 4 блоков или больше"
-
-[adapt.mutated.block.kinetics.strike_fight]
-description = "цель подлетает вверх"
-
-[adapt.mutated.block.kinetics.strike_work]
-description = "ваш следующий прыжок в течение 5 с поднимает вас на 3 блока"
-
-[adapt.mutated.block.kinetics.boon]
-description = "плавное падение на 3 с"
-
-[adapt.mutated.block.kinetics.fuel]
+[adapt.mutated.fuel.kinetics]
 description = "высоту падения и 2 единицы голода (приземление отменяется)"
 
-[adapt.mutated.block.kinetics.state]
-description = "вы в воздухе"
-
-[adapt.mutated.block.rift.trigger]
-description = "вы телепортируетесь эндер-жемчугом, мерцанием или плодом коруса"
-
-[adapt.mutated.block.rift.strike_fight]
-description = "цель переносится мерцанием на 4 блока от вас"
-
-[adapt.mutated.block.rift.strike_work]
-description = "выпавшие предметы в радиусе 6 блоков отправляются в ваш сундук Края"
-
-[adapt.mutated.block.rift.boon]
-description = "сопротивление на 3 с"
-
-[adapt.mutated.block.rift.fuel]
+[adapt.mutated.fuel.rift]
 description = "1 эндер-жемчуг"
 
-[adapt.mutated.block.rift.state]
-description = "вы телепортировались за последние 5 с"
-
-[adapt.mutated.block.chronos.trigger]
-description = "вы крадётесь и меняете руки, имея при себе часы"
-
-[adapt.mutated.block.chronos.strike_fight]
-description = "цель замедляется на 2 с"
-
-[adapt.mutated.block.chronos.strike_work]
-description = "посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд"
-
-[adapt.mutated.block.chronos.boon]
-description = "дополнительные 5 с к вашим активным эффектам зелий"
-
-[adapt.mutated.block.chronos.fuel]
+[adapt.mutated.fuel.chronos]
 description = "заряд ваших часов (перезарядка 20 с)"
 
-[adapt.mutated.block.chronos.state]
-description = "часы у вас во второй руке"
-
-[adapt.mutated.block.pickaxe.trigger]
-description = "вы добываете руду"
-
-[adapt.mutated.block.pickaxe.strike_fight]
-description = "взрыв камня оглушает цель на 1 с"
-
-[adapt.mutated.block.pickaxe.strike_work]
-description = "руды в радиусе 6 блоков подсвечиваются для вас на 5 с"
-
-[adapt.mutated.block.pickaxe.boon]
-description = "спешку на 6 с"
-
-[adapt.mutated.block.pickaxe.fuel]
+[adapt.mutated.fuel.pickaxe]
 description = "5 прочности вашей кирки"
 
-[adapt.mutated.block.pickaxe.state]
-description = "вы добыли блок за последние 4 с"
-
-[adapt.mutated.block.excavation.trigger]
-description = "вы выкапываете 8 мягких блоков за 5 с"
-
-[adapt.mutated.block.excavation.strike_fight]
-description = "земля под целью превращается в грязь и замедляет её на 3 с"
-
-[adapt.mutated.block.excavation.strike_work]
-description = "мягкие блоки в области 3 на 3 вокруг последнего выкопанного блока ломаются и выпадают"
-
-[adapt.mutated.block.excavation.boon]
-description = "безопасное приземление при следующем падении"
-
-[adapt.mutated.block.excavation.fuel]
+[adapt.mutated.fuel.excavation]
 description = "8 блоков земли, песка или гравия"
 
-[adapt.mutated.block.excavation.state]
-description = "вы выкопали мягкий блок за последние 4 с"
-
-[adapt.mutated.block.herbalism.trigger]
-description = "вы собираете созревший урожай"
-
-[adapt.mutated.block.herbalism.strike_fight]
-description = "лозы сковывают цель на 2 с"
-
-[adapt.mutated.block.herbalism.strike_work]
-description = "посевы и саженцы в радиусе 4 блоков вырастают на одну стадию"
-
-[adapt.mutated.block.herbalism.boon]
-description = "восстановление 2 единиц голода"
-
-[adapt.mutated.block.herbalism.fuel]
+[adapt.mutated.fuel.herbalism]
 description = "3 семени или единицы урожая"
 
-[adapt.mutated.block.herbalism.state]
-description = "вы стоите среди посевов, травы или цветов"
-
-[adapt.mutated.block.architect.trigger]
-description = "вы ставите 8 блоков за 5 с"
-
-[adapt.mutated.block.architect.strike_fight]
-description = "между вами и целью вырастает временная стена высотой 2 блока"
-
-[adapt.mutated.block.architect.strike_work]
-description = "на 5 с дальность установки блоков растёт на 3 блока, а блоки привязываются к вашей меловой разметке"
-
-[adapt.mutated.block.architect.boon]
-description = "защиту от взрывов и огня для следующих 8 поставленных блоков на 60 с"
-
-[adapt.mutated.block.architect.fuel]
+[adapt.mutated.fuel.architect]
 description = "4 блока из руки"
 
-[adapt.mutated.block.architect.state]
-description = "вы поставили блок за последние 4 с"
-
-[adapt.mutated.block.crafting.trigger]
-description = "вы создаёте инструмент, оружие или элемент брони"
-
-[adapt.mutated.block.crafting.strike_fight]
-description = "ваш следующий удар в течение 5 с игнорирует 20% брони цели"
-
-[adapt.mutated.block.crafting.strike_work]
-description = "инструмент в вашей руке получает Эффективность +1 на 20 с"
-
-[adapt.mutated.block.crafting.boon]
-description = "6 прочности для предмета в вашей руке"
-
-[adapt.mutated.block.crafting.fuel]
+[adapt.mutated.fuel.crafting]
 description = "1 железный самородок"
 
-[adapt.mutated.block.crafting.state]
-description = "вы что-то создали за последние 10 с"
-
-[adapt.mutated.block.enchanting.trigger]
-description = "вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз"
-
-[adapt.mutated.block.enchanting.strike_fight]
-description = "цель подсвечивается, а естественный моб, убитый в течение 5 с, роняет в полтора раза больше опыта"
-
-[adapt.mutated.block.enchanting.strike_work]
-description = "при следующем сломанном вами блоке Удача срабатывает на уровень выше"
-
-[adapt.mutated.block.enchanting.boon]
-description = "удачу на 8 с"
-
-[adapt.mutated.block.enchanting.fuel]
+[adapt.mutated.fuel.enchanting]
 description = "1 уровень ванильного опыта"
 
-[adapt.mutated.block.enchanting.state]
-description = "у вас 20 или более уровней ванильного опыта"
-
-[adapt.mutated.block.brewing.trigger]
-description = "вы пьёте или бросаете зелье"
-
-[adapt.mutated.block.brewing.strike_fight]
-description = "зелье из вашего Патронташа алхимика или второй руки разбрызгивается на цель, расходуя четверть бутылки"
-
-[adapt.mutated.block.brewing.strike_work]
-description = "зелье из вашего Патронташа алхимика или второй руки действует на вас с половинной длительностью, расходуя четверть бутылки"
-
-[adapt.mutated.block.brewing.boon]
-description = "случайный полезный эффект зелья на 6 с"
-
-[adapt.mutated.block.brewing.fuel]
+[adapt.mutated.fuel.brewing]
 description = "четверть зелье из вашего Патронташа алхимика или второй руки"
 
-[adapt.mutated.block.brewing.state]
-description = "действует выпитое вами зелье"
-
-[adapt.mutated.block.discovery.trigger]
-description = "вы открываете что-то новое"
-
-[adapt.mutated.block.discovery.strike_fight]
-description = "характеристики цели раскрываются, а ваш следующий удар по ней наносит на 20% больше"
-
-[adapt.mutated.block.discovery.strike_work]
-description = "ближайший сундук, спавнер или структура в радиусе 24 блоков подаёт вам сигнал"
-
-[adapt.mutated.block.discovery.boon]
-description = "ночное зрение и подсветку сундуков на 8 с"
-
-[adapt.mutated.block.discovery.fuel]
+[adapt.mutated.fuel.discovery]
 description = "1 бумагу или карту"
 
-[adapt.mutated.block.discovery.state]
-description = "вы в чанке, где никогда раньше не были"
-
-[adapt.mutated.block.taming.trigger]
-description = "ваш питомец наносит удар"
-
-[adapt.mutated.block.taming.strike_fight]
-description = "ваш ближайший питомец бросается на цель"
-
-[adapt.mutated.block.taming.strike_work]
-description = "питомцы в радиусе 8 блоков восстанавливают 1 сердце и 5 с держатся рядом с вами"
-
-[adapt.mutated.block.taming.boon]
-description = "лечение на 2 сердца за каждого питомца поблизости, но не более 3 сердец"
-
-[adapt.mutated.block.taming.fuel]
+[adapt.mutated.fuel.taming]
 description = "1 кость или кусок мяса"
 
-[adapt.mutated.block.taming.state]
-description = "ваш питомец сражается"
-
-[adapt.mutated.block.golemancy.trigger]
-description = "ваш голем завершает задачу"
-
-[adapt.mutated.block.golemancy.strike_fight]
-description = "ваш ближайший голем атакует цель"
-
-[adapt.mutated.block.golemancy.strike_work]
-description = "ваш ближайший голем повторяет только что сделанную вами работу на следующем подходящем блоке"
-
-[adapt.mutated.block.golemancy.boon]
-description = "ускорение работы големов на 50% на 10 с"
-
-[adapt.mutated.block.golemancy.fuel]
+[adapt.mutated.fuel.golemancy]
 description = "1 медный или железный самородок"
 
-[adapt.mutated.block.golemancy.state]
-description = "ваш голем работает в радиусе 16 блоков"
-
-[adapt.mutated.block.seaborne.trigger]
-description = "вы ныряете в воду или получаете удар в мокром состоянии"
-
-[adapt.mutated.block.seaborne.strike_fight]
-description = "поток воды отталкивает цель и тушит огонь"
-
-[adapt.mutated.block.seaborne.strike_work]
-description = "огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются"
-
-[adapt.mutated.block.seaborne.boon]
-description = "подводное дыхание и быстрое плавание на 6 с"
-
-[adapt.mutated.block.seaborne.fuel]
+[adapt.mutated.fuel.seaborne]
 description = "3 пузырька воздуха и 2 единицы голода"
 
-[adapt.mutated.block.seaborne.state]
-description = "вы промокли"
-
-[adapt.mutated.block.nether.trigger]
-description = "вы получаете урон от огня"
-
-[adapt.mutated.block.nether.strike_fight]
-description = "цель горит 4 с"
-
-[adapt.mutated.block.nether.strike_work]
-description = "следующие 3 сломанных вами блока переплавляются"
-
-[adapt.mutated.block.nether.boon]
-description = "огнестойкость на 6 с"
-
-[adapt.mutated.block.nether.fuel]
+[adapt.mutated.fuel.nether]
 description = "1 огненный порошок"
 
-[adapt.mutated.block.nether.state]
-description = "вы в Незере или горите"
-
-[adapt.mutated.override.swords.unarmed]
-convergence = "Когда вы наносите критический удар мечом, если при этом вы нанесли удар голой рукой за последние 4 с: цель истекает кровью 4 с. Также цель отбрасывается и ослабевает на 3 с. Перезарядка 45 с."
-
-[adapt.mutated.override.swords.ranged]
-convergence = "Когда вы наносите критический удар мечом, если при этом вы выстрелили с полным натяжением за последние 4 с: цель истекает кровью 4 с. Также в цель вылетает спектральная стрела. Перезарядка 45 с."
-
-[adapt.mutated.override.swords.blocking]
-convergence = "Когда вы наносите критический удар мечом, если при этом вы заблокировали удар щитом за последние 4 с: цель истекает кровью 4 с. Также цель теряет равновесие и не может блокировать 2 с. Перезарядка 45 с."
-
-[adapt.mutated.override.swords.hunter]
-echo = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков истекает кровью 4 с."
-
-[adapt.mutated.override.swords.agility]
-convergence = "Когда вы наносите критический удар мечом, если при этом за последние 4 с вы закончили спринт длиной 3 с или больше: цель истекает кровью 4 с. Также вы совершаете рывок на 3 блока по направлению взгляда. Перезарядка 45 с."
-
-[adapt.mutated.override.swords.herbalism]
-echo = "Когда вы собираете созревший урожай, трава, листва и созревшие посевы по дуге в 3 блока срезаются и собираются."
-
-[adapt.mutated.override.swords.taming]
-echo = "Когда ваш питомец наносит удар, цель истекает кровью 4 с."
-
-[adapt.mutated.override.swords.golemancy]
-echo = "Когда ваш голем завершает задачу, трава, листва и посевы по дуге в 3 блока срезаются и собираются."
-
-[adapt.mutated.signature.swords.chronos.convergence]
-name = "Эхо-удар"
-description = "Каждый третий удар мечом через 1 с повторяется остаточным образом, который не может быть критическим и не вызывает других эффектов."
-lore1 = "Урон эха"
-lore2 = "Ударов мечом на эхо"
-
-[adapt.mutated.signature.swords.stealth.convergence]
+[adapt.mutated.signature.swords.stealth.first]
 name = "Незримый клинок"
 description = "Критический удар мечом по существу, которое вас не видит, не даёт ему лечиться и вызывает сильное кровотечение. Если оно умрёт в течение 3 с, вы исчезаете на 2 с, если на вас не охотится другой моб. Перезарядка 20 с."
 lore1 = "Без лечения"
 lore2 = "Урон от кровотечения"
 lore3 = "Исчезновение"
 
-[adapt.mutated.override.axes.unarmed]
-convergence = "Когда вы наносите полностью заряженный удар топором, если при этом вы нанесли удар голой рукой за последние 4 с: броня цели снижается на 15% на 6 с. Также цель отбрасывается и ослабевает на 3 с. Перезарядка 45 с."
-
-[adapt.mutated.override.axes.ranged]
-convergence = "Когда вы наносите полностью заряженный удар топором, если при этом вы выстрелили с полным натяжением за последние 4 с: броня цели снижается на 15% на 6 с. Также в цель вылетает спектральная стрела. Перезарядка 45 с."
-
-[adapt.mutated.override.axes.blocking]
-convergence = "Когда вы наносите полностью заряженный удар топором, если при этом вы заблокировали удар щитом за последние 4 с: броня цели снижается на 15% на 6 с. Также цель теряет равновесие и не может блокировать 2 с. Перезарядка 45 с."
-
-[adapt.mutated.override.axes.hunter]
-echo = "Когда вы убиваете естественного моба, броня у ближайшего другого враждебного моба в радиусе 6 блоков снижается на 15% на 6 с."
-
-[adapt.mutated.override.axes.taming]
-echo = "Когда ваш питомец наносит удар, броня цели снижается на 15% на 6 с."
-
-[adapt.mutated.override.axes.golemancy]
-echo = "Когда ваш голем завершает задачу, следующее срубленное вами дерево даёт обтёсанные брёвна или доски, а на его месте сажается саженец."
-
-[adapt.mutated.signature.axes.herbalism.convergence]
+[adapt.mutated.signature.axes.herbalism.first]
 name = "Лесничий"
 description = "Каждое природное дерево, срубленное Лесоповалом, заново сажается из саженца, который у тебя с собой, а саженцы вокруг вырастают на одну стадию."
 lore1 = "Подращённых саженцев на дерево"
 lore2 = "Радиус поиска саженцев"
 
-[adapt.mutated.signature.axes.architect.convergence]
+[adapt.mutated.signature.axes.architect.first]
 name = "Фахверк"
 description = "Брёвна, срубленные Лесоповалом, выпадают обтёсанными; с уровня 2 твой выбор для срубленных брёвен распиливает их вместо этого на 4 доски каждое."
 lore1 = "Обработанных брёвен на дерево"
 lore2 = "Досок на бревно"
 
-[adapt.mutated.override.unarmed.ranged]
-convergence = "Когда вы наносите третий удар голой рукой подряд, если при этом вы выстрелили с полным натяжением за последние 4 с: цель отбрасывается и ослабевает на 3 с. Также в цель вылетает спектральная стрела. Перезарядка 45 с."
-
-[adapt.mutated.signature.unarmed.blocking.convergence]
+[adapt.mutated.signature.unarmed.blocking.first]
 name = "Железный блок"
 description = "Нажми ПКМ по блоку или существу с пустыми руками прямо перед ударом, чтобы парировать его без щита: удар отменяется, половина возвращается атакующему, атакующий шатается, а твой следующий удар голой рукой в течение 3 с бьёт сильнее."
 lore1 = "Окно парирования"
 lore2 = "Возвращённый урон"
 lore3 = "Урон контрудара"
 
-[adapt.mutated.override.unarmed.stealth]
-convergence = "Когда вы наносите третий удар голой рукой подряд, если при этом вы незаметно крались в последние 4 с: цель отбрасывается и ослабевает на 3 с. Также мобы в радиусе 8 блоков теряют вас из виду на 3 с. Перезарядка 45 с."
-
-[adapt.mutated.override.unarmed.hunter]
-echo = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков отбрасывается и ослабевает на 3 с."
-
-[adapt.mutated.override.unarmed.crafting]
-attunement = "Каждые 20 с, если ваши руки пусты и вы в бою, вы получаете 6 прочности для самого повреждённого элемента брони."
-
-[adapt.mutated.override.unarmed.taming]
-echo = "Когда ваш питомец наносит удар, цель отбрасывается и ослабевает на 3 с."
-
-[adapt.mutated.override.unarmed.golemancy]
-echo = "Когда ваш голем завершает задачу, простояв крадучись 3 с в течение 30 с, вы получаете сердца поглощения."
-
-[adapt.mutated.signature.unarmed.tragoul.convergence]
-name = "Кровавые кулаки"
-description = "Каждый удар голой рукой в серии по враждебному мобу или игроку лечит тебя за каждый заряд с лимитом в секунду, как у Багрового прилива, а добивающий удар Непрерывного комбо лечит на половину своего урона."
-lore1 = "Здоровье за заряд"
-lore2 = "Больше всего здоровья в секунду"
-lore3 = "Вылеченный урон добивания"
-
-[adapt.mutated.override.ranged.unarmed]
-convergence = "Когда вы попадаете снарядом с расстояния 15 блоков или больше, если при этом вы нанесли удар голой рукой за последние 4 с: в цель вылетает спектральная стрела. Также цель отбрасывается и ослабевает на 3 с. Перезарядка 45 с."
-
-[adapt.mutated.override.ranged.hunter]
-echo = "Когда вы убиваете естественного моба, в ближайшего другого враждебного моба в радиусе 6 блоков вылетает спектральная стрела."
-
-[adapt.mutated.signature.ranged.agility.convergence]
+[adapt.mutated.signature.ranged.agility.first]
 name = "Натяжение в воздухе"
 description = "Натяжение лука в воздухе замедляет падение, стрела, выпущенная в воздухе хотя бы с половинным натяжением, летит как полностью натянутая, а твоё первое попадание стрелой в воздухе раз за прыжок восполняет заряды Небесного бегуна."
 lore1 = "Замедленное падение за прыжок"
 
-[adapt.mutated.override.ranged.taming]
-echo = "Когда ваш питомец наносит удар, в цель вылетает спектральная стрела."
-
-[adapt.mutated.override.ranged.golemancy]
-echo = "Когда ваш голем завершает задачу, выпавшие предметы в радиусе 8 блоков летят к вам."
-
-[adapt.mutated.signature.ranged.chronos.convergence]
+[adapt.mutated.signature.ranged.chronos.first]
 name = "Повторный выстрел"
 description = "Выстрел из полностью натянутого лука через 1,5 с повторяется с того же места по той же траектории, не расходуя стрелу. Повтор не вызывает эффектов Дальнего боя."
 lore1 = "Урон повтора"
 
-[adapt.mutated.signature.ranged.hunter.convergence]
-name = "Объявленный выстрел"
-description = "Ближайшее природное существо вида твоего Компаса следопыта светится для тебя далеко за пределами дальности компаса, а натянутый на него лук захватывает цель, и стрела её преследует."
-lore1 = "Дальность свечения"
-lore2 = "Дальность захвата"
-
-[adapt.mutated.override.blocking.unarmed]
-convergence = "Когда вы блокируете удар щитом, если при этом вы нанесли удар голой рукой за последние 4 с: цель теряет равновесие и не может блокировать 2 с. Также цель отбрасывается и ослабевает на 3 с. Перезарядка 45 с."
-
-[adapt.mutated.signature.blocking.unarmed.convergence]
-name = "Железный блок"
-description = "Нажми ПКМ по блоку или существу с пустыми руками прямо перед ударом, чтобы парировать его без щита: удар отменяется, половина возвращается атакующему, атакующий шатается, а твой следующий удар голой рукой в течение 3 с бьёт сильнее."
-lore1 = "Окно парирования"
-lore2 = "Возвращённый урон"
-lore3 = "Урон контрудара"
-
-[adapt.mutated.override.blocking.ranged]
-convergence = "Когда вы блокируете удар щитом, если при этом вы выстрелили с полным натяжением за последние 4 с: цель теряет равновесие и не может блокировать 2 с. Также в цель вылетает спектральная стрела. Перезарядка 45 с."
-
-[adapt.mutated.override.blocking.stealth]
-convergence = "Когда вы блокируете удар щитом, если при этом вы незаметно крались в последние 4 с: цель теряет равновесие и не может блокировать 2 с. Также мобы в радиусе 8 блоков теряют вас из виду на 3 с. Перезарядка 45 с."
-
-[adapt.mutated.override.blocking.hunter]
-echo = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков теряет равновесие и не может блокировать 2 с."
-
-[adapt.mutated.override.blocking.agility]
-convergence = "Когда вы блокируете удар щитом, если при этом за последние 4 с вы закончили спринт длиной 3 с или больше: цель теряет равновесие и не может блокировать 2 с. Также вы совершаете рывок на 3 блока по направлению взгляда. Перезарядка 45 с."
-
-[adapt.mutated.override.blocking.brewing]
-graft = "Когда вы блокируете удар щитом, первое зелье на вашей панели быстрого доступа разбрызгивается на цель, расходуя четверть бутылки."
-convergence = "Когда вы блокируете удар щитом, если при этом действует выпитое вами зелье: цель теряет равновесие и не может блокировать 2 с. Также первое зелье на вашей панели быстрого доступа разбрызгивается на цель, расходуя четверть бутылки. Перезарядка 45 с."
-
-[adapt.mutated.override.blocking.taming]
-echo = "Когда ваш питомец наносит удар, цель теряет равновесие и не может блокировать 2 с."
-
-[adapt.mutated.override.blocking.golemancy]
-echo = "Когда ваш голем завершает задачу, следующий удар, полученный вами в течение 10 с, ослабевает вдвое."
-
-[adapt.mutated.signature.blocking.taming.convergence]
+[adapt.mutated.signature.blocking.taming.first]
 name = "Стая щитоносца"
 description = "Твои питомцы за поднятым щитом или за установленной стеной щита не получают урона от снарядов и медленно лечатся."
 lore1 = "Глубина укрытия"
 lore2 = "Лечение питомцев в секунду"
 
-[adapt.mutated.override.stealth.ranged]
-convergence = "Когда вы бьёте цель, которая на вас не смотрит, если при этом вы выстрелили с полным натяжением за последние 4 с: мобы в радиусе 8 блоков теряют вас из виду на 3 с. Также в цель вылетает спектральная стрела. Перезарядка 45 с."
-
-[adapt.mutated.override.stealth.blocking]
-convergence = "Когда вы бьёте цель, которая на вас не смотрит, если при этом вы заблокировали удар щитом за последние 4 с: мобы в радиусе 8 блоков теряют вас из виду на 3 с. Также цель теряет равновесие и не может блокировать 2 с. Перезарядка 45 с."
-
-[adapt.mutated.override.stealth.taming]
-echo = "Когда ваш питомец наносит удар, мобы в радиусе 8 блоков теряют вас из виду на 3 с."
-
-[adapt.mutated.override.stealth.golemancy]
-echo = "Когда ваш голем завершает задачу, на 5 с ваши шаги и звуки блоков стихают, а мобы вас игнорируют."
-
-[adapt.mutated.signature.stealth.swords.convergence]
+[adapt.mutated.signature.stealth.swords.first]
 name = "Теневой ответ"
 description = "Пока вы крадётесь и на вас не охотится другой моб, полученный удар в ближнем бою частично парируется, а бесплатный теневой шаг ставит вас за спину атакующего, где ваш следующий удар по нему становится открытием Метки смерти. Нужны готовый теневой шаг и место за ним. Перезарядка 15 с."
 lore1 = "Парировано"
 
-[adapt.mutated.signature.stealth.rift.convergence]
+[adapt.mutated.signature.stealth.rift.first]
 name = "Шаг пустоты"
 description = "Вскоре после мерцания щёлкните правой кнопкой пустой рукой по существу, которое вас не видит, чтобы сделать теневой шаг за его спину без Дымовой гранулы, с дальностью и перезарядкой вашего теневого шага. Пока на вас не охотится ни один моб, мерцания Фазового шага не оставляют ни частиц, ни звука."
 lore1 = "Время после мерцания"
 
-[adapt.mutated.override.hunter.swords]
-graft = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков истекает кровью 4 с."
-convergence = "Когда вы убиваете естественного моба, если при этом вы ударили врага мечом за последние 4 с: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также ближайший другой враждебный моб в радиусе 6 блоков истекает кровью 4 с. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.axes]
-graft = "Когда вы убиваете естественного моба, броня у ближайшего другого враждебного моба в радиусе 6 блоков снижается на 15% на 6 с."
-convergence = "Когда вы убиваете естественного моба, если при этом вы рубили дерево или били топором за последние 4 с: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также броня у ближайшего другого враждебного моба в радиусе 6 блоков снижается на 15% на 6 с. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.unarmed]
-graft = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков отбрасывается и ослабевает на 3 с."
-convergence = "Когда вы убиваете естественного моба, если при этом ваши руки пусты и вы в бою: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также ближайший другой враждебный моб в радиусе 6 блоков отбрасывается и ослабевает на 3 с. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.ranged]
-graft = "Когда вы убиваете естественного моба, в ближайшего другого враждебного моба в радиусе 6 блоков вылетает спектральная стрела."
-
-[adapt.mutated.override.hunter.blocking]
-graft = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков теряет равновесие и не может блокировать 2 с."
-convergence = "Когда вы убиваете естественного моба, если при этом ваш щит поднят: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также ближайший другой враждебный моб в радиусе 6 блоков теряет равновесие и не может блокировать 2 с. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.stealth]
-convergence = "Когда вы убиваете естественного моба, если при этом вы крадётесь и ни один моб не нацелен на вас: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также мобы в радиусе 8 блоков теряют вас из виду на 3 с. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.tragoul]
-graft = "Когда вы убиваете естественного моба, вы высасываете 1 сердце из ближайшего другого враждебного моба в радиусе 6 блоков."
-convergence = "Когда вы убиваете естественного моба, если при этом у вас 3 сердца или меньше: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также вы высасываете 1 сердце из ближайшего другого враждебного моба в радиусе 6 блоков. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.agility]
-convergence = "Когда вы убиваете естественного моба, если при этом вы бежите спринтом 3 с без остановки: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также вы совершаете рывок на 3 блока по направлению взгляда. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.kinetics]
-graft = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков подлетает вверх."
-convergence = "Когда вы убиваете естественного моба, если при этом вы в воздухе: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также ближайший другой враждебный моб в радиусе 6 блоков подлетает вверх. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.rift]
-graft = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков переносится мерцанием на 4 блока от вас."
-convergence = "Когда вы убиваете естественного моба, если при этом вы телепортировались за последние 5 с: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также ближайший другой враждебный моб в радиусе 6 блоков переносится мерцанием на 4 блока от вас. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.chronos]
-graft = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков замедляется на 2 с."
-convergence = "Когда вы убиваете естественного моба, если при этом часы у вас во второй руке: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также ближайший другой враждебный моб в радиусе 6 блоков замедляется на 2 с. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.pickaxe]
-graft = "Когда вы убиваете естественного моба, взрыв камня оглушает ближайшего другого враждебного моба в радиусе 6 блоков на 1 с."
-convergence = "Когда вы убиваете естественного моба, если при этом вы добыли блок за последние 4 с: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также взрыв камня оглушает ближайшего другого враждебного моба в радиусе 6 блоков на 1 с. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.excavation]
-graft = "Когда вы убиваете естественного моба, земля под ближайшим другим враждебным мобом в радиусе 6 блоков превращается в грязь и замедляет его на 3 с."
-convergence = "Когда вы убиваете естественного моба, если при этом вы выкопали мягкий блок за последние 4 с: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также земля под ближайшим другим враждебным мобом в радиусе 6 блоков превращается в грязь и замедляет его на 3 с. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.herbalism]
-graft = "Когда вы убиваете естественного моба, лозы сковывают ближайшего другого враждебного моба в радиусе 6 блоков на 2 с."
-convergence = "Когда вы убиваете естественного моба, если при этом вы стоите среди посевов, травы или цветов: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также лозы сковывают ближайшего другого враждебного моба в радиусе 6 блоков на 2 с. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.architect]
-graft = "Когда вы убиваете естественного моба, между вами и ближайшим другим враждебным мобом в радиусе 6 блоков вырастает временная стена высотой 2 блока."
-convergence = "Когда вы убиваете естественного моба, если при этом вы поставили блок за последние 4 с: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также между вами и ближайшим другим враждебным мобом в радиусе 6 блоков вырастает временная стена высотой 2 блока. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.crafting]
-convergence = "Когда вы убиваете естественного моба, если при этом вы что-то создали за последние 10 с: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также ваш следующий удар в течение 5 с игнорирует 20% брони цели. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.enchanting]
-graft = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков подсвечивается, а естественный моб, убитый в течение 5 с, роняет в полтора раза больше опыта."
-convergence = "Когда вы убиваете естественного моба, если при этом у вас 20 или более уровней ванильного опыта: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также ближайший другой враждебный моб в радиусе 6 блоков подсвечивается, а естественный моб, убитый в течение 5 с, роняет в полтора раза больше опыта. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.brewing]
-graft = "Когда вы убиваете естественного моба, зелье из вашего Патронташа алхимика или второй руки разбрызгивается на ближайшего другого враждебного моба в радиусе 6 блоков, расходуя четверть бутылки."
-convergence = "Когда вы убиваете естественного моба, если при этом действует выпитое вами зелье: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также зелье из вашего Патронташа алхимика или второй руки разбрызгивается на ближайшего другого враждебного моба в радиусе 6 блоков, расходуя четверть бутылки. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.discovery]
-graft = "Когда вы убиваете естественного моба, характеристики ближайшего другого враждебного моба в радиусе 6 блоков раскрываются, а ваш следующий удар по нему наносит на 20% больше."
-convergence = "Когда вы убиваете естественного моба, если при этом вы в чанке, где никогда раньше не были: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также характеристики ближайшего другого враждебного моба в радиусе 6 блоков раскрываются, а ваш следующий удар по нему наносит на 20% больше. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.taming]
-graft = "Когда вы убиваете естественного моба, ваш ближайший питомец бросается на ближайшего другого враждебного моба в радиусе 6 блоков."
-echo = "Когда ваш питомец наносит удар, цель помечается и 6 с получает от вас на 15% больше урона."
-
-[adapt.mutated.override.hunter.golemancy]
-graft = "Когда вы убиваете естественного моба, ваш ближайший голем атакует ближайшего другого враждебного моба в радиусе 6 блоков."
-echo = "Когда ваш голем завершает задачу, животные и мобы в радиусе 16 блоков подсвечиваются для вас на 5 с."
-convergence = "Когда вы убиваете естественного моба, если при этом ваш голем работает в радиусе 16 блоков: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также ваш ближайший голем атакует ближайшего другого враждебного моба в радиусе 6 блоков. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.seaborne]
-graft = "Когда вы убиваете естественного моба, поток воды отталкивает ближайшего другого враждебного моба в радиусе 6 блоков и тушит огонь."
-convergence = "Когда вы убиваете естественного моба, если при этом вы промокли: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также поток воды отталкивает ближайшего другого враждебного моба в радиусе 6 блоков и тушит огонь. Перезарядка 45 с."
-
-[adapt.mutated.override.hunter.nether]
-graft = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков горит 4 с."
-convergence = "Когда вы убиваете естественного моба, если при этом вы в Незере или горите: ближайший другой враждебный моб в радиусе 6 блоков помечается и 6 с получает от вас на 15% больше урона. Также ближайший другой враждебный моб в радиусе 6 блоков горит 4 с. Перезарядка 45 с."
-
-[adapt.mutated.signature.hunter.ranged.convergence]
+[adapt.mutated.signature.hunter.ranged.first]
 name = "Объявленный выстрел"
 description = "Ближайшее природное существо вида твоего Компаса следопыта светится для тебя далеко за пределами дальности компаса, а натянутый на него лук захватывает цель, и стрела её преследует."
 lore1 = "Дальность свечения"
 lore2 = "Дальность захвата"
 
-[adapt.mutated.signature.hunter.taming.convergence]
+[adapt.mutated.signature.hunter.taming.first]
 name = "Охота стаей"
 description = "Твои питомцы сами идут по твоему кровавому следу или за видом твоего Компаса следопыта, никогда не отходя дальше 32 блоков от тебя, а их укусы по этой добыче накапливают и используют твои стаки Высшего хищника."
 lore1 = "Дальность охоты"
 lore2 = "Питомцев на охоту"
 lore3 = "Урон питомцев за стак"
 
-[adapt.mutated.override.tragoul.stealth]
-convergence = "Когда вы теряете 2 сердца или больше за один удар, если при этом вы незаметно крались в последние 4 с: вы высасываете из цели 1 сердце. Также мобы в радиусе 8 блоков теряют вас из виду на 3 с. Перезарядка 45 с."
-
-[adapt.mutated.override.tragoul.hunter]
-echo = "Когда вы убиваете естественного моба, вы высасываете 1 сердце из ближайшего другого враждебного моба в радиусе 6 блоков."
-
-[adapt.mutated.override.tragoul.taming]
-echo = "Когда ваш питомец наносит удар, вы высасываете из цели 1 сердце."
-
-[adapt.mutated.override.tragoul.golemancy]
-echo = "Когда ваш голем завершает задачу, 1 единица голода превращается в половину сердца."
-
-[adapt.mutated.signature.tragoul.golemancy.convergence]
-name = "Костяной легион"
-description = "Отдай ядро голема одному из своих слуг-скелетов, и он будет работать как костяной голем. Его время жизни идёт, только пока он бездействует; затем он рассыпается и роняет ядро. Легионеры по-прежнему учитываются в лимите слуг."
-lore1 = "Легионеры"
-lore2 = "Время жизни в бездействии"
-
-[adapt.mutated.signature.agility.ranged.convergence]
-name = "Натяжение в воздухе"
-description = "Натяжение лука в воздухе замедляет падение, стрела, выпущенная в воздухе хотя бы с половинным натяжением, летит как полностью натянутая, а твоё первое попадание стрелой в воздухе раз за прыжок восполняет заряды Небесного бегуна."
-lore1 = "Замедленное падение за прыжок"
-
-[adapt.mutated.signature.tragoul.unarmed.convergence]
+[adapt.mutated.signature.tragoul.unarmed.first]
 name = "Кровавые кулаки"
 description = "Каждый удар голой рукой в серии по враждебному мобу или игроку лечит тебя за каждый заряд с лимитом в секунду, как у Багрового прилива, а добивающий удар Непрерывного комбо лечит на половину своего урона."
 lore1 = "Здоровье за заряд"
 lore2 = "Больше всего здоровья в секунду"
 lore3 = "Вылеченный урон добивания"
 
-[adapt.mutated.signature.tragoul.nether.convergence]
+[adapt.mutated.signature.tragoul.nether.first]
 name = "Кровь иссушителя"
 description = "Каждое убийство распространяет Иссушение I на враждебных мобов вокруг трупа, а убийство скелета-иссушителя наполняет твой запас крови."
 lore1 = "Радиус распространения"
 lore2 = "Больше всего иссушённых врагов"
 lore3 = "Кровь со скелета-иссушителя"
 
-[adapt.mutated.override.agility.ranged]
-convergence = "Когда вы прыгаете с разбега, если при этом вы выстрелили с полным натяжением за последние 4 с: вы совершаете рывок на 3 блока по направлению взгляда, если в радиусе 6 блоков есть враждебный моб; иначе вы получаете скорость II на 4 с. Также в цель вылетает спектральная стрела, если в радиусе 6 блоков есть враждебный моб; иначе выпавшие предметы в радиусе 8 блоков летят к вам. Перезарядка 45 с."
-
-[adapt.mutated.override.agility.blocking]
-convergence = "Когда вы прыгаете с разбега, если при этом вы заблокировали удар щитом за последние 4 с: вы совершаете рывок на 3 блока по направлению взгляда, если в радиусе 6 блоков есть враждебный моб; иначе вы получаете скорость II на 4 с. Также цель теряет равновесие и не может блокировать 2 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий удар, полученный вами в течение 10 с, ослабевает вдвое. Перезарядка 45 с."
-
-[adapt.mutated.override.agility.stealth]
-convergence = "Когда вы прыгаете с разбега, если при этом вы незаметно крались в последние 4 с: вы совершаете рывок на 3 блока по направлению взгляда, если в радиусе 6 блоков есть враждебный моб; иначе вы получаете скорость II на 4 с. Также мобы в радиусе 8 блоков теряют вас из виду на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе на 5 с ваши шаги и звуки блоков стихают, а мобы вас игнорируют. Перезарядка 45 с."
-
-[adapt.mutated.override.agility.excavation]
-graft = "Когда вы прыгаете с разбега, земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-convergence = "Когда вы прыгаете с разбега, если при этом вы выкопали мягкий блок за последние 4 с: вы совершаете рывок на 3 блока по направлению взгляда, если в радиусе 6 блоков есть враждебный моб; иначе вы получаете скорость II на 4 с. Также земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает. Перезарядка 45 с."
-
-[adapt.mutated.override.agility.taming]
-echo = "Когда ваш питомец наносит удар, вы совершаете рывок на 3 блока по направлению взгляда."
-
-[adapt.mutated.override.agility.golemancy]
-graft = "Когда вы прыгаете с разбега, ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-echo = "Когда ваш голем завершает задачу, вы получаете скорость II на 4 с."
-convergence = "Когда вы прыгаете с разбега, если при этом ваш голем работает в радиусе 16 блоков: вы совершаете рывок на 3 блока по направлению взгляда, если в радиусе 6 блоков есть враждебный моб; иначе вы получаете скорость II на 4 с. Также ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Перезарядка 45 с."
-
-[adapt.mutated.signature.agility.kinetics.convergence]
+[adapt.mutated.signature.kinetics.agility.first]
 name = "Банк инерции"
 description = "Скорость бега, с которой ты уходишь в пике с булавой, запасается: ударная волна Кометы усиливается ею до 50%, а приземляешься ты с этой скоростью."
 lore1 = "Наибольшая прибавка волны"
 lore2 = "Скорость после приземления"
 
-[adapt.mutated.override.kinetics.hunter]
-echo = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков подлетает вверх."
-
-[adapt.mutated.override.kinetics.excavation]
-graft = "Когда вы приземляетесь после падения с высоты 4 блоков или больше, земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-convergence = "Когда вы приземляетесь после падения с высоты 4 блоков или больше, если при этом вы выкопали мягкий блок за последние 4 с: цель подлетает вверх, если в радиусе 6 блоков есть враждебный моб; иначе ваш следующий прыжок в течение 5 с поднимает вас на 3 блока. Также земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает. Перезарядка 45 с."
-
-[adapt.mutated.override.kinetics.taming]
-echo = "Когда ваш питомец наносит удар, цель подлетает вверх."
-
-[adapt.mutated.override.kinetics.golemancy]
-graft = "Когда вы приземляетесь после падения с высоты 4 блоков или больше, ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-echo = "Когда ваш голем завершает задачу, ваш следующий прыжок в течение 5 с поднимает вас на 3 блока."
-convergence = "Когда вы приземляетесь после падения с высоты 4 блоков или больше, если при этом ваш голем работает в радиусе 16 блоков: цель подлетает вверх, если в радиусе 6 блоков есть враждебный моб; иначе ваш следующий прыжок в течение 5 с поднимает вас на 3 блока. Также ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Перезарядка 45 с."
-
-[adapt.mutated.signature.kinetics.agility.convergence]
-name = "Банк инерции"
-description = "Скорость бега, с которой ты уходишь в пике с булавой, запасается: ударная волна Кометы усиливается ею до 50%, а приземляешься ты с этой скоростью."
-lore1 = "Наибольшая прибавка волны"
-lore2 = "Скорость после приземления"
-
-[adapt.mutated.override.rift.hunter]
-echo = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков переносится мерцанием на 4 блока от вас."
-
-[adapt.mutated.override.rift.excavation]
-graft = "Когда вы телепортируетесь эндер-жемчугом, мерцанием или плодом коруса, земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-convergence = "Когда вы телепортируетесь эндер-жемчугом, мерцанием или плодом коруса, если при этом вы выкопали мягкий блок за последние 4 с: цель переносится мерцанием на 4 блока от вас, если в радиусе 6 блоков есть враждебный моб; иначе выпавшие предметы в радиусе 6 блоков отправляются в ваш сундук Края. Также земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает. Перезарядка 45 с."
-
-[adapt.mutated.override.rift.taming]
-echo = "Когда ваш питомец наносит удар, цель переносится мерцанием на 4 блока от вас."
-
-[adapt.mutated.override.rift.golemancy]
-graft = "Когда вы телепортируетесь эндер-жемчугом, мерцанием или плодом коруса, ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-echo = "Когда ваш голем завершает задачу, выпавшие предметы в радиусе 6 блоков отправляются в ваш сундук Края."
-convergence = "Когда вы телепортируетесь эндер-жемчугом, мерцанием или плодом коруса, если при этом ваш голем работает в радиусе 16 блоков: цель переносится мерцанием на 4 блока от вас, если в радиусе 6 блоков есть враждебный моб; иначе выпавшие предметы в радиусе 6 блоков отправляются в ваш сундук Края. Также ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Перезарядка 45 с."
-
-[adapt.mutated.signature.rift.chronos.convergence]
-name = "Отмена скачка"
-description = "В течение 3–5 с после жемчуга, плода хоруса или скачка присядь и поменяй руки с часами, чтобы вернуться туда, откуда ушёл, как минимум с тем здоровьем, что было там. Никогда в место, куда тебе нельзя входить."
-lore1 = "Время на возврат"
-
-[adapt.mutated.signature.rift.stealth.convergence]
-name = "Шаг пустоты"
-description = "Вскоре после мерцания щёлкните правой кнопкой пустой рукой по существу, которое вас не видит, чтобы сделать теневой шаг за его спину без Дымовой гранулы, с дальностью и перезарядкой вашего теневого шага. Пока на вас не охотится ни один моб, мерцания Фазового шага не оставляют ни частиц, ни звука."
-lore1 = "Время после мерцания"
-
-[adapt.mutated.signature.rift.herbalism.convergence]
+[adapt.mutated.signature.rift.herbalism.first]
 name = "Сад хоруса"
 description = "Каждая собранная вами спелая культура выращивает соседние цветы хоруса на один шаг как принудительный рост. Плод хоруса переносит вас в точку, на которую вы смотрите, а не в случайное место."
 lore1 = "Дальность хоруса"
 lore2 = "Цветов за сбор"
 
-[adapt.mutated.signature.rift.discovery.convergence]
+[adapt.mutated.signature.rift.discovery.first]
 name = "Путевые камни"
 description = "Сделайте постройку из атласа путевым камнем: якорем разлома без блока, который считается в лимит якорей и к которому вы перемещаетесь из меню якорей, как к любому другому, за его жемчуг Края и сосредоточение."
 lore1 = "Путевые камни"
 
-[adapt.mutated.signature.chronos.swords.convergence]
+[adapt.mutated.signature.chronos.swords.first]
 name = "Эхо-удар"
 description = "Каждый третий удар мечом через 1 с повторяется остаточным образом, который не может быть критическим и не вызывает других эффектов."
 lore1 = "Урон эха"
 lore2 = "Ударов мечом на эхо"
 
-[adapt.mutated.override.chronos.axes]
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом вы рубили дерево или били топором за последние 4 с: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также броня цели снижается на 15% на 6 с, если в радиусе 6 блоков есть враждебный моб; иначе следующее срубленное вами дерево даёт обтёсанные брёвна или доски, а на его месте сажается саженец. Перезарядка 45 с."
-
-[adapt.mutated.override.chronos.unarmed]
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом вы нанесли удар голой рукой за последние 4 с: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также цель отбрасывается и ослабевает на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе простояв крадучись 3 с в течение 30 с, вы получаете сердца поглощения. Перезарядка 45 с."
-
-[adapt.mutated.signature.chronos.ranged.convergence]
-name = "Повторный выстрел"
-description = "Выстрел из полностью натянутого лука через 1,5 с повторяется с того же места по той же траектории, не расходуя стрелу. Повтор не вызывает эффектов Дальнего боя."
-lore1 = "Урон повтора"
-
-[adapt.mutated.override.chronos.blocking]
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом вы заблокировали удар щитом за последние 4 с: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также цель теряет равновесие и не может блокировать 2 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий удар, полученный вами в течение 10 с, ослабевает вдвое. Перезарядка 45 с."
-
-[adapt.mutated.override.chronos.stealth]
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом вы крадётесь и ни один моб не нацелен на вас: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также мобы в радиусе 8 блоков теряют вас из виду на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе на 5 с ваши шаги и звуки блоков стихают, а мобы вас игнорируют. Перезарядка 45 с."
-
-[adapt.mutated.override.chronos.hunter]
-echo = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков замедляется на 2 с."
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом у вас меньше половины здоровья: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также цель помечается и 6 с получает от вас на 15% больше урона, если в радиусе 6 блоков есть враждебный моб; иначе животные и мобы в радиусе 16 блоков подсвечиваются для вас на 5 с. Перезарядка 45 с."
-
-[adapt.mutated.override.chronos.tragoul]
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом у вас 3 сердца или меньше: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также вы высасываете из цели 1 сердце, если в радиусе 6 блоков есть враждебный моб; иначе 1 единица голода превращается в половину сердца. Перезарядка 45 с."
-
-[adapt.mutated.override.chronos.agility]
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом за последние 4 с вы закончили спринт длиной 3 с или больше: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также вы совершаете рывок на 3 блока по направлению взгляда, если в радиусе 6 блоков есть враждебный моб; иначе вы получаете скорость II на 4 с. Перезарядка 45 с."
-
-[adapt.mutated.override.chronos.kinetics]
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом вы в воздухе: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также цель подлетает вверх, если в радиусе 6 блоков есть враждебный моб; иначе ваш следующий прыжок в течение 5 с поднимает вас на 3 блока. Перезарядка 45 с."
-
-[adapt.mutated.signature.chronos.rift.convergence]
+[adapt.mutated.signature.chronos.rift.first]
 name = "Отмена скачка"
 description = "В течение 3–5 с после жемчуга, плода хоруса или скачка присядь и поменяй руки с часами, чтобы вернуться туда, откуда ушёл, как минимум с тем здоровьем, что было там. Никогда в место, куда тебе нельзя входить."
 lore1 = "Время на возврат"
 
-[adapt.mutated.override.chronos.pickaxe]
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом вы добыли блок за последние 4 с: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также взрыв камня оглушает цель на 1 с, если в радиусе 6 блоков есть враждебный моб; иначе руды в радиусе 6 блоков подсвечиваются для вас на 5 с. Перезарядка 45 с."
-
-[adapt.mutated.override.chronos.excavation]
-graft = "Когда вы крадётесь и меняете руки, имея при себе часы, земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом вы выкопали мягкий блок за последние 4 с: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает. Перезарядка 45 с."
-
-[adapt.mutated.signature.chronos.herbalism.convergence]
+[adapt.mutated.signature.chronos.herbalism.first]
 name = "Смена сезона"
 description = "Раз в игровой день присядь и поменяй руки с часами, чтобы каждая культура вокруг тебя выросла на одну стадию. Рост считается костной мукой."
 lore1 = "Радиус поля"
 
-[adapt.mutated.signature.chronos.architect.convergence]
+[adapt.mutated.signature.chronos.architect.first]
 name = "Долгая отмена"
 description = "Присядь и поменяй руки с часами, чтобы отменить последнюю заливку мелом, штамп, грань жезла или замену, в десять раз дальше назад, чем достаёт Рука сноса. Каждый ещё стоящий блок возвращает то, чего стоил. В течение 10 минут восстановление Повелителя времени рядом с этим местом возвращает постройку, снова оплаченную."
 lore1 = "Глубина отмены"
 
-[adapt.mutated.override.chronos.crafting]
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом вы что-то создали за последние 10 с: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также ваш следующий удар в течение 5 с игнорирует 20% брони цели, если в радиусе 6 блоков есть враждебный моб; иначе инструмент в вашей руке получает Эффективность +1 на 20 с. Перезарядка 45 с."
-
-[adapt.mutated.override.chronos.enchanting]
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом у вас 20 или более уровней ванильного опыта: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также цель подсвечивается, а естественный моб, убитый в течение 5 с, роняет в полтора раза больше опыта, если в радиусе 6 блоков есть враждебный моб; иначе при следующем сломанном вами блоке Удача срабатывает на уровень выше. Перезарядка 45 с."
-
-[adapt.mutated.signature.chronos.brewing.convergence]
+[adapt.mutated.signature.chronos.brewing.first]
 name = "Приостановленные зелья"
 description = "Присядь и поменяй руки с часами, чтобы приостановить полезные эффекты зелий. Они вернутся с оставшимся временем, когда ты снова поменяешь руки или пауза закончится."
 lore1 = "Самая долгая пауза"
 
-[adapt.mutated.override.chronos.discovery]
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом вы в чанке, где никогда раньше не были: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также характеристики цели раскрываются, а ваш следующий удар по ней наносит на 20% больше, если в радиусе 6 блоков есть враждебный моб; иначе ближайший сундук, спавнер или структура в радиусе 24 блоков подаёт вам сигнал. Перезарядка 45 с."
-
-[adapt.mutated.override.chronos.taming]
-echo = "Когда ваш питомец наносит удар, цель замедляется на 2 с."
-
-[adapt.mutated.signature.chronos.taming.convergence]
+[adapt.mutated.signature.chronos.taming.first]
 name = "Перемотанный спутник"
 description = "Питомец, который должен погибнуть, вместо этого перематывается на 4 с назад, туда, где стоял, с тем здоровьем, что у него было. Каждый питомец перематывается не чаще раза в 5–10 минут."
 lore1 = "Перемотка"
 lore2 = "Ожидание для питомца"
 
-[adapt.mutated.override.chronos.golemancy]
-graft = "Когда вы крадётесь и меняете руки, имея при себе часы, ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-echo = "Когда ваш голем завершает задачу, посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд."
-
-[adapt.mutated.signature.chronos.golemancy.convergence]
+[adapt.mutated.signature.chronos.golemancy.first]
 name = "Разгон"
 description = "Присядь и поменяй руки с часами рядом со своими големами, чтобы они работали втрое быстрее, за 60 с времени, накопленного в хронобутылке."
 lore1 = "Скорость големов"
 lore2 = "Длительность"
 lore3 = "Время из бутылки"
 
-[adapt.mutated.override.chronos.seaborne]
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом вы промокли: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Перезарядка 45 с."
-
-[adapt.mutated.override.chronos.nether]
-convergence = "Когда вы крадётесь и меняете руки, имея при себе часы, если при этом вы в Незере или горите: цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Также цель горит 4 с, если в радиусе 6 блоков есть враждебный моб; иначе следующие 3 сломанных вами блока переплавляются. Перезарядка 45 с."
-
-[adapt.mutated.override.pickaxe.unarmed]
-convergence = "Когда вы добываете руду, если при этом вы нанесли удар голой рукой за последние 4 с: руды в радиусе 6 блоков подсвечиваются для вас на 5 с. Также простояв крадучись 3 с в течение 30 с, вы получаете сердца поглощения. Перезарядка 45 с."
-
-[adapt.mutated.override.pickaxe.ranged]
-convergence = "Когда вы добываете руду, если при этом вы выстрелили с полным натяжением за последние 4 с: руды в радиусе 6 блоков подсвечиваются для вас на 5 с. Также выпавшие предметы в радиусе 8 блоков летят к вам. Перезарядка 45 с."
-
-[adapt.mutated.override.pickaxe.blocking]
-convergence = "Когда вы добываете руду, если при этом вы заблокировали удар щитом за последние 4 с: руды в радиусе 6 блоков подсвечиваются для вас на 5 с. Также следующий удар, полученный вами в течение 10 с, ослабевает вдвое. Перезарядка 45 с."
-
-[adapt.mutated.override.pickaxe.hunter]
-echo = "Когда вы убиваете естественного моба, взрыв камня оглушает ближайшего другого враждебного моба в радиусе 6 блоков на 1 с."
-
-[adapt.mutated.override.pickaxe.agility]
-convergence = "Когда вы добываете руду, если при этом за последние 4 с вы закончили спринт длиной 3 с или больше: руды в радиусе 6 блоков подсвечиваются для вас на 5 с. Также вы получаете скорость II на 4 с. Перезарядка 45 с."
-
-[adapt.mutated.override.pickaxe.excavation]
-graft = "Когда вы добываете руду, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-
-[adapt.mutated.override.pickaxe.taming]
-echo = "Когда ваш питомец наносит удар, взрыв камня оглушает цель на 1 с."
-
-[adapt.mutated.override.pickaxe.golemancy]
-echo = "Когда ваш голем завершает задачу, руды в радиусе 6 блоков подсвечиваются для вас на 5 с."
-
-[adapt.mutated.signature.pickaxe.excavation.convergence]
-name = "Смешанный забой"
-description = "После бурения Сотрясателя земли или копки Ландшафтника остаток забоя 3 на 3, камень и мягкий грунт одинаково, ломается подходящим инструментом с панели быстрого доступа; каждый уровень достаёт на один забой глубже."
-lore1 = "Глубина забоя"
-lore2 = "Доп. блоков за удар"
-
-[adapt.mutated.signature.pickaxe.architect.convergence]
+[adapt.mutated.signature.pickaxe.architect.first]
 name = "Строитель тоннелей"
 description = "Пока Сотрясатель земли бурит ровный тоннель, камень вокруг становится блоком из твоей второй руки: сначала пол, затем стены, затем потолок, а каждые 8 блоков ставится факел из инвентаря."
 lore1 = "Облицованных блоков за бурение"
 lore2 = "Блоков между факелами"
 
-[adapt.mutated.override.excavation.ranged]
-convergence = "Когда вы выкапываете 8 мягких блоков за 5 с, если при этом вы выстрелили с полным натяжением за последние 4 с: мягкие блоки в области 3 на 3 вокруг последнего выкопанного блока ломаются и выпадают. Также выпавшие предметы в радиусе 8 блоков летят к вам. Перезарядка 45 с."
-
-[adapt.mutated.override.excavation.blocking]
-convergence = "Когда вы выкапываете 8 мягких блоков за 5 с, если при этом вы заблокировали удар щитом за последние 4 с: мягкие блоки в области 3 на 3 вокруг последнего выкопанного блока ломаются и выпадают. Также следующий удар, полученный вами в течение 10 с, ослабевает вдвое. Перезарядка 45 с."
-
-[adapt.mutated.override.excavation.hunter]
-echo = "Когда вы убиваете естественного моба, земля под ближайшим другим враждебным мобом в радиусе 6 блоков превращается в грязь и замедляет его на 3 с."
-
-[adapt.mutated.override.excavation.agility]
-echo = "Когда вы прыгаете с разбега, земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-convergence = "Когда вы выкапываете 8 мягких блоков за 5 с, если при этом за последние 4 с вы закончили спринт длиной 3 с или больше: мягкие блоки в области 3 на 3 вокруг последнего выкопанного блока ломаются и выпадают. Также вы получаете скорость II на 4 с. Перезарядка 45 с."
-
-[adapt.mutated.override.excavation.kinetics]
-echo = "Когда вы приземляетесь после падения с высоты 4 блоков или больше, земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-convergence = "Когда вы выкапываете 8 мягких блоков за 5 с, если при этом вы приземлились после прыжка или падения за последние 4 с: мягкие блоки в области 3 на 3 вокруг последнего выкопанного блока ломаются и выпадают. Также ваш следующий прыжок в течение 5 с поднимает вас на 3 блока. Перезарядка 45 с."
-
-[adapt.mutated.override.excavation.rift]
-echo = "Когда вы телепортируетесь эндер-жемчугом, мерцанием или плодом коруса, земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-
-[adapt.mutated.override.excavation.chronos]
-echo = "Когда вы крадётесь и меняете руки, имея при себе часы, земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-
-[adapt.mutated.override.excavation.pickaxe]
-echo = "Когда вы добываете руду, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-
-[adapt.mutated.override.excavation.herbalism]
-echo = "Когда вы собираете созревший урожай, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-
-[adapt.mutated.override.excavation.architect]
-echo = "Когда вы ставите 8 блоков за 5 с, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-
-[adapt.mutated.override.excavation.crafting]
-echo = "Когда вы создаёте инструмент, оружие или элемент брони, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-
-[adapt.mutated.override.excavation.enchanting]
-echo = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-
-[adapt.mutated.override.excavation.brewing]
-echo = "Когда вы пьёте или бросаете зелье, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-
-[adapt.mutated.override.excavation.discovery]
-echo = "Когда вы открываете что-то новое, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-
-[adapt.mutated.override.excavation.taming]
-echo = "Когда ваш питомец наносит удар, земля под целью превращается в грязь и замедляет её на 3 с."
-
-[adapt.mutated.override.excavation.golemancy]
-echo = "Когда ваш голем завершает задачу, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-
-[adapt.mutated.override.excavation.seaborne]
-echo = "Когда вы ныряете в воду или получаете удар в мокром состоянии, земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-
-[adapt.mutated.override.excavation.nether]
-echo = "Когда вы получаете урон от огня, земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-
-[adapt.mutated.signature.excavation.pickaxe.convergence]
+[adapt.mutated.signature.excavation.pickaxe.first]
 name = "Смешанный забой"
 description = "После бурения Сотрясателя земли или копки Ландшафтника остаток забоя 3 на 3, камень и мягкий грунт одинаково, ломается подходящим инструментом с панели быстрого доступа; каждый уровень достаёт на один забой глубже."
 lore1 = "Глубина забоя"
 lore2 = "Доп. блоков за удар"
 
-[adapt.mutated.signature.excavation.architect.convergence]
+[adapt.mutated.signature.excavation.architect.first]
 name = "Заливка фундамента"
 description = "Нажми ЛКМ с Нивелирными кольями, чтобы выкопать линию или круг своей меловой разметки и заполнить их блоком из второй руки как фундамент, на блок глубже за уровень."
 lore1 = "Глубина фундамента"
 lore2 = "Блоков за заливку"
 
-[adapt.mutated.override.herbalism.swords]
-graft = "Когда вы собираете созревший урожай, трава, листва и созревшие посевы по дуге в 3 блока срезаются и собираются."
-convergence = "Когда вы собираете созревший урожай, если при этом вы ударили врага мечом за последние 4 с: посевы и саженцы в радиусе 4 блоков вырастают на одну стадию. Также трава, листва и созревшие посевы по дуге в 3 блока срезаются и собираются. Перезарядка 45 с."
-
-[adapt.mutated.override.herbalism.unarmed]
-barter = "{gesture}, чтобы потратить 1 единицу голода: посевы и саженцы в радиусе 4 блоков вырастают на одну стадию."
-
-[adapt.mutated.override.herbalism.ranged]
-convergence = "Когда вы собираете созревший урожай, если при этом вы выстрелили с полным натяжением за последние 4 с: посевы и саженцы в радиусе 4 блоков вырастают на одну стадию. Также выпавшие предметы в радиусе 8 блоков летят к вам. Перезарядка 45 с."
-
-[adapt.mutated.override.herbalism.blocking]
-convergence = "Когда вы собираете созревший урожай, если при этом вы заблокировали удар щитом за последние 4 с: посевы и саженцы в радиусе 4 блоков вырастают на одну стадию. Также следующий удар, полученный вами в течение 10 с, ослабевает вдвое. Перезарядка 45 с."
-
-[adapt.mutated.override.herbalism.hunter]
-echo = "Когда вы убиваете естественного моба, лозы сковывают ближайшего другого враждебного моба в радиусе 6 блоков на 2 с."
-barter = "{gesture}, чтобы потратить 2 единицы голода: посевы и саженцы в радиусе 4 блоков вырастают на одну стадию."
-
-[adapt.mutated.override.herbalism.excavation]
-graft = "Когда вы собираете созревший урожай, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-convergence = "Когда вы собираете созревший урожай, если при этом вы выкопали мягкий блок за последние 4 с: посевы и саженцы в радиусе 4 блоков вырастают на одну стадию. Также следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает. Перезарядка 45 с."
-
-[adapt.mutated.override.herbalism.taming]
-echo = "Когда ваш питомец наносит удар, лозы сковывают цель на 2 с."
-
-[adapt.mutated.override.herbalism.golemancy]
-echo = "Когда ваш голем завершает задачу, посевы и саженцы в радиусе 4 блоков вырастают на одну стадию."
-
-[adapt.mutated.signature.herbalism.chronos.convergence]
-name = "Смена сезона"
-description = "Раз в игровой день присядь и поменяй руки с часами, чтобы каждая культура вокруг тебя выросла на одну стадию. Рост считается костной мукой."
-lore1 = "Радиус поля"
-
-[adapt.mutated.signature.herbalism.axes.convergence]
-name = "Лесничий"
-description = "Каждое природное дерево, срубленное Лесоповалом, заново сажается из саженца, который у тебя с собой, а саженцы вокруг вырастают на одну стадию."
-lore1 = "Подращённых саженцев на дерево"
-lore2 = "Радиус поиска саженцев"
-
-[adapt.mutated.signature.herbalism.taming.convergence]
+[adapt.mutated.signature.herbalism.taming.first]
 name = "Поле пастуха"
 description = "Сбор урожая, выросшего самостоятельно, кормит твоих питомцев и животных, которых ты кормил, в радиусе Буйного роста, каждого одним продуктом твоего урожая: они лечатся и пасутся на месте, не вытаптывая поле, и никогда от этого не размножаются."
 lore1 = "Накормленных животных за сбор"
 lore2 = "Лечение за кормление"
 lore3 = "Время выпаса"
 
-[adapt.mutated.signature.herbalism.seaborne.convergence]
-name = "Сад ламинарии"
-description = "Пока ты плаваешь, ламинария, морские огурцы и веерные кораллы вокруг растут, как посевы с Буйным ростом, а твои Святилища приливов поблизости считаются полями. Мотыга на ламинарии или морских огурцах собирает урожай с морского дна вокруг, оставляя каждый корень расти снова."
-lore1 = "Радиус роста"
-lore2 = "Проверяемых мест в секунду"
-lore3 = "Радиус сбора"
-
-[adapt.mutated.signature.herbalism.rift.convergence]
+[adapt.mutated.signature.herbalism.rift.first]
 name = "Урожай разлома"
 description = "Урожай каждого взмаха Урожайной луны отправляется в контейнеры рядом с выбранным якорем разлома, а без него в ваш сундук Края; семена остаются у вас. Крадясь, щёлкните правой кнопкой мотыгой по одному из своих якорей, чтобы выбрать его."
 lore1 = "Стопок за взмах"
 
-[adapt.mutated.override.architect.unarmed]
-convergence = "Когда вы ставите 8 блоков за 5 с, если при этом вы нанесли удар голой рукой за последние 4 с: на 5 с дальность установки блоков растёт на 3 блока, а блоки привязываются к вашей меловой разметке. Также простояв крадучись 3 с в течение 30 с, вы получаете сердца поглощения. Перезарядка 45 с."
-
-[adapt.mutated.override.architect.ranged]
-convergence = "Когда вы ставите 8 блоков за 5 с, если при этом вы выстрелили с полным натяжением за последние 4 с: на 5 с дальность установки блоков растёт на 3 блока, а блоки привязываются к вашей меловой разметке. Также выпавшие предметы в радиусе 8 блоков летят к вам. Перезарядка 45 с."
-
-[adapt.mutated.override.architect.blocking]
-convergence = "Когда вы ставите 8 блоков за 5 с, если при этом вы заблокировали удар щитом за последние 4 с: на 5 с дальность установки блоков растёт на 3 блока, а блоки привязываются к вашей меловой разметке. Также следующий удар, полученный вами в течение 10 с, ослабевает вдвое. Перезарядка 45 с."
-
-[adapt.mutated.override.architect.hunter]
-echo = "Когда вы убиваете естественного моба, между вами и ближайшим другим враждебным мобом в радиусе 6 блоков вырастает временная стена высотой 2 блока."
-
-[adapt.mutated.override.architect.excavation]
-graft = "Когда вы ставите 8 блоков за 5 с, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-
-[adapt.mutated.override.architect.taming]
-echo = "Когда ваш питомец наносит удар, между вами и целью вырастает временная стена высотой 2 блока."
-
-[adapt.mutated.override.architect.golemancy]
-graft = "Когда вы ставите 8 блоков за 5 с, ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-echo = "Когда ваш голем завершает задачу, на 5 с дальность установки блоков растёт на 3 блока, а блоки привязываются к вашей меловой разметке."
-
-[adapt.mutated.signature.architect.axes.convergence]
-name = "Фахверк"
-description = "Брёвна, срубленные Лесоповалом, выпадают обтёсанными; с уровня 2 твой выбор для срубленных брёвен распиливает их вместо этого на 4 доски каждое."
-lore1 = "Обработанных брёвен на дерево"
-lore2 = "Досок на бревно"
-
-[adapt.mutated.signature.architect.pickaxe.convergence]
-name = "Строитель тоннелей"
-description = "Пока Сотрясатель земли бурит ровный тоннель, камень вокруг становится блоком из твоей второй руки: сначала пол, затем стены, затем потолок, а каждые 8 блоков ставится факел из инвентаря."
-lore1 = "Облицованных блоков за бурение"
-lore2 = "Блоков между факелами"
-
-[adapt.mutated.signature.architect.excavation.convergence]
-name = "Заливка фундамента"
-description = "Нажми ЛКМ с Нивелирными кольями, чтобы выкопать линию или круг своей меловой разметки и заполнить их блоком из второй руки как фундамент, на блок глубже за уровень."
-lore1 = "Глубина фундамента"
-lore2 = "Блоков за заливку"
-
-[adapt.mutated.signature.architect.crafting.convergence]
+[adapt.mutated.signature.architect.crafting.first]
 name = "Распил на ходу"
 description = "Когда заливке мелом или постройке по шаблону не хватает ступеней, плит, оград или других форм, новые вырезаются из базовых блоков, что у тебя с собой, с выходом камнереза или верстака."
 lore1 = "Вырезанных деталей на постройку"
 lore2 = "Базовые блоки из носимых контейнеров"
 
-[adapt.mutated.signature.architect.golemancy.convergence]
-name = "Голем-строитель"
-description = "Покажи превью оттиска шаблона, затем нажми ПКМ по своему голему с шаблоном: он построит оттиск из твоего ближайшего узла хранения, пока ты в пределах 32 блоков."
-lore1 = "Блоков за заказ"
-lore2 = "Блоков в секунду"
-
-[adapt.mutated.signature.architect.chronos.convergence]
-name = "Долгая отмена"
-description = "Присядь и поменяй руки с часами, чтобы отменить последнюю заливку мелом, штамп, грань жезла или замену, в десять раз дальше назад, чем достаёт Рука сноса. Каждый ещё стоящий блок возвращает то, чего стоил. В течение 10 минут восстановление Повелителя времени рядом с этим местом возвращает постройку, снова оплаченную."
-lore1 = "Глубина отмены"
-
-[adapt.mutated.override.crafting.swords]
-barter = "{gesture}, чтобы потратить 5 прочности вашего меча: каждый надетый на вас элемент брони восстанавливает 6 прочности."
-
-[adapt.mutated.override.crafting.axes]
-barter = "{gesture}, чтобы потратить 5 прочности вашего топора: каждый надетый на вас элемент брони восстанавливает 6 прочности."
-
-[adapt.mutated.override.crafting.ranged]
-convergence = "Когда вы создаёте инструмент, оружие или элемент брони, если при этом вы выстрелили с полным натяжением за последние 4 с: инструмент в вашей руке получает Эффективность +1 на 20 с. Также выпавшие предметы в радиусе 8 блоков летят к вам. Перезарядка 45 с."
-
-[adapt.mutated.override.crafting.blocking]
-convergence = "Когда вы создаёте инструмент, оружие или элемент брони, если при этом вы заблокировали удар щитом за последние 4 с: инструмент в вашей руке получает Эффективность +1 на 20 с. Также следующий удар, полученный вами в течение 10 с, ослабевает вдвое. Перезарядка 45 с."
-
-[adapt.mutated.override.crafting.agility]
-convergence = "Когда вы создаёте инструмент, оружие или элемент брони, если при этом за последние 4 с вы закончили спринт длиной 3 с или больше: инструмент в вашей руке получает Эффективность +1 на 20 с. Также вы получаете скорость II на 4 с. Перезарядка 45 с."
-
-[adapt.mutated.override.crafting.kinetics]
-convergence = "Когда вы создаёте инструмент, оружие или элемент брони, если при этом вы приземлились после прыжка или падения за последние 4 с: инструмент в вашей руке получает Эффективность +1 на 20 с. Также ваш следующий прыжок в течение 5 с поднимает вас на 3 блока. Перезарядка 45 с."
-
-[adapt.mutated.override.crafting.pickaxe]
-barter = "{gesture}, чтобы потратить 5 прочности вашей кирки: каждый надетый на вас элемент брони восстанавливает 6 прочности."
-
-[adapt.mutated.override.crafting.excavation]
-graft = "Когда вы создаёте инструмент, оружие или элемент брони, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-convergence = "Когда вы создаёте инструмент, оружие или элемент брони, если при этом вы выкопали мягкий блок за последние 4 с: инструмент в вашей руке получает Эффективность +1 на 20 с. Также следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает. Перезарядка 45 с."
-
-[adapt.mutated.override.crafting.taming]
-echo = "Когда ваш питомец наносит удар, ваш следующий удар в течение 5 с игнорирует 20% брони цели."
-
-[adapt.mutated.override.crafting.golemancy]
-graft = "Когда вы создаёте инструмент, оружие или элемент брони, ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-echo = "Когда ваш голем завершает задачу, инструмент в вашей руке получает Эффективность +1 на 20 с."
-convergence = "Когда вы создаёте инструмент, оружие или элемент брони, если при этом ваш голем работает в радиусе 16 блоков: инструмент в вашей руке получает Эффективность +1 на 20 с. Также ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Перезарядка 45 с."
-
-[adapt.mutated.signature.crafting.architect.convergence]
+[adapt.mutated.signature.crafting.architect.first]
 name = "Сборный ящик"
 description = "Шаблон каменщика и сундук создают ящик со всеми блоками, нужными для копии. ПКМ по месту покажет постройку, ЛКМ повернёт её, а повторный ПКМ развернёт её там."
 lore1 = "Блоков в ящике"
 lore2 = "Развёрнутых блоков за тик"
 
-[adapt.mutated.signature.crafting.enchanting.convergence]
+[adapt.mutated.signature.enchanting.crafting.first]
 name = "Руническая перековка"
 description = "С рунической книгой в основной руке и снаряжением шедевра во второй щёлкните правой кнопкой, чтобы вдавить его бонус шедевра в книгу; щёлкните правой кнопкой полной книгой и снаряжением без бонуса, чтобы перенести его туда. Один бонус на предмет."
 lore1 = "Сохранённый бонус"
 lore2 = "Грань с уровня"
 
-[adapt.mutated.override.enchanting.swords]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом вы ударили врага мечом за последние 4 с: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также трава, листва и посевы по дуге в 3 блока срезаются и собираются. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.axes]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом вы рубили дерево или били топором за последние 4 с: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также следующее срубленное вами дерево даёт обтёсанные брёвна или доски, а на его месте сажается саженец. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.unarmed]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом ваши руки пусты и вы в бою: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также простояв крадучись 3 с в течение 30 с, вы получаете сердца поглощения. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.ranged]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом ваш лук натянут до предела: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также выпавшие предметы в радиусе 8 блоков летят к вам. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.blocking]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом ваш щит поднят: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также следующий удар, полученный вами в течение 10 с, ослабевает вдвое. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.stealth]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом вы крадётесь и ни один моб не нацелен на вас: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также на 5 с ваши шаги и звуки блоков стихают, а мобы вас игнорируют. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.hunter]
-echo = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков подсвечивается, а естественный моб, убитый в течение 5 с, роняет в полтора раза больше опыта."
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом у вас меньше половины здоровья: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также животные и мобы в радиусе 16 блоков подсвечиваются для вас на 5 с. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.tragoul]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом у вас 3 сердца или меньше: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также 1 единица голода превращается в половину сердца. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.agility]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом вы бежите спринтом 3 с без остановки: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также вы получаете скорость II на 4 с. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.kinetics]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом вы в воздухе: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также ваш следующий прыжок в течение 5 с поднимает вас на 3 блока. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.rift]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом вы телепортировались за последние 5 с: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также выпавшие предметы в радиусе 6 блоков отправляются в ваш сундук Края. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.chronos]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом часы у вас во второй руке: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.pickaxe]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом вы добыли блок за последние 4 с: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также руды в радиусе 6 блоков подсвечиваются для вас на 5 с. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.excavation]
-graft = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом вы выкопали мягкий блок за последние 4 с: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.herbalism]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом вы стоите среди посевов, травы или цветов: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также посевы и саженцы в радиусе 4 блоков вырастают на одну стадию. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.architect]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом вы поставили блок за последние 4 с: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также на 5 с дальность установки блоков растёт на 3 блока, а блоки привязываются к вашей меловой разметке. Перезарядка 45 с."
-
-[adapt.mutated.signature.enchanting.crafting.convergence]
-name = "Руническая перековка"
-description = "С рунической книгой в основной руке и снаряжением шедевра во второй щёлкните правой кнопкой, чтобы вдавить его бонус шедевра в книгу; щёлкните правой кнопкой полной книгой и снаряжением без бонуса, чтобы перенести его туда. Один бонус на предмет."
-lore1 = "Сохранённый бонус"
-lore2 = "Грань с уровня"
-
-[adapt.mutated.override.enchanting.brewing]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом действует выпитое вами зелье: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также зелье из вашего Патронташа алхимика или второй руки действует на вас с половинной длительностью, расходуя четверть бутылки. Перезарядка 45 с."
-
-[adapt.mutated.signature.enchanting.discovery.convergence]
-name = "Хранитель знаний"
-description = "Когда добыча сундука в постройке впервые выпадает при его открытии, чары на одной зачарованной книге из этой добычи повышаются на один уровень каждые, но не выше ванильного максимума."
-lore1 = "Повышенных чар"
-
-[adapt.mutated.override.enchanting.taming]
-echo = "Когда ваш питомец наносит удар, цель подсвечивается, а естественный моб, убитый в течение 5 с, роняет в полтора раза больше опыта."
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом ваш питомец сражается: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также питомцы в радиусе 8 блоков восстанавливают 1 сердце и 5 с держатся рядом с вами. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.golemancy]
-graft = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-echo = "Когда ваш голем завершает задачу, при следующем сломанном вами блоке Удача срабатывает на уровень выше."
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом ваш голем работает в радиусе 16 блоков: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.seaborne]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом вы промокли: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Перезарядка 45 с."
-
-[adapt.mutated.override.enchanting.nether]
-convergence = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, если при этом вы в Незере или горите: при следующем сломанном вами блоке Удача срабатывает на уровень выше. Также следующие 3 сломанных вами блока переплавляются. Перезарядка 45 с."
-
-[adapt.mutated.override.brewing.unarmed]
-convergence = "Когда вы пьёте или бросаете зелье, если при этом вы нанесли удар голой рукой за последние 4 с: зелье из вашего Патронташа алхимика или второй руки действует на вас с половинной длительностью, расходуя четверть бутылки. Также простояв крадучись 3 с в течение 30 с, вы получаете сердца поглощения. Перезарядка 45 с."
-
-[adapt.mutated.override.brewing.ranged]
-convergence = "Когда вы пьёте или бросаете зелье, если при этом вы выстрелили с полным натяжением за последние 4 с: зелье из вашего Патронташа алхимика или второй руки действует на вас с половинной длительностью, расходуя четверть бутылки. Также выпавшие предметы в радиусе 8 блоков летят к вам. Перезарядка 45 с."
-
-[adapt.mutated.override.brewing.blocking]
-echo = "Когда вы блокируете удар щитом, первое зелье на вашей панели быстрого доступа разбрызгивается на цель, расходуя четверть бутылки."
-convergence = "Когда вы пьёте или бросаете зелье, если при этом вы заблокировали удар щитом за последние 4 с: зелье из вашего Патронташа алхимика или второй руки действует на вас с половинной длительностью, расходуя четверть бутылки. Также следующий удар, полученный вами в течение 10 с, ослабевает вдвое. Перезарядка 45 с."
-
-[adapt.mutated.override.brewing.hunter]
-echo = "Когда вы убиваете естественного моба, зелье из вашего Патронташа алхимика или второй руки разбрызгивается на ближайшего другого враждебного моба в радиусе 6 блоков, расходуя четверть бутылки."
-
-[adapt.mutated.signature.brewing.chronos.convergence]
-name = "Приостановленные зелья"
-description = "Присядь и поменяй руки с часами, чтобы приостановить полезные эффекты зелий. Они вернутся с оставшимся временем, когда ты снова поменяешь руки или пауза закончится."
-lore1 = "Самая долгая пауза"
-
-[adapt.mutated.override.brewing.excavation]
-graft = "Когда вы пьёте или бросаете зелье, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-convergence = "Когда вы пьёте или бросаете зелье, если при этом вы выкопали мягкий блок за последние 4 с: зелье из вашего Патронташа алхимика или второй руки действует на вас с половинной длительностью, расходуя четверть бутылки. Также следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает. Перезарядка 45 с."
-
-[adapt.mutated.override.brewing.taming]
-echo = "Когда ваш питомец наносит удар, зелье из вашего Патронташа алхимика или второй руки разбрызгивается на цель, расходуя четверть бутылки."
-
-[adapt.mutated.override.brewing.golemancy]
-graft = "Когда вы пьёте или бросаете зелье, ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-echo = "Когда ваш голем завершает задачу, зелье из вашего Патронташа алхимика или второй руки действует на вас с половинной длительностью, расходуя четверть бутылки."
-convergence = "Когда вы пьёте или бросаете зелье, если при этом ваш голем работает в радиусе 16 блоков: зелье из вашего Патронташа алхимика или второй руки действует на вас с половинной длительностью, расходуя четверть бутылки. Также ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Перезарядка 45 с."
-
-[adapt.mutated.signature.brewing.nether.convergence]
+[adapt.mutated.signature.brewing.nether.first]
 name = "Винокурня огня душ"
 description = "Твои варочные стойки над огнём душ или лавой варят Силу, Огнестойкость, Скорость и Регенерацию на уровень выше, до III, на две трети длительности."
 lore1 = "Усиленных зелий за варку"
 lore2 = "Сохраняемая длительность"
 
-[adapt.mutated.override.discovery.hunter]
-echo = "Когда вы убиваете естественного моба, характеристики ближайшего другого враждебного моба в радиусе 6 блоков раскрываются, а ваш следующий удар по нему наносит на 20% больше."
-
-[adapt.mutated.override.discovery.excavation]
-graft = "Когда вы открываете что-то новое, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-convergence = "Когда вы открываете что-то новое, если при этом вы выкопали мягкий блок за последние 4 с: ближайший сундук, спавнер или структура в радиусе 24 блоков подаёт вам сигнал. Также следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает. Перезарядка 45 с."
-
-[adapt.mutated.override.discovery.taming]
-echo = "Когда ваш питомец наносит удар, характеристики цели раскрываются, а ваш следующий удар по ней наносит на 20% больше."
-
-[adapt.mutated.override.discovery.golemancy]
-graft = "Когда вы открываете что-то новое, ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-echo = "Когда ваш голем завершает задачу, ближайший сундук, спавнер или структура в радиусе 24 блоков подаёт вам сигнал."
-convergence = "Когда вы открываете что-то новое, если при этом ваш голем работает в радиусе 16 блоков: ближайший сундук, спавнер или структура в радиусе 24 блоков подаёт вам сигнал. Также ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Перезарядка 45 с."
-
-[adapt.mutated.signature.discovery.enchanting.convergence]
+[adapt.mutated.signature.discovery.enchanting.first]
 name = "Хранитель знаний"
 description = "Когда добыча сундука в постройке впервые выпадает при его открытии, чары на одной зачарованной книге из этой добычи повышаются на один уровень каждые, но не выше ванильного максимума."
 lore1 = "Повышенных чар"
 
-[adapt.mutated.signature.discovery.rift.convergence]
-name = "Путевые камни"
-description = "Сделайте постройку из атласа путевым камнем: якорем разлома без блока, который считается в лимит якорей и к которому вы перемещаетесь из меню якорей, как к любому другому, за его жемчуг Края и сосредоточение."
-lore1 = "Путевые камни"
-
-[adapt.mutated.override.taming.swords]
-graft = "Когда ваш питомец наносит удар, цель истекает кровью 4 с."
-convergence = "Когда ваш питомец наносит удар, если при этом вы ударили врага мечом за последние 4 с: ваш ближайший питомец бросается на цель. Также цель истекает кровью 4 с. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.axes]
-graft = "Когда ваш питомец наносит удар, броня цели снижается на 15% на 6 с."
-convergence = "Когда ваш питомец наносит удар, если при этом вы рубили дерево или били топором за последние 4 с: ваш ближайший питомец бросается на цель. Также броня цели снижается на 15% на 6 с. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.unarmed]
-graft = "Когда ваш питомец наносит удар, цель отбрасывается и ослабевает на 3 с."
-convergence = "Когда ваш питомец наносит удар, если при этом ваши руки пусты и вы в бою: ваш ближайший питомец бросается на цель. Также цель отбрасывается и ослабевает на 3 с. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.ranged]
-graft = "Когда ваш питомец наносит удар, в цель вылетает спектральная стрела."
-convergence = "Когда ваш питомец наносит удар, если при этом ваш лук натянут до предела: ваш ближайший питомец бросается на цель. Также в цель вылетает спектральная стрела. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.blocking]
-graft = "Когда ваш питомец наносит удар, цель теряет равновесие и не может блокировать 2 с."
-
-[adapt.mutated.override.taming.stealth]
-graft = "Когда ваш питомец наносит удар, мобы в радиусе 8 блоков теряют вас из виду на 3 с."
-convergence = "Когда ваш питомец наносит удар, если при этом вы крадётесь и ни один моб не нацелен на вас: ваш ближайший питомец бросается на цель. Также мобы в радиусе 8 блоков теряют вас из виду на 3 с. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.hunter]
-graft = "Когда ваш питомец наносит удар, цель помечается и 6 с получает от вас на 15% больше урона."
-echo = "Когда вы убиваете естественного моба, ваш ближайший питомец бросается на ближайшего другого враждебного моба в радиусе 6 блоков."
-
-[adapt.mutated.override.taming.tragoul]
-graft = "Когда ваш питомец наносит удар, вы высасываете из цели 1 сердце."
-convergence = "Когда ваш питомец наносит удар, если при этом у вас 3 сердца или меньше: ваш ближайший питомец бросается на цель. Также вы высасываете из цели 1 сердце. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.agility]
-graft = "Когда ваш питомец наносит удар, вы совершаете рывок на 3 блока по направлению взгляда."
-convergence = "Когда ваш питомец наносит удар, если при этом вы бежите спринтом 3 с без остановки: ваш ближайший питомец бросается на цель. Также вы совершаете рывок на 3 блока по направлению взгляда. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.kinetics]
-graft = "Когда ваш питомец наносит удар, цель подлетает вверх."
-convergence = "Когда ваш питомец наносит удар, если при этом вы в воздухе: ваш ближайший питомец бросается на цель. Также цель подлетает вверх. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.rift]
-graft = "Когда ваш питомец наносит удар, цель переносится мерцанием на 4 блока от вас."
-convergence = "Когда ваш питомец наносит удар, если при этом вы телепортировались за последние 5 с: ваш ближайший питомец бросается на цель. Также цель переносится мерцанием на 4 блока от вас. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.chronos]
-graft = "Когда ваш питомец наносит удар, цель замедляется на 2 с."
-
-[adapt.mutated.signature.taming.chronos.convergence]
-name = "Перемотанный спутник"
-description = "Питомец, который должен погибнуть, вместо этого перематывается на 4 с назад, туда, где стоял, с тем здоровьем, что у него было. Каждый питомец перематывается не чаще раза в 5–10 минут."
-lore1 = "Перемотка"
-lore2 = "Ожидание для питомца"
-
-[adapt.mutated.override.taming.pickaxe]
-graft = "Когда ваш питомец наносит удар, взрыв камня оглушает цель на 1 с."
-convergence = "Когда ваш питомец наносит удар, если при этом вы добыли блок за последние 4 с: ваш ближайший питомец бросается на цель. Также взрыв камня оглушает цель на 1 с. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.excavation]
-graft = "Когда ваш питомец наносит удар, земля под целью превращается в грязь и замедляет её на 3 с."
-convergence = "Когда ваш питомец наносит удар, если при этом вы выкопали мягкий блок за последние 4 с: ваш ближайший питомец бросается на цель. Также земля под целью превращается в грязь и замедляет её на 3 с. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.herbalism]
-graft = "Когда ваш питомец наносит удар, лозы сковывают цель на 2 с."
-
-[adapt.mutated.override.taming.architect]
-graft = "Когда ваш питомец наносит удар, между вами и целью вырастает временная стена высотой 2 блока."
-convergence = "Когда ваш питомец наносит удар, если при этом вы поставили блок за последние 4 с: ваш ближайший питомец бросается на цель. Также между вами и целью вырастает временная стена высотой 2 блока. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.crafting]
-graft = "Когда ваш питомец наносит удар, ваш следующий удар в течение 5 с игнорирует 20% брони цели."
-convergence = "Когда ваш питомец наносит удар, если при этом вы что-то создали за последние 10 с: ваш ближайший питомец бросается на цель. Также ваш следующий удар в течение 5 с игнорирует 20% брони цели. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.enchanting]
-graft = "Когда ваш питомец наносит удар, цель подсвечивается, а естественный моб, убитый в течение 5 с, роняет в полтора раза больше опыта."
-convergence = "Когда ваш питомец наносит удар, если при этом у вас 20 или более уровней ванильного опыта: ваш ближайший питомец бросается на цель. Также цель подсвечивается, а естественный моб, убитый в течение 5 с, роняет в полтора раза больше опыта. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.brewing]
-graft = "Когда ваш питомец наносит удар, зелье из вашего Патронташа алхимика или второй руки разбрызгивается на цель, расходуя четверть бутылки."
-convergence = "Когда ваш питомец наносит удар, если при этом действует выпитое вами зелье: ваш ближайший питомец бросается на цель. Также зелье из вашего Патронташа алхимика или второй руки разбрызгивается на цель, расходуя четверть бутылки. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.discovery]
-graft = "Когда ваш питомец наносит удар, характеристики цели раскрываются, а ваш следующий удар по ней наносит на 20% больше."
-convergence = "Когда ваш питомец наносит удар, если при этом вы в чанке, где никогда раньше не были: ваш ближайший питомец бросается на цель. Также характеристики цели раскрываются, а ваш следующий удар по ней наносит на 20% больше. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.golemancy]
-graft = "Когда ваш питомец наносит удар, ваш ближайший голем атакует цель."
-echo = "Когда ваш голем завершает задачу, питомцы в радиусе 8 блоков восстанавливают 1 сердце и 5 с держатся рядом с вами."
-
-[adapt.mutated.override.taming.seaborne]
-graft = "Когда ваш питомец наносит удар, поток воды отталкивает цель и тушит огонь."
-convergence = "Когда ваш питомец наносит удар, если при этом вы промокли: ваш ближайший питомец бросается на цель. Также поток воды отталкивает цель и тушит огонь. Перезарядка 45 с."
-
-[adapt.mutated.override.taming.nether]
-graft = "Когда ваш питомец наносит удар, цель горит 4 с."
-convergence = "Когда ваш питомец наносит удар, если при этом вы в Незере или горите: ваш ближайший питомец бросается на цель. Также цель горит 4 с. Перезарядка 45 с."
-
-[adapt.mutated.signature.taming.blocking.convergence]
-name = "Стая щитоносца"
-description = "Твои питомцы за поднятым щитом или за установленной стеной щита не получают урона от снарядов и медленно лечатся."
-lore1 = "Глубина укрытия"
-lore2 = "Лечение питомцев в секунду"
-
-[adapt.mutated.signature.taming.golemancy.convergence]
+[adapt.mutated.signature.taming.golemancy.first]
 name = "Железная стая"
 description = "Твои големы считаются питомцами: усиления Альфы достигают их в его ауре, с Кровной связью они разделяют твои удары, а Свисток повелителя зверей посылает их на цель или зовёт обратно."
 lore1 = "Урон и здоровье големов"
 lore2 = "Удары, разделённые с големами"
 lore3 = "Дальность свистка"
 
-[adapt.mutated.signature.taming.herbalism.convergence]
-name = "Поле пастуха"
-description = "Сбор урожая, выросшего самостоятельно, кормит твоих питомцев и животных, которых ты кормил, в радиусе Буйного роста, каждого одним продуктом твоего урожая: они лечатся и пасутся на месте, не вытаптывая поле, и никогда от этого не размножаются."
-lore1 = "Накормленных животных за сбор"
-lore2 = "Лечение за кормление"
-lore3 = "Время выпаса"
-
-[adapt.mutated.signature.taming.hunter.convergence]
-name = "Охота стаей"
-description = "Твои питомцы сами идут по твоему кровавому следу или за видом твоего Компаса следопыта, никогда не отходя дальше 32 блоков от тебя, а их укусы по этой добыче накапливают и используют твои стаки Высшего хищника."
-lore1 = "Дальность охоты"
-lore2 = "Питомцев на охоту"
-lore3 = "Урон питомцев за стак"
-
-[adapt.mutated.override.golemancy.swords]
-graft = "Когда ваш голем завершает задачу, трава, листва и посевы по дуге в 3 блока срезаются и собираются."
-convergence = "Когда ваш голем завершает задачу, если при этом вы ударили врага мечом за последние 4 с: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также трава, листва и посевы по дуге в 3 блока срезаются и собираются. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.axes]
-graft = "Когда ваш голем завершает задачу, следующее срубленное вами дерево даёт обтёсанные брёвна или доски, а на его месте сажается саженец."
-convergence = "Когда ваш голем завершает задачу, если при этом вы рубили дерево или били топором за последние 4 с: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также следующее срубленное вами дерево даёт обтёсанные брёвна или доски, а на его месте сажается саженец. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.unarmed]
-graft = "Когда ваш голем завершает задачу, простояв крадучись 3 с в течение 30 с, вы получаете сердца поглощения."
-convergence = "Когда ваш голем завершает задачу, если при этом ваши руки пусты и вы в бою: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также простояв крадучись 3 с в течение 30 с, вы получаете сердца поглощения. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.ranged]
-graft = "Когда ваш голем завершает задачу, выпавшие предметы в радиусе 8 блоков летят к вам."
-convergence = "Когда ваш голем завершает задачу, если при этом ваш лук натянут до предела: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также выпавшие предметы в радиусе 8 блоков летят к вам. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.blocking]
-graft = "Когда ваш голем завершает задачу, следующий удар, полученный вами в течение 10 с, ослабевает вдвое."
-convergence = "Когда ваш голем завершает задачу, если при этом ваш щит поднят: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также следующий удар, полученный вами в течение 10 с, ослабевает вдвое. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.stealth]
-graft = "Когда ваш голем завершает задачу, на 5 с ваши шаги и звуки блоков стихают, а мобы вас игнорируют."
-convergence = "Когда ваш голем завершает задачу, если при этом вы крадётесь и ни один моб не нацелен на вас: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также на 5 с ваши шаги и звуки блоков стихают, а мобы вас игнорируют. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.hunter]
-graft = "Когда ваш голем завершает задачу, животные и мобы в радиусе 16 блоков подсвечиваются для вас на 5 с."
-echo = "Когда вы убиваете естественного моба, ваш ближайший голем атакует ближайшего другого враждебного моба в радиусе 6 блоков."
-convergence = "Когда ваш голем завершает задачу, если при этом у вас меньше половины здоровья: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также животные и мобы в радиусе 16 блоков подсвечиваются для вас на 5 с. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.tragoul]
-graft = "Когда ваш голем завершает задачу, 1 единица голода превращается в половину сердца."
-
-[adapt.mutated.override.golemancy.agility]
-graft = "Когда ваш голем завершает задачу, вы получаете скорость II на 4 с."
-echo = "Когда вы прыгаете с разбега, ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-convergence = "Когда ваш голем завершает задачу, если при этом вы бежите спринтом 3 с без остановки: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также вы получаете скорость II на 4 с. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.kinetics]
-graft = "Когда ваш голем завершает задачу, ваш следующий прыжок в течение 5 с поднимает вас на 3 блока."
-echo = "Когда вы приземляетесь после падения с высоты 4 блоков или больше, ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-convergence = "Когда ваш голем завершает задачу, если при этом вы в воздухе: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также ваш следующий прыжок в течение 5 с поднимает вас на 3 блока. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.rift]
-graft = "Когда ваш голем завершает задачу, выпавшие предметы в радиусе 6 блоков отправляются в ваш сундук Края."
-echo = "Когда вы телепортируетесь эндер-жемчугом, мерцанием или плодом коруса, ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-convergence = "Когда ваш голем завершает задачу, если при этом вы телепортировались за последние 5 с: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также выпавшие предметы в радиусе 6 блоков отправляются в ваш сундук Края. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.chronos]
-graft = "Когда ваш голем завершает задачу, посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд."
-echo = "Когда вы крадётесь и меняете руки, имея при себе часы, ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-
-[adapt.mutated.signature.golemancy.chronos.convergence]
-name = "Разгон"
-description = "Присядь и поменяй руки с часами рядом со своими големами, чтобы они работали втрое быстрее, за 60 с времени, накопленного в хронобутылке."
-lore1 = "Скорость големов"
-lore2 = "Длительность"
-lore3 = "Время из бутылки"
-
-[adapt.mutated.override.golemancy.pickaxe]
-graft = "Когда ваш голем завершает задачу, руды в радиусе 6 блоков подсвечиваются для вас на 5 с."
-convergence = "Когда ваш голем завершает задачу, если при этом вы добыли блок за последние 4 с: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также руды в радиусе 6 блоков подсвечиваются для вас на 5 с. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.excavation]
-graft = "Когда ваш голем завершает задачу, следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-convergence = "Когда ваш голем завершает задачу, если при этом вы выкопали мягкий блок за последние 4 с: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.herbalism]
-graft = "Когда ваш голем завершает задачу, посевы и саженцы в радиусе 4 блоков вырастают на одну стадию."
-convergence = "Когда ваш голем завершает задачу, если при этом вы стоите среди посевов, травы или цветов: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также посевы и саженцы в радиусе 4 блоков вырастают на одну стадию. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.architect]
-graft = "Когда ваш голем завершает задачу, на 5 с дальность установки блоков растёт на 3 блока, а блоки привязываются к вашей меловой разметке."
-echo = "Когда вы ставите 8 блоков за 5 с, ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-
-[adapt.mutated.override.golemancy.crafting]
-graft = "Когда ваш голем завершает задачу, инструмент в вашей руке получает Эффективность +1 на 20 с."
-echo = "Когда вы создаёте инструмент, оружие или элемент брони, ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-convergence = "Когда ваш голем завершает задачу, если при этом вы что-то создали за последние 10 с: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также инструмент в вашей руке получает Эффективность +1 на 20 с. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.enchanting]
-graft = "Когда ваш голем завершает задачу, при следующем сломанном вами блоке Удача срабатывает на уровень выше."
-echo = "Когда вы зачаровываете предмет или собираете 10 единиц ванильного опыта за раз, ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-convergence = "Когда ваш голем завершает задачу, если при этом у вас 20 или более уровней ванильного опыта: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также при следующем сломанном вами блоке Удача срабатывает на уровень выше. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.brewing]
-graft = "Когда ваш голем завершает задачу, зелье из вашего Патронташа алхимика или второй руки действует на вас с половинной длительностью, расходуя четверть бутылки."
-echo = "Когда вы пьёте или бросаете зелье, ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-convergence = "Когда ваш голем завершает задачу, если при этом действует выпитое вами зелье: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также зелье из вашего Патронташа алхимика или второй руки действует на вас с половинной длительностью, расходуя четверть бутылки. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.discovery]
-graft = "Когда ваш голем завершает задачу, ближайший сундук, спавнер или структура в радиусе 24 блоков подаёт вам сигнал."
-echo = "Когда вы открываете что-то новое, ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-convergence = "Когда ваш голем завершает задачу, если при этом вы в чанке, где никогда раньше не были: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также ближайший сундук, спавнер или структура в радиусе 24 блоков подаёт вам сигнал. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.taming]
-graft = "Когда ваш голем завершает задачу, питомцы в радиусе 8 блоков восстанавливают 1 сердце и 5 с держатся рядом с вами."
-echo = "Когда ваш питомец наносит удар, ваш ближайший голем атакует цель."
-
-[adapt.mutated.override.golemancy.seaborne]
-graft = "Когда ваш голем завершает задачу, огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются."
-echo = "Когда вы ныряете в воду или получаете удар в мокром состоянии, ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-convergence = "Когда ваш голем завершает задачу, если при этом вы промокли: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Перезарядка 45 с."
-
-[adapt.mutated.override.golemancy.nether]
-graft = "Когда ваш голем завершает задачу, следующие 3 сломанных вами блока переплавляются."
-echo = "Когда вы получаете урон от огня, ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-convergence = "Когда ваш голем завершает задачу, если при этом вы в Незере или горите: ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Также следующие 3 сломанных вами блока переплавляются. Перезарядка 45 с."
-
-[adapt.mutated.signature.golemancy.architect.convergence]
+[adapt.mutated.signature.golemancy.architect.first]
 name = "Голем-строитель"
 description = "Покажи превью оттиска шаблона, затем нажми ПКМ по своему голему с шаблоном: он построит оттиск из твоего ближайшего узла хранения, пока ты в пределах 32 блоков."
 lore1 = "Блоков за заказ"
 lore2 = "Блоков в секунду"
 
-[adapt.mutated.signature.golemancy.taming.convergence]
+[adapt.mutated.signature.golemancy.taming.first]
 name = "Ядро псарни"
 description = "Твои големы-скотоводы становятся смотрителями: каждый обход они лечат твоих питомцев и животных, которых ты кормил или разводил, вокруг своего дома и возвращают отбившихся."
 lore1 = "Радиус смотрителя"
@@ -35320,123 +34157,26 @@ lore2 = "Лечение за обход"
 lore3 = "Животных за обход"
 lore4 = "Время обхода"
 
-[adapt.mutated.signature.golemancy.tragoul.convergence]
+[adapt.mutated.signature.golemancy.tragoul.first]
 name = "Костяной легион"
 description = "Отдай ядро голема одному из своих слуг-скелетов, и он будет работать как костяной голем. Его время жизни идёт, только пока он бездействует; затем он рассыпается и роняет ядро. Легионеры по-прежнему учитываются в лимите слуг."
 lore1 = "Легионеры"
 lore2 = "Время жизни в бездействии"
 
-[adapt.mutated.override.seaborne.swords]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом вы ударили врага мечом за последние 4 с: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также цель истекает кровью 4 с, если в радиусе 6 блоков есть враждебный моб; иначе трава, листва и посевы по дуге в 3 блока срезаются и собираются. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.axes]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом вы рубили дерево или били топором за последние 4 с: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также броня цели снижается на 15% на 6 с, если в радиусе 6 блоков есть враждебный моб; иначе следующее срубленное вами дерево даёт обтёсанные брёвна или доски, а на его месте сажается саженец. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.unarmed]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом ваши руки пусты и вы в бою: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также цель отбрасывается и ослабевает на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе простояв крадучись 3 с в течение 30 с, вы получаете сердца поглощения. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.ranged]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом ваш лук натянут до предела: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также в цель вылетает спектральная стрела, если в радиусе 6 блоков есть враждебный моб; иначе выпавшие предметы в радиусе 8 блоков летят к вам. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.blocking]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом ваш щит поднят: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также цель теряет равновесие и не может блокировать 2 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий удар, полученный вами в течение 10 с, ослабевает вдвое. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.stealth]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом вы крадётесь и ни один моб не нацелен на вас: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также мобы в радиусе 8 блоков теряют вас из виду на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе на 5 с ваши шаги и звуки блоков стихают, а мобы вас игнорируют. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.hunter]
-echo = "Когда вы убиваете естественного моба, поток воды отталкивает ближайшего другого враждебного моба в радиусе 6 блоков и тушит огонь."
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом у вас меньше половины здоровья: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также цель помечается и 6 с получает от вас на 15% больше урона, если в радиусе 6 блоков есть враждебный моб; иначе животные и мобы в радиусе 16 блоков подсвечиваются для вас на 5 с. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.tragoul]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом у вас 3 сердца или меньше: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также вы высасываете из цели 1 сердце, если в радиусе 6 блоков есть враждебный моб; иначе 1 единица голода превращается в половину сердца. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.agility]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом вы бежите спринтом 3 с без остановки: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также вы совершаете рывок на 3 блока по направлению взгляда, если в радиусе 6 блоков есть враждебный моб; иначе вы получаете скорость II на 4 с. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.kinetics]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом вы в воздухе: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также цель подлетает вверх, если в радиусе 6 блоков есть враждебный моб; иначе ваш следующий прыжок в течение 5 с поднимает вас на 3 блока. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.rift]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом вы телепортировались за последние 5 с: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также цель переносится мерцанием на 4 блока от вас, если в радиусе 6 блоков есть враждебный моб; иначе выпавшие предметы в радиусе 6 блоков отправляются в ваш сундук Края. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.chronos]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом часы у вас во второй руке: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также цель замедляется на 2 с, если в радиусе 6 блоков есть враждебный моб; иначе посевы, печи и варочные стойки в радиусе 4 блоков продвигаются на 10 с вперёд. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.pickaxe]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом вы добыли блок за последние 4 с: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также взрыв камня оглушает цель на 1 с, если в радиусе 6 блоков есть враждебный моб; иначе руды в радиусе 6 блоков подсвечиваются для вас на 5 с. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.excavation]
-graft = "Когда вы ныряете в воду или получаете удар в мокром состоянии, земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом вы выкопали мягкий блок за последние 4 с: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает. Перезарядка 45 с."
-
-[adapt.mutated.signature.seaborne.herbalism.convergence]
+[adapt.mutated.signature.seaborne.herbalism.first]
 name = "Сад ламинарии"
 description = "Пока ты плаваешь, ламинария, морские огурцы и веерные кораллы вокруг растут, как посевы с Буйным ростом, а твои Святилища приливов поблизости считаются полями. Мотыга на ламинарии или морских огурцах собирает урожай с морского дна вокруг, оставляя каждый корень расти снова."
 lore1 = "Радиус роста"
 lore2 = "Проверяемых мест в секунду"
 lore3 = "Радиус сбора"
 
-[adapt.mutated.override.seaborne.architect]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом вы поставили блок за последние 4 с: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также между вами и целью вырастает временная стена высотой 2 блока, если в радиусе 6 блоков есть враждебный моб; иначе на 5 с дальность установки блоков растёт на 3 блока, а блоки привязываются к вашей меловой разметке. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.crafting]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом вы что-то создали за последние 10 с: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также ваш следующий удар в течение 5 с игнорирует 20% брони цели, если в радиусе 6 блоков есть враждебный моб; иначе инструмент в вашей руке получает Эффективность +1 на 20 с. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.enchanting]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом у вас 20 или более уровней ванильного опыта: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также цель подсвечивается, а естественный моб, убитый в течение 5 с, роняет в полтора раза больше опыта, если в радиусе 6 блоков есть враждебный моб; иначе при следующем сломанном вами блоке Удача срабатывает на уровень выше. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.brewing]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом действует выпитое вами зелье: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также зелье из вашего Патронташа алхимика или второй руки разбрызгивается на цель, расходуя четверть бутылки, если в радиусе 6 блоков есть враждебный моб; иначе зелье из вашего Патронташа алхимика или второй руки действует на вас с половинной длительностью, расходуя четверть бутылки. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.discovery]
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом вы в чанке, где никогда раньше не были: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также характеристики цели раскрываются, а ваш следующий удар по ней наносит на 20% больше, если в радиусе 6 блоков есть враждебный моб; иначе ближайший сундук, спавнер или структура в радиусе 24 блоков подаёт вам сигнал. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.taming]
-echo = "Когда ваш питомец наносит удар, поток воды отталкивает цель и тушит огонь."
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом ваш питомец сражается: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также ваш ближайший питомец бросается на цель, если в радиусе 6 блоков есть враждебный моб; иначе питомцы в радиусе 8 блоков восстанавливают 1 сердце и 5 с держатся рядом с вами. Перезарядка 45 с."
-
-[adapt.mutated.override.seaborne.golemancy]
-graft = "Когда вы ныряете в воду или получаете удар в мокром состоянии, ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-echo = "Когда ваш голем завершает задачу, огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются."
-convergence = "Когда вы ныряете в воду или получаете удар в мокром состоянии, если при этом ваш голем работает в радиусе 16 блоков: поток воды отталкивает цель и тушит огонь, если в радиусе 6 блоков есть враждебный моб; иначе огонь в радиусе 4 блоков гаснет, а грядки в радиусе 4 блоков увлажняются. Также ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Перезарядка 45 с."
-
-[adapt.mutated.signature.seaborne.nether.convergence]
-name = "Паровой ходок"
-description = "Ступи на лаву мокрым, и она на миг застынет под ногами, а затем снова расплавится. Вёдра воды работают для тебя в Незере; вода стоит на месте и испаряется через 30 с."
-lore1 = "Паровой шаг"
-lore2 = "Ширина пути"
-lore3 = "Водоёмов одновременно"
-
-[adapt.mutated.override.nether.hunter]
-echo = "Когда вы убиваете естественного моба, ближайший другой враждебный моб в радиусе 6 блоков горит 4 с."
-
-[adapt.mutated.override.nether.excavation]
-graft = "Когда вы получаете урон от огня, земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает."
-convergence = "Когда вы получаете урон от огня, если при этом вы выкопали мягкий блок за последние 4 с: цель горит 4 с, если в радиусе 6 блоков есть враждебный моб; иначе следующие 3 сломанных вами блока переплавляются. Также земля под целью превращается в грязь и замедляет её на 3 с, если в радиусе 6 блоков есть враждебный моб; иначе следующий мягкий блок, выкопанный вами в течение 10 с, ломает область 3 на 3 вокруг себя, и всё это выпадает. Перезарядка 45 с."
-
-[adapt.mutated.override.nether.taming]
-echo = "Когда ваш питомец наносит удар, цель горит 4 с."
-
-[adapt.mutated.override.nether.golemancy]
-graft = "Когда вы получаете урон от огня, ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке."
-echo = "Когда ваш голем завершает задачу, следующие 3 сломанных вами блока переплавляются."
-convergence = "Когда вы получаете урон от огня, если при этом ваш голем работает в радиусе 16 блоков: цель горит 4 с, если в радиусе 6 блоков есть враждебный моб; иначе следующие 3 сломанных вами блока переплавляются. Также ваш ближайший голем атакует цель, если в радиусе 6 блоков есть враждебный моб; иначе ваш ближайший голем повторяет свою последнюю работу на следующем подходящем блоке. Перезарядка 45 с."
-
-[adapt.mutated.signature.nether.brewing.graft]
+[adapt.mutated.signature.nether.brewing.first]
 name = "Серная фляга"
 description = "Брошенные тобой взрывные зелья оставляют на 4 с кольцо безвредного огня душ, которое ещё раз даёт их эффекты всем, кто в него войдёт. Одно кольцо за раз."
 lore1 = "Радиус кольца"
 lore2 = "Длительность второй дозы"
 
-[adapt.mutated.signature.nether.tragoul.convergence]
-name = "Кровь иссушителя"
-description = "Каждое убийство распространяет Иссушение I на враждебных мобов вокруг трупа, а убийство скелета-иссушителя наполняет твой запас крови."
-lore1 = "Радиус распространения"
-lore2 = "Больше всего иссушённых врагов"
-lore3 = "Кровь со скелета-иссушителя"
-
-[adapt.mutated.signature.nether.seaborne.convergence]
+[adapt.mutated.signature.nether.seaborne.first]
 name = "Паровой ходок"
 description = "Ступи на лаву мокрым, и она на миг застынет под ногами, а затем снова расплавится. Вёдра воды работают для тебя в Незере; вода стоит на месте и испаряется через 30 с."
 lore1 = "Паровой шаг"
@@ -36022,9 +34762,6 @@ lore2 = "Голод за страницу стола"
 lore3 = "Страницы книги"
 lore4 = "Глубина цепочки книги"
 
-[adapt.tool.crafting.runed_book]
-name = "Руническая книга"
-
 [adapt.tool.crafting.artisans_ledger]
 name = "Книга мастера"
 empty = "Пустая страница"
@@ -36284,6 +35021,13 @@ lore4 = "Шанс дополнительного обмена"
 granted_level = "{adaptation} работает на уровне {level}"
 overcharge = "Перегрузка"
 
+[adapt.guide]
+title = "Руководство"
+unlock = "Открывается с {adaptation}"
+
+[adapt.guide.unlocks]
+section = "Прогресс"
+title = "Что что открывает"
 [adapt.xp_guide]
 title = "Получение опыта"
 mutation_title = "Мутация"

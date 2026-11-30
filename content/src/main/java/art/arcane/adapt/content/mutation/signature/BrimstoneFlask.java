@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -8,7 +10,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.brewing.blocks.BrewingTrigger;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -35,7 +36,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Nether leading Brewing, replacing Graft: a thrown splash potion leaves a ring of harmless soul fire that gives its
+ * Nether leading Brewing, first ability: a thrown splash potion leaves a ring of harmless soul fire that gives its
  * effects once more to everything that steps into it. One ring per player at a time.
  */
 public final class BrimstoneFlask extends Signature<BrimstoneFlask.Config> {
@@ -56,6 +57,11 @@ public final class BrimstoneFlask extends Signature<BrimstoneFlask.Config> {
   }
 
   @Override
+  public long cooldownMillis(int level) {
+    return Math.max(0L, PairAbility.byLevel(getConfig().cooldownMillisByLevel, level));
+  }
+
+  @Override
   public void unregister() {
     rings.clear();
     splashes.clear();
@@ -70,9 +76,7 @@ public final class BrimstoneFlask extends Signature<BrimstoneFlask.Config> {
     }
     splashes.put(thrower.uuid(), List.copyOf(e.effects()));
     try {
-      if (fire(thrower, null, e.potion().location(), false)) {
-        BrewingTrigger.take(e, thrower);
-      }
+      fire(thrower, null, e.potion().location(), false);
     } finally {
       splashes.remove(thrower.uuid());
     }
@@ -133,11 +137,11 @@ public final class BrimstoneFlask extends Signature<BrimstoneFlask.Config> {
   }
 
   double radius(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().radiusAtFirstLevel, getConfig().radiusAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().radiusAtFirstLevel, getConfig().radiusAtTopLevel);
   }
 
   double durationShare(int level) {
-    return SignatureKit.scaled(level, getMaxLevel(), getConfig().durationShareAtFirstLevel, getConfig().durationShareAtTopLevel);
+    return PairAbility.scaled(level, getMaxLevel(), getConfig().durationShareAtFirstLevel, getConfig().durationShareAtTopLevel);
   }
 
   private record Ring(PlayerRef thrower, Loc center, List<EffectInstance> effects, double radius, double durationShare,
@@ -149,6 +153,8 @@ public final class BrimstoneFlask extends Signature<BrimstoneFlask.Config> {
 
   @ConfigDescription("Thrown splash potions leave a ring of harmless soul fire that gives their effects once more.")
   public static class Config extends Signature.Config {
+    @ConfigDoc(value = "Cooldown after a ring at levels 1, 2 and 3, in milliseconds.", impact = "Higher values make rings rarer.")
+    long[] cooldownMillisByLevel = {8_000L, 6_000L, 4_000L};
     @ConfigDoc(value = "Ring radius at level 1, in blocks.", impact = "Higher values cover more ground.")
     double radiusAtFirstLevel = 2;
     @ConfigDoc(value = "Ring radius at the top level, in blocks.", impact = "Higher values cover more ground.")

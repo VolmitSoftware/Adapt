@@ -78,6 +78,8 @@ public class AdaptConfig {
   public boolean xpInCreative = false;
   @ConfigDoc(value = "Pays skill XP for mobs from spawners, trial spawners, spawn eggs, buckets, breeding, portals, commands and golem, snowman or wither builds.", impact = "False pays nothing for them in every skill, mutation and upgrade. True pays them like naturally spawned mobs.")
   private boolean rewardSpawnedMobKills = false;
+  @ConfigDoc(value = "Applies Adapt's XP anti-farming rules: skill freshness and repeat decay, novelty, stillness and field-cycle decay, the per-minute XP earning limits, less XP each time one block spot is mined again, no XP for placed, replaced or bone-mealed blocks or for spawner, egg, bucket and bred mobs, the per-victim combat XP budget, the item transfer XP allowance and the per-minute cap on upgrade XP.", impact = "False turns all of them off at once and pays every source in full, whatever farmPrevention, xpIntegrity, xpEarningLimits and rewardSpawnedMobKills say. Minions, grave mobs and the killer's own pets still pay nothing, and placed blocks still give no extra drops. A skill's own xpProtections table overrides this per rule. Hot-reloadable.")
+  private boolean xpProtections = true;
   public boolean allowAdaptationsInCreative = false;
   @ConfigDoc(value = "Allows players to customize their skill and adaptation settings.", impact = "Disable to force server defaults for every skill and adaptation preference and hide their settings controls. Saved choices are retained, and learning and unlearning remain available. Personal effects and language settings remain available. Hot-reloadable.")
   private boolean playerSettingsEnabled = true;
@@ -441,20 +443,6 @@ public class AdaptConfig {
     private double sameActionSmallerShare = 0.25;
     @ConfigDoc(value = "Multiplier on the XP rate allowance of a mutated skill compared with a single skill.", impact = "Higher values let a mutated skill earn faster before the rate limit applies.")
     private double rateAllowanceMultiplier = 1.5;
-    @ConfigDoc(value = "Graft and Echo cooldown at level 1, in milliseconds.", impact = "Lower values let a Trigger set off its Strike more often.")
-    private long triggerCooldownMillisAtFirstLevel = 8_000L;
-    @ConfigDoc(value = "Graft and Echo cooldown at the top level, in milliseconds.", impact = "Lower values let a Trigger set off its Strike more often.")
-    private long triggerCooldownMillisAtTopLevel = 4_000L;
-    @ConfigDoc(value = "Convergence cooldown, in milliseconds.", impact = "Lower values let both Strikes fire more often.")
-    private long convergenceCooldownMillis = 45_000L;
-    @ConfigDoc(value = "Barter cooldown, in milliseconds.", impact = "Lower values let the gesture spend its Fuel more often.")
-    private long barterCooldownMillis = 6_000L;
-    @ConfigDoc(value = "Time between Attunement boons while its State holds, in milliseconds.", impact = "Lower values grant the Boon more often.")
-    private long attunementIntervalMillis = 20_000L;
-    @ConfigDoc(value = "Radius in blocks within which a hostile makes an either Trigger use the fight Strike and becomes its target.", impact = "Higher values pick the fight Strike from farther away.")
-    private double hostileRadius = 6D;
-    @ConfigDoc(value = "Longest gap between the two presses of Barter's double-tap sneak, in milliseconds.", impact = "Higher values make the double-tap easier and accidental casts likelier.")
-    private long doubleSneakWindowMillis = 400L;
     @ConfigDoc(value = "Most skill XP one upgrade pays a player each minute.", impact = "Lower values limit how fast repeating an upgrade levels a skill.")
     private double upgradeXpPerMinute = 600D;
     @ConfigDoc(value = "Multiplier on an upgrade's effect when it spends the partner skill's Fuel as an overcharge.", impact = "Higher values make paying the Fuel worth more; 1 turns overcharges into a cost with no gain.")
@@ -474,13 +462,6 @@ public class AdaptConfig {
           ? Math.max(0D, Math.min(1D, sameActionSmallerShare)) : 0.25D;
       rateAllowanceMultiplier = Double.isFinite(rateAllowanceMultiplier) && rateAllowanceMultiplier > 0D
           ? rateAllowanceMultiplier : 1.5D;
-      triggerCooldownMillisAtFirstLevel = Math.max(0L, triggerCooldownMillisAtFirstLevel);
-      triggerCooldownMillisAtTopLevel = Math.max(0L, triggerCooldownMillisAtTopLevel);
-      convergenceCooldownMillis = Math.max(0L, convergenceCooldownMillis);
-      barterCooldownMillis = Math.max(500L, barterCooldownMillis);
-      attunementIntervalMillis = Math.max(1_000L, attunementIntervalMillis);
-      hostileRadius = Double.isFinite(hostileRadius) && hostileRadius > 0D ? Math.min(64D, hostileRadius) : 6D;
-      doubleSneakWindowMillis = Math.max(50L, doubleSneakWindowMillis);
       upgradeXpPerMinute = Double.isFinite(upgradeXpPerMinute) ? Math.max(0D, upgradeXpPerMinute) : 600D;
       overchargeStrength = Double.isFinite(overchargeStrength) ? Math.max(1D, Math.min(4D, overchargeStrength)) : 1.5D;
       buildBlocksPerTick = Math.max(1, Math.min(4096, buildBlocksPerTick));

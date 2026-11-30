@@ -23,6 +23,10 @@ public final class FrameLimits {
   public static final int MAX_RECIPES = 2048;
   public static final int MAX_RECIPE_INPUTS = 9;
   public static final int MAX_RECIPE_EFFECTS = 32;
+  public static final int MAX_GUIDE_PAGES = 256;
+  public static final int MAX_GUIDE_BLOCKS = 64;
+  /** Items one guide step or row may show. */
+  public static final int MAX_GUIDE_ITEMS = 16;
   public static final int MAX_PREFERENCES = 128;
   public static final int MAX_CHOICES = 64;
   public static final int MAX_PREFERENCE_GROUPS = 32;

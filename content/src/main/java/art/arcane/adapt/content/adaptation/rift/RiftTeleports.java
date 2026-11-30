@@ -24,7 +24,7 @@ public final class RiftTeleports {
   private RiftTeleports() {
   }
 
-  private enum Kind { BLINK, PHASE, TRAVEL }
+  public enum Kind { BLINK, PHASE, TRAVEL }
 
   /** {@code player} is about to blink to {@code destination}. */
   public static void blinking(PlayerRef player, Loc destination) {
@@ -75,7 +75,7 @@ public final class RiftTeleports {
     BLINKS.put(player.uuid(), new Blink(destination, now, kind));
   }
 
-  private static Kind kind(PlayerTeleportEvent e) {
+  public static Kind kind(PlayerTeleportEvent e) {
     if (e.cause() != TeleportCause.PLUGIN) {
       return null;
     }

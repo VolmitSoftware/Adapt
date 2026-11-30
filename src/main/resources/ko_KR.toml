@@ -4463,8 +4463,10 @@ rune_remove = "클릭하여 이 룬을 되찾기"
 rune_active = "활성"
 rune_over_tier = "비활성: 등급 {tier}에는 룬 강화 레벨 {level}이 필요합니다"
 rune_slot_locked = "비활성: 이 슬롯에는 룬 강화 레벨 {level}이 필요합니다"
-rune_blocked = "비활성: {aspect}의 룬은 {body} 골렘에서 작동하지 않습니다"
-rune_duplicate = "비활성: 이 골렘에는 이미 {aspect}의 룬이 있습니다"
+rune_blocked = "비활성: {aspect}의 룬은 {body} 골렘에서 작동하지 않습니다. {fits}"
+rune_share = "위력: {value}%"
+rune_total = "{aspect} ×{count}"
+rune_next = "다음 {tier}등급 룬"
 rune_unpowered = "비활성: 지금의 룬 강화로는 이 룬을 다룰 수 없습니다"
 channels = "채널: {channels}"
 channels_lore = "클릭하여 최대 {count}개의 채널 선택"
@@ -4544,8 +4546,7 @@ rune_needed = "먼저 룬을 집으세요"
 equipment_needed = "먼저 아이템을 집으세요"
 equipment_refused = "그 아이템은 {slot} 슬롯에 맞지 않습니다"
 rune_no_slot = "이 골렘에는 빈 룬 슬롯이 없습니다"
-rune_duplicate = "이 골렘에는 이미 {aspect}의 룬이 있습니다"
-rune_blocked = "{aspect}의 룬은 {body} 골렘에서 작동하지 않습니다"
+rune_blocked = "{aspect}의 룬은 {body} 골렘에서 작동하지 않습니다. {fits}"
 channels_full = "이 골렘은 채널을 {count}개까지만 사용할 수 있습니다"
 crook_channel = "이제 지팡이가 신호를 보냅니다: {channel}"
 crook_needed = "채널을 정하려면 지팡이를 주 손에 드세요"
@@ -4557,7 +4558,7 @@ not_owner = "그 해골 하수인은 다른 플레이어의 것입니다"
 village = "플레이어가 만든 골렘만 결속할 수 있습니다"
 builder = "지금은 이 골렘을 만든 플레이어만 결속할 수 있습니다"
 body_locked = "아직 {body} 골렘을 결속할 수 없습니다"
-core_not_allowed = "{body} 골렘은 {core} 핵을 받을 수 없습니다"
+core_not_allowed = "{body} 골렘은 {core} 핵을 받을 수 없습니다. {fits}"
 core_locked = "아직 {core} 핵을 결속하는 법을 배우지 않았습니다"
 protected = "여기서는 골렘을 결속할 수 없습니다"
 unavailable = "골렘 명단이 아직 준비되지 않았습니다"
@@ -4630,7 +4631,6 @@ rune_tier = "하수인에게 등급 {tier}로 작동"
 channel = "하수인 채널: {channel}"
 channel_set = "이제 하수인이 {channel} 채널을 사용합니다"
 refused_aspect = "{aspect}의 룬은 뼈 격자에 맞지 않습니다"
-duplicate = "뼈 격자에 이미 {aspect}의 룬이 있습니다"
 no_slot = "뼈 격자에 빈 슬롯이 없습니다"
 time_left = "{seconds}초 남음"
 no_expiry = "만료 없음"
@@ -4968,6 +4968,177 @@ lore4 = "노드 우선순위 1-5"
 lore5 = "레드스톤 제어"
 lore6 = "차단 목록 및 태그 필터"
 lore = ["소유할 수 있는 노드 수", "작업 영역 반경(블록)", "필터 칸", "노드 우선순위 1-5", "레드스톤 제어", "차단 목록 및 태그 필터"]
+
+[adapt.golemancy.guide]
+fits = "적합"
+rune_tier = "{aspect} 룬, {tier}단계"
+golem = "{body} 골렘"
+
+[adapt.golemancy.guide.section]
+start = "시작하기"
+work = "작업과 노드"
+runes = "룬과 강화"
+items = "아이템"
+
+[adapt.golemancy.guide.build]
+title = "골렘 만들기"
+line = "몸체는 바닐라와 같은 방식으로 만드세요. 머리는 마지막에 올립니다."
+snow = "눈 골렘: 눈 블록 2개 위에 조각된 호박을 올립니다."
+iron = "철 골렘: 철 블록 4개를 T자로 놓고 위에 조각된 호박을 올립니다."
+copper = "구리 골렘: 구리 블록 1개 위에 조각된 호박을 올립니다."
+bone = "뼈 골렘은 당신의 트라굴 해골 하수인 중 하나입니다."
+
+[adapt.golemancy.guide.bind]
+title = "골렘 결속하기"
+core = "빈 아니무스 핵을 제작하세요."
+frame = "구리, 철, 뼈 골렘은 먼저 골격 적응 능력이 필요합니다. 눈 골렘은 필요 없습니다."
+ritual = "핵을 들고 웅크린 채 골렘을 우클릭하세요. 의식이 끝날 때까지 4블록 안에 머무르세요."
+tithe = "결속에는 경험치 레벨이 조금 들며, 의식이 끝날 때 차감됩니다."
+example = "예시: 빈 아니무스 핵으로 눈 골렘을 결속하세요. 따라다니며 대신 싸웁니다."
+
+[adapt.golemancy.guide.crook]
+title = "지팡이 사용하기"
+window = "골렘 우클릭: 골렘 창을 엽니다."
+roster = "웅크리고 허공 우클릭: 내 목록을 엽니다."
+node = "노드 우클릭: 노드 설정을 엽니다."
+channel = "노드 좌클릭: 다음 채널."
+remove = "웅크리고 노드 좌클릭: 노드를 줍습니다."
+signal = "허공 좌클릭: 감독관 신호를 보냅니다. 웅크리면 신호가 바뀝니다."
+
+[adapt.golemancy.guide.role]
+title = "골렘에게 역할 주기"
+line = "골렘은 결속에 쓴 핵의 역할을 맡습니다."
+learn = "핵 적응 능력을 배운 뒤, 빈 아니무스 핵으로 그 핵을 제작하세요."
+bind = "역할 핵으로 새 골렘을 결속하세요."
+change = "역할을 바꾸려면 골렘 창에서 골렘을 해제한 뒤 다시 결속하세요."
+roles = "역할"
+guardian = "주변, 자기 집, 또는 경비 노드 주변의 몬스터와 싸웁니다."
+gatherer = "아이템을 주워 상자로 운반합니다."
+harvester = "수확 노드의 작물을 수확하고 다시 심습니다."
+lumber = "벌목 노드의 나무를 베고 다시 심습니다."
+breaker = "채굴 노드에 등록된 블록을 캡니다."
+rancher = "목초지 노드의 동물을 번식시키고 털을 깎고 젖을 짭니다."
+sorter = "입력 노드의 상자를 비워 같은 아이템이 든 상자로 옮깁니다."
+angler = "낚시 노드에서 낚시를 합니다."
+
+[adapt.golemancy.guide.care]
+title = "골렘 치료하기"
+line = "골렘의 몸체 재료 아이템으로 골렘을 우클릭하세요."
+iron = "철"
+copper = "구리"
+frost = "눈"
+bone = "뼈"
+
+[adapt.golemancy.guide.pack]
+title = "골렘 포장하기"
+pack = "지팡이를 들고 웅크린 채 골렘을 우클릭하세요."
+wake = "휴면 골렘을 설치하면 깨어납니다."
+keeps = "핵, 룬, 아이템, 집은 그대로 유지됩니다."
+
+[adapt.golemancy.guide.nodes]
+title = "노드 설치하기"
+line = "노드는 골렘에게 일할 곳과 전달할 곳을 알려 줍니다."
+craft = "빈 노드로 필요한 노드를 제작하세요."
+place = "노드를 들고 웅크린 채 블록 면을 우클릭하세요."
+edit = "지팡이로 노드를 우클릭해 영역, 채널, 필터를 설정하세요."
+containers = "보관, 입력, 필터 노드는 상자나 통에 설치하세요."
+
+[adapt.golemancy.guide.channels]
+title = "채널"
+none = "채널이 없는 노드는 모든 골렘과 함께 일합니다."
+colour = "색이 있는 노드는 같은 색의 골렘과만 일합니다."
+golem = "골렘의 채널은 골렘 창에서 설정하세요."
+node = "노드의 채널 설정: 염료를 들고 보조 손에 지팡이를 든 채 노드를 우클릭하세요."
+order = "질서 룬을 쓰면 골렘 하나가 더 많은 채널을 쓸 수 있습니다."
+
+[adapt.golemancy.guide.gather]
+title = "예시: 상자에 모으기"
+bind = "채집가 핵으로 철 골렘을 결속하세요."
+area = "수집 노드를 설치하고 지팡이로 영역 크기를 조절하세요."
+chest = "상자에 보관 노드를 설치하세요."
+channel = "골렘과 두 노드에 같은 채널을 주거나, 셋 모두 채널 없이 두세요."
+result = "골렘이 영역 안의 아이템을 주워 상자로 운반합니다."
+
+[adapt.golemancy.guide.sort]
+title = "예시: 상자 분류하기"
+bind = "분류가 핵으로 구리 골렘을 결속하세요."
+input = "비울 상자에 입력 노드를 설치하세요."
+filter = "목적지 상자에 필터 노드를 설치하고 필터에 아이템을 추가하세요."
+plain = "필터가 없으면 같은 아이템이 이미 든 근처 상자로 들어갑니다."
+
+[adapt.golemancy.guide.guard]
+title = "예시: 구역 지키기"
+bind = "수호자 핵으로 철 골렘을 결속하세요."
+node = "지키게 할 위치에 경비 노드를 설치하세요."
+line = "경비 노드는 골렘이 작업 모드일 때 적용됩니다."
+
+[adapt.golemancy.guide.plinth]
+title = "아니무스 받침대 만들기"
+center = "자석석을 설치하세요."
+pedestals = "조각된 구리 블록 4개를 자석석의 북, 동, 남, 서쪽으로 2블록 떨어진 곳에 설치하세요."
+load = "웅크린 채 중앙 아이템으로 자석석을 우클릭한 뒤, 각 받침에 재료를 하나씩 들고 우클릭하세요."
+start = "지팡이로 자석석을 우클릭하세요. 끝날 때까지 8블록 안에 머무르세요."
+cost = "주입할 때마다 경험치 레벨이 들며, 끝날 때 차감됩니다."
+
+[adapt.golemancy.guide.runes]
+title = "룬"
+craft = "빈 룬을 제작하세요."
+infuse = "아니무스 받침대에서 빈 룬을 주입하세요."
+slot = "골렘 창을 열고 룬을 커서에 든 채 룬 슬롯을 클릭하세요."
+slots = "철 골렘은 룬 슬롯이 가장 많고 눈 골렘은 가장 적습니다. 룬 강화로 더 늘릴 수 있습니다."
+tiers = "룬을 다시 주입하면 단계가 오릅니다."
+stack = "같은 종류의 룬은 중첩됩니다. 가장 강한 룬은 전부, 이후 룬은 직전 룬의 {share}%로 계산됩니다."
+example = "예시: 같은 단계의 신속 룬 3개는 룬 하나의 속도의 100%, {second}%, {third}%를 줍니다."
+
+[adapt.golemancy.guide.masterwork]
+title = "걸작 골렘"
+line = "걸작의 심장은 골렘을 걸작으로 만듭니다. 룬 슬롯이 하나 늘고 체력이 오릅니다. 걸작 레벨이 높아지면 두 번째 핵과 더 강한 룬이 더해집니다."
+slot = "골렘 창을 열고 심장을 커서에 든 채 걸작 슬롯을 클릭하세요."
+remove = "심장을 다시 클릭하면 되돌려 받습니다."
+
+[adapt.golemancy.guide.item]
+crook = "골렘과 노드 창을 열고, 신호를 보내고, 주입을 시작합니다."
+blank_core = "골렘을 동료로 결속합니다. 모든 역할 핵의 재료입니다."
+blank_node = "모든 노드의 재료입니다."
+blank_rune = "모든 룬의 재료입니다. 아니무스 받침대에서 사용합니다."
+
+[adapt.golemancy.guide.shattered]
+title = "부서진 핵"
+line = "죽은 골렘은 자신의 핵과 룬이 담긴 부서진 핵을 남깁니다."
+rebuild = "같은 몸체로 새 골렘을 만든 뒤, 웅크린 채 핵으로 우클릭하세요."
+same = "골렘이 즉시 돌아옵니다. 의식도, 비용도 없습니다."
+
+[adapt.golemancy.guide.node]
+guard = "수호자가 지킬 영역을 표시합니다."
+collection = "채집가가 아이템을 주울 영역을 표시합니다."
+deposit = "상자에 설치합니다. 골렘이 아이템을 여기로 전달합니다."
+harvest = "수확가가 다룰 작물을 표시합니다."
+lumber = "벌목꾼 골렘이 벨 나무를 표시합니다."
+breaker = "파괴자가 캘 블록을 표시합니다. 필터에 블록을 등록하세요."
+pasture = "목장주가 돌볼 우리를 표시합니다."
+input = "분류가가 비울 상자에 설치합니다."
+filter = "분류가가 채울 상자에 설치합니다. 필터로 아이템을 고릅니다."
+fishing = "물가 블록의 옆면에 설치합니다. 낚시꾼용입니다."
+
+[adapt.golemancy.guide.rune]
+tier = "{tier}단계: 아니무스 받침대에서 {levels}레벨로 주입."
+effect = "{tier}단계: {effect}"
+
+[adapt.golemancy.guide.heart]
+title = "걸작의 심장"
+infuse = "아니무스 받침대에서 주입: {levels}레벨."
+line = "골렘의 걸작 슬롯에 클릭해 넣으세요."
+
+[adapt.golemancy.guide.dormant]
+title = "휴면 골렘"
+line = "포장된 골렘입니다. 설치하면 깨어납니다."
+bodies = "외형"
+
+[adapt.golemancy.fits]
+any = "적합: 모든 골렘"
+none = "적합: 골렘 없음"
+some = "적합: {bodies}"
+list = "{first}, {rest}"
 
 [adapt.golemancy.plinth]
 loading = "이 받침대는 아직 불러오는 중입니다"
@@ -33610,50 +33781,16 @@ raised_state = "레벨 {kept}로 유지, 레벨 {level}로 강화"
 [adapt.mutated.stat]
 strength = "강도"
 cooldown = "재사용 대기시간"
-interval = "간격"
 
 [adapt.mutated.name]
 mutation = "{adjective} {noun}"
-adaptation = "{adjective} {recipe}"
-block = "{skill} {slot}"
+fuel = "{skill} 대가"
 
 [adapt.mutated.template]
-triggered = "{trigger} 시 {strike}."
-either = "적대적 몹이 6블록 이내에 있으면 {fight}. 없으면 {work}"
-barter = "{gesture} 시 {fuel} 소모: {boon} 획득."
-barter_unavailable = "사용 불가: 이 두 스킬이 거래 동작을 모두 사용합니다."
-attunement = "{condition}에서는 20초마다 {boon} 획득."
-convergence = "{condition}에서 {trigger} 시: {strike}. 또한 {also}. 재사용 대기시간 {seconds}초."
 skill = "{lead}와(과) {partner}이(가) 하나의 기술로: {lead}이(가) 이끌고 {partner}이(가) 결합되며, 둘 다 각자의 강화를 가져옵니다."
 
 [adapt.mutated.default]
-trigger = "{skill} XP를 얻으면"
-strike_fight = "대상이 잠시 약화되고 느려짐"
-strike_work = "잠시 성급함을 얻음"
-boon = "약간의 재생과 포만감"
 fuel = "약간의 허기"
-state = "최근 몇 초 안에 {skill} XP를 얻음"
-
-[adapt.mutated.recipe]
-graft = "접목"
-echo = "메아리"
-barter = "교환"
-attunement = "조율"
-convergence = "수렴"
-
-[adapt.mutated.slot]
-trigger = "발동"
-strike_fight = "전투 일격"
-strike_work = "작업 일격"
-boon = "혜택"
-fuel = "대가"
-state = "상태"
-
-[adapt.mutated.gesture]
-sneak_swap = "웅크린 채 손 바꾸기"
-double_sneak = "웅크리기 두 번 누르기"
-sneak_left_click = "웅크린 채 허공 좌클릭"
-sneak_scroll = "웅크린 채 휠로 핫바 넘기기"
 
 [adapt.mutated.noun]
 swords = "결투자"
@@ -33733,1586 +33870,286 @@ golemancy = "골렘술"
 seaborne = "해양"
 nether = "네더"
 
-[adapt.mutated.block.swords.trigger]
-description = "검 치명타 적중"
-
-[adapt.mutated.block.swords.strike_fight]
-description = "대상이 4초 동안 출혈합니다"
-
-[adapt.mutated.block.swords.strike_work]
-description = "3블록 호 안의 풀, 나뭇잎, 작물이 베어져 수거됩니다"
-
-[adapt.mutated.block.swords.boon]
-description = "5초 동안 공격 속도 +15%"
-
-[adapt.mutated.block.swords.fuel]
+[adapt.mutated.fuel.swords]
 description = "검 내구도 5"
 
-[adapt.mutated.block.swords.state]
-description = "최근 4초 안에 검으로 적을 공격한 상태"
-
-[adapt.mutated.block.axes.trigger]
-description = "완전히 충전된 도끼 공격 적중"
-
-[adapt.mutated.block.axes.strike_fight]
-description = "대상의 방어력이 6초 동안 15% 감소합니다"
-
-[adapt.mutated.block.axes.strike_work]
-description = "다음에 베는 나무가 껍질 벗긴 원목이나 판자를 떨어뜨리고 저절로 다시 심어집니다"
-
-[adapt.mutated.block.axes.boon]
-description = "6초 동안 흡수 하트 2개"
-
-[adapt.mutated.block.axes.fuel]
+[adapt.mutated.fuel.axes]
 description = "도끼 내구도 5"
 
-[adapt.mutated.block.axes.state]
-description = "최근 4초 안에 나무를 베었거나 도끼로 공격한 상태"
-
-[adapt.mutated.block.unarmed.trigger]
-description = "맨손 공격 3연속 적중"
-
-[adapt.mutated.block.unarmed.strike_fight]
-description = "대상이 밀려나고 3초 동안 약해집니다"
-
-[adapt.mutated.block.unarmed.strike_work]
-description = "30초 안에 3초 동안 가만히 웅크리고 있으면 흡수 하트를 얻습니다"
-
-[adapt.mutated.block.unarmed.boon]
-description = "3초 동안 재생, 그리고 15초 동안 맨손 처치 시 허기 회복"
-
-[adapt.mutated.block.unarmed.fuel]
+[adapt.mutated.fuel.unarmed]
 description = "허기 1"
 
-[adapt.mutated.block.unarmed.state]
-description = "맨손으로 전투 중인 상태"
-
-[adapt.mutated.block.ranged.trigger]
-description = "15블록 이상 거리에서 투사체 적중"
-
-[adapt.mutated.block.ranged.strike_fight]
-description = "대상에게 분광 화살이 발사됩니다"
-
-[adapt.mutated.block.ranged.strike_work]
-description = "8블록 이내의 드롭 아이템이 당신에게 날아옵니다"
-
-[adapt.mutated.block.ranged.boon]
-description = "다음 사격의 즉시 당기기"
-
-[adapt.mutated.block.ranged.fuel]
+[adapt.mutated.fuel.ranged]
 description = "화살 1개"
 
-[adapt.mutated.block.ranged.state]
-description = "활을 끝까지 당긴 상태"
-
-[adapt.mutated.block.blocking.trigger]
-description = "방패로 공격 방어"
-
-[adapt.mutated.block.blocking.strike_fight]
-description = "대상이 비틀거려 2초 동안 방어할 수 없습니다"
-
-[adapt.mutated.block.blocking.strike_work]
-description = "10초 안에 받는 다음 공격의 피해가 절반이 됩니다"
-
-[adapt.mutated.block.blocking.boon]
-description = "5초 동안 넉백 및 투사체 저항 30%"
-
-[adapt.mutated.block.blocking.fuel]
+[adapt.mutated.fuel.blocking]
 description = "방패 내구도 10"
 
-[adapt.mutated.block.blocking.state]
-description = "방패를 들어 올린 상태"
-
-[adapt.mutated.block.stealth.trigger]
-description = "당신을 보고 있지 않은 대상 공격"
-
-[adapt.mutated.block.stealth.strike_fight]
-description = "8블록 이내의 몹이 3초 동안 당신을 놓칩니다"
-
-[adapt.mutated.block.stealth.strike_work]
-description = "5초 동안 발소리와 블록 소리가 나지 않고 몹이 당신을 무시합니다"
-
-[adapt.mutated.block.stealth.boon]
-description = "3초 동안 투명화"
-
-[adapt.mutated.block.stealth.fuel]
+[adapt.mutated.fuel.stealth]
 description = "엄폐와 허기 2 (모습이 드러남)"
 
-[adapt.mutated.block.stealth.state]
-description = "웅크리고 있으며 어떤 몹의 표적도 아닌 상태"
-
-[adapt.mutated.block.hunter.trigger]
-description = "자연 몹 처치"
-
-[adapt.mutated.block.hunter.strike_fight]
-description = "대상이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다"
-
-[adapt.mutated.block.hunter.strike_work]
-description = "16블록 이내의 동물과 몹이 5초 동안 당신에게만 발광해 보입니다"
-
-[adapt.mutated.block.hunter.boon]
-description = "5초 동안 신속"
-
-[adapt.mutated.block.hunter.fuel]
+[adapt.mutated.fuel.hunter]
 description = "허기 2"
 
-[adapt.mutated.block.hunter.state]
-description = "체력이 절반 미만인 상태"
-
-[adapt.mutated.block.tragoul.trigger]
-description = "한 번의 공격으로 하트 2개 이상 손실"
-
-[adapt.mutated.block.tragoul.strike_fight]
-description = "대상에게서 하트 1개를 흡수합니다"
-
-[adapt.mutated.block.tragoul.strike_work]
-description = "허기 1이 하트 반 칸으로 바뀝니다"
-
-[adapt.mutated.block.tragoul.boon]
-description = "하트 1.5개만큼의 치유"
-
-[adapt.mutated.block.tragoul.fuel]
+[adapt.mutated.fuel.tragoul]
 description = "자신의 체력 하트 1개"
 
-[adapt.mutated.block.tragoul.state]
-description = "체력이 하트 3개 이하인 상태"
-
-[adapt.mutated.block.agility.trigger]
-description = "질주 점프"
-
-[adapt.mutated.block.agility.strike_fight]
-description = "바라보는 방향으로 3블록 돌진합니다"
-
-[adapt.mutated.block.agility.strike_work]
-description = "4초 동안 신속 II를 얻습니다"
-
-[adapt.mutated.block.agility.boon]
-description = "4초 동안 점프 강화와 안전한 착지"
-
-[adapt.mutated.block.agility.fuel]
+[adapt.mutated.fuel.agility]
 description = "추진력과 허기 2 (멈춰 섬)"
 
-[adapt.mutated.block.agility.state]
-description = "멈추지 않고 3초 동안 질주한 상태"
-
-[adapt.mutated.block.kinetics.trigger]
-description = "4블록 이상 낙하 후 착지"
-
-[adapt.mutated.block.kinetics.strike_fight]
-description = "대상이 위로 튕겨 올라갑니다"
-
-[adapt.mutated.block.kinetics.strike_work]
-description = "5초 안에 하는 다음 점프의 높이가 3블록이 됩니다"
-
-[adapt.mutated.block.kinetics.boon]
-description = "3초 동안 느린 낙하"
-
-[adapt.mutated.block.kinetics.fuel]
+[adapt.mutated.fuel.kinetics]
 description = "낙하 높이와 허기 2 (착지가 취소됨)"
 
-[adapt.mutated.block.kinetics.state]
-description = "공중에 떠 있는 상태"
-
-[adapt.mutated.block.rift.trigger]
-description = "엔더 진주, 블링크 또는 후렴과로 순간이동"
-
-[adapt.mutated.block.rift.strike_fight]
-description = "대상이 당신에게서 4블록 떨어진 곳으로 순간이동됩니다"
-
-[adapt.mutated.block.rift.strike_work]
-description = "6블록 이내의 드롭 아이템이 엔더 상자로 들어갑니다"
-
-[adapt.mutated.block.rift.boon]
-description = "3초 동안 저항"
-
-[adapt.mutated.block.rift.fuel]
+[adapt.mutated.fuel.rift]
 description = "엔더 진주 1개"
 
-[adapt.mutated.block.rift.state]
-description = "최근 5초 안에 순간이동한 상태"
-
-[adapt.mutated.block.chronos.trigger]
-description = "시계를 들고 웅크린 채 손 바꾸기"
-
-[adapt.mutated.block.chronos.strike_fight]
-description = "대상이 2초 동안 느려집니다"
-
-[adapt.mutated.block.chronos.strike_work]
-description = "4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다"
-
-[adapt.mutated.block.chronos.boon]
-description = "활성 물약 효과의 지속시간 5초 연장"
-
-[adapt.mutated.block.chronos.fuel]
+[adapt.mutated.fuel.chronos]
 description = "시계에 걸리는 20초 재사용 대기시간"
 
-[adapt.mutated.block.chronos.state]
-description = "보조 손에 시계를 든 상태"
-
-[adapt.mutated.block.pickaxe.trigger]
-description = "광석 채굴"
-
-[adapt.mutated.block.pickaxe.strike_fight]
-description = "튀는 암석 파편에 맞은 대상이 1초 동안 기절합니다"
-
-[adapt.mutated.block.pickaxe.strike_work]
-description = "6블록 이내의 광석이 5초 동안 당신에게만 발광해 보입니다"
-
-[adapt.mutated.block.pickaxe.boon]
-description = "6초 동안 성급함"
-
-[adapt.mutated.block.pickaxe.fuel]
+[adapt.mutated.fuel.pickaxe]
 description = "곡괭이 내구도 5"
 
-[adapt.mutated.block.pickaxe.state]
-description = "최근 4초 안에 블록을 채굴한 상태"
-
-[adapt.mutated.block.excavation.trigger]
-description = "5초 안에 부드러운 블록 8개 파기"
-
-[adapt.mutated.block.excavation.strike_fight]
-description = "대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다"
-
-[adapt.mutated.block.excavation.strike_work]
-description = "마지막으로 판 곳 주변 3x3의 부드러운 블록이 부서지며 드롭됩니다"
-
-[adapt.mutated.block.excavation.boon]
-description = "다음 낙하 시 안전한 착지"
-
-[adapt.mutated.block.excavation.fuel]
+[adapt.mutated.fuel.excavation]
 description = "흙, 모래 또는 자갈 8개"
 
-[adapt.mutated.block.excavation.state]
-description = "최근 4초 안에 부드러운 블록을 판 상태"
-
-[adapt.mutated.block.herbalism.trigger]
-description = "다 자란 작물 수확"
-
-[adapt.mutated.block.herbalism.strike_fight]
-description = "대상이 2초 동안 덩굴에 묶입니다"
-
-[adapt.mutated.block.herbalism.strike_work]
-description = "4블록 이내의 작물과 묘목이 한 단계 자랍니다"
-
-[adapt.mutated.block.herbalism.boon]
-description = "허기 2 회복"
-
-[adapt.mutated.block.herbalism.fuel]
+[adapt.mutated.fuel.herbalism]
 description = "씨앗 또는 작물 3개"
 
-[adapt.mutated.block.herbalism.state]
-description = "작물, 풀 또는 꽃 위에 서 있는 상태"
-
-[adapt.mutated.block.architect.trigger]
-description = "5초 안에 블록 8개 설치"
-
-[adapt.mutated.block.architect.strike_fight]
-description = "당신과 대상 사이에 높이 2의 임시 벽이 솟아오릅니다"
-
-[adapt.mutated.block.architect.strike_work]
-description = "5초 동안 블록 설치 거리가 3블록 늘어나고 설치한 블록이 분필 선 안내선에 맞춰집니다"
-
-[adapt.mutated.block.architect.boon]
-description = "다음에 설치하는 블록 8개에 60초 동안 폭발 및 화염 저항"
-
-[adapt.mutated.block.architect.fuel]
+[adapt.mutated.fuel.architect]
 description = "손에 든 블록 4개"
 
-[adapt.mutated.block.architect.state]
-description = "최근 4초 안에 블록을 설치한 상태"
-
-[adapt.mutated.block.crafting.trigger]
-description = "도구, 무기 또는 방어구 제작"
-
-[adapt.mutated.block.crafting.strike_fight]
-description = "5초 안에 하는 다음 공격이 대상 방어력의 20%를 무시합니다"
-
-[adapt.mutated.block.crafting.strike_work]
-description = "손에 든 도구가 20초 동안 효율 +1을 얻습니다"
-
-[adapt.mutated.block.crafting.boon]
-description = "손에 든 아이템의 내구도 6"
-
-[adapt.mutated.block.crafting.fuel]
+[adapt.mutated.fuel.crafting]
 description = "철 조각 1개"
 
-[adapt.mutated.block.crafting.state]
-description = "최근 10초 안에 무언가를 제작한 상태"
-
-[adapt.mutated.block.enchanting.trigger]
-description = "아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득"
-
-[adapt.mutated.block.enchanting.strike_fight]
-description = "대상이 발광하고, 5초 안에 처치된 자연 몹이 경험치를 절반 더 드롭합니다"
-
-[adapt.mutated.block.enchanting.strike_work]
-description = "다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다"
-
-[adapt.mutated.block.enchanting.boon]
-description = "8초 동안 행운"
-
-[adapt.mutated.block.enchanting.fuel]
+[adapt.mutated.fuel.enchanting]
 description = "바닐라 경험치 1레벨"
 
-[adapt.mutated.block.enchanting.state]
-description = "바닐라 경험치 레벨이 20 이상인 상태"
-
-[adapt.mutated.block.brewing.trigger]
-description = "물약 마시기 또는 던지기"
-
-[adapt.mutated.block.brewing.strike_fight]
-description = "연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 대상에게 튀깁니다"
-
-[adapt.mutated.block.brewing.strike_work]
-description = "연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 절반 지속시간으로 당신에게 적용됩니다"
-
-[adapt.mutated.block.brewing.boon]
-description = "6초 동안 무작위 이로운 물약 효과"
-
-[adapt.mutated.block.brewing.fuel]
+[adapt.mutated.fuel.brewing]
 description = "연금술사의 탄띠 또는 보조 손 물약의 4분의 1"
 
-[adapt.mutated.block.brewing.state]
-description = "마신 물약의 효과가 지속 중인 상태"
-
-[adapt.mutated.block.discovery.trigger]
-description = "새로운 것 발견"
-
-[adapt.mutated.block.discovery.strike_fight]
-description = "대상의 능력치가 드러나고 대상에 대한 다음 공격의 피해가 20% 증가합니다"
-
-[adapt.mutated.block.discovery.strike_work]
-description = "24블록 이내에서 가장 가까운 상자, 스포너 또는 구조물의 위치가 당신에게 표시됩니다"
-
-[adapt.mutated.block.discovery.boon]
-description = "8초 동안 야간 투시와 상자 발광"
-
-[adapt.mutated.block.discovery.fuel]
+[adapt.mutated.fuel.discovery]
 description = "종이 또는 지도 1개"
 
-[adapt.mutated.block.discovery.state]
-description = "처음 들어온 청크에 있는 상태"
-
-[adapt.mutated.block.taming.trigger]
-description = "펫의 공격 적중"
-
-[adapt.mutated.block.taming.strike_fight]
-description = "가장 가까운 펫이 대상에게 달려듭니다"
-
-[adapt.mutated.block.taming.strike_work]
-description = "8블록 이내의 펫이 하트 1개를 회복하고 5초 동안 당신과 같은 속도로 움직입니다"
-
-[adapt.mutated.block.taming.boon]
-description = "주변 펫 1마리당 하트 2개, 최대 하트 3개만큼의 치유"
-
-[adapt.mutated.block.taming.fuel]
+[adapt.mutated.fuel.taming]
 description = "뼈 또는 고기 1개"
 
-[adapt.mutated.block.taming.state]
-description = "당신의 펫이 전투 중인 상태"
-
-[adapt.mutated.block.golemancy.trigger]
-description = "소유한 골렘의 작업 완료"
-
-[adapt.mutated.block.golemancy.strike_fight]
-description = "가장 가까운 골렘이 대상을 공격합니다"
-
-[adapt.mutated.block.golemancy.strike_work]
-description = "가장 가까운 골렘이 방금 당신이 한 작업을 다음 일치하는 블록에 반복합니다"
-
-[adapt.mutated.block.golemancy.boon]
-description = "10초 동안 골렘 작업 속도 50% 증가"
-
-[adapt.mutated.block.golemancy.fuel]
+[adapt.mutated.fuel.golemancy]
 description = "구리 또는 철 조각 1개"
 
-[adapt.mutated.block.golemancy.state]
-description = "당신의 골렘이 16블록 이내에서 작업 중인 상태"
-
-[adapt.mutated.block.seaborne.trigger]
-description = "물속으로 다이빙 또는 젖은 상태에서 피격"
-
-[adapt.mutated.block.seaborne.strike_fight]
-description = "물줄기가 대상을 밀쳐내고 불을 끕니다"
-
-[adapt.mutated.block.seaborne.strike_work]
-description = "4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다"
-
-[adapt.mutated.block.seaborne.boon]
-description = "6초 동안 수중 호흡과 빠른 수영"
-
-[adapt.mutated.block.seaborne.fuel]
+[adapt.mutated.fuel.seaborne]
 description = "공기 방울 3개와 허기 2"
 
-[adapt.mutated.block.seaborne.state]
-description = "몸이 젖은 상태"
-
-[adapt.mutated.block.nether.trigger]
-description = "화염 피해"
-
-[adapt.mutated.block.nether.strike_fight]
-description = "대상이 4초 동안 불탑니다"
-
-[adapt.mutated.block.nether.strike_work]
-description = "다음에 부수는 블록 3개가 제련됩니다"
-
-[adapt.mutated.block.nether.boon]
-description = "6초 동안 화염 저항"
-
-[adapt.mutated.block.nether.fuel]
+[adapt.mutated.fuel.nether]
 description = "블레이즈 가루 1개"
 
-[adapt.mutated.block.nether.state]
-description = "네더에 있거나 불타는 상태"
-
-[adapt.mutated.override.swords.unarmed]
-convergence = "최근 4초 안에 맨손 공격을 적중시킨 상태에서 검 치명타 적중 시: 대상이 4초 동안 출혈합니다. 또한 대상이 밀려나고 3초 동안 약해집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.swords.ranged]
-convergence = "최근 4초 안에 끝까지 당긴 화살을 쏜 상태에서 검 치명타 적중 시: 대상이 4초 동안 출혈합니다. 또한 대상에게 분광 화살이 발사됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.swords.blocking]
-convergence = "최근 4초 안에 방패로 공격을 막은 상태에서 검 치명타 적중 시: 대상이 4초 동안 출혈합니다. 또한 대상이 비틀거려 2초 동안 방어할 수 없습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.swords.hunter]
-echo = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 4초 동안 출혈합니다."
-
-[adapt.mutated.override.swords.agility]
-convergence = "최근 4초 안에 3초 이상의 질주를 마친 상태에서 검 치명타 적중 시: 대상이 4초 동안 출혈합니다. 또한 바라보는 방향으로 3블록 돌진합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.swords.herbalism]
-echo = "다 자란 작물 수확 시 3블록 호 안의 풀, 나뭇잎, 다 자란 작물이 베어져 수거됩니다."
-
-[adapt.mutated.override.swords.taming]
-echo = "펫의 공격 적중 시 대상이 4초 동안 출혈합니다."
-
-[adapt.mutated.override.swords.golemancy]
-echo = "소유한 골렘의 작업 완료 시 3블록 호 안의 풀, 나뭇잎, 작물이 베어져 수거됩니다."
-
-[adapt.mutated.signature.swords.chronos.convergence]
-name = "메아리 일격"
-description = "검 공격을 세 번 적중시킬 때마다 1초 뒤 잔상이 다시 공격합니다. 잔상은 치명타가 되지 않으며 다른 효과도 발동하지 않습니다."
-lore1 = "메아리 피해"
-lore2 = "메아리당 검 적중 횟수"
-
-[adapt.mutated.signature.swords.stealth.convergence]
+[adapt.mutated.signature.swords.stealth.first]
 name = "보이지 않는 칼날"
 description = "당신을 볼 수 없는 생물에게 검으로 치명타를 적중시키면 회복을 막고 심한 출혈을 일으킵니다. 3초 안에 죽으면, 다른 몹이 당신을 쫓고 있지 않은 한 2초 동안 사라집니다. 재사용 대기시간 20초."
 lore1 = "회복 불가"
 lore2 = "출혈 피해"
 lore3 = "사라짐"
 
-[adapt.mutated.override.axes.unarmed]
-convergence = "최근 4초 안에 맨손 공격을 적중시킨 상태에서 완전히 충전된 도끼 공격 적중 시: 대상의 방어력이 6초 동안 15% 감소합니다. 또한 대상이 밀려나고 3초 동안 약해집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.axes.ranged]
-convergence = "최근 4초 안에 끝까지 당긴 화살을 쏜 상태에서 완전히 충전된 도끼 공격 적중 시: 대상의 방어력이 6초 동안 15% 감소합니다. 또한 대상에게 분광 화살이 발사됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.axes.blocking]
-convergence = "최근 4초 안에 방패로 공격을 막은 상태에서 완전히 충전된 도끼 공격 적중 시: 대상의 방어력이 6초 동안 15% 감소합니다. 또한 대상이 비틀거려 2초 동안 방어할 수 없습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.axes.hunter]
-echo = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹의 방어력이 6초 동안 15% 감소합니다."
-
-[adapt.mutated.override.axes.taming]
-echo = "펫의 공격 적중 시 대상의 방어력이 6초 동안 15% 감소합니다."
-
-[adapt.mutated.override.axes.golemancy]
-echo = "소유한 골렘의 작업 완료 시 다음에 베는 나무가 껍질 벗긴 원목이나 판자를 떨어뜨리고 저절로 다시 심어집니다."
-
-[adapt.mutated.signature.axes.herbalism.convergence]
+[adapt.mutated.signature.axes.herbalism.first]
 name = "숲지기"
 description = "통나무 쓰러뜨리기로 벤 자연 나무는 가지고 있는 묘목으로 다시 심어지고, 주변 묘목이 한 단계 자랍니다."
 lore1 = "나무당 자라는 묘목"
 lore2 = "묘목 탐색 반경"
 
-[adapt.mutated.signature.axes.architect.convergence]
+[adapt.mutated.signature.axes.architect.first]
 name = "목조 골조"
 description = "통나무 쓰러뜨리기로 벤 원목은 껍질이 벗겨진 채 떨어집니다. 레벨 2부터는 벌목한 원목 설정에 따라 대신 하나당 판자 4개로 켭니다."
 lore1 = "나무당 다듬는 원목"
 lore2 = "원목당 판자"
 
-[adapt.mutated.override.unarmed.ranged]
-convergence = "최근 4초 안에 끝까지 당긴 화살을 쏜 상태에서 맨손 공격 3연속 적중 시: 대상이 밀려나고 3초 동안 약해집니다. 또한 대상에게 분광 화살이 발사됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.unarmed.blocking.convergence]
+[adapt.mutated.signature.unarmed.blocking.first]
 name = "강철 방어"
 description = "공격을 받기 직전에 양손을 비운 채 블록이나 몹을 우클릭하면 방패 없이 막아냅니다. 공격은 무효가 되고 절반이 공격자에게 돌아가며, 공격자는 비틀거리고 3초 안의 다음 맨손 공격이 더 강해집니다."
 lore1 = "패링 시간"
 lore2 = "되돌린 피해"
 lore3 = "반격 피해"
 
-[adapt.mutated.override.unarmed.stealth]
-convergence = "최근 4초 안에 들키지 않고 웅크리고 있던 상태에서 맨손 공격 3연속 적중 시: 대상이 밀려나고 3초 동안 약해집니다. 또한 8블록 이내의 몹이 3초 동안 당신을 놓칩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.unarmed.hunter]
-echo = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 밀려나고 3초 동안 약해집니다."
-
-[adapt.mutated.override.unarmed.crafting]
-attunement = "맨손으로 전투 중인 상태에서는 20초마다 가장 많이 손상된 방어구의 내구도 6 획득."
-
-[adapt.mutated.override.unarmed.taming]
-echo = "펫의 공격 적중 시 대상이 밀려나고 3초 동안 약해집니다."
-
-[adapt.mutated.override.unarmed.golemancy]
-echo = "소유한 골렘의 작업 완료 시 30초 안에 3초 동안 가만히 웅크리고 있으면 흡수 하트를 얻습니다."
-
-[adapt.mutated.signature.unarmed.tragoul.convergence]
-name = "피의 주먹"
-description = "적대적 몹이나 플레이어에게 가하는 연속 맨손 공격마다 중첩당 체력을 회복합니다(핏빛 조류처럼 초당 상한이 있음). 끊기지 않는 연타의 마무리 일격은 피해의 절반만큼 회복시킵니다."
-lore1 = "중첩당 회복"
-lore2 = "초당 최대 회복"
-lore3 = "마무리 피해 회복 비율"
-
-[adapt.mutated.override.ranged.unarmed]
-convergence = "최근 4초 안에 맨손 공격을 적중시킨 상태에서 15블록 이상 거리에서 투사체 적중 시: 대상에게 분광 화살이 발사됩니다. 또한 대상이 밀려나고 3초 동안 약해집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.ranged.hunter]
-echo = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹에게 분광 화살이 발사됩니다."
-
-[adapt.mutated.signature.ranged.agility.convergence]
+[adapt.mutated.signature.ranged.agility.first]
 name = "공중 당기기"
 description = "공중에서 활을 당기면 낙하가 느려지고, 공중에서 절반 이상 당겨 쏜 화살은 끝까지 당긴 것처럼 날아가며, 공중에 있는 동안 처음 맞힌 화살은 체공마다 한 번 하늘 질주자의 충전을 채웁니다."
 lore1 = "체공당 감속 낙하"
 
-[adapt.mutated.override.ranged.taming]
-echo = "펫의 공격 적중 시 대상에게 분광 화살이 발사됩니다."
-
-[adapt.mutated.override.ranged.golemancy]
-echo = "소유한 골렘의 작업 완료 시 8블록 이내의 드롭 아이템이 당신에게 날아옵니다."
-
-[adapt.mutated.signature.ranged.chronos.convergence]
+[adapt.mutated.signature.ranged.chronos.first]
 name = "되감은 사격"
 description = "끝까지 당긴 활 사격이 1.5초 뒤 발사된 위치에서 같은 궤적으로 다시 발사되며, 화살을 쓰지 않습니다. 다시 쏜 화살은 원거리 효과를 발동하지 않습니다."
 lore1 = "재사격 피해"
 
-[adapt.mutated.signature.ranged.hunter.convergence]
-name = "예고된 사격"
-description = "추적자의 나침반의 종 중 가장 가까운 자연 생물이 나침반의 범위를 훨씬 넘어 나에게만 빛나고, 그쪽으로 활을 당기면 고정되어 화살이 추적합니다."
-lore1 = "발광 범위"
-lore2 = "고정 범위"
-
-[adapt.mutated.override.blocking.unarmed]
-convergence = "최근 4초 안에 맨손 공격을 적중시킨 상태에서 방패로 공격 방어 시: 대상이 비틀거려 2초 동안 방어할 수 없습니다. 또한 대상이 밀려나고 3초 동안 약해집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.blocking.unarmed.convergence]
-name = "강철 방어"
-description = "공격을 받기 직전에 양손을 비운 채 블록이나 몹을 우클릭하면 방패 없이 막아냅니다. 공격은 무효가 되고 절반이 공격자에게 돌아가며, 공격자는 비틀거리고 3초 안의 다음 맨손 공격이 더 강해집니다."
-lore1 = "패링 시간"
-lore2 = "되돌린 피해"
-lore3 = "반격 피해"
-
-[adapt.mutated.override.blocking.ranged]
-convergence = "최근 4초 안에 끝까지 당긴 화살을 쏜 상태에서 방패로 공격 방어 시: 대상이 비틀거려 2초 동안 방어할 수 없습니다. 또한 대상에게 분광 화살이 발사됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.blocking.stealth]
-convergence = "최근 4초 안에 들키지 않고 웅크리고 있던 상태에서 방패로 공격 방어 시: 대상이 비틀거려 2초 동안 방어할 수 없습니다. 또한 8블록 이내의 몹이 3초 동안 당신을 놓칩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.blocking.hunter]
-echo = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 비틀거려 2초 동안 방어할 수 없습니다."
-
-[adapt.mutated.override.blocking.agility]
-convergence = "최근 4초 안에 3초 이상의 질주를 마친 상태에서 방패로 공격 방어 시: 대상이 비틀거려 2초 동안 방어할 수 없습니다. 또한 바라보는 방향으로 3블록 돌진합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.blocking.brewing]
-graft = "방패로 공격 방어 시 핫바의 첫 번째 물약이 병의 4분의 1을 소모해 대상에게 튀깁니다."
-convergence = "마신 물약의 효과가 지속 중인 상태에서 방패로 공격 방어 시: 대상이 비틀거려 2초 동안 방어할 수 없습니다. 또한 핫바의 첫 번째 물약이 병의 4분의 1을 소모해 대상에게 튀깁니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.blocking.taming]
-echo = "펫의 공격 적중 시 대상이 비틀거려 2초 동안 방어할 수 없습니다."
-
-[adapt.mutated.override.blocking.golemancy]
-echo = "소유한 골렘의 작업 완료 시 10초 안에 받는 다음 공격의 피해가 절반이 됩니다."
-
-[adapt.mutated.signature.blocking.taming.convergence]
+[adapt.mutated.signature.blocking.taming.first]
 name = "방패병의 무리"
 description = "들어 올린 방패나 세워 둔 방패 벽 뒤에 있는 내 펫은 투사체 피해를 받지 않고 천천히 회복합니다."
 lore1 = "엄폐 깊이"
 lore2 = "초당 펫 회복량"
 
-[adapt.mutated.override.stealth.ranged]
-convergence = "최근 4초 안에 끝까지 당긴 화살을 쏜 상태에서 당신을 보고 있지 않은 대상 공격 시: 8블록 이내의 몹이 3초 동안 당신을 놓칩니다. 또한 대상에게 분광 화살이 발사됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.stealth.blocking]
-convergence = "최근 4초 안에 방패로 공격을 막은 상태에서 당신을 보고 있지 않은 대상 공격 시: 8블록 이내의 몹이 3초 동안 당신을 놓칩니다. 또한 대상이 비틀거려 2초 동안 방어할 수 없습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.stealth.taming]
-echo = "펫의 공격 적중 시 8블록 이내의 몹이 3초 동안 당신을 놓칩니다."
-
-[adapt.mutated.override.stealth.golemancy]
-echo = "소유한 골렘의 작업 완료 시 5초 동안 발소리와 블록 소리가 나지 않고 몹이 당신을 무시합니다."
-
-[adapt.mutated.signature.stealth.swords.convergence]
+[adapt.mutated.signature.stealth.swords.first]
 name = "그림자 반격"
 description = "웅크리고 있고 다른 몹이 당신을 쫓지 않을 때, 받는 근접 공격이 일부 막히고 무료 그림자 걸음으로 공격자의 뒤로 갑니다. 그 대상에게 가하는 다음 공격은 죽음의 표식 선공이 됩니다. 그림자 걸음이 준비되어 있고 뒤에 공간이 있어야 합니다. 재사용 대기시간 15초."
 lore1 = "막아냄"
 
-[adapt.mutated.signature.stealth.rift.convergence]
+[adapt.mutated.signature.stealth.rift.first]
 name = "공허의 걸음"
 description = "점멸 직후 빈손으로 당신을 볼 수 없는 생물을 우클릭하면 연막탄 없이, 당신의 그림자 걸음 사거리와 재사용 대기시간에 따라 그 뒤로 그림자 걸음을 합니다. 어떤 몹도 당신을 쫓지 않는 동안 위상 걸음의 점멸은 입자도 소리도 남기지 않습니다."
 lore1 = "점멸 후 시간"
 
-[adapt.mutated.override.hunter.swords]
-graft = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 4초 동안 출혈합니다."
-convergence = "최근 4초 안에 검으로 적을 공격한 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 6블록 이내에서 가장 가까운 다른 적대적 몹이 4초 동안 출혈합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.axes]
-graft = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹의 방어력이 6초 동안 15% 감소합니다."
-convergence = "최근 4초 안에 나무를 베었거나 도끼로 공격한 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 6블록 이내에서 가장 가까운 다른 적대적 몹의 방어력이 6초 동안 15% 감소합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.unarmed]
-graft = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 밀려나고 3초 동안 약해집니다."
-convergence = "맨손으로 전투 중인 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 6블록 이내에서 가장 가까운 다른 적대적 몹이 밀려나고 3초 동안 약해집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.ranged]
-graft = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹에게 분광 화살이 발사됩니다."
-
-[adapt.mutated.override.hunter.blocking]
-graft = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 비틀거려 2초 동안 방어할 수 없습니다."
-convergence = "방패를 들어 올린 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 6블록 이내에서 가장 가까운 다른 적대적 몹이 비틀거려 2초 동안 방어할 수 없습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.stealth]
-convergence = "웅크리고 있으며 어떤 몹의 표적도 아닌 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 8블록 이내의 몹이 3초 동안 당신을 놓칩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.tragoul]
-graft = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹에게서 하트 1개를 흡수합니다."
-convergence = "체력이 하트 3개 이하인 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 6블록 이내에서 가장 가까운 다른 적대적 몹에게서 하트 1개를 흡수합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.agility]
-convergence = "멈추지 않고 3초 동안 질주한 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 바라보는 방향으로 3블록 돌진합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.kinetics]
-graft = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 위로 튕겨 올라갑니다."
-convergence = "공중에 떠 있는 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 6블록 이내에서 가장 가까운 다른 적대적 몹이 위로 튕겨 올라갑니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.rift]
-graft = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 당신에게서 4블록 떨어진 곳으로 순간이동됩니다."
-convergence = "최근 5초 안에 순간이동한 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 6블록 이내에서 가장 가까운 다른 적대적 몹이 당신에게서 4블록 떨어진 곳으로 순간이동됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.chronos]
-graft = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 2초 동안 느려집니다."
-convergence = "보조 손에 시계를 든 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 6블록 이내에서 가장 가까운 다른 적대적 몹이 2초 동안 느려집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.pickaxe]
-graft = "자연 몹 처치 시 튀는 암석 파편에 맞은 6블록 이내에서 가장 가까운 다른 적대적 몹이 1초 동안 기절합니다."
-convergence = "최근 4초 안에 블록을 채굴한 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 튀는 암석 파편에 맞은 6블록 이내에서 가장 가까운 다른 적대적 몹이 1초 동안 기절합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.excavation]
-graft = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹 아래의 땅이 진흙으로 변해 3초 동안 그 몹을 느리게 합니다."
-convergence = "최근 4초 안에 부드러운 블록을 판 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 6블록 이내에서 가장 가까운 다른 적대적 몹 아래의 땅이 진흙으로 변해 3초 동안 그 몹을 느리게 합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.herbalism]
-graft = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 2초 동안 덩굴에 묶입니다."
-convergence = "작물, 풀 또는 꽃 위에 서 있는 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 6블록 이내에서 가장 가까운 다른 적대적 몹이 2초 동안 덩굴에 묶입니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.architect]
-graft = "자연 몹 처치 시 당신과 6블록 이내에서 가장 가까운 다른 적대적 몹 사이에 높이 2의 임시 벽이 솟아오릅니다."
-convergence = "최근 4초 안에 블록을 설치한 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 당신과 6블록 이내에서 가장 가까운 다른 적대적 몹 사이에 높이 2의 임시 벽이 솟아오릅니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.crafting]
-convergence = "최근 10초 안에 무언가를 제작한 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 5초 안에 하는 다음 공격이 대상 방어력의 20%를 무시합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.enchanting]
-graft = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 발광하고, 5초 안에 처치된 자연 몹이 경험치를 절반 더 드롭합니다."
-convergence = "바닐라 경험치 레벨이 20 이상인 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 6블록 이내에서 가장 가까운 다른 적대적 몹이 발광하고, 5초 안에 처치된 자연 몹이 경험치를 절반 더 드롭합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.brewing]
-graft = "자연 몹 처치 시 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 6블록 이내에서 가장 가까운 다른 적대적 몹에게 튀깁니다."
-convergence = "마신 물약의 효과가 지속 중인 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 6블록 이내에서 가장 가까운 다른 적대적 몹에게 튀깁니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.discovery]
-graft = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹의 능력치가 드러나고, 그 몹에 대한 다음 공격의 피해가 20% 증가합니다."
-convergence = "처음 들어온 청크에 있는 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 6블록 이내에서 가장 가까운 다른 적대적 몹의 능력치가 드러나고, 그 몹에 대한 다음 공격의 피해가 20% 증가합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.taming]
-graft = "자연 몹 처치 시 가장 가까운 펫이 6블록 이내에서 가장 가까운 다른 적대적 몹에게 달려듭니다."
-echo = "펫의 공격 적중 시 대상이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다."
-
-[adapt.mutated.override.hunter.golemancy]
-graft = "자연 몹 처치 시 가장 가까운 골렘이 6블록 이내에서 가장 가까운 다른 적대적 몹을 공격합니다."
-echo = "소유한 골렘의 작업 완료 시 16블록 이내의 동물과 몹이 5초 동안 당신에게만 발광해 보입니다."
-convergence = "당신의 골렘이 16블록 이내에서 작업 중인 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 가장 가까운 골렘이 6블록 이내에서 가장 가까운 다른 적대적 몹을 공격합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.seaborne]
-graft = "자연 몹 처치 시 물줄기가 6블록 이내에서 가장 가까운 다른 적대적 몹을 밀쳐내고 불을 끕니다."
-convergence = "몸이 젖은 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 물줄기가 6블록 이내에서 가장 가까운 다른 적대적 몹을 밀쳐내고 불을 끕니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.hunter.nether]
-graft = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 4초 동안 불탑니다."
-convergence = "네더에 있거나 불타는 상태에서 자연 몹 처치 시: 6블록 이내에서 가장 가까운 다른 적대적 몹이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 또한 6블록 이내에서 가장 가까운 다른 적대적 몹이 4초 동안 불탑니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.hunter.ranged.convergence]
+[adapt.mutated.signature.hunter.ranged.first]
 name = "예고된 사격"
 description = "추적자의 나침반의 종 중 가장 가까운 자연 생물이 나침반의 범위를 훨씬 넘어 나에게만 빛나고, 그쪽으로 활을 당기면 고정되어 화살이 추적합니다."
 lore1 = "발광 범위"
 lore2 = "고정 범위"
 
-[adapt.mutated.signature.hunter.taming.convergence]
+[adapt.mutated.signature.hunter.taming.first]
 name = "무리 사냥"
 description = "펫이 스스로 핏자국이나 추적자의 나침반의 종을 쫓습니다. 나에게서 32블록 이상 벗어나지 않으며, 그 사냥감을 무는 공격은 최상위 포식자 중첩을 쌓고 그 효과를 받습니다."
 lore1 = "사냥 범위"
 lore2 = "사냥당 펫 수"
 lore3 = "중첩당 펫 피해"
 
-[adapt.mutated.override.tragoul.stealth]
-convergence = "최근 4초 안에 들키지 않고 웅크리고 있던 상태에서 한 번의 공격으로 하트 2개 이상 손실 시: 대상에게서 하트 1개를 흡수합니다. 또한 8블록 이내의 몹이 3초 동안 당신을 놓칩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.tragoul.hunter]
-echo = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹에게서 하트 1개를 흡수합니다."
-
-[adapt.mutated.override.tragoul.taming]
-echo = "펫의 공격 적중 시 대상에게서 하트 1개를 흡수합니다."
-
-[adapt.mutated.override.tragoul.golemancy]
-echo = "소유한 골렘의 작업 완료 시 허기 1이 하트 반 칸으로 바뀝니다."
-
-[adapt.mutated.signature.tragoul.golemancy.convergence]
-name = "뼈의 군단"
-description = "해골 하인에게 골렘 코어를 건네면 뼈 골렘으로 일합니다. 수명은 쉬는 동안에만 줄어들며, 다하면 부서지고 코어를 떨어뜨립니다. 군단병도 하인 한도에 포함됩니다."
-lore1 = "군단병"
-lore2 = "대기 수명"
-
-[adapt.mutated.signature.agility.ranged.convergence]
-name = "공중 당기기"
-description = "공중에서 활을 당기면 낙하가 느려지고, 공중에서 절반 이상 당겨 쏜 화살은 끝까지 당긴 것처럼 날아가며, 공중에 있는 동안 처음 맞힌 화살은 체공마다 한 번 하늘 질주자의 충전을 채웁니다."
-lore1 = "체공당 감속 낙하"
-
-[adapt.mutated.signature.tragoul.unarmed.convergence]
+[adapt.mutated.signature.tragoul.unarmed.first]
 name = "피의 주먹"
 description = "적대적 몹이나 플레이어에게 가하는 연속 맨손 공격마다 중첩당 체력을 회복합니다(핏빛 조류처럼 초당 상한이 있음). 끊기지 않는 연타의 마무리 일격은 피해의 절반만큼 회복시킵니다."
 lore1 = "중첩당 회복"
 lore2 = "초당 최대 회복"
 lore3 = "마무리 피해 회복 비율"
 
-[adapt.mutated.signature.tragoul.nether.convergence]
+[adapt.mutated.signature.tragoul.nether.first]
 name = "위더의 피"
 description = "처치할 때마다 시체 주변의 적대적 몹에게 위더 I이 퍼지고, 위더 스켈레톤을 처치하면 피 저장고가 채워집니다."
 lore1 = "확산 반경"
 lore2 = "최대 위더 대상"
 lore3 = "위더 스켈레톤당 피"
 
-[adapt.mutated.override.agility.ranged]
-convergence = "최근 4초 안에 끝까지 당긴 화살을 쏜 상태에서 질주 점프 시: 적대적 몹이 6블록 이내에 있으면 바라보는 방향으로 3블록 돌진합니다. 없으면 4초 동안 신속 II를 얻습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상에게 분광 화살이 발사됩니다. 없으면 8블록 이내의 드롭 아이템이 당신에게 날아옵니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.agility.blocking]
-convergence = "최근 4초 안에 방패로 공격을 막은 상태에서 질주 점프 시: 적대적 몹이 6블록 이내에 있으면 바라보는 방향으로 3블록 돌진합니다. 없으면 4초 동안 신속 II를 얻습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 비틀거려 2초 동안 방어할 수 없습니다. 없으면 10초 안에 받는 다음 공격의 피해가 절반이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.agility.stealth]
-convergence = "최근 4초 안에 들키지 않고 웅크리고 있던 상태에서 질주 점프 시: 적대적 몹이 6블록 이내에 있으면 바라보는 방향으로 3블록 돌진합니다. 없으면 4초 동안 신속 II를 얻습니다. 또한 적대적 몹이 6블록 이내에 있으면 8블록 이내의 몹이 3초 동안 당신을 놓칩니다. 없으면 5초 동안 발소리와 블록 소리가 나지 않고 몹이 당신을 무시합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.agility.excavation]
-graft = "질주 점프 시 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-convergence = "최근 4초 안에 부드러운 블록을 판 상태에서 질주 점프 시: 적대적 몹이 6블록 이내에 있으면 바라보는 방향으로 3블록 돌진합니다. 없으면 4초 동안 신속 II를 얻습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.agility.taming]
-echo = "펫의 공격 적중 시 바라보는 방향으로 3블록 돌진합니다."
-
-[adapt.mutated.override.agility.golemancy]
-graft = "질주 점프 시 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-echo = "소유한 골렘의 작업 완료 시 4초 동안 신속 II를 얻습니다."
-convergence = "당신의 골렘이 16블록 이내에서 작업 중인 상태에서 질주 점프 시: 적대적 몹이 6블록 이내에 있으면 바라보는 방향으로 3블록 돌진합니다. 없으면 4초 동안 신속 II를 얻습니다. 또한 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.agility.kinetics.convergence]
+[adapt.mutated.signature.kinetics.agility.first]
 name = "추진력 저장소"
 description = "철퇴 급강하에 가져간 달리기 속도를 저장합니다. 혜성의 충격파가 그만큼 최대 50% 더 강해지고, 착지 후에도 그 속도를 유지합니다."
 lore1 = "최대 충격파 보너스"
 lore2 = "착지 후 유지되는 속도"
 
-[adapt.mutated.override.kinetics.hunter]
-echo = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 위로 튕겨 올라갑니다."
-
-[adapt.mutated.override.kinetics.excavation]
-graft = "4블록 이상 낙하 후 착지 시 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-convergence = "최근 4초 안에 부드러운 블록을 판 상태에서 4블록 이상 낙하 후 착지 시: 적대적 몹이 6블록 이내에 있으면 대상이 위로 튕겨 올라갑니다. 없으면 5초 안에 하는 다음 점프의 높이가 3블록이 됩니다. 또한 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.kinetics.taming]
-echo = "펫의 공격 적중 시 대상이 위로 튕겨 올라갑니다."
-
-[adapt.mutated.override.kinetics.golemancy]
-graft = "4블록 이상 낙하 후 착지 시 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-echo = "소유한 골렘의 작업 완료 시 5초 안에 하는 다음 점프의 높이가 3블록이 됩니다."
-convergence = "당신의 골렘이 16블록 이내에서 작업 중인 상태에서 4블록 이상 낙하 후 착지 시: 적대적 몹이 6블록 이내에 있으면 대상이 위로 튕겨 올라갑니다. 없으면 5초 안에 하는 다음 점프의 높이가 3블록이 됩니다. 또한 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.kinetics.agility.convergence]
-name = "추진력 저장소"
-description = "철퇴 급강하에 가져간 달리기 속도를 저장합니다. 혜성의 충격파가 그만큼 최대 50% 더 강해지고, 착지 후에도 그 속도를 유지합니다."
-lore1 = "최대 충격파 보너스"
-lore2 = "착지 후 유지되는 속도"
-
-[adapt.mutated.override.rift.hunter]
-echo = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 당신에게서 4블록 떨어진 곳으로 순간이동됩니다."
-
-[adapt.mutated.override.rift.excavation]
-graft = "엔더 진주, 블링크 또는 후렴과로 순간이동 시 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-convergence = "최근 4초 안에 부드러운 블록을 판 상태에서 엔더 진주, 블링크 또는 후렴과로 순간이동 시: 적대적 몹이 6블록 이내에 있으면 대상이 당신에게서 4블록 떨어진 곳으로 순간이동됩니다. 없으면 6블록 이내의 드롭 아이템이 엔더 상자로 들어갑니다. 또한 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.rift.taming]
-echo = "펫의 공격 적중 시 대상이 당신에게서 4블록 떨어진 곳으로 순간이동됩니다."
-
-[adapt.mutated.override.rift.golemancy]
-graft = "엔더 진주, 블링크 또는 후렴과로 순간이동 시 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-echo = "소유한 골렘의 작업 완료 시 6블록 이내의 드롭 아이템이 엔더 상자로 들어갑니다."
-convergence = "당신의 골렘이 16블록 이내에서 작업 중인 상태에서 엔더 진주, 블링크 또는 후렴과로 순간이동 시: 적대적 몹이 6블록 이내에 있으면 대상이 당신에게서 4블록 떨어진 곳으로 순간이동됩니다. 없으면 6블록 이내의 드롭 아이템이 엔더 상자로 들어갑니다. 또한 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.rift.chronos.convergence]
-name = "순간이동 되돌리기"
-description = "엔더 진주, 후렴과, 순간이동 후 3~5초 안에 시계를 들고 웅크린 채 손을 바꾸면 출발한 곳으로 돌아가며, 체력은 그곳에 있을 때 이상으로 회복됩니다. 들어갈 수 없는 곳으로는 돌아가지 않습니다."
-lore1 = "돌아갈 수 있는 시간"
-
-[adapt.mutated.signature.rift.stealth.convergence]
-name = "공허의 걸음"
-description = "점멸 직후 빈손으로 당신을 볼 수 없는 생물을 우클릭하면 연막탄 없이, 당신의 그림자 걸음 사거리와 재사용 대기시간에 따라 그 뒤로 그림자 걸음을 합니다. 어떤 몹도 당신을 쫓지 않는 동안 위상 걸음의 점멸은 입자도 소리도 남기지 않습니다."
-lore1 = "점멸 후 시간"
-
-[adapt.mutated.signature.rift.herbalism.convergence]
+[adapt.mutated.signature.rift.herbalism.first]
 name = "후렴 과수원"
 description = "다 자란 작물을 수확할 때마다 근처의 후렴과 꽃이 한 단계 자라며, 강제 성장으로 기록됩니다. 후렴과는 무작위 위치 대신 바라보는 곳으로 보냅니다."
 lore1 = "후렴 사거리"
 lore2 = "수확당 꽃"
 
-[adapt.mutated.signature.rift.discovery.convergence]
+[adapt.mutated.signature.rift.discovery.first]
 name = "길잡이 돌"
 description = "아틀라스의 구조물을 길잡이 돌로 만듭니다. 블록이 없는 균열 닻으로, 닻 한도에 포함되며 닻 메뉴에서 다른 닻처럼 엔더 진주와 집중을 들여 이동합니다."
 lore1 = "길잡이 돌"
 
-[adapt.mutated.signature.chronos.swords.convergence]
+[adapt.mutated.signature.chronos.swords.first]
 name = "메아리 일격"
 description = "검 공격을 세 번 적중시킬 때마다 1초 뒤 잔상이 다시 공격합니다. 잔상은 치명타가 되지 않으며 다른 효과도 발동하지 않습니다."
 lore1 = "메아리 피해"
 lore2 = "메아리당 검 적중 횟수"
 
-[adapt.mutated.override.chronos.axes]
-convergence = "최근 4초 안에 나무를 베었거나 도끼로 공격한 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 대상의 방어력이 6초 동안 15% 감소합니다. 없으면 다음에 베는 나무가 껍질 벗긴 원목이나 판자를 떨어뜨리고 저절로 다시 심어집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.chronos.unarmed]
-convergence = "최근 4초 안에 맨손 공격을 적중시킨 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 밀려나고 3초 동안 약해집니다. 없으면 30초 안에 3초 동안 가만히 웅크리고 있으면 흡수 하트를 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.chronos.ranged.convergence]
-name = "되감은 사격"
-description = "끝까지 당긴 활 사격이 1.5초 뒤 발사된 위치에서 같은 궤적으로 다시 발사되며, 화살을 쓰지 않습니다. 다시 쏜 화살은 원거리 효과를 발동하지 않습니다."
-lore1 = "재사격 피해"
-
-[adapt.mutated.override.chronos.blocking]
-convergence = "최근 4초 안에 방패로 공격을 막은 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 비틀거려 2초 동안 방어할 수 없습니다. 없으면 10초 안에 받는 다음 공격의 피해가 절반이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.chronos.stealth]
-convergence = "웅크리고 있으며 어떤 몹의 표적도 아닌 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 8블록 이내의 몹이 3초 동안 당신을 놓칩니다. 없으면 5초 동안 발소리와 블록 소리가 나지 않고 몹이 당신을 무시합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.chronos.hunter]
-echo = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 2초 동안 느려집니다."
-convergence = "체력이 절반 미만인 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 없으면 16블록 이내의 동물과 몹이 5초 동안 당신에게만 발광해 보입니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.chronos.tragoul]
-convergence = "체력이 하트 3개 이하인 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 대상에게서 하트 1개를 흡수합니다. 없으면 허기 1이 하트 반 칸으로 바뀝니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.chronos.agility]
-convergence = "최근 4초 안에 3초 이상의 질주를 마친 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 바라보는 방향으로 3블록 돌진합니다. 없으면 4초 동안 신속 II를 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.chronos.kinetics]
-convergence = "공중에 떠 있는 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 위로 튕겨 올라갑니다. 없으면 5초 안에 하는 다음 점프의 높이가 3블록이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.chronos.rift.convergence]
+[adapt.mutated.signature.chronos.rift.first]
 name = "순간이동 되돌리기"
 description = "엔더 진주, 후렴과, 순간이동 후 3~5초 안에 시계를 들고 웅크린 채 손을 바꾸면 출발한 곳으로 돌아가며, 체력은 그곳에 있을 때 이상으로 회복됩니다. 들어갈 수 없는 곳으로는 돌아가지 않습니다."
 lore1 = "돌아갈 수 있는 시간"
 
-[adapt.mutated.override.chronos.pickaxe]
-convergence = "최근 4초 안에 블록을 채굴한 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 튀는 암석 파편에 맞은 대상이 1초 동안 기절합니다. 없으면 6블록 이내의 광석이 5초 동안 당신에게만 발광해 보입니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.chronos.excavation]
-graft = "시계를 들고 웅크린 채 손 바꾸기 시 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-convergence = "최근 4초 안에 부드러운 블록을 판 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.chronos.herbalism.convergence]
+[adapt.mutated.signature.chronos.herbalism.first]
 name = "계절 넘기기"
 description = "게임 속 하루에 한 번, 시계를 들고 웅크린 채 손을 바꾸면 주변의 모든 작물이 한 단계 자랍니다. 이 성장은 뼛가루로 간주됩니다."
 lore1 = "밭 반경"
 
-[adapt.mutated.signature.chronos.architect.convergence]
+[adapt.mutated.signature.chronos.architect.first]
 name = "긴 되돌리기"
 description = "시계를 들고 웅크린 채 손을 바꾸면 가장 최근의 분필 채우기, 틀 찍기, 지팡이 면, 교체를 되돌립니다. 파괴의 손보다 열 배 더 이전까지 되돌릴 수 있습니다. 아직 남아 있는 블록은 각각 든 비용을 돌려줍니다. 10분 안에 그 근처에서 시간의 군주의 복원을 쓰면 건축물이 다시 비용을 치르고 되돌아옵니다."
 lore1 = "되돌리기 범위"
 
-[adapt.mutated.override.chronos.crafting]
-convergence = "최근 10초 안에 무언가를 제작한 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 5초 안에 하는 다음 공격이 대상 방어력의 20%를 무시합니다. 없으면 손에 든 도구가 20초 동안 효율 +1을 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.chronos.enchanting]
-convergence = "바닐라 경험치 레벨이 20 이상인 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 발광하고, 5초 안에 처치된 자연 몹이 경험치를 절반 더 드롭합니다. 없으면 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.chronos.brewing.convergence]
+[adapt.mutated.signature.chronos.brewing.first]
 name = "멈춘 물약"
 description = "시계를 들고 웅크린 채 손을 바꾸면 이로운 물약 효과를 멈춥니다. 다시 바꾸거나 멈춤 시간이 끝나면 남은 시간 그대로 돌아옵니다."
 lore1 = "최대 멈춤 시간"
 
-[adapt.mutated.override.chronos.discovery]
-convergence = "처음 들어온 청크에 있는 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 대상의 능력치가 드러나고 대상에 대한 다음 공격의 피해가 20% 증가합니다. 없으면 24블록 이내에서 가장 가까운 상자, 스포너 또는 구조물의 위치가 당신에게 표시됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.chronos.taming]
-echo = "펫의 공격 적중 시 대상이 2초 동안 느려집니다."
-
-[adapt.mutated.signature.chronos.taming.convergence]
+[adapt.mutated.signature.chronos.taming.first]
 name = "되감긴 동료"
 description = "죽을 위기의 펫은 대신 4초 되감겨 서 있던 자리와 그때의 체력으로 돌아갑니다. 각 펫은 5~10분에 한 번까지만 되감깁니다."
 lore1 = "되감기"
 lore2 = "펫별 대기 시간"
 
-[adapt.mutated.override.chronos.golemancy]
-graft = "시계를 들고 웅크린 채 손 바꾸기 시 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-echo = "소유한 골렘의 작업 완료 시 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다."
-
-[adapt.mutated.signature.chronos.golemancy.convergence]
+[adapt.mutated.signature.chronos.golemancy.first]
 name = "오버클럭"
 description = "골렘 근처에서 시계를 들고 웅크린 채 손을 바꾸면 크로노 병에 저장된 시간 60초를 대가로 골렘이 세 배 빠르게 일합니다."
 lore1 = "골렘 속도"
 lore2 = "지속 시간"
 lore3 = "병 시간"
 
-[adapt.mutated.override.chronos.seaborne]
-convergence = "몸이 젖은 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.chronos.nether]
-convergence = "네더에 있거나 불타는 상태에서 시계를 들고 웅크린 채 손 바꾸기 시: 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 4초 동안 불탑니다. 없으면 다음에 부수는 블록 3개가 제련됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.pickaxe.unarmed]
-convergence = "최근 4초 안에 맨손 공격을 적중시킨 상태에서 광석 채굴 시: 6블록 이내의 광석이 5초 동안 당신에게만 발광해 보입니다. 또한 30초 안에 3초 동안 가만히 웅크리고 있으면 흡수 하트를 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.pickaxe.ranged]
-convergence = "최근 4초 안에 끝까지 당긴 화살을 쏜 상태에서 광석 채굴 시: 6블록 이내의 광석이 5초 동안 당신에게만 발광해 보입니다. 또한 8블록 이내의 드롭 아이템이 당신에게 날아옵니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.pickaxe.blocking]
-convergence = "최근 4초 안에 방패로 공격을 막은 상태에서 광석 채굴 시: 6블록 이내의 광석이 5초 동안 당신에게만 발광해 보입니다. 또한 10초 안에 받는 다음 공격의 피해가 절반이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.pickaxe.hunter]
-echo = "자연 몹 처치 시 튀는 암석 파편에 맞은 6블록 이내에서 가장 가까운 다른 적대적 몹이 1초 동안 기절합니다."
-
-[adapt.mutated.override.pickaxe.agility]
-convergence = "최근 4초 안에 3초 이상의 질주를 마친 상태에서 광석 채굴 시: 6블록 이내의 광석이 5초 동안 당신에게만 발광해 보입니다. 또한 4초 동안 신속 II를 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.pickaxe.excavation]
-graft = "광석 채굴 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-
-[adapt.mutated.override.pickaxe.taming]
-echo = "펫의 공격 적중 시 튀는 암석 파편에 맞은 대상이 1초 동안 기절합니다."
-
-[adapt.mutated.override.pickaxe.golemancy]
-echo = "소유한 골렘의 작업 완료 시 6블록 이내의 광석이 5초 동안 당신에게만 발광해 보입니다."
-
-[adapt.mutated.signature.pickaxe.excavation.convergence]
-name = "혼합 막장"
-description = "대지 진동이 뚫거나 지형 조형가가 판 뒤, 3x3 면의 나머지가 돌과 무른 흙 구분 없이 핫바의 알맞은 도구로 부서집니다. 레벨마다 한 면 더 깊이 닿습니다."
-lore1 = "면 깊이"
-lore2 = "한 번 휘두를 때 추가 블록"
-
-[adapt.mutated.signature.pickaxe.architect.convergence]
+[adapt.mutated.signature.pickaxe.architect.first]
 name = "터널 건설자"
 description = "대지 진동이 평평한 터널을 뚫는 동안 주변 돌이 보조 손의 블록으로 바뀝니다. 바닥부터, 그다음 벽, 그다음 천장 순이며 8블록마다 인벤토리의 횃불을 놓습니다."
 lore1 = "굴착당 덧대는 블록"
 lore2 = "횃불 사이 블록"
 
-[adapt.mutated.override.excavation.ranged]
-convergence = "최근 4초 안에 끝까지 당긴 화살을 쏜 상태에서 5초 안에 부드러운 블록 8개 파기 시: 마지막으로 판 곳 주변 3x3의 부드러운 블록이 부서지며 드롭됩니다. 또한 8블록 이내의 드롭 아이템이 당신에게 날아옵니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.excavation.blocking]
-convergence = "최근 4초 안에 방패로 공격을 막은 상태에서 5초 안에 부드러운 블록 8개 파기 시: 마지막으로 판 곳 주변 3x3의 부드러운 블록이 부서지며 드롭됩니다. 또한 10초 안에 받는 다음 공격의 피해가 절반이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.excavation.hunter]
-echo = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹 아래의 땅이 진흙으로 변해 3초 동안 그 몹을 느리게 합니다."
-
-[adapt.mutated.override.excavation.agility]
-echo = "질주 점프 시 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-convergence = "최근 4초 안에 3초 이상의 질주를 마친 상태에서 5초 안에 부드러운 블록 8개 파기 시: 마지막으로 판 곳 주변 3x3의 부드러운 블록이 부서지며 드롭됩니다. 또한 4초 동안 신속 II를 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.excavation.kinetics]
-echo = "4블록 이상 낙하 후 착지 시 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-convergence = "최근 4초 안에 점프나 낙하 후 착지한 상태에서 5초 안에 부드러운 블록 8개 파기 시: 마지막으로 판 곳 주변 3x3의 부드러운 블록이 부서지며 드롭됩니다. 또한 5초 안에 하는 다음 점프의 높이가 3블록이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.excavation.rift]
-echo = "엔더 진주, 블링크 또는 후렴과로 순간이동 시 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-
-[adapt.mutated.override.excavation.chronos]
-echo = "시계를 들고 웅크린 채 손 바꾸기 시 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-
-[adapt.mutated.override.excavation.pickaxe]
-echo = "광석 채굴 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-
-[adapt.mutated.override.excavation.herbalism]
-echo = "다 자란 작물 수확 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-
-[adapt.mutated.override.excavation.architect]
-echo = "5초 안에 블록 8개 설치 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-
-[adapt.mutated.override.excavation.crafting]
-echo = "도구, 무기 또는 방어구 제작 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-
-[adapt.mutated.override.excavation.enchanting]
-echo = "아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-
-[adapt.mutated.override.excavation.brewing]
-echo = "물약 마시기 또는 던지기 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-
-[adapt.mutated.override.excavation.discovery]
-echo = "새로운 것 발견 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-
-[adapt.mutated.override.excavation.taming]
-echo = "펫의 공격 적중 시 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다."
-
-[adapt.mutated.override.excavation.golemancy]
-echo = "소유한 골렘의 작업 완료 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-
-[adapt.mutated.override.excavation.seaborne]
-echo = "물속으로 다이빙 또는 젖은 상태에서 피격 시 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-
-[adapt.mutated.override.excavation.nether]
-echo = "화염 피해 시 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-
-[adapt.mutated.signature.excavation.pickaxe.convergence]
+[adapt.mutated.signature.excavation.pickaxe.first]
 name = "혼합 막장"
 description = "대지 진동이 뚫거나 지형 조형가가 판 뒤, 3x3 면의 나머지가 돌과 무른 흙 구분 없이 핫바의 알맞은 도구로 부서집니다. 레벨마다 한 면 더 깊이 닿습니다."
 lore1 = "면 깊이"
 lore2 = "한 번 휘두를 때 추가 블록"
 
-[adapt.mutated.signature.excavation.architect.convergence]
+[adapt.mutated.signature.excavation.architect.first]
 name = "기초 타설"
 description = "정지 말뚝으로 좌클릭하면 분필 안내선의 선이나 원을 파고 보조 손의 블록으로 기초를 채웁니다. 레벨마다 한 블록 더 깊어집니다."
 lore1 = "기초 깊이"
 lore2 = "타설당 블록"
 
-[adapt.mutated.override.herbalism.swords]
-graft = "다 자란 작물 수확 시 3블록 호 안의 풀, 나뭇잎, 다 자란 작물이 베어져 수거됩니다."
-convergence = "최근 4초 안에 검으로 적을 공격한 상태에서 다 자란 작물 수확 시: 4블록 이내의 작물과 묘목이 한 단계 자랍니다. 또한 3블록 호 안의 풀, 나뭇잎, 다 자란 작물이 베어져 수거됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.herbalism.unarmed]
-barter = "{gesture} 시 허기 1 소모: 4블록 이내의 작물과 묘목이 한 단계 자랍니다."
-
-[adapt.mutated.override.herbalism.ranged]
-convergence = "최근 4초 안에 끝까지 당긴 화살을 쏜 상태에서 다 자란 작물 수확 시: 4블록 이내의 작물과 묘목이 한 단계 자랍니다. 또한 8블록 이내의 드롭 아이템이 당신에게 날아옵니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.herbalism.blocking]
-convergence = "최근 4초 안에 방패로 공격을 막은 상태에서 다 자란 작물 수확 시: 4블록 이내의 작물과 묘목이 한 단계 자랍니다. 또한 10초 안에 받는 다음 공격의 피해가 절반이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.herbalism.hunter]
-echo = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 2초 동안 덩굴에 묶입니다."
-barter = "{gesture} 시 허기 2 소모: 4블록 이내의 작물과 묘목이 한 단계 자랍니다."
-
-[adapt.mutated.override.herbalism.excavation]
-graft = "다 자란 작물 수확 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-convergence = "최근 4초 안에 부드러운 블록을 판 상태에서 다 자란 작물 수확 시: 4블록 이내의 작물과 묘목이 한 단계 자랍니다. 또한 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.herbalism.taming]
-echo = "펫의 공격 적중 시 대상이 2초 동안 덩굴에 묶입니다."
-
-[adapt.mutated.override.herbalism.golemancy]
-echo = "소유한 골렘의 작업 완료 시 4블록 이내의 작물과 묘목이 한 단계 자랍니다."
-
-[adapt.mutated.signature.herbalism.chronos.convergence]
-name = "계절 넘기기"
-description = "게임 속 하루에 한 번, 시계를 들고 웅크린 채 손을 바꾸면 주변의 모든 작물이 한 단계 자랍니다. 이 성장은 뼛가루로 간주됩니다."
-lore1 = "밭 반경"
-
-[adapt.mutated.signature.herbalism.axes.convergence]
-name = "숲지기"
-description = "통나무 쓰러뜨리기로 벤 자연 나무는 가지고 있는 묘목으로 다시 심어지고, 주변 묘목이 한 단계 자랍니다."
-lore1 = "나무당 자라는 묘목"
-lore2 = "묘목 탐색 반경"
-
-[adapt.mutated.signature.herbalism.taming.convergence]
+[adapt.mutated.signature.herbalism.taming.first]
 name = "목자의 밭"
 description = "스스로 자란 작물을 수확하면 야생 성장 범위 안의 펫과 내가 먹이를 준 동물에게 내 수확물을 하나씩 먹입니다. 동물은 회복하고 밭을 짓밟지 않은 채 제자리에서 풀을 뜯으며, 이것으로 번식하지는 않습니다."
 lore1 = "수확당 먹이를 주는 동물 수"
 lore2 = "먹이당 회복량"
 lore3 = "풀을 뜯는 시간"
 
-[adapt.mutated.signature.herbalism.seaborne.convergence]
-name = "켈프 정원"
-description = "헤엄치는 동안 주변의 켈프, 바다 피클, 산호 부채가 야생 성장의 작물처럼 자라며, 근처에 있는 내 조수 성소도 밭으로 칩니다. 켈프나 바다 피클에 괭이를 쓰면 주변 해저를 수확하고 뿌리는 남겨 다시 자라게 합니다."
-lore1 = "성장 반경"
-lore2 = "초당 시도 지점"
-lore3 = "수확 반경"
-
-[adapt.mutated.signature.herbalism.rift.convergence]
+[adapt.mutated.signature.herbalism.rift.first]
 name = "균열 수확"
 description = "수확의 달로 거둔 작물은 고른 균열 닻 옆의 보관함으로, 닻이 없으면 엔더 상자로 들어갑니다. 씨앗은 당신에게 남습니다. 웅크린 채 괭이로 자신의 닻을 우클릭하면 고를 수 있습니다."
 lore1 = "한 번에 보내는 묶음"
 
-[adapt.mutated.override.architect.unarmed]
-convergence = "최근 4초 안에 맨손 공격을 적중시킨 상태에서 5초 안에 블록 8개 설치 시: 5초 동안 블록 설치 거리가 3블록 늘어나고 설치한 블록이 분필 선 안내선에 맞춰집니다. 또한 30초 안에 3초 동안 가만히 웅크리고 있으면 흡수 하트를 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.architect.ranged]
-convergence = "최근 4초 안에 끝까지 당긴 화살을 쏜 상태에서 5초 안에 블록 8개 설치 시: 5초 동안 블록 설치 거리가 3블록 늘어나고 설치한 블록이 분필 선 안내선에 맞춰집니다. 또한 8블록 이내의 드롭 아이템이 당신에게 날아옵니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.architect.blocking]
-convergence = "최근 4초 안에 방패로 공격을 막은 상태에서 5초 안에 블록 8개 설치 시: 5초 동안 블록 설치 거리가 3블록 늘어나고 설치한 블록이 분필 선 안내선에 맞춰집니다. 또한 10초 안에 받는 다음 공격의 피해가 절반이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.architect.hunter]
-echo = "자연 몹 처치 시 당신과 6블록 이내에서 가장 가까운 다른 적대적 몹 사이에 높이 2의 임시 벽이 솟아오릅니다."
-
-[adapt.mutated.override.architect.excavation]
-graft = "5초 안에 블록 8개 설치 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-
-[adapt.mutated.override.architect.taming]
-echo = "펫의 공격 적중 시 당신과 대상 사이에 높이 2의 임시 벽이 솟아오릅니다."
-
-[adapt.mutated.override.architect.golemancy]
-graft = "5초 안에 블록 8개 설치 시 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-echo = "소유한 골렘의 작업 완료 시 5초 동안 블록 설치 거리가 3블록 늘어나고 설치한 블록이 분필 선 안내선에 맞춰집니다."
-
-[adapt.mutated.signature.architect.axes.convergence]
-name = "목조 골조"
-description = "통나무 쓰러뜨리기로 벤 원목은 껍질이 벗겨진 채 떨어집니다. 레벨 2부터는 벌목한 원목 설정에 따라 대신 하나당 판자 4개로 켭니다."
-lore1 = "나무당 다듬는 원목"
-lore2 = "원목당 판자"
-
-[adapt.mutated.signature.architect.pickaxe.convergence]
-name = "터널 건설자"
-description = "대지 진동이 평평한 터널을 뚫는 동안 주변 돌이 보조 손의 블록으로 바뀝니다. 바닥부터, 그다음 벽, 그다음 천장 순이며 8블록마다 인벤토리의 횃불을 놓습니다."
-lore1 = "굴착당 덧대는 블록"
-lore2 = "횃불 사이 블록"
-
-[adapt.mutated.signature.architect.excavation.convergence]
-name = "기초 타설"
-description = "정지 말뚝으로 좌클릭하면 분필 안내선의 선이나 원을 파고 보조 손의 블록으로 기초를 채웁니다. 레벨마다 한 블록 더 깊어집니다."
-lore1 = "기초 깊이"
-lore2 = "타설당 블록"
-
-[adapt.mutated.signature.architect.crafting.convergence]
+[adapt.mutated.signature.architect.crafting.first]
 name = "즉석 절단"
 description = "분필 채우기나 견본 건축에 계단, 반 블록, 담장 같은 모양이 모자라면 가지고 있는 기본 블록에서 석재 절단기나 작업대의 산출량대로 더 잘라 냅니다."
 lore1 = "건축당 절단 수"
 lore2 = "들고 다니는 보관함의 기본 블록"
 
-[adapt.mutated.signature.architect.golemancy.convergence]
-name = "건축 골렘"
-description = "견본 도장을 미리 본 뒤 견본을 들고 자신의 골렘을 우클릭하면, 32블록 안에 있는 동안 가장 가까운 보관 노드에서 블록을 꺼내 도장을 짓습니다."
-lore1 = "주문당 블록"
-lore2 = "초당 블록"
-
-[adapt.mutated.signature.architect.chronos.convergence]
-name = "긴 되돌리기"
-description = "시계를 들고 웅크린 채 손을 바꾸면 가장 최근의 분필 채우기, 틀 찍기, 지팡이 면, 교체를 되돌립니다. 파괴의 손보다 열 배 더 이전까지 되돌릴 수 있습니다. 아직 남아 있는 블록은 각각 든 비용을 돌려줍니다. 10분 안에 그 근처에서 시간의 군주의 복원을 쓰면 건축물이 다시 비용을 치르고 되돌아옵니다."
-lore1 = "되돌리기 범위"
-
-[adapt.mutated.override.crafting.swords]
-barter = "{gesture} 시 검 내구도 5 소모: 착용한 방어구 각각의 내구도가 6 수리됩니다."
-
-[adapt.mutated.override.crafting.axes]
-barter = "{gesture} 시 도끼 내구도 5 소모: 착용한 방어구 각각의 내구도가 6 수리됩니다."
-
-[adapt.mutated.override.crafting.ranged]
-convergence = "최근 4초 안에 끝까지 당긴 화살을 쏜 상태에서 도구, 무기 또는 방어구 제작 시: 손에 든 도구가 20초 동안 효율 +1을 얻습니다. 또한 8블록 이내의 드롭 아이템이 당신에게 날아옵니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.crafting.blocking]
-convergence = "최근 4초 안에 방패로 공격을 막은 상태에서 도구, 무기 또는 방어구 제작 시: 손에 든 도구가 20초 동안 효율 +1을 얻습니다. 또한 10초 안에 받는 다음 공격의 피해가 절반이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.crafting.agility]
-convergence = "최근 4초 안에 3초 이상의 질주를 마친 상태에서 도구, 무기 또는 방어구 제작 시: 손에 든 도구가 20초 동안 효율 +1을 얻습니다. 또한 4초 동안 신속 II를 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.crafting.kinetics]
-convergence = "최근 4초 안에 점프나 낙하 후 착지한 상태에서 도구, 무기 또는 방어구 제작 시: 손에 든 도구가 20초 동안 효율 +1을 얻습니다. 또한 5초 안에 하는 다음 점프의 높이가 3블록이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.crafting.pickaxe]
-barter = "{gesture} 시 곡괭이 내구도 5 소모: 착용한 방어구 각각의 내구도가 6 수리됩니다."
-
-[adapt.mutated.override.crafting.excavation]
-graft = "도구, 무기 또는 방어구 제작 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-convergence = "최근 4초 안에 부드러운 블록을 판 상태에서 도구, 무기 또는 방어구 제작 시: 손에 든 도구가 20초 동안 효율 +1을 얻습니다. 또한 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.crafting.taming]
-echo = "펫의 공격 적중 시 5초 안에 하는 다음 공격이 대상 방어력의 20%를 무시합니다."
-
-[adapt.mutated.override.crafting.golemancy]
-graft = "도구, 무기 또는 방어구 제작 시 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-echo = "소유한 골렘의 작업 완료 시 손에 든 도구가 20초 동안 효율 +1을 얻습니다."
-convergence = "당신의 골렘이 16블록 이내에서 작업 중인 상태에서 도구, 무기 또는 방어구 제작 시: 손에 든 도구가 20초 동안 효율 +1을 얻습니다. 또한 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.crafting.architect.convergence]
+[adapt.mutated.signature.crafting.architect.first]
 name = "조립식 상자"
 description = "석공의 견본과 상자를 합치면 사본에 필요한 모든 블록을 담은 상자가 됩니다. 장소를 우클릭하면 건물을 보여 주고, 좌클릭하면 회전하며, 다시 우클릭하면 그곳에 펼칩니다."
 lore1 = "상자당 블록"
 lore2 = "틱당 펼치는 블록"
 
-[adapt.mutated.signature.crafting.enchanting.convergence]
+[adapt.mutated.signature.enchanting.crafting.first]
 name = "룬 재단련"
 description = "주 손에 룬 책을, 보조 손에 걸작 장비를 들고 우클릭하면 걸작 보너스를 책에 새깁니다. 채워진 책과 보너스가 없는 장비로 우클릭하면 그 장비에 옮깁니다. 아이템마다 보너스 하나."
 lore1 = "유지되는 보너스"
 lore2 = "날이 옮겨지는 단계"
 
-[adapt.mutated.override.enchanting.swords]
-convergence = "최근 4초 안에 검으로 적을 공격한 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 3블록 호 안의 풀, 나뭇잎, 작물이 베어져 수거됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.axes]
-convergence = "최근 4초 안에 나무를 베었거나 도끼로 공격한 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 다음에 베는 나무가 껍질 벗긴 원목이나 판자를 떨어뜨리고 저절로 다시 심어집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.unarmed]
-convergence = "맨손으로 전투 중인 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 30초 안에 3초 동안 가만히 웅크리고 있으면 흡수 하트를 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.ranged]
-convergence = "활을 끝까지 당긴 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 8블록 이내의 드롭 아이템이 당신에게 날아옵니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.blocking]
-convergence = "방패를 들어 올린 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 10초 안에 받는 다음 공격의 피해가 절반이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.stealth]
-convergence = "웅크리고 있으며 어떤 몹의 표적도 아닌 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 5초 동안 발소리와 블록 소리가 나지 않고 몹이 당신을 무시합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.hunter]
-echo = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 발광하고, 5초 안에 처치된 자연 몹이 경험치를 절반 더 드롭합니다."
-convergence = "체력이 절반 미만인 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 16블록 이내의 동물과 몹이 5초 동안 당신에게만 발광해 보입니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.tragoul]
-convergence = "체력이 하트 3개 이하인 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 허기 1이 하트 반 칸으로 바뀝니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.agility]
-convergence = "멈추지 않고 3초 동안 질주한 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 4초 동안 신속 II를 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.kinetics]
-convergence = "공중에 떠 있는 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 5초 안에 하는 다음 점프의 높이가 3블록이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.rift]
-convergence = "최근 5초 안에 순간이동한 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 6블록 이내의 드롭 아이템이 엔더 상자로 들어갑니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.chronos]
-convergence = "보조 손에 시계를 든 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.pickaxe]
-convergence = "최근 4초 안에 블록을 채굴한 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 6블록 이내의 광석이 5초 동안 당신에게만 발광해 보입니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.excavation]
-graft = "아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-convergence = "최근 4초 안에 부드러운 블록을 판 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.herbalism]
-convergence = "작물, 풀 또는 꽃 위에 서 있는 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 4블록 이내의 작물과 묘목이 한 단계 자랍니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.architect]
-convergence = "최근 4초 안에 블록을 설치한 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 5초 동안 블록 설치 거리가 3블록 늘어나고 설치한 블록이 분필 선 안내선에 맞춰집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.enchanting.crafting.convergence]
-name = "룬 재단련"
-description = "주 손에 룬 책을, 보조 손에 걸작 장비를 들고 우클릭하면 걸작 보너스를 책에 새깁니다. 채워진 책과 보너스가 없는 장비로 우클릭하면 그 장비에 옮깁니다. 아이템마다 보너스 하나."
-lore1 = "유지되는 보너스"
-lore2 = "날이 옮겨지는 단계"
-
-[adapt.mutated.override.enchanting.brewing]
-convergence = "마신 물약의 효과가 지속 중인 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 절반 지속시간으로 당신에게 적용됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.enchanting.discovery.convergence]
-name = "지식의 수호자"
-description = "구조물 상자를 처음 열어 전리품이 생성될 때, 그 전리품의 마법이 부여된 책 한 권의 마법이 각각 한 단계 오릅니다. 바닐라 최대치를 넘지 않습니다."
-lore1 = "오른 마법 수"
-
-[adapt.mutated.override.enchanting.taming]
-echo = "펫의 공격 적중 시 대상이 발광하고, 5초 안에 처치된 자연 몹이 경험치를 절반 더 드롭합니다."
-convergence = "당신의 펫이 전투 중인 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 8블록 이내의 펫이 하트 1개를 회복하고 5초 동안 당신과 같은 속도로 움직입니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.golemancy]
-graft = "아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-echo = "소유한 골렘의 작업 완료 시 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다."
-convergence = "당신의 골렘이 16블록 이내에서 작업 중인 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.seaborne]
-convergence = "몸이 젖은 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.enchanting.nether]
-convergence = "네더에 있거나 불타는 상태에서 아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시: 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 또한 다음에 부수는 블록 3개가 제련됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.brewing.unarmed]
-convergence = "최근 4초 안에 맨손 공격을 적중시킨 상태에서 물약 마시기 또는 던지기 시: 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 절반 지속시간으로 당신에게 적용됩니다. 또한 30초 안에 3초 동안 가만히 웅크리고 있으면 흡수 하트를 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.brewing.ranged]
-convergence = "최근 4초 안에 끝까지 당긴 화살을 쏜 상태에서 물약 마시기 또는 던지기 시: 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 절반 지속시간으로 당신에게 적용됩니다. 또한 8블록 이내의 드롭 아이템이 당신에게 날아옵니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.brewing.blocking]
-echo = "방패로 공격 방어 시 핫바의 첫 번째 물약이 병의 4분의 1을 소모해 대상에게 튀깁니다."
-convergence = "최근 4초 안에 방패로 공격을 막은 상태에서 물약 마시기 또는 던지기 시: 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 절반 지속시간으로 당신에게 적용됩니다. 또한 10초 안에 받는 다음 공격의 피해가 절반이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.brewing.hunter]
-echo = "자연 몹 처치 시 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 6블록 이내에서 가장 가까운 다른 적대적 몹에게 튀깁니다."
-
-[adapt.mutated.signature.brewing.chronos.convergence]
-name = "멈춘 물약"
-description = "시계를 들고 웅크린 채 손을 바꾸면 이로운 물약 효과를 멈춥니다. 다시 바꾸거나 멈춤 시간이 끝나면 남은 시간 그대로 돌아옵니다."
-lore1 = "최대 멈춤 시간"
-
-[adapt.mutated.override.brewing.excavation]
-graft = "물약 마시기 또는 던지기 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-convergence = "최근 4초 안에 부드러운 블록을 판 상태에서 물약 마시기 또는 던지기 시: 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 절반 지속시간으로 당신에게 적용됩니다. 또한 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.brewing.taming]
-echo = "펫의 공격 적중 시 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 대상에게 튀깁니다."
-
-[adapt.mutated.override.brewing.golemancy]
-graft = "물약 마시기 또는 던지기 시 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-echo = "소유한 골렘의 작업 완료 시 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 절반 지속시간으로 당신에게 적용됩니다."
-convergence = "당신의 골렘이 16블록 이내에서 작업 중인 상태에서 물약 마시기 또는 던지기 시: 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 절반 지속시간으로 당신에게 적용됩니다. 또한 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.brewing.nether.convergence]
+[adapt.mutated.signature.brewing.nether.first]
 name = "영혼불 증류소"
 description = "영혼 불이나 용암 위에 있는 양조기는 힘, 화염 저항, 신속, 재생을 한 단계 높게(최대 III) 양조하며 지속 시간은 3분의 2가 됩니다."
 lore1 = "양조당 강화 물약"
 lore2 = "유지되는 지속 시간"
 
-[adapt.mutated.override.discovery.hunter]
-echo = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹의 능력치가 드러나고, 그 몹에 대한 다음 공격의 피해가 20% 증가합니다."
-
-[adapt.mutated.override.discovery.excavation]
-graft = "새로운 것 발견 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-convergence = "최근 4초 안에 부드러운 블록을 판 상태에서 새로운 것 발견 시: 24블록 이내에서 가장 가까운 상자, 스포너 또는 구조물의 위치가 당신에게 표시됩니다. 또한 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.discovery.taming]
-echo = "펫의 공격 적중 시 대상의 능력치가 드러나고 대상에 대한 다음 공격의 피해가 20% 증가합니다."
-
-[adapt.mutated.override.discovery.golemancy]
-graft = "새로운 것 발견 시 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-echo = "소유한 골렘의 작업 완료 시 24블록 이내에서 가장 가까운 상자, 스포너 또는 구조물의 위치가 당신에게 표시됩니다."
-convergence = "당신의 골렘이 16블록 이내에서 작업 중인 상태에서 새로운 것 발견 시: 24블록 이내에서 가장 가까운 상자, 스포너 또는 구조물의 위치가 당신에게 표시됩니다. 또한 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.discovery.enchanting.convergence]
+[adapt.mutated.signature.discovery.enchanting.first]
 name = "지식의 수호자"
 description = "구조물 상자를 처음 열어 전리품이 생성될 때, 그 전리품의 마법이 부여된 책 한 권의 마법이 각각 한 단계 오릅니다. 바닐라 최대치를 넘지 않습니다."
 lore1 = "오른 마법 수"
 
-[adapt.mutated.signature.discovery.rift.convergence]
-name = "길잡이 돌"
-description = "아틀라스의 구조물을 길잡이 돌로 만듭니다. 블록이 없는 균열 닻으로, 닻 한도에 포함되며 닻 메뉴에서 다른 닻처럼 엔더 진주와 집중을 들여 이동합니다."
-lore1 = "길잡이 돌"
-
-[adapt.mutated.override.taming.swords]
-graft = "펫의 공격 적중 시 대상이 4초 동안 출혈합니다."
-convergence = "최근 4초 안에 검으로 적을 공격한 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 대상이 4초 동안 출혈합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.axes]
-graft = "펫의 공격 적중 시 대상의 방어력이 6초 동안 15% 감소합니다."
-convergence = "최근 4초 안에 나무를 베었거나 도끼로 공격한 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 대상의 방어력이 6초 동안 15% 감소합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.unarmed]
-graft = "펫의 공격 적중 시 대상이 밀려나고 3초 동안 약해집니다."
-convergence = "맨손으로 전투 중인 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 대상이 밀려나고 3초 동안 약해집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.ranged]
-graft = "펫의 공격 적중 시 대상에게 분광 화살이 발사됩니다."
-convergence = "활을 끝까지 당긴 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 대상에게 분광 화살이 발사됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.blocking]
-graft = "펫의 공격 적중 시 대상이 비틀거려 2초 동안 방어할 수 없습니다."
-
-[adapt.mutated.override.taming.stealth]
-graft = "펫의 공격 적중 시 8블록 이내의 몹이 3초 동안 당신을 놓칩니다."
-convergence = "웅크리고 있으며 어떤 몹의 표적도 아닌 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 8블록 이내의 몹이 3초 동안 당신을 놓칩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.hunter]
-graft = "펫의 공격 적중 시 대상이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다."
-echo = "자연 몹 처치 시 가장 가까운 펫이 6블록 이내에서 가장 가까운 다른 적대적 몹에게 달려듭니다."
-
-[adapt.mutated.override.taming.tragoul]
-graft = "펫의 공격 적중 시 대상에게서 하트 1개를 흡수합니다."
-convergence = "체력이 하트 3개 이하인 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 대상에게서 하트 1개를 흡수합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.agility]
-graft = "펫의 공격 적중 시 바라보는 방향으로 3블록 돌진합니다."
-convergence = "멈추지 않고 3초 동안 질주한 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 바라보는 방향으로 3블록 돌진합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.kinetics]
-graft = "펫의 공격 적중 시 대상이 위로 튕겨 올라갑니다."
-convergence = "공중에 떠 있는 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 대상이 위로 튕겨 올라갑니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.rift]
-graft = "펫의 공격 적중 시 대상이 당신에게서 4블록 떨어진 곳으로 순간이동됩니다."
-convergence = "최근 5초 안에 순간이동한 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 대상이 당신에게서 4블록 떨어진 곳으로 순간이동됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.chronos]
-graft = "펫의 공격 적중 시 대상이 2초 동안 느려집니다."
-
-[adapt.mutated.signature.taming.chronos.convergence]
-name = "되감긴 동료"
-description = "죽을 위기의 펫은 대신 4초 되감겨 서 있던 자리와 그때의 체력으로 돌아갑니다. 각 펫은 5~10분에 한 번까지만 되감깁니다."
-lore1 = "되감기"
-lore2 = "펫별 대기 시간"
-
-[adapt.mutated.override.taming.pickaxe]
-graft = "펫의 공격 적중 시 튀는 암석 파편에 맞은 대상이 1초 동안 기절합니다."
-convergence = "최근 4초 안에 블록을 채굴한 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 튀는 암석 파편에 맞은 대상이 1초 동안 기절합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.excavation]
-graft = "펫의 공격 적중 시 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다."
-convergence = "최근 4초 안에 부드러운 블록을 판 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.herbalism]
-graft = "펫의 공격 적중 시 대상이 2초 동안 덩굴에 묶입니다."
-
-[adapt.mutated.override.taming.architect]
-graft = "펫의 공격 적중 시 당신과 대상 사이에 높이 2의 임시 벽이 솟아오릅니다."
-convergence = "최근 4초 안에 블록을 설치한 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 당신과 대상 사이에 높이 2의 임시 벽이 솟아오릅니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.crafting]
-graft = "펫의 공격 적중 시 5초 안에 하는 다음 공격이 대상 방어력의 20%를 무시합니다."
-convergence = "최근 10초 안에 무언가를 제작한 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 5초 안에 하는 다음 공격이 대상 방어력의 20%를 무시합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.enchanting]
-graft = "펫의 공격 적중 시 대상이 발광하고, 5초 안에 처치된 자연 몹이 경험치를 절반 더 드롭합니다."
-convergence = "바닐라 경험치 레벨이 20 이상인 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 대상이 발광하고, 5초 안에 처치된 자연 몹이 경험치를 절반 더 드롭합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.brewing]
-graft = "펫의 공격 적중 시 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 대상에게 튀깁니다."
-convergence = "마신 물약의 효과가 지속 중인 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 대상에게 튀깁니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.discovery]
-graft = "펫의 공격 적중 시 대상의 능력치가 드러나고 대상에 대한 다음 공격의 피해가 20% 증가합니다."
-convergence = "처음 들어온 청크에 있는 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 대상의 능력치가 드러나고 대상에 대한 다음 공격의 피해가 20% 증가합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.golemancy]
-graft = "펫의 공격 적중 시 가장 가까운 골렘이 대상을 공격합니다."
-echo = "소유한 골렘의 작업 완료 시 8블록 이내의 펫이 하트 1개를 회복하고 5초 동안 당신과 같은 속도로 움직입니다."
-
-[adapt.mutated.override.taming.seaborne]
-graft = "펫의 공격 적중 시 물줄기가 대상을 밀쳐내고 불을 끕니다."
-convergence = "몸이 젖은 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 물줄기가 대상을 밀쳐내고 불을 끕니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.taming.nether]
-graft = "펫의 공격 적중 시 대상이 4초 동안 불탑니다."
-convergence = "네더에 있거나 불타는 상태에서 펫의 공격 적중 시: 가장 가까운 펫이 대상에게 달려듭니다. 또한 대상이 4초 동안 불탑니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.taming.blocking.convergence]
-name = "방패병의 무리"
-description = "들어 올린 방패나 세워 둔 방패 벽 뒤에 있는 내 펫은 투사체 피해를 받지 않고 천천히 회복합니다."
-lore1 = "엄폐 깊이"
-lore2 = "초당 펫 회복량"
-
-[adapt.mutated.signature.taming.golemancy.convergence]
+[adapt.mutated.signature.taming.golemancy.first]
 name = "강철 무리"
 description = "골렘이 펫으로 취급됩니다. 알파의 강화가 오라 안의 골렘에게 닿고, 피의 유대로 내가 받는 피해를 나누며, 야수 조련사의 호루라기로 골렘을 대상에게 보내거나 다시 부를 수 있습니다."
 lore1 = "골렘 피해와 체력"
 lore2 = "골렘과 나누는 피해"
 lore3 = "호루라기 범위"
 
-[adapt.mutated.signature.taming.herbalism.convergence]
-name = "목자의 밭"
-description = "스스로 자란 작물을 수확하면 야생 성장 범위 안의 펫과 내가 먹이를 준 동물에게 내 수확물을 하나씩 먹입니다. 동물은 회복하고 밭을 짓밟지 않은 채 제자리에서 풀을 뜯으며, 이것으로 번식하지는 않습니다."
-lore1 = "수확당 먹이를 주는 동물 수"
-lore2 = "먹이당 회복량"
-lore3 = "풀을 뜯는 시간"
-
-[adapt.mutated.signature.taming.hunter.convergence]
-name = "무리 사냥"
-description = "펫이 스스로 핏자국이나 추적자의 나침반의 종을 쫓습니다. 나에게서 32블록 이상 벗어나지 않으며, 그 사냥감을 무는 공격은 최상위 포식자 중첩을 쌓고 그 효과를 받습니다."
-lore1 = "사냥 범위"
-lore2 = "사냥당 펫 수"
-lore3 = "중첩당 펫 피해"
-
-[adapt.mutated.override.golemancy.swords]
-graft = "소유한 골렘의 작업 완료 시 3블록 호 안의 풀, 나뭇잎, 작물이 베어져 수거됩니다."
-convergence = "최근 4초 안에 검으로 적을 공격한 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 3블록 호 안의 풀, 나뭇잎, 작물이 베어져 수거됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.axes]
-graft = "소유한 골렘의 작업 완료 시 다음에 베는 나무가 껍질 벗긴 원목이나 판자를 떨어뜨리고 저절로 다시 심어집니다."
-convergence = "최근 4초 안에 나무를 베었거나 도끼로 공격한 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 다음에 베는 나무가 껍질 벗긴 원목이나 판자를 떨어뜨리고 저절로 다시 심어집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.unarmed]
-graft = "소유한 골렘의 작업 완료 시 30초 안에 3초 동안 가만히 웅크리고 있으면 흡수 하트를 얻습니다."
-convergence = "맨손으로 전투 중인 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 30초 안에 3초 동안 가만히 웅크리고 있으면 흡수 하트를 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.ranged]
-graft = "소유한 골렘의 작업 완료 시 8블록 이내의 드롭 아이템이 당신에게 날아옵니다."
-convergence = "활을 끝까지 당긴 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 8블록 이내의 드롭 아이템이 당신에게 날아옵니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.blocking]
-graft = "소유한 골렘의 작업 완료 시 10초 안에 받는 다음 공격의 피해가 절반이 됩니다."
-convergence = "방패를 들어 올린 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 10초 안에 받는 다음 공격의 피해가 절반이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.stealth]
-graft = "소유한 골렘의 작업 완료 시 5초 동안 발소리와 블록 소리가 나지 않고 몹이 당신을 무시합니다."
-convergence = "웅크리고 있으며 어떤 몹의 표적도 아닌 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 5초 동안 발소리와 블록 소리가 나지 않고 몹이 당신을 무시합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.hunter]
-graft = "소유한 골렘의 작업 완료 시 16블록 이내의 동물과 몹이 5초 동안 당신에게만 발광해 보입니다."
-echo = "자연 몹 처치 시 가장 가까운 골렘이 6블록 이내에서 가장 가까운 다른 적대적 몹을 공격합니다."
-convergence = "체력이 절반 미만인 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 16블록 이내의 동물과 몹이 5초 동안 당신에게만 발광해 보입니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.tragoul]
-graft = "소유한 골렘의 작업 완료 시 허기 1이 하트 반 칸으로 바뀝니다."
-
-[adapt.mutated.override.golemancy.agility]
-graft = "소유한 골렘의 작업 완료 시 4초 동안 신속 II를 얻습니다."
-echo = "질주 점프 시 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-convergence = "멈추지 않고 3초 동안 질주한 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 4초 동안 신속 II를 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.kinetics]
-graft = "소유한 골렘의 작업 완료 시 5초 안에 하는 다음 점프의 높이가 3블록이 됩니다."
-echo = "4블록 이상 낙하 후 착지 시 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-convergence = "공중에 떠 있는 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 5초 안에 하는 다음 점프의 높이가 3블록이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.rift]
-graft = "소유한 골렘의 작업 완료 시 6블록 이내의 드롭 아이템이 엔더 상자로 들어갑니다."
-echo = "엔더 진주, 블링크 또는 후렴과로 순간이동 시 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-convergence = "최근 5초 안에 순간이동한 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 6블록 이내의 드롭 아이템이 엔더 상자로 들어갑니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.chronos]
-graft = "소유한 골렘의 작업 완료 시 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다."
-echo = "시계를 들고 웅크린 채 손 바꾸기 시 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-
-[adapt.mutated.signature.golemancy.chronos.convergence]
-name = "오버클럭"
-description = "골렘 근처에서 시계를 들고 웅크린 채 손을 바꾸면 크로노 병에 저장된 시간 60초를 대가로 골렘이 세 배 빠르게 일합니다."
-lore1 = "골렘 속도"
-lore2 = "지속 시간"
-lore3 = "병 시간"
-
-[adapt.mutated.override.golemancy.pickaxe]
-graft = "소유한 골렘의 작업 완료 시 6블록 이내의 광석이 5초 동안 당신에게만 발광해 보입니다."
-convergence = "최근 4초 안에 블록을 채굴한 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 6블록 이내의 광석이 5초 동안 당신에게만 발광해 보입니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.excavation]
-graft = "소유한 골렘의 작업 완료 시 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-convergence = "최근 4초 안에 부드러운 블록을 판 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.herbalism]
-graft = "소유한 골렘의 작업 완료 시 4블록 이내의 작물과 묘목이 한 단계 자랍니다."
-convergence = "작물, 풀 또는 꽃 위에 서 있는 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 4블록 이내의 작물과 묘목이 한 단계 자랍니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.architect]
-graft = "소유한 골렘의 작업 완료 시 5초 동안 블록 설치 거리가 3블록 늘어나고 설치한 블록이 분필 선 안내선에 맞춰집니다."
-echo = "5초 안에 블록 8개 설치 시 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-
-[adapt.mutated.override.golemancy.crafting]
-graft = "소유한 골렘의 작업 완료 시 손에 든 도구가 20초 동안 효율 +1을 얻습니다."
-echo = "도구, 무기 또는 방어구 제작 시 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-convergence = "최근 10초 안에 무언가를 제작한 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 손에 든 도구가 20초 동안 효율 +1을 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.enchanting]
-graft = "소유한 골렘의 작업 완료 시 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다."
-echo = "아이템 마법부여 또는 바닐라 경험치 10을 한 번에 획득 시 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-convergence = "바닐라 경험치 레벨이 20 이상인 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.brewing]
-graft = "소유한 골렘의 작업 완료 시 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 절반 지속시간으로 당신에게 적용됩니다."
-echo = "물약 마시기 또는 던지기 시 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-convergence = "마신 물약의 효과가 지속 중인 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 절반 지속시간으로 당신에게 적용됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.discovery]
-graft = "소유한 골렘의 작업 완료 시 24블록 이내에서 가장 가까운 상자, 스포너 또는 구조물의 위치가 당신에게 표시됩니다."
-echo = "새로운 것 발견 시 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-convergence = "처음 들어온 청크에 있는 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 24블록 이내에서 가장 가까운 상자, 스포너 또는 구조물의 위치가 당신에게 표시됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.taming]
-graft = "소유한 골렘의 작업 완료 시 8블록 이내의 펫이 하트 1개를 회복하고 5초 동안 당신과 같은 속도로 움직입니다."
-echo = "펫의 공격 적중 시 가장 가까운 골렘이 대상을 공격합니다."
-
-[adapt.mutated.override.golemancy.seaborne]
-graft = "소유한 골렘의 작업 완료 시 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다."
-echo = "물속으로 다이빙 또는 젖은 상태에서 피격 시 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-convergence = "몸이 젖은 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.golemancy.nether]
-graft = "소유한 골렘의 작업 완료 시 다음에 부수는 블록 3개가 제련됩니다."
-echo = "화염 피해 시 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-convergence = "네더에 있거나 불타는 상태에서 소유한 골렘의 작업 완료 시: 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 또한 다음에 부수는 블록 3개가 제련됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.golemancy.architect.convergence]
+[adapt.mutated.signature.golemancy.architect.first]
 name = "건축 골렘"
 description = "견본 도장을 미리 본 뒤 견본을 들고 자신의 골렘을 우클릭하면, 32블록 안에 있는 동안 가장 가까운 보관 노드에서 블록을 꺼내 도장을 짓습니다."
 lore1 = "주문당 블록"
 lore2 = "초당 블록"
 
-[adapt.mutated.signature.golemancy.taming.convergence]
+[adapt.mutated.signature.golemancy.taming.first]
 name = "사육장 코어"
 description = "목장주 골렘이 관리인이 됩니다. 순찰마다 거처 주변의 펫과 내가 먹이를 주거나 번식시킨 동물을 회복시키고 길 잃은 동물을 데려옵니다."
 lore1 = "관리인 범위"
@@ -35320,123 +34157,26 @@ lore2 = "순찰당 회복량"
 lore3 = "순찰당 동물 수"
 lore4 = "순찰 간격"
 
-[adapt.mutated.signature.golemancy.tragoul.convergence]
+[adapt.mutated.signature.golemancy.tragoul.first]
 name = "뼈의 군단"
 description = "해골 하인에게 골렘 코어를 건네면 뼈 골렘으로 일합니다. 수명은 쉬는 동안에만 줄어들며, 다하면 부서지고 코어를 떨어뜨립니다. 군단병도 하인 한도에 포함됩니다."
 lore1 = "군단병"
 lore2 = "대기 수명"
 
-[adapt.mutated.override.seaborne.swords]
-convergence = "최근 4초 안에 검으로 적을 공격한 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 4초 동안 출혈합니다. 없으면 3블록 호 안의 풀, 나뭇잎, 작물이 베어져 수거됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.axes]
-convergence = "최근 4초 안에 나무를 베었거나 도끼로 공격한 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상의 방어력이 6초 동안 15% 감소합니다. 없으면 다음에 베는 나무가 껍질 벗긴 원목이나 판자를 떨어뜨리고 저절로 다시 심어집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.unarmed]
-convergence = "맨손으로 전투 중인 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 밀려나고 3초 동안 약해집니다. 없으면 30초 안에 3초 동안 가만히 웅크리고 있으면 흡수 하트를 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.ranged]
-convergence = "활을 끝까지 당긴 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상에게 분광 화살이 발사됩니다. 없으면 8블록 이내의 드롭 아이템이 당신에게 날아옵니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.blocking]
-convergence = "방패를 들어 올린 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 비틀거려 2초 동안 방어할 수 없습니다. 없으면 10초 안에 받는 다음 공격의 피해가 절반이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.stealth]
-convergence = "웅크리고 있으며 어떤 몹의 표적도 아닌 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 8블록 이내의 몹이 3초 동안 당신을 놓칩니다. 없으면 5초 동안 발소리와 블록 소리가 나지 않고 몹이 당신을 무시합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.hunter]
-echo = "자연 몹 처치 시 물줄기가 6블록 이내에서 가장 가까운 다른 적대적 몹을 밀쳐내고 불을 끕니다."
-convergence = "체력이 절반 미만인 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 표식되어 6초 동안 당신에게서 15% 더 많은 피해를 받습니다. 없으면 16블록 이내의 동물과 몹이 5초 동안 당신에게만 발광해 보입니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.tragoul]
-convergence = "체력이 하트 3개 이하인 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상에게서 하트 1개를 흡수합니다. 없으면 허기 1이 하트 반 칸으로 바뀝니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.agility]
-convergence = "멈추지 않고 3초 동안 질주한 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 바라보는 방향으로 3블록 돌진합니다. 없으면 4초 동안 신속 II를 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.kinetics]
-convergence = "공중에 떠 있는 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 위로 튕겨 올라갑니다. 없으면 5초 안에 하는 다음 점프의 높이가 3블록이 됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.rift]
-convergence = "최근 5초 안에 순간이동한 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 당신에게서 4블록 떨어진 곳으로 순간이동됩니다. 없으면 6블록 이내의 드롭 아이템이 엔더 상자로 들어갑니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.chronos]
-convergence = "보조 손에 시계를 든 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 2초 동안 느려집니다. 없으면 4블록 이내의 작물, 화로, 양조기의 진행이 10초 앞당겨집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.pickaxe]
-convergence = "최근 4초 안에 블록을 채굴한 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 튀는 암석 파편에 맞은 대상이 1초 동안 기절합니다. 없으면 6블록 이내의 광석이 5초 동안 당신에게만 발광해 보입니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.excavation]
-graft = "물속으로 다이빙 또는 젖은 상태에서 피격 시 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-convergence = "최근 4초 안에 부드러운 블록을 판 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.seaborne.herbalism.convergence]
+[adapt.mutated.signature.seaborne.herbalism.first]
 name = "켈프 정원"
 description = "헤엄치는 동안 주변의 켈프, 바다 피클, 산호 부채가 야생 성장의 작물처럼 자라며, 근처에 있는 내 조수 성소도 밭으로 칩니다. 켈프나 바다 피클에 괭이를 쓰면 주변 해저를 수확하고 뿌리는 남겨 다시 자라게 합니다."
 lore1 = "성장 반경"
 lore2 = "초당 시도 지점"
 lore3 = "수확 반경"
 
-[adapt.mutated.override.seaborne.architect]
-convergence = "최근 4초 안에 블록을 설치한 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 당신과 대상 사이에 높이 2의 임시 벽이 솟아오릅니다. 없으면 5초 동안 블록 설치 거리가 3블록 늘어나고 설치한 블록이 분필 선 안내선에 맞춰집니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.crafting]
-convergence = "최근 10초 안에 무언가를 제작한 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 5초 안에 하는 다음 공격이 대상 방어력의 20%를 무시합니다. 없으면 손에 든 도구가 20초 동안 효율 +1을 얻습니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.enchanting]
-convergence = "바닐라 경험치 레벨이 20 이상인 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상이 발광하고, 5초 안에 처치된 자연 몹이 경험치를 절반 더 드롭합니다. 없으면 다음 블록 파괴 시 행운이 한 레벨 높게 적용됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.brewing]
-convergence = "마신 물약의 효과가 지속 중인 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 대상에게 튀깁니다. 없으면 연금술사의 탄띠 또는 보조 손의 물약이 병의 4분의 1을 소모해 절반 지속시간으로 당신에게 적용됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.discovery]
-convergence = "처음 들어온 청크에 있는 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 대상의 능력치가 드러나고 대상에 대한 다음 공격의 피해가 20% 증가합니다. 없으면 24블록 이내에서 가장 가까운 상자, 스포너 또는 구조물의 위치가 당신에게 표시됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.taming]
-echo = "펫의 공격 적중 시 물줄기가 대상을 밀쳐내고 불을 끕니다."
-convergence = "당신의 펫이 전투 중인 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 가장 가까운 펫이 대상에게 달려듭니다. 없으면 8블록 이내의 펫이 하트 1개를 회복하고 5초 동안 당신과 같은 속도로 움직입니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.seaborne.golemancy]
-graft = "물속으로 다이빙 또는 젖은 상태에서 피격 시 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-echo = "소유한 골렘의 작업 완료 시 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다."
-convergence = "당신의 골렘이 16블록 이내에서 작업 중인 상태에서 물속으로 다이빙 또는 젖은 상태에서 피격 시: 적대적 몹이 6블록 이내에 있으면 물줄기가 대상을 밀쳐내고 불을 끕니다. 없으면 4블록 이내의 불이 꺼지고 4블록 이내의 경작지가 젖습니다. 또한 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.seaborne.nether.convergence]
-name = "증기 보행자"
-description = "젖은 상태로 용암을 밟으면 발밑이 잠시 식었다가 다시 녹습니다. 네더에서도 물 양동이를 쓸 수 있으며, 그 물은 흐르지 않고 30초 뒤 증발합니다."
-lore1 = "증기 보행"
-lore2 = "길 너비"
-lore3 = "동시 물웅덩이"
-
-[adapt.mutated.override.nether.hunter]
-echo = "자연 몹 처치 시 6블록 이내에서 가장 가까운 다른 적대적 몹이 4초 동안 불탑니다."
-
-[adapt.mutated.override.nether.excavation]
-graft = "화염 피해 시 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다."
-convergence = "최근 4초 안에 부드러운 블록을 판 상태에서 화염 피해 시: 적대적 몹이 6블록 이내에 있으면 대상이 4초 동안 불탑니다. 없으면 다음에 부수는 블록 3개가 제련됩니다. 또한 적대적 몹이 6블록 이내에 있으면 대상 아래의 땅이 진흙으로 변해 3초 동안 대상을 느리게 합니다. 없으면 10초 안에 다음으로 파는 부드러운 블록이 주변 3x3을 함께 부수고, 모두 드롭됩니다. 재사용 대기시간 45초."
-
-[adapt.mutated.override.nether.taming]
-echo = "펫의 공격 적중 시 대상이 4초 동안 불탑니다."
-
-[adapt.mutated.override.nether.golemancy]
-graft = "화염 피해 시 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다."
-echo = "소유한 골렘의 작업 완료 시 다음에 부수는 블록 3개가 제련됩니다."
-convergence = "당신의 골렘이 16블록 이내에서 작업 중인 상태에서 화염 피해 시: 적대적 몹이 6블록 이내에 있으면 대상이 4초 동안 불탑니다. 없으면 다음에 부수는 블록 3개가 제련됩니다. 또한 적대적 몹이 6블록 이내에 있으면 가장 가까운 골렘이 대상을 공격합니다. 없으면 가장 가까운 골렘이 자신의 마지막 작업을 다음 일치하는 블록에 반복합니다. 재사용 대기시간 45초."
-
-[adapt.mutated.signature.nether.brewing.graft]
+[adapt.mutated.signature.nether.brewing.first]
 name = "유황 플라스크"
 description = "던진 투척용 물약이 4초 동안 무해한 영혼 불 고리를 남겨, 그 안에 들어온 모든 대상에게 효과를 한 번 더 줍니다. 고리는 한 번에 하나뿐입니다."
 lore1 = "고리 반경"
 lore2 = "두 번째 효과 지속 시간"
 
-[adapt.mutated.signature.nether.tragoul.convergence]
-name = "위더의 피"
-description = "처치할 때마다 시체 주변의 적대적 몹에게 위더 I이 퍼지고, 위더 스켈레톤을 처치하면 피 저장고가 채워집니다."
-lore1 = "확산 반경"
-lore2 = "최대 위더 대상"
-lore3 = "위더 스켈레톤당 피"
-
-[adapt.mutated.signature.nether.seaborne.convergence]
+[adapt.mutated.signature.nether.seaborne.first]
 name = "증기 보행자"
 description = "젖은 상태로 용암을 밟으면 발밑이 잠시 식었다가 다시 녹습니다. 네더에서도 물 양동이를 쓸 수 있으며, 그 물은 흐르지 않고 30초 뒤 증발합니다."
 lore1 = "증기 보행"
@@ -36022,9 +34762,6 @@ lore2 = "작업대 페이지당 허기"
 lore3 = "장부 페이지"
 lore4 = "장부 연쇄 깊이"
 
-[adapt.tool.crafting.runed_book]
-name = "룬 책"
-
 [adapt.tool.crafting.artisans_ledger]
 name = "장인의 장부"
 empty = "빈 페이지"
@@ -36284,6 +35021,13 @@ lore4 = "물물교환 추가 획득 확률"
 granted_level = "{adaptation}: 레벨 {level}로 작동"
 overcharge = "과충전"
 
+[adapt.guide]
+title = "가이드"
+unlock = "{adaptation}(으)로 해금"
+
+[adapt.guide.unlocks]
+section = "진행"
+title = "무엇이 무엇을 해금하는가"
 [adapt.xp_guide]
 title = "경험치 획득"
 mutation_title = "변이"

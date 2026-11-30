@@ -25,4 +25,12 @@ public sealed interface Route {
       Objects.requireNonNull(skillId, "skillId");
     }
   }
+
+  /** The guide of {@code skillId}: its index when {@code pageId} is empty, else that page; only under {@link ClientProtocol#GUIDES}. */
+  record Guide(String skillId, String pageId) implements Route {
+    public Guide {
+      Objects.requireNonNull(skillId, "skillId");
+      Objects.requireNonNull(pageId, "pageId");
+    }
+  }
 }

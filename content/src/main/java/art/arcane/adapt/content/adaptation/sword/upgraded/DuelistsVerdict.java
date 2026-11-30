@@ -293,20 +293,20 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
         && target.health() / Math.max(1.0E-6D, SwordDuels.maxHealth(target)) < getConfig().verdictThreshold;
   }
 
-  private boolean finishing(LivingRef target) {
+  public boolean finishing(LivingRef target) {
     double maxHealth = SwordDuels.maxHealth(target);
     return maxHealth > 0 && target.health() / maxHealth <= getConfig().finishingThreshold;
   }
 
-  double getBonusDamage(int level) {
+  public double getBonusDamage(int level) {
     return getConfig().bonusDamageBase + (level * getConfig().bonusDamagePerLevel);
   }
 
-  double getDamageReduction(int level) {
+  public double getDamageReduction(int level) {
     return Math.min(getConfig().maxReduction, getConfig().reductionBase + (level * getConfig().reductionPerLevel));
   }
 
-  double getFinishingBonus(int level) {
+  public double getFinishingBonus(int level) {
     return getConfig().finishingBonusBase + (level * getConfig().finishingBonusPerLevel);
   }
 

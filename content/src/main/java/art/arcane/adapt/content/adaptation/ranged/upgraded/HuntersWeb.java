@@ -42,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class HuntersWeb extends SkillUpgrade<HuntersWeb.Config> {
   public static final Id ID = Id.adapt("ranged/upgrade/hunters_web");
 
-  private static final ProjectileMemo<Integer> WEB_LEVEL = ProjectileMemo.create();
+  public static final ProjectileMemo<Integer> WEB_LEVEL = ProjectileMemo.create();
   private static final Rgb WEB_WHITE = new Rgb(235, 235, 235);
   private final RangedWebs webs = new RangedWebs(this);
   private final Map<UUID, Long> cagedUntil = new ConcurrentHashMap<>();

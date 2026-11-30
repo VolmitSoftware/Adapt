@@ -867,7 +867,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
     return player.isSneaking() || preference(player, RiftVoidMagnet.CONTROL) == RiftVoidMagnet.Control.ARMED;
   }
 
-  double getPullRadius(int level) {
+  public double getPullRadius(int level) {
     return RiftVoidMagnet.boundedRadius(getConfig().pullRadiusBase + (level * getConfig().pullRadiusPerLevel));
   }
 

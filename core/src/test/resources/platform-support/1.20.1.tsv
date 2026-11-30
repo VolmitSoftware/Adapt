@@ -12,6 +12,7 @@ adapt:agility	adapt:agility/super_jump	emulated	attribute minecraft:jump_strengt
 adapt:agility	adapt:agility/vault	emulated	attribute minecraft:jump_strength
 adapt:agility	adapt:agility/wall_jump	emulated	attribute minecraft:gravity
 adapt:agility	adapt:agility/wind_up	works	
+adapt:agility	adapt:mutated/agility/adapt/swords/signature/first	disabled	attribute minecraft:entity_interaction_range
 adapt:architect	adapt:architect/brickbat	works	
 adapt:architect	adapt:architect/chalk_line	partial	engine feature item stack limits (chalk wands stack like sticks)
 adapt:architect	adapt:architect/demolition	works	
@@ -89,6 +90,7 @@ adapt:crafting	adapt:crafting/stations	works
 adapt:crafting	adapt:crafting/thrifty_hands	works	
 adapt:crafting	adapt:crafting/tinkerer	works	
 adapt:crafting	adapt:crafting/xp	works	
+adapt:crafting	adapt:mutated/crafting/adapt/architect/signature/third	disabled	attribute minecraft:block_interaction_range
 adapt:discovery	adapt:discovery/archaeologist	works	
 adapt:discovery	adapt:discovery/better_mending	works	
 adapt:discovery	adapt:discovery/cartographer_pulse	works	

@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -30,7 +32,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Chronos with Taming, replacing Convergence: a pet's killing blow is undone by rewinding it a few seconds, to where it
+ * Chronos leading Taming, first ability: a pet's killing blow is undone by rewinding it a few seconds, to where it
  * stood and the health it had, once per pet per cooldown. Its past is read from the hits it took, so idle pets cost
  * nothing.
  */
@@ -160,7 +162,7 @@ public final class RewoundCompanion extends Signature<RewoundCompanion.Config> {
   }
 
   long petCooldownMillis(int level) {
-    return (long) (SignatureKit.scaled(level, getMaxLevel(), getConfig().petCooldownMinutesAtFirstLevel,
+    return (long) (PairAbility.scaled(level, getMaxLevel(), getConfig().petCooldownMinutesAtFirstLevel,
         getConfig().petCooldownMinutesAtTopLevel) * 60_000D);
   }
 

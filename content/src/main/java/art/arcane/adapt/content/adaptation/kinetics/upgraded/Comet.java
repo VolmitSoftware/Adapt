@@ -347,15 +347,15 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     return getConfig().waveDamageBase + (level * getConfig().waveDamagePerLevel);
   }
 
-  double getArmorShred(int level) {
+  public double getArmorShred(int level) {
     return getConfig().armorShredBase + (level * getConfig().armorShredPerLevel);
   }
 
-  double getToughnessShred(int level) {
+  public double getToughnessShred(int level) {
     return getConfig().toughnessShredBase + (level * getConfig().toughnessShredPerLevel);
   }
 
-  int getShredTicks(int level) {
+  public int getShredTicks(int level) {
     return KineticsBreachwright.shredDurationTicks(getConfig().shredTicksBase, getConfig().shredTicksPerLevel, level);
   }
 

@@ -139,7 +139,7 @@ public final class TragoulSiphon {
     TragoulSoulSiphon.cappedFx(owner, attacker);
   }
 
-  static PlayerRef resolveDamageOwner(EntityDamageEvent event) {
+  public static PlayerRef resolveDamageOwner(EntityDamageEvent event) {
     if (!(event instanceof EntityDamageByEntityEvent damage)) {
       return null;
     }

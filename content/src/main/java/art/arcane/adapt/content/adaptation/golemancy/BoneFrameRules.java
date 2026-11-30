@@ -7,11 +7,10 @@ import art.arcane.adapt.content.minion.ServantOrder;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.value.Loc;
 
-import java.util.EnumMap;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -66,14 +65,14 @@ final class BoneFrameRules {
     return Math.max(0, Math.min(runeTier, maxTier));
   }
 
-  static Map<GolemRuneType, Integer> active(List<GolemRune> lattice, int slots, Set<GolemRuneType> allowed, int maxTier) {
-    Map<GolemRuneType, Integer> active = new EnumMap<>(GolemRuneType.class);
+  static List<GolemRune> active(List<GolemRune> lattice, int slots, Set<GolemRuneType> allowed, int maxTier) {
     int usable = Math.min(slots, lattice.size());
+    List<GolemRune> active = new ArrayList<>(usable);
     for (int index = 0; index < usable; index++) {
       GolemRune rune = lattice.get(index);
       int tier = effectiveTier(rune.tier(), maxTier);
       if (tier > 0 && allowed.contains(rune.aspect())) {
-        active.putIfAbsent(rune.aspect(), tier);
+        active.add(new GolemRune(rune.aspect(), tier));
       }
     }
     return active;
@@ -82,11 +81,6 @@ final class BoneFrameRules {
   static Optional<Refusal> refuse(List<GolemRune> lattice, GolemRune rune, int slots, Set<GolemRuneType> allowed) {
     if (!allowed.contains(rune.aspect())) {
       return Optional.of(Refusal.ASPECT);
-    }
-    for (GolemRune slotted : lattice) {
-      if (slotted.aspect() == rune.aspect()) {
-        return Optional.of(Refusal.DUPLICATE);
-      }
     }
     return lattice.size() >= slots ? Optional.of(Refusal.NO_SLOT) : Optional.empty();
   }
@@ -109,7 +103,6 @@ final class BoneFrameRules {
 
   enum Refusal {
     ASPECT,
-    DUPLICATE,
     NO_SLOT
   }
 }

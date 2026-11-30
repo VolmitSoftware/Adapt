@@ -65,6 +65,11 @@ public final class InfusionRecipes {
     return new InfusionRecipes(parsed);
   }
 
+  /** Every infusion in the order a match tries them. */
+  public List<Infusion> infusions() {
+    return infusions;
+  }
+
   public Optional<Infusion> match(ItemRef center, List<ItemRef> pedestals) {
     for (Infusion infusion : infusions) {
       if (infusion.center().matches(center) && MultisetMatch.matches(infusion.pedestals(), pedestals, InfusionIngredient::matches)) {
@@ -95,11 +100,13 @@ public final class InfusionRecipes {
     InfusionIngredient center = ingredient("center", spec.getCenter(), resolver, problems);
     List<String> pedestalSpecs = spec.getPedestals() == null ? List.of() : spec.getPedestals();
     List<InfusionIngredient> pedestals = new ArrayList<>(PEDESTAL_COUNT);
+    List<Id> pedestalItems = new ArrayList<>(PEDESTAL_COUNT);
     if (pedestalSpecs.size() != PEDESTAL_COUNT) {
       problems.add("pedestals must list exactly " + PEDESTAL_COUNT + " items, found " + pedestalSpecs.size());
     } else {
       for (String pedestal : pedestalSpecs) {
         pedestals.add(ingredient("pedestal", pedestal, resolver, problems));
+        pedestalItems.add(itemId(pedestal));
       }
     }
     String unlock = spec.getUnlockAdaptation() == null ? "" : spec.getUnlockAdaptation().trim();
@@ -110,7 +117,8 @@ public final class InfusionRecipes {
       return null;
     }
     int duration = Math.max(MIN_DURATION_TICKS, Math.min(MAX_DURATION_TICKS, spec.getDurationTicks()));
-    return new Infusion(id, result, resultItem, center, pedestals, Math.max(0, spec.getEssenceLevels()), duration, unlock, Math.max(1, spec.getUnlockLevel()));
+    return new Infusion(id, result, resultItem, center, pedestals, itemId(spec.getCenter()), pedestalItems,
+        Math.max(0, spec.getEssenceLevels()), duration, unlock, Math.max(1, spec.getUnlockLevel()));
   }
 
   private static InfusionIngredient ingredient(String subject, String raw, Resolver resolver, List<String> problems) {
@@ -130,6 +138,13 @@ public final class InfusionRecipes {
       problems.add(subject + " \"" + trimmed + "\" is not a known item");
     }
     return ingredient;
+  }
+
+  /** The item an ingredient names: its id when it has a namespace, else the vanilla material of that name. */
+  private static Id itemId(String raw) {
+    String trimmed = raw == null ? "" : raw.trim();
+    Id key = trimmed.indexOf(':') >= 0 ? key(trimmed) : MaterialNames.exact(trimmed.toUpperCase(Locale.ROOT));
+    return key == null ? Id.minecraft("air") : key;
   }
 
   private static Id key(String raw) {

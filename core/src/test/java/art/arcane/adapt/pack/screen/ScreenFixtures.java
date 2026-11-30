@@ -5,6 +5,7 @@ import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
 import art.arcane.adapt.client.view.CatalogView;
+import art.arcane.adapt.client.view.GuideView;
 import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.client.view.KeptView;
 import art.arcane.adapt.client.view.MutationCandidate;
@@ -174,6 +175,7 @@ final class ScreenFixtures {
     Map<String, List<String>> labels = Map.of();
     List<ToolView> tools = List.of();
     List<RecipeView> recipes = ScreenFixtures.recipes();
+    Map<String, GuideView> guides = Map.of();
     final List<String> calls = new ArrayList<>();
     final List<Route> routes = new ArrayList<>();
     PackScreens screens;
@@ -204,6 +206,11 @@ final class ScreenFixtures {
     @Override
     public XpGuideView guide(PlayerRef viewer, String skillId) {
       return new XpGuideView(skillId, List.of(), List.of(new XpGuideView.Section(skillId, "Earn XP", List.of("Sprint", "Jump"))));
+    }
+
+    @Override
+    public GuideView skillGuide(PlayerRef viewer, String skillId) {
+      return guides.get(skillId);
     }
 
     @Override
@@ -298,6 +305,8 @@ final class ScreenFixtures {
         case Route.Skill skill -> screens.openSkill(viewer, skill.skillId());
         case Route.Adaptation adaptation -> screens.openAdaptation(viewer, adaptation.adaptationId());
         case Route.Mutate mutate -> screens.openMutate(viewer, mutate.skillId());
+        case Route.Guide ignored -> {
+        }
       }
     }
   }

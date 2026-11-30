@@ -1,0 +1,169 @@
+package art.arcane.adapt.content.mutation.pairs.tragoul;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
+import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * TragOul leading Herbalism, second ability: servants standing idle on farmland harvest the ripe crops around them
+ * and replant them, one crop each per pulse, as Harvest &amp; Replant does.
+ */
+public final class FieldHands extends PairAbility<FieldHands.Config> {
+  private static final Id FARMLAND = Id.minecraft("farmland");
+
+  private final ServantWindows windows = new ServantWindows();
+
+  public FieldHands(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("wooden_hoe"));
+    setInterval(2000);
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().reachByLevel, level), 0), 1);
+  }
+
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
+  }
+
+  @Override
+  public void onTick() {
+    for (PlayerProfile learner : learnedCandidates(System.currentTimeMillis())) {
+      PlayerRef player = learner.player();
+      if (player != null) {
+        AdaptApi.scheduler().runEntity(player, () -> tend(player));
+      }
+    }
+  }
+
+  private void tend(PlayerRef player) {
+    int level = getActiveLevel(player);
+    TragoulSkeletalServant pack = ServantRaises.pack();
+    if (level <= 0 || pack == null) {
+      return;
+    }
+    List<Harvest> harvests = new ArrayList<>();
+    int reach = (int) Math.round(byLevel(getConfig().reachByLevel, level));
+    for (MobRef servant : pack.servants(player.uuid())) {
+      if (harvests.size() >= getConfig().maxServants) {
+        break;
+      }
+      if (!servant.isValid() || servant.target() != null) {
+        continue;
+      }
+      Loc at = servant.location();
+      BlockRef ground = at.world().blockAt(at).relative(0, -1, 0);
+      if (!FARMLAND.equals(ground.type())) {
+        continue;
+      }
+      BlockRef crop = ripe(player, at.world(), at, reach);
+      if (crop != null) {
+        harvests.add(new Harvest(servant, crop));
+      }
+    }
+    if (harvests.isEmpty()) {
+      return;
+    }
+    if (windows.isOpen(player)) {
+      harvest(player, harvests);
+    } else {
+      fire(player, null, harvests.get(0).crop().location(), false, new Crew(harvests));
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    Crew crew = context(Crew.class);
+    if (crew == null || crew.harvests().isEmpty()) {
+      return Outcome.MISSED;
+    }
+    harvest(use.player(), crew.harvests());
+    windows.open(use.player(), getConfig().windowTicks);
+    return Outcome.lasting(use.player(), getConfig().windowTicks);
+  }
+
+  private void harvest(PlayerRef player, List<Harvest> harvests) {
+    for (Harvest harvest : harvests) {
+      BlockRef crop = harvest.crop();
+      if (!HerbalismHarvest.isMature(crop)) {
+        continue;
+      }
+      BlockStateRef state = crop.state();
+      Loc drop = crop.location().add(0.5D, 0.3D, 0.5D);
+      for (ItemRef item : crop.drops(AdaptApi.platform().host().items().empty(), harvest.servant())) {
+        crop.world().dropItemNaturally(drop.position(), item);
+      }
+      crop.setState(state.with("age", "0"), true);
+      harvest.servant().lookAt(drop);
+      fx(drop, FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+          .burst(Particles.HAPPY_VILLAGER, 4, 0.3D)
+          .sound(Sounds.ITEM_CROP_PLANT, 0.6F, 1F);
+    }
+  }
+
+  private @Nullable BlockRef ripe(PlayerRef player, WorldRef world, Loc at, int reach) {
+    for (int dx = -reach; dx <= reach; dx++) {
+      for (int dz = -reach; dz <= reach; dz++) {
+        for (int dy = -1; dy <= 1; dy++) {
+          BlockRef block = world.blockAt(at.blockX() + dx, at.blockY() + dy, at.blockZ() + dz);
+          if (HerbalismGrowables.isCrop(block.type()) && HerbalismHarvest.isMature(block)
+              && !Mutations.farmedHarvest(block) && HerbalismGrowthPulses.mayGrow(this, player, block)) {
+            return block;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  private record Harvest(MobRef servant, BlockRef crop) {
+  }
+
+  private record Crew(List<Harvest> harvests) {
+  }
+
+  @ConfigDescription("Idle servants on farmland harvest and replant the ripe crops around them.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Blocks around a servant it reaches for crops at levels 1, 2 and 3.", impact = "Higher values tend more of the field.")
+    double[] reachByLevel = {4D, 6D, 8D};
+    @ConfigDoc(value = "Most servants that harvest in one pulse.", impact = "Lower values cap the work each pulse.")
+    int maxServants = 4;
+    @ConfigDoc(value = "Ticks the ability stays active after it fires before its cue may play again.", impact = "Higher values play the cue less often.")
+    int windowTicks = 200;
+  }
+}

@@ -29,7 +29,15 @@ public final class GolemTheme {
   }
 
   public static GolemElement element(String id, Id fallback, String... path) {
-    ItemRef model = ItemArt.modelled(fallback, path);
+    return themed(id, ItemArt.modelled(fallback, path), path);
+  }
+
+  /** Like {@link #element(String, Id, String...)}, and marked with item look {@code look} unless the models file sets {@code path}. */
+  public static GolemElement element(String id, String look, Id fallback, String... path) {
+    return themed(id, ItemArt.modelledWithLook(look, fallback, path), path);
+  }
+
+  private static GolemElement themed(String id, ItemRef model, String... path) {
     GolemElement element = new GolemElement(id).setMaterial(model.type()).setModel(model);
     String target = path.length == 0 ? null : path[path.length - 1];
     if (target != null && NAVIGATION_TARGETS.contains(target)) {

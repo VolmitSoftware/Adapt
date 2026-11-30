@@ -403,7 +403,7 @@ public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Co
     return pulled == null ? null : new BundleExtraction(pulled, remaining);
   }
 
-  private int getRefillsPerMinute(double factor) {
+  public int getRefillsPerMinute(double factor) {
     return (int) Math.max(1, (getConfig().minRefillsPerMinute + factor * (getConfig().maxRefillsPerMinute - getConfig().minRefillsPerMinute)));
   }
 

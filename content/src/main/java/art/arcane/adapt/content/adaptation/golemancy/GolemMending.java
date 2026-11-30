@@ -39,6 +39,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.content.skill.golemancy.CopperCare;
+import art.arcane.adapt.content.golem.GolemFit;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMend;
@@ -67,6 +68,8 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import java.util.Set;
+import java.util.EnumSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -394,7 +397,6 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
 
   private void deny(PlayerRef player, RebuildVerdict verdict, GolemSnapshot snapshot) {
     String body = snapshot == null ? "" : snapshot.body().displayName().resolve();
-    String core = snapshot == null ? "" : snapshot.primaryCore().displayName().resolve();
     switch (verdict) {
       case READY, VOID -> {
       }
@@ -407,14 +409,30 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
       case VILLAGE_GOLEM -> warn(player, Text.key("adapt.golemancy.binding.village"));
       case NOT_BUILDER -> warn(player, Text.key("adapt.golemancy.binding.builder"));
       case BODY_LOCKED -> warn(player, Text.key("adapt.golemancy.binding.body_locked").withMarkup("body", String.valueOf(body)));
-      case CORE_NOT_ALLOWED -> warn(player, Text.key("adapt.golemancy.binding.core_not_allowed").withMarkup("body", String.valueOf(body)).withMarkup("core", String.valueOf(core)));
+      case CORE_NOT_ALLOWED -> warn(player, GolemFit.coreRefusal(snapshot.body(), snapshot.primaryCore()));
       case PROTECTED -> warn(player, Text.key("adapt.golemancy.binding.protected"));
       case CHUNK_CAP -> warn(player, Text.key("adapt.golemancy.binding.chunk_cap").withMarkup("count", String.valueOf(GolemancyRuntime.settings().maxBoundGolemsPerChunk())));
     }
   }
 
+  /** The level that makes a fallen golem leave a Shattered Core. */
+  public int shatterLevel() {
+    return getConfig().shatterLevel;
+  }
+
+  /** The bodies that leave a Shattered Core and can be rebuilt from one. */
+  public static Set<GolemBody> shatteringBodies() {
+    Set<GolemBody> bodies = EnumSet.noneOf(GolemBody.class);
+    for (GolemBody body : GolemBody.values()) {
+      if (MendingRules.leavesCore(body)) {
+        bodies.add(body);
+      }
+    }
+    return bodies;
+  }
+
   private static boolean rebuildable(MobRef golem) {
-    return GolemBody.of(golem).filter(body -> body != GolemBody.BONE).isPresent();
+    return GolemBody.of(golem).filter(MendingRules::leavesCore).isPresent();
   }
 
   private static void consumeOne(PlayerInventoryRef inventory, Hand hand) {

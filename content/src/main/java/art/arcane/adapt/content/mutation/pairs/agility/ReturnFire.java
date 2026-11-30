@@ -1,0 +1,120 @@
+package art.arcane.adapt.content.mutation.pairs.agility;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Agility leading Ranged, third ability: a shot you sidestep marks its shooter, and your next arrow at it within a few
+ * seconds seeks it as Heartseeker would, with no lock needed.
+ */
+public final class ReturnFire extends PairAbility<ReturnFire.Config> {
+  private final AgilityMoves.DodgeSpotter dodges = new AgilityMoves.DodgeSpotter();
+  private final Map<UUID, Mark> marks = playerState();
+
+  public ReturnFire(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("tipped_arrow"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.duration(byLevel(getConfig().markTicksByLevel, level) * 50L, 0), 1);
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
+  public void before(EntityDamageByEntityEvent e) {
+    if (e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0) {
+      dodges.before(e);
+    }
+  }
+
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void after(EntityDamageByEntityEvent e) {
+    ProjectileRef shot = dodges.dodged(e);
+    if (shot != null && shot.shooter() instanceof LivingRef shooter && e.entity() instanceof PlayerRef player) {
+      marks.put(player.uuid(), new Mark(shooter, AgilityMoves.now()));
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityShootBowEvent e) {
+    if (!(e.shooter() instanceof PlayerRef player) || !(e.projectile() instanceof ProjectileRef arrow)) {
+      return;
+    }
+    Mark mark = marks.get(player.uuid());
+    int level = getActiveLevel(player);
+    if (mark != null && level > 0 && AgilityMoves.now() - mark.at() <= byLevel(getConfig().markTicksByLevel, level)
+        && mark.shooter().isValid()) {
+      marks.remove(player.uuid());
+      fire(player, mark.shooter(), mark.shooter().location(), false, arrow);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    ProjectileRef arrow = context(ProjectileRef.class);
+    if (arrow == null || !(use.target() instanceof LivingRef target)) {
+      return Outcome.MISSED;
+    }
+    seek(use.player(), arrow, target, getConfig().seekTicks);
+    return Outcome.INSTANT;
+  }
+
+  /** Bends the arrow toward the marked shooter each tick while both are still around. */
+  private void seek(PlayerRef player, ProjectileRef arrow, EntityRef target, int ticksLeft) {
+    if (ticksLeft <= 0 || !arrow.isValid() || arrow.isInBlock() || !target.isValid() || target.isDead()) {
+      return;
+    }
+    Vec3 velocity = arrow.velocity();
+    double speed = Math.max(velocity.length(), getConfig().minSpeed);
+    Vec3 toward = target.location().position().add(0D, target.height() / 2D, 0D).subtract(arrow.location().position());
+    if (toward.lengthSquared() > 1.0E-4D) {
+      Vec3 wanted = toward.normalize().multiply(speed);
+      Vec3 steered = velocity.add(wanted.subtract(velocity).multiply(getConfig().turnPerTick));
+      arrow.setVelocity(steered.normalize().multiply(speed));
+    }
+    if (ticksLeft % 3 == 0) {
+      fx(arrow.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.END_ROD, 1, 0D);
+    }
+    AdaptApi.scheduler().runEntity(arrow, () -> seek(player, arrow, target, ticksLeft - 1), 1L);
+  }
+
+  private record Mark(LivingRef shooter, long at) {
+  }
+
+  @ConfigDescription("A sidestepped shot marks its shooter, and your next arrow seeks it.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Ticks the mark lasts at levels 1, 2 and 3.", impact = "Higher values give more time to return fire.")
+    long[] markTicksByLevel = {80L, 120L, 160L};
+    @ConfigDoc(value = "Ticks a seeking arrow steers.", impact = "Higher values follow targets further.")
+    int seekTicks = 60;
+    @ConfigDoc(value = "How much of the turn toward the target an arrow makes each tick, from 0 to 1.", impact = "Higher values turn sharper.")
+    double turnPerTick = 0.35D;
+    @ConfigDoc(value = "Least speed a seeking arrow keeps, in blocks per tick.", impact = "Higher values keep it flying.")
+    double minSpeed = 1.5D;
+  }
+}

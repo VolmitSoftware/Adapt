@@ -1,0 +1,113 @@
+package art.arcane.adapt.content.mutation.pairs.crafting;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.hunter.HunterTrophySkinner;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ListIterator;
+
+/**
+ * Crafting leading Hunter, first ability: drops of a Trophy Skinner kill remember the species, and a weapon crafted
+ * from them deals more damage to that species.
+ */
+public final class TrophyForging extends PairAbility<TrophyForging.Config> {
+  private static final DataKey<String> TROPHY = DataKey.adapt("trophy_species", DataCodecs.STRING);
+  private static final DataKey<String> BANE = DataKey.adapt("trophy_bane", DataCodecs.STRING);
+
+  public TrophyForging(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("leather"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.pc(byLevel(getConfig().bonusByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
+  public void on(EntityDeathEvent e) {
+    PlayerRef killer = e.killer();
+    if (killer == null || e.entity() instanceof PlayerRef || getActiveLevel(killer) <= 0
+        || !Parents.learned(killer, HunterTrophySkinner.ID)) {
+      return;
+    }
+    String species = e.entity().type().toString();
+    ListIterator<ItemRef> drops = e.drops().listIterator();
+    while (drops.hasNext()) {
+      ItemRef drop = drops.next();
+      if (drop != null && !drop.isEmpty()) {
+        drops.set(FoodMarks.marked(drop, TROPHY, species));
+      }
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(PrepareItemCraftEvent e) {
+    ItemRef weapon = e.result();
+    String species = FoodMarks.carried(e.matrix(), TROPHY);
+    if (species == null || !isWeapon(weapon) || getActiveLevel(e.player()) <= 0) {
+      return;
+    }
+    ItemRef forged = FoodMarks.marked(weapon, BANE, species);
+    List<String> lore = new ArrayList<>(forged.lore());
+    lore.add(TextFormat.RED + Text.key(getLocalizationKey() + ".name").resolve() + ": " + TextFormat.GRAY
+        + Format.capitalizeWords(Id.parse(species).path().replace('_', ' ')));
+    forged.setLore(lore);
+    e.setResult(forged);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDamageByEntityEvent e) {
+    if (!(e.damager() instanceof PlayerRef player)) {
+      return;
+    }
+    String bane = player.inventory().mainHand().data().get(BANE);
+    if (bane != null && bane.equals(e.entity().type().toString()) && getActiveLevel(player) > 0) {
+      fire(player, null, e.entity().location(), false, e);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
+    if (e == null) {
+      return Outcome.MISSED;
+    }
+    e.setDamage(e.damage() * (1D + byLevel(getConfig().bonusByLevel, use.level())));
+    return Outcome.INSTANT;
+  }
+
+  static boolean isWeapon(ItemRef item) {
+    if (item == null || item.isEmpty()) {
+      return false;
+    }
+    String path = item.type().path();
+    return path.endsWith("_sword") || path.endsWith("_axe") || path.equals("bow") || path.equals("crossbow")
+        || path.equals("trident") || path.equals("mace") || path.endsWith("_spear");
+  }
+
+  @ConfigDescription("Drops of a Trophy Skinner kill remember the species, and weapons crafted from them hit that species harder.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Extra damage against the remembered species at levels 1, 2 and 3.", impact = "Higher values make trophy weapons deadlier to their mark.")
+    double[] bonusByLevel = {0.1D, 0.15D, 0.2D};
+  }
+}

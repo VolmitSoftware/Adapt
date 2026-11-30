@@ -202,7 +202,7 @@ class XpProvenanceTest extends AdaptTestBase {
       assertThat(placements.get(source)).isNull();
       listener.on(change(falling, destination, type));
       assertThat(XpProvenance.isPlayerPlaced(destination)).isTrue();
-      assertThat(XpProvenance.breakXpMultiplier(destination)).isZero();
+      assertThat(XpProvenance.breakXpMultiplier(XpTuning.GLOBAL, destination)).isZero();
     }
   }
 
@@ -216,7 +216,7 @@ class XpProvenanceTest extends AdaptTestBase {
       listener.on(change(falling, source, "air"));
       listener.on(change(falling, destination, "sand"));
       assertThat(placements.get(destination)).isNull();
-      assertThat(XpProvenance.breakXpMultiplier(destination)).isEqualTo(1D);
+      assertThat(XpProvenance.breakXpMultiplier(XpTuning.GLOBAL, destination)).isEqualTo(1D);
     }
   }
 

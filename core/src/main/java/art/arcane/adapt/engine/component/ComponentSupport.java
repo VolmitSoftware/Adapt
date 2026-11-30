@@ -23,10 +23,11 @@ import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.Armor;
-import art.arcane.adapt.engine.data.WorldDataPort;
 import art.arcane.adapt.engine.potion.AdaptPotionRegistry;
 import art.arcane.adapt.engine.value.MaterialValue;
 import art.arcane.adapt.engine.xp.XP;
+import art.arcane.adapt.engine.xp.XpProvenance;
+import art.arcane.adapt.engine.xp.XpTuning;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -166,17 +167,17 @@ public final class ComponentSupport {
     return applied;
   }
 
-  public static double blockXP(BlockRef block, double xp) {
+  public static double blockXP(XpTuning tuning, BlockRef block, double xp) {
     try {
-      return Math.round(xp * getBlockMultiplier(block));
+      return Math.round(xp * getBlockMultiplier(tuning, block));
     } catch (Exception e) {
       AdaptLog.verbose("Error in blockXP: " + e.getMessage());
     }
     return xp;
   }
 
-  public static double getBlockMultiplier(BlockRef block) {
-    return AdaptPorts.get(WorldDataPort.class, WorldDataPort.NONE).reportEarnings(block);
+  public static double getBlockMultiplier(XpTuning tuning, BlockRef block) {
+    return XpProvenance.repeatBreakMultiplier(tuning, block);
   }
 
   public static double getValue(Id material) {

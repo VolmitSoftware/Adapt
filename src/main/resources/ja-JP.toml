@@ -4463,8 +4463,10 @@ rune_remove = "クリックでこのルーンを取り戻す"
 rune_active = "有効"
 rune_over_tier = "無効：ティア{tier}にはルーン強化レベル{level}が必要です"
 rune_slot_locked = "無効：このスロットにはルーン強化レベル{level}が必要です"
-rune_blocked = "無効：{aspect}のルーンは{body}ゴーレムでは働きません"
-rune_duplicate = "無効：このゴーレムにはすでに{aspect}のルーンがあります"
+rune_blocked = "無効：{aspect}のルーンは{body}ゴーレムでは働きません。{fits}"
+rune_share = "強さ：{value}%"
+rune_total = "{aspect} ×{count}"
+rune_next = "次のティア{tier}のルーン"
 rune_unpowered = "無効：今のルーン強化ではこのルーンを扱えません"
 channels = "チャンネル：{channels}"
 channels_lore = "クリックで最大{count}個のチャンネルを選択"
@@ -4544,8 +4546,7 @@ rune_needed = "先にルーンを持ってください"
 equipment_needed = "先にアイテムを持ってください"
 equipment_refused = "そのアイテムは{slot}スロットに合いません"
 rune_no_slot = "このゴーレムには空きルーンスロットがありません"
-rune_duplicate = "このゴーレムにはすでに{aspect}のルーンがあります"
-rune_blocked = "{aspect}のルーンは{body}ゴーレムでは働きません"
+rune_blocked = "{aspect}のルーンは{body}ゴーレムでは働きません。{fits}"
 channels_full = "このゴーレムが使えるチャンネルは{count}個までです"
 crook_channel = "杖の合図先：{channel}"
 crook_needed = "チャンネルを設定するには杖をメインハンドに持ってください"
@@ -4557,7 +4558,7 @@ not_owner = "その骸骨の従者は別のプレイヤーのものです"
 village = "結びつけられるのはプレイヤーが作ったゴーレムだけです"
 builder = "今このゴーレムを結びつけられるのは作ったプレイヤーだけです"
 body_locked = "{body}ゴーレムはまだ結びつけられません"
-core_not_allowed = "{body}ゴーレムは{core}のコアを受け付けません"
+core_not_allowed = "{body}ゴーレムは{core}のコアを受け付けません。{fits}"
 core_locked = "{core}のコアの結びつけはまだ習得していません"
 protected = "ここではゴーレムを結びつけられません"
 unavailable = "ゴーレム名簿の準備がまだできていません"
@@ -4630,7 +4631,6 @@ rune_tier = "従者にティア{tier}で働きます"
 channel = "従者のチャンネル：{channel}"
 channel_set = "従者のチャンネルを{channel}にしました"
 refused_aspect = "{aspect}のルーンは骨の格子に合いません"
-duplicate = "骨の格子にはすでに{aspect}のルーンがあります"
 no_slot = "骨の格子に空きスロットがありません"
 time_left = "残り{seconds}秒"
 no_expiry = "期限なし"
@@ -4968,6 +4968,177 @@ lore4 = "ノード優先度1～5"
 lore5 = "レッドストーン制御"
 lore6 = "ブラックリストとタグのフィルター"
 lore = ["所有できるノード数", "作業範囲の半径（ブロック）", "フィルター枠", "ノード優先度1～5", "レッドストーン制御", "ブラックリストとタグのフィルター"]
+
+[adapt.golemancy.guide]
+fits = "対応"
+rune_tier = "{aspect}のルーン ティア{tier}"
+golem = "{body}ゴーレム"
+
+[adapt.golemancy.guide.section]
+start = "はじめに"
+work = "作業とノード"
+runes = "ルーンと強化"
+items = "アイテム"
+
+[adapt.golemancy.guide.build]
+title = "ゴーレムを作る"
+line = "胴体は通常のゴーレムと同じ手順で作ります。頭は最後に置きます。"
+snow = "スノーゴーレム：雪ブロック2つの上に、くり抜かれたカボチャを置く。"
+iron = "アイアンゴーレム：鉄ブロック4つをT字に並べ、上にくり抜かれたカボチャを置く。"
+copper = "銅ゴーレム：銅ブロック1つの上に、くり抜かれたカボチャを置く。"
+bone = "骨のゴーレムは、あなたのTragOulの骸骨の従者のひとりです。"
+
+[adapt.golemancy.guide.bind]
+title = "ゴーレムを束縛する"
+core = "空のアニムスコアを作る。"
+frame = "銅・鉄・骨のゴーレムは、先に対応するフレームの適応能力が必要です。スノーゴーレムは不要です。"
+ritual = "コアを持ち、スニークしながらゴーレムを右クリック。儀式が終わるまで4ブロック以内にいてください。"
+tithe = "束縛には経験値レベルが少し必要で、儀式の終了時に引かれます。"
+example = "例：空のアニムスコアでスノーゴーレムを束縛する。あなたについてきて、一緒に戦います。"
+
+[adapt.golemancy.guide.crook]
+title = "杖の使い方"
+window = "ゴーレムを右クリック：ウィンドウを開く。"
+roster = "スニークして空中を右クリック：一覧を開く。"
+node = "ノードを右クリック：設定を開く。"
+channel = "ノードを左クリック：次のチャンネル。"
+remove = "スニークしてノードを左クリック：拾い上げる。"
+signal = "空中を左クリック：監督者の合図を送る。スニークで切り替え。"
+
+[adapt.golemancy.guide.role]
+title = "ゴーレムに役割を与える"
+line = "ゴーレムは、束縛に使ったコアの役割をこなします。"
+learn = "コアの適応能力を習得し、空のアニムスコアからそのコアを作る。"
+bind = "役割のコアで新しいゴーレムを束縛する。"
+change = "役割を変えるには、ウィンドウでゴーレムを解放し、もう一度束縛する。"
+roles = "役割"
+guardian = "あなたの周り、自分の家、または警備ノードの周りのモンスターと戦う。"
+gatherer = "アイテムを拾い、チェストへ運ぶ。"
+harvester = "収穫ノードの作物を収穫し、植え直す。"
+lumber = "伐採ノードの木を切り倒し、植え直す。"
+breaker = "採掘ノードに登録されたブロックを掘る。"
+rancher = "牧草地ノードの動物を繁殖させ、毛を刈り、乳を搾る。"
+sorter = "搬入ノードのチェストを空にし、同じアイテムが入ったチェストへ振り分ける。"
+angler = "釣りノードで釣りをする。"
+
+[adapt.golemancy.guide.care]
+title = "ゴーレムを回復する"
+line = "ゴーレムの体の素材のアイテムで、ゴーレムを右クリック。"
+iron = "鉄"
+copper = "銅"
+frost = "雪"
+bone = "骨"
+
+[adapt.golemancy.guide.pack]
+title = "ゴーレムを梱包する"
+pack = "杖を持ち、スニークしながらゴーレムを右クリック。"
+wake = "休眠ゴーレムを設置すると目を覚ます。"
+keeps = "コア、ルーン、アイテム、家はそのまま残ります。"
+
+[adapt.golemancy.guide.nodes]
+title = "ノードを置く"
+line = "ノードは、ゴーレムに作業場所と届け先を教えます。"
+craft = "空のノードから必要なノードを作る。"
+place = "ノードを持ち、スニークしながらブロックの面を右クリック。"
+edit = "杖でノードを右クリックして、範囲・チャンネル・フィルターを設定。"
+containers = "預け入れ・搬入・フィルターのノードは、チェストか樽に置く。"
+
+[adapt.golemancy.guide.channels]
+title = "チャンネル"
+none = "チャンネルのないノードは、すべてのゴーレムと連携します。"
+colour = "色のあるノードは、同じ色のゴーレムとだけ連携します。"
+golem = "ゴーレムのチャンネルは、ウィンドウで設定。"
+node = "ノードのチャンネルの設定：染料を持ち、杖をオフハンドに持って、ノードを右クリック。"
+order = "秩序のルーンで、1体のゴーレムがより多くのチャンネルを使えます。"
+
+[adapt.golemancy.guide.gather]
+title = "例：チェストに集める"
+bind = "採集者のコアでアイアンゴーレムを束縛する。"
+area = "回収ノードを置き、杖で範囲を調整する。"
+chest = "チェストに預け入れノードを置く。"
+channel = "ゴーレムと2つのノードに同じチャンネルを設定。または3つとも設定しない。"
+result = "ゴーレムは範囲内のアイテムを拾い、チェストへ運びます。"
+
+[adapt.golemancy.guide.sort]
+title = "例：チェストを仕分ける"
+bind = "仕分け係のコアで銅ゴーレムを束縛する。"
+input = "空にしたいチェストに搬入ノードを置く。"
+filter = "振り分け先のチェストにフィルターノードを置き、フィルターにアイテムを追加する。"
+plain = "フィルターがない場合、同じアイテムが入った近くのチェストへ入ります。"
+
+[adapt.golemancy.guide.guard]
+title = "例：エリアを守る"
+bind = "守護者のコアでアイアンゴーレムを束縛する。"
+node = "見張らせたい場所に警備ノードを置く。"
+line = "警備ノードは、ゴーレムが作業モードのときに有効です。"
+
+[adapt.golemancy.guide.plinth]
+title = "アニムスの台座を作る"
+center = "ロードストーンを置く。"
+pedestals = "加工した銅ブロックを4つ、その北・東・南・西に2ブロック離して置く。"
+load = "スニークしながら、中央のアイテムでロードストーンを右クリック。続けて各台に素材を1つずつ使って右クリック。"
+start = "杖でロードストーンを右クリック。終わるまで8ブロック以内にいてください。"
+cost = "注入ごとに経験値レベルが必要で、終了時に引かれます。"
+
+[adapt.golemancy.guide.runes]
+title = "ルーン"
+craft = "空のルーンを作る。"
+infuse = "アニムスの台座で空のルーンに注入する。"
+slot = "ゴーレムのウィンドウを開き、ルーンをカーソルに持ってルーンスロットをクリック。"
+slots = "アイアンゴーレムはルーンスロットが最も多く、スノーゴーレムは最も少ない。ルーン強化で増やせます。"
+tiers = "ルーンにもう一度注入すると、ティアが上がります。"
+stack = "同じ種類のルーンは重なります。最も強いものは全効果、以降は直前のルーンの{share}%で数えます。"
+example = "例：同じティアの迅速のルーン3つで、ルーン1つ分の速度の100%、{second}%、{third}%になります。"
+
+[adapt.golemancy.guide.masterwork]
+title = "傑作ゴーレム"
+line = "傑作の心臓でゴーレムは傑作になります。ルーンスロットが1つ増え、体力も増加。傑作のレベルが上がると、2つ目のコアと強力なルーンが加わります。"
+slot = "ゴーレムのウィンドウを開き、心臓をカーソルに持って傑作スロットをクリック。"
+remove = "もう一度心臓をクリックすると取り戻せます。"
+
+[adapt.golemancy.guide.item]
+crook = "ゴーレムとノードのウィンドウを開き、合図を送り、注入を始める。"
+blank_core = "ゴーレムを仲間として束縛する。すべての役割コアの元になる。"
+blank_node = "すべてのノードの元になる。"
+blank_rune = "すべてのルーンの元になる。アニムスの台座で使う。"
+
+[adapt.golemancy.guide.shattered]
+title = "砕けたコア"
+line = "倒れたゴーレムは、コアとルーンを宿した砕けたコアを落とします。"
+rebuild = "同じ胴体で新しいゴーレムを作り、スニークしながらコアで右クリック。"
+same = "ゴーレムはすぐに復活します。儀式も費用も不要です。"
+
+[adapt.golemancy.guide.node]
+guard = "守護者が見張る範囲を示す。"
+collection = "採集者がアイテムを拾う範囲を示す。"
+deposit = "チェストに置く。ゴーレムがここへアイテムを届ける。"
+harvest = "収穫者の対象の作物を示す。"
+lumber = "木こりゴーレムの対象の木を示す。"
+breaker = "破壊者の対象のブロックを示す。フィルターにブロックを登録する。"
+pasture = "牧場主の柵を示す。"
+input = "仕分け係が空にするチェストに置く。"
+filter = "仕分け係が補充するチェストに置く。フィルターでアイテムを選ぶ。"
+fishing = "水辺のブロックの側面に置く。釣り人用。"
+
+[adapt.golemancy.guide.rune]
+tier = "ティア{tier}：アニムスの台座で{levels}レベルを使って注入。"
+effect = "ティア{tier}：{effect}"
+
+[adapt.golemancy.guide.heart]
+title = "傑作の心臓"
+infuse = "アニムスの台座で注入：{levels}レベル。"
+line = "ゴーレムの傑作スロットにクリックして入れる。"
+
+[adapt.golemancy.guide.dormant]
+title = "休眠ゴーレム"
+line = "梱包されたゴーレム。設置すると目を覚ます。"
+bodies = "見た目"
+
+[adapt.golemancy.fits]
+any = "対応：すべてのゴーレム"
+none = "対応：ゴーレムなし"
+some = "対応：{bodies}"
+list = "{first}、{rest}"
 
 [adapt.golemancy.plinth]
 loading = "この台座はまだ読み込み中です"
@@ -33610,50 +33781,16 @@ raised_state = "レベル{kept}で保持、レベル{level}に強化"
 [adapt.mutated.stat]
 strength = "効果量"
 cooldown = "クールダウン"
-interval = "間隔"
 
 [adapt.mutated.name]
 mutation = "{adjective}の{noun}"
-adaptation = "{adjective}の{recipe}"
-block = "{skill}の{slot}"
+fuel = "{skill}の代償"
 
 [adapt.mutated.template]
-triggered = "{trigger}と、{strike}。"
-either = "6ブロック以内に敵対モブがいれば{fight}。いなければ{work}"
-barter = "{gesture}と{fuel}を代償に{boon}を得る。"
-barter_unavailable = "使用不可：この2つのスキルで取引のジェスチャーがすべて使われています。"
-attunement = "{condition}場合、20秒ごとに{boon}を得る。"
-convergence = "{condition}ときに{trigger}と：{strike}。さらに、{also}。クールダウン{seconds}秒。"
 skill = "{lead}と{partner}をひとつのスキルに：{lead}が主導し、{partner}がそれに結びつき、両方がそれぞれの強化を持ち込みます。"
 
 [adapt.mutated.default]
-trigger = "{skill}のXPを得る"
-strike_fight = "対象が少しの間弱体化し、鈍化する"
-strike_work = "短時間の採掘速度上昇を得る"
-boon = "少しの再生と満腹度"
 fuel = "少しの空腹"
-state = "直近数秒以内に{skill}のXPを得ている"
-
-[adapt.mutated.recipe]
-graft = "接ぎ木"
-echo = "残響"
-barter = "取引"
-attunement = "調律"
-convergence = "収束"
-
-[adapt.mutated.slot]
-trigger = "発動条件"
-strike_fight = "戦闘効果"
-strike_work = "作業効果"
-boon = "恩恵"
-fuel = "代償"
-state = "状態"
-
-[adapt.mutated.gesture]
-sneak_swap = "スニークして持ち替える"
-double_sneak = "スニークを二度押しする"
-sneak_left_click = "スニークしながら空中を左クリックする"
-sneak_scroll = "スニークしながらホットバーをスクロールする"
 
 [adapt.mutated.noun]
 swords = "決闘者"
@@ -33733,1586 +33870,286 @@ golemancy = "ゴーレム術"
 seaborne = "海の民"
 nether = "ネザー"
 
-[adapt.mutated.block.swords.trigger]
-description = "剣でクリティカルヒットを当てる"
-
-[adapt.mutated.block.swords.strike_fight]
-description = "対象が4秒間出血する"
-
-[adapt.mutated.block.swords.strike_work]
-description = "3ブロックの弧の範囲にある草、葉、作物が刈り取られて回収される"
-
-[adapt.mutated.block.swords.boon]
-description = "5秒間の攻撃速度+15%"
-
-[adapt.mutated.block.swords.fuel]
+[adapt.mutated.fuel.swords]
 description = "剣の耐久値5"
 
-[adapt.mutated.block.swords.state]
-description = "直近4秒以内に剣で敵を攻撃している"
-
-[adapt.mutated.block.axes.trigger]
-description = "最大まで溜めた斧の一撃を当てる"
-
-[adapt.mutated.block.axes.strike_fight]
-description = "対象の防具が6秒間15%削られる"
-
-[adapt.mutated.block.axes.strike_work]
-description = "次に切り倒す木が樹皮を剥いだ原木か板材をドロップし、自動で植え直される"
-
-[adapt.mutated.block.axes.boon]
-description = "6秒間の衝撃吸収2ハート"
-
-[adapt.mutated.block.axes.fuel]
+[adapt.mutated.fuel.axes]
 description = "斧の耐久値5"
 
-[adapt.mutated.block.axes.state]
-description = "直近4秒以内に木を切るか斧で攻撃している"
-
-[adapt.mutated.block.unarmed.trigger]
-description = "素手の攻撃を3回連続で当てる"
-
-[adapt.mutated.block.unarmed.strike_fight]
-description = "対象がノックバックし、3秒間弱体化する"
-
-[adapt.mutated.block.unarmed.strike_work]
-description = "30秒以内に3秒間動かずにスニークすると衝撃吸収体力を得る"
-
-[adapt.mutated.block.unarmed.boon]
-description = "3秒間の再生能力と、15秒間の素手での討伐による満腹度回復"
-
-[adapt.mutated.block.unarmed.fuel]
+[adapt.mutated.fuel.unarmed]
 description = "満腹度1"
 
-[adapt.mutated.block.unarmed.state]
-description = "両手が空で戦闘中である"
-
-[adapt.mutated.block.ranged.trigger]
-description = "15ブロック以上離れた位置から飛び道具を当てる"
-
-[adapt.mutated.block.ranged.strike_fight]
-description = "対象に光の矢が放たれる"
-
-[adapt.mutated.block.ranged.strike_work]
-description = "8ブロック以内のドロップアイテムが自分のもとへ飛んでくる"
-
-[adapt.mutated.block.ranged.boon]
-description = "次の射撃での即時の引き絞り"
-
-[adapt.mutated.block.ranged.fuel]
+[adapt.mutated.fuel.ranged]
 description = "矢1本"
 
-[adapt.mutated.block.ranged.state]
-description = "弓を最大まで引き絞っている"
-
-[adapt.mutated.block.blocking.trigger]
-description = "盾で攻撃を防ぐ"
-
-[adapt.mutated.block.blocking.strike_fight]
-description = "対象がよろめき、2秒間防御できなくなる"
-
-[adapt.mutated.block.blocking.strike_work]
-description = "10秒以内に次に受ける攻撃のダメージが半減する"
-
-[adapt.mutated.block.blocking.boon]
-description = "5秒間のノックバックと飛び道具に対する30%の耐性"
-
-[adapt.mutated.block.blocking.fuel]
+[adapt.mutated.fuel.blocking]
 description = "盾の耐久値10"
 
-[adapt.mutated.block.blocking.state]
-description = "盾を構えている"
-
-[adapt.mutated.block.stealth.trigger]
-description = "自分を見ていない相手を攻撃する"
-
-[adapt.mutated.block.stealth.strike_fight]
-description = "8ブロック以内のモブが3秒間自分を見失う"
-
-[adapt.mutated.block.stealth.strike_work]
-description = "5秒間、足音とブロックの音が消え、モブに無視される"
-
-[adapt.mutated.block.stealth.boon]
-description = "3秒間の透明化"
-
-[adapt.mutated.block.stealth.fuel]
+[adapt.mutated.fuel.stealth]
 description = "潜伏状態と満腹度2ポイント（姿が露わになる）"
 
-[adapt.mutated.block.stealth.state]
-description = "スニーク中で、どのモブにも狙われていない"
-
-[adapt.mutated.block.hunter.trigger]
-description = "自然スポーンのモブを倒す"
-
-[adapt.mutated.block.hunter.strike_fight]
-description = "対象にマークが付き、6秒間自分から受けるダメージが15%増える"
-
-[adapt.mutated.block.hunter.strike_work]
-description = "16ブロック以内の動物とモブが5秒間自分にだけ発光して見える"
-
-[adapt.mutated.block.hunter.boon]
-description = "5秒間の移動速度上昇"
-
-[adapt.mutated.block.hunter.fuel]
+[adapt.mutated.fuel.hunter]
 description = "満腹度2"
 
-[adapt.mutated.block.hunter.state]
-description = "体力が半分未満である"
-
-[adapt.mutated.block.tragoul.trigger]
-description = "一撃で2ハート以上を失う"
-
-[adapt.mutated.block.tragoul.strike_fight]
-description = "対象から1ハートを吸い取る"
-
-[adapt.mutated.block.tragoul.strike_work]
-description = "満腹度1が半ハートの体力に変わる"
-
-[adapt.mutated.block.tragoul.boon]
-description = "1.5ハートの回復"
-
-[adapt.mutated.block.tragoul.fuel]
+[adapt.mutated.fuel.tragoul]
 description = "自分の体力1ハート"
 
-[adapt.mutated.block.tragoul.state]
-description = "体力が3ハート以下である"
-
-[adapt.mutated.block.agility.trigger]
-description = "ダッシュジャンプする"
-
-[adapt.mutated.block.agility.strike_fight]
-description = "視線の方向へ3ブロック突進する"
-
-[adapt.mutated.block.agility.strike_work]
-description = "4秒間、移動速度上昇IIを得る"
-
-[adapt.mutated.block.agility.boon]
-description = "4秒間の跳躍力上昇と安全な着地"
-
-[adapt.mutated.block.agility.fuel]
+[adapt.mutated.fuel.agility]
 description = "勢いと満腹度2ポイント（立ち止まる）"
 
-[adapt.mutated.block.agility.state]
-description = "3秒間止まらずにダッシュしている"
-
-[adapt.mutated.block.kinetics.trigger]
-description = "4ブロック以上の高さから落下して着地する"
-
-[adapt.mutated.block.kinetics.strike_fight]
-description = "対象が上空へ打ち上げられる"
-
-[adapt.mutated.block.kinetics.strike_work]
-description = "5秒以内の次のジャンプが3ブロックの高さになる"
-
-[adapt.mutated.block.kinetics.boon]
-description = "3秒間の低速落下"
-
-[adapt.mutated.block.kinetics.fuel]
+[adapt.mutated.fuel.kinetics]
 description = "落下の高さと満腹度2ポイント（着地が取り消される）"
 
-[adapt.mutated.block.kinetics.state]
-description = "空中にいる"
-
-[adapt.mutated.block.rift.trigger]
-description = "エンダーパール、ブリンク、コーラスフルーツのいずれかでテレポートする"
-
-[adapt.mutated.block.rift.strike_fight]
-description = "対象が自分から4ブロック離れた位置へ飛ばされる"
-
-[adapt.mutated.block.rift.strike_work]
-description = "6ブロック以内のドロップアイテムがエンダーチェストへ送られる"
-
-[adapt.mutated.block.rift.boon]
-description = "3秒間の耐性"
-
-[adapt.mutated.block.rift.fuel]
+[adapt.mutated.fuel.rift]
 description = "エンダーパール1個"
 
-[adapt.mutated.block.rift.state]
-description = "直近5秒以内にテレポートしている"
-
-[adapt.mutated.block.chronos.trigger]
-description = "時計を持った状態でスニークして持ち替える"
-
-[adapt.mutated.block.chronos.strike_fight]
-description = "対象の動きが2秒間遅くなる"
-
-[adapt.mutated.block.chronos.strike_work]
-description = "4ブロック以内の作物、かまど、醸造台の進行が10秒進む"
-
-[adapt.mutated.block.chronos.boon]
-description = "発動中のポーション効果の5秒延長"
-
-[adapt.mutated.block.chronos.fuel]
+[adapt.mutated.fuel.chronos]
 description = "時計の20秒のクールダウン"
 
-[adapt.mutated.block.chronos.state]
-description = "オフハンドに時計を持っている"
-
-[adapt.mutated.block.pickaxe.trigger]
-description = "鉱石を採掘する"
-
-[adapt.mutated.block.pickaxe.strike_fight]
-description = "岩の破片が炸裂し、対象が1秒間スタンする"
-
-[adapt.mutated.block.pickaxe.strike_work]
-description = "6ブロック以内の鉱石が5秒間自分にだけ発光して見える"
-
-[adapt.mutated.block.pickaxe.boon]
-description = "6秒間の採掘速度上昇"
-
-[adapt.mutated.block.pickaxe.fuel]
+[adapt.mutated.fuel.pickaxe]
 description = "ツルハシの耐久値5"
 
-[adapt.mutated.block.pickaxe.state]
-description = "直近4秒以内にブロックを採掘している"
-
-[adapt.mutated.block.excavation.trigger]
-description = "5秒以内に柔らかいブロックを8個掘る"
-
-[adapt.mutated.block.excavation.strike_fight]
-description = "対象の足元が泥に変わり、3秒間動きが遅くなる"
-
-[adapt.mutated.block.excavation.strike_work]
-description = "最後に掘った位置の周囲3×3の柔らかいブロックが壊れてドロップする"
-
-[adapt.mutated.block.excavation.boon]
-description = "次の落下時の安全な着地"
-
-[adapt.mutated.block.excavation.fuel]
+[adapt.mutated.fuel.excavation]
 description = "土、砂、砂利のいずれか8個"
 
-[adapt.mutated.block.excavation.state]
-description = "直近4秒以内に柔らかいブロックを掘っている"
-
-[adapt.mutated.block.herbalism.trigger]
-description = "成熟した作物を収穫する"
-
-[adapt.mutated.block.herbalism.strike_fight]
-description = "対象がつるに絡まれ、2秒間動けなくなる"
-
-[adapt.mutated.block.herbalism.strike_work]
-description = "4ブロック以内の作物と苗木が一段階成長する"
-
-[adapt.mutated.block.herbalism.boon]
-description = "満腹度2の回復"
-
-[adapt.mutated.block.herbalism.fuel]
+[adapt.mutated.fuel.herbalism]
 description = "種か作物3個"
 
-[adapt.mutated.block.herbalism.state]
-description = "作物、草、花の中に立っている"
-
-[adapt.mutated.block.architect.trigger]
-description = "5秒以内にブロックを8個設置する"
-
-[adapt.mutated.block.architect.strike_fight]
-description = "自分と対象の間に高さ2の一時的な壁がせり上がる"
-
-[adapt.mutated.block.architect.strike_work]
-description = "5秒間、ブロック設置の届く距離が3ブロック伸び、設置がチョーク線の案内に揃う"
-
-[adapt.mutated.block.architect.boon]
-description = "次に設置するブロック8個に60秒間付く爆発耐性と耐火性"
-
-[adapt.mutated.block.architect.fuel]
+[adapt.mutated.fuel.architect]
 description = "手に持ったブロック4個"
 
-[adapt.mutated.block.architect.state]
-description = "直近4秒以内にブロックを設置している"
-
-[adapt.mutated.block.crafting.trigger]
-description = "道具、武器、防具のいずれかをクラフトする"
-
-[adapt.mutated.block.crafting.strike_fight]
-description = "5秒以内の次の攻撃が対象の防具の20%を無視する"
-
-[adapt.mutated.block.crafting.strike_work]
-description = "手に持った道具に20秒間、効率強化+1が付く"
-
-[adapt.mutated.block.crafting.boon]
-description = "手に持ったアイテムへの耐久値6の回復"
-
-[adapt.mutated.block.crafting.fuel]
+[adapt.mutated.fuel.crafting]
 description = "鉄塊1個"
 
-[adapt.mutated.block.crafting.state]
-description = "直近10秒以内に何かをクラフトしている"
-
-[adapt.mutated.block.enchanting.trigger]
-description = "アイテムにエンチャントするか、バニラの経験値を一度に10集める"
-
-[adapt.mutated.block.enchanting.strike_fight]
-description = "対象が発光し、5秒以内に倒された自然スポーンのモブが落とす経験値が半分増える"
-
-[adapt.mutated.block.enchanting.strike_work]
-description = "次のブロック破壊で幸運のレベルが一段階高く扱われる"
-
-[adapt.mutated.block.enchanting.boon]
-description = "8秒間の幸運"
-
-[adapt.mutated.block.enchanting.fuel]
+[adapt.mutated.fuel.enchanting]
 description = "バニラの経験値レベル1"
 
-[adapt.mutated.block.enchanting.state]
-description = "バニラの経験値レベルを20以上持っている"
-
-[adapt.mutated.block.brewing.trigger]
-description = "ポーションを飲むか投げる"
-
-[adapt.mutated.block.brewing.strike_fight]
-description = "錬金術師の弾帯かオフハンドのポーションが対象に飛び散り、四分の一本を消費する"
-
-[adapt.mutated.block.brewing.strike_work]
-description = "錬金術師の弾帯かオフハンドのポーションが半分の効果時間で自分にかかり、四分の一本を消費する"
-
-[adapt.mutated.block.brewing.boon]
-description = "6秒間のランダムな有益ポーション効果"
-
-[adapt.mutated.block.brewing.fuel]
+[adapt.mutated.fuel.brewing]
 description = "錬金術師の弾帯かオフハンドのポーションの四分の一"
 
-[adapt.mutated.block.brewing.state]
-description = "飲んだポーションの効果が続いている"
-
-[adapt.mutated.block.discovery.trigger]
-description = "新しいものを発見する"
-
-[adapt.mutated.block.discovery.strike_fight]
-description = "対象のステータスが明らかになり、その対象への次の攻撃のダメージが20%増える"
-
-[adapt.mutated.block.discovery.strike_work]
-description = "24ブロック以内で最も近いチェスト、スポナー、構造物の位置が自分に知らされる"
-
-[adapt.mutated.block.discovery.boon]
-description = "8秒間の暗視とチェストの発光"
-
-[adapt.mutated.block.discovery.fuel]
+[adapt.mutated.fuel.discovery]
 description = "紙か地図1枚"
 
-[adapt.mutated.block.discovery.state]
-description = "一度も入ったことのないチャンクにいる"
-
-[adapt.mutated.block.taming.trigger]
-description = "ペットが攻撃を当てる"
-
-[adapt.mutated.block.taming.strike_fight]
-description = "最も近いペットが対象に飛びかかる"
-
-[adapt.mutated.block.taming.strike_work]
-description = "8ブロック以内のペットが1ハート回復し、5秒間自分と同じ速さで付いてくる"
-
-[adapt.mutated.block.taming.boon]
-description = "近くのペット一匹ごとに2ハート、最大3ハートの回復"
-
-[adapt.mutated.block.taming.fuel]
+[adapt.mutated.fuel.taming]
 description = "骨か肉1個"
 
-[adapt.mutated.block.taming.state]
-description = "自分のペットが戦っている"
-
-[adapt.mutated.block.golemancy.trigger]
-description = "自分のゴーレムが作業を終える"
-
-[adapt.mutated.block.golemancy.strike_fight]
-description = "最も近いゴーレムが対象を攻撃する"
-
-[adapt.mutated.block.golemancy.strike_work]
-description = "最も近いゴーレムが、自分が直前に行った作業を次の該当ブロックで繰り返す"
-
-[adapt.mutated.block.golemancy.boon]
-description = "10秒間のゴーレム作業速度50%上昇"
-
-[adapt.mutated.block.golemancy.fuel]
+[adapt.mutated.fuel.golemancy]
 description = "銅塊か鉄塊1個"
 
-[adapt.mutated.block.golemancy.state]
-description = "自分のゴーレムが16ブロック以内で作業している"
-
-[adapt.mutated.block.seaborne.trigger]
-description = "水に飛び込むか、濡れた状態で攻撃を受ける"
-
-[adapt.mutated.block.seaborne.strike_fight]
-description = "水流が対象を押し返し、火を消す"
-
-[adapt.mutated.block.seaborne.strike_work]
-description = "4ブロック以内の火が消え、4ブロック以内の耕地が湿る"
-
-[adapt.mutated.block.seaborne.boon]
-description = "6秒間の水中呼吸と高速遊泳"
-
-[adapt.mutated.block.seaborne.fuel]
+[adapt.mutated.fuel.seaborne]
 description = "空気の泡3つと満腹度2ポイント"
 
-[adapt.mutated.block.seaborne.state]
-description = "濡れている"
-
-[adapt.mutated.block.nether.trigger]
-description = "火のダメージを受ける"
-
-[adapt.mutated.block.nether.strike_fight]
-description = "対象が4秒間燃える"
-
-[adapt.mutated.block.nether.strike_work]
-description = "次に壊す3ブロックが製錬される"
-
-[adapt.mutated.block.nether.boon]
-description = "6秒間の火炎耐性"
-
-[adapt.mutated.block.nether.fuel]
+[adapt.mutated.fuel.nether]
 description = "ブレイズパウダー1個"
 
-[adapt.mutated.block.nether.state]
-description = "ネザーにいるか燃えている"
-
-[adapt.mutated.override.swords.unarmed]
-convergence = "直近4秒以内に素手で攻撃を当てているときに剣でクリティカルヒットを当てると：対象が4秒間出血する。さらに、対象がノックバックし、3秒間弱体化する。クールダウン45秒。"
-
-[adapt.mutated.override.swords.ranged]
-convergence = "直近4秒以内に最大まで引き絞った矢を放っているときに剣でクリティカルヒットを当てると：対象が4秒間出血する。さらに、対象に光の矢が放たれる。クールダウン45秒。"
-
-[adapt.mutated.override.swords.blocking]
-convergence = "直近4秒以内に盾で攻撃を防いでいるときに剣でクリティカルヒットを当てると：対象が4秒間出血する。さらに、対象がよろめき、2秒間防御できなくなる。クールダウン45秒。"
-
-[adapt.mutated.override.swords.hunter]
-echo = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブが4秒間出血する。"
-
-[adapt.mutated.override.swords.agility]
-convergence = "直近4秒以内に3秒以上のダッシュを終えているときに剣でクリティカルヒットを当てると：対象が4秒間出血する。さらに、視線の方向へ3ブロック突進する。クールダウン45秒。"
-
-[adapt.mutated.override.swords.herbalism]
-echo = "成熟した作物を収穫すると、3ブロックの弧の範囲にある草、葉、成熟した作物が刈り取られて回収される。"
-
-[adapt.mutated.override.swords.taming]
-echo = "ペットが攻撃を当てると、対象が4秒間出血する。"
-
-[adapt.mutated.override.swords.golemancy]
-echo = "自分のゴーレムが作業を終えると、3ブロックの弧の範囲にある草、葉、作物が刈り取られて回収される。"
-
-[adapt.mutated.signature.swords.chronos.convergence]
-name = "エコーストライク"
-description = "剣で3回攻撃を当てるごとに、1秒後に残像がもう一度攻撃する。残像はクリティカルにならず、他の効果も発動しない。"
-lore1 = "エコーのダメージ"
-lore2 = "エコーに必要な剣の攻撃回数"
-
-[adapt.mutated.signature.swords.stealth.convergence]
+[adapt.mutated.signature.swords.stealth.first]
 name = "見えざる刃"
 description = "自分が見えていない生き物に剣でクリティカルを当てると、回復を止めて激しく出血させる。3秒以内に倒すと、他のモブに狙われていなければ2秒間姿を消す。クールダウン20秒。"
 lore1 = "回復不可"
 lore2 = "出血ダメージ"
 lore3 = "消失"
 
-[adapt.mutated.override.axes.unarmed]
-convergence = "直近4秒以内に素手で攻撃を当てているときに最大まで溜めた斧の一撃を当てると：対象の防具が6秒間15%削られる。さらに、対象がノックバックし、3秒間弱体化する。クールダウン45秒。"
-
-[adapt.mutated.override.axes.ranged]
-convergence = "直近4秒以内に最大まで引き絞った矢を放っているときに最大まで溜めた斧の一撃を当てると：対象の防具が6秒間15%削られる。さらに、対象に光の矢が放たれる。クールダウン45秒。"
-
-[adapt.mutated.override.axes.blocking]
-convergence = "直近4秒以内に盾で攻撃を防いでいるときに最大まで溜めた斧の一撃を当てると：対象の防具が6秒間15%削られる。さらに、対象がよろめき、2秒間防御できなくなる。クールダウン45秒。"
-
-[adapt.mutated.override.axes.hunter]
-echo = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブの防具が6秒間15%削られる。"
-
-[adapt.mutated.override.axes.taming]
-echo = "ペットが攻撃を当てると、対象の防具が6秒間15%削られる。"
-
-[adapt.mutated.override.axes.golemancy]
-echo = "自分のゴーレムが作業を終えると、次に切り倒す木が樹皮を剥いだ原木か板材をドロップし、自動で植え直される。"
-
-[adapt.mutated.signature.axes.herbalism.convergence]
+[adapt.mutated.signature.axes.herbalism.first]
 name = "森の守り手"
 description = "大木倒しで倒した自然の木は、持っている苗木で植え直され、周りの苗木が1段階成長する。"
 lore1 = "木1本あたり成長する苗木"
 lore2 = "苗木の探索半径"
 
-[adapt.mutated.signature.axes.architect.convergence]
+[adapt.mutated.signature.axes.architect.first]
 name = "木組み"
 description = "大木倒しで倒した原木は樹皮を剥いだ状態で落ちる。レベル2からは伐採した原木の設定で、代わりに1本につき板材4枚に切り分けられる。"
 lore1 = "1本の木で加工する原木"
 lore2 = "原木1本あたりの板材"
 
-[adapt.mutated.override.unarmed.ranged]
-convergence = "直近4秒以内に最大まで引き絞った矢を放っているときに素手の攻撃を3回連続で当てると：対象がノックバックし、3秒間弱体化する。さらに、対象に光の矢が放たれる。クールダウン45秒。"
-
-[adapt.mutated.signature.unarmed.blocking.convergence]
+[adapt.mutated.signature.unarmed.blocking.first]
 name = "アイアンガード"
 description = "攻撃を受ける直前に両手を空にしてブロックかモブを右クリックすると、盾なしで受け流す。攻撃は無効になり、半分が攻撃者に返り、攻撃者はよろめき、3秒以内の次の素手攻撃が強くなる。"
 lore1 = "受け流し猶予"
 lore2 = "返すダメージ"
 lore3 = "反撃ダメージ"
 
-[adapt.mutated.override.unarmed.stealth]
-convergence = "直近4秒以内に見つからずにスニークしているときに素手の攻撃を3回連続で当てると：対象がノックバックし、3秒間弱体化する。さらに、8ブロック以内のモブが3秒間自分を見失う。クールダウン45秒。"
-
-[adapt.mutated.override.unarmed.hunter]
-echo = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブがノックバックし、3秒間弱体化する。"
-
-[adapt.mutated.override.unarmed.crafting]
-attunement = "両手が空で戦闘中である場合、20秒ごとに最も傷んだ防具への耐久値6の回復を得る。"
-
-[adapt.mutated.override.unarmed.taming]
-echo = "ペットが攻撃を当てると、対象がノックバックし、3秒間弱体化する。"
-
-[adapt.mutated.override.unarmed.golemancy]
-echo = "自分のゴーレムが作業を終えると、30秒以内に3秒間動かずにスニークすると衝撃吸収体力を得る。"
-
-[adapt.mutated.signature.unarmed.tragoul.convergence]
-name = "ブラッドナックル"
-description = "敵対モブかプレイヤーへの連続した素手攻撃のたびにスタックごとに回復する（真紅の潮と同じく毎秒の上限あり）。途切れぬコンボのフィニッシャーはそのダメージの半分を回復する。"
-lore1 = "スタックごとの回復"
-lore2 = "毎秒の最大回復"
-lore3 = "フィニッシャー回復割合"
-
-[adapt.mutated.override.ranged.unarmed]
-convergence = "直近4秒以内に素手で攻撃を当てているときに15ブロック以上離れた位置から飛び道具を当てると：対象に光の矢が放たれる。さらに、対象がノックバックし、3秒間弱体化する。クールダウン45秒。"
-
-[adapt.mutated.override.ranged.hunter]
-echo = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブに光の矢が放たれる。"
-
-[adapt.mutated.signature.ranged.agility.convergence]
+[adapt.mutated.signature.ranged.agility.first]
 name = "空中引き"
 description = "空中で弓を引くと落下が遅くなり、空中で半分以上引いて放った矢は最大まで引いたように飛ぶ。空中にいる間に最初に矢を当てると、滞空ごとに1回、空駆けのチャージが回復する。"
 lore1 = "滞空ごとの減速落下"
 
-[adapt.mutated.override.ranged.taming]
-echo = "ペットが攻撃を当てると、対象に光の矢が放たれる。"
-
-[adapt.mutated.override.ranged.golemancy]
-echo = "自分のゴーレムが作業を終えると、8ブロック以内のドロップアイテムが自分のもとへ飛んでくる。"
-
-[adapt.mutated.signature.ranged.chronos.convergence]
+[adapt.mutated.signature.ranged.chronos.first]
 name = "リプレイショット"
 description = "最大まで引き絞った弓の一撃が、1.5秒後に放った位置から同じ軌道でもう一度放たれる。矢は消費しない。再射撃は遠距離の効果を発動しない。"
 lore1 = "再射撃のダメージ"
 
-[adapt.mutated.signature.ranged.hunter.convergence]
-name = "宣言射撃"
-description = "追跡者のコンパスの種族で最も近い自然の生き物が、コンパスの範囲をはるかに超えてあなたにだけ光って見える。そこへ弓を引くとロックオンし、矢が追尾する。"
-lore1 = "発光の範囲"
-lore2 = "ロックオンの範囲"
-
-[adapt.mutated.override.blocking.unarmed]
-convergence = "直近4秒以内に素手で攻撃を当てているときに盾で攻撃を防ぐと：対象がよろめき、2秒間防御できなくなる。さらに、対象がノックバックし、3秒間弱体化する。クールダウン45秒。"
-
-[adapt.mutated.signature.blocking.unarmed.convergence]
-name = "アイアンガード"
-description = "攻撃を受ける直前に両手を空にしてブロックかモブを右クリックすると、盾なしで受け流す。攻撃は無効になり、半分が攻撃者に返り、攻撃者はよろめき、3秒以内の次の素手攻撃が強くなる。"
-lore1 = "受け流し猶予"
-lore2 = "返すダメージ"
-lore3 = "反撃ダメージ"
-
-[adapt.mutated.override.blocking.ranged]
-convergence = "直近4秒以内に最大まで引き絞った矢を放っているときに盾で攻撃を防ぐと：対象がよろめき、2秒間防御できなくなる。さらに、対象に光の矢が放たれる。クールダウン45秒。"
-
-[adapt.mutated.override.blocking.stealth]
-convergence = "直近4秒以内に見つからずにスニークしているときに盾で攻撃を防ぐと：対象がよろめき、2秒間防御できなくなる。さらに、8ブロック以内のモブが3秒間自分を見失う。クールダウン45秒。"
-
-[adapt.mutated.override.blocking.hunter]
-echo = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブがよろめき、2秒間防御できなくなる。"
-
-[adapt.mutated.override.blocking.agility]
-convergence = "直近4秒以内に3秒以上のダッシュを終えているときに盾で攻撃を防ぐと：対象がよろめき、2秒間防御できなくなる。さらに、視線の方向へ3ブロック突進する。クールダウン45秒。"
-
-[adapt.mutated.override.blocking.brewing]
-graft = "盾で攻撃を防ぐと、ホットバーの最初のポーションが対象に飛び散り、四分の一本を消費する。"
-convergence = "飲んだポーションの効果が続いているときに盾で攻撃を防ぐと：対象がよろめき、2秒間防御できなくなる。さらに、ホットバーの最初のポーションが対象に飛び散り、四分の一本を消費する。クールダウン45秒。"
-
-[adapt.mutated.override.blocking.taming]
-echo = "ペットが攻撃を当てると、対象がよろめき、2秒間防御できなくなる。"
-
-[adapt.mutated.override.blocking.golemancy]
-echo = "自分のゴーレムが作業を終えると、10秒以内に次に受ける攻撃のダメージが半減する。"
-
-[adapt.mutated.signature.blocking.taming.convergence]
+[adapt.mutated.signature.blocking.taming.first]
 name = "盾持ちの群れ"
 description = "構えた盾や設置した盾の壁の後ろにいる自分のペットは、飛び道具のダメージを受けず、ゆっくり回復する。"
 lore1 = "防護の奥行き"
 lore2 = "ペットの毎秒回復量"
 
-[adapt.mutated.override.stealth.ranged]
-convergence = "直近4秒以内に最大まで引き絞った矢を放っているときに自分を見ていない相手を攻撃すると：8ブロック以内のモブが3秒間自分を見失う。さらに、対象に光の矢が放たれる。クールダウン45秒。"
-
-[adapt.mutated.override.stealth.blocking]
-convergence = "直近4秒以内に盾で攻撃を防いでいるときに自分を見ていない相手を攻撃すると：8ブロック以内のモブが3秒間自分を見失う。さらに、対象がよろめき、2秒間防御できなくなる。クールダウン45秒。"
-
-[adapt.mutated.override.stealth.taming]
-echo = "ペットが攻撃を当てると、8ブロック以内のモブが3秒間自分を見失う。"
-
-[adapt.mutated.override.stealth.golemancy]
-echo = "自分のゴーレムが作業を終えると、5秒間、足音とブロックの音が消え、モブに無視される。"
-
-[adapt.mutated.signature.stealth.swords.convergence]
+[adapt.mutated.signature.stealth.swords.first]
 name = "影の反撃"
 description = "スニーク中で他のモブに狙われていないとき、受けた近接攻撃を一部受け流し、無償の影歩きで攻撃者の背後へ回る。その相手への次の一撃は死の刻印の先制になる。影歩きの準備と背後の空間が必要。クールダウン15秒。"
 lore1 = "受け流し"
 
-[adapt.mutated.signature.stealth.rift.convergence]
+[adapt.mutated.signature.stealth.rift.first]
 name = "虚空の歩み"
 description = "ブリンクの直後に、自分が見えていない生き物を素手で右クリックすると、煙玉なしで、自分の影歩きの射程とクールダウンのもとその背後へ影歩きする。どのモブにも狙われていない間、フェイズステップのブリンクは粒子も音も残さない。"
 lore1 = "ブリンク後の猶予"
 
-[adapt.mutated.override.hunter.swords]
-graft = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブが4秒間出血する。"
-convergence = "直近4秒以内に剣で敵を攻撃しているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、6ブロック以内で最も近い別の敵対モブが4秒間出血する。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.axes]
-graft = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブの防具が6秒間15%削られる。"
-convergence = "直近4秒以内に木を切るか斧で攻撃しているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、6ブロック以内で最も近い別の敵対モブの防具が6秒間15%削られる。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.unarmed]
-graft = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブがノックバックし、3秒間弱体化する。"
-convergence = "両手が空で戦闘中であるときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、6ブロック以内で最も近い別の敵対モブがノックバックし、3秒間弱体化する。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.ranged]
-graft = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブに光の矢が放たれる。"
-
-[adapt.mutated.override.hunter.blocking]
-graft = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブがよろめき、2秒間防御できなくなる。"
-convergence = "盾を構えているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、6ブロック以内で最も近い別の敵対モブがよろめき、2秒間防御できなくなる。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.stealth]
-convergence = "スニーク中で、どのモブにも狙われていないときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、8ブロック以内のモブが3秒間自分を見失う。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.tragoul]
-graft = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブから1ハートを吸い取る。"
-convergence = "体力が3ハート以下であるときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、6ブロック以内で最も近い別の敵対モブから1ハートを吸い取る。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.agility]
-convergence = "3秒間止まらずにダッシュしているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、視線の方向へ3ブロック突進する。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.kinetics]
-graft = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブが上空へ打ち上げられる。"
-convergence = "空中にいるときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、6ブロック以内で最も近い別の敵対モブが上空へ打ち上げられる。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.rift]
-graft = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブが自分から4ブロック離れた位置へ飛ばされる。"
-convergence = "直近5秒以内にテレポートしているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、6ブロック以内で最も近い別の敵対モブが自分から4ブロック離れた位置へ飛ばされる。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.chronos]
-graft = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブの動きが2秒間遅くなる。"
-convergence = "オフハンドに時計を持っているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、6ブロック以内で最も近い別の敵対モブの動きが2秒間遅くなる。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.pickaxe]
-graft = "自然スポーンのモブを倒すと、岩の破片が炸裂し、6ブロック以内で最も近い別の敵対モブが1秒間スタンする。"
-convergence = "直近4秒以内にブロックを採掘しているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、岩の破片が炸裂し、6ブロック以内で最も近い別の敵対モブが1秒間スタンする。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.excavation]
-graft = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブの足元が泥に変わり、3秒間動きが遅くなる。"
-convergence = "直近4秒以内に柔らかいブロックを掘っているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、6ブロック以内で最も近い別の敵対モブの足元が泥に変わり、3秒間動きが遅くなる。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.herbalism]
-graft = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブがつるに絡まれ、2秒間動けなくなる。"
-convergence = "作物、草、花の中に立っているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、6ブロック以内で最も近い別の敵対モブがつるに絡まれ、2秒間動けなくなる。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.architect]
-graft = "自然スポーンのモブを倒すと、自分と6ブロック以内で最も近い別の敵対モブの間に高さ2の一時的な壁がせり上がる。"
-convergence = "直近4秒以内にブロックを設置しているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、自分と6ブロック以内で最も近い別の敵対モブの間に高さ2の一時的な壁がせり上がる。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.crafting]
-convergence = "直近10秒以内に何かをクラフトしているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、5秒以内の次の攻撃が対象の防具の20%を無視する。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.enchanting]
-graft = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブが発光し、5秒以内に倒された自然スポーンのモブが落とす経験値が半分増える。"
-convergence = "バニラの経験値レベルを20以上持っているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、6ブロック以内で最も近い別の敵対モブが発光し、5秒以内に倒された自然スポーンのモブが落とす経験値が半分増える。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.brewing]
-graft = "自然スポーンのモブを倒すと、錬金術師の弾帯かオフハンドのポーションが6ブロック以内で最も近い別の敵対モブに飛び散り、四分の一本を消費する。"
-convergence = "飲んだポーションの効果が続いているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、錬金術師の弾帯かオフハンドのポーションが6ブロック以内で最も近い別の敵対モブに飛び散り、四分の一本を消費する。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.discovery]
-graft = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブのステータスが明らかになり、そのモブへの次の攻撃のダメージが20%増える。"
-convergence = "一度も入ったことのないチャンクにいるときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、6ブロック以内で最も近い別の敵対モブのステータスが明らかになり、そのモブへの次の攻撃のダメージが20%増える。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.taming]
-graft = "自然スポーンのモブを倒すと、最も近いペットが6ブロック以内で最も近い別の敵対モブに飛びかかる。"
-echo = "ペットが攻撃を当てると、対象にマークが付き、6秒間自分から受けるダメージが15%増える。"
-
-[adapt.mutated.override.hunter.golemancy]
-graft = "自然スポーンのモブを倒すと、最も近いゴーレムが6ブロック以内で最も近い別の敵対モブを攻撃する。"
-echo = "自分のゴーレムが作業を終えると、16ブロック以内の動物とモブが5秒間自分にだけ発光して見える。"
-convergence = "自分のゴーレムが16ブロック以内で作業しているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、最も近いゴーレムが6ブロック以内で最も近い別の敵対モブを攻撃する。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.seaborne]
-graft = "自然スポーンのモブを倒すと、水流が6ブロック以内で最も近い別の敵対モブを押し返し、火を消す。"
-convergence = "濡れているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、水流が6ブロック以内で最も近い別の敵対モブを押し返し、火を消す。クールダウン45秒。"
-
-[adapt.mutated.override.hunter.nether]
-graft = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブが4秒間燃える。"
-convergence = "ネザーにいるか燃えているときに自然スポーンのモブを倒すと：6ブロック以内で最も近い別の敵対モブにマークが付き、6秒間自分から受けるダメージが15%増える。さらに、6ブロック以内で最も近い別の敵対モブが4秒間燃える。クールダウン45秒。"
-
-[adapt.mutated.signature.hunter.ranged.convergence]
+[adapt.mutated.signature.hunter.ranged.first]
 name = "宣言射撃"
 description = "追跡者のコンパスの種族で最も近い自然の生き物が、コンパスの範囲をはるかに超えてあなたにだけ光って見える。そこへ弓を引くとロックオンし、矢が追尾する。"
 lore1 = "発光の範囲"
 lore2 = "ロックオンの範囲"
 
-[adapt.mutated.signature.hunter.taming.convergence]
+[adapt.mutated.signature.hunter.taming.first]
 name = "群れの狩り"
 description = "ペットが自ら血の痕跡や追跡者のコンパスの種族を追う。あなたから32ブロック以上は離れず、その獲物への噛みつきは頂点捕食者の蓄積を積み上げ、その効果を受ける。"
 lore1 = "狩りの範囲"
 lore2 = "狩りに加わるペット数"
 lore3 = "蓄積ごとのペットのダメージ"
 
-[adapt.mutated.override.tragoul.stealth]
-convergence = "直近4秒以内に見つからずにスニークしているときに一撃で2ハート以上を失うと：対象から1ハートを吸い取る。さらに、8ブロック以内のモブが3秒間自分を見失う。クールダウン45秒。"
-
-[adapt.mutated.override.tragoul.hunter]
-echo = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブから1ハートを吸い取る。"
-
-[adapt.mutated.override.tragoul.taming]
-echo = "ペットが攻撃を当てると、対象から1ハートを吸い取る。"
-
-[adapt.mutated.override.tragoul.golemancy]
-echo = "自分のゴーレムが作業を終えると、満腹度1が半ハートの体力に変わる。"
-
-[adapt.mutated.signature.tragoul.golemancy.convergence]
-name = "骨の軍団"
-description = "スケルトンの従者にゴーレムのコアを渡すと、骨のゴーレムとして働く。寿命は何もしていない間だけ減り、尽きると崩れてコアを落とす。軍団兵も従者の上限に数えられる。"
-lore1 = "軍団兵"
-lore2 = "待機中の寿命"
-
-[adapt.mutated.signature.agility.ranged.convergence]
-name = "空中引き"
-description = "空中で弓を引くと落下が遅くなり、空中で半分以上引いて放った矢は最大まで引いたように飛ぶ。空中にいる間に最初に矢を当てると、滞空ごとに1回、空駆けのチャージが回復する。"
-lore1 = "滞空ごとの減速落下"
-
-[adapt.mutated.signature.tragoul.unarmed.convergence]
+[adapt.mutated.signature.tragoul.unarmed.first]
 name = "ブラッドナックル"
 description = "敵対モブかプレイヤーへの連続した素手攻撃のたびにスタックごとに回復する（真紅の潮と同じく毎秒の上限あり）。途切れぬコンボのフィニッシャーはそのダメージの半分を回復する。"
 lore1 = "スタックごとの回復"
 lore2 = "毎秒の最大回復"
 lore3 = "フィニッシャー回復割合"
 
-[adapt.mutated.signature.tragoul.nether.convergence]
+[adapt.mutated.signature.tragoul.nether.first]
 name = "ウィザーブラッド"
 description = "倒すたびに死体の周りの敵対モブへウィザーIが広がり、ウィザースケルトンを倒すと血の貯えが満ちる。"
 lore1 = "拡散範囲"
 lore2 = "最大衰弱対象数"
 lore3 = "ウィザースケルトンからの血"
 
-[adapt.mutated.override.agility.ranged]
-convergence = "直近4秒以内に最大まで引き絞った矢を放っているときにダッシュジャンプすると：6ブロック以内に敵対モブがいれば視線の方向へ3ブロック突進する。いなければ4秒間、移動速度上昇IIを得る。さらに、6ブロック以内に敵対モブがいれば対象に光の矢が放たれる。いなければ8ブロック以内のドロップアイテムが自分のもとへ飛んでくる。クールダウン45秒。"
-
-[adapt.mutated.override.agility.blocking]
-convergence = "直近4秒以内に盾で攻撃を防いでいるときにダッシュジャンプすると：6ブロック以内に敵対モブがいれば視線の方向へ3ブロック突進する。いなければ4秒間、移動速度上昇IIを得る。さらに、6ブロック以内に敵対モブがいれば対象がよろめき、2秒間防御できなくなる。いなければ10秒以内に次に受ける攻撃のダメージが半減する。クールダウン45秒。"
-
-[adapt.mutated.override.agility.stealth]
-convergence = "直近4秒以内に見つからずにスニークしているときにダッシュジャンプすると：6ブロック以内に敵対モブがいれば視線の方向へ3ブロック突進する。いなければ4秒間、移動速度上昇IIを得る。さらに、6ブロック以内に敵対モブがいれば8ブロック以内のモブが3秒間自分を見失う。いなければ5秒間、足音とブロックの音が消え、モブに無視される。クールダウン45秒。"
-
-[adapt.mutated.override.agility.excavation]
-graft = "ダッシュジャンプすると、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-convergence = "直近4秒以内に柔らかいブロックを掘っているときにダッシュジャンプすると：6ブロック以内に敵対モブがいれば視線の方向へ3ブロック突進する。いなければ4秒間、移動速度上昇IIを得る。さらに、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。クールダウン45秒。"
-
-[adapt.mutated.override.agility.taming]
-echo = "ペットが攻撃を当てると、視線の方向へ3ブロック突進する。"
-
-[adapt.mutated.override.agility.golemancy]
-graft = "ダッシュジャンプすると、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-echo = "自分のゴーレムが作業を終えると、4秒間、移動速度上昇IIを得る。"
-convergence = "自分のゴーレムが16ブロック以内で作業しているときにダッシュジャンプすると：6ブロック以内に敵対モブがいれば視線の方向へ3ブロック突進する。いなければ4秒間、移動速度上昇IIを得る。さらに、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。クールダウン45秒。"
-
-[adapt.mutated.signature.agility.kinetics.convergence]
+[adapt.mutated.signature.kinetics.agility.first]
 name = "モメンタムバンク"
 description = "メイスの急降下に持ち込んだ走りの速さを蓄え、彗星の衝撃波を最大50%強め、着地後もその速さを保つ。"
 lore1 = "衝撃波の最大ボーナス"
 lore2 = "着地後に保つ速さ"
 
-[adapt.mutated.override.kinetics.hunter]
-echo = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブが上空へ打ち上げられる。"
-
-[adapt.mutated.override.kinetics.excavation]
-graft = "4ブロック以上の高さから落下して着地すると、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-convergence = "直近4秒以内に柔らかいブロックを掘っているときに4ブロック以上の高さから落下して着地すると：6ブロック以内に敵対モブがいれば対象が上空へ打ち上げられる。いなければ5秒以内の次のジャンプが3ブロックの高さになる。さらに、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。クールダウン45秒。"
-
-[adapt.mutated.override.kinetics.taming]
-echo = "ペットが攻撃を当てると、対象が上空へ打ち上げられる。"
-
-[adapt.mutated.override.kinetics.golemancy]
-graft = "4ブロック以上の高さから落下して着地すると、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-echo = "自分のゴーレムが作業を終えると、5秒以内の次のジャンプが3ブロックの高さになる。"
-convergence = "自分のゴーレムが16ブロック以内で作業しているときに4ブロック以上の高さから落下して着地すると：6ブロック以内に敵対モブがいれば対象が上空へ打ち上げられる。いなければ5秒以内の次のジャンプが3ブロックの高さになる。さらに、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。クールダウン45秒。"
-
-[adapt.mutated.signature.kinetics.agility.convergence]
-name = "モメンタムバンク"
-description = "メイスの急降下に持ち込んだ走りの速さを蓄え、彗星の衝撃波を最大50%強め、着地後もその速さを保つ。"
-lore1 = "衝撃波の最大ボーナス"
-lore2 = "着地後に保つ速さ"
-
-[adapt.mutated.override.rift.hunter]
-echo = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブが自分から4ブロック離れた位置へ飛ばされる。"
-
-[adapt.mutated.override.rift.excavation]
-graft = "エンダーパール、ブリンク、コーラスフルーツのいずれかでテレポートすると、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-convergence = "直近4秒以内に柔らかいブロックを掘っているときにエンダーパール、ブリンク、コーラスフルーツのいずれかでテレポートすると：6ブロック以内に敵対モブがいれば対象が自分から4ブロック離れた位置へ飛ばされる。いなければ6ブロック以内のドロップアイテムがエンダーチェストへ送られる。さらに、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。クールダウン45秒。"
-
-[adapt.mutated.override.rift.taming]
-echo = "ペットが攻撃を当てると、対象が自分から4ブロック離れた位置へ飛ばされる。"
-
-[adapt.mutated.override.rift.golemancy]
-graft = "エンダーパール、ブリンク、コーラスフルーツのいずれかでテレポートすると、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-echo = "自分のゴーレムが作業を終えると、6ブロック以内のドロップアイテムがエンダーチェストへ送られる。"
-convergence = "自分のゴーレムが16ブロック以内で作業しているときにエンダーパール、ブリンク、コーラスフルーツのいずれかでテレポートすると：6ブロック以内に敵対モブがいれば対象が自分から4ブロック離れた位置へ飛ばされる。いなければ6ブロック以内のドロップアイテムがエンダーチェストへ送られる。さらに、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。クールダウン45秒。"
-
-[adapt.mutated.signature.rift.chronos.convergence]
-name = "ブリンクの呼び戻し"
-description = "エンダーパール、コーラスフルーツ、ブリンクの後3〜5秒以内に、時計を持ってスニークしながら持ち手を入れ替えると、出発した場所へ戻る。体力は少なくともそこにいた時の値になる。入れない場所には戻らない。"
-lore1 = "戻れる時間"
-
-[adapt.mutated.signature.rift.stealth.convergence]
-name = "虚空の歩み"
-description = "ブリンクの直後に、自分が見えていない生き物を素手で右クリックすると、煙玉なしで、自分の影歩きの射程とクールダウンのもとその背後へ影歩きする。どのモブにも狙われていない間、フェイズステップのブリンクは粒子も音も残さない。"
-lore1 = "ブリンク後の猶予"
-
-[adapt.mutated.signature.rift.herbalism.convergence]
+[adapt.mutated.signature.rift.herbalism.first]
 name = "コーラスの果樹園"
 description = "成熟した作物を収穫するたびに、近くのコーラスフラワーが1段階成長する(強制成長として記録)。コーラスフルーツは、ランダムな場所ではなく見ている場所へ送る。"
 lore1 = "コーラス射程"
 lore2 = "収穫ごとの花"
 
-[adapt.mutated.signature.rift.discovery.convergence]
+[adapt.mutated.signature.rift.discovery.first]
 name = "ウェイストーン"
 description = "アトラスの構造物をウェイストーンにする。ブロックのないリフトアンカーで、アンカーの上限に数えられ、アンカーメニューから他のアンカーと同じくエンダーパールと詠唱で移動できる。"
 lore1 = "ウェイストーン"
 
-[adapt.mutated.signature.chronos.swords.convergence]
+[adapt.mutated.signature.chronos.swords.first]
 name = "エコーストライク"
 description = "剣で3回攻撃を当てるごとに、1秒後に残像がもう一度攻撃する。残像はクリティカルにならず、他の効果も発動しない。"
 lore1 = "エコーのダメージ"
 lore2 = "エコーに必要な剣の攻撃回数"
 
-[adapt.mutated.override.chronos.axes]
-convergence = "直近4秒以内に木を切るか斧で攻撃しているときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば対象の防具が6秒間15%削られる。いなければ次に切り倒す木が樹皮を剥いだ原木か板材をドロップし、自動で植え直される。クールダウン45秒。"
-
-[adapt.mutated.override.chronos.unarmed]
-convergence = "直近4秒以内に素手で攻撃を当てているときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば対象がノックバックし、3秒間弱体化する。いなければ30秒以内に3秒間動かずにスニークすると衝撃吸収体力を得る。クールダウン45秒。"
-
-[adapt.mutated.signature.chronos.ranged.convergence]
-name = "リプレイショット"
-description = "最大まで引き絞った弓の一撃が、1.5秒後に放った位置から同じ軌道でもう一度放たれる。矢は消費しない。再射撃は遠距離の効果を発動しない。"
-lore1 = "再射撃のダメージ"
-
-[adapt.mutated.override.chronos.blocking]
-convergence = "直近4秒以内に盾で攻撃を防いでいるときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば対象がよろめき、2秒間防御できなくなる。いなければ10秒以内に次に受ける攻撃のダメージが半減する。クールダウン45秒。"
-
-[adapt.mutated.override.chronos.stealth]
-convergence = "スニーク中で、どのモブにも狙われていないときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば8ブロック以内のモブが3秒間自分を見失う。いなければ5秒間、足音とブロックの音が消え、モブに無視される。クールダウン45秒。"
-
-[adapt.mutated.override.chronos.hunter]
-echo = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブの動きが2秒間遅くなる。"
-convergence = "体力が半分未満であるときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば対象にマークが付き、6秒間自分から受けるダメージが15%増える。いなければ16ブロック以内の動物とモブが5秒間自分にだけ発光して見える。クールダウン45秒。"
-
-[adapt.mutated.override.chronos.tragoul]
-convergence = "体力が3ハート以下であるときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば対象から1ハートを吸い取る。いなければ満腹度1が半ハートの体力に変わる。クールダウン45秒。"
-
-[adapt.mutated.override.chronos.agility]
-convergence = "直近4秒以内に3秒以上のダッシュを終えているときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば視線の方向へ3ブロック突進する。いなければ4秒間、移動速度上昇IIを得る。クールダウン45秒。"
-
-[adapt.mutated.override.chronos.kinetics]
-convergence = "空中にいるときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば対象が上空へ打ち上げられる。いなければ5秒以内の次のジャンプが3ブロックの高さになる。クールダウン45秒。"
-
-[adapt.mutated.signature.chronos.rift.convergence]
+[adapt.mutated.signature.chronos.rift.first]
 name = "ブリンクの呼び戻し"
 description = "エンダーパール、コーラスフルーツ、ブリンクの後3〜5秒以内に、時計を持ってスニークしながら持ち手を入れ替えると、出発した場所へ戻る。体力は少なくともそこにいた時の値になる。入れない場所には戻らない。"
 lore1 = "戻れる時間"
 
-[adapt.mutated.override.chronos.pickaxe]
-convergence = "直近4秒以内にブロックを採掘しているときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば岩の破片が炸裂し、対象が1秒間スタンする。いなければ6ブロック以内の鉱石が5秒間自分にだけ発光して見える。クールダウン45秒。"
-
-[adapt.mutated.override.chronos.excavation]
-graft = "時計を持った状態でスニークして持ち替えると、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-convergence = "直近4秒以内に柔らかいブロックを掘っているときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。クールダウン45秒。"
-
-[adapt.mutated.signature.chronos.herbalism.convergence]
+[adapt.mutated.signature.chronos.herbalism.first]
 name = "季節めぐり"
 description = "ゲーム内の1日に1回、時計を持ってスニークしながら持ち手を入れ替えると、周囲の作物がすべて1段階育つ。この成長は骨粉として扱われる。"
 lore1 = "畑の半径"
 
-[adapt.mutated.signature.chronos.architect.convergence]
+[adapt.mutated.signature.chronos.architect.first]
 name = "ロングアンドゥ"
 description = "時計を持ってスニークしながら持ち手を入れ替えると、最新のチョーク塗り、型押し、杖の面、置き換えを取り消す。解体の手の10倍前まで遡れる。まだ残っているブロックはそれぞれ費やしたものを返す。10分以内なら、その場所の近くで時の支配者の復元を使うと、建築を再び支払って元に戻す。"
 lore1 = "取り消せる範囲"
 
-[adapt.mutated.override.chronos.crafting]
-convergence = "直近10秒以内に何かをクラフトしているときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば5秒以内の次の攻撃が対象の防具の20%を無視する。いなければ手に持った道具に20秒間、効率強化+1が付く。クールダウン45秒。"
-
-[adapt.mutated.override.chronos.enchanting]
-convergence = "バニラの経験値レベルを20以上持っているときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば対象が発光し、5秒以内に倒された自然スポーンのモブが落とす経験値が半分増える。いなければ次のブロック破壊で幸運のレベルが一段階高く扱われる。クールダウン45秒。"
-
-[adapt.mutated.signature.chronos.brewing.convergence]
+[adapt.mutated.signature.chronos.brewing.first]
 name = "一時停止ポーション"
 description = "時計を持ってスニークしながら持ち手を入れ替えると、有益なポーション効果を一時停止する。もう一度入れ替えるか停止時間が尽きると、残り時間のまま戻る。"
 lore1 = "最長の停止時間"
 
-[adapt.mutated.override.chronos.discovery]
-convergence = "一度も入ったことのないチャンクにいるときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば対象のステータスが明らかになり、その対象への次の攻撃のダメージが20%増える。いなければ24ブロック以内で最も近いチェスト、スポナー、構造物の位置が自分に知らされる。クールダウン45秒。"
-
-[adapt.mutated.override.chronos.taming]
-echo = "ペットが攻撃を当てると、対象の動きが2秒間遅くなる。"
-
-[adapt.mutated.signature.chronos.taming.convergence]
+[adapt.mutated.signature.chronos.taming.first]
 name = "巻き戻る相棒"
 description = "死にそうなペットは代わりに4秒巻き戻り、その時いた場所と体力に戻る。各ペットが巻き戻るのは5〜10分に1回まで。"
 lore1 = "巻き戻し"
 lore2 = "ペットごとの待ち時間"
 
-[adapt.mutated.override.chronos.golemancy]
-graft = "時計を持った状態でスニークして持ち替えると、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-echo = "自分のゴーレムが作業を終えると、4ブロック以内の作物、かまど、醸造台の進行が10秒進む。"
-
-[adapt.mutated.signature.chronos.golemancy.convergence]
+[adapt.mutated.signature.chronos.golemancy.first]
 name = "オーバークロック"
 description = "ゴーレムの近くで時計を持ってスニークしながら持ち手を入れ替えると、クロノボトルに貯めた60秒分の時間と引き換えに、ゴーレムが3倍の速さで働く。"
 lore1 = "ゴーレムの速さ"
 lore2 = "持続時間"
 lore3 = "ボトルの時間"
 
-[adapt.mutated.override.chronos.seaborne]
-convergence = "濡れているときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。クールダウン45秒。"
-
-[adapt.mutated.override.chronos.nether]
-convergence = "ネザーにいるか燃えているときに時計を持った状態でスニークして持ち替えると：6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。さらに、6ブロック以内に敵対モブがいれば対象が4秒間燃える。いなければ次に壊す3ブロックが製錬される。クールダウン45秒。"
-
-[adapt.mutated.override.pickaxe.unarmed]
-convergence = "直近4秒以内に素手で攻撃を当てているときに鉱石を採掘すると：6ブロック以内の鉱石が5秒間自分にだけ発光して見える。さらに、30秒以内に3秒間動かずにスニークすると衝撃吸収体力を得る。クールダウン45秒。"
-
-[adapt.mutated.override.pickaxe.ranged]
-convergence = "直近4秒以内に最大まで引き絞った矢を放っているときに鉱石を採掘すると：6ブロック以内の鉱石が5秒間自分にだけ発光して見える。さらに、8ブロック以内のドロップアイテムが自分のもとへ飛んでくる。クールダウン45秒。"
-
-[adapt.mutated.override.pickaxe.blocking]
-convergence = "直近4秒以内に盾で攻撃を防いでいるときに鉱石を採掘すると：6ブロック以内の鉱石が5秒間自分にだけ発光して見える。さらに、10秒以内に次に受ける攻撃のダメージが半減する。クールダウン45秒。"
-
-[adapt.mutated.override.pickaxe.hunter]
-echo = "自然スポーンのモブを倒すと、岩の破片が炸裂し、6ブロック以内で最も近い別の敵対モブが1秒間スタンする。"
-
-[adapt.mutated.override.pickaxe.agility]
-convergence = "直近4秒以内に3秒以上のダッシュを終えているときに鉱石を採掘すると：6ブロック以内の鉱石が5秒間自分にだけ発光して見える。さらに、4秒間、移動速度上昇IIを得る。クールダウン45秒。"
-
-[adapt.mutated.override.pickaxe.excavation]
-graft = "鉱石を採掘すると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-
-[adapt.mutated.override.pickaxe.taming]
-echo = "ペットが攻撃を当てると、岩の破片が炸裂し、対象が1秒間スタンする。"
-
-[adapt.mutated.override.pickaxe.golemancy]
-echo = "自分のゴーレムが作業を終えると、6ブロック以内の鉱石が5秒間自分にだけ発光して見える。"
-
-[adapt.mutated.signature.pickaxe.excavation.convergence]
-name = "混合切羽"
-description = "大地揺るがしが掘るか地形造りが掘った後、3×3の面の残りが石も柔らかい土もホットバーの適した道具で壊れる。レベルごとに1面深くまで届く。"
-lore1 = "面の深さ"
-lore2 = "1振りで増えるブロック"
-
-[adapt.mutated.signature.pickaxe.architect.convergence]
+[adapt.mutated.signature.pickaxe.architect.first]
 name = "トンネル職人"
 description = "大地揺るがしが水平なトンネルを掘る間、周りの石がオフハンドのブロックに置き換わる。床から始まり、次に壁、次に天井。8ブロックごとにインベントリの松明を置く。"
 lore1 = "1回の掘削で張るブロック"
 lore2 = "松明の間隔のブロック数"
 
-[adapt.mutated.override.excavation.ranged]
-convergence = "直近4秒以内に最大まで引き絞った矢を放っているときに5秒以内に柔らかいブロックを8個掘ると：最後に掘った位置の周囲3×3の柔らかいブロックが壊れてドロップする。さらに、8ブロック以内のドロップアイテムが自分のもとへ飛んでくる。クールダウン45秒。"
-
-[adapt.mutated.override.excavation.blocking]
-convergence = "直近4秒以内に盾で攻撃を防いでいるときに5秒以内に柔らかいブロックを8個掘ると：最後に掘った位置の周囲3×3の柔らかいブロックが壊れてドロップする。さらに、10秒以内に次に受ける攻撃のダメージが半減する。クールダウン45秒。"
-
-[adapt.mutated.override.excavation.hunter]
-echo = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブの足元が泥に変わり、3秒間動きが遅くなる。"
-
-[adapt.mutated.override.excavation.agility]
-echo = "ダッシュジャンプすると、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-convergence = "直近4秒以内に3秒以上のダッシュを終えているときに5秒以内に柔らかいブロックを8個掘ると：最後に掘った位置の周囲3×3の柔らかいブロックが壊れてドロップする。さらに、4秒間、移動速度上昇IIを得る。クールダウン45秒。"
-
-[adapt.mutated.override.excavation.kinetics]
-echo = "4ブロック以上の高さから落下して着地すると、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-convergence = "直近4秒以内にジャンプか落下から着地しているときに5秒以内に柔らかいブロックを8個掘ると：最後に掘った位置の周囲3×3の柔らかいブロックが壊れてドロップする。さらに、5秒以内の次のジャンプが3ブロックの高さになる。クールダウン45秒。"
-
-[adapt.mutated.override.excavation.rift]
-echo = "エンダーパール、ブリンク、コーラスフルーツのいずれかでテレポートすると、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-
-[adapt.mutated.override.excavation.chronos]
-echo = "時計を持った状態でスニークして持ち替えると、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-
-[adapt.mutated.override.excavation.pickaxe]
-echo = "鉱石を採掘すると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-
-[adapt.mutated.override.excavation.herbalism]
-echo = "成熟した作物を収穫すると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-
-[adapt.mutated.override.excavation.architect]
-echo = "5秒以内にブロックを8個設置すると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-
-[adapt.mutated.override.excavation.crafting]
-echo = "道具、武器、防具のいずれかをクラフトすると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-
-[adapt.mutated.override.excavation.enchanting]
-echo = "アイテムにエンチャントするか、バニラの経験値を一度に10集めると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-
-[adapt.mutated.override.excavation.brewing]
-echo = "ポーションを飲むか投げると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-
-[adapt.mutated.override.excavation.discovery]
-echo = "新しいものを発見すると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-
-[adapt.mutated.override.excavation.taming]
-echo = "ペットが攻撃を当てると、対象の足元が泥に変わり、3秒間動きが遅くなる。"
-
-[adapt.mutated.override.excavation.golemancy]
-echo = "自分のゴーレムが作業を終えると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-
-[adapt.mutated.override.excavation.seaborne]
-echo = "水に飛び込むか、濡れた状態で攻撃を受けると、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-
-[adapt.mutated.override.excavation.nether]
-echo = "火のダメージを受けると、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-
-[adapt.mutated.signature.excavation.pickaxe.convergence]
+[adapt.mutated.signature.excavation.pickaxe.first]
 name = "混合切羽"
 description = "大地揺るがしが掘るか地形造りが掘った後、3×3の面の残りが石も柔らかい土もホットバーの適した道具で壊れる。レベルごとに1面深くまで届く。"
 lore1 = "面の深さ"
 lore2 = "1振りで増えるブロック"
 
-[adapt.mutated.signature.excavation.architect.convergence]
+[adapt.mutated.signature.excavation.architect.first]
 name = "基礎打ち"
 description = "整地杭で左クリックすると、チョークのガイドの線や円を掘り、オフハンドのブロックで基礎として埋める。レベルごとに1ブロック深くなる。"
 lore1 = "基礎の深さ"
 lore2 = "1回で打つブロック"
 
-[adapt.mutated.override.herbalism.swords]
-graft = "成熟した作物を収穫すると、3ブロックの弧の範囲にある草、葉、成熟した作物が刈り取られて回収される。"
-convergence = "直近4秒以内に剣で敵を攻撃しているときに成熟した作物を収穫すると：4ブロック以内の作物と苗木が一段階成長する。さらに、3ブロックの弧の範囲にある草、葉、成熟した作物が刈り取られて回収される。クールダウン45秒。"
-
-[adapt.mutated.override.herbalism.unarmed]
-barter = "{gesture}と満腹度1を代償に、4ブロック以内の作物と苗木が一段階成長する。"
-
-[adapt.mutated.override.herbalism.ranged]
-convergence = "直近4秒以内に最大まで引き絞った矢を放っているときに成熟した作物を収穫すると：4ブロック以内の作物と苗木が一段階成長する。さらに、8ブロック以内のドロップアイテムが自分のもとへ飛んでくる。クールダウン45秒。"
-
-[adapt.mutated.override.herbalism.blocking]
-convergence = "直近4秒以内に盾で攻撃を防いでいるときに成熟した作物を収穫すると：4ブロック以内の作物と苗木が一段階成長する。さらに、10秒以内に次に受ける攻撃のダメージが半減する。クールダウン45秒。"
-
-[adapt.mutated.override.herbalism.hunter]
-echo = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブがつるに絡まれ、2秒間動けなくなる。"
-barter = "{gesture}と満腹度2を代償に、4ブロック以内の作物と苗木が一段階成長する。"
-
-[adapt.mutated.override.herbalism.excavation]
-graft = "成熟した作物を収穫すると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-convergence = "直近4秒以内に柔らかいブロックを掘っているときに成熟した作物を収穫すると：4ブロック以内の作物と苗木が一段階成長する。さらに、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。クールダウン45秒。"
-
-[adapt.mutated.override.herbalism.taming]
-echo = "ペットが攻撃を当てると、対象がつるに絡まれ、2秒間動けなくなる。"
-
-[adapt.mutated.override.herbalism.golemancy]
-echo = "自分のゴーレムが作業を終えると、4ブロック以内の作物と苗木が一段階成長する。"
-
-[adapt.mutated.signature.herbalism.chronos.convergence]
-name = "季節めぐり"
-description = "ゲーム内の1日に1回、時計を持ってスニークしながら持ち手を入れ替えると、周囲の作物がすべて1段階育つ。この成長は骨粉として扱われる。"
-lore1 = "畑の半径"
-
-[adapt.mutated.signature.herbalism.axes.convergence]
-name = "森の守り手"
-description = "大木倒しで倒した自然の木は、持っている苗木で植え直され、周りの苗木が1段階成長する。"
-lore1 = "木1本あたり成長する苗木"
-lore2 = "苗木の探索半径"
-
-[adapt.mutated.signature.herbalism.taming.convergence]
+[adapt.mutated.signature.herbalism.taming.first]
 name = "羊飼いの畑"
 description = "自然に育った作物を収穫すると、野生の繁茂の範囲内のペットと自分が餌をやった動物に、自分の収穫物を1つずつ与える。動物は回復し、畑を踏み荒らさずにその場で草を食む。これで繁殖することはない。"
 lore1 = "収穫ごとに餌をやる動物数"
 lore2 = "餌ごとの回復量"
 lore3 = "草を食む時間"
 
-[adapt.mutated.signature.herbalism.seaborne.convergence]
-name = "ケルプガーデン"
-description = "泳いでいる間、周囲のコンブ、シーピクルス、サンゴのウチワは野生の繁茂で作物が育つように成長し、近くにある自分の潮の祠も畑として扱われる。コンブかシーピクルスにクワを使うと周りの海底を収穫し、根は残って再び育つ。"
-lore1 = "成長範囲"
-lore2 = "毎秒試す地点"
-lore3 = "収穫範囲"
-
-[adapt.mutated.signature.herbalism.rift.convergence]
+[adapt.mutated.signature.herbalism.rift.first]
 name = "裂け目の収穫"
 description = "収穫の月で刈り取った作物は、選んだリフトアンカーの横の容器へ、アンカーがなければエンダーチェストへ送られる。種は手元に残る。スニークしてクワで自分のアンカーを右クリックすると選べる。"
 lore1 = "1回で送るスタック数"
 
-[adapt.mutated.override.architect.unarmed]
-convergence = "直近4秒以内に素手で攻撃を当てているときに5秒以内にブロックを8個設置すると：5秒間、ブロック設置の届く距離が3ブロック伸び、設置がチョーク線の案内に揃う。さらに、30秒以内に3秒間動かずにスニークすると衝撃吸収体力を得る。クールダウン45秒。"
-
-[adapt.mutated.override.architect.ranged]
-convergence = "直近4秒以内に最大まで引き絞った矢を放っているときに5秒以内にブロックを8個設置すると：5秒間、ブロック設置の届く距離が3ブロック伸び、設置がチョーク線の案内に揃う。さらに、8ブロック以内のドロップアイテムが自分のもとへ飛んでくる。クールダウン45秒。"
-
-[adapt.mutated.override.architect.blocking]
-convergence = "直近4秒以内に盾で攻撃を防いでいるときに5秒以内にブロックを8個設置すると：5秒間、ブロック設置の届く距離が3ブロック伸び、設置がチョーク線の案内に揃う。さらに、10秒以内に次に受ける攻撃のダメージが半減する。クールダウン45秒。"
-
-[adapt.mutated.override.architect.hunter]
-echo = "自然スポーンのモブを倒すと、自分と6ブロック以内で最も近い別の敵対モブの間に高さ2の一時的な壁がせり上がる。"
-
-[adapt.mutated.override.architect.excavation]
-graft = "5秒以内にブロックを8個設置すると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-
-[adapt.mutated.override.architect.taming]
-echo = "ペットが攻撃を当てると、自分と対象の間に高さ2の一時的な壁がせり上がる。"
-
-[adapt.mutated.override.architect.golemancy]
-graft = "5秒以内にブロックを8個設置すると、最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-echo = "自分のゴーレムが作業を終えると、5秒間、ブロック設置の届く距離が3ブロック伸び、設置がチョーク線の案内に揃う。"
-
-[adapt.mutated.signature.architect.axes.convergence]
-name = "木組み"
-description = "大木倒しで倒した原木は樹皮を剥いだ状態で落ちる。レベル2からは伐採した原木の設定で、代わりに1本につき板材4枚に切り分けられる。"
-lore1 = "1本の木で加工する原木"
-lore2 = "原木1本あたりの板材"
-
-[adapt.mutated.signature.architect.pickaxe.convergence]
-name = "トンネル職人"
-description = "大地揺るがしが水平なトンネルを掘る間、周りの石がオフハンドのブロックに置き換わる。床から始まり、次に壁、次に天井。8ブロックごとにインベントリの松明を置く。"
-lore1 = "1回の掘削で張るブロック"
-lore2 = "松明の間隔のブロック数"
-
-[adapt.mutated.signature.architect.excavation.convergence]
-name = "基礎打ち"
-description = "整地杭で左クリックすると、チョークのガイドの線や円を掘り、オフハンドのブロックで基礎として埋める。レベルごとに1ブロック深くなる。"
-lore1 = "基礎の深さ"
-lore2 = "1回で打つブロック"
-
-[adapt.mutated.signature.architect.crafting.convergence]
+[adapt.mutated.signature.architect.crafting.first]
 name = "その場で切り出し"
 description = "チョーク埋めや型板の建築で階段、ハーフブロック、塀などの形が足りなくなると、持っている素材ブロックから石切台または作業台の収量で追加を切り出す。"
 lore1 = "1回の建築で切り出す数"
 lore2 = "持ち歩く容器の素材ブロック"
 
-[adapt.mutated.signature.architect.golemancy.convergence]
-name = "建築ゴーレム"
-description = "型板のスタンプをプレビューしてから、型板を持って自分のゴーレムを右クリックすると、32ブロック以内にいる間、最寄りの預け入れノードからスタンプを建てる。"
-lore1 = "1回の依頼のブロック数"
-lore2 = "1秒あたりのブロック"
-
-[adapt.mutated.signature.architect.chronos.convergence]
-name = "ロングアンドゥ"
-description = "時計を持ってスニークしながら持ち手を入れ替えると、最新のチョーク塗り、型押し、杖の面、置き換えを取り消す。解体の手の10倍前まで遡れる。まだ残っているブロックはそれぞれ費やしたものを返す。10分以内なら、その場所の近くで時の支配者の復元を使うと、建築を再び支払って元に戻す。"
-lore1 = "取り消せる範囲"
-
-[adapt.mutated.override.crafting.swords]
-barter = "{gesture}と剣の耐久値5を代償に、身に着けている防具それぞれの耐久値が6回復する。"
-
-[adapt.mutated.override.crafting.axes]
-barter = "{gesture}と斧の耐久値5を代償に、身に着けている防具それぞれの耐久値が6回復する。"
-
-[adapt.mutated.override.crafting.ranged]
-convergence = "直近4秒以内に最大まで引き絞った矢を放っているときに道具、武器、防具のいずれかをクラフトすると：手に持った道具に20秒間、効率強化+1が付く。さらに、8ブロック以内のドロップアイテムが自分のもとへ飛んでくる。クールダウン45秒。"
-
-[adapt.mutated.override.crafting.blocking]
-convergence = "直近4秒以内に盾で攻撃を防いでいるときに道具、武器、防具のいずれかをクラフトすると：手に持った道具に20秒間、効率強化+1が付く。さらに、10秒以内に次に受ける攻撃のダメージが半減する。クールダウン45秒。"
-
-[adapt.mutated.override.crafting.agility]
-convergence = "直近4秒以内に3秒以上のダッシュを終えているときに道具、武器、防具のいずれかをクラフトすると：手に持った道具に20秒間、効率強化+1が付く。さらに、4秒間、移動速度上昇IIを得る。クールダウン45秒。"
-
-[adapt.mutated.override.crafting.kinetics]
-convergence = "直近4秒以内にジャンプか落下から着地しているときに道具、武器、防具のいずれかをクラフトすると：手に持った道具に20秒間、効率強化+1が付く。さらに、5秒以内の次のジャンプが3ブロックの高さになる。クールダウン45秒。"
-
-[adapt.mutated.override.crafting.pickaxe]
-barter = "{gesture}とツルハシの耐久値5を代償に、身に着けている防具それぞれの耐久値が6回復する。"
-
-[adapt.mutated.override.crafting.excavation]
-graft = "道具、武器、防具のいずれかをクラフトすると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-convergence = "直近4秒以内に柔らかいブロックを掘っているときに道具、武器、防具のいずれかをクラフトすると：手に持った道具に20秒間、効率強化+1が付く。さらに、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。クールダウン45秒。"
-
-[adapt.mutated.override.crafting.taming]
-echo = "ペットが攻撃を当てると、5秒以内の次の攻撃が対象の防具の20%を無視する。"
-
-[adapt.mutated.override.crafting.golemancy]
-graft = "道具、武器、防具のいずれかをクラフトすると、最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-echo = "自分のゴーレムが作業を終えると、手に持った道具に20秒間、効率強化+1が付く。"
-convergence = "自分のゴーレムが16ブロック以内で作業しているときに道具、武器、防具のいずれかをクラフトすると：手に持った道具に20秒間、効率強化+1が付く。さらに、最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。クールダウン45秒。"
-
-[adapt.mutated.signature.crafting.architect.convergence]
+[adapt.mutated.signature.crafting.architect.first]
 name = "プレハブ箱"
 description = "石工の型板とチェストを合わせると、写しに必要なすべてのブロックを詰めた箱になる。場所を右クリックで建物を表示、左クリックで回転、もう一度右クリックでそこに展開する。"
 lore1 = "1箱のブロック数"
 lore2 = "1ティックで展開するブロック"
 
-[adapt.mutated.signature.crafting.enchanting.convergence]
+[adapt.mutated.signature.enchanting.crafting.first]
 name = "ルーンの鍛え直し"
 description = "メインハンドにルーンの本、オフハンドに傑作の装備を持って右クリックすると、その傑作ボーナスを本に刻む。満ちた本とボーナスのない装備で右クリックすると、そこに移す。ボーナスは1アイテムに1つ。"
 lore1 = "保たれるボーナス"
 lore2 = "刃が移るレベル"
 
-[adapt.mutated.override.enchanting.swords]
-convergence = "直近4秒以内に剣で敵を攻撃しているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、3ブロックの弧の範囲にある草、葉、作物が刈り取られて回収される。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.axes]
-convergence = "直近4秒以内に木を切るか斧で攻撃しているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、次に切り倒す木が樹皮を剥いだ原木か板材をドロップし、自動で植え直される。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.unarmed]
-convergence = "両手が空で戦闘中であるときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、30秒以内に3秒間動かずにスニークすると衝撃吸収体力を得る。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.ranged]
-convergence = "弓を最大まで引き絞っているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、8ブロック以内のドロップアイテムが自分のもとへ飛んでくる。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.blocking]
-convergence = "盾を構えているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、10秒以内に次に受ける攻撃のダメージが半減する。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.stealth]
-convergence = "スニーク中で、どのモブにも狙われていないときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、5秒間、足音とブロックの音が消え、モブに無視される。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.hunter]
-echo = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブが発光し、5秒以内に倒された自然スポーンのモブが落とす経験値が半分増える。"
-convergence = "体力が半分未満であるときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、16ブロック以内の動物とモブが5秒間自分にだけ発光して見える。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.tragoul]
-convergence = "体力が3ハート以下であるときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、満腹度1が半ハートの体力に変わる。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.agility]
-convergence = "3秒間止まらずにダッシュしているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、4秒間、移動速度上昇IIを得る。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.kinetics]
-convergence = "空中にいるときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、5秒以内の次のジャンプが3ブロックの高さになる。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.rift]
-convergence = "直近5秒以内にテレポートしているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、6ブロック以内のドロップアイテムがエンダーチェストへ送られる。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.chronos]
-convergence = "オフハンドに時計を持っているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、4ブロック以内の作物、かまど、醸造台の進行が10秒進む。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.pickaxe]
-convergence = "直近4秒以内にブロックを採掘しているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、6ブロック以内の鉱石が5秒間自分にだけ発光して見える。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.excavation]
-graft = "アイテムにエンチャントするか、バニラの経験値を一度に10集めると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-convergence = "直近4秒以内に柔らかいブロックを掘っているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.herbalism]
-convergence = "作物、草、花の中に立っているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、4ブロック以内の作物と苗木が一段階成長する。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.architect]
-convergence = "直近4秒以内にブロックを設置しているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、5秒間、ブロック設置の届く距離が3ブロック伸び、設置がチョーク線の案内に揃う。クールダウン45秒。"
-
-[adapt.mutated.signature.enchanting.crafting.convergence]
-name = "ルーンの鍛え直し"
-description = "メインハンドにルーンの本、オフハンドに傑作の装備を持って右クリックすると、その傑作ボーナスを本に刻む。満ちた本とボーナスのない装備で右クリックすると、そこに移す。ボーナスは1アイテムに1つ。"
-lore1 = "保たれるボーナス"
-lore2 = "刃が移るレベル"
-
-[adapt.mutated.override.enchanting.brewing]
-convergence = "飲んだポーションの効果が続いているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、錬金術師の弾帯かオフハンドのポーションが半分の効果時間で自分にかかり、四分の一本を消費する。クールダウン45秒。"
-
-[adapt.mutated.signature.enchanting.discovery.convergence]
-name = "知識の番人"
-description = "構造物のチェストを初めて開けて中身が生成されたとき、そこで出たエンチャントの本1冊のエンチャントがそれぞれ1レベル上がる。バニラの最大値は超えない。"
-lore1 = "上昇するエンチャント数"
-
-[adapt.mutated.override.enchanting.taming]
-echo = "ペットが攻撃を当てると、対象が発光し、5秒以内に倒された自然スポーンのモブが落とす経験値が半分増える。"
-convergence = "自分のペットが戦っているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、8ブロック以内のペットが1ハート回復し、5秒間自分と同じ速さで付いてくる。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.golemancy]
-graft = "アイテムにエンチャントするか、バニラの経験値を一度に10集めると、最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-echo = "自分のゴーレムが作業を終えると、次のブロック破壊で幸運のレベルが一段階高く扱われる。"
-convergence = "自分のゴーレムが16ブロック以内で作業しているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.seaborne]
-convergence = "濡れているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、4ブロック以内の火が消え、4ブロック以内の耕地が湿る。クールダウン45秒。"
-
-[adapt.mutated.override.enchanting.nether]
-convergence = "ネザーにいるか燃えているときにアイテムにエンチャントするか、バニラの経験値を一度に10集めると：次のブロック破壊で幸運のレベルが一段階高く扱われる。さらに、次に壊す3ブロックが製錬される。クールダウン45秒。"
-
-[adapt.mutated.override.brewing.unarmed]
-convergence = "直近4秒以内に素手で攻撃を当てているときにポーションを飲むか投げると：錬金術師の弾帯かオフハンドのポーションが半分の効果時間で自分にかかり、四分の一本を消費する。さらに、30秒以内に3秒間動かずにスニークすると衝撃吸収体力を得る。クールダウン45秒。"
-
-[adapt.mutated.override.brewing.ranged]
-convergence = "直近4秒以内に最大まで引き絞った矢を放っているときにポーションを飲むか投げると：錬金術師の弾帯かオフハンドのポーションが半分の効果時間で自分にかかり、四分の一本を消費する。さらに、8ブロック以内のドロップアイテムが自分のもとへ飛んでくる。クールダウン45秒。"
-
-[adapt.mutated.override.brewing.blocking]
-echo = "盾で攻撃を防ぐと、ホットバーの最初のポーションが対象に飛び散り、四分の一本を消費する。"
-convergence = "直近4秒以内に盾で攻撃を防いでいるときにポーションを飲むか投げると：錬金術師の弾帯かオフハンドのポーションが半分の効果時間で自分にかかり、四分の一本を消費する。さらに、10秒以内に次に受ける攻撃のダメージが半減する。クールダウン45秒。"
-
-[adapt.mutated.override.brewing.hunter]
-echo = "自然スポーンのモブを倒すと、錬金術師の弾帯かオフハンドのポーションが6ブロック以内で最も近い別の敵対モブに飛び散り、四分の一本を消費する。"
-
-[adapt.mutated.signature.brewing.chronos.convergence]
-name = "一時停止ポーション"
-description = "時計を持ってスニークしながら持ち手を入れ替えると、有益なポーション効果を一時停止する。もう一度入れ替えるか停止時間が尽きると、残り時間のまま戻る。"
-lore1 = "最長の停止時間"
-
-[adapt.mutated.override.brewing.excavation]
-graft = "ポーションを飲むか投げると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-convergence = "直近4秒以内に柔らかいブロックを掘っているときにポーションを飲むか投げると：錬金術師の弾帯かオフハンドのポーションが半分の効果時間で自分にかかり、四分の一本を消費する。さらに、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。クールダウン45秒。"
-
-[adapt.mutated.override.brewing.taming]
-echo = "ペットが攻撃を当てると、錬金術師の弾帯かオフハンドのポーションが対象に飛び散り、四分の一本を消費する。"
-
-[adapt.mutated.override.brewing.golemancy]
-graft = "ポーションを飲むか投げると、最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-echo = "自分のゴーレムが作業を終えると、錬金術師の弾帯かオフハンドのポーションが半分の効果時間で自分にかかり、四分の一本を消費する。"
-convergence = "自分のゴーレムが16ブロック以内で作業しているときにポーションを飲むか投げると：錬金術師の弾帯かオフハンドのポーションが半分の効果時間で自分にかかり、四分の一本を消費する。さらに、最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。クールダウン45秒。"
-
-[adapt.mutated.signature.brewing.nether.convergence]
+[adapt.mutated.signature.brewing.nether.first]
 name = "ソウルファイア蒸留所"
 description = "ソウルファイアか溶岩の上にある醸造台は、力・耐火・俊敏・再生を1段階高く（最大III）、効果時間3分の2で醸造する。"
 lore1 = "醸造ごとの強化ポーション"
 lore2 = "残る効果時間"
 
-[adapt.mutated.override.discovery.hunter]
-echo = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブのステータスが明らかになり、そのモブへの次の攻撃のダメージが20%増える。"
-
-[adapt.mutated.override.discovery.excavation]
-graft = "新しいものを発見すると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-convergence = "直近4秒以内に柔らかいブロックを掘っているときに新しいものを発見すると：24ブロック以内で最も近いチェスト、スポナー、構造物の位置が自分に知らされる。さらに、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。クールダウン45秒。"
-
-[adapt.mutated.override.discovery.taming]
-echo = "ペットが攻撃を当てると、対象のステータスが明らかになり、その対象への次の攻撃のダメージが20%増える。"
-
-[adapt.mutated.override.discovery.golemancy]
-graft = "新しいものを発見すると、最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-echo = "自分のゴーレムが作業を終えると、24ブロック以内で最も近いチェスト、スポナー、構造物の位置が自分に知らされる。"
-convergence = "自分のゴーレムが16ブロック以内で作業しているときに新しいものを発見すると：24ブロック以内で最も近いチェスト、スポナー、構造物の位置が自分に知らされる。さらに、最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。クールダウン45秒。"
-
-[adapt.mutated.signature.discovery.enchanting.convergence]
+[adapt.mutated.signature.discovery.enchanting.first]
 name = "知識の番人"
 description = "構造物のチェストを初めて開けて中身が生成されたとき、そこで出たエンチャントの本1冊のエンチャントがそれぞれ1レベル上がる。バニラの最大値は超えない。"
 lore1 = "上昇するエンチャント数"
 
-[adapt.mutated.signature.discovery.rift.convergence]
-name = "ウェイストーン"
-description = "アトラスの構造物をウェイストーンにする。ブロックのないリフトアンカーで、アンカーの上限に数えられ、アンカーメニューから他のアンカーと同じくエンダーパールと詠唱で移動できる。"
-lore1 = "ウェイストーン"
-
-[adapt.mutated.override.taming.swords]
-graft = "ペットが攻撃を当てると、対象が4秒間出血する。"
-convergence = "直近4秒以内に剣で敵を攻撃しているときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、対象が4秒間出血する。クールダウン45秒。"
-
-[adapt.mutated.override.taming.axes]
-graft = "ペットが攻撃を当てると、対象の防具が6秒間15%削られる。"
-convergence = "直近4秒以内に木を切るか斧で攻撃しているときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、対象の防具が6秒間15%削られる。クールダウン45秒。"
-
-[adapt.mutated.override.taming.unarmed]
-graft = "ペットが攻撃を当てると、対象がノックバックし、3秒間弱体化する。"
-convergence = "両手が空で戦闘中であるときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、対象がノックバックし、3秒間弱体化する。クールダウン45秒。"
-
-[adapt.mutated.override.taming.ranged]
-graft = "ペットが攻撃を当てると、対象に光の矢が放たれる。"
-convergence = "弓を最大まで引き絞っているときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、対象に光の矢が放たれる。クールダウン45秒。"
-
-[adapt.mutated.override.taming.blocking]
-graft = "ペットが攻撃を当てると、対象がよろめき、2秒間防御できなくなる。"
-
-[adapt.mutated.override.taming.stealth]
-graft = "ペットが攻撃を当てると、8ブロック以内のモブが3秒間自分を見失う。"
-convergence = "スニーク中で、どのモブにも狙われていないときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、8ブロック以内のモブが3秒間自分を見失う。クールダウン45秒。"
-
-[adapt.mutated.override.taming.hunter]
-graft = "ペットが攻撃を当てると、対象にマークが付き、6秒間自分から受けるダメージが15%増える。"
-echo = "自然スポーンのモブを倒すと、最も近いペットが6ブロック以内で最も近い別の敵対モブに飛びかかる。"
-
-[adapt.mutated.override.taming.tragoul]
-graft = "ペットが攻撃を当てると、対象から1ハートを吸い取る。"
-convergence = "体力が3ハート以下であるときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、対象から1ハートを吸い取る。クールダウン45秒。"
-
-[adapt.mutated.override.taming.agility]
-graft = "ペットが攻撃を当てると、視線の方向へ3ブロック突進する。"
-convergence = "3秒間止まらずにダッシュしているときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、視線の方向へ3ブロック突進する。クールダウン45秒。"
-
-[adapt.mutated.override.taming.kinetics]
-graft = "ペットが攻撃を当てると、対象が上空へ打ち上げられる。"
-convergence = "空中にいるときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、対象が上空へ打ち上げられる。クールダウン45秒。"
-
-[adapt.mutated.override.taming.rift]
-graft = "ペットが攻撃を当てると、対象が自分から4ブロック離れた位置へ飛ばされる。"
-convergence = "直近5秒以内にテレポートしているときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、対象が自分から4ブロック離れた位置へ飛ばされる。クールダウン45秒。"
-
-[adapt.mutated.override.taming.chronos]
-graft = "ペットが攻撃を当てると、対象の動きが2秒間遅くなる。"
-
-[adapt.mutated.signature.taming.chronos.convergence]
-name = "巻き戻る相棒"
-description = "死にそうなペットは代わりに4秒巻き戻り、その時いた場所と体力に戻る。各ペットが巻き戻るのは5〜10分に1回まで。"
-lore1 = "巻き戻し"
-lore2 = "ペットごとの待ち時間"
-
-[adapt.mutated.override.taming.pickaxe]
-graft = "ペットが攻撃を当てると、岩の破片が炸裂し、対象が1秒間スタンする。"
-convergence = "直近4秒以内にブロックを採掘しているときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、岩の破片が炸裂し、対象が1秒間スタンする。クールダウン45秒。"
-
-[adapt.mutated.override.taming.excavation]
-graft = "ペットが攻撃を当てると、対象の足元が泥に変わり、3秒間動きが遅くなる。"
-convergence = "直近4秒以内に柔らかいブロックを掘っているときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、対象の足元が泥に変わり、3秒間動きが遅くなる。クールダウン45秒。"
-
-[adapt.mutated.override.taming.herbalism]
-graft = "ペットが攻撃を当てると、対象がつるに絡まれ、2秒間動けなくなる。"
-
-[adapt.mutated.override.taming.architect]
-graft = "ペットが攻撃を当てると、自分と対象の間に高さ2の一時的な壁がせり上がる。"
-convergence = "直近4秒以内にブロックを設置しているときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、自分と対象の間に高さ2の一時的な壁がせり上がる。クールダウン45秒。"
-
-[adapt.mutated.override.taming.crafting]
-graft = "ペットが攻撃を当てると、5秒以内の次の攻撃が対象の防具の20%を無視する。"
-convergence = "直近10秒以内に何かをクラフトしているときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、5秒以内の次の攻撃が対象の防具の20%を無視する。クールダウン45秒。"
-
-[adapt.mutated.override.taming.enchanting]
-graft = "ペットが攻撃を当てると、対象が発光し、5秒以内に倒された自然スポーンのモブが落とす経験値が半分増える。"
-convergence = "バニラの経験値レベルを20以上持っているときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、対象が発光し、5秒以内に倒された自然スポーンのモブが落とす経験値が半分増える。クールダウン45秒。"
-
-[adapt.mutated.override.taming.brewing]
-graft = "ペットが攻撃を当てると、錬金術師の弾帯かオフハンドのポーションが対象に飛び散り、四分の一本を消費する。"
-convergence = "飲んだポーションの効果が続いているときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、錬金術師の弾帯かオフハンドのポーションが対象に飛び散り、四分の一本を消費する。クールダウン45秒。"
-
-[adapt.mutated.override.taming.discovery]
-graft = "ペットが攻撃を当てると、対象のステータスが明らかになり、その対象への次の攻撃のダメージが20%増える。"
-convergence = "一度も入ったことのないチャンクにいるときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、対象のステータスが明らかになり、その対象への次の攻撃のダメージが20%増える。クールダウン45秒。"
-
-[adapt.mutated.override.taming.golemancy]
-graft = "ペットが攻撃を当てると、最も近いゴーレムが対象を攻撃する。"
-echo = "自分のゴーレムが作業を終えると、8ブロック以内のペットが1ハート回復し、5秒間自分と同じ速さで付いてくる。"
-
-[adapt.mutated.override.taming.seaborne]
-graft = "ペットが攻撃を当てると、水流が対象を押し返し、火を消す。"
-convergence = "濡れているときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、水流が対象を押し返し、火を消す。クールダウン45秒。"
-
-[adapt.mutated.override.taming.nether]
-graft = "ペットが攻撃を当てると、対象が4秒間燃える。"
-convergence = "ネザーにいるか燃えているときにペットが攻撃を当てると：最も近いペットが対象に飛びかかる。さらに、対象が4秒間燃える。クールダウン45秒。"
-
-[adapt.mutated.signature.taming.blocking.convergence]
-name = "盾持ちの群れ"
-description = "構えた盾や設置した盾の壁の後ろにいる自分のペットは、飛び道具のダメージを受けず、ゆっくり回復する。"
-lore1 = "防護の奥行き"
-lore2 = "ペットの毎秒回復量"
-
-[adapt.mutated.signature.taming.golemancy.convergence]
+[adapt.mutated.signature.taming.golemancy.first]
 name = "鉄の群れ"
 description = "ゴーレムがペットとして扱われる。アルファの強化はオーラ内のゴーレムに届き、血の絆ではあなたの被ダメージを分かち合い、獣使いの笛でゴーレムを標的に向かわせたり呼び戻したりできる。"
 lore1 = "ゴーレムの攻撃力と体力"
 lore2 = "ゴーレムと分け合うダメージ"
 lore3 = "笛の範囲"
 
-[adapt.mutated.signature.taming.herbalism.convergence]
-name = "羊飼いの畑"
-description = "自然に育った作物を収穫すると、野生の繁茂の範囲内のペットと自分が餌をやった動物に、自分の収穫物を1つずつ与える。動物は回復し、畑を踏み荒らさずにその場で草を食む。これで繁殖することはない。"
-lore1 = "収穫ごとに餌をやる動物数"
-lore2 = "餌ごとの回復量"
-lore3 = "草を食む時間"
-
-[adapt.mutated.signature.taming.hunter.convergence]
-name = "群れの狩り"
-description = "ペットが自ら血の痕跡や追跡者のコンパスの種族を追う。あなたから32ブロック以上は離れず、その獲物への噛みつきは頂点捕食者の蓄積を積み上げ、その効果を受ける。"
-lore1 = "狩りの範囲"
-lore2 = "狩りに加わるペット数"
-lore3 = "蓄積ごとのペットのダメージ"
-
-[adapt.mutated.override.golemancy.swords]
-graft = "自分のゴーレムが作業を終えると、3ブロックの弧の範囲にある草、葉、作物が刈り取られて回収される。"
-convergence = "直近4秒以内に剣で敵を攻撃しているときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、3ブロックの弧の範囲にある草、葉、作物が刈り取られて回収される。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.axes]
-graft = "自分のゴーレムが作業を終えると、次に切り倒す木が樹皮を剥いだ原木か板材をドロップし、自動で植え直される。"
-convergence = "直近4秒以内に木を切るか斧で攻撃しているときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、次に切り倒す木が樹皮を剥いだ原木か板材をドロップし、自動で植え直される。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.unarmed]
-graft = "自分のゴーレムが作業を終えると、30秒以内に3秒間動かずにスニークすると衝撃吸収体力を得る。"
-convergence = "両手が空で戦闘中であるときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、30秒以内に3秒間動かずにスニークすると衝撃吸収体力を得る。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.ranged]
-graft = "自分のゴーレムが作業を終えると、8ブロック以内のドロップアイテムが自分のもとへ飛んでくる。"
-convergence = "弓を最大まで引き絞っているときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、8ブロック以内のドロップアイテムが自分のもとへ飛んでくる。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.blocking]
-graft = "自分のゴーレムが作業を終えると、10秒以内に次に受ける攻撃のダメージが半減する。"
-convergence = "盾を構えているときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、10秒以内に次に受ける攻撃のダメージが半減する。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.stealth]
-graft = "自分のゴーレムが作業を終えると、5秒間、足音とブロックの音が消え、モブに無視される。"
-convergence = "スニーク中で、どのモブにも狙われていないときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、5秒間、足音とブロックの音が消え、モブに無視される。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.hunter]
-graft = "自分のゴーレムが作業を終えると、16ブロック以内の動物とモブが5秒間自分にだけ発光して見える。"
-echo = "自然スポーンのモブを倒すと、最も近いゴーレムが6ブロック以内で最も近い別の敵対モブを攻撃する。"
-convergence = "体力が半分未満であるときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、16ブロック以内の動物とモブが5秒間自分にだけ発光して見える。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.tragoul]
-graft = "自分のゴーレムが作業を終えると、満腹度1が半ハートの体力に変わる。"
-
-[adapt.mutated.override.golemancy.agility]
-graft = "自分のゴーレムが作業を終えると、4秒間、移動速度上昇IIを得る。"
-echo = "ダッシュジャンプすると、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-convergence = "3秒間止まらずにダッシュしているときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、4秒間、移動速度上昇IIを得る。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.kinetics]
-graft = "自分のゴーレムが作業を終えると、5秒以内の次のジャンプが3ブロックの高さになる。"
-echo = "4ブロック以上の高さから落下して着地すると、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-convergence = "空中にいるときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、5秒以内の次のジャンプが3ブロックの高さになる。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.rift]
-graft = "自分のゴーレムが作業を終えると、6ブロック以内のドロップアイテムがエンダーチェストへ送られる。"
-echo = "エンダーパール、ブリンク、コーラスフルーツのいずれかでテレポートすると、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-convergence = "直近5秒以内にテレポートしているときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、6ブロック以内のドロップアイテムがエンダーチェストへ送られる。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.chronos]
-graft = "自分のゴーレムが作業を終えると、4ブロック以内の作物、かまど、醸造台の進行が10秒進む。"
-echo = "時計を持った状態でスニークして持ち替えると、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-
-[adapt.mutated.signature.golemancy.chronos.convergence]
-name = "オーバークロック"
-description = "ゴーレムの近くで時計を持ってスニークしながら持ち手を入れ替えると、クロノボトルに貯めた60秒分の時間と引き換えに、ゴーレムが3倍の速さで働く。"
-lore1 = "ゴーレムの速さ"
-lore2 = "持続時間"
-lore3 = "ボトルの時間"
-
-[adapt.mutated.override.golemancy.pickaxe]
-graft = "自分のゴーレムが作業を終えると、6ブロック以内の鉱石が5秒間自分にだけ発光して見える。"
-convergence = "直近4秒以内にブロックを採掘しているときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、6ブロック以内の鉱石が5秒間自分にだけ発光して見える。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.excavation]
-graft = "自分のゴーレムが作業を終えると、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-convergence = "直近4秒以内に柔らかいブロックを掘っているときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.herbalism]
-graft = "自分のゴーレムが作業を終えると、4ブロック以内の作物と苗木が一段階成長する。"
-convergence = "作物、草、花の中に立っているときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、4ブロック以内の作物と苗木が一段階成長する。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.architect]
-graft = "自分のゴーレムが作業を終えると、5秒間、ブロック設置の届く距離が3ブロック伸び、設置がチョーク線の案内に揃う。"
-echo = "5秒以内にブロックを8個設置すると、最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-
-[adapt.mutated.override.golemancy.crafting]
-graft = "自分のゴーレムが作業を終えると、手に持った道具に20秒間、効率強化+1が付く。"
-echo = "道具、武器、防具のいずれかをクラフトすると、最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-convergence = "直近10秒以内に何かをクラフトしているときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、手に持った道具に20秒間、効率強化+1が付く。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.enchanting]
-graft = "自分のゴーレムが作業を終えると、次のブロック破壊で幸運のレベルが一段階高く扱われる。"
-echo = "アイテムにエンチャントするか、バニラの経験値を一度に10集めると、最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-convergence = "バニラの経験値レベルを20以上持っているときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、次のブロック破壊で幸運のレベルが一段階高く扱われる。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.brewing]
-graft = "自分のゴーレムが作業を終えると、錬金術師の弾帯かオフハンドのポーションが半分の効果時間で自分にかかり、四分の一本を消費する。"
-echo = "ポーションを飲むか投げると、最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-convergence = "飲んだポーションの効果が続いているときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、錬金術師の弾帯かオフハンドのポーションが半分の効果時間で自分にかかり、四分の一本を消費する。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.discovery]
-graft = "自分のゴーレムが作業を終えると、24ブロック以内で最も近いチェスト、スポナー、構造物の位置が自分に知らされる。"
-echo = "新しいものを発見すると、最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-convergence = "一度も入ったことのないチャンクにいるときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、24ブロック以内で最も近いチェスト、スポナー、構造物の位置が自分に知らされる。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.taming]
-graft = "自分のゴーレムが作業を終えると、8ブロック以内のペットが1ハート回復し、5秒間自分と同じ速さで付いてくる。"
-echo = "ペットが攻撃を当てると、最も近いゴーレムが対象を攻撃する。"
-
-[adapt.mutated.override.golemancy.seaborne]
-graft = "自分のゴーレムが作業を終えると、4ブロック以内の火が消え、4ブロック以内の耕地が湿る。"
-echo = "水に飛び込むか、濡れた状態で攻撃を受けると、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-convergence = "濡れているときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、4ブロック以内の火が消え、4ブロック以内の耕地が湿る。クールダウン45秒。"
-
-[adapt.mutated.override.golemancy.nether]
-graft = "自分のゴーレムが作業を終えると、次に壊す3ブロックが製錬される。"
-echo = "火のダメージを受けると、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-convergence = "ネザーにいるか燃えているときに自分のゴーレムが作業を終えると：最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。さらに、次に壊す3ブロックが製錬される。クールダウン45秒。"
-
-[adapt.mutated.signature.golemancy.architect.convergence]
+[adapt.mutated.signature.golemancy.architect.first]
 name = "建築ゴーレム"
 description = "型板のスタンプをプレビューしてから、型板を持って自分のゴーレムを右クリックすると、32ブロック以内にいる間、最寄りの預け入れノードからスタンプを建てる。"
 lore1 = "1回の依頼のブロック数"
 lore2 = "1秒あたりのブロック"
 
-[adapt.mutated.signature.golemancy.taming.convergence]
+[adapt.mutated.signature.golemancy.taming.first]
 name = "犬舎のコア"
 description = "牧場主ゴーレムが世話係になる。巡回のたびに、拠点周辺のペットと自分が餌をやったか繁殖させた動物を回復させ、はぐれた動物を連れ戻す。"
 lore1 = "世話係の範囲"
@@ -35320,123 +34157,26 @@ lore2 = "巡回ごとの回復量"
 lore3 = "巡回ごとの動物数"
 lore4 = "巡回の間隔"
 
-[adapt.mutated.signature.golemancy.tragoul.convergence]
+[adapt.mutated.signature.golemancy.tragoul.first]
 name = "骨の軍団"
 description = "スケルトンの従者にゴーレムのコアを渡すと、骨のゴーレムとして働く。寿命は何もしていない間だけ減り、尽きると崩れてコアを落とす。軍団兵も従者の上限に数えられる。"
 lore1 = "軍団兵"
 lore2 = "待機中の寿命"
 
-[adapt.mutated.override.seaborne.swords]
-convergence = "直近4秒以内に剣で敵を攻撃しているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば対象が4秒間出血する。いなければ3ブロックの弧の範囲にある草、葉、作物が刈り取られて回収される。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.axes]
-convergence = "直近4秒以内に木を切るか斧で攻撃しているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば対象の防具が6秒間15%削られる。いなければ次に切り倒す木が樹皮を剥いだ原木か板材をドロップし、自動で植え直される。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.unarmed]
-convergence = "両手が空で戦闘中であるときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば対象がノックバックし、3秒間弱体化する。いなければ30秒以内に3秒間動かずにスニークすると衝撃吸収体力を得る。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.ranged]
-convergence = "弓を最大まで引き絞っているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば対象に光の矢が放たれる。いなければ8ブロック以内のドロップアイテムが自分のもとへ飛んでくる。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.blocking]
-convergence = "盾を構えているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば対象がよろめき、2秒間防御できなくなる。いなければ10秒以内に次に受ける攻撃のダメージが半減する。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.stealth]
-convergence = "スニーク中で、どのモブにも狙われていないときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば8ブロック以内のモブが3秒間自分を見失う。いなければ5秒間、足音とブロックの音が消え、モブに無視される。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.hunter]
-echo = "自然スポーンのモブを倒すと、水流が6ブロック以内で最も近い別の敵対モブを押し返し、火を消す。"
-convergence = "体力が半分未満であるときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば対象にマークが付き、6秒間自分から受けるダメージが15%増える。いなければ16ブロック以内の動物とモブが5秒間自分にだけ発光して見える。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.tragoul]
-convergence = "体力が3ハート以下であるときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば対象から1ハートを吸い取る。いなければ満腹度1が半ハートの体力に変わる。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.agility]
-convergence = "3秒間止まらずにダッシュしているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば視線の方向へ3ブロック突進する。いなければ4秒間、移動速度上昇IIを得る。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.kinetics]
-convergence = "空中にいるときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば対象が上空へ打ち上げられる。いなければ5秒以内の次のジャンプが3ブロックの高さになる。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.rift]
-convergence = "直近5秒以内にテレポートしているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば対象が自分から4ブロック離れた位置へ飛ばされる。いなければ6ブロック以内のドロップアイテムがエンダーチェストへ送られる。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.chronos]
-convergence = "オフハンドに時計を持っているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば対象の動きが2秒間遅くなる。いなければ4ブロック以内の作物、かまど、醸造台の進行が10秒進む。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.pickaxe]
-convergence = "直近4秒以内にブロックを採掘しているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば岩の破片が炸裂し、対象が1秒間スタンする。いなければ6ブロック以内の鉱石が5秒間自分にだけ発光して見える。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.excavation]
-graft = "水に飛び込むか、濡れた状態で攻撃を受けると、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-convergence = "直近4秒以内に柔らかいブロックを掘っているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。クールダウン45秒。"
-
-[adapt.mutated.signature.seaborne.herbalism.convergence]
+[adapt.mutated.signature.seaborne.herbalism.first]
 name = "ケルプガーデン"
 description = "泳いでいる間、周囲のコンブ、シーピクルス、サンゴのウチワは野生の繁茂で作物が育つように成長し、近くにある自分の潮の祠も畑として扱われる。コンブかシーピクルスにクワを使うと周りの海底を収穫し、根は残って再び育つ。"
 lore1 = "成長範囲"
 lore2 = "毎秒試す地点"
 lore3 = "収穫範囲"
 
-[adapt.mutated.override.seaborne.architect]
-convergence = "直近4秒以内にブロックを設置しているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば自分と対象の間に高さ2の一時的な壁がせり上がる。いなければ5秒間、ブロック設置の届く距離が3ブロック伸び、設置がチョーク線の案内に揃う。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.crafting]
-convergence = "直近10秒以内に何かをクラフトしているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば5秒以内の次の攻撃が対象の防具の20%を無視する。いなければ手に持った道具に20秒間、効率強化+1が付く。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.enchanting]
-convergence = "バニラの経験値レベルを20以上持っているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば対象が発光し、5秒以内に倒された自然スポーンのモブが落とす経験値が半分増える。いなければ次のブロック破壊で幸運のレベルが一段階高く扱われる。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.brewing]
-convergence = "飲んだポーションの効果が続いているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば錬金術師の弾帯かオフハンドのポーションが対象に飛び散り、四分の一本を消費する。いなければ錬金術師の弾帯かオフハンドのポーションが半分の効果時間で自分にかかり、四分の一本を消費する。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.discovery]
-convergence = "一度も入ったことのないチャンクにいるときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば対象のステータスが明らかになり、その対象への次の攻撃のダメージが20%増える。いなければ24ブロック以内で最も近いチェスト、スポナー、構造物の位置が自分に知らされる。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.taming]
-echo = "ペットが攻撃を当てると、水流が対象を押し返し、火を消す。"
-convergence = "自分のペットが戦っているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば最も近いペットが対象に飛びかかる。いなければ8ブロック以内のペットが1ハート回復し、5秒間自分と同じ速さで付いてくる。クールダウン45秒。"
-
-[adapt.mutated.override.seaborne.golemancy]
-graft = "水に飛び込むか、濡れた状態で攻撃を受けると、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-echo = "自分のゴーレムが作業を終えると、4ブロック以内の火が消え、4ブロック以内の耕地が湿る。"
-convergence = "自分のゴーレムが16ブロック以内で作業しているときに水に飛び込むか、濡れた状態で攻撃を受けると：6ブロック以内に敵対モブがいれば水流が対象を押し返し、火を消す。いなければ4ブロック以内の火が消え、4ブロック以内の耕地が湿る。さらに、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。クールダウン45秒。"
-
-[adapt.mutated.signature.seaborne.nether.convergence]
-name = "スチームウォーカー"
-description = "濡れた状態で溶岩に乗ると、足元が少しの間冷え固まり、その後また溶ける。ネザーでも水バケツが使え、その水は流れずに30秒後に蒸発する。"
-lore1 = "蒸気歩行"
-lore2 = "道の幅"
-lore3 = "同時に置ける水"
-
-[adapt.mutated.override.nether.hunter]
-echo = "自然スポーンのモブを倒すと、6ブロック以内で最も近い別の敵対モブが4秒間燃える。"
-
-[adapt.mutated.override.nether.excavation]
-graft = "火のダメージを受けると、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。"
-convergence = "直近4秒以内に柔らかいブロックを掘っているときに火のダメージを受けると：6ブロック以内に敵対モブがいれば対象が4秒間燃える。いなければ次に壊す3ブロックが製錬される。さらに、6ブロック以内に敵対モブがいれば対象の足元が泥に変わり、3秒間動きが遅くなる。いなければ10秒以内に次に掘る柔らかいブロックの周囲3×3も壊れ、すべてドロップする。クールダウン45秒。"
-
-[adapt.mutated.override.nether.taming]
-echo = "ペットが攻撃を当てると、対象が4秒間燃える。"
-
-[adapt.mutated.override.nether.golemancy]
-graft = "火のダメージを受けると、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。"
-echo = "自分のゴーレムが作業を終えると、次に壊す3ブロックが製錬される。"
-convergence = "自分のゴーレムが16ブロック以内で作業しているときに火のダメージを受けると：6ブロック以内に敵対モブがいれば対象が4秒間燃える。いなければ次に壊す3ブロックが製錬される。さらに、6ブロック以内に敵対モブがいれば最も近いゴーレムが対象を攻撃する。いなければ最も近いゴーレムが、自身の直前の作業を次の該当ブロックで繰り返す。クールダウン45秒。"
-
-[adapt.mutated.signature.nether.brewing.graft]
+[adapt.mutated.signature.nether.brewing.first]
 name = "ブリムストーンフラスコ"
 description = "投げたスプラッシュポーションは4秒間、無害なソウルファイアの輪を残し、そこへ入ったものにもう一度効果を与える。輪は同時に1つまで。"
 lore1 = "輪の半径"
 lore2 = "2回目の効果時間"
 
-[adapt.mutated.signature.nether.tragoul.convergence]
-name = "ウィザーブラッド"
-description = "倒すたびに死体の周りの敵対モブへウィザーIが広がり、ウィザースケルトンを倒すと血の貯えが満ちる。"
-lore1 = "拡散範囲"
-lore2 = "最大衰弱対象数"
-lore3 = "ウィザースケルトンからの血"
-
-[adapt.mutated.signature.nether.seaborne.convergence]
+[adapt.mutated.signature.nether.seaborne.first]
 name = "スチームウォーカー"
 description = "濡れた状態で溶岩に乗ると、足元が少しの間冷え固まり、その後また溶ける。ネザーでも水バケツが使え、その水は流れずに30秒後に蒸発する。"
 lore1 = "蒸気歩行"
@@ -36022,9 +34762,6 @@ lore2 = "作業台ページごとの空腹"
 lore3 = "台帳のページ数"
 lore4 = "台帳の連鎖の深さ"
 
-[adapt.tool.crafting.runed_book]
-name = "ルーンの本"
-
 [adapt.tool.crafting.artisans_ledger]
 name = "職人の台帳"
 empty = "空のページ"
@@ -36284,6 +35021,13 @@ lore4 = "物々交換の追加抽選確率"
 granted_level = "{adaptation} はレベル {level} で働く"
 overcharge = "オーバーチャージ"
 
+[adapt.guide]
+title = "ガイド"
+unlock = "{adaptation}で解放"
+
+[adapt.guide.unlocks]
+section = "進行"
+title = "何で何が解放されるか"
 [adapt.xp_guide]
 title = "XPの獲得"
 mutation_title = "変異"

@@ -4463,8 +4463,10 @@ rune_remove = "Spustelėkite, kad atsiimtumėte šią runą"
 rune_active = "Aktyvi"
 rune_over_tier = "Neveikia: {tier} lygiui reikia Runų patobulinimų {level} lygio"
 rune_slot_locked = "Neveikia: šiam lizdui reikia Runų patobulinimų {level} lygio"
-rune_blocked = "Neveikia: {body} golemas negali naudoti runų: {aspect}"
-rune_duplicate = "Neveikia: šis golemas jau turi runą: {aspect}"
+rune_blocked = "Neveikia: {body} golemas negali naudoti runų: {aspect}. {fits}"
+rune_share = "Stiprumas: {value}%"
+rune_total = "{aspect} ×{count}"
+rune_next = "Kita {tier} pakopos runa"
 rune_unpowered = "Neveikia: jūsų Runų patobulinimų nepakanka šiai runai"
 channels = "Kanalai: {channels}"
 channels_lore = "Spustelėkite, kad pasirinktumėte iki {count} kanalų"
@@ -4544,8 +4546,7 @@ rune_needed = "Pirmiausia paimkite runą"
 equipment_needed = "Pirmiausia paimkite daiktą"
 equipment_refused = "Šis daiktas netinka lizdui: {slot}"
 rune_no_slot = "Šis golemas neturi laisvo runos lizdo"
-rune_duplicate = "Šis golemas jau turi runą: {aspect}"
-rune_blocked = "{body} golemas negali naudoti runų: {aspect}"
+rune_blocked = "{body} golemas negali naudoti runų: {aspect}. {fits}"
 channels_full = "Šis golemas gali naudoti tik {count} kanalus"
 crook_channel = "Jūsų lazda dabar duoda ženklus: {channel}"
 crook_needed = "Laikykite lazdą pagrindinėje rankoje, kad nustatytumėte jos kanalą"
@@ -4557,7 +4558,7 @@ not_owner = "Šis skeletinis tarnas priklauso kitam žaidėjui"
 village = "Sujungti galima tik žaidėjų pastatytus golemus"
 builder = "Šiuo metu šį golemą gali sujungti tik jį pastatęs žaidėjas"
 body_locked = "Dar negalite sujungti {body} golemų"
-core_not_allowed = "{body} golemas negali priimti šerdies: {core}"
+core_not_allowed = "{body} golemas negali priimti šerdies: {core}. {fits}"
 core_locked = "Dar neišmokote sujungti šerdžių: {core}"
 protected = "Čia negalite sujungti golemų"
 unavailable = "Jūsų golemų sąrašas dar neparuoštas"
@@ -4630,7 +4631,6 @@ rune_tier = "Jūsų tarnams veikia {tier} lygiu"
 channel = "Tarnų kanalas: {channel}"
 channel_set = "Jūsų tarnai dabar naudoja kanalą {channel}"
 refused_aspect = "Runos {aspect} netinka Kaulo grotelei"
-duplicate = "Jūsų Kaulo grotelė jau turi runą: {aspect}"
 no_slot = "Jūsų Kaulo grotelė neturi laisvo lizdo"
 time_left = "liko {seconds} s"
 no_expiry = "Be galiojimo pabaigos"
@@ -4968,6 +4968,177 @@ lore4 = "Mazgo prioritetas 1-5"
 lore5 = "Valdymas raudonakmeniu"
 lore6 = "Draudžiamųjų sąrašų ir žymų filtrai"
 lore = ["Mazgai, kuriuos galite turėti", "Darbo zonos spindulys blokais", "Filtro vietos", "Mazgo prioritetas 1-5", "Valdymas raudonakmeniu", "Draudžiamųjų sąrašų ir žymų filtrai"]
+
+[adapt.golemancy.guide]
+fits = "Tinka"
+rune_tier = "{aspect} runa, {tier} lygis"
+golem = "{body} golemas"
+
+[adapt.golemancy.guide.section]
+start = "Pradžia"
+work = "Darbas ir mazgai"
+runes = "Runos ir patobulinimai"
+items = "Daiktai"
+
+[adapt.golemancy.guide.build]
+title = "Sukurk golemą"
+line = "Pastatyk kūną kaip įprastame žaidime. Galva dedama paskutinė."
+snow = "Sniego golemas: du sniego blokai, ant viršaus išdrožtas moliūgas."
+iron = "Geležies golemas: keturi geležies blokai T formos, ant viršaus išdrožtas moliūgas."
+copper = "Vario golemas: vienas vario blokas, ant viršaus išdrožtas moliūgas."
+bone = "Kaulo golemas yra vienas iš tavo TragOul skeleto tarnų."
+
+[adapt.golemancy.guide.bind]
+title = "Susiek golemą"
+core = "Pasigamink Tuščią animus šerdį."
+frame = "Vario, geležies ir kaulo golemams pirmiausia reikia jų Karkaso adaptacijos. Sniego golemams nereikia."
+ritual = "Laikyk šerdį, pritūpk ir spustelėk golemą dešiniuoju pelės klavišu. Likk 4 blokų atstumu, kol ritualas baigsis."
+tithe = "Susiejimas kainuoja kelis patirties lygius, nuskaičiuojamus ritualo pabaigoje."
+example = "Pavyzdys: susiek sniego golemą su Tuščia animus šerdimi. Jis seka paskui tave ir kovoja už tave."
+
+[adapt.golemancy.guide.crook]
+title = "Naudok lazdą"
+window = "Dešinysis klavišas ant golemo: atidaro jo langą."
+roster = "Pritūpk ir spustelėk dešiniuoju į orą: atidaro tavo sąrašą."
+node = "Dešinysis klavišas ant mazgo: atidaro jo nustatymus."
+channel = "Kairysis klavišas ant mazgo: kitas kanalas."
+remove = "Pritūpk ir spustelėk mazgą kairiuoju: paimi jį."
+signal = "Kairysis klavišas į orą: siunčia tavo Prižiūrėtojo signalą. Pritūpk, kad pakeistum."
+
+[adapt.golemancy.guide.role]
+title = "Suteik golemui vaidmenį"
+line = "Golemas atlieka tos šerdies vaidmenį, su kuria buvo susietas."
+learn = "Išmok Šerdies adaptaciją, tada pasigamink tą šerdį iš Tuščios animus šerdies."
+bind = "Susiek naują golemą su vaidmens šerdimi."
+change = "Norėdamas pakeisti vaidmenį, paleisk golemą jo lange ir susiek iš naujo."
+roles = "Vaidmenys"
+guardian = "Kovoja su monstrais aplink tave, savo namus ar savo Sargybos mazgus."
+gatherer = "Renka daiktus ir neša juos į skrynią."
+harvester = "Nuima ir iš naujo sodina augalus savo Derliaus mazguose."
+lumber = "Kerta medžius savo Kirtimo mazguose ir sodina iš naujo."
+breaker = "Kasa blokus, kuriuos nurodo jo Kasimo mazgas."
+rancher = "Veisia, kerpa ir melžia gyvūnus savo Ganyklos mazguose."
+sorter = "Ištuština Įvesties mazgo skrynią į skrynias su tais pačiais daiktais."
+angler = "Žvejoja prie savo Žvejybos mazgų."
+
+[adapt.golemancy.guide.care]
+title = "Pagydyk golemą"
+line = "Spustelėk golemą dešiniuoju klavišu daiktu, iš kurio padarytas jo kūnas."
+iron = "Geležis"
+copper = "Varis"
+frost = "Sniegas"
+bone = "Kaulas"
+
+[adapt.golemancy.guide.pack]
+title = "Supakuok golemą"
+pack = "Laikyk lazdą, pritūpk ir spustelėk golemą dešiniuoju klavišu."
+wake = "Padėk Snaudžiantį golemą, kad jį pažadintum."
+keeps = "Jis išsaugo savo šerdis, runas, daiktus ir namus."
+
+[adapt.golemancy.guide.nodes]
+title = "Padėk mazgą"
+line = "Mazgai nurodo golemams, kur dirbti ir kur pristatyti."
+craft = "Pasigamink reikiamą mazgą iš Tuščio mazgo."
+place = "Laikyk mazgą, pritūpk ir spustelėk bloko šoną dešiniuoju klavišu."
+edit = "Spustelėk mazgą lazda dešiniuoju klavišu, kad nustatytum plotą, kanalą ir filtrą."
+containers = "Padėjimo, Įvesties ir Filtro mazgai dedami ant skrynios ar statinės."
+
+[adapt.golemancy.guide.channels]
+title = "Kanalai"
+none = "Mazgas be kanalo dirba su visais tavo golemais."
+colour = "Mazgas su spalva dirba tik su tos spalvos golemais."
+golem = "Golemo kanalą nustatyk jo lange."
+node = "Mazgo kanalą nustatyk taip: laikyk dažą, lazdą kitoje rankoje, ir spustelėk mazgą dešiniuoju klavišu."
+order = "Tvarkos runos leidžia vienam golemui naudoti daugiau kanalų."
+
+[adapt.golemancy.guide.gather]
+title = "Pavyzdys: rinkimas į skrynią"
+bind = "Susiek geležies golemą su Rinkėjo šerdimi."
+area = "Padėk Rinkimo mazgą ir lazda nustatyk jo plotą."
+chest = "Padėk Padėjimo mazgą ant skrynios."
+channel = "Suteik golemui ir abiem mazgams tą patį kanalą arba palik visus tris be kanalo."
+result = "Golemas surenka daiktus plote ir neša juos į skrynią."
+
+[adapt.golemancy.guide.sort]
+title = "Pavyzdys: skrynios rūšiavimas"
+bind = "Susiek vario golemą su Rūšiuotojo šerdimi."
+input = "Padėk Įvesties mazgą ant ištuštinamos skrynios."
+filter = "Padėk Filtro mazgą ant tikslo skrynios ir įdėk daiktą į jo filtrą."
+plain = "Be filtro daiktas keliauja į netoliese esančią skrynią, kurioje jis jau yra."
+
+[adapt.golemancy.guide.guard]
+title = "Pavyzdys: ploto sargyba"
+bind = "Susiek geležies golemą su Sargo šerdimi."
+node = "Padėk Sargybos mazgą ten, kur jis turi budėti."
+line = "Sargybos mazgai veikia, kai golemas nustatytas į Darbą."
+
+[adapt.golemancy.guide.plinth]
+title = "Pastatyk animus pakylą"
+center = "Padėk magnetitą."
+pedestals = "Padėk keturis raižyto vario blokus, du blokai į šiaurę, rytus, pietus ir vakarus nuo jo."
+load = "Pritūpk ir spustelėk magnetitą dešiniuoju klavišu su centriniu daiktu, tada kiekvieną postamentą su vienu ingredientu."
+start = "Spustelėk magnetitą lazda dešiniuoju klavišu. Likk 8 blokų atstumu, kol baigsis."
+cost = "Kiekvienas įliejimas kainuoja patirties lygius, nuskaičiuojamus pabaigoje."
+
+[adapt.golemancy.guide.runes]
+title = "Runos"
+craft = "Pasigamink Tuščių runų."
+infuse = "Įliek Tuščią runą ant animus pakylos."
+slot = "Atidaryk golemo langą ir spustelėk runos lizdą, laikydamas runą ant žymeklio."
+slots = "Geležies golemai turi daugiausia runų lizdų, sniego golemai mažiausiai. Runų patobulinimai prideda daugiau."
+tiers = "Įliek runą dar kartą, kad padidintum jos lygį."
+stack = "Tos pačios rūšies runos sumuojasi. Stipriausia skaičiuojama visa, o kiekviena kita sudaro {share}% ankstesnės."
+example = "Pavyzdys: trys to paties lygio Greitis runos suteikia 100%, {second}% ir {third}% vienos runos greičio."
+
+[adapt.golemancy.guide.masterwork]
+title = "Šedevro golemai"
+line = "Šedevro širdis paverčia golemą šedevru: vienu runos lizdu daugiau ir daugiau sveikatos. Aukštesni Šedevro lygiai prideda antrą šerdį ir stipresnes runas."
+slot = "Atidaryk golemo langą ir spustelėk Šedevro lizdą, laikydamas širdį ant žymeklio."
+remove = "Spustelėk širdį dar kartą, kad ją atsiimtum."
+
+[adapt.golemancy.guide.item]
+crook = "Atidaro golemų ir mazgų langus, siunčia signalus ir pradeda įliejimus."
+blank_core = "Susieja golemą kaip palydovą. Kiekviena vaidmens šerdis pradedama iš jos."
+blank_node = "Kiekvienas mazgas pradedamas iš jo."
+blank_rune = "Kiekviena runa pradedama iš jos ant animus pakylos."
+
+[adapt.golemancy.guide.shattered]
+title = "Sudužusi šerdis"
+line = "Žuvęs golemas palieka Sudužusią šerdį su savo šerdimis ir runomis."
+rebuild = "Pastatyk naują golemą su tuo pačiu kūnu, tada pritūpk ir spustelėk jį dešiniuoju klavišu su šerdimi."
+same = "Golemas grįžta iškart, be ritualo ir be kainos."
+
+[adapt.golemancy.guide.node]
+guard = "Pažymi plotą, kurį stebi Sargas."
+collection = "Pažymi plotą, kuriame Rinkėjas renka daiktus."
+deposit = "Dedamas ant skrynios. Golemai ten pristato savo daiktus."
+harvest = "Pažymi augalus Pjovėjui."
+lumber = "Pažymi medžius Medkirčio golemui."
+breaker = "Pažymi blokus Griovėjui. Išvardyk blokus jo filtre."
+pasture = "Pažymi aptvarą Gyvulininkui."
+input = "Dedamas ant skrynios, kurią ištuština Rūšiuotojas."
+filter = "Dedamas ant skrynios, kurią pildo Rūšiuotojas. Jo filtras parenka daiktus."
+fishing = "Dedamas bloko šone prie vandens Žvejui."
+
+[adapt.golemancy.guide.rune]
+tier = "{tier} lygis: įliek ant animus pakylos už {levels} lygius."
+effect = "{tier} lygis: {effect}"
+
+[adapt.golemancy.guide.heart]
+title = "Šedevro širdis"
+infuse = "Įliek ant animus pakylos: {levels} lygiai."
+line = "Spustelėk ja golemo Šedevro lizdą."
+
+[adapt.golemancy.guide.dormant]
+title = "Snaudžiantis golemas"
+line = "Supakuotas golemas. Padėk jį, kad pažadintum."
+bodies = "Išvaizda"
+
+[adapt.golemancy.fits]
+any = "Tinka: bet kuriam golemui"
+none = "Tinka: nė vienam golemui"
+some = "Tinka: {bodies}"
+list = "{first}, {rest}"
 
 [adapt.golemancy.plinth]
 loading = "Ši pakyla dar įkeliama"
@@ -33610,50 +33781,16 @@ raised_state = "Išlaikyta {kept} lygio, pakelta iki {level}"
 [adapt.mutated.stat]
 strength = "Stiprumas"
 cooldown = "Pakartotinio naudojimo laikas"
-interval = "Intervalas"
 
 [adapt.mutated.name]
 mutation = "{adjective} {noun}"
-adaptation = "{adjective} {recipe}"
-block = "{skill}: {slot}"
+fuel = "{skill}: Kuras"
 
 [adapt.mutated.template]
-triggered = "Kai {trigger}, {strike}."
-either = "{fight}, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju {work}"
-barter = "{gesture}, kad sunaudotumėte {fuel}: gaunate {boon}."
-barter_unavailable = "Nepasiekiama: šie du įgūdžiai kartu naudoja visus Mainų gestus."
-attunement = "Jei {condition}, kas 20 s gaunate {boon}."
-convergence = "Kai {trigger} ir {condition}: {strike}. Be to, {also}. Pakartotinio naudojimo laikas: {seconds} s."
 skill = "{lead} ir {partner} viename įgūdyje: {lead} vadovauja, {partner} su juo susietas, o abu atneša savo patobulinimus."
 
 [adapt.mutated.default]
-trigger = "gauni {skill} XP"
-strike_fight = "taikinys trumpam susilpninamas ir sulėtinamas"
-strike_work = "trumpam gauni Skubą"
-boon = "šiek tiek regeneracijos ir sotumo"
 fuel = "šiek tiek alkio"
-state = "per pastarąsias kelias sekundes gavai {skill} XP"
-
-[adapt.mutated.recipe]
-graft = "Skiepas"
-echo = "Aidas"
-barter = "Mainai"
-attunement = "Suderinimas"
-convergence = "Susiliejimas"
-
-[adapt.mutated.slot]
-trigger = "Suaktyvinimas"
-strike_fight = "Kovos smūgis"
-strike_work = "Darbo smūgis"
-boon = "Nauda"
-fuel = "Kuras"
-state = "Būsena"
-
-[adapt.mutated.gesture]
-sneak_swap = "Sėlindami sukeiskite rankas"
-double_sneak = "Dukart bakstelėkite sėlinimą"
-sneak_left_click = "Sėlindami spustelėkite kairiuoju pelės mygtuku į orą"
-sneak_scroll = "Sėlindami sukite ratuką greitosios prieigos juostoje"
 
 [adapt.mutated.noun]
 swords = "Dvikovininkas"
@@ -33733,1586 +33870,286 @@ golemancy = "Golemantija"
 seaborne = "Jūrininkas"
 nether = "Pragaras"
 
-[adapt.mutated.block.swords.trigger]
-description = "suduodate kritinį smūgį kardu"
-
-[adapt.mutated.block.swords.strike_fight]
-description = "taikinys kraujuoja 4 s"
-
-[adapt.mutated.block.swords.strike_work]
-description = "žolė, lapai ir pasėliai 3 blokų lanku nupjaunami ir surenkami"
-
-[adapt.mutated.block.swords.boon]
-description = "+15% atakos greičio 5 s"
-
-[adapt.mutated.block.swords.fuel]
+[adapt.mutated.fuel.swords]
 description = "5 kardo patvarumo"
 
-[adapt.mutated.block.swords.state]
-description = "per paskutines 4 s pataikėte priešui kardu"
-
-[adapt.mutated.block.axes.trigger]
-description = "suduodate visiškai įkrautą kirvio smūgį"
-
-[adapt.mutated.block.axes.strike_fight]
-description = "taikinio šarvai 6 s susilpninami 15%"
-
-[adapt.mutated.block.axes.strike_work]
-description = "kitas jūsų nukirstas medis numeta nužievintus rąstus arba lentas ir pats atsisodina"
-
-[adapt.mutated.block.axes.boon]
-description = "2 absorbcijos širdis 6 s"
-
-[adapt.mutated.block.axes.fuel]
+[adapt.mutated.fuel.axes]
 description = "5 kirvio patvarumo"
 
-[adapt.mutated.block.axes.state]
-description = "per paskutines 4 s kirtote medieną ar smogėte kirviu"
-
-[adapt.mutated.block.unarmed.trigger]
-description = "suduodate trečią smūgį plikomis rankomis iš eilės"
-
-[adapt.mutated.block.unarmed.strike_fight]
-description = "taikinys atmetamas ir 3 s susilpninamas"
-
-[adapt.mutated.block.unarmed.strike_work]
-description = "per kitas 30 s 3 s sėlindami nejudėdami gaunate absorbcijos širdžių"
-
-[adapt.mutated.block.unarmed.boon]
-description = "Regeneraciją 3 s, o 15 s nudobimai plikomis rankomis atkuria alkio taškų"
-
-[adapt.mutated.block.unarmed.fuel]
+[adapt.mutated.fuel.unarmed]
 description = "1 alkio tašką"
 
-[adapt.mutated.block.unarmed.state]
-description = "jūsų rankos tuščios ir jūs kovojate"
-
-[adapt.mutated.block.ranged.trigger]
-description = "pataikote sviediniu iš 15 ar daugiau blokų"
-
-[adapt.mutated.block.ranged.strike_fight]
-description = "į taikinį iššaunama spektrinė strėlė"
-
-[adapt.mutated.block.ranged.strike_work]
-description = "iškritę daiktai 8 blokų spinduliu atskrenda pas jus"
-
-[adapt.mutated.block.ranged.boon]
-description = "akimirksnišką lanko įtempimą kitam šūviui"
-
-[adapt.mutated.block.ranged.fuel]
+[adapt.mutated.fuel.ranged]
 description = "1 strėlę"
 
-[adapt.mutated.block.ranged.state]
-description = "jūsų lankas visiškai įtemptas"
-
-[adapt.mutated.block.blocking.trigger]
-description = "skydu užblokuojate smūgį"
-
-[adapt.mutated.block.blocking.strike_fight]
-description = "taikinys apsvaigsta ir 2 s negali blokuoti"
-
-[adapt.mutated.block.blocking.strike_work]
-description = "kito per 10 s gauto smūgio žala sumažinama perpus"
-
-[adapt.mutated.block.blocking.boon]
-description = "30% atsparumą atmetimui ir sviediniams 5 s"
-
-[adapt.mutated.block.blocking.fuel]
+[adapt.mutated.fuel.blocking]
 description = "10 skydo patvarumo"
 
-[adapt.mutated.block.blocking.state]
-description = "jūsų skydas pakeltas"
-
-[adapt.mutated.block.stealth.trigger]
-description = "smogiate taikiniui, kuris į jus nežiūri"
-
-[adapt.mutated.block.stealth.strike_fight]
-description = "padarai 8 blokų spinduliu 3 s pameta jus iš akių"
-
-[adapt.mutated.block.stealth.strike_work]
-description = "5 s jūsų žingsniai ir blokų garsai nutyla, o padarai jūsų nepaiso"
-
-[adapt.mutated.block.stealth.boon]
-description = "Nematomumą 3 s"
-
-[adapt.mutated.block.stealth.fuel]
+[adapt.mutated.fuel.stealth]
 description = "savo priedangą ir 2 alkio taškus (tampate matomi)"
 
-[adapt.mutated.block.stealth.state]
-description = "sėlinate ir joks padaras jūsų netaiko"
-
-[adapt.mutated.block.hunter.trigger]
-description = "nudobiate natūraliai atsiradusį padarą"
-
-[adapt.mutated.block.hunter.strike_fight]
-description = "taikinys pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos"
-
-[adapt.mutated.block.hunter.strike_work]
-description = "gyvūnai ir padarai 16 blokų spinduliu 5 s jums švyti"
-
-[adapt.mutated.block.hunter.boon]
-description = "Greitį 5 s"
-
-[adapt.mutated.block.hunter.fuel]
+[adapt.mutated.fuel.hunter]
 description = "2 alkio taškus"
 
-[adapt.mutated.block.hunter.state]
-description = "turite mažiau nei pusę gyvybės"
-
-[adapt.mutated.block.tragoul.trigger]
-description = "per vieną smūgį prarandate 2 ar daugiau širdžių"
-
-[adapt.mutated.block.tragoul.strike_fight]
-description = "iš taikinio išsiurbiate 1 širdį"
-
-[adapt.mutated.block.tragoul.strike_work]
-description = "1 alkio taškas virsta puse širdies"
-
-[adapt.mutated.block.tragoul.boon]
-description = "1.5 širdies pagydymą"
-
-[adapt.mutated.block.tragoul.fuel]
+[adapt.mutated.fuel.tragoul]
 description = "1 savo gyvybės širdį"
 
-[adapt.mutated.block.tragoul.state]
-description = "turite 3 ar mažiau širdžių"
-
-[adapt.mutated.block.agility.trigger]
-description = "šokate bėgdami sprintu"
-
-[adapt.mutated.block.agility.strike_fight]
-description = "šoktelite 3 blokus žvilgsnio kryptimi"
-
-[adapt.mutated.block.agility.strike_work]
-description = "4 s gaunate Greitį II"
-
-[adapt.mutated.block.agility.boon]
-description = "Šuolio padidinimą ir saugų nusileidimą 4 s"
-
-[adapt.mutated.block.agility.fuel]
+[adapt.mutated.fuel.agility]
 description = "savo inerciją ir 2 alkio taškus (sustojate)"
 
-[adapt.mutated.block.agility.state]
-description = "3 s be sustojimo bėgate sprintu"
-
-[adapt.mutated.block.kinetics.trigger]
-description = "nusileidžiate nukritę iš 4 ar daugiau blokų aukščio"
-
-[adapt.mutated.block.kinetics.strike_fight]
-description = "taikinys išmetamas aukštyn"
-
-[adapt.mutated.block.kinetics.strike_work]
-description = "kitas jūsų šuolis per 5 s yra 3 blokų aukščio"
-
-[adapt.mutated.block.kinetics.boon]
-description = "Lėtą kritimą 3 s"
-
-[adapt.mutated.block.kinetics.fuel]
+[adapt.mutated.fuel.kinetics]
 description = "savo kritimo aukštį ir 2 alkio taškus (nusileidimas atšaukiamas)"
 
-[adapt.mutated.block.kinetics.state]
-description = "esate ore"
-
-[adapt.mutated.block.rift.trigger]
-description = "teleportuojatės perlu, blykstelėjimu ar choro vaisiumi"
-
-[adapt.mutated.block.rift.strike_fight]
-description = "taikinys akimirksniu perkeliamas 4 blokus toliau nuo jūsų"
-
-[adapt.mutated.block.rift.strike_work]
-description = "iškritę daiktai 6 blokų spinduliu nukeliauja į jūsų Enderio skrynią"
-
-[adapt.mutated.block.rift.boon]
-description = "Atsparumą 3 s"
-
-[adapt.mutated.block.rift.fuel]
+[adapt.mutated.fuel.rift]
 description = "1 Enderio perlą"
 
-[adapt.mutated.block.rift.state]
-description = "per paskutines 5 s teleportavotės"
-
-[adapt.mutated.block.chronos.trigger]
-description = "sėlindami sukeičiate rankas laikydami laikrodį"
-
-[adapt.mutated.block.chronos.strike_fight]
-description = "taikinys 2 s sulėtinamas"
-
-[adapt.mutated.block.chronos.strike_work]
-description = "pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį"
-
-[adapt.mutated.block.chronos.boon]
-description = "5 s ilgesnius aktyvius eliksyrų poveikius"
-
-[adapt.mutated.block.chronos.fuel]
+[adapt.mutated.fuel.chronos]
 description = "20 s laikrodžio pakartotinio naudojimo laiką"
 
-[adapt.mutated.block.chronos.state]
-description = "laikrodis yra jūsų kitoje rankoje"
-
-[adapt.mutated.block.pickaxe.trigger]
-description = "iškasate rūdą"
-
-[adapt.mutated.block.pickaxe.strike_fight]
-description = "taikinys 1 s apsvaiginamas akmenų pliūpsniu"
-
-[adapt.mutated.block.pickaxe.strike_work]
-description = "rūdos 6 blokų spinduliu 5 s jums švyti"
-
-[adapt.mutated.block.pickaxe.boon]
-description = "Skubumą 6 s"
-
-[adapt.mutated.block.pickaxe.fuel]
+[adapt.mutated.fuel.pickaxe]
 description = "5 kirtiklio patvarumo"
 
-[adapt.mutated.block.pickaxe.state]
-description = "per paskutines 4 s iškasėte bloką"
-
-[adapt.mutated.block.excavation.trigger]
-description = "per 5 s iškasate 8 minkštus blokus"
-
-[adapt.mutated.block.excavation.strike_fight]
-description = "žemė po taikiniu virsta purvu ir 3 s jį sulėtina"
-
-[adapt.mutated.block.excavation.strike_work]
-description = "3 × 3 minkštų blokų plotas aplink paskutinę iškastą vietą suyra ir iškrenta"
-
-[adapt.mutated.block.excavation.boon]
-description = "saugų nusileidimą kito kritimo metu"
-
-[adapt.mutated.block.excavation.fuel]
+[adapt.mutated.fuel.excavation]
 description = "8 žemių, smėlio ar žvyro blokus"
 
-[adapt.mutated.block.excavation.state]
-description = "per paskutines 4 s iškasėte minkštą bloką"
-
-[adapt.mutated.block.herbalism.trigger]
-description = "nuimate prinokusį pasėlį"
-
-[adapt.mutated.block.herbalism.strike_fight]
-description = "taikinys 2 s sukaustomas vijokliais"
-
-[adapt.mutated.block.herbalism.strike_work]
-description = "pasėliai ir sodinukai 4 blokų spinduliu paauga viena stadija"
-
-[adapt.mutated.block.herbalism.boon]
-description = "2 atkurtus alkio taškus"
-
-[adapt.mutated.block.herbalism.fuel]
+[adapt.mutated.fuel.herbalism]
 description = "3 sėklas ar derliaus vienetus"
 
-[adapt.mutated.block.herbalism.state]
-description = "stovite pasėliuose, žolėje ar gėlėse"
-
-[adapt.mutated.block.architect.trigger]
-description = "per 5 s padedate 8 blokus"
-
-[adapt.mutated.block.architect.strike_fight]
-description = "tarp jūsų ir taikinio iškyla laikina 2 blokų aukščio siena"
-
-[adapt.mutated.block.architect.strike_work]
-description = "5 s jūsų padedamų blokų siekis padidėja 3 blokais, o blokai prisitraukia prie jūsų kreidos gairės"
-
-[adapt.mutated.block.architect.boon]
-description = "atsparumą sprogimams ir ugniai kitiems 8 padėtiems blokams 60 s"
-
-[adapt.mutated.block.architect.fuel]
+[adapt.mutated.fuel.architect]
 description = "4 blokus iš rankos"
 
-[adapt.mutated.block.architect.state]
-description = "per paskutines 4 s padėjote bloką"
-
-[adapt.mutated.block.crafting.trigger]
-description = "pagaminate įrankį, ginklą ar šarvų dalį"
-
-[adapt.mutated.block.crafting.strike_fight]
-description = "kitas jūsų smūgis per 5 s ignoruoja 20% taikinio šarvų"
-
-[adapt.mutated.block.crafting.strike_work]
-description = "įrankis jūsų rankoje 20 s gauna Efektyvumą +1"
-
-[adapt.mutated.block.crafting.boon]
-description = "6 patvarumo daiktui jūsų rankoje"
-
-[adapt.mutated.block.crafting.fuel]
+[adapt.mutated.fuel.crafting]
 description = "1 geležies grynuolį"
 
-[adapt.mutated.block.crafting.state]
-description = "per paskutines 10 s ką nors pagaminote"
-
-[adapt.mutated.block.enchanting.trigger]
-description = "užkeriate daiktą arba iš karto surenkate 10 vanilinės XP"
-
-[adapt.mutated.block.enchanting.strike_fight]
-description = "taikinys švyti, o per 5 s nudobtas natūraliai atsiradęs padaras išmeta pusantro karto daugiau XP"
-
-[adapt.mutated.block.enchanting.strike_work]
-description = "kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė"
-
-[adapt.mutated.block.enchanting.boon]
-description = "Sėkmę 8 s"
-
-[adapt.mutated.block.enchanting.fuel]
+[adapt.mutated.fuel.enchanting]
 description = "1 vanilinės XP lygį"
 
-[adapt.mutated.block.enchanting.state]
-description = "turite 20 ar daugiau vanilinės XP lygių"
-
-[adapt.mutated.block.brewing.trigger]
-description = "išgeriate arba sviedžiate eliksyrą"
-
-[adapt.mutated.block.brewing.strike_fight]
-description = "eliksyras iš jūsų Bandolierio ar kitos rankos aptaško taikinį, sunaudojant ketvirtį buteliuko"
-
-[adapt.mutated.block.brewing.strike_work]
-description = "eliksyras iš jūsų Bandolierio ar kitos rankos paveikia jus perpus trumpiau, sunaudojant ketvirtį buteliuko"
-
-[adapt.mutated.block.brewing.boon]
-description = "atsitiktinį naudingą eliksyro poveikį 6 s"
-
-[adapt.mutated.block.brewing.fuel]
+[adapt.mutated.fuel.brewing]
 description = "ketvirtį eliksyro iš Bandolierio ar kitos rankos"
 
-[adapt.mutated.block.brewing.state]
-description = "veikia jūsų išgertas eliksyras"
-
-[adapt.mutated.block.discovery.trigger]
-description = "atrandate ką nors nauja"
-
-[adapt.mutated.block.discovery.strike_fight]
-description = "atskleidžiamos taikinio savybės, o kitas jūsų smūgis jam padaro 20% daugiau žalos"
-
-[adapt.mutated.block.discovery.strike_work]
-description = "artimiausia skrynia, kūriklis ar struktūra 24 blokų spinduliu jums pažymima signalu"
-
-[adapt.mutated.block.discovery.boon]
-description = "Naktinį matymą ir švytinčias skrynias 8 s"
-
-[adapt.mutated.block.discovery.fuel]
+[adapt.mutated.fuel.discovery]
 description = "1 popieriaus lapą ar žemėlapį"
 
-[adapt.mutated.block.discovery.state]
-description = "esate gabale, kuriame dar niekada nebuvote"
-
-[adapt.mutated.block.taming.trigger]
-description = "jūsų augintinis suduoda smūgį"
-
-[adapt.mutated.block.taming.strike_fight]
-description = "artimiausias jūsų augintinis šoka ant taikinio"
-
-[adapt.mutated.block.taming.strike_work]
-description = "augintiniai 8 blokų spinduliu atgauna 1 širdį ir 5 s neatsilieka nuo jūsų"
-
-[adapt.mutated.block.taming.boon]
-description = "2 širdžių pagydymą už kiekvieną netoliese esantį augintinį, daugiausia 3 širdis"
-
-[adapt.mutated.block.taming.fuel]
+[adapt.mutated.fuel.taming]
 description = "1 kaulą ar mėsos gabalą"
 
-[adapt.mutated.block.taming.state]
-description = "jūsų augintinis kovoja"
-
-[adapt.mutated.block.golemancy.trigger]
-description = "jūsų golemas baigia užduotį"
-
-[adapt.mutated.block.golemancy.strike_fight]
-description = "artimiausias jūsų golemas puola taikinį"
-
-[adapt.mutated.block.golemancy.strike_work]
-description = "artimiausias jūsų golemas pakartoja ką tik jūsų atliktą darbą su kitu tinkamu bloku"
-
-[adapt.mutated.block.golemancy.boon]
-description = "50% greitesnį golemų darbą 10 s"
-
-[adapt.mutated.block.golemancy.fuel]
+[adapt.mutated.fuel.golemancy]
 description = "1 vario ar geležies grynuolį"
 
-[adapt.mutated.block.golemancy.state]
-description = "jūsų golemas dirba 16 blokų spinduliu"
-
-[adapt.mutated.block.seaborne.trigger]
-description = "nerate į vandenį arba gaunate smūgį būdami šlapi"
-
-[adapt.mutated.block.seaborne.strike_fight]
-description = "vandens pliūpsnis atstumia taikinį ir užgesina ugnį"
-
-[adapt.mutated.block.seaborne.strike_work]
-description = "ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama"
-
-[adapt.mutated.block.seaborne.boon]
-description = "Kvėpavimą po vandeniu ir greitą plaukimą 6 s"
-
-[adapt.mutated.block.seaborne.fuel]
+[adapt.mutated.fuel.seaborne]
 description = "3 oro burbulus ir 2 alkio taškus"
 
-[adapt.mutated.block.seaborne.state]
-description = "esate šlapi"
-
-[adapt.mutated.block.nether.trigger]
-description = "patiriate ugnies žalą"
-
-[adapt.mutated.block.nether.strike_fight]
-description = "taikinys dega 4 s"
-
-[adapt.mutated.block.nether.strike_work]
-description = "kiti 3 jūsų suardyti blokai išlydomi"
-
-[adapt.mutated.block.nether.boon]
-description = "Atsparumą ugniai 6 s"
-
-[adapt.mutated.block.nether.fuel]
+[adapt.mutated.fuel.nether]
 description = "1 liepsnos miltelius"
 
-[adapt.mutated.block.nether.state]
-description = "esate Pragare arba degate"
-
-[adapt.mutated.override.swords.unarmed]
-convergence = "Kai suduodate kritinį smūgį kardu ir per paskutines 4 s smogėte plikomis rankomis: taikinys kraujuoja 4 s. Be to, taikinys atmetamas ir 3 s susilpninamas. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.swords.ranged]
-convergence = "Kai suduodate kritinį smūgį kardu ir per paskutines 4 s paleidote visiškai įtemptą šūvį: taikinys kraujuoja 4 s. Be to, į taikinį iššaunama spektrinė strėlė. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.swords.blocking]
-convergence = "Kai suduodate kritinį smūgį kardu ir per paskutines 4 s skydu užblokavote smūgį: taikinys kraujuoja 4 s. Be to, taikinys apsvaigsta ir 2 s negali blokuoti. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.swords.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu kraujuoja 4 s."
-
-[adapt.mutated.override.swords.agility]
-convergence = "Kai suduodate kritinį smūgį kardu ir per paskutines 4 s baigėte 3 s ar ilgesnį sprintą: taikinys kraujuoja 4 s. Be to, šoktelite 3 blokus žvilgsnio kryptimi. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.swords.herbalism]
-echo = "Kai nuimate prinokusį pasėlį, žolė, lapai ir prinokę pasėliai 3 blokų lanku nupjaunami ir surenkami."
-
-[adapt.mutated.override.swords.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, taikinys kraujuoja 4 s."
-
-[adapt.mutated.override.swords.golemancy]
-echo = "Kai jūsų golemas baigia užduotį, žolė, lapai ir pasėliai 3 blokų lanku nupjaunami ir surenkami."
-
-[adapt.mutated.signature.swords.chronos.convergence]
-name = "Aido smūgis"
-description = "Kas trečias kardo smūgis po 1 s smogia dar kartą kaip atvaizdas, kuris negali būti kritinis ir nesukelia kitų poveikių."
-lore1 = "Aido žala"
-lore2 = "Kardo smūgių vienam aidui"
-
-[adapt.mutated.signature.swords.stealth.convergence]
+[adapt.mutated.signature.swords.stealth.first]
 name = "Nematoma geležtė"
 description = "Kritinis kardo smūgis padarui, kuris jūsų nemato, neleidžia jam gydytis ir sukelia stiprų kraujavimą. Jei jis žūva per 3 s, jūs dingstate 2 s, nebent jus medžioja kitas padaras. Atsinaujinimas 20 s."
 lore1 = "Be gydymo"
 lore2 = "Kraujavimo žala"
 lore3 = "Dingimas"
 
-[adapt.mutated.override.axes.unarmed]
-convergence = "Kai suduodate visiškai įkrautą kirvio smūgį ir per paskutines 4 s smogėte plikomis rankomis: taikinio šarvai 6 s susilpninami 15%. Be to, taikinys atmetamas ir 3 s susilpninamas. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.axes.ranged]
-convergence = "Kai suduodate visiškai įkrautą kirvio smūgį ir per paskutines 4 s paleidote visiškai įtemptą šūvį: taikinio šarvai 6 s susilpninami 15%. Be to, į taikinį iššaunama spektrinė strėlė. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.axes.blocking]
-convergence = "Kai suduodate visiškai įkrautą kirvio smūgį ir per paskutines 4 s skydu užblokavote smūgį: taikinio šarvai 6 s susilpninami 15%. Be to, taikinys apsvaigsta ir 2 s negali blokuoti. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.axes.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, artimiausio kito priešiško padaro 6 blokų spinduliu šarvai 6 s susilpninami 15%."
-
-[adapt.mutated.override.axes.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, taikinio šarvai 6 s susilpninami 15%."
-
-[adapt.mutated.override.axes.golemancy]
-echo = "Kai jūsų golemas baigia užduotį, kitas jūsų nukirstas medis numeta nužievintus rąstus arba lentas ir pats atsisodina."
-
-[adapt.mutated.signature.axes.herbalism.convergence]
+[adapt.mutated.signature.axes.herbalism.first]
 name = "Eigulys"
 description = "Kiekvienas Miško griūtimi nukirstas natūralus medis atsisodina iš tavo turimo daigo, o aplinkiniai daigai paauga vienu tarpsniu."
 lore1 = "Paaugę daigai per medį"
 lore2 = "Daigų paieškos spindulys"
 
-[adapt.mutated.signature.axes.architect.convergence]
+[adapt.mutated.signature.axes.architect.first]
 name = "Karkasas"
 description = "Miško griūtimi nukirsti rąstai iškrenta nužievinti; nuo 2 lygio tavo nukirstų rąstų pasirinkimas vietoj to supjausto kiekvieną į 4 lentas."
 lore1 = "Apdirbti rąstai per medį"
 lore2 = "Lentos per rąstą"
 
-[adapt.mutated.override.unarmed.ranged]
-convergence = "Kai suduodate trečią smūgį plikomis rankomis iš eilės ir per paskutines 4 s paleidote visiškai įtemptą šūvį: taikinys atmetamas ir 3 s susilpninamas. Be to, į taikinį iššaunama spektrinė strėlė. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.unarmed.blocking.convergence]
+[adapt.mutated.signature.unarmed.blocking.first]
 name = "Geležinė gynyba"
 description = "Spausk dešinį pelės klavišą ant bloko ar padaro abiem tuščiomis rankomis prieš pat smūgį, kad jį atremtum be skydo: smūgis panaikinamas, pusė grįžta puolėjui, puolėjas susvyruoja, o kitas tavo plikos rankos smūgis per 3 s smogia stipriau."
 lore1 = "Atrėmimo langas"
 lore2 = "Grąžinta žala"
 lore3 = "Kontratakos žala"
 
-[adapt.mutated.override.unarmed.stealth]
-convergence = "Kai suduodate trečią smūgį plikomis rankomis iš eilės ir per paskutines 4 s nepastebėti sėlinote: taikinys atmetamas ir 3 s susilpninamas. Be to, padarai 8 blokų spinduliu 3 s pameta jus iš akių. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.unarmed.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu atmetamas ir 3 s susilpninamas."
-
-[adapt.mutated.override.unarmed.crafting]
-attunement = "Jei jūsų rankos tuščios ir jūs kovojate, kas 20 s gaunate 6 patvarumo labiausiai apgadintai šarvų daliai."
-
-[adapt.mutated.override.unarmed.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, taikinys atmetamas ir 3 s susilpninamas."
-
-[adapt.mutated.override.unarmed.golemancy]
-echo = "Kai jūsų golemas baigia užduotį, per kitas 30 s 3 s sėlindami nejudėdami gaunate absorbcijos širdžių."
-
-[adapt.mutated.signature.unarmed.tragoul.convergence]
-name = "Kraujo kumščiai"
-description = "Kiekvienas serijos plikos rankos smūgis priešiškam padarui ar žaidėjui gydo tave už kiekvieną krūvį, per sekundę ribojant kaip Raudonajame potvynyje, o Nenutrūkstamos serijos baigiamasis smūgis išgydo pusę savo žalos."
-lore1 = "Gyvybės už krūvį"
-lore2 = "Daugiausia gyvybės per sekundę"
-lore3 = "Išgydyta baigiamojo smūgio žala"
-
-[adapt.mutated.override.ranged.unarmed]
-convergence = "Kai pataikote sviediniu iš 15 ar daugiau blokų ir per paskutines 4 s smogėte plikomis rankomis: į taikinį iššaunama spektrinė strėlė. Be to, taikinys atmetamas ir 3 s susilpninamas. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.ranged.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, į artimiausią kitą priešišką padarą 6 blokų spinduliu iššaunama spektrinė strėlė."
-
-[adapt.mutated.signature.ranged.agility.convergence]
+[adapt.mutated.signature.ranged.agility.first]
 name = "Įtempimas ore"
 description = "Įtempiant lanką ore tavo kritimas sulėtėja, ore bent iki pusės įtempus paleista strėlė skrenda lyg visiškai įtempta, o pirmas tavo strėlės pataikymas ore kartą per šuolį papildo Dangaus bėgiko krūvius."
 lore1 = "Sulėtintas kritimas per šuolį"
 
-[adapt.mutated.override.ranged.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, į taikinį iššaunama spektrinė strėlė."
-
-[adapt.mutated.override.ranged.golemancy]
-echo = "Kai jūsų golemas baigia užduotį, iškritę daiktai 8 blokų spinduliu atskrenda pas jus."
-
-[adapt.mutated.signature.ranged.chronos.convergence]
+[adapt.mutated.signature.ranged.chronos.first]
 name = "Pakartotas šūvis"
 description = "Visiškai įtemptu lanku paleistas šūvis po 1,5 s iššaunamas dar kartą iš tos pačios vietos ta pačia trajektorija, nenaudojant strėlės. Pakartotas šūvis nesukelia Nuotolinės kovos poveikių."
 lore1 = "Pakartojimo žala"
 
-[adapt.mutated.signature.ranged.hunter.convergence]
-name = "Paskelbtas šūvis"
-description = "Artimiausia natūrali tavo Pėdsekio kompaso rūšies būtybė tau švyti toli už kompaso nuotolio, o į ją įtemptas lankas ją užfiksuoja, kad strėlė ją persekiotų."
-lore1 = "Švytėjimo nuotolis"
-lore2 = "Fiksavimo nuotolis"
-
-[adapt.mutated.override.blocking.unarmed]
-convergence = "Kai skydu užblokuojate smūgį ir per paskutines 4 s smogėte plikomis rankomis: taikinys apsvaigsta ir 2 s negali blokuoti. Be to, taikinys atmetamas ir 3 s susilpninamas. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.blocking.unarmed.convergence]
-name = "Geležinė gynyba"
-description = "Spausk dešinį pelės klavišą ant bloko ar padaro abiem tuščiomis rankomis prieš pat smūgį, kad jį atremtum be skydo: smūgis panaikinamas, pusė grįžta puolėjui, puolėjas susvyruoja, o kitas tavo plikos rankos smūgis per 3 s smogia stipriau."
-lore1 = "Atrėmimo langas"
-lore2 = "Grąžinta žala"
-lore3 = "Kontratakos žala"
-
-[adapt.mutated.override.blocking.ranged]
-convergence = "Kai skydu užblokuojate smūgį ir per paskutines 4 s paleidote visiškai įtemptą šūvį: taikinys apsvaigsta ir 2 s negali blokuoti. Be to, į taikinį iššaunama spektrinė strėlė. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.blocking.stealth]
-convergence = "Kai skydu užblokuojate smūgį ir per paskutines 4 s nepastebėti sėlinote: taikinys apsvaigsta ir 2 s negali blokuoti. Be to, padarai 8 blokų spinduliu 3 s pameta jus iš akių. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.blocking.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu apsvaigsta ir 2 s negali blokuoti."
-
-[adapt.mutated.override.blocking.agility]
-convergence = "Kai skydu užblokuojate smūgį ir per paskutines 4 s baigėte 3 s ar ilgesnį sprintą: taikinys apsvaigsta ir 2 s negali blokuoti. Be to, šoktelite 3 blokus žvilgsnio kryptimi. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.blocking.brewing]
-graft = "Kai skydu užblokuojate smūgį, pirmasis eliksyras jūsų greitosios prieigos juostoje aptaško taikinį, sunaudojant ketvirtį buteliuko."
-convergence = "Kai skydu užblokuojate smūgį ir veikia jūsų išgertas eliksyras: taikinys apsvaigsta ir 2 s negali blokuoti. Be to, pirmasis eliksyras jūsų greitosios prieigos juostoje aptaško taikinį, sunaudojant ketvirtį buteliuko. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.blocking.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, taikinys apsvaigsta ir 2 s negali blokuoti."
-
-[adapt.mutated.override.blocking.golemancy]
-echo = "Kai jūsų golemas baigia užduotį, kito per 10 s gauto smūgio žala sumažinama perpus."
-
-[adapt.mutated.signature.blocking.taming.convergence]
+[adapt.mutated.signature.blocking.taming.first]
 name = "Skydininko gauja"
 description = "Tavo augintiniai už tavo pakelto skydo ar įsmeigtos skydo sienos negauna sviedinių žalos ir lėtai gyja."
 lore1 = "Priedangos gylis"
 lore2 = "Augintinio gijimas per sekundę"
 
-[adapt.mutated.override.stealth.ranged]
-convergence = "Kai smogiate taikiniui, kuris į jus nežiūri ir per paskutines 4 s paleidote visiškai įtemptą šūvį: padarai 8 blokų spinduliu 3 s pameta jus iš akių. Be to, į taikinį iššaunama spektrinė strėlė. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.stealth.blocking]
-convergence = "Kai smogiate taikiniui, kuris į jus nežiūri ir per paskutines 4 s skydu užblokavote smūgį: padarai 8 blokų spinduliu 3 s pameta jus iš akių. Be to, taikinys apsvaigsta ir 2 s negali blokuoti. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.stealth.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, padarai 8 blokų spinduliu 3 s pameta jus iš akių."
-
-[adapt.mutated.override.stealth.golemancy]
-echo = "Kai jūsų golemas baigia užduotį, 5 s jūsų žingsniai ir blokų garsai nutyla, o padarai jūsų nepaiso."
-
-[adapt.mutated.signature.stealth.swords.convergence]
+[adapt.mutated.signature.stealth.swords.first]
 name = "Šešėlio atsakas"
 description = "Kol sėlinate ir jūsų nemedžioja joks kitas padaras, gautas artimos kovos smūgis iš dalies atremiamas, o nemokamas šešėlio žingsnis nukelia jus už užpuoliko, kur kitas jūsų smūgis jam yra Mirties žymės pradžia. Reikia paruošto šešėlio žingsnio ir vietos už jo. Pakartotinio naudojimo laikas: 15 s."
 lore1 = "Atremta"
 
-[adapt.mutated.signature.stealth.rift.convergence]
+[adapt.mutated.signature.stealth.rift.first]
 name = "Tuštumos žingsnis"
 description = "Netrukus po teleportacijos dešiniuoju pelės mygtuku tuščia ranka spustelėkite padarą, kuris jūsų nemato, ir šešėlio žingsniu atsidursite už jo be Dūmų granulės, su savo šešėlio žingsnio nuotoliu ir pakartotinio naudojimo laiku. Kol jūsų nemedžioja joks padaras, Fazės žingsnio teleportacijos nepalieka nei dalelių, nei garso."
 lore1 = "Laikas po teleportacijos"
 
-[adapt.mutated.override.hunter.swords]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu kraujuoja 4 s."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir per paskutines 4 s pataikėte priešui kardu: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, artimiausias kitas priešiškas padaras 6 blokų spinduliu kraujuoja 4 s. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.axes]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, artimiausio kito priešiško padaro 6 blokų spinduliu šarvai 6 s susilpninami 15%."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir per paskutines 4 s kirtote medieną ar smogėte kirviu: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, artimiausio kito priešiško padaro 6 blokų spinduliu šarvai 6 s susilpninami 15%. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.unarmed]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu atmetamas ir 3 s susilpninamas."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir jūsų rankos tuščios ir jūs kovojate: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, artimiausias kitas priešiškas padaras 6 blokų spinduliu atmetamas ir 3 s susilpninamas. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.ranged]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, į artimiausią kitą priešišką padarą 6 blokų spinduliu iššaunama spektrinė strėlė."
-
-[adapt.mutated.override.hunter.blocking]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu apsvaigsta ir 2 s negali blokuoti."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir jūsų skydas pakeltas: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, artimiausias kitas priešiškas padaras 6 blokų spinduliu apsvaigsta ir 2 s negali blokuoti. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.stealth]
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir sėlinate ir joks padaras jūsų netaiko: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, padarai 8 blokų spinduliu 3 s pameta jus iš akių. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.tragoul]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, iš artimiausio kito priešiško padaro 6 blokų spinduliu išsiurbiate 1 širdį."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir turite 3 ar mažiau širdžių: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, iš artimiausio kito priešiško padaro 6 blokų spinduliu išsiurbiate 1 širdį. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.agility]
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir 3 s be sustojimo bėgate sprintu: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, šoktelite 3 blokus žvilgsnio kryptimi. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.kinetics]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu išmetamas aukštyn."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir esate ore: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, artimiausias kitas priešiškas padaras 6 blokų spinduliu išmetamas aukštyn. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.rift]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu akimirksniu perkeliamas 4 blokus toliau nuo jūsų."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir per paskutines 5 s teleportavotės: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, artimiausias kitas priešiškas padaras 6 blokų spinduliu akimirksniu perkeliamas 4 blokus toliau nuo jūsų. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.chronos]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu 2 s sulėtinamas."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir laikrodis yra jūsų kitoje rankoje: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, artimiausias kitas priešiškas padaras 6 blokų spinduliu 2 s sulėtinamas. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.pickaxe]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu 1 s apsvaiginamas akmenų pliūpsniu."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir per paskutines 4 s iškasėte bloką: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, artimiausias kitas priešiškas padaras 6 blokų spinduliu 1 s apsvaiginamas akmenų pliūpsniu. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.excavation]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, žemė po artimiausiu kitu priešišku padaru 6 blokų spinduliu virsta purvu ir 3 s jį sulėtina."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir per paskutines 4 s iškasėte minkštą bloką: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, žemė po artimiausiu kitu priešišku padaru 6 blokų spinduliu virsta purvu ir 3 s jį sulėtina. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.herbalism]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu 2 s sukaustomas vijokliais."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir stovite pasėliuose, žolėje ar gėlėse: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, artimiausias kitas priešiškas padaras 6 blokų spinduliu 2 s sukaustomas vijokliais. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.architect]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, tarp jūsų ir artimiausio kito priešiško padaro 6 blokų spinduliu iškyla laikina 2 blokų aukščio siena."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir per paskutines 4 s padėjote bloką: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, tarp jūsų ir artimiausio kito priešiško padaro 6 blokų spinduliu iškyla laikina 2 blokų aukščio siena. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.crafting]
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir per paskutines 10 s ką nors pagaminote: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, kitas jūsų smūgis per 5 s ignoruoja 20% taikinio šarvų. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.enchanting]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu švyti, o per 5 s nudobtas natūraliai atsiradęs padaras išmeta pusantro karto daugiau XP."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir turite 20 ar daugiau vanilinės XP lygių: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, artimiausias kitas priešiškas padaras 6 blokų spinduliu švyti, o per 5 s nudobtas natūraliai atsiradęs padaras išmeta pusantro karto daugiau XP. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.brewing]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, eliksyras iš jūsų Bandolierio ar kitos rankos aptaško artimiausią kitą priešišką padarą 6 blokų spinduliu, sunaudojant ketvirtį buteliuko."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir veikia jūsų išgertas eliksyras: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, eliksyras iš jūsų Bandolierio ar kitos rankos aptaško artimiausią kitą priešišką padarą 6 blokų spinduliu, sunaudojant ketvirtį buteliuko. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.discovery]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, atskleidžiamos artimiausio kito priešiško padaro 6 blokų spinduliu savybės, o kitas jūsų smūgis jam padaro 20% daugiau žalos."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir esate gabale, kuriame dar niekada nebuvote: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, atskleidžiamos artimiausio kito priešiško padaro 6 blokų spinduliu savybės, o kitas jūsų smūgis jam padaro 20% daugiau žalos. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.taming]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias jūsų augintinis šoka ant artimiausio kito priešiško padaro 6 blokų spinduliu."
-echo = "Kai jūsų augintinis suduoda smūgį, taikinys pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos."
-
-[adapt.mutated.override.hunter.golemancy]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias jūsų golemas puola artimiausią kitą priešišką padarą 6 blokų spinduliu."
-echo = "Kai jūsų golemas baigia užduotį, gyvūnai ir padarai 16 blokų spinduliu 5 s jums švyti."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir jūsų golemas dirba 16 blokų spinduliu: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, artimiausias jūsų golemas puola artimiausią kitą priešišką padarą 6 blokų spinduliu. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.seaborne]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, vandens pliūpsnis atstumia artimiausią kitą priešišką padarą 6 blokų spinduliu ir užgesina ugnį."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir esate šlapi: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, vandens pliūpsnis atstumia artimiausią kitą priešišką padarą 6 blokų spinduliu ir užgesina ugnį. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.hunter.nether]
-graft = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu dega 4 s."
-convergence = "Kai nudobiate natūraliai atsiradusį padarą ir esate Pragare arba degate: artimiausias kitas priešiškas padaras 6 blokų spinduliu pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos. Be to, artimiausias kitas priešiškas padaras 6 blokų spinduliu dega 4 s. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.hunter.ranged.convergence]
+[adapt.mutated.signature.hunter.ranged.first]
 name = "Paskelbtas šūvis"
 description = "Artimiausia natūrali tavo Pėdsekio kompaso rūšies būtybė tau švyti toli už kompaso nuotolio, o į ją įtemptas lankas ją užfiksuoja, kad strėlė ją persekiotų."
 lore1 = "Švytėjimo nuotolis"
 lore2 = "Fiksavimo nuotolis"
 
-[adapt.mutated.signature.hunter.taming.convergence]
+[adapt.mutated.signature.hunter.taming.first]
 name = "Gaujos medžioklė"
 description = "Tavo augintiniai patys seka tavo kraujo pėdsaką arba Pėdsekio kompaso rūšį, niekada nenutoldami toliau nei 32 blokus nuo tavęs, o jų įkandimai tam grobiui kaupia ir naudoja tavo Viršūnės plėšrūno sankaupas."
 lore1 = "Medžioklės nuotolis"
 lore2 = "Augintinių medžioklėje"
 lore3 = "Augintinio žala už sankaupą"
 
-[adapt.mutated.override.tragoul.stealth]
-convergence = "Kai per vieną smūgį prarandate 2 ar daugiau širdžių ir per paskutines 4 s nepastebėti sėlinote: iš taikinio išsiurbiate 1 širdį. Be to, padarai 8 blokų spinduliu 3 s pameta jus iš akių. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.tragoul.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, iš artimiausio kito priešiško padaro 6 blokų spinduliu išsiurbiate 1 širdį."
-
-[adapt.mutated.override.tragoul.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, iš taikinio išsiurbiate 1 širdį."
-
-[adapt.mutated.override.tragoul.golemancy]
-echo = "Kai jūsų golemas baigia užduotį, 1 alkio taškas virsta puse širdies."
-
-[adapt.mutated.signature.tragoul.golemancy.convergence]
-name = "Kaulų legionas"
-description = "Duok golemo šerdį vienam iš savo skeletų tarnų, ir jis dirbs kaip kaulų golemas. Jo gyvavimo laikas bėga tik kai jis neveikia; po to jis subyra ir numeta šerdį. Legionieriai vis tiek skaičiuojami į tavo tarnų ribą."
-lore1 = "Legionieriai"
-lore2 = "Neveiklus gyvavimo laikas"
-
-[adapt.mutated.signature.agility.ranged.convergence]
-name = "Įtempimas ore"
-description = "Įtempiant lanką ore tavo kritimas sulėtėja, ore bent iki pusės įtempus paleista strėlė skrenda lyg visiškai įtempta, o pirmas tavo strėlės pataikymas ore kartą per šuolį papildo Dangaus bėgiko krūvius."
-lore1 = "Sulėtintas kritimas per šuolį"
-
-[adapt.mutated.signature.tragoul.unarmed.convergence]
+[adapt.mutated.signature.tragoul.unarmed.first]
 name = "Kraujo kumščiai"
 description = "Kiekvienas serijos plikos rankos smūgis priešiškam padarui ar žaidėjui gydo tave už kiekvieną krūvį, per sekundę ribojant kaip Raudonajame potvynyje, o Nenutrūkstamos serijos baigiamasis smūgis išgydo pusę savo žalos."
 lore1 = "Gyvybės už krūvį"
 lore2 = "Daugiausia gyvybės per sekundę"
 lore3 = "Išgydyta baigiamojo smūgio žala"
 
-[adapt.mutated.signature.tragoul.nether.convergence]
+[adapt.mutated.signature.tragoul.nether.first]
 name = "Witherio kraujas"
 description = "Kiekvienas nužudymas išplatina Wither I aplink lavoną esantiems priešams, o nužudytas wither skeletas pripildo tavo kraujo atsargas."
 lore1 = "Plitimo spindulys"
 lore2 = "Daugiausia nuvytusių priešų"
 lore3 = "Kraujas iš wither skeleto"
 
-[adapt.mutated.override.agility.ranged]
-convergence = "Kai šokate bėgdami sprintu ir per paskutines 4 s paleidote visiškai įtemptą šūvį: šoktelite 3 blokus žvilgsnio kryptimi, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju 4 s gaunate Greitį II. Be to, į taikinį iššaunama spektrinė strėlė, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju iškritę daiktai 8 blokų spinduliu atskrenda pas jus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.agility.blocking]
-convergence = "Kai šokate bėgdami sprintu ir per paskutines 4 s skydu užblokavote smūgį: šoktelite 3 blokus žvilgsnio kryptimi, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju 4 s gaunate Greitį II. Be to, taikinys apsvaigsta ir 2 s negali blokuoti, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kito per 10 s gauto smūgio žala sumažinama perpus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.agility.stealth]
-convergence = "Kai šokate bėgdami sprintu ir per paskutines 4 s nepastebėti sėlinote: šoktelite 3 blokus žvilgsnio kryptimi, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju 4 s gaunate Greitį II. Be to, padarai 8 blokų spinduliu 3 s pameta jus iš akių, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju 5 s jūsų žingsniai ir blokų garsai nutyla, o padarai jūsų nepaiso. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.agility.excavation]
-graft = "Kai šokate bėgdami sprintu, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-convergence = "Kai šokate bėgdami sprintu ir per paskutines 4 s iškasėte minkštą bloką: šoktelite 3 blokus žvilgsnio kryptimi, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju 4 s gaunate Greitį II. Be to, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.agility.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, šoktelite 3 blokus žvilgsnio kryptimi."
-
-[adapt.mutated.override.agility.golemancy]
-graft = "Kai šokate bėgdami sprintu, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-echo = "Kai jūsų golemas baigia užduotį, 4 s gaunate Greitį II."
-convergence = "Kai šokate bėgdami sprintu ir jūsų golemas dirba 16 blokų spinduliu: šoktelite 3 blokus žvilgsnio kryptimi, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju 4 s gaunate Greitį II. Be to, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.agility.kinetics.convergence]
+[adapt.mutated.signature.kinetics.agility.first]
 name = "Inercijos bankas"
 description = "Bėgimo greitis, kurį neši į buožės nėrimą, išsaugomas: Kometos smūgio banga su juo sustiprėja iki 50 %, o tu nusileidi išlaikydamas tą greitį."
 lore1 = "Didžiausias smūgio bangos priedas"
 lore2 = "Išlaikomas greitis nusileidus"
 
-[adapt.mutated.override.kinetics.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu išmetamas aukštyn."
-
-[adapt.mutated.override.kinetics.excavation]
-graft = "Kai nusileidžiate nukritę iš 4 ar daugiau blokų aukščio, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-convergence = "Kai nusileidžiate nukritę iš 4 ar daugiau blokų aukščio ir per paskutines 4 s iškasėte minkštą bloką: taikinys išmetamas aukštyn, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas jūsų šuolis per 5 s yra 3 blokų aukščio. Be to, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.kinetics.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, taikinys išmetamas aukštyn."
-
-[adapt.mutated.override.kinetics.golemancy]
-graft = "Kai nusileidžiate nukritę iš 4 ar daugiau blokų aukščio, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-echo = "Kai jūsų golemas baigia užduotį, kitas jūsų šuolis per 5 s yra 3 blokų aukščio."
-convergence = "Kai nusileidžiate nukritę iš 4 ar daugiau blokų aukščio ir jūsų golemas dirba 16 blokų spinduliu: taikinys išmetamas aukštyn, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas jūsų šuolis per 5 s yra 3 blokų aukščio. Be to, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.kinetics.agility.convergence]
-name = "Inercijos bankas"
-description = "Bėgimo greitis, kurį neši į buožės nėrimą, išsaugomas: Kometos smūgio banga su juo sustiprėja iki 50 %, o tu nusileidi išlaikydamas tą greitį."
-lore1 = "Didžiausias smūgio bangos priedas"
-lore2 = "Išlaikomas greitis nusileidus"
-
-[adapt.mutated.override.rift.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu akimirksniu perkeliamas 4 blokus toliau nuo jūsų."
-
-[adapt.mutated.override.rift.excavation]
-graft = "Kai teleportuojatės perlu, blykstelėjimu ar choro vaisiumi, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-convergence = "Kai teleportuojatės perlu, blykstelėjimu ar choro vaisiumi ir per paskutines 4 s iškasėte minkštą bloką: taikinys akimirksniu perkeliamas 4 blokus toliau nuo jūsų, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju iškritę daiktai 6 blokų spinduliu nukeliauja į jūsų Enderio skrynią. Be to, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.rift.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, taikinys akimirksniu perkeliamas 4 blokus toliau nuo jūsų."
-
-[adapt.mutated.override.rift.golemancy]
-graft = "Kai teleportuojatės perlu, blykstelėjimu ar choro vaisiumi, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-echo = "Kai jūsų golemas baigia užduotį, iškritę daiktai 6 blokų spinduliu nukeliauja į jūsų Enderio skrynią."
-convergence = "Kai teleportuojatės perlu, blykstelėjimu ar choro vaisiumi ir jūsų golemas dirba 16 blokų spinduliu: taikinys akimirksniu perkeliamas 4 blokus toliau nuo jūsų, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju iškritę daiktai 6 blokų spinduliu nukeliauja į jūsų Enderio skrynią. Be to, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.rift.chronos.convergence]
-name = "Šuolio atšaukimas"
-description = "Per 3–5 s po perlo, choro vaisiaus ar šuolio tūpk ir sukeisk rankas su laikrodžiu, kad grįžtum ten, iš kur išvykai, su bent tiek sveikatos, kiek ten turėjai. Niekada į vietą, į kurią negali įeiti."
-lore1 = "Laikas grįžti"
-
-[adapt.mutated.signature.rift.stealth.convergence]
-name = "Tuštumos žingsnis"
-description = "Netrukus po teleportacijos dešiniuoju pelės mygtuku tuščia ranka spustelėkite padarą, kuris jūsų nemato, ir šešėlio žingsniu atsidursite už jo be Dūmų granulės, su savo šešėlio žingsnio nuotoliu ir pakartotinio naudojimo laiku. Kol jūsų nemedžioja joks padaras, Fazės žingsnio teleportacijos nepalieka nei dalelių, nei garso."
-lore1 = "Laikas po teleportacijos"
-
-[adapt.mutated.signature.rift.herbalism.convergence]
+[adapt.mutated.signature.rift.herbalism.first]
 name = "Choro sodas"
 description = "Kiekvienas jūsų nuimtas subrendęs pasėlis paaugina šalia esančias choro gėles vienu žingsniu, kaip priverstinį augimą. Choro vaisius nuneša jus ten, kur žiūrite, o ne į atsitiktinę vietą."
 lore1 = "Choro nuotolis"
 lore2 = "Gėlių per derlių"
 
-[adapt.mutated.signature.rift.discovery.convergence]
+[adapt.mutated.signature.rift.discovery.first]
 name = "Kelio akmenys"
 description = "Paverskite atlaso statinį kelio akmeniu: plyšio inkaru be bloko, kuris skaičiuojamas į jūsų inkarų ribą ir į kurį keliaujate iš inkarų meniu kaip į bet kurį kitą, už jo Ender perlą ir sutelkimą."
 lore1 = "Kelio akmenys"
 
-[adapt.mutated.signature.chronos.swords.convergence]
+[adapt.mutated.signature.chronos.swords.first]
 name = "Aido smūgis"
 description = "Kas trečias kardo smūgis po 1 s smogia dar kartą kaip atvaizdas, kuris negali būti kritinis ir nesukelia kitų poveikių."
 lore1 = "Aido žala"
 lore2 = "Kardo smūgių vienam aidui"
 
-[adapt.mutated.override.chronos.axes]
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir per paskutines 4 s kirtote medieną ar smogėte kirviu: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, taikinio šarvai 6 s susilpninami 15%, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas jūsų nukirstas medis numeta nužievintus rąstus arba lentas ir pats atsisodina. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.chronos.unarmed]
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir per paskutines 4 s smogėte plikomis rankomis: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, taikinys atmetamas ir 3 s susilpninamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju per kitas 30 s 3 s sėlindami nejudėdami gaunate absorbcijos širdžių. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.chronos.ranged.convergence]
-name = "Pakartotas šūvis"
-description = "Visiškai įtemptu lanku paleistas šūvis po 1,5 s iššaunamas dar kartą iš tos pačios vietos ta pačia trajektorija, nenaudojant strėlės. Pakartotas šūvis nesukelia Nuotolinės kovos poveikių."
-lore1 = "Pakartojimo žala"
-
-[adapt.mutated.override.chronos.blocking]
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir per paskutines 4 s skydu užblokavote smūgį: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, taikinys apsvaigsta ir 2 s negali blokuoti, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kito per 10 s gauto smūgio žala sumažinama perpus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.chronos.stealth]
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir sėlinate ir joks padaras jūsų netaiko: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, padarai 8 blokų spinduliu 3 s pameta jus iš akių, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju 5 s jūsų žingsniai ir blokų garsai nutyla, o padarai jūsų nepaiso. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.chronos.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu 2 s sulėtinamas."
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir turite mažiau nei pusę gyvybės: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, taikinys pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju gyvūnai ir padarai 16 blokų spinduliu 5 s jums švyti. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.chronos.tragoul]
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir turite 3 ar mažiau širdžių: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, iš taikinio išsiurbiate 1 širdį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju 1 alkio taškas virsta puse širdies. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.chronos.agility]
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir per paskutines 4 s baigėte 3 s ar ilgesnį sprintą: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, šoktelite 3 blokus žvilgsnio kryptimi, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju 4 s gaunate Greitį II. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.chronos.kinetics]
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir esate ore: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, taikinys išmetamas aukštyn, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas jūsų šuolis per 5 s yra 3 blokų aukščio. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.chronos.rift.convergence]
+[adapt.mutated.signature.chronos.rift.first]
 name = "Šuolio atšaukimas"
 description = "Per 3–5 s po perlo, choro vaisiaus ar šuolio tūpk ir sukeisk rankas su laikrodžiu, kad grįžtum ten, iš kur išvykai, su bent tiek sveikatos, kiek ten turėjai. Niekada į vietą, į kurią negali įeiti."
 lore1 = "Laikas grįžti"
 
-[adapt.mutated.override.chronos.pickaxe]
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir per paskutines 4 s iškasėte bloką: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, taikinys 1 s apsvaiginamas akmenų pliūpsniu, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju rūdos 6 blokų spinduliu 5 s jums švyti. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.chronos.excavation]
-graft = "Kai sėlindami sukeičiate rankas laikydami laikrodį, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir per paskutines 4 s iškasėte minkštą bloką: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.chronos.herbalism.convergence]
+[adapt.mutated.signature.chronos.herbalism.first]
 name = "Metų laikų ratas"
 description = "Kartą per žaidimo dieną tūpk ir sukeisk rankas su laikrodžiu, kad kiekvienas pasėlis aplink tave paaugtų vienu tarpsniu. Augimas laikomas kaulamilčiais."
 lore1 = "Lauko spindulys"
 
-[adapt.mutated.signature.chronos.architect.convergence]
+[adapt.mutated.signature.chronos.architect.first]
 name = "Ilgas atšaukimas"
 description = "Tūpk ir sukeisk rankas su laikrodžiu, kad atšauktum naujausią kreidos užpildą, štampą, lazdelės paviršių ar pakeitimą, dešimt kartų toliau atgal, nei siekia Griaunanti ranka. Kiekvienas dar stovintis blokas grąžina tai, ką kainavo. 10 minučių Laiko valdovo atkūrimas šalia tos vietos grąžina statinį, vėl už jį sumokant."
 lore1 = "Atšaukimo siekis"
 
-[adapt.mutated.override.chronos.crafting]
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir per paskutines 10 s ką nors pagaminote: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, kitas jūsų smūgis per 5 s ignoruoja 20% taikinio šarvų, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju įrankis jūsų rankoje 20 s gauna Efektyvumą +1. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.chronos.enchanting]
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir turite 20 ar daugiau vanilinės XP lygių: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, taikinys švyti, o per 5 s nudobtas natūraliai atsiradęs padaras išmeta pusantro karto daugiau XP, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.chronos.brewing.convergence]
+[adapt.mutated.signature.chronos.brewing.first]
 name = "Sustabdyti eliksyrai"
 description = "Tūpk ir sukeisk rankas su laikrodžiu, kad sustabdytum naudingus eliksyrų poveikius. Jie grįžta su likusiu laiku, kai vėl sukeiti rankas arba baigiasi pauzė."
 lore1 = "Ilgiausia pauzė"
 
-[adapt.mutated.override.chronos.discovery]
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir esate gabale, kuriame dar niekada nebuvote: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, atskleidžiamos taikinio savybės, o kitas jūsų smūgis jam padaro 20% daugiau žalos, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausia skrynia, kūriklis ar struktūra 24 blokų spinduliu jums pažymima signalu. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.chronos.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, taikinys 2 s sulėtinamas."
-
-[adapt.mutated.signature.chronos.taming.convergence]
+[adapt.mutated.signature.chronos.taming.first]
 name = "Atsuktas palydovas"
 description = "Mirti turintis augintinis vietoj to atsisuka 4 s atgal, į vietą, kur stovėjo, su turėta sveikata. Kiekvienas augintinis atsisuka ne dažniau kaip kartą per 5–10 minučių."
 lore1 = "Atsukimas"
 lore2 = "Laukimas vienam augintiniui"
 
-[adapt.mutated.override.chronos.golemancy]
-graft = "Kai sėlindami sukeičiate rankas laikydami laikrodį, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-echo = "Kai jūsų golemas baigia užduotį, pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį."
-
-[adapt.mutated.signature.chronos.golemancy.convergence]
+[adapt.mutated.signature.chronos.golemancy.first]
 name = "Pagreitinimas"
 description = "Tūpk ir sukeisk rankas su laikrodžiu prie savo golemų, kad jie dirbtų trigubai greičiau, už 60 s chrono butelyje sukaupto laiko."
 lore1 = "Golemų greitis"
 lore2 = "Trukmė"
 lore3 = "Butelio laikas"
 
-[adapt.mutated.override.chronos.seaborne]
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir esate šlapi: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.chronos.nether]
-convergence = "Kai sėlindami sukeičiate rankas laikydami laikrodį ir esate Pragare arba degate: taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Be to, taikinys dega 4 s, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kiti 3 jūsų suardyti blokai išlydomi. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.pickaxe.unarmed]
-convergence = "Kai iškasate rūdą ir per paskutines 4 s smogėte plikomis rankomis: rūdos 6 blokų spinduliu 5 s jums švyti. Be to, per kitas 30 s 3 s sėlindami nejudėdami gaunate absorbcijos širdžių. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.pickaxe.ranged]
-convergence = "Kai iškasate rūdą ir per paskutines 4 s paleidote visiškai įtemptą šūvį: rūdos 6 blokų spinduliu 5 s jums švyti. Be to, iškritę daiktai 8 blokų spinduliu atskrenda pas jus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.pickaxe.blocking]
-convergence = "Kai iškasate rūdą ir per paskutines 4 s skydu užblokavote smūgį: rūdos 6 blokų spinduliu 5 s jums švyti. Be to, kito per 10 s gauto smūgio žala sumažinama perpus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.pickaxe.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu 1 s apsvaiginamas akmenų pliūpsniu."
-
-[adapt.mutated.override.pickaxe.agility]
-convergence = "Kai iškasate rūdą ir per paskutines 4 s baigėte 3 s ar ilgesnį sprintą: rūdos 6 blokų spinduliu 5 s jums švyti. Be to, 4 s gaunate Greitį II. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.pickaxe.excavation]
-graft = "Kai iškasate rūdą, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-
-[adapt.mutated.override.pickaxe.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, taikinys 1 s apsvaiginamas akmenų pliūpsniu."
-
-[adapt.mutated.override.pickaxe.golemancy]
-echo = "Kai jūsų golemas baigia užduotį, rūdos 6 blokų spinduliu 5 s jums švyti."
-
-[adapt.mutated.signature.pickaxe.excavation.convergence]
-name = "Mišrus frontas"
-description = "Kai Žemės drebintojas pragręžia ar Kraštovaizdžio kūrėjas iškasa, likęs 3 x 3 frontas, ir akmuo, ir minkštas gruntas, suskyla tinkamu įrankiu iš tavo greitosios juostos; kiekvienas lygis siekia vienu frontu giliau."
-lore1 = "Fronto gylis"
-lore2 = "Papildomi blokai per smūgį"
-
-[adapt.mutated.signature.pickaxe.architect.convergence]
+[adapt.mutated.signature.pickaxe.architect.first]
 name = "Tunelių statytojas"
 description = "Kol Žemės drebintojas gręžia lygų tunelį, akmuo aplink virsta tavo antrosios rankos bloku: pirma grindys, tada sienos, tada lubos, o kas 8 blokus padedamas deglas iš tavo inventoriaus."
 lore1 = "Iškloti blokai per gręžimą"
 lore2 = "Blokai tarp deglų"
 
-[adapt.mutated.override.excavation.ranged]
-convergence = "Kai per 5 s iškasate 8 minkštus blokus ir per paskutines 4 s paleidote visiškai įtemptą šūvį: 3 × 3 minkštų blokų plotas aplink paskutinę iškastą vietą suyra ir iškrenta. Be to, iškritę daiktai 8 blokų spinduliu atskrenda pas jus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.excavation.blocking]
-convergence = "Kai per 5 s iškasate 8 minkštus blokus ir per paskutines 4 s skydu užblokavote smūgį: 3 × 3 minkštų blokų plotas aplink paskutinę iškastą vietą suyra ir iškrenta. Be to, kito per 10 s gauto smūgio žala sumažinama perpus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.excavation.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, žemė po artimiausiu kitu priešišku padaru 6 blokų spinduliu virsta purvu ir 3 s jį sulėtina."
-
-[adapt.mutated.override.excavation.agility]
-echo = "Kai šokate bėgdami sprintu, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-convergence = "Kai per 5 s iškasate 8 minkštus blokus ir per paskutines 4 s baigėte 3 s ar ilgesnį sprintą: 3 × 3 minkštų blokų plotas aplink paskutinę iškastą vietą suyra ir iškrenta. Be to, 4 s gaunate Greitį II. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.excavation.kinetics]
-echo = "Kai nusileidžiate nukritę iš 4 ar daugiau blokų aukščio, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-convergence = "Kai per 5 s iškasate 8 minkštus blokus ir per paskutines 4 s nusileidote po šuolio ar kritimo: 3 × 3 minkštų blokų plotas aplink paskutinę iškastą vietą suyra ir iškrenta. Be to, kitas jūsų šuolis per 5 s yra 3 blokų aukščio. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.excavation.rift]
-echo = "Kai teleportuojatės perlu, blykstelėjimu ar choro vaisiumi, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-
-[adapt.mutated.override.excavation.chronos]
-echo = "Kai sėlindami sukeičiate rankas laikydami laikrodį, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-
-[adapt.mutated.override.excavation.pickaxe]
-echo = "Kai iškasate rūdą, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-
-[adapt.mutated.override.excavation.herbalism]
-echo = "Kai nuimate prinokusį pasėlį, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-
-[adapt.mutated.override.excavation.architect]
-echo = "Kai per 5 s padedate 8 blokus, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-
-[adapt.mutated.override.excavation.crafting]
-echo = "Kai pagaminate įrankį, ginklą ar šarvų dalį, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-
-[adapt.mutated.override.excavation.enchanting]
-echo = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-
-[adapt.mutated.override.excavation.brewing]
-echo = "Kai išgeriate arba sviedžiate eliksyrą, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-
-[adapt.mutated.override.excavation.discovery]
-echo = "Kai atrandate ką nors nauja, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-
-[adapt.mutated.override.excavation.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, žemė po taikiniu virsta purvu ir 3 s jį sulėtina."
-
-[adapt.mutated.override.excavation.golemancy]
-echo = "Kai jūsų golemas baigia užduotį, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-
-[adapt.mutated.override.excavation.seaborne]
-echo = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-
-[adapt.mutated.override.excavation.nether]
-echo = "Kai patiriate ugnies žalą, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-
-[adapt.mutated.signature.excavation.pickaxe.convergence]
+[adapt.mutated.signature.excavation.pickaxe.first]
 name = "Mišrus frontas"
 description = "Kai Žemės drebintojas pragręžia ar Kraštovaizdžio kūrėjas iškasa, likęs 3 x 3 frontas, ir akmuo, ir minkštas gruntas, suskyla tinkamu įrankiu iš tavo greitosios juostos; kiekvienas lygis siekia vienu frontu giliau."
 lore1 = "Fronto gylis"
 lore2 = "Papildomi blokai per smūgį"
 
-[adapt.mutated.signature.excavation.architect.convergence]
+[adapt.mutated.signature.excavation.architect.first]
 name = "Pamatų liejimas"
 description = "Spustelk kairiuoju su Lyginimo kuoliukais, kad iškastum savo kreidos linijos liniją ar apskritimą ir užpildytum jį antrosios rankos bloku kaip pamatu, kiekvienu lygiu bloku giliau."
 lore1 = "Pamatų gylis"
 lore2 = "Blokai per liejimą"
 
-[adapt.mutated.override.herbalism.swords]
-graft = "Kai nuimate prinokusį pasėlį, žolė, lapai ir prinokę pasėliai 3 blokų lanku nupjaunami ir surenkami."
-convergence = "Kai nuimate prinokusį pasėlį ir per paskutines 4 s pataikėte priešui kardu: pasėliai ir sodinukai 4 blokų spinduliu paauga viena stadija. Be to, žolė, lapai ir prinokę pasėliai 3 blokų lanku nupjaunami ir surenkami. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.herbalism.unarmed]
-barter = "{gesture}, kad sunaudotumėte 1 alkio tašką: pasėliai ir sodinukai 4 blokų spinduliu paauga viena stadija."
-
-[adapt.mutated.override.herbalism.ranged]
-convergence = "Kai nuimate prinokusį pasėlį ir per paskutines 4 s paleidote visiškai įtemptą šūvį: pasėliai ir sodinukai 4 blokų spinduliu paauga viena stadija. Be to, iškritę daiktai 8 blokų spinduliu atskrenda pas jus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.herbalism.blocking]
-convergence = "Kai nuimate prinokusį pasėlį ir per paskutines 4 s skydu užblokavote smūgį: pasėliai ir sodinukai 4 blokų spinduliu paauga viena stadija. Be to, kito per 10 s gauto smūgio žala sumažinama perpus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.herbalism.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu 2 s sukaustomas vijokliais."
-barter = "{gesture}, kad sunaudotumėte 2 alkio taškus: pasėliai ir sodinukai 4 blokų spinduliu paauga viena stadija."
-
-[adapt.mutated.override.herbalism.excavation]
-graft = "Kai nuimate prinokusį pasėlį, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-convergence = "Kai nuimate prinokusį pasėlį ir per paskutines 4 s iškasėte minkštą bloką: pasėliai ir sodinukai 4 blokų spinduliu paauga viena stadija. Be to, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.herbalism.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, taikinys 2 s sukaustomas vijokliais."
-
-[adapt.mutated.override.herbalism.golemancy]
-echo = "Kai jūsų golemas baigia užduotį, pasėliai ir sodinukai 4 blokų spinduliu paauga viena stadija."
-
-[adapt.mutated.signature.herbalism.chronos.convergence]
-name = "Metų laikų ratas"
-description = "Kartą per žaidimo dieną tūpk ir sukeisk rankas su laikrodžiu, kad kiekvienas pasėlis aplink tave paaugtų vienu tarpsniu. Augimas laikomas kaulamilčiais."
-lore1 = "Lauko spindulys"
-
-[adapt.mutated.signature.herbalism.axes.convergence]
-name = "Eigulys"
-description = "Kiekvienas Miško griūtimi nukirstas natūralus medis atsisodina iš tavo turimo daigo, o aplinkiniai daigai paauga vienu tarpsniu."
-lore1 = "Paaugę daigai per medį"
-lore2 = "Daigų paieškos spindulys"
-
-[adapt.mutated.signature.herbalism.taming.convergence]
+[adapt.mutated.signature.herbalism.taming.first]
 name = "Piemens laukas"
 description = "Nuėmus savaime užaugusį derlių, tavo augintiniai ir tavo šerti gyvūnai Laukinio augimo siekyje gauna po vieną tavo derliaus vienetą: jie gyja ir ganosi vietoje netrypdami lauko, ir nuo to niekada nesidaugina."
 lore1 = "Pašertų gyvūnų per derliaus nuėmimą"
 lore2 = "Gijimas už pašėrimą"
 lore3 = "Ganymosi laikas"
 
-[adapt.mutated.signature.herbalism.seaborne.convergence]
-name = "Rudadumblių sodas"
-description = "Kol plauki, aplink tave esantys rudadumbliai, jūros agurkai ir koralų vėduoklės auga kaip pasėliai su Laukiniu augimu, o tavo netoliese esančios Potvynio šventovės laikomos laukais. Kaplys ant rudadumblių ar jūros agurkų nuima derlių nuo jūros dugno aplink, palikdamas kiekvieną šaknį vėl augti."
-lore1 = "Augimo spindulys"
-lore2 = "Bandomos vietos per sekundę"
-lore3 = "Derliaus spindulys"
-
-[adapt.mutated.signature.herbalism.rift.convergence]
+[adapt.mutated.signature.herbalism.rift.first]
 name = "Plyšio derlius"
 description = "Kiekvieno Derliaus mėnulio pjūties derlius keliauja į talpas šalia pasirinkto plyšio inkaro, o be jo į jūsų Ender skrynią; sėklos lieka jums. Sėlindami dešiniuoju pelės mygtuku spustelėkite kaplį ant vieno iš savo inkarų, kad jį pasirinktumėte."
 lore1 = "Krūvų per pjūtį"
 
-[adapt.mutated.override.architect.unarmed]
-convergence = "Kai per 5 s padedate 8 blokus ir per paskutines 4 s smogėte plikomis rankomis: 5 s jūsų padedamų blokų siekis padidėja 3 blokais, o blokai prisitraukia prie jūsų kreidos gairės. Be to, per kitas 30 s 3 s sėlindami nejudėdami gaunate absorbcijos širdžių. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.architect.ranged]
-convergence = "Kai per 5 s padedate 8 blokus ir per paskutines 4 s paleidote visiškai įtemptą šūvį: 5 s jūsų padedamų blokų siekis padidėja 3 blokais, o blokai prisitraukia prie jūsų kreidos gairės. Be to, iškritę daiktai 8 blokų spinduliu atskrenda pas jus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.architect.blocking]
-convergence = "Kai per 5 s padedate 8 blokus ir per paskutines 4 s skydu užblokavote smūgį: 5 s jūsų padedamų blokų siekis padidėja 3 blokais, o blokai prisitraukia prie jūsų kreidos gairės. Be to, kito per 10 s gauto smūgio žala sumažinama perpus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.architect.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, tarp jūsų ir artimiausio kito priešiško padaro 6 blokų spinduliu iškyla laikina 2 blokų aukščio siena."
-
-[adapt.mutated.override.architect.excavation]
-graft = "Kai per 5 s padedate 8 blokus, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-
-[adapt.mutated.override.architect.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, tarp jūsų ir taikinio iškyla laikina 2 blokų aukščio siena."
-
-[adapt.mutated.override.architect.golemancy]
-graft = "Kai per 5 s padedate 8 blokus, artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-echo = "Kai jūsų golemas baigia užduotį, 5 s jūsų padedamų blokų siekis padidėja 3 blokais, o blokai prisitraukia prie jūsų kreidos gairės."
-
-[adapt.mutated.signature.architect.axes.convergence]
-name = "Karkasas"
-description = "Miško griūtimi nukirsti rąstai iškrenta nužievinti; nuo 2 lygio tavo nukirstų rąstų pasirinkimas vietoj to supjausto kiekvieną į 4 lentas."
-lore1 = "Apdirbti rąstai per medį"
-lore2 = "Lentos per rąstą"
-
-[adapt.mutated.signature.architect.pickaxe.convergence]
-name = "Tunelių statytojas"
-description = "Kol Žemės drebintojas gręžia lygų tunelį, akmuo aplink virsta tavo antrosios rankos bloku: pirma grindys, tada sienos, tada lubos, o kas 8 blokus padedamas deglas iš tavo inventoriaus."
-lore1 = "Iškloti blokai per gręžimą"
-lore2 = "Blokai tarp deglų"
-
-[adapt.mutated.signature.architect.excavation.convergence]
-name = "Pamatų liejimas"
-description = "Spustelk kairiuoju su Lyginimo kuoliukais, kad iškastum savo kreidos linijos liniją ar apskritimą ir užpildytum jį antrosios rankos bloku kaip pamatu, kiekvienu lygiu bloku giliau."
-lore1 = "Pamatų gylis"
-lore2 = "Blokai per liejimą"
-
-[adapt.mutated.signature.architect.crafting.convergence]
+[adapt.mutated.signature.architect.crafting.first]
 name = "Pjovimas eigoje"
 description = "Kai kreidos užpildui ar šablono statiniui pritrūksta laiptų, plokščių, sienelių ar kitų formų, daugiau išpjaunama iš tavo turimų bazinių blokų akmens pjaustytuvo ar darbastalio išeiga."
 lore1 = "Išpjautos dalys per statybą"
 lore2 = "Baziniai blokai iš nešiojamų talpyklų"
 
-[adapt.mutated.signature.architect.golemancy.convergence]
-name = "Statybininkas golemas"
-description = "Peržiūrėk šablono atspaudą, tada dešiniuoju spustelk vieną savo golemų su šablonu: jis pastatys atspaudą iš artimiausio padėjimo mazgo, kol liksi 32 blokų spinduliu."
-lore1 = "Blokai per užsakymą"
-lore2 = "Blokai per sekundę"
-
-[adapt.mutated.signature.architect.chronos.convergence]
-name = "Ilgas atšaukimas"
-description = "Tūpk ir sukeisk rankas su laikrodžiu, kad atšauktum naujausią kreidos užpildą, štampą, lazdelės paviršių ar pakeitimą, dešimt kartų toliau atgal, nei siekia Griaunanti ranka. Kiekvienas dar stovintis blokas grąžina tai, ką kainavo. 10 minučių Laiko valdovo atkūrimas šalia tos vietos grąžina statinį, vėl už jį sumokant."
-lore1 = "Atšaukimo siekis"
-
-[adapt.mutated.override.crafting.swords]
-barter = "{gesture}, kad sunaudotumėte 5 kardo patvarumo: kiekvienai jūsų dėvimai šarvų daliai atkuriama 6 patvarumo."
-
-[adapt.mutated.override.crafting.axes]
-barter = "{gesture}, kad sunaudotumėte 5 kirvio patvarumo: kiekvienai jūsų dėvimai šarvų daliai atkuriama 6 patvarumo."
-
-[adapt.mutated.override.crafting.ranged]
-convergence = "Kai pagaminate įrankį, ginklą ar šarvų dalį ir per paskutines 4 s paleidote visiškai įtemptą šūvį: įrankis jūsų rankoje 20 s gauna Efektyvumą +1. Be to, iškritę daiktai 8 blokų spinduliu atskrenda pas jus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.crafting.blocking]
-convergence = "Kai pagaminate įrankį, ginklą ar šarvų dalį ir per paskutines 4 s skydu užblokavote smūgį: įrankis jūsų rankoje 20 s gauna Efektyvumą +1. Be to, kito per 10 s gauto smūgio žala sumažinama perpus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.crafting.agility]
-convergence = "Kai pagaminate įrankį, ginklą ar šarvų dalį ir per paskutines 4 s baigėte 3 s ar ilgesnį sprintą: įrankis jūsų rankoje 20 s gauna Efektyvumą +1. Be to, 4 s gaunate Greitį II. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.crafting.kinetics]
-convergence = "Kai pagaminate įrankį, ginklą ar šarvų dalį ir per paskutines 4 s nusileidote po šuolio ar kritimo: įrankis jūsų rankoje 20 s gauna Efektyvumą +1. Be to, kitas jūsų šuolis per 5 s yra 3 blokų aukščio. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.crafting.pickaxe]
-barter = "{gesture}, kad sunaudotumėte 5 kirtiklio patvarumo: kiekvienai jūsų dėvimai šarvų daliai atkuriama 6 patvarumo."
-
-[adapt.mutated.override.crafting.excavation]
-graft = "Kai pagaminate įrankį, ginklą ar šarvų dalį, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-convergence = "Kai pagaminate įrankį, ginklą ar šarvų dalį ir per paskutines 4 s iškasėte minkštą bloką: įrankis jūsų rankoje 20 s gauna Efektyvumą +1. Be to, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.crafting.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, kitas jūsų smūgis per 5 s ignoruoja 20% taikinio šarvų."
-
-[adapt.mutated.override.crafting.golemancy]
-graft = "Kai pagaminate įrankį, ginklą ar šarvų dalį, artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-echo = "Kai jūsų golemas baigia užduotį, įrankis jūsų rankoje 20 s gauna Efektyvumą +1."
-convergence = "Kai pagaminate įrankį, ginklą ar šarvų dalį ir jūsų golemas dirba 16 blokų spinduliu: įrankis jūsų rankoje 20 s gauna Efektyvumą +1. Be to, artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.crafting.architect.convergence]
+[adapt.mutated.signature.crafting.architect.first]
 name = "Surenkama dėžė"
 description = "Mūrininko šablonas ir skrynia sudaro dėžę su kiekvienu bloku, kurio reikia kopijai. Spustelk vietą dešiniuoju, kad pamatytum statinį, kairiuoju, kad jį pasuktum, ir vėl dešiniuoju, kad jį ten išskleistum."
 lore1 = "Blokai dėžėje"
 lore2 = "Išskleisti blokai per tiką"
 
-[adapt.mutated.signature.crafting.enchanting.convergence]
+[adapt.mutated.signature.enchanting.crafting.first]
 name = "Runų perkalimas"
 description = "Laikydami runų knygą pagrindinėje rankoje ir šedevro įrangą kitoje, dešiniuoju pelės mygtuku įspauskite jos šedevro premiją į knygą; su pilna knyga ir įranga be premijos dešiniuoju mygtuku perkelkite ją ten. Viena premija daiktui."
 lore1 = "Išlaikyta premija"
 lore2 = "Ašmenys nuo lygio"
 
-[adapt.mutated.override.enchanting.swords]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir per paskutines 4 s pataikėte priešui kardu: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, žolė, lapai ir pasėliai 3 blokų lanku nupjaunami ir surenkami. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.axes]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir per paskutines 4 s kirtote medieną ar smogėte kirviu: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, kitas jūsų nukirstas medis numeta nužievintus rąstus arba lentas ir pats atsisodina. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.unarmed]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir jūsų rankos tuščios ir jūs kovojate: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, per kitas 30 s 3 s sėlindami nejudėdami gaunate absorbcijos širdžių. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.ranged]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir jūsų lankas visiškai įtemptas: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, iškritę daiktai 8 blokų spinduliu atskrenda pas jus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.blocking]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir jūsų skydas pakeltas: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, kito per 10 s gauto smūgio žala sumažinama perpus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.stealth]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir sėlinate ir joks padaras jūsų netaiko: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, 5 s jūsų žingsniai ir blokų garsai nutyla, o padarai jūsų nepaiso. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu švyti, o per 5 s nudobtas natūraliai atsiradęs padaras išmeta pusantro karto daugiau XP."
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir turite mažiau nei pusę gyvybės: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, gyvūnai ir padarai 16 blokų spinduliu 5 s jums švyti. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.tragoul]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir turite 3 ar mažiau širdžių: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, 1 alkio taškas virsta puse širdies. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.agility]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir 3 s be sustojimo bėgate sprintu: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, 4 s gaunate Greitį II. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.kinetics]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir esate ore: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, kitas jūsų šuolis per 5 s yra 3 blokų aukščio. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.rift]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir per paskutines 5 s teleportavotės: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, iškritę daiktai 6 blokų spinduliu nukeliauja į jūsų Enderio skrynią. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.chronos]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir laikrodis yra jūsų kitoje rankoje: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.pickaxe]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir per paskutines 4 s iškasėte bloką: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, rūdos 6 blokų spinduliu 5 s jums švyti. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.excavation]
-graft = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir per paskutines 4 s iškasėte minkštą bloką: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.herbalism]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir stovite pasėliuose, žolėje ar gėlėse: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, pasėliai ir sodinukai 4 blokų spinduliu paauga viena stadija. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.architect]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir per paskutines 4 s padėjote bloką: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, 5 s jūsų padedamų blokų siekis padidėja 3 blokais, o blokai prisitraukia prie jūsų kreidos gairės. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.enchanting.crafting.convergence]
-name = "Runų perkalimas"
-description = "Laikydami runų knygą pagrindinėje rankoje ir šedevro įrangą kitoje, dešiniuoju pelės mygtuku įspauskite jos šedevro premiją į knygą; su pilna knyga ir įranga be premijos dešiniuoju mygtuku perkelkite ją ten. Viena premija daiktui."
-lore1 = "Išlaikyta premija"
-lore2 = "Ašmenys nuo lygio"
-
-[adapt.mutated.override.enchanting.brewing]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir veikia jūsų išgertas eliksyras: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, eliksyras iš jūsų Bandolierio ar kitos rankos paveikia jus perpus trumpiau, sunaudojant ketvirtį buteliuko. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.enchanting.discovery.convergence]
-name = "Žinių saugotojas"
-description = "Kai pirmą kartą atidarant statinio skrynią sugeneruojamas jos grobis, vienos to grobio užkerėtos knygos kerai pakyla po vieną lygį, niekada ne aukščiau vanilla maksimumo."
-lore1 = "Pakeltų kerų"
-
-[adapt.mutated.override.enchanting.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, taikinys švyti, o per 5 s nudobtas natūraliai atsiradęs padaras išmeta pusantro karto daugiau XP."
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir jūsų augintinis kovoja: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, augintiniai 8 blokų spinduliu atgauna 1 širdį ir 5 s neatsilieka nuo jūsų. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.golemancy]
-graft = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP, artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-echo = "Kai jūsų golemas baigia užduotį, kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė."
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir jūsų golemas dirba 16 blokų spinduliu: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.seaborne]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir esate šlapi: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.enchanting.nether]
-convergence = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP ir esate Pragare arba degate: kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Be to, kiti 3 jūsų suardyti blokai išlydomi. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.brewing.unarmed]
-convergence = "Kai išgeriate arba sviedžiate eliksyrą ir per paskutines 4 s smogėte plikomis rankomis: eliksyras iš jūsų Bandolierio ar kitos rankos paveikia jus perpus trumpiau, sunaudojant ketvirtį buteliuko. Be to, per kitas 30 s 3 s sėlindami nejudėdami gaunate absorbcijos širdžių. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.brewing.ranged]
-convergence = "Kai išgeriate arba sviedžiate eliksyrą ir per paskutines 4 s paleidote visiškai įtemptą šūvį: eliksyras iš jūsų Bandolierio ar kitos rankos paveikia jus perpus trumpiau, sunaudojant ketvirtį buteliuko. Be to, iškritę daiktai 8 blokų spinduliu atskrenda pas jus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.brewing.blocking]
-echo = "Kai skydu užblokuojate smūgį, pirmasis eliksyras jūsų greitosios prieigos juostoje aptaško taikinį, sunaudojant ketvirtį buteliuko."
-convergence = "Kai išgeriate arba sviedžiate eliksyrą ir per paskutines 4 s skydu užblokavote smūgį: eliksyras iš jūsų Bandolierio ar kitos rankos paveikia jus perpus trumpiau, sunaudojant ketvirtį buteliuko. Be to, kito per 10 s gauto smūgio žala sumažinama perpus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.brewing.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, eliksyras iš jūsų Bandolierio ar kitos rankos aptaško artimiausią kitą priešišką padarą 6 blokų spinduliu, sunaudojant ketvirtį buteliuko."
-
-[adapt.mutated.signature.brewing.chronos.convergence]
-name = "Sustabdyti eliksyrai"
-description = "Tūpk ir sukeisk rankas su laikrodžiu, kad sustabdytum naudingus eliksyrų poveikius. Jie grįžta su likusiu laiku, kai vėl sukeiti rankas arba baigiasi pauzė."
-lore1 = "Ilgiausia pauzė"
-
-[adapt.mutated.override.brewing.excavation]
-graft = "Kai išgeriate arba sviedžiate eliksyrą, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-convergence = "Kai išgeriate arba sviedžiate eliksyrą ir per paskutines 4 s iškasėte minkštą bloką: eliksyras iš jūsų Bandolierio ar kitos rankos paveikia jus perpus trumpiau, sunaudojant ketvirtį buteliuko. Be to, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.brewing.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, eliksyras iš jūsų Bandolierio ar kitos rankos aptaško taikinį, sunaudojant ketvirtį buteliuko."
-
-[adapt.mutated.override.brewing.golemancy]
-graft = "Kai išgeriate arba sviedžiate eliksyrą, artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-echo = "Kai jūsų golemas baigia užduotį, eliksyras iš jūsų Bandolierio ar kitos rankos paveikia jus perpus trumpiau, sunaudojant ketvirtį buteliuko."
-convergence = "Kai išgeriate arba sviedžiate eliksyrą ir jūsų golemas dirba 16 blokų spinduliu: eliksyras iš jūsų Bandolierio ar kitos rankos paveikia jus perpus trumpiau, sunaudojant ketvirtį buteliuko. Be to, artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.brewing.nether.convergence]
+[adapt.mutated.signature.brewing.nether.first]
 name = "Sielų ugnies spirito varykla"
 description = "Tavo virimo stovai virš sielų ugnies ar lavos verda Jėgą, Atsparumą ugniai, Greitį ir Regeneraciją vienu lygiu aukštesnius, iki III, dviem trečdaliams trukmės."
 lore1 = "Sustiprinti eliksyrai per virimą"
 lore2 = "Išlaikoma trukmė"
 
-[adapt.mutated.override.discovery.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, atskleidžiamos artimiausio kito priešiško padaro 6 blokų spinduliu savybės, o kitas jūsų smūgis jam padaro 20% daugiau žalos."
-
-[adapt.mutated.override.discovery.excavation]
-graft = "Kai atrandate ką nors nauja, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-convergence = "Kai atrandate ką nors nauja ir per paskutines 4 s iškasėte minkštą bloką: artimiausia skrynia, kūriklis ar struktūra 24 blokų spinduliu jums pažymima signalu. Be to, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.discovery.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, atskleidžiamos taikinio savybės, o kitas jūsų smūgis jam padaro 20% daugiau žalos."
-
-[adapt.mutated.override.discovery.golemancy]
-graft = "Kai atrandate ką nors nauja, artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-echo = "Kai jūsų golemas baigia užduotį, artimiausia skrynia, kūriklis ar struktūra 24 blokų spinduliu jums pažymima signalu."
-convergence = "Kai atrandate ką nors nauja ir jūsų golemas dirba 16 blokų spinduliu: artimiausia skrynia, kūriklis ar struktūra 24 blokų spinduliu jums pažymima signalu. Be to, artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.discovery.enchanting.convergence]
+[adapt.mutated.signature.discovery.enchanting.first]
 name = "Žinių saugotojas"
 description = "Kai pirmą kartą atidarant statinio skrynią sugeneruojamas jos grobis, vienos to grobio užkerėtos knygos kerai pakyla po vieną lygį, niekada ne aukščiau vanilla maksimumo."
 lore1 = "Pakeltų kerų"
 
-[adapt.mutated.signature.discovery.rift.convergence]
-name = "Kelio akmenys"
-description = "Paverskite atlaso statinį kelio akmeniu: plyšio inkaru be bloko, kuris skaičiuojamas į jūsų inkarų ribą ir į kurį keliaujate iš inkarų meniu kaip į bet kurį kitą, už jo Ender perlą ir sutelkimą."
-lore1 = "Kelio akmenys"
-
-[adapt.mutated.override.taming.swords]
-graft = "Kai jūsų augintinis suduoda smūgį, taikinys kraujuoja 4 s."
-convergence = "Kai jūsų augintinis suduoda smūgį ir per paskutines 4 s pataikėte priešui kardu: artimiausias jūsų augintinis šoka ant taikinio. Be to, taikinys kraujuoja 4 s. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.axes]
-graft = "Kai jūsų augintinis suduoda smūgį, taikinio šarvai 6 s susilpninami 15%."
-convergence = "Kai jūsų augintinis suduoda smūgį ir per paskutines 4 s kirtote medieną ar smogėte kirviu: artimiausias jūsų augintinis šoka ant taikinio. Be to, taikinio šarvai 6 s susilpninami 15%. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.unarmed]
-graft = "Kai jūsų augintinis suduoda smūgį, taikinys atmetamas ir 3 s susilpninamas."
-convergence = "Kai jūsų augintinis suduoda smūgį ir jūsų rankos tuščios ir jūs kovojate: artimiausias jūsų augintinis šoka ant taikinio. Be to, taikinys atmetamas ir 3 s susilpninamas. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.ranged]
-graft = "Kai jūsų augintinis suduoda smūgį, į taikinį iššaunama spektrinė strėlė."
-convergence = "Kai jūsų augintinis suduoda smūgį ir jūsų lankas visiškai įtemptas: artimiausias jūsų augintinis šoka ant taikinio. Be to, į taikinį iššaunama spektrinė strėlė. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.blocking]
-graft = "Kai jūsų augintinis suduoda smūgį, taikinys apsvaigsta ir 2 s negali blokuoti."
-
-[adapt.mutated.override.taming.stealth]
-graft = "Kai jūsų augintinis suduoda smūgį, padarai 8 blokų spinduliu 3 s pameta jus iš akių."
-convergence = "Kai jūsų augintinis suduoda smūgį ir sėlinate ir joks padaras jūsų netaiko: artimiausias jūsų augintinis šoka ant taikinio. Be to, padarai 8 blokų spinduliu 3 s pameta jus iš akių. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.hunter]
-graft = "Kai jūsų augintinis suduoda smūgį, taikinys pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos."
-echo = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias jūsų augintinis šoka ant artimiausio kito priešiško padaro 6 blokų spinduliu."
-
-[adapt.mutated.override.taming.tragoul]
-graft = "Kai jūsų augintinis suduoda smūgį, iš taikinio išsiurbiate 1 širdį."
-convergence = "Kai jūsų augintinis suduoda smūgį ir turite 3 ar mažiau širdžių: artimiausias jūsų augintinis šoka ant taikinio. Be to, iš taikinio išsiurbiate 1 širdį. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.agility]
-graft = "Kai jūsų augintinis suduoda smūgį, šoktelite 3 blokus žvilgsnio kryptimi."
-convergence = "Kai jūsų augintinis suduoda smūgį ir 3 s be sustojimo bėgate sprintu: artimiausias jūsų augintinis šoka ant taikinio. Be to, šoktelite 3 blokus žvilgsnio kryptimi. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.kinetics]
-graft = "Kai jūsų augintinis suduoda smūgį, taikinys išmetamas aukštyn."
-convergence = "Kai jūsų augintinis suduoda smūgį ir esate ore: artimiausias jūsų augintinis šoka ant taikinio. Be to, taikinys išmetamas aukštyn. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.rift]
-graft = "Kai jūsų augintinis suduoda smūgį, taikinys akimirksniu perkeliamas 4 blokus toliau nuo jūsų."
-convergence = "Kai jūsų augintinis suduoda smūgį ir per paskutines 5 s teleportavotės: artimiausias jūsų augintinis šoka ant taikinio. Be to, taikinys akimirksniu perkeliamas 4 blokus toliau nuo jūsų. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.chronos]
-graft = "Kai jūsų augintinis suduoda smūgį, taikinys 2 s sulėtinamas."
-
-[adapt.mutated.signature.taming.chronos.convergence]
-name = "Atsuktas palydovas"
-description = "Mirti turintis augintinis vietoj to atsisuka 4 s atgal, į vietą, kur stovėjo, su turėta sveikata. Kiekvienas augintinis atsisuka ne dažniau kaip kartą per 5–10 minučių."
-lore1 = "Atsukimas"
-lore2 = "Laukimas vienam augintiniui"
-
-[adapt.mutated.override.taming.pickaxe]
-graft = "Kai jūsų augintinis suduoda smūgį, taikinys 1 s apsvaiginamas akmenų pliūpsniu."
-convergence = "Kai jūsų augintinis suduoda smūgį ir per paskutines 4 s iškasėte bloką: artimiausias jūsų augintinis šoka ant taikinio. Be to, taikinys 1 s apsvaiginamas akmenų pliūpsniu. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.excavation]
-graft = "Kai jūsų augintinis suduoda smūgį, žemė po taikiniu virsta purvu ir 3 s jį sulėtina."
-convergence = "Kai jūsų augintinis suduoda smūgį ir per paskutines 4 s iškasėte minkštą bloką: artimiausias jūsų augintinis šoka ant taikinio. Be to, žemė po taikiniu virsta purvu ir 3 s jį sulėtina. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.herbalism]
-graft = "Kai jūsų augintinis suduoda smūgį, taikinys 2 s sukaustomas vijokliais."
-
-[adapt.mutated.override.taming.architect]
-graft = "Kai jūsų augintinis suduoda smūgį, tarp jūsų ir taikinio iškyla laikina 2 blokų aukščio siena."
-convergence = "Kai jūsų augintinis suduoda smūgį ir per paskutines 4 s padėjote bloką: artimiausias jūsų augintinis šoka ant taikinio. Be to, tarp jūsų ir taikinio iškyla laikina 2 blokų aukščio siena. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.crafting]
-graft = "Kai jūsų augintinis suduoda smūgį, kitas jūsų smūgis per 5 s ignoruoja 20% taikinio šarvų."
-convergence = "Kai jūsų augintinis suduoda smūgį ir per paskutines 10 s ką nors pagaminote: artimiausias jūsų augintinis šoka ant taikinio. Be to, kitas jūsų smūgis per 5 s ignoruoja 20% taikinio šarvų. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.enchanting]
-graft = "Kai jūsų augintinis suduoda smūgį, taikinys švyti, o per 5 s nudobtas natūraliai atsiradęs padaras išmeta pusantro karto daugiau XP."
-convergence = "Kai jūsų augintinis suduoda smūgį ir turite 20 ar daugiau vanilinės XP lygių: artimiausias jūsų augintinis šoka ant taikinio. Be to, taikinys švyti, o per 5 s nudobtas natūraliai atsiradęs padaras išmeta pusantro karto daugiau XP. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.brewing]
-graft = "Kai jūsų augintinis suduoda smūgį, eliksyras iš jūsų Bandolierio ar kitos rankos aptaško taikinį, sunaudojant ketvirtį buteliuko."
-convergence = "Kai jūsų augintinis suduoda smūgį ir veikia jūsų išgertas eliksyras: artimiausias jūsų augintinis šoka ant taikinio. Be to, eliksyras iš jūsų Bandolierio ar kitos rankos aptaško taikinį, sunaudojant ketvirtį buteliuko. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.discovery]
-graft = "Kai jūsų augintinis suduoda smūgį, atskleidžiamos taikinio savybės, o kitas jūsų smūgis jam padaro 20% daugiau žalos."
-convergence = "Kai jūsų augintinis suduoda smūgį ir esate gabale, kuriame dar niekada nebuvote: artimiausias jūsų augintinis šoka ant taikinio. Be to, atskleidžiamos taikinio savybės, o kitas jūsų smūgis jam padaro 20% daugiau žalos. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.golemancy]
-graft = "Kai jūsų augintinis suduoda smūgį, artimiausias jūsų golemas puola taikinį."
-echo = "Kai jūsų golemas baigia užduotį, augintiniai 8 blokų spinduliu atgauna 1 širdį ir 5 s neatsilieka nuo jūsų."
-
-[adapt.mutated.override.taming.seaborne]
-graft = "Kai jūsų augintinis suduoda smūgį, vandens pliūpsnis atstumia taikinį ir užgesina ugnį."
-convergence = "Kai jūsų augintinis suduoda smūgį ir esate šlapi: artimiausias jūsų augintinis šoka ant taikinio. Be to, vandens pliūpsnis atstumia taikinį ir užgesina ugnį. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.taming.nether]
-graft = "Kai jūsų augintinis suduoda smūgį, taikinys dega 4 s."
-convergence = "Kai jūsų augintinis suduoda smūgį ir esate Pragare arba degate: artimiausias jūsų augintinis šoka ant taikinio. Be to, taikinys dega 4 s. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.taming.blocking.convergence]
-name = "Skydininko gauja"
-description = "Tavo augintiniai už tavo pakelto skydo ar įsmeigtos skydo sienos negauna sviedinių žalos ir lėtai gyja."
-lore1 = "Priedangos gylis"
-lore2 = "Augintinio gijimas per sekundę"
-
-[adapt.mutated.signature.taming.golemancy.convergence]
+[adapt.mutated.signature.taming.golemancy.first]
 name = "Geležinė gauja"
 description = "Tavo golemai laikomi augintiniais: Alfos sustiprinimai juos pasiekia jo auroje, su Kraujo ryšiu jie dalijasi tavo smūgiais, o Žvėrių valdovo švilpukas siunčia juos į taikinį arba šaukia atgal."
 lore1 = "Golemų žala ir gyvybė"
 lore2 = "Su golemais padalyti smūgiai"
 lore3 = "Švilpuko siekis"
 
-[adapt.mutated.signature.taming.herbalism.convergence]
-name = "Piemens laukas"
-description = "Nuėmus savaime užaugusį derlių, tavo augintiniai ir tavo šerti gyvūnai Laukinio augimo siekyje gauna po vieną tavo derliaus vienetą: jie gyja ir ganosi vietoje netrypdami lauko, ir nuo to niekada nesidaugina."
-lore1 = "Pašertų gyvūnų per derliaus nuėmimą"
-lore2 = "Gijimas už pašėrimą"
-lore3 = "Ganymosi laikas"
-
-[adapt.mutated.signature.taming.hunter.convergence]
-name = "Gaujos medžioklė"
-description = "Tavo augintiniai patys seka tavo kraujo pėdsaką arba Pėdsekio kompaso rūšį, niekada nenutoldami toliau nei 32 blokus nuo tavęs, o jų įkandimai tam grobiui kaupia ir naudoja tavo Viršūnės plėšrūno sankaupas."
-lore1 = "Medžioklės nuotolis"
-lore2 = "Augintinių medžioklėje"
-lore3 = "Augintinio žala už sankaupą"
-
-[adapt.mutated.override.golemancy.swords]
-graft = "Kai jūsų golemas baigia užduotį, žolė, lapai ir pasėliai 3 blokų lanku nupjaunami ir surenkami."
-convergence = "Kai jūsų golemas baigia užduotį ir per paskutines 4 s pataikėte priešui kardu: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, žolė, lapai ir pasėliai 3 blokų lanku nupjaunami ir surenkami. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.axes]
-graft = "Kai jūsų golemas baigia užduotį, kitas jūsų nukirstas medis numeta nužievintus rąstus arba lentas ir pats atsisodina."
-convergence = "Kai jūsų golemas baigia užduotį ir per paskutines 4 s kirtote medieną ar smogėte kirviu: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, kitas jūsų nukirstas medis numeta nužievintus rąstus arba lentas ir pats atsisodina. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.unarmed]
-graft = "Kai jūsų golemas baigia užduotį, per kitas 30 s 3 s sėlindami nejudėdami gaunate absorbcijos širdžių."
-convergence = "Kai jūsų golemas baigia užduotį ir jūsų rankos tuščios ir jūs kovojate: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, per kitas 30 s 3 s sėlindami nejudėdami gaunate absorbcijos širdžių. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.ranged]
-graft = "Kai jūsų golemas baigia užduotį, iškritę daiktai 8 blokų spinduliu atskrenda pas jus."
-convergence = "Kai jūsų golemas baigia užduotį ir jūsų lankas visiškai įtemptas: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, iškritę daiktai 8 blokų spinduliu atskrenda pas jus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.blocking]
-graft = "Kai jūsų golemas baigia užduotį, kito per 10 s gauto smūgio žala sumažinama perpus."
-convergence = "Kai jūsų golemas baigia užduotį ir jūsų skydas pakeltas: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, kito per 10 s gauto smūgio žala sumažinama perpus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.stealth]
-graft = "Kai jūsų golemas baigia užduotį, 5 s jūsų žingsniai ir blokų garsai nutyla, o padarai jūsų nepaiso."
-convergence = "Kai jūsų golemas baigia užduotį ir sėlinate ir joks padaras jūsų netaiko: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, 5 s jūsų žingsniai ir blokų garsai nutyla, o padarai jūsų nepaiso. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.hunter]
-graft = "Kai jūsų golemas baigia užduotį, gyvūnai ir padarai 16 blokų spinduliu 5 s jums švyti."
-echo = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias jūsų golemas puola artimiausią kitą priešišką padarą 6 blokų spinduliu."
-convergence = "Kai jūsų golemas baigia užduotį ir turite mažiau nei pusę gyvybės: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, gyvūnai ir padarai 16 blokų spinduliu 5 s jums švyti. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.tragoul]
-graft = "Kai jūsų golemas baigia užduotį, 1 alkio taškas virsta puse širdies."
-
-[adapt.mutated.override.golemancy.agility]
-graft = "Kai jūsų golemas baigia užduotį, 4 s gaunate Greitį II."
-echo = "Kai šokate bėgdami sprintu, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-convergence = "Kai jūsų golemas baigia užduotį ir 3 s be sustojimo bėgate sprintu: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, 4 s gaunate Greitį II. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.kinetics]
-graft = "Kai jūsų golemas baigia užduotį, kitas jūsų šuolis per 5 s yra 3 blokų aukščio."
-echo = "Kai nusileidžiate nukritę iš 4 ar daugiau blokų aukščio, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-convergence = "Kai jūsų golemas baigia užduotį ir esate ore: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, kitas jūsų šuolis per 5 s yra 3 blokų aukščio. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.rift]
-graft = "Kai jūsų golemas baigia užduotį, iškritę daiktai 6 blokų spinduliu nukeliauja į jūsų Enderio skrynią."
-echo = "Kai teleportuojatės perlu, blykstelėjimu ar choro vaisiumi, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-convergence = "Kai jūsų golemas baigia užduotį ir per paskutines 5 s teleportavotės: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, iškritę daiktai 6 blokų spinduliu nukeliauja į jūsų Enderio skrynią. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.chronos]
-graft = "Kai jūsų golemas baigia užduotį, pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį."
-echo = "Kai sėlindami sukeičiate rankas laikydami laikrodį, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-
-[adapt.mutated.signature.golemancy.chronos.convergence]
-name = "Pagreitinimas"
-description = "Tūpk ir sukeisk rankas su laikrodžiu prie savo golemų, kad jie dirbtų trigubai greičiau, už 60 s chrono butelyje sukaupto laiko."
-lore1 = "Golemų greitis"
-lore2 = "Trukmė"
-lore3 = "Butelio laikas"
-
-[adapt.mutated.override.golemancy.pickaxe]
-graft = "Kai jūsų golemas baigia užduotį, rūdos 6 blokų spinduliu 5 s jums švyti."
-convergence = "Kai jūsų golemas baigia užduotį ir per paskutines 4 s iškasėte bloką: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, rūdos 6 blokų spinduliu 5 s jums švyti. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.excavation]
-graft = "Kai jūsų golemas baigia užduotį, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-convergence = "Kai jūsų golemas baigia užduotį ir per paskutines 4 s iškasėte minkštą bloką: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.herbalism]
-graft = "Kai jūsų golemas baigia užduotį, pasėliai ir sodinukai 4 blokų spinduliu paauga viena stadija."
-convergence = "Kai jūsų golemas baigia užduotį ir stovite pasėliuose, žolėje ar gėlėse: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, pasėliai ir sodinukai 4 blokų spinduliu paauga viena stadija. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.architect]
-graft = "Kai jūsų golemas baigia užduotį, 5 s jūsų padedamų blokų siekis padidėja 3 blokais, o blokai prisitraukia prie jūsų kreidos gairės."
-echo = "Kai per 5 s padedate 8 blokus, artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-
-[adapt.mutated.override.golemancy.crafting]
-graft = "Kai jūsų golemas baigia užduotį, įrankis jūsų rankoje 20 s gauna Efektyvumą +1."
-echo = "Kai pagaminate įrankį, ginklą ar šarvų dalį, artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-convergence = "Kai jūsų golemas baigia užduotį ir per paskutines 10 s ką nors pagaminote: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, įrankis jūsų rankoje 20 s gauna Efektyvumą +1. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.enchanting]
-graft = "Kai jūsų golemas baigia užduotį, kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė."
-echo = "Kai užkeriate daiktą arba iš karto surenkate 10 vanilinės XP, artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-convergence = "Kai jūsų golemas baigia užduotį ir turite 20 ar daugiau vanilinės XP lygių: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.brewing]
-graft = "Kai jūsų golemas baigia užduotį, eliksyras iš jūsų Bandolierio ar kitos rankos paveikia jus perpus trumpiau, sunaudojant ketvirtį buteliuko."
-echo = "Kai išgeriate arba sviedžiate eliksyrą, artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-convergence = "Kai jūsų golemas baigia užduotį ir veikia jūsų išgertas eliksyras: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, eliksyras iš jūsų Bandolierio ar kitos rankos paveikia jus perpus trumpiau, sunaudojant ketvirtį buteliuko. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.discovery]
-graft = "Kai jūsų golemas baigia užduotį, artimiausia skrynia, kūriklis ar struktūra 24 blokų spinduliu jums pažymima signalu."
-echo = "Kai atrandate ką nors nauja, artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-convergence = "Kai jūsų golemas baigia užduotį ir esate gabale, kuriame dar niekada nebuvote: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, artimiausia skrynia, kūriklis ar struktūra 24 blokų spinduliu jums pažymima signalu. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.taming]
-graft = "Kai jūsų golemas baigia užduotį, augintiniai 8 blokų spinduliu atgauna 1 širdį ir 5 s neatsilieka nuo jūsų."
-echo = "Kai jūsų augintinis suduoda smūgį, artimiausias jūsų golemas puola taikinį."
-
-[adapt.mutated.override.golemancy.seaborne]
-graft = "Kai jūsų golemas baigia užduotį, ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama."
-echo = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-convergence = "Kai jūsų golemas baigia užduotį ir esate šlapi: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.golemancy.nether]
-graft = "Kai jūsų golemas baigia užduotį, kiti 3 jūsų suardyti blokai išlydomi."
-echo = "Kai patiriate ugnies žalą, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-convergence = "Kai jūsų golemas baigia užduotį ir esate Pragare arba degate: artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Be to, kiti 3 jūsų suardyti blokai išlydomi. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.golemancy.architect.convergence]
+[adapt.mutated.signature.golemancy.architect.first]
 name = "Statybininkas golemas"
 description = "Peržiūrėk šablono atspaudą, tada dešiniuoju spustelk vieną savo golemų su šablonu: jis pastatys atspaudą iš artimiausio padėjimo mazgo, kol liksi 32 blokų spinduliu."
 lore1 = "Blokai per užsakymą"
 lore2 = "Blokai per sekundę"
 
-[adapt.mutated.signature.golemancy.taming.convergence]
+[adapt.mutated.signature.golemancy.taming.first]
 name = "Veislyno šerdis"
 description = "Tavo Gyvulininko golemai tampa prižiūrėtojais: kiekviename rate jie gydo tavo augintinius ir tavo šertus ar išvestus gyvūnus aplink savo namus ir parveda paklydėlius."
 lore1 = "Prižiūrėtojo siekis"
@@ -35320,123 +34157,26 @@ lore2 = "Gijimas per ratą"
 lore3 = "Gyvūnų per ratą"
 lore4 = "Rato laikas"
 
-[adapt.mutated.signature.golemancy.tragoul.convergence]
+[adapt.mutated.signature.golemancy.tragoul.first]
 name = "Kaulų legionas"
 description = "Duok golemo šerdį vienam iš savo skeletų tarnų, ir jis dirbs kaip kaulų golemas. Jo gyvavimo laikas bėga tik kai jis neveikia; po to jis subyra ir numeta šerdį. Legionieriai vis tiek skaičiuojami į tavo tarnų ribą."
 lore1 = "Legionieriai"
 lore2 = "Neveiklus gyvavimo laikas"
 
-[adapt.mutated.override.seaborne.swords]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir per paskutines 4 s pataikėte priešui kardu: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, taikinys kraujuoja 4 s, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju žolė, lapai ir pasėliai 3 blokų lanku nupjaunami ir surenkami. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.axes]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir per paskutines 4 s kirtote medieną ar smogėte kirviu: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, taikinio šarvai 6 s susilpninami 15%, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas jūsų nukirstas medis numeta nužievintus rąstus arba lentas ir pats atsisodina. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.unarmed]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir jūsų rankos tuščios ir jūs kovojate: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, taikinys atmetamas ir 3 s susilpninamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju per kitas 30 s 3 s sėlindami nejudėdami gaunate absorbcijos širdžių. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.ranged]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir jūsų lankas visiškai įtemptas: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, į taikinį iššaunama spektrinė strėlė, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju iškritę daiktai 8 blokų spinduliu atskrenda pas jus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.blocking]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir jūsų skydas pakeltas: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, taikinys apsvaigsta ir 2 s negali blokuoti, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kito per 10 s gauto smūgio žala sumažinama perpus. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.stealth]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir sėlinate ir joks padaras jūsų netaiko: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, padarai 8 blokų spinduliu 3 s pameta jus iš akių, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju 5 s jūsų žingsniai ir blokų garsai nutyla, o padarai jūsų nepaiso. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, vandens pliūpsnis atstumia artimiausią kitą priešišką padarą 6 blokų spinduliu ir užgesina ugnį."
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir turite mažiau nei pusę gyvybės: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, taikinys pažymimas ir 6 s gauna iš jūsų 15% daugiau žalos, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju gyvūnai ir padarai 16 blokų spinduliu 5 s jums švyti. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.tragoul]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir turite 3 ar mažiau širdžių: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, iš taikinio išsiurbiate 1 širdį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju 1 alkio taškas virsta puse širdies. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.agility]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir 3 s be sustojimo bėgate sprintu: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, šoktelite 3 blokus žvilgsnio kryptimi, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju 4 s gaunate Greitį II. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.kinetics]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir esate ore: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, taikinys išmetamas aukštyn, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas jūsų šuolis per 5 s yra 3 blokų aukščio. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.rift]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir per paskutines 5 s teleportavotės: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, taikinys akimirksniu perkeliamas 4 blokus toliau nuo jūsų, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju iškritę daiktai 6 blokų spinduliu nukeliauja į jūsų Enderio skrynią. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.chronos]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir laikrodis yra jūsų kitoje rankoje: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, taikinys 2 s sulėtinamas, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju pasėliai, krosnys ir virimo stovai 4 blokų spinduliu pasistūmi 10 s į priekį. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.pickaxe]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir per paskutines 4 s iškasėte bloką: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, taikinys 1 s apsvaiginamas akmenų pliūpsniu, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju rūdos 6 blokų spinduliu 5 s jums švyti. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.excavation]
-graft = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir per paskutines 4 s iškasėte minkštą bloką: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.seaborne.herbalism.convergence]
+[adapt.mutated.signature.seaborne.herbalism.first]
 name = "Rudadumblių sodas"
 description = "Kol plauki, aplink tave esantys rudadumbliai, jūros agurkai ir koralų vėduoklės auga kaip pasėliai su Laukiniu augimu, o tavo netoliese esančios Potvynio šventovės laikomos laukais. Kaplys ant rudadumblių ar jūros agurkų nuima derlių nuo jūros dugno aplink, palikdamas kiekvieną šaknį vėl augti."
 lore1 = "Augimo spindulys"
 lore2 = "Bandomos vietos per sekundę"
 lore3 = "Derliaus spindulys"
 
-[adapt.mutated.override.seaborne.architect]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir per paskutines 4 s padėjote bloką: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, tarp jūsų ir taikinio iškyla laikina 2 blokų aukščio siena, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju 5 s jūsų padedamų blokų siekis padidėja 3 blokais, o blokai prisitraukia prie jūsų kreidos gairės. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.crafting]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir per paskutines 10 s ką nors pagaminote: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, kitas jūsų smūgis per 5 s ignoruoja 20% taikinio šarvų, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju įrankis jūsų rankoje 20 s gauna Efektyvumą +1. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.enchanting]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir turite 20 ar daugiau vanilinės XP lygių: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, taikinys švyti, o per 5 s nudobtas natūraliai atsiradęs padaras išmeta pusantro karto daugiau XP, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitam jūsų suardytam blokui Sėkmė taikoma vienu lygiu aukštesnė. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.brewing]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir veikia jūsų išgertas eliksyras: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, eliksyras iš jūsų Bandolierio ar kitos rankos aptaško taikinį, sunaudojant ketvirtį buteliuko, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju eliksyras iš jūsų Bandolierio ar kitos rankos paveikia jus perpus trumpiau, sunaudojant ketvirtį buteliuko. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.discovery]
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir esate gabale, kuriame dar niekada nebuvote: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, atskleidžiamos taikinio savybės, o kitas jūsų smūgis jam padaro 20% daugiau žalos, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausia skrynia, kūriklis ar struktūra 24 blokų spinduliu jums pažymima signalu. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, vandens pliūpsnis atstumia taikinį ir užgesina ugnį."
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir jūsų augintinis kovoja: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, artimiausias jūsų augintinis šoka ant taikinio, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju augintiniai 8 blokų spinduliu atgauna 1 širdį ir 5 s neatsilieka nuo jūsų. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.seaborne.golemancy]
-graft = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-echo = "Kai jūsų golemas baigia užduotį, ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama."
-convergence = "Kai nerate į vandenį arba gaunate smūgį būdami šlapi ir jūsų golemas dirba 16 blokų spinduliu: vandens pliūpsnis atstumia taikinį ir užgesina ugnį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju ugnis 4 blokų spinduliu užgęsta, o dirbama žemė 4 blokų spinduliu sudrėkinama. Be to, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.seaborne.nether.convergence]
-name = "Garų keliautojas"
-description = "Užlipk ant lavos būdamas šlapias ir ji po tavo kojomis trumpam atvėsta, o paskui vėl ištirpsta. Vandens kibirai tau veikia Nether pasaulyje; vanduo neteka ir išgaruoja po 30 s."
-lore1 = "Garų žygis"
-lore2 = "Tako plotis"
-lore3 = "Vandens telkiniai vienu metu"
-
-[adapt.mutated.override.nether.hunter]
-echo = "Kai nudobiate natūraliai atsiradusį padarą, artimiausias kitas priešiškas padaras 6 blokų spinduliu dega 4 s."
-
-[adapt.mutated.override.nether.excavation]
-graft = "Kai patiriate ugnies žalą, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta."
-convergence = "Kai patiriate ugnies žalą ir per paskutines 4 s iškasėte minkštą bloką: taikinys dega 4 s, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kiti 3 jūsų suardyti blokai išlydomi. Be to, žemė po taikiniu virsta purvu ir 3 s jį sulėtina, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kitas per 10 s iškastas minkštas blokas suardo 3 × 3 plotą aplink save, ir visi blokai iškrenta. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.override.nether.taming]
-echo = "Kai jūsų augintinis suduoda smūgį, taikinys dega 4 s."
-
-[adapt.mutated.override.nether.golemancy]
-graft = "Kai patiriate ugnies žalą, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku."
-echo = "Kai jūsų golemas baigia užduotį, kiti 3 jūsų suardyti blokai išlydomi."
-convergence = "Kai patiriate ugnies žalą ir jūsų golemas dirba 16 blokų spinduliu: taikinys dega 4 s, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju kiti 3 jūsų suardyti blokai išlydomi. Be to, artimiausias jūsų golemas puola taikinį, jei 6 blokų spinduliu yra priešiškas padaras; kitu atveju artimiausias jūsų golemas pakartoja savo paskutinį darbą su kitu tinkamu bloku. Pakartotinio naudojimo laikas: 45 s."
-
-[adapt.mutated.signature.nether.brewing.graft]
+[adapt.mutated.signature.nether.brewing.first]
 name = "Sieros kolba"
 description = "Tavo mesti tiškiami eliksyrai 4 s palieka nekenksmingos sielų ugnies žiedą, kuris dar kartą suteikia jų poveikį viskam, kas į jį įžengia. Vienas žiedas vienu metu."
 lore1 = "Žiedo spindulys"
 lore2 = "Antrosios dozės trukmė"
 
-[adapt.mutated.signature.nether.tragoul.convergence]
-name = "Witherio kraujas"
-description = "Kiekvienas nužudymas išplatina Wither I aplink lavoną esantiems priešams, o nužudytas wither skeletas pripildo tavo kraujo atsargas."
-lore1 = "Plitimo spindulys"
-lore2 = "Daugiausia nuvytusių priešų"
-lore3 = "Kraujas iš wither skeleto"
-
-[adapt.mutated.signature.nether.seaborne.convergence]
+[adapt.mutated.signature.nether.seaborne.first]
 name = "Garų keliautojas"
 description = "Užlipk ant lavos būdamas šlapias ir ji po tavo kojomis trumpam atvėsta, o paskui vėl ištirpsta. Vandens kibirai tau veikia Nether pasaulyje; vanduo neteka ir išgaruoja po 30 s."
 lore1 = "Garų žygis"
@@ -36022,9 +34762,6 @@ lore2 = "Alkis per stoties puslapį"
 lore3 = "Knygos puslapiai"
 lore4 = "Knygos grandinės gylis"
 
-[adapt.tool.crafting.runed_book]
-name = "Runų knyga"
-
 [adapt.tool.crafting.artisans_ledger]
 name = "Meistro knyga"
 empty = "Tuščias puslapis"
@@ -36284,6 +35021,13 @@ lore4 = "Papildomo mainų metimo tikimybė"
 granted_level = "{adaptation} veikia {level} lygiu"
 overcharge = "Perkrova"
 
+[adapt.guide]
+title = "Vadovas"
+unlock = "Atrakinama su: {adaptation}"
+
+[adapt.guide.unlocks]
+section = "Pažanga"
+title = "Kas ką atrakina"
 [adapt.xp_guide]
 title = "XP gavimas"
 mutation_title = "Mutacija"

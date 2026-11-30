@@ -32,7 +32,6 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
-import art.arcane.adapt.api.mutation.TriggerKind;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CombatXp;
@@ -50,12 +49,7 @@ import art.arcane.adapt.content.adaptation.blocking.BlockingSaddlecrafter;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShieldWall;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShieldbearersResolve;
 import art.arcane.adapt.content.adaptation.blocking.BlockingTemperedGuard;
-import art.arcane.adapt.content.adaptation.blocking.blocks.BlockingBoon;
-import art.arcane.adapt.content.adaptation.blocking.blocks.BlockingFightStrike;
 import art.arcane.adapt.content.adaptation.blocking.blocks.BlockingFuel;
-import art.arcane.adapt.content.adaptation.blocking.blocks.BlockingState;
-import art.arcane.adapt.content.adaptation.blocking.blocks.BlockingTrigger;
-import art.arcane.adapt.content.adaptation.blocking.blocks.BlockingWorkStrike;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.LivingWall;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.MirrorGuard;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.TemperedAegis;
@@ -108,11 +102,7 @@ public class SkillBlocking extends SimpleSkill<SkillBlocking.Config> {
     registerAdaptation(BlockingInterpose.ID, BlockingInterpose::new);
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.blocking"), Text.key("adapt.mutated.adjective.blocking"))
-        .trigger(TriggerKind.FIGHT, BlockingTrigger::new)
-        .strikes(BlockingFightStrike::new, BlockingWorkStrike::new)
-        .boon(BlockingBoon::new)
         .fuel(BlockingFuel::new)
-        .state(BlockingState::new)
         .upgrade(MirrorGuard.ID, MirrorGuard::new,
             List.of(BlockingPerfectGuard.ID, BlockingMirrorBlock.ID, BlockingCounterGuard.ID), Set.of())
         .upgrade(LivingWall.ID, LivingWall::new,

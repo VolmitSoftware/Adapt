@@ -42,7 +42,6 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.content.adaptation.unarmed.blocks.UnarmedWorkStrike;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeMod;
@@ -73,7 +72,7 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
 
   private final Cooldowns combatCooldown = cooldowns();
   private final Map<UUID, Loc> lastPositions = playerState();
-  private final Map<UUID, Boolean> medState = playerState();
+  public final Map<UUID, Boolean> medState = playerState();
   private final Set<UUID> activeSessions = ConcurrentHashMap.newKeySet();
   private final Set<UUID> capacityPlayers = ConcurrentHashMap.newKeySet();
 
@@ -224,8 +223,7 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
     if (!activeSessions.contains(id) || !player.isOnline() || player.isDead() || !player.isSneaking()
         || (preferenceEnabled(player, UnarmedPreferences.MANUAL) && !preferenceEnabled(player, UnarmedPreferences.ARMED))
         || ItemKinds.isItem(player.inventory().mainHand()) || ItemKinds.isItem(player.inventory().offHand())
-        || !combatCooldown.isReady(id, getConfig().combatLockoutMillis)
-        || UnarmedWorkStrike.readies(this, player)) {
+        || !combatCooldown.isReady(id, getConfig().combatLockoutMillis)) {
       stopMeditation(player);
       return;
     }
@@ -375,7 +373,7 @@ public class UnarmedMeditation extends SimpleAdaptation<UnarmedMeditation.Config
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.3F, 0.8F);
   }
 
-  private double getAbsorptionCap(int level) {
+  public double getAbsorptionCap(int level) {
     return getConfig().absorptionCapBase + (getLevelPercent(level) * getConfig().absorptionCapFactor);
   }
 

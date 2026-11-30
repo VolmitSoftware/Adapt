@@ -1,0 +1,128 @@
+package art.arcane.adapt.content.mutation.pairs.swords;
+
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.RayHit;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
+
+/**
+ * Swords leading Rift, first ability: a sprinting sword swing at a creature beyond your reach blinks you the rest of
+ * the way to it, and the swing lands on arrival.
+ */
+public final class RiftLunge extends PairAbility<RiftLunge.Config> {
+  public RiftLunge(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("ender_pearl"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().blinkBlocksByLevel, level), 0), 1);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(PlayerInteractEvent e) {
+    if (e.action() != InteractAction.LEFT_CLICK_AIR || e.hand() != Hand.MAIN_HAND) {
+      return;
+    }
+    PlayerRef player = e.player();
+    int level = getActiveLevel(player);
+    if (level <= 0 || !SwordsKit.isSword(e.item()) || !SwordsKit.lunging(player)) {
+      return;
+    }
+    LivingRef target = aimed(player, getConfig().reach + byLevel(getConfig().blinkBlocksByLevel, level));
+    if (target != null) {
+      fire(player, target, target.location(), false);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    LivingRef target = use.target();
+    if (target == null || target.isDead()) {
+      return Outcome.MISSED;
+    }
+    PlayerRef player = use.player();
+    Loc arrival = arrival(player, target, getConfig().standOff);
+    if (arrival == null) {
+      return Outcome.MISSED;
+    }
+    Loc from = player.location();
+    player.teleport(arrival, TeleportCause.PLUGIN);
+    double swing = player.hasAttribute(Attributes.ATTACK_DAMAGE) ? player.attributeValue(Attributes.ATTACK_DAMAGE) : 1D;
+    target.damage(swing, player);
+    fx(from.add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+        .burst(Particles.PORTAL, 16, 0.4D)
+        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.7F, 1.3F);
+    fx(arrival.add(0D, 1D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+        .burst(Particles.REVERSE_PORTAL, 12, 0.3D)
+        .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D);
+    return Outcome.INSTANT;
+  }
+
+  /** The creature the player swings at, past their reach and no farther than {@code range}, or null. */
+  private @Nullable LivingRef aimed(PlayerRef player, double range) {
+    Loc eye = player.eyeLocation();
+    UUID self = player.uuid();
+    RayHit hit = player.world().rayTraceEntityHit(eye.position(), eye.direction(), range, 0.3D,
+        (EntityRef entity) -> entity instanceof LivingRef && !entity.uuid().equals(self) && !entity.has(EntityTrait.ARMOR_STAND));
+    if (hit == null || !(hit.entity() instanceof LivingRef target) || target.isDead()
+        || eye.position().distance(hit.position()) <= getConfig().reach || !canDamageTarget(player, target)) {
+      return null;
+    }
+    boolean allowed = target instanceof PlayerRef ? canPVP(player, target.location()) : canPVE(player, target);
+    return allowed ? target : null;
+  }
+
+  /** A clear spot {@code standOff} blocks short of the target on your side, facing it, or null. */
+  static @Nullable Loc arrival(PlayerRef player, LivingRef target, double standOff) {
+    Vec3 back = player.location().position().subtract(target.location().position()).withY(0D);
+    Vec3 away = back.lengthSquared() < 1.0E-6D ? LungeHelpers.facing(player).multiply(-1D) : back.normalize();
+    Loc base = target.location().add(away.multiply(standOff));
+    Loc facing = base.withRotation(player.location().yaw(), player.location().pitch());
+    if (LungeHelpers.standable(facing)) {
+      return facing;
+    }
+    Loc raised = facing.add(0D, 1D, 0D);
+    return LungeHelpers.standable(raised) ? raised : null;
+  }
+
+  @ConfigDescription("A sprinting sword swing at a far creature blinks you to it and lands the swing.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Blocks past your reach the blink covers at levels 1, 2 and 3.", impact = "Higher values reach farther targets.")
+    double[] blinkBlocksByLevel = {5D, 6D, 8D};
+    @ConfigDoc(value = "Your normal reach in blocks; only creatures beyond it pull the blink.", impact = "Higher values leave closer targets to an ordinary swing.")
+    double reach = 3D;
+    @ConfigDoc(value = "Blocks short of the target you arrive.", impact = "Higher values land you farther from it.")
+    double standOff = 1.2D;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{10_000L, 8_000L, 6_000L};
+    }
+  }
+}

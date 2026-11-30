@@ -88,11 +88,11 @@ public class TragoulSoulSiphon extends SimpleAdaptation<TragoulSoulSiphon.Config
     super.unregister();
   }
 
-  private double getHealPercent(int level) {
+  public double getHealPercent(int level) {
     return Math.max(0D, getConfig().healPercentBase + (getLevelPercent(level) * getConfig().healPercentFactor));
   }
 
-  private double getHealCapPerSecond(int level) {
+  public double getHealCapPerSecond(int level) {
     return Math.max(0.5D, getConfig().healCapPerSecondBase + (getLevelPercent(level) * getConfig().healCapPerSecondFactor));
   }
 

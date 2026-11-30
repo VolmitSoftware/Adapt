@@ -348,7 +348,7 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
     return (long) firstComponents + secondComponents <= capacity;
   }
 
-  private int getSlots(int level) {
+  public int getSlots(int level) {
     return getConfig().startingSlots + level;
   }
 

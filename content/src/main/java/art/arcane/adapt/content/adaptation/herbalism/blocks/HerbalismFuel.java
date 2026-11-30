@@ -3,9 +3,8 @@ package art.arcane.adapt.content.adaptation.herbalism.blocks;
 import art.arcane.adapt.api.ability.AbilityDefaultCost;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.FuelUse;
 import art.arcane.adapt.api.mutation.FuelBlock;
-import art.arcane.adapt.api.mutation.MutationBlock;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismSeedSower;
 import art.arcane.adapt.content.skill.SkillHerbalism;
@@ -26,7 +25,7 @@ public class HerbalismFuel extends FuelBlock<HerbalismFuel.Config> {
   }
 
   @Override
-  public boolean canPay(BlockUse use) {
+  public boolean canPay(FuelUse use) {
     int held = 0;
     for (int count : fuel(use.player().inventory()).values()) {
       held += count;
@@ -35,7 +34,7 @@ public class HerbalismFuel extends FuelBlock<HerbalismFuel.Config> {
   }
 
   @Override
-  public boolean pay(BlockUse use) {
+  public boolean pay(FuelUse use) {
     PlayerRef player = use.player();
     Map<Id, Integer> fuel = fuel(player.inventory());
     if (fuel.isEmpty()) {
@@ -78,7 +77,7 @@ public class HerbalismFuel extends FuelBlock<HerbalismFuel.Config> {
   }
 
   @ConfigDescription("3 seeds or crops.")
-  public static class Config extends MutationBlock.Config {
+  public static class Config extends FuelBlock.Config {
     @ConfigDoc(value = "Seeds or crops taken per use.", impact = "Higher values cost more of the harvest.")
     int amount = 3;
   }

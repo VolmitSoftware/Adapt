@@ -52,4 +52,16 @@ class PackCanvasClicksTest {
         assertFalse(AdaptChestMenu.allowsPlayerInventoryClick(30, 27, total, 0, ContainerInput.SWAP));
         assertFalse(AdaptChestMenu.allowsPlayerInventoryClick(total, 27, total, 0, ContainerInput.PICKUP));
     }
+
+    @Test
+    void shiftClicksInThePlayersRowsMapToInventorySlots() {
+        int total = 27 + 36;
+        assertEquals(9, AdaptChestMenu.shiftedInventorySlot(27, 27, total, ContainerInput.QUICK_MOVE));
+        assertEquals(35, AdaptChestMenu.shiftedInventorySlot(53, 27, total, ContainerInput.QUICK_MOVE));
+        assertEquals(0, AdaptChestMenu.shiftedInventorySlot(54, 27, total, ContainerInput.QUICK_MOVE));
+        assertEquals(8, AdaptChestMenu.shiftedInventorySlot(62, 27, total, ContainerInput.QUICK_MOVE));
+        assertEquals(-1, AdaptChestMenu.shiftedInventorySlot(26, 27, total, ContainerInput.QUICK_MOVE));
+        assertEquals(-1, AdaptChestMenu.shiftedInventorySlot(30, 27, total, ContainerInput.PICKUP));
+        assertEquals(-1, AdaptChestMenu.shiftedInventorySlot(total, 27, total, ContainerInput.QUICK_MOVE));
+    }
 }

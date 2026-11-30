@@ -9,7 +9,9 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.SkillMutations;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -60,13 +62,12 @@ class SeatsAndSpendingTest {
     adapt = TestAdapt.start(platform, new BuiltinAddon());
     registry = adapt.core().getAdaptServer().getSkillRegistry();
     for (Skill<?> skill : registry.getSkills()) {
-      if (lead == null && !SkillUpgrades.kept(skill).isEmpty()) {
-        lead = skill.getId().toString();
-      }
-    }
-    for (Skill<?> skill : registry.getSkills()) {
-      if (partner == null && !skill.getId().toString().equals(lead)) {
-        partner = skill.getId().toString();
+      for (Skill<?> other : registry.getSkills()) {
+        if (lead == null && skill != other && !SkillUpgrades.kept(skill).isEmpty() && registry.getPairRegistry()
+            .signature(new MutationSlot(new SkillPair(skill.getId(), other.getId()), AbilitySlot.FIRST)).isPresent()) {
+          lead = skill.getId().toString();
+          partner = other.getId().toString();
+        }
       }
     }
   }
@@ -181,8 +182,7 @@ class SeatsAndSpendingTest {
           }
         }
       }
-      Recipe recipe = Recipe.values()[random.nextInt(Recipe.values().length)];
-      Adaptation<?> mutatedAdaptation = kit.learn(lead, partner, recipe, 1 + random.nextInt(3));
+      Adaptation<?> mutatedAdaptation = kit.learn(lead, partner, AbilitySlot.FIRST, 1 + random.nextInt(3));
       for (Skill<?> skill : registry.getSkills()) {
         if (SkillHost.lineKey(skill).equals(lead) || SkillHost.lineKey(skill).equals(partner) || !skill.isEnabled()) {
           continue;

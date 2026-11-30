@@ -1,0 +1,95 @@
+package art.arcane.adapt.content.mutation.pairs.seaborne;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedMeditation;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+
+import java.util.Map;
+import java.util.UUID;
+
+/** Seaborne leading Unarmed, third ability: meditating while wet fills your Tidal Ward, and the ward holds more. */
+public final class TideMeditation extends PairAbility<TideMeditation.Config> {
+  private static final long TICK_MILLIS = 500L;
+
+  private final WardLayer layer = new WardLayer(getId().toString(), "tide-meditation");
+  private final Map<UUID, Loc> still = playerState();
+
+  public TideMeditation(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("sea_pickle"));
+    setInterval(TICK_MILLIS);
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, "+" + Format.f(byLevel(getConfig().capByLevel, level) / 2D, 1), 1);
+  }
+
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
+  }
+
+  @Override
+  public void onTick() {
+    for (PlayerProfile learner : learnedCandidates(System.currentTimeMillis())) {
+      PlayerRef player = learner.player();
+      if (player != null) {
+        withPlayerThread(player, () -> tick(player));
+      }
+    }
+  }
+
+  void tick(PlayerRef player) {
+    int level = getActiveLevel(player);
+    Loc here = player.location();
+    Loc before = still.put(player.uuid(), here);
+    boolean meditating = level > 0 && player.isSneaking() && player.inventory().mainHand().isEmpty() && before != null
+        && before.sameWorld(here) && before.distanceSquared(here) <= getConfig().stillDistance * getConfig().stillDistance
+        && SeaborneKit.level(player, UnarmedMeditation.ID) > 0 && SeaborneKit.wardLevel(player) > 0;
+    double seconds = TICK_MILLIS / 1000D;
+    if (meditating && SeaborneKit.wet(player)) {
+      SeaborneKit.addWard(player, getConfig().wardPerSecond * seconds);
+      layer.shift(player, getConfig().gainPerSecond * seconds, byLevel(getConfig().capByLevel, level));
+    } else if (!SeaborneKit.wet(player) || level <= 0) {
+      layer.shift(player, -getConfig().drainPerSecond * seconds, level > 0 ? byLevel(getConfig().capByLevel, level) : 0D);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    layer.drop(e.player());
+    still.remove(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    return Outcome.MISSED;
+  }
+
+  @ConfigDescription("Meditating in water or rain also fills your Tidal Ward, and the ward holds more while you do.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Extra ward absorption room at levels 1, 2 and 3, in hearts doubled: 2 points are a heart.", impact = "Higher values hold more absorption.")
+    double[] capByLevel = {1D, 2D, 3D};
+    @ConfigDoc(value = "Ward points meditation adds per second while you are wet.", impact = "Higher values fill the ward faster.")
+    double wardPerSecond = 1D;
+    @ConfigDoc(value = "Extra points gained per second while you meditate wet.", impact = "Higher values fill the extra room faster.")
+    double gainPerSecond = 0.5D;
+    @ConfigDoc(value = "Farthest you may drift in half a second and still meditate, in blocks.", impact = "Higher values allow more drift.")
+    double stillDistance = 0.15D;
+    @ConfigDoc(value = "Extra points lost per second once dry.", impact = "Higher values empty the extra room faster.")
+    double drainPerSecond = 2D;
+  }
+}

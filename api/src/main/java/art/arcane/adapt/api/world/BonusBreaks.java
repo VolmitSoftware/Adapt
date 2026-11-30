@@ -10,7 +10,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Extra blocks an ability breaks for a player beyond the one they broke themselves (vein strikes, bores, planes).
  * Each break goes through the platform break event, so protection, loggers and drops see an ordinary break; the
- * held tool takes only the durability the ability names, and mutation triggers ignore the break.
+ * held tool takes only the durability the ability names, and mutation abilities that react to breaks
+ * skip it through {@link #isActive}.
  */
 @ApiStatus.Experimental
 public final class BonusBreaks {

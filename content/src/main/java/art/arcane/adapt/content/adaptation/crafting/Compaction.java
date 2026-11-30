@@ -16,7 +16,7 @@ import java.util.List;
  */
 public final class Compaction {
   private static final int FULL_STACK = 64;
-  private static final CompactEntry[] ENTRIES = {
+  public static final CompactEntry[] ENTRIES = {
       new CompactEntry(Id.minecraft("iron_ingot"), Id.minecraft("iron_block"), 9),
       new CompactEntry(Id.minecraft("gold_ingot"), Id.minecraft("gold_block"), 9),
       new CompactEntry(Id.minecraft("coal"), Id.minecraft("coal_block"), 9),
@@ -134,6 +134,6 @@ public final class Compaction {
     return AdaptApi.platform().host().items();
   }
 
-  private record CompactEntry(Id unit, Id block, int unitsPerBlock) {
+  public record CompactEntry(Id unit, Id block, int unitsPerBlock) {
   }
 }

@@ -1,0 +1,87 @@
+package art.arcane.adapt.content.mutation.pairs.pickaxe;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+
+/**
+ * Pickaxes leading Crafting, second ability: each Repair Rhythm repair also mends the damaged tool or armor piece
+ * in your off hand.
+ */
+public final class MakerMending extends PairAbility<MakerMending.Config> {
+  private final RhythmWatch watch = new RhythmWatch(
+      (PlayerRef player, int restored) -> fire(player, null, player.location(), false));
+
+  public MakerMending(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("chipped_anvil"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, byLevel(getConfig().repairByLevel, level), 1);
+  }
+
+  @Override
+  public boolean paysOut() {
+    return true;
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
+  public void on(BlockBreakEvent e) {
+    if (e.protectionProbe()) {
+      return;
+    }
+    PlayerRef player = e.player();
+    ItemRef off = player.inventory().offHand();
+    if (getActiveLevel(player) > 0 && ItemKinds.isPickaxe(player.inventory().mainHand()) && mendable(off)
+        && PickaxeSignals.anyActive(player, PickaxeSignals.REPAIR_RHYTHM, PickaxeSignals.ETERNAL_PICK)) {
+      watch.broke(player);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    watch.forget(e.player().uuid());
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    ItemRef off = player.inventory().offHand();
+    if (!mendable(off)) {
+      return Outcome.MISSED;
+    }
+    off.setDamage(Math.max(0, off.damage() - byLevel(getConfig().repairByLevel, use.level())));
+    player.inventory().setOffHand(off);
+    fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
+        .particle(Particles.WAX_ON, 2, 0, 0.2D, 0, 0.2D, 0.02D);
+    return Outcome.INSTANT;
+  }
+
+  static boolean mendable(ItemRef item) {
+    return item != null && !item.isEmpty() && item.maxDamage() > 0 && item.damage() > 0
+        && (ItemKinds.isTool(item) || ItemKinds.isHelmet(item) || ItemKinds.isChestplate(item)
+        || ItemKinds.isLeggings(item) || ItemKinds.isBoots(item) || ItemKinds.isShield(item));
+  }
+
+  @ConfigDescription("Repair Rhythm's repairs also mend the tool or armor piece in your off hand.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Durability restored to the off-hand item per repair at levels 1, 2 and 3.", impact = "Higher values mend it faster.")
+    int[] repairByLevel = {2, 3, 4};
+  }
+}

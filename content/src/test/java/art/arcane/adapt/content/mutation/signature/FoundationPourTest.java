@@ -90,7 +90,7 @@ class FoundationPourTest {
 
   @Test
   void eitherSkillMayLeadAndEachLevelPoursOneBlockDeeper() {
-    bench.signature("architect", "excavation", 2);
+    bench.signature("excavation", "architect", 2);
     tools();
 
     pour();

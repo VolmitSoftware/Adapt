@@ -49,6 +49,7 @@ import art.arcane.adapt.engine.ability.internal.AbilityHooksRuntime;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.common.inventorygui.GuiSessions;
 import art.arcane.adapt.util.common.io.SQLManager;
+import art.arcane.adapt.util.common.world.BlockScanScheduler;
 import art.arcane.adapt.util.config.ConfigHotload;
 
 import java.util.ArrayList;
@@ -244,6 +245,7 @@ public final class AdaptCore {
     }
     phase("attribute change gate", AdaptAttributeService::beginShutdown);
     phase("mid-air jumps", MidairJumps::stop);
+    phase("block scans", BlockScanScheduler::reset);
     for (Object listener : List.copyOf(coreListeners)) {
       phase("core listener", () -> registrar.unregister(listener));
     }

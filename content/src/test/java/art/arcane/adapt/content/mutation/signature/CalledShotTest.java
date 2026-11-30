@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+
 import art.arcane.adapt.engine.fx.ViewerGlowPort;
-import art.arcane.adapt.api.mutation.Recipe;
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.xp.MobOrigin;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
@@ -79,7 +81,7 @@ class CalledShotTest {
   @Test
   void theQuarryGlowsForYouPastTheCompassRange() {
     kit.mutate("hunter", "ranged");
-    kit.learn("hunter", "ranged", Recipe.CONVERGENCE, 1);
+    kit.learn("hunter", "ranged", AbilitySlot.FIRST, 1);
     PairMob cow = PairMob.animal(platform, COW, 0.5D, 80.5D);
 
     mark("hunter", "ranged");
@@ -88,20 +90,9 @@ class CalledShotTest {
   }
 
   @Test
-  void rangedAsLeadMarksTheQuarryToo() {
-    kit.mutate("ranged", "hunter");
-    kit.learn("ranged", "hunter", Recipe.CONVERGENCE, 1);
-    PairMob cow = PairMob.animal(platform, COW, 0.5D, 20.5D);
-
-    mark("ranged", "hunter");
-
-    verify(viewers).setGlow(player, cow, GlowColor.GOLD);
-  }
-
-  @Test
   void namedCreaturesNeverGlow() {
     kit.mutate("hunter", "ranged");
-    kit.learn("hunter", "ranged", Recipe.CONVERGENCE, 3);
+    kit.learn("hunter", "ranged", AbilitySlot.FIRST, 3);
     PairMob named = PairMob.animal(platform, COW, 0.5D, 22.5D);
     named.setCustomName("Bessie", true);
 
@@ -113,7 +104,7 @@ class CalledShotTest {
   @Test
   void aSummonedCreatureGlowsAndLocksLikeAWildOne() {
     kit.mutate("hunter", "ranged");
-    kit.learn("hunter", "ranged", Recipe.CONVERGENCE, 3);
+    kit.learn("hunter", "ranged", AbilitySlot.FIRST, 3);
     PairMob summoned = PairMob.animal(platform, COW, 0.5D, 20.5D);
     MobOrigin.record(summoned, CreatureSpawnEvent.Reason.COMMAND);
 
@@ -125,7 +116,7 @@ class CalledShotTest {
   @Test
   void findingNoQuarryIsKeptForTheRescanPulsesBeforeSearchingAgain() {
     kit.mutate("hunter", "ranged");
-    kit.learn("hunter", "ranged", Recipe.CONVERGENCE, 1);
+    kit.learn("hunter", "ranged", AbilitySlot.FIRST, 1);
     mark("hunter", "ranged");
     PairMob cow = PairMob.animal(platform, COW, 0.5D, 20.5D);
 
@@ -141,7 +132,7 @@ class CalledShotTest {
   @Test
   void theTopLevelGlowReachStopsAt128Blocks() {
     kit.mutate("hunter", "ranged");
-    kit.learn("hunter", "ranged", Recipe.CONVERGENCE, 3);
+    kit.learn("hunter", "ranged", AbilitySlot.FIRST, 3);
     PairMob beyond = PairMob.animal(platform, COW, 0.5D, 140.5D);
     mark("hunter", "ranged");
     verify(viewers, never()).setGlow(eq(player), any(), any(GlowColor.class));
@@ -156,7 +147,7 @@ class CalledShotTest {
   @Test
   void aBowDrawnAtTheQuarryLocksOnAndTheArrowTurnsToIt() {
     kit.mutate("hunter", "ranged");
-    kit.learn("hunter", "ranged", Recipe.CONVERGENCE, 1);
+    kit.learn("hunter", "ranged", AbilitySlot.FIRST, 1);
     PairMob.animal(platform, COW, 0.5D, 30.5D);
     mark("hunter", "ranged");
 
@@ -170,7 +161,7 @@ class CalledShotTest {
   @Test
   void theLockRangeGrowsWithTheLevel() {
     kit.mutate("hunter", "ranged");
-    kit.learn("hunter", "ranged", Recipe.CONVERGENCE, 1);
+    kit.learn("hunter", "ranged", AbilitySlot.FIRST, 1);
     PairMob.animal(platform, COW, 0.5D, 55.5D);
     mark("hunter", "ranged");
 
@@ -178,7 +169,7 @@ class CalledShotTest {
     fly(missed);
     assertThat(missed.velocity().z()).isZero();
 
-    kit.learn("hunter", "ranged", Recipe.CONVERGENCE, 3);
+    kit.learn("hunter", "ranged", AbilitySlot.FIRST, 3);
     FakeProjectile called = drawAndLoose();
     fly(called);
     assertThat(called.velocity().z()).isGreaterThan(0.5D);
@@ -187,7 +178,7 @@ class CalledShotTest {
   @Test
   void aBowAimedAwayFromTheQuarryDoesNotLock() {
     kit.mutate("hunter", "ranged");
-    kit.learn("hunter", "ranged", Recipe.CONVERGENCE, 3);
+    kit.learn("hunter", "ranged", AbilitySlot.FIRST, 3);
     PairMob.animal(platform, COW, 0.5D, -30.5D);
     mark("hunter", "ranged");
 
@@ -229,12 +220,12 @@ class CalledShotTest {
   }
 
   private void mark(String lead, String partner) {
-    ((CalledShot) kit.adaptation(lead, partner, Recipe.CONVERGENCE).getSignature()).onTick();
+    ((CalledShot) kit.adaptation(lead, partner, AbilitySlot.FIRST).getSignature()).onTick();
     platform.scheduler().advance(2);
   }
 
   private ItemRef compass(Id kind) {
-    TrackersCompass tool = (TrackersCompass) PairParts.owned(Id.adapt("hunter/upgrade/apex_predator"), ApexPredator.class).getTools().getFirst();
+    TrackersCompass tool = (TrackersCompass) PairAbility.owned(Id.adapt("hunter/upgrade/apex_predator"), ApexPredator.class).getTools().getFirst();
     ItemRef item = tool.create(new TrackersCompass.Data());
     item.data().set(DataKey.of(TrackersCompass.ID, DataCodecs.STRING),
         "{\"kinds\":[\"" + kind + "\"],\"selected\":0,\"killed\":[]}");

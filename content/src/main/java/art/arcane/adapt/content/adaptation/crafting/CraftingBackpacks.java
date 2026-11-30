@@ -1039,7 +1039,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     return null;
   }
 
-  static boolean isEmptyBackpack(ItemRef backpack) {
+  public static boolean isEmptyBackpack(ItemRef backpack) {
     if (!BackpackItem.isBackpack(backpack)) {
       return false;
     }

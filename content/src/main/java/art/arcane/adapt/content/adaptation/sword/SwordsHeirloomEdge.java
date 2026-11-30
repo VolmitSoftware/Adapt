@@ -59,9 +59,9 @@ import java.util.List;
 public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Config> {
   public static final Id ID = Id.adapt("sword/heirloom_edge");
   private static final Rgb HEIRLOOM = Rgb.of(0xE8C46A);
-  private static final DataKey<Byte> FLAG_KEY = DataKey.adapt("heirloom_edge", DataCodecs.BYTE);
-  private static final DataKey<Integer> KILLS_KEY = DataKey.adapt("heirloom_edge_kills", DataCodecs.INT);
-  private static final DataKey<Double> BONUS_KEY = DataKey.adapt("heirloom_edge_bonus", DataCodecs.DOUBLE);
+  public static final DataKey<Byte> FLAG_KEY = DataKey.adapt("heirloom_edge", DataCodecs.BYTE);
+  public static final DataKey<Integer> KILLS_KEY = DataKey.adapt("heirloom_edge_kills", DataCodecs.INT);
+  public static final DataKey<Double> BONUS_KEY = DataKey.adapt("heirloom_edge_bonus", DataCodecs.DOUBLE);
   private static final DataKey<String> LORE_KEY = DataKey.adapt("heirloom_edge_lore", DataCodecs.STRING);
   private static final Id MODIFIER_KEY = Id.adapt("heirloom_edge_damage");
 
@@ -136,7 +136,7 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
     AdaptApi.scheduler().runEntity(p, () -> bankKill(p));
   }
 
-  private void bankKill(PlayerRef p) {
+  public void bankKill(PlayerRef p) {
     if (!p.isOnline()) {
       return;
     }
@@ -188,7 +188,7 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
     }
   }
 
-  private static void applyHeirloomModifier(ItemRef item, double bonus) {
+  public static void applyHeirloomModifier(ItemRef item, double bonus) {
     if (bonus <= 0) {
       item.removeAttributeModifier(Attributes.ATTACK_DAMAGE, MODIFIER_KEY);
       return;
@@ -209,11 +209,11 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
     return data.has(FLAG_KEY) ? data.getOrDefault(BONUS_KEY, 0D) : 0D;
   }
 
-  private double getGrowthPerBank(int level) {
+  public double getGrowthPerBank(int level) {
     return getConfig().growthBase + (getLevelPercent(level) * getConfig().growthFactor);
   }
 
-  private double getBonusCap(int level) {
+  public double getBonusCap(int level) {
     return getConfig().capBase + (getLevelPercent(level) * getConfig().capFactor);
   }
 

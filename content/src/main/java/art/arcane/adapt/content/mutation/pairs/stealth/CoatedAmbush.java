@@ -1,0 +1,111 @@
+package art.arcane.adapt.content.mutation.pairs.stealth;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EffectCategory;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.item.PotionContents;
+import art.arcane.adapt.platform.value.Id;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Stealth leading Brewing, first ability: an unseen melee hit uses one harmful potion from your off hand on the target,
+ * at a longer duration. Poison, Weakness, Slowness and the Bottled brews all work.
+ */
+public final class CoatedAmbush extends PairAbility<CoatedAmbush.Config> {
+  private static final Set<String> POTIONS = Set.of("potion", "splash_potion", "lingering_potion");
+
+  public CoatedAmbush(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("spider_eye"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().durationScaleByLevel, level), 1) + "x", 1);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDamageByEntityEvent e) {
+    Adaptation.MeleeContext combat = resolveMeleeContext(e);
+    if (combat == null || !POTIONS.contains(combat.attacker().inventory().offHand().type().path())
+        || !StealthKit.unseenBy(combat.attacker(), combat.target())) {
+      return;
+    }
+    fire(combat.attacker(), combat.target(), combat.target().location(), false);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    LivingRef target = use.target();
+    PlayerInventoryRef inventory = player.inventory();
+    ItemRef potion = inventory.offHand();
+    List<EffectInstance> harmful = target == null ? List.of() : harmful(potion, byLevel(getConfig().durationScaleByLevel, use.level()));
+    if (harmful.isEmpty()) {
+      return Outcome.MISSED;
+    }
+    for (EffectInstance effect : harmful) {
+      target.addEffect(effect);
+    }
+    if (potion.amount() <= 1) {
+      inventory.setOffHand("potion".equals(potion.type().path())
+          ? AdaptApi.platform().host().items().create(Id.minecraft("glass_bottle"))
+          : AdaptApi.platform().host().items().empty());
+    } else {
+      potion.setAmount(potion.amount() - 1);
+      inventory.setOffHand(potion);
+    }
+    fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player).burst(Particles.WITCH, 8, 0.3D);
+    return Outcome.INSTANT;
+  }
+
+  private static List<EffectInstance> harmful(ItemRef potion, double scale) {
+    PotionContents contents = potion.potionContents().orElse(null);
+    List<EffectInstance> effects = new ArrayList<>();
+    if (contents == null) {
+      return effects;
+    }
+    List<EffectInstance> all = new ArrayList<>(contents.customEffects());
+    if (contents.potion() != null) {
+      all.addAll(AdaptApi.platform().host().registries().potionEffects(contents.potion()));
+    }
+    for (EffectInstance effect : all) {
+      if (AdaptApi.platform().host().registries().effectCategory(effect.type()) == EffectCategory.HARMFUL) {
+        int ticks = effect.isInfinite() ? 200 : Math.max(20, (int) Math.round(effect.durationTicks() * scale));
+        effects.add(EffectInstance.of(effect.type(), ticks, effect.amplifier()));
+      }
+    }
+    return effects;
+  }
+
+  @ConfigDescription("An unseen hit coats the target with a harmful potion from your off hand.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "How many times the potion's duration the target gets at levels 1, 2 and 3.", impact = "Higher values keep the effect on longer.")
+    double[] durationScaleByLevel = {1.5D, 2D, 3D};
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{10_000L, 8_000L, 6_000L};
+    }
+  }
+}

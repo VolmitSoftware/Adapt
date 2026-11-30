@@ -1,0 +1,142 @@
+package art.arcane.adapt.content.mutation.pairs.blocking;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Blocking leading Chronos, first ability: projectiles your shield blocks stop and hang frozen in front of it.
+ * Lowering the shield sends them all back the way they came.
+ */
+public final class HeldVolley extends PairAbility<HeldVolley.Config> {
+  private final Map<UUID, List<Held>> held = playerState();
+
+  public HeldVolley(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("end_rod"));
+    setInterval(250);
+  }
+
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
+  }
+
+  @Override
+  public void unregister() {
+    for (List<Held> shots : held.values()) {
+      for (Held shot : shots) {
+        AdaptApi.scheduler().runEntity(shot.shot(), () -> shot.shot().setGravity(true));
+      }
+    }
+    held.clear();
+    super.unregister();
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().mostHeldByLevel, level), 0), 1);
+    statLore(v, Format.pc(byLevel(getConfig().returnSpeedByLevel, level), 0), 2);
+  }
+
+  @Handle(priority = EventPriority.HIGHEST)
+  public void freeze(EntityDamageByEntityEvent e) {
+    if (!(e.damager() instanceof ProjectileRef shot) || !(e.entity() instanceof PlayerRef p) || BlockingShields.blocker(this, e) == null
+        || getActiveLevel(p) <= 0) {
+      return;
+    }
+    List<Held> shots = held.computeIfAbsent(p.uuid(), (UUID id) -> new ArrayList<>());
+    if (shots.size() < byLevel(getConfig().mostHeldByLevel, getActiveLevel(p)) && fire(p, null, p.location(), false, shot)) {
+      e.setCancelled(true);
+    }
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    ProjectileRef shot = context(ProjectileRef.class);
+    PlayerRef p = use.player();
+    if (shot == null || !shot.isValid()) {
+      return Outcome.MISSED;
+    }
+    Vec3 incoming = shot.velocity();
+    shot.setGravity(false);
+    // The game discards an arrow left at rest by a cancelled hit, so it stops a tick later, after its bounce.
+    AdaptApi.scheduler().runEntity(shot, () -> {
+      if (shot.isValid() && held.getOrDefault(p.uuid(), List.of()).stream().anyMatch((Held h) -> h.shot() == shot)) {
+        shot.setVelocity(Vec3.ZERO);
+      }
+    }, 1L);
+    held.computeIfAbsent(p.uuid(), (UUID id) -> new ArrayList<>()).add(new Held(shot, incoming, System.currentTimeMillis()));
+    fx(shot.location(), FxPriority.COMBAT, FxKind.AESTHETIC, p).particle(Particles.END_ROD, 4, 0, 0.1D, 0.1D, 0.1D, 0D);
+    return Outcome.INSTANT;
+  }
+
+  @Override
+  public void onTick() {
+    long now = System.currentTimeMillis();
+    for (Map.Entry<UUID, List<Held>> entry : held.entrySet()) {
+      PlayerRef p = AdaptApi.platform().host().player(entry.getKey());
+      if (p == null || !p.isOnline()) {
+        held.remove(entry.getKey());
+        continue;
+      }
+      AdaptApi.scheduler().runEntity(p, () -> {
+        List<Held> shots = held.get(p.uuid());
+        if (shots != null && !shots.isEmpty() && (!p.isBlocking() || now - shots.get(0).at() > getConfig().holdMillis)) {
+          release(p, shots);
+        }
+      });
+    }
+  }
+
+  private void release(PlayerRef p, List<Held> shots) {
+    held.remove(p.uuid());
+    double speed = byLevel(getConfig().returnSpeedByLevel, getActiveLevel(p));
+    for (Held shot : shots) {
+      ProjectileRef projectile = shot.shot();
+      AdaptApi.scheduler().runEntity(projectile, () -> {
+        if (projectile.isValid()) {
+          projectile.setGravity(true);
+          projectile.setShooter(p);
+          projectile.setVelocity(shot.incoming().multiply(-speed));
+        }
+      });
+    }
+    fx(p.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.5F, 1.6F);
+  }
+
+  private record Held(ProjectileRef shot, Vec3 incoming, long at) {
+  }
+
+  @ConfigDescription("Projectiles your shield blocks hang frozen before it and fly back when you lower it.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Most projectiles held at once at levels 1, 2 and 3.", impact = "Higher values hold a bigger volley.")
+    int[] mostHeldByLevel = {3, 5, 8};
+    @ConfigDoc(value = "Speed the held projectiles return at, as a share of how fast they came, at levels 1, 2 and 3.", impact = "Higher values send them back harder.")
+    double[] returnSpeedByLevel = {0.6D, 0.8D, 1D};
+    @ConfigDoc(value = "Longest a volley is held before it returns on its own, in milliseconds.", impact = "Higher values let you hold longer.")
+    long holdMillis = 10_000L;
+  }
+}

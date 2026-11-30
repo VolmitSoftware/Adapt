@@ -3,6 +3,7 @@ package art.arcane.adapt.engine.gui;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.client.view.MutationEntry;
 import art.arcane.adapt.client.view.MutationSpreadView;
 import art.arcane.adapt.client.view.MutationSpreadViews;
@@ -82,7 +83,8 @@ class MutationSummaryTest {
           assertThat(entries(gains)).containsExactlyElementsOf(gained);
           assertThat(gains.getFirst().kind()).isEqualTo(MutationSummary.Kind.RESULT);
           assertThat(gains.getFirst().heading()).isEqualTo(spread.name());
-          assertThat(gains.getFirst().entries()).hasSize(5);
+          assertThat(gains.getFirst().entries()).hasSize(registry.getMutatedSkill(new SkillPair(lead.getId(), partner.getId()))
+              .getMutationAdaptations().size());
           assertThat(gains).extracting(MutationSummary.Section::kind).isSorted();
 
           for (List<MutationSummary.Section> sections : List.of(losses, gains)) {

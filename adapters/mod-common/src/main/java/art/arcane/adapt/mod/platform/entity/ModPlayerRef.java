@@ -79,6 +79,7 @@ import java.util.function.Consumer;
 public final class ModPlayerRef extends ModLivingRef implements PlayerRef {
     private static final Map<UUID, Loc> COMPASS_TARGETS = new ConcurrentHashMap<>();
     private final String name;
+    private final ModPlayerInventoryRef inventory = new ModPlayerInventoryRef(this);
     private volatile ServerPlayer current;
 
     public ModPlayerRef(ServerPlayer player) {
@@ -288,7 +289,7 @@ public final class ModPlayerRef extends ModLivingRef implements PlayerRef {
 
     @Override
     public PlayerInventoryRef inventory() {
-        return new ModPlayerInventoryRef(this);
+        return inventory;
     }
 
     @Override

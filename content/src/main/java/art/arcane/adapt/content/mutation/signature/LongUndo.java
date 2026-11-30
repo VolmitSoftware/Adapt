@@ -29,7 +29,7 @@ import java.util.Set;
 
 
 /**
- * Chronos with Architect, replacing Convergence: the clock gesture takes back your newest chalk fill, stamp, wand face
+ * Chronos leading Architect, first ability: the clock gesture takes back your newest chalk fill, stamp, wand face
  * or replace, ten times further back than Wrecking Hand's undo reaches. Like that undo, it returns exactly what each
  * block that still stands cost, so nothing can come back twice. For a while after, Time Lord's restoration near the
  * spot places the undone build back, paid again from your inventory.
@@ -47,6 +47,11 @@ public final class LongUndo extends Signature<LongUndo.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(windowMillis(level), 0), 1);
+  }
+
+  @Override
+  public long cooldownMillis(int level) {
+    return Math.max(0L, getConfig().cooldownMillis);
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -94,6 +99,8 @@ public final class LongUndo extends Signature<LongUndo.Config> {
 
   @ConfigDescription("Undo your newest Architect build from far further back than Wrecking Hand allows.")
   public static class Config extends Signature.Config {
+    @ConfigDoc(value = "Cooldown after the ability fires, in milliseconds.", impact = "Higher values make it fire less often.")
+    long cooldownMillis = 45_000L;
     @ConfigDoc(value = "How old a build may be and still be undone at level 1, in minutes.", impact = "Higher values let older builds be undone.")
     double windowMinutesLevel1 = 10;
     @ConfigDoc(value = "How old a build may be and still be undone at level 2, in minutes.", impact = "Higher values let older builds be undone.")

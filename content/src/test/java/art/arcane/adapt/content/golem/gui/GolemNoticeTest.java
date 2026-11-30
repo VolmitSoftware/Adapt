@@ -31,8 +31,8 @@ class GolemNoticeTest extends AdaptTestBase {
     assertThat(render(LAYOUT, List.of(swiftness, might, tide), 0, GolemBody.IRON)).isEqualTo("Active");
     assertThat(render(LAYOUT, List.of(swiftness, might, tide), 1, GolemBody.IRON)).isEqualTo("Inert: tier 2 needs Runic Augments level 3");
     assertThat(render(LAYOUT, List.of(swiftness, might, tide), 2, GolemBody.IRON)).isEqualTo("Inert: this slot needs Runic Augments level 5");
-    assertThat(render(LAYOUT, List.of(ember), 0, GolemBody.FROST)).isEqualTo("Inert: Ember runes don't work in a Frost golem");
-    assertThat(render(LAYOUT, List.of(order, order), 1, GolemBody.COPPER)).isEqualTo("Inert: this golem already has a Order rune");
+    assertThat(render(LAYOUT, List.of(ember), 0, GolemBody.FROST)).isEqualTo("Inert: Ember runes don't work in a Frost golem. Fits: Copper, Iron, Bone");
+    assertThat(render(LAYOUT, List.of(order, order), 1, GolemBody.COPPER)).isEqualTo("Active");
     assertThat(render(LAYOUT, List.of(bulwark), 0, GolemBody.BONE)).isEqualTo("Inert: your Runic Augments can't power this rune");
   }
 
@@ -46,11 +46,10 @@ class GolemNoticeTest extends AdaptTestBase {
     assertThat(refusal(GolemMastery.CoreRefusal.NO_SLOT)).isEqualTo("This golem has no open core slot");
     assertThat(refusal(GolemMastery.CoreRefusal.BLANK)).isEqualTo("The second core must be a role core");
     assertThat(refusal(GolemMastery.CoreRefusal.DUPLICATE)).isEqualTo("This golem already holds a Guardian core");
-    assertThat(refusal(GolemMastery.CoreRefusal.NOT_ALLOWED)).isEqualTo("A Bone golem can't take a Guardian core");
+    assertThat(refusal(GolemMastery.CoreRefusal.NOT_ALLOWED)).isEqualTo("A Bone golem can't take a Guardian core. Fits: Frost, Iron");
     assertThat(refusal(GolemMastery.CoreRefusal.LOCKED)).isEqualTo("You haven't learned to bind Guardian cores yet");
     assertThat(refusal(GolemRuneLayout.Refusal.NO_SLOT)).isEqualTo("This golem has no open rune slot");
-    assertThat(refusal(GolemRuneLayout.Refusal.DUPLICATE)).isEqualTo("This golem already has a Might rune");
-    assertThat(refusal(GolemRuneLayout.Refusal.BLOCKED)).isEqualTo("Might runes don't work in a Bone golem");
+    assertThat(refusal(GolemRuneLayout.Refusal.BLOCKED)).isEqualTo("Might runes don't work in a Bone golem. Fits: Frost, Copper, Iron");
   }
 
   @Test

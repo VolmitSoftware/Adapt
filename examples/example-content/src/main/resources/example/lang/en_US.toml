@@ -3,6 +3,7 @@ name = "Geology"
 description = "Read the rock you break and learn what lies inside it."
 quip = "Every stone has a story."
 xp_note = "Placed blocks pay nothing."
+fuel = "spend a bite of hunger"
 
 [skill.geology.unlock_quip]
 "1" = "Your eye for stone sharpens."
@@ -19,13 +20,15 @@ ore = "Break ore"
 noun = "Strata"
 adjective = "Stratified"
 
-[skill.geology.block]
-trigger = "break natural stone"
-strike_fight = "harden your skin"
-strike_work = "quicken your pick"
-boon = "find a little experience"
-fuel = "spend a bite of hunger"
-state = "while holding a pickaxe"
+[pair.example.geology.adapt.pickaxe.first]
+name = "Fault Line"
+description = "Breaking natural stone with a pickaxe grants Haste, then rests a while."
+lore1 = "Haste"
+
+[pair.adapt.pickaxe.example.geology.first]
+name = "Seam Reader"
+description = "Ore you break with a pickaxe drops extra experience. Placed ore gives none."
+lore1 = "Experience per ore"
 
 [adaptation.geology.stone_skin]
 name = "Stone Skin"

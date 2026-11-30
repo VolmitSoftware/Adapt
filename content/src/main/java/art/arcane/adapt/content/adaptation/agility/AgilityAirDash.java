@@ -64,7 +64,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
   private final Cooldowns debounce = cooldowns();
   private final Map<UUID, Boolean> sprintJumpActive = playerState();
   private final Map<UUID, Boolean> wasOnGround = playerState();
-  private final Map<UUID, Integer> chargesUsed = playerState();
+  public final Map<UUID, Integer> chargesUsed = playerState();
 
   public AgilityAirDash() {
     super(ID);
@@ -188,7 +188,7 @@ public class AgilityAirDash extends SimpleAdaptation<AgilityAirDash.Config> {
     return getConfig().dashForceBase + (getLevelPercent(level) * getConfig().dashForceFactor);
   }
 
-  private int getMaxCharges(int level) {
+  public int getMaxCharges(int level) {
     return level >= getMaxLevel() ? Math.max(2, getConfig().maxLevelCharges) : 1;
   }
 

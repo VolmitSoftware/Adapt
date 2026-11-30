@@ -2,6 +2,7 @@ package art.arcane.adapt.engine.mutation.engine;
 
 import art.arcane.adapt.engine.xp.MobOrigin;
 import art.arcane.adapt.engine.xp.XpProvenance;
+import art.arcane.adapt.engine.xp.XpTuning;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -18,7 +19,7 @@ public final class FarmRules {
 
   /** A spawner, egg, bucket or bred mob, a minion, a grave mob, or the player's own pet. */
   public static boolean farmed(PlayerRef player, EntityRef entity) {
-    return entity != null && !MobOrigin.paysKillReward(player, entity);
+    return entity != null && !MobOrigin.paysKillReward(XpTuning.GLOBAL, player, entity);
   }
 
   /** A block a player placed, one broken and replaced in the deny window, or a crop grown with bone meal. */

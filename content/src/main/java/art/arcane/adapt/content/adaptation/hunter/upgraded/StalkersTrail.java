@@ -46,7 +46,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class StalkersTrail extends SkillUpgrade<StalkersTrail.Config> {
   public static final Id ID = Id.adapt("hunter/upgrade/stalkers_trail");
 
-  private final HunterWounds wounds = new HunterWounds(this,
+  public final HunterWounds wounds = new HunterWounds(this,
       (PlayerRef hunter) -> addStat(hunter, "hunter.stalkers-trail.trails-followed", 1));
   private final HunterCaptures captures = new HunterCaptures(this);
   private final HunterSnares snares = new HunterSnares(this, (PlayerRef owner, LivingRef snared) -> {
@@ -174,6 +174,16 @@ public class StalkersTrail extends SkillUpgrade<StalkersTrail.Config> {
     }
   }
 
+  /** Starts {@code prey}'s blood trail for {@code hunter} again at full length; false without this upgrade. */
+  public boolean refresh(PlayerRef hunter, LivingRef prey) {
+    int level = getActiveLevel(hunter);
+    if (level <= 0) {
+      return false;
+    }
+    wounds.mark(hunter, prey, getTrailDurationTicks(level), getTrackingRange(level), getConfig().maxTrackedWounds);
+    return true;
+  }
+
   /** The nearest prey whose blood trail {@code hunter} can see, or null. */
   public EntityRef trailedPrey(PlayerRef hunter) {
     return hasActiveAdaptation(hunter) ? wounds.nearestPrey(hunter) : null;
@@ -202,11 +212,11 @@ public class StalkersTrail extends SkillUpgrade<StalkersTrail.Config> {
     return Math.max(1, getConfig().captureHoldTicksBase) << Math.max(0, Math.min(level, 8) - 1);
   }
 
-  long getTrailDurationTicks(int level) {
+  public long getTrailDurationTicks(int level) {
     return getConfig().trailDurationTicksBase + ((long) level * getConfig().trailDurationTicksPerLevel);
   }
 
-  double getTrackingRange(int level) {
+  public double getTrackingRange(int level) {
     return getConfig().trackingRangeBase + (level * getConfig().trackingRangePerLevel);
   }
 
@@ -218,19 +228,19 @@ public class StalkersTrail extends SkillUpgrade<StalkersTrail.Config> {
     return Math.max(1, getConfig().chargesBase + (level * getConfig().chargesPerLevel));
   }
 
-  double getTrophyChance(int level) {
+  public double getTrophyChance(int level) {
     return Math.min(1D, getConfig().trophyChanceBase + (level * getConfig().trophyChancePerLevel));
   }
 
-  double getHeadChance(int level) {
+  public double getHeadChance(int level) {
     return Math.min(1D, getConfig().headChanceBase + (level * getConfig().headChancePerLevel));
   }
 
-  int getTrophyAmount(int level) {
+  public int getTrophyAmount(int level) {
     return Math.max(1, getConfig().trophyAmountBase + (level * getConfig().trophyAmountPerLevel));
   }
 
-  double getMinimumRange(int level) {
+  public double getMinimumRange(int level) {
     return Math.max(4D, getConfig().minimumRangeBase - (level * getConfig().minimumRangePerLevel));
   }
 

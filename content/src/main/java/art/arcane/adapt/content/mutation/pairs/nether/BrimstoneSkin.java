@@ -1,0 +1,63 @@
+package art.arcane.adapt.content.mutation.pairs.nether;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.pickaxe.PickaxeHardening;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Id;
+
+/**
+ * Nether leading Pickaxe, third ability: breaking Nether stone in the Nether builds Stone Skin's stacking resistance.
+ * Mutating Pickaxe hands Stone Skin over to Eternal Pick, so the ability keeps its own stacks with Stone Skin's code.
+ */
+public final class BrimstoneSkin extends MasonAbility<BrimstoneSkin.Config> {
+  private final PickaxeHardening hardening = new PickaxeHardening(this, playerState());
+
+  public BrimstoneSkin(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("blackstone"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, byLevel(getConfig().blocksPerStackByLevel, level), 1);
+    statLore(v, byLevel(getConfig().tierCapByLevel, level), 2);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    PickaxeHardening.Step step = hardening.harden(player, byLevel(getConfig().tierCapByLevel, use.level()),
+        byLevel(getConfig().blocksPerStackByLevel, use.level()),
+        getConfig().stackDurationMillis, getConfig().effectDurationTicks);
+    if (!step.gained()) {
+      return Outcome.MISSED;
+    }
+    if (step.rose()) {
+      fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
+          .dome(Particles.ASH, 1.2D, Math.min(20, step.tier() * 4))
+          .sound(Sounds.BLOCK_NETHERRACK_BREAK, 0.5F, 0.8F + ((step.tier() - 1) * 0.2F));
+    }
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("Breaking Nether stone in the Nether builds stacking resistance.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Nether stone breaks per stack, at levels 1, 2 and 3.", impact = "Lower values harden you faster.")
+    int[] blocksPerStackByLevel = {6, 4, 3};
+    @ConfigDoc(value = "Most Resistance tiers, at levels 1, 2 and 3; Stone Skin reaches 4 at its top level.", impact = "Higher values harden you further on a long dig.")
+    int[] tierCapByLevel = {2, 3, 4};
+    @ConfigDoc(value = "How long stacks last after the last break, in milliseconds.", impact = "Higher values keep stacks through pauses.")
+    long stackDurationMillis = 6000L;
+    @ConfigDoc(value = "Resistance length each break refreshes, in ticks.", impact = "Higher values keep the resistance up longer.")
+    int effectDurationTicks = 80;
+  }
+}

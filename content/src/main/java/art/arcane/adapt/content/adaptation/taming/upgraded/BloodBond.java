@@ -133,7 +133,7 @@ public class BloodBond extends SkillUpgrade<BloodBond.Config> {
     return getConfig().radius;
   }
 
-  double getInterceptChance(int level) {
+  public double getInterceptChance(int level) {
     return Math.min(getConfig().maxInterceptChance, getConfig().interceptChanceBase + (level * getConfig().interceptChancePerLevel));
   }
 
@@ -163,7 +163,7 @@ public class BloodBond extends SkillUpgrade<BloodBond.Config> {
     @ConfigDoc(value = "Highest intercept chance at any level.", impact = "Caps the intercept chance.")
     double maxInterceptChance = 0.85;
     @ConfigDoc(value = "Share of an intercepted shot the pet does not take.", impact = "Higher values make intercepts cheaper for the pet.")
-    double petReduction = 0.6;
+    public double petReduction = 0.6;
     @ConfigDoc(value = "Leap velocity of a pet intercepting a shot.", impact = "Higher values make the pet lunge harder.")
     double leapStrength = 0.8;
     @ConfigDoc(value = "Time between two intercepts, in milliseconds.", impact = "Lower values let pets block more of a barrage.")

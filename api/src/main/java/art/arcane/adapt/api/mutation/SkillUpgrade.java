@@ -185,21 +185,21 @@ public abstract class SkillUpgrade<C extends SkillUpgrade.Config> extends Simple
 
   /** Pays {@code amount} for acting on {@code mob} when it is a natural mob or another player. */
   protected final void xpOn(PlayerRef player, @Nullable EntityRef mob, double amount) {
-    if (mob != null && Engine.bridge().mutations().naturalMob(player, mob)) {
+    if (mob != null && Engine.bridge().mutations().naturalMob(getSkill(), player, mob)) {
       xp(player, amount);
     }
   }
 
   /** {@link #xpOn(PlayerRef, EntityRef, double)} without the XP notice, for effects that land on every hit. */
   protected final void xpSilentOn(PlayerRef player, @Nullable EntityRef mob, double amount) {
-    if (mob != null && Engine.bridge().mutations().naturalMob(player, mob)) {
+    if (mob != null && Engine.bridge().mutations().naturalMob(getSkill(), player, mob)) {
       xpSilent(player, amount);
     }
   }
 
   /** Pays {@code amount} for acting on {@code block} when no player placed or bone-mealed it. */
   protected final void xpOn(PlayerRef player, BlockRef block, double amount) {
-    if (!Mutations.farmed(block)) {
+    if (Engine.bridge().mutations().naturalBlock(getSkill(), block)) {
       xp(player, amount);
     }
   }
@@ -208,7 +208,7 @@ public abstract class SkillUpgrade<C extends SkillUpgrade.Config> extends Simple
   protected final void xpOnHarvests(PlayerRef player, Collection<BlockRef> crops, double perCrop) {
     int natural = 0;
     for (BlockRef crop : crops) {
-      if (!Mutations.farmedHarvest(crop)) {
+      if (Engine.bridge().mutations().naturalHarvest(getSkill(), crop)) {
         natural++;
       }
     }
@@ -219,7 +219,7 @@ public abstract class SkillUpgrade<C extends SkillUpgrade.Config> extends Simple
 
   /** Pays {@code amount} for answering a hit when {@code damager}, or its shooter, is a natural mob or a player. */
   protected final void xpFromAttacker(PlayerRef player, @Nullable EntityRef damager, double amount) {
-    if (damager != null && Engine.bridge().mutations().realAttacker(player, damager)) {
+    if (damager != null && Engine.bridge().mutations().realAttacker(getSkill(), player, damager)) {
       xp(player, amount);
     }
   }
@@ -233,7 +233,7 @@ public abstract class SkillUpgrade<C extends SkillUpgrade.Config> extends Simple
   protected final void xpOnMobs(PlayerRef player, Collection<? extends EntityRef> mobs, double perMob) {
     int natural = 0;
     for (EntityRef mob : mobs) {
-      if (Engine.bridge().mutations().naturalMob(player, mob)) {
+      if (Engine.bridge().mutations().naturalMob(getSkill(), player, mob)) {
         natural++;
       }
     }
@@ -246,7 +246,7 @@ public abstract class SkillUpgrade<C extends SkillUpgrade.Config> extends Simple
   protected final void xpOnBlocks(PlayerRef player, Collection<BlockRef> blocks, double perBlock) {
     int natural = 0;
     for (BlockRef block : blocks) {
-      if (!Mutations.farmed(block)) {
+      if (Engine.bridge().mutations().naturalBlock(getSkill(), block)) {
         natural++;
       }
     }

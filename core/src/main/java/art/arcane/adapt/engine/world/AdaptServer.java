@@ -1093,8 +1093,8 @@ public class AdaptServer extends TickedObject {
   }
 
   /**
-   * Whether an online player has learned the adaptation. A mutation block counts as learned by every player holding a
-   * learned mutated adaptation that uses it, and an original by every player its mutated skill keeps it for or whose
+   * Whether an online player has learned the adaptation. A signature counts as learned by every player holding the
+   * learned mutated ability whose slot it fills, and an original by every player its mutated skill keeps it for or whose
    * learned upgrade fuses it.
    */
   public boolean hasOnlineLearner(String adaptationName) {
@@ -1879,18 +1879,16 @@ public class AdaptServer extends TickedObject {
   }
 
   /**
-   * What the player runs without having learned it: the mutation blocks and signatures of their learned mutated
-   * adaptations, the originals their mutated skills keep, and the originals their learned upgrades fuse.
+   * What the player runs without having learned it: the signatures of their learned abilities, the originals their
+   * mutated skills keep, and the originals their learned upgrades fuse.
    */
   private Set<String> granted(PlayerData data) {
-    Set<String> blocks = MutationEngine.heldBlocks(data);
     Set<String> signatures = MutationEngine.heldSignatures(data);
     Set<String> originals = SkillUpgrades.granted(data, skillRegistry::getSkill);
-    if (originals.isEmpty() && signatures.isEmpty()) {
-      return blocks;
+    if (originals.isEmpty()) {
+      return signatures;
     }
-    Set<String> granted = new HashSet<>(blocks);
-    granted.addAll(signatures);
+    Set<String> granted = new HashSet<>(signatures);
     granted.addAll(originals);
     return Set.copyOf(granted);
   }

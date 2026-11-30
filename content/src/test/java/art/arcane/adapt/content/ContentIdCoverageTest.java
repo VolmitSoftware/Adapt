@@ -38,7 +38,8 @@ class ContentIdCoverageTest {
   private static final Pattern ID = Pattern.compile("Id\\.minecraft\\(\"([a-z0-9_./]+)\"\\)|\"minecraft:([a-z0-9_./]+)\"");
   private static final Pattern TAG = Pattern.compile("\"#(?:minecraft:)?([a-z0-9_/]+)\"");
   private static final Pattern MATERIAL = Pattern.compile("\"([A-Z][A-Z0-9_]*)\"");
-  private static final Pattern ADAPTATION_NAME = Pattern.compile("static final Id ID = Id\\.adapt\\(\"([a-z0-9_/]+)\"\\);");
+  private static final Path PAIRS = Path.of("content/mutation/pairs");
+  private static final Pattern ADAPTATION_NAME =Pattern.compile("static final Id ID = Id\\.adapt\\(\"([a-z0-9_/]+)\"\\);");
   private static final Map<String, String> HARMLESS = Map.ofEntries(
       Map.entry("api/attribute/Attributes.java", "attribute ids: AdaptAttributeService emulates or skips missing ones and LivingRef reports absence"),
       Map.entry("api/item/ArmorResolver.java", "armor tags of later versions: a missing tag is empty and the equipment slot and armor value rules still answer"),
@@ -52,7 +53,8 @@ class ContentIdCoverageTest {
       Map.entry("content/adaptation/discovery/DiscoveryKeenEye.java#trial_spawner", "compared with block types"),
       Map.entry("content/adaptation/golemancy/GathererWork.java#bundle", "compared with item types"),
       Map.entry("content/adaptation/crafting/CraftingPreferences.java#bundle", "preference of Crafting Backpacks, disabled without bundles"),
-      Map.entry("content/item/BackpackItem.java#bundle", "item made only by Crafting Backpacks, disabled without bundles"));
+      Map.entry("content/item/BackpackItem.java#bundle", "item made only by Crafting Backpacks, disabled without bundles"),
+      Map.entry("content/mutation/pairs/rift/ConduitCrafter.java#crafter", "compared with block types; without crafters the ability never finds one"));
 
   @Test
   void everyIdCoreNamesIsHandledOn1_20_1() throws IOException {
@@ -100,8 +102,8 @@ class ContentIdCoverageTest {
       Path file = entry.getKey();
       String relative = entry.getValue().relativize(file).toString().replace('\\', '/');
       String source = Files.readString(file, StandardCharsets.UTF_8);
-      Matcher name = ADAPTATION_NAME.matcher(source);
-      boolean disabledHere = source.contains("needs(") && name.find() && disabled.contains("adapt:" + name.group(1));
+      boolean disabledHere = source.contains("needs(")
+          && adaptationIds(file, source).stream().anyMatch((String id) -> disabled.contains(id));
       String[] lines = source.split("\n", -1);
       for (int index = 0; index < lines.length; index++) {
         List<String> missing = new ArrayList<>();
@@ -145,6 +147,35 @@ class ContentIdCoverageTest {
       }
     }
     return problems;
+  }
+
+  /**
+   * The ids whose being disabled disables the adaptation {@code file} declares: its {@code ID} constant, or for a pair
+   * ability the signature id of the slot its lead's {@code <Lead>Pairs} registers it in and both skills of the pair.
+   * Empty when the file is neither.
+   */
+  private static List<String> adaptationIds(Path file, String source) throws IOException {
+    Matcher name = ADAPTATION_NAME.matcher(source);
+    if (name.find()) {
+      return List.of("adapt:" + name.group(1));
+    }
+    Path folder = file.getParent();
+    if (folder == null || folder.getParent() == null || !folder.getParent().endsWith(PAIRS)) {
+      return List.of();
+    }
+    String lead = folder.getFileName().toString();
+    String type = file.getFileName().toString().replace(".java", "");
+    try (Stream<Path> siblings = Files.list(folder)) {
+      for (Path sibling : siblings.filter((Path path) -> path.getFileName().toString().endsWith("Pairs.java")).toList()) {
+        Matcher registration = Pattern.compile("\"" + lead + "\",\\s*\"([a-z]+)\",\\s*AbilitySlot\\.([A-Z]+),\\s*" + type + "::new")
+            .matcher(Files.readString(sibling, StandardCharsets.UTF_8));
+        if (registration.find()) {
+          return List.of("adapt:mutated/" + lead + "/adapt/" + registration.group(1) + "/signature/"
+              + registration.group(2).toLowerCase(Locale.ROOT), "adapt:" + lead, "adapt:" + registration.group(1));
+        }
+      }
+    }
+    return List.of();
   }
 
   private static boolean known(FakeGameContent game, Id id) {

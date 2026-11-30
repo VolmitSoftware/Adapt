@@ -114,7 +114,7 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
     return Math.min(max, base + (levelPercent * factor));
   }
 
-  double getBonusDamage(int level) {
+  public double getBonusDamage(int level) {
     return bonusDamage(getLevelPercent(level), getConfig().bonusDamageBase, getConfig().bonusDamageFactor);
   }
 
@@ -147,7 +147,7 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
     PlayerRef killer = e.killer();
     LivingRef victim = e.entity();
     if (killer == null || !isBigGame(victim.type())
-        || GolemKillCredit.isGolemKill(victim) || !MobOrigin.paysKillReward(killer, victim)
+        || GolemKillCredit.isGolemKill(victim) || !MobOrigin.paysKillReward(getSkill(), killer, victim)
         || !hasActiveAdaptation(killer) || !canDamageTarget(killer, victim)) {
       return;
     }

@@ -1,5 +1,6 @@
 package art.arcane.adapt.api.xp;
 
+import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.api.internal.WorldRuntime;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -52,19 +53,28 @@ public final class XpProvenance {
     world().recordBonemeal(block);
   }
 
-  /** For placing a block here: 0 when a block was broken at this spot only moments ago, else 1. */
-  public static double placeXpMultiplier(BlockRef block) {
-    return world().placeXpMultiplier(block);
+  /**
+   * For placing a block here in {@code skill}: 0 when a block was broken at this spot only moments ago and the skill
+   * protects against placed blocks, else 1.
+   */
+  public static double placeXpMultiplier(Skill<?> skill, BlockRef block) {
+    return world().placeXpMultiplier(skill, block);
   }
 
-  /** For breaking the block: 0 when a player placed it or it replaces a block broken moments ago, else 1. */
-  public static double breakXpMultiplier(BlockRef block) {
-    return world().breakXpMultiplier(block);
+  /**
+   * For breaking the block in {@code skill}: 0 when a player placed it or it replaces a block broken moments ago and
+   * the skill protects against placed blocks, else 1.
+   */
+  public static double breakXpMultiplier(Skill<?> skill, BlockRef block) {
+    return world().breakXpMultiplier(skill, block);
   }
 
-  /** For harvesting the block: the configured bone meal multiplier when it was bonemealed, else 1. */
-  public static double harvestXpMultiplier(BlockRef block) {
-    return world().harvestXpMultiplier(block);
+  /**
+   * For harvesting the block in {@code skill}: the configured bone meal multiplier when it was bonemealed and the skill
+   * protects against bone-mealed blocks, else 1.
+   */
+  public static double harvestXpMultiplier(Skill<?> skill, BlockRef block) {
+    return world().harvestXpMultiplier(skill, block);
   }
 
   /**
@@ -75,8 +85,11 @@ public final class XpProvenance {
     return Engine.bridge().progress().adjacencyBonusMultiplier(player, placed);
   }
 
-  /** The XP multiplier for a crop the player harvests: below 1 when they keep harvesting the same small field. */
-  public static double fieldCycleMultiplier(PlayerRef player, BlockRef crop) {
-    return Engine.bridge().progress().fieldCycleMultiplier(player, crop);
+  /**
+   * The XP multiplier for a crop the player harvests in {@code skill}: below 1 when they keep harvesting the same small
+   * field and the skill applies novelty decay.
+   */
+  public static double fieldCycleMultiplier(Skill<?> skill, PlayerRef player, BlockRef crop) {
+    return Engine.bridge().progress().fieldCycleMultiplier(skill, player, crop);
   }
 }

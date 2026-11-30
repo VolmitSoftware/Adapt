@@ -23,10 +23,10 @@ import java.util.function.LongSupplier;
  */
 public final class UnarmedGrab {
   private final Adaptation<?> owner;
-  private final Map<UUID, Grab> grabs;
+  public final Map<UUID, Grab> grabs;
   private final Map<UUID, Long> pendingHurls;
   private final Cooldowns cooldown;
-  private final LongSupplier grabTimeoutMillis;
+  public final LongSupplier grabTimeoutMillis;
   private final IntFunction<Throw> throwAtLevel;
   private final Hurled onHurled;
 
@@ -193,8 +193,8 @@ public final class UnarmedGrab {
   }
 
   public static final class Grab {
-    private final LivingRef target;
-    private final long grabbedAtMillis;
+    public final LivingRef target;
+    public final long grabbedAtMillis;
 
     private Grab(LivingRef target, long grabbedAtMillis) {
       this.target = target;

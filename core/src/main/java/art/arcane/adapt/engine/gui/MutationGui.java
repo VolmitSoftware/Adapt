@@ -11,7 +11,7 @@ import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.MutationOffers;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.engine.mutation.SkillMutations;
-import art.arcane.adapt.engine.mutation.blocks.MutatedText;
+import art.arcane.adapt.engine.mutation.MutatedText;
 import art.arcane.adapt.engine.mutation.kit.Kits;
 import art.arcane.adapt.engine.mutation.pair.PairRegistry;
 import art.arcane.adapt.engine.mutation.sound.SoundStage;

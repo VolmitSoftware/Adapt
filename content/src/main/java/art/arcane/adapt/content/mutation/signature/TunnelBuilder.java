@@ -38,7 +38,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Pickaxes and Architect, either leading, replacing Convergence: while Earthshaker bores a level tunnel, the natural
+ * Pickaxes leading Architect, first ability: while Earthshaker bores a level tunnel, the natural
  * stone around the bore is swapped for the block in your off hand, the floor first, then the walls, then the ceiling,
  * and a torch from your inventory goes down every few blocks. Every swap is a real break and a real, paid placement.
  */

@@ -1,0 +1,80 @@
+package art.arcane.adapt.content.mutation.pairs.pickaxe;
+
+import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedBatteringCharge;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.value.Id;
+
+/**
+ * Pickaxes leading Unarmed, third ability: a sprinting bare-hand hit spends your Stone Skin stacks on a Battering
+ * Charge that throws the target further for each stack.
+ */
+public final class RockslideCharge extends PairAbility<RockslideCharge.Config> {
+  private static final Id BATTERING_CHARGE = Id.adapt("unarmed/battering_charge");
+  private static final Id RESISTANCE = Id.minecraft("resistance");
+
+  public RockslideCharge(MutationSlot slot) {
+    super(slot, Config.class, Id.minecraft("gravel"));
+  }
+
+  @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, Format.f(byLevel(getConfig().blocksPerStackByLevel, level), 1), 1);
+    statLore(v, getConfig().maxStacks, 2);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    if (!(e.damager() instanceof PlayerRef player) || !player.isSprinting() || !player.inventory().mainHand().isEmpty()
+        || getActiveLevel(player) <= 0 || PickaxeSignals.stoneSkinStacks(player) <= 0
+        || PickaxeSignals.active(BATTERING_CHARGE, player) == null) {
+      return;
+    }
+    fire(player, e.entity(), e.entity().location(), false);
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    if (use.target() == null) {
+      return Outcome.MISSED;
+    }
+    int stacks = Math.min(getConfig().maxStacks, PickaxeSignals.stoneSkinStacks(player));
+    if (stacks <= 0) {
+      return Outcome.MISSED;
+    }
+    player.removeEffect(RESISTANCE);
+    double blocks = stacks * byLevel(getConfig().blocksPerStackByLevel, use.level());
+    UnarmedBatteringCharge.shove(player, use.target(), Math.min(getConfig().maxSpeed, blocks * getConfig().speedPerBlock));
+    fx(use.target().location(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
+        .particle(Particles.CLOUD, 10, 0, 0.2D, 0, 0.4D, 0.05D)
+        .sound(Sounds.BLOCK_GRAVEL_BREAK, 0.8F, 0.7F);
+    return Outcome.INSTANT;
+  }
+
+  @ConfigDescription("A sprinting bare-hand hit spends your Stone Skin stacks to throw the target further.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Blocks of throw per Stone Skin stack at levels 1, 2 and 3.", impact = "Higher values throw targets farther.")
+    double[] blocksPerStackByLevel = {1D, 1.5D, 2D};
+    @ConfigDoc(value = "Most Stone Skin stacks one hit spends.", impact = "Higher values allow bigger throws.")
+    int maxStacks = 4;
+    @ConfigDoc(value = "Push speed per block of throw.", impact = "Higher values throw farther for the same stacks.")
+    double speedPerBlock = 0.3D;
+    @ConfigDoc(value = "Highest push speed one hit gives.", impact = "Higher values allow wilder throws.")
+    double maxSpeed = 2.5D;
+  }
+}

@@ -1,0 +1,105 @@
+package art.arcane.adapt.content.mutation.pairs.rift;
+
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.content.skill.SkillSeaborne;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.testkit.FakeProjectile;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+/** Rift leading Seaborne, first ability: Deep Blink stretches underwater blinks, refills air and keeps pearls level. */
+class DeepBlinkTest {
+  @TempDir
+  Path data;
+
+  private SignatureBench bench;
+
+  @BeforeEach
+  void start() {
+    bench = new SignatureBench(data, List.of(SkillRift.class, SkillSeaborne.class));
+    bench.player.setInWater(true);
+    bench.player.setRemainingAir(0);
+  }
+
+  @AfterEach
+  void stop() {
+    bench.close();
+  }
+
+  @Test
+  void anUnderwaterBlinkGoesAQuarterFurtherAndRefillsThreeBubblesAtTheFirstLevel() {
+    bench.ability("rift", "seaborne", AbilitySlot.FIRST, 1);
+    assertThat(bench.handler("rift", "seaborne", AbilitySlot.FIRST, DeepBlink.class)).isNotNull();
+
+    PlayerTeleportEvent e = blink(10.5D);
+
+    assertThat(e.to().x()).isCloseTo(13D, within(1.0E-9D));
+    assertThat(bench.player.remainingAir()).isEqualTo(90);
+  }
+
+  @Test
+  void theTopLevelDoublesTheBlinkAndRefillsTenBubbles() {
+    bench.ability("rift", "seaborne", AbilitySlot.FIRST, 3);
+
+    assertThat(blink(10.5D).to().x()).isCloseTo(20.5D, within(1.0E-9D));
+    assertThat(bench.player.remainingAir()).isEqualTo(Math.min(300, bench.player.maximumAir()));
+  }
+
+  @Test
+  void aBlinkOnDryLandIsUnchanged() {
+    bench.ability("rift", "seaborne", AbilitySlot.FIRST, 3);
+    bench.player.setInWater(false);
+
+    assertThat(blink(10.5D).to().x()).isCloseTo(10.5D, within(1.0E-9D));
+    assertThat(bench.player.remainingAir()).isZero();
+  }
+
+  @Test
+  void aPearlThrownUnderwaterKeepsItsLaunchSpeedWhileInWater() {
+    bench.ability("rift", "seaborne", AbilitySlot.FIRST, 1);
+    FakeProjectile pearl = bench.world.add(new FakeProjectile(Id.minecraft("ender_pearl"), bench.player.eyeLocation()));
+    pearl.setShooter(bench.player);
+    pearl.setInWater(true);
+    pearl.setVelocity(new Vec3(1D, 0D, 0D));
+
+    bench.adapt.post(new ProjectileLaunchEvent(pearl));
+    pearl.setVelocity(new Vec3(0.2D, -0.1D, 0D));
+    bench.advance(1);
+
+    assertThat(pearl.hasGravity()).isFalse();
+    assertThat(pearl.velocity()).isEqualTo(new Vec3(1D, 0D, 0D));
+
+    pearl.setInWater(false);
+    bench.advance(1);
+    assertThat(pearl.hasGravity()).isTrue();
+  }
+
+  @Test
+  void aPlayerWhoHasNotLearnedItBlinksAsUsual() {
+    bench.kit.mutate("rift", "seaborne");
+
+    assertThat(blink(10.5D).to().x()).isCloseTo(10.5D, within(1.0E-9D));
+  }
+
+  private PlayerTeleportEvent blink(double x) {
+    Loc to = new Loc(bench.world, x, SignatureBench.Y, 0.5D);
+    RiftTeleports.blinking(bench.player, to);
+    return bench.adapt.post(new PlayerTeleportEvent(bench.player, bench.player.location(), to, TeleportCause.PLUGIN));
+  }
+}

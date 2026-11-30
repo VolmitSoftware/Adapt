@@ -111,7 +111,7 @@ public class SwordsHamstring extends SimpleAdaptation<SwordsHamstring.Config> {
         .chord(Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.5F, 0.8F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.35F, 0.7F);
   }
 
-  private boolean isFleeing(LivingRef target) {
+  public boolean isFleeing(LivingRef target) {
     if (target instanceof PlayerRef playerTarget && playerTarget.isSprinting()) {
       return true;
     }
@@ -129,7 +129,7 @@ public class SwordsHamstring extends SimpleAdaptation<SwordsHamstring.Config> {
     return Math.max(0, (int) Math.round(getConfig().slowTierBase + (getLevelPercent(level) * getConfig().slowTierFactor)));
   }
 
-  private int getDurationTicks(int level) {
+  public int getDurationTicks(int level) {
     return Math.max(10, (int) Math.round(getConfig().durationTicksBase + (getLevelPercent(level) * getConfig().durationTicksFactor)));
   }
 
