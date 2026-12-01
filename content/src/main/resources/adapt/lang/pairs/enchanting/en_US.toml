@@ -7,7 +7,7 @@ lore1 = "Charge per log"
 
 [mutated.signature.enchanting.excavation.first]
 name = "Haunted Graves"
-description = "Mobs a grave raises against you wear one enchanted piece. Killing them pays more experience and can siphon that enchantment into a book."
+description = "Earthen digs can open a grave whose mob wears one enchanted piece. Killing it pays more experience and can siphon that enchantment into a book."
 lore1 = "Experience multiplier"
 lore2 = "Book chance"
 

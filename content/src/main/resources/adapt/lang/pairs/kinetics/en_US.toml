@@ -67,7 +67,7 @@ lore2 = "Pet reach (blocks)"
 
 [mutated.signature.kinetics.taming.second]
 name = "Mounted Lunge"
-description = "A spear lunge while riding your own horse carries the horse with you, and the hit stacks with Mounted Shock."
+description = "A jab with a Lunge spear while riding your own horse carries the horse with you, and the hit stacks with Mounted Shock."
 lore1 = "Dash length (blocks)"
 
 [mutated.signature.kinetics.taming.third]
@@ -163,7 +163,7 @@ lore1 = "Penalty cut"
 
 [mutated.signature.kinetics.tragoul.first]
 name = "Grave Smash"
-description = "Mobs a mace smash damages can drop a bone globe. A smash from 8 blocks or more also sets off a corpse blast for every mob it kills, at a wider radius."
+description = "Mobs a mace smash damages can drop a bone globe. A smash from 8 blocks or more also widens the corpse blast of every mob it kills, reaching mobs past its usual edge."
 lore1 = "Globe chance"
 lore2 = "Blast width (times)"
 

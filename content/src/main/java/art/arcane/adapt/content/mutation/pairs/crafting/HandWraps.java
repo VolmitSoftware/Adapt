@@ -36,6 +36,7 @@ public final class HandWraps extends PairAbility<HandWraps.Config> {
     registerRecipe(RecipeSpec.shaped(RECIPE, List.of("SSS", "SLS", "SSS"),
         Map.of('S', Ingredient.of(Id.minecraft("string")), 'L', Ingredient.of(Wraps.BASE)),
         AdaptApi.platform().host().items().create(Wraps.BASE, 1)));
+    registerPairItem("hand_wraps", () -> Wraps.create(getConfig().punches));
   }
 
   @Override

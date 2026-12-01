@@ -98,6 +98,7 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
     setIcon(Id.minecraft("heavy_weighted_pressure_plate"));
     setInterval(988);
 
+    registerGiveItem(Id.adapt("architect/elevator"), this::getElevatorItem);
     registerRecipe(RecipeSpec.shaped(Id.adapt("elevator"), List.of("XXX", "XYX", "XXX"), Map.of('X', new Ingredient.Tag(Id.minecraft("wool")), 'Y', Ingredient.of(Id.minecraft("ender_pearl"))), getElevatorItem()));
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("white_wool"))

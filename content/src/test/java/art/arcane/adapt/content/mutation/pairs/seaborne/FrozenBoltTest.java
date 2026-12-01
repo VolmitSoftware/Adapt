@@ -42,7 +42,7 @@ class FrozenBoltTest {
     sea.stormPunch(mob, 1D);
     sea.bench.advance(1);
     boolean held = !mob.hasAi();
-    sea.bench.advance(20);
+    sea.bench.advance(40);
 
     assertThat(held).isTrue();
     assertThat(mob.hasAi()).isTrue();

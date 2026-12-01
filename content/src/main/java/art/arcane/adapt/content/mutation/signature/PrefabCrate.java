@@ -459,6 +459,12 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
       public Map<String, Integer> contents = new LinkedHashMap<>();
     }
 
+    /** A crate is only ever packed from a recorded template, so none is given. */
+    @Override
+    public Map<String, Data> giveData() {
+      return Map.of();
+    }
+
     @Override
     public List<RecipeSpec> recipes() {
       ItemRef paper = items().create(Id.minecraft("paper"), 1);

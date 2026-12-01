@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -17,13 +18,14 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.EntityLungeEvent;
+import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
-/** Kinetics leading Taming, second ability: a spear lunge on your own horse carries the horse with you. */
+/** Kinetics leading Taming, second ability: a Lunge spear jab on your own horse carries the horse with you. */
 public final class MountedLunge extends PairAbility<MountedLunge.Config> {
   private static final double GROUND_CARRY = 2.2D;
+  private static final Id LUNGE = Id.minecraft("lunge");
 
   public MountedLunge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("golden_horse_armor"));
@@ -34,9 +36,13 @@ public final class MountedLunge extends PairAbility<MountedLunge.Config> {
     statLore(v, Format.f(byLevel(getConfig().dashBlocksByLevel, level), 0), 1);
   }
 
+  /** Vanilla never lunges from a saddle, so the jab of a Lunge spear stands in for the lunge. */
   @Handle(priority = EventPriority.MONITOR)
-  public void on(EntityLungeEvent e) {
-    if (e.isCancelled() || !(e.entity() instanceof PlayerRef p) || getActiveLevel(p) <= 0) {
+  public void on(PlayerAnimationEvent e) {
+    PlayerRef p = e.player();
+    if (e.isCancelled() || e.animation() != PlayerAnimationEvent.Animation.ARM_SWING
+        || !ItemKinds.isSpear(p.inventory().mainHand()) || p.inventory().mainHand().enchantmentLevel(LUNGE) <= 0
+        || getActiveLevel(p) <= 0) {
       return;
     }
     EntityRef vehicle = p.vehicle();
@@ -63,7 +69,7 @@ public final class MountedLunge extends PairAbility<MountedLunge.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("A spear lunge while riding your own horse carries the horse along the dash.")
+  @ConfigDescription("A Lunge spear jab while riding your own horse carries the horse along the dash.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Dash length at levels 1, 2 and 3, in blocks.", impact = "Higher values carry the horse farther.")
     double[] dashBlocksByLevel = {4D, 6D, 8D};

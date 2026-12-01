@@ -94,6 +94,11 @@ public class FakeEntity implements EntityRef {
     return valid && !dead;
   }
 
+  /** False while the entity is not in the world yet, as a mob is during its own spawn event. */
+  public void setValid(boolean valid) {
+    this.valid = valid;
+  }
+
   @Override
   public boolean isDead() {
     return dead;

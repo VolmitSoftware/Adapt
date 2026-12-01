@@ -65,10 +65,24 @@ class ClientConfigTest {
     }
 
     @Test
-    void aMalformedFileGivesDefaults() throws IOException {
+    void aMalformedFileGivesDefaultsAndIsNeverOverwritten() throws IOException {
         Path file = directory.resolve(ClientConfig.FILE_NAME);
         Files.writeString(file, "{ not json", StandardCharsets.UTF_8);
-        assertTrue(ClientConfig.load(file).ui().nativeUi());
+        ClientConfig config = ClientConfig.load(file);
+        assertTrue(config.ui().nativeUi());
+        config.ui().nativeUi(false);
+        config.save();
+        assertEquals("{ not json", Files.readString(file, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void aFileThatIsNotAnObjectIsNeverOverwritten() throws IOException {
+        Path file = directory.resolve(ClientConfig.FILE_NAME);
+        Files.writeString(file, "[1, 2]", StandardCharsets.UTF_8);
+        ClientConfig config = ClientConfig.load(file);
+        config.ui().nativeUi(false);
+        config.save();
+        assertEquals("[1, 2]", Files.readString(file, StandardCharsets.UTF_8));
     }
 
     @Test

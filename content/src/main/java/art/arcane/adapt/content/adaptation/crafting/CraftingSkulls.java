@@ -29,7 +29,6 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -74,12 +73,6 @@ public class CraftingSkulls extends SimpleAdaptation<CraftingSkulls.Config> {
 
   @Override
   public void addStats(int level, StatLines v) {
-    v.addLore(TextFormat.GREEN + "+ " + TextFormat.GRAY + Text.key("adapt.crafting.skulls.lore1").resolve());
-    v.addLore(TextFormat.YELLOW + "- " + TextFormat.GRAY + Text.key("adapt.crafting.skulls.lore2").resolve());
-    v.addLore(TextFormat.YELLOW + "- " + TextFormat.GRAY + Text.key("adapt.crafting.skulls.lore3").resolve());
-    v.addLore(TextFormat.YELLOW + "- " + TextFormat.GRAY + Text.key("adapt.crafting.skulls.lore4").resolve());
-    v.addLore(TextFormat.YELLOW + "- " + TextFormat.GRAY + Text.key("adapt.crafting.skulls.lore5").resolve());
-    v.addLore(TextFormat.YELLOW + "- " + TextFormat.GRAY + Text.key("adapt.crafting.skulls.lore6").resolve());
   }
 
 

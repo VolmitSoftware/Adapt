@@ -87,9 +87,9 @@ public final class BlinkWake extends PairAbility<BlinkWake.Config> {
   @ConfigDescription("Each blink or pearl landing leaves a Stasis bubble where you left.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the bubble lasts at levels 1, 2 and 3, in milliseconds.", impact = "Higher values hold chasers and projectiles longer.")
-    long[] bubbleMillisByLevel = {1_500L, 2_000L, 3_000L};
+    long[] bubbleMillisByLevel = {3_000L, 4_000L, 6_000L};
     @ConfigDoc(value = "Radius of the bubble in blocks.", impact = "Higher values catch more of what chased you.")
-    double radius = 3D;
+    double radius = 6D;
     @ConfigDoc(value = "Slowness amplifier on mobs inside the bubble.", impact = "Higher values pin mobs harder.")
     int slownessAmplifier = 5;
     @ConfigDoc(value = "Jump lock on mobs inside the bubble, from 0 (none) to -6 (no jumping).", impact = "More negative values stop jumping more.")

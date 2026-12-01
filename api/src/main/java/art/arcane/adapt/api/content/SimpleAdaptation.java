@@ -11,6 +11,8 @@ import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.api.internal.LevelGate;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.item.CustomItem;
+import art.arcane.adapt.api.item.GiveItem;
+import art.arcane.adapt.api.item.StationRecipe;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -40,6 +42,7 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * The base class of every adaptation, built-in or not.
@@ -98,7 +101,9 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
   private final AdaptationRuntime runtime;
   private final List<RecipeSpec> recipes = new ArrayList<>();
   private final List<BrewingRecipe> brewingRecipes = new ArrayList<>();
+  private final List<Supplier<List<StationRecipe>>> stationRecipes = new ArrayList<>();
   private final List<CustomItem.Definition<?>> items = new ArrayList<>();
+  private final List<GiveItem> giveItems = new ArrayList<>();
   private Icon icon = Icon.item(Id.minecraft("paper"));
   private String localizationKey;
   private Text nameText;
@@ -224,6 +229,24 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
   }
 
   /**
+   * Registers station recipes of this adaptation. {@code recipes} runs each time they are listed, so they can follow the
+   * current config.
+   */
+  @ApiStatus.Experimental
+  public final void registerStationRecipes(Supplier<List<StationRecipe>> recipes) {
+    stationRecipes.add(Objects.requireNonNull(recipes, "recipes"));
+  }
+
+  @Override
+  public final List<StationRecipe> getStationRecipes() {
+    List<StationRecipe> listed = new ArrayList<>();
+    for (Supplier<List<StationRecipe>> recipes : stationRecipes) {
+      listed.addAll(recipes.get());
+    }
+    return List.copyOf(listed);
+  }
+
+  /**
    * Registers a custom item this adaptation makes or uses. Several adaptations may register the same definition.
    *
    * @return the definition, so it can be registered and assigned in one line
@@ -236,6 +259,22 @@ public abstract non-sealed class SimpleAdaptation<T extends AdaptationConfig> ex
   @Override
   public final List<CustomItem.Definition<?>> getItems() {
     return Collections.unmodifiableList(items);
+  }
+
+  /**
+   * Registers an item {@code /adapt give} hands out. {@code factory} must be the one the game builds the item with,
+   * so a given stack is the same item a player gets in play.
+   *
+   * @param id the id it is given by, {@code <skill>/<item>} in this adaptation's namespace
+   */
+  @ApiStatus.Experimental
+  protected final void registerGiveItem(Id id, Supplier<ItemRef> factory) {
+    giveItems.add(new GiveItem(id, factory));
+  }
+
+  @Override
+  public final List<GiveItem> getGiveItems() {
+    return Collections.unmodifiableList(giveItems);
   }
 
   /**

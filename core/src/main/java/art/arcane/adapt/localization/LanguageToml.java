@@ -14,7 +14,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.io.IOException;
+import java.lang.ref.SoftReference;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -27,6 +32,18 @@ import java.util.regex.Pattern;
 final class LanguageToml {
   private static final Pattern PARSER_LINE = Pattern.compile("on line (\\d+)");
   private static final Set<String> PLURAL_CATEGORIES = Set.of("zero", "one", "two", "few", "many", "other");
+  private static final int PARSED_KEPT = 4;
+  /**
+   * The last documents parsed, by a digest of their text: one start reloads the same language files several times.
+   * The tables are softly held, so a full language file never stays in memory only for this.
+   */
+  private static final Map<String, SoftReference<JsonObject>> PARSED =
+      new LinkedHashMap<>(PARSED_KEPT * 2, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, SoftReference<JsonObject>> eldest) {
+          return size() > PARSED_KEPT;
+        }
+      };
 
   private LanguageToml() {
   }
@@ -64,7 +81,32 @@ final class LanguageToml {
     return new Declared(List.copyOf(keys.values()), List.copyOf(rejected));
   }
 
+  /** The tables of {@code raw}, shared with every caller that parses the same text, so callers only read them. */
   static JsonObject parse(String source, String raw) {
+    String key = digest(raw);
+    synchronized (PARSED) {
+      SoftReference<JsonObject> known = PARSED.get(key);
+      JsonObject table = known == null ? null : known.get();
+      if (table != null) {
+        return table;
+      }
+    }
+    JsonObject parsed = parseFresh(source, raw);
+    synchronized (PARSED) {
+      PARSED.put(key, new SoftReference<>(parsed));
+    }
+    return parsed;
+  }
+
+  private static String digest(String raw) {
+    try {
+      return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw.getBytes(StandardCharsets.UTF_8)));
+    } catch (NoSuchAlgorithmException missing) {
+      throw new IllegalStateException("SHA-256 is unavailable", missing);
+    }
+  }
+
+  private static JsonObject parseFresh(String source, String raw) {
     JsonElement parsed;
     try {
       parsed = TomlCodec.toJsonElement(raw);

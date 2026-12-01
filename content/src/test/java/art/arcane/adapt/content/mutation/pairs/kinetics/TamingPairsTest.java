@@ -6,9 +6,10 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillTaming;
 import art.arcane.adapt.platform.entity.EntityTrait;
-import art.arcane.adapt.platform.event.entity.EntityLungeEvent;
+import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import org.junit.jupiter.api.AfterEach;
@@ -65,16 +66,23 @@ class TamingPairsTest {
   }
 
   @Test
-  void mountedLungeCarriesYourOwnHorse() {
+  void mountedLungeJabCarriesYourOwnHorse() {
     k.learn(AbilitySlot.SECOND, 1, MountedLunge.class);
     FakeLiving horse = pet(0.5D, 0.5D);
-    FakePlayer rider = spy(k.bench.player);
-    doReturn(horse).when(rider).vehicle();
 
-    k.bench.adapt.post(new EntityLungeEvent(rider, 1));
-    k.bench.advance(1);
+    jab(horse, FakeItem.tool("iron_spear", 250).enchant("lunge", 1));
 
     assertThat(horse.velocity().z()).isGreaterThan(1.5D);
+  }
+
+  @Test
+  void mountedLungeNeedsALungeSpear() {
+    k.learn(AbilitySlot.SECOND, 1, MountedLunge.class);
+    FakeLiving horse = pet(0.5D, 0.5D);
+
+    jab(horse, FakeItem.tool("iron_spear", 250));
+
+    assertThat(horse.velocity().lengthSquared()).isZero();
   }
 
   @Test
@@ -82,11 +90,8 @@ class TamingPairsTest {
     k.learn(AbilitySlot.SECOND, 1, MountedLunge.class);
     FakeLiving horse = pet(0.5D, 0.5D);
     horse.setTameOwner(null);
-    FakePlayer rider = spy(k.bench.player);
-    doReturn(horse).when(rider).vehicle();
 
-    k.bench.adapt.post(new EntityLungeEvent(rider, 1));
-    k.bench.advance(1);
+    jab(horse, FakeItem.tool("iron_spear", 250).enchant("lunge", 1));
 
     assertThat(horse.velocity().lengthSquared()).isZero();
   }
@@ -101,6 +106,14 @@ class TamingPairsTest {
 
     assertThat(near.modifier(Attributes.KNOCKBACK_RESISTANCE, key(brace))).isNotNull();
     assertThat(far.modifier(Attributes.KNOCKBACK_RESISTANCE, key(brace))).isNull();
+  }
+
+  private void jab(FakeLiving mount, FakeItem spear) {
+    k.bench.player.holding(spear);
+    FakePlayer rider = spy(k.bench.player);
+    doReturn(mount).when(rider).vehicle();
+    k.bench.adapt.post(new PlayerAnimationEvent(rider, PlayerAnimationEvent.Animation.ARM_SWING));
+    k.bench.advance(1);
   }
 
   private Id key(PackBrace brace) {

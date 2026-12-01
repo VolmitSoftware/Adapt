@@ -76,6 +76,8 @@ public class GolemRancherCore extends SimpleAdaptation<GolemRancherCore.Config> 
     setIcon(Id.minecraft("shears"));
     setInterval(SWEEP_INTERVAL_MILLIS);
     ShapedRecipeParser parser = ShapedRecipeParser.platform(GolemItems.resolver());
+    registerGiveItem(GolemItems.giveId("core/" + GolemCoreType.RANCHER.id()), () -> GolemItems.core(GolemCoreType.RANCHER));
+    registerGiveItem(GolemItems.giveId("node/" + NodeType.PASTURE.id()), () -> GolemItems.node(NodeType.PASTURE));
     GolemancySupport.registerRecipe(this, parser, CORE_RECIPE, getConfig().rancherCoreRecipe, RECIPE_LEVEL);
     GolemancySupport.registerRecipe(this, parser, NODE_RECIPE, getConfig().pastureNodeRecipe, RECIPE_LEVEL);
   }

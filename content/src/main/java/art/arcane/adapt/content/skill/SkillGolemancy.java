@@ -22,6 +22,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
@@ -136,6 +137,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
   public static final Id ID = Id.adapt("golemancy");
@@ -177,25 +179,25 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     setColor(Rgb.of(0x00AAAA));
     setInterval(3620);
     setIcon(Id.minecraft("carved_pumpkin"));
-    registerAdaptation(GolemAnimusBinding.ID, GolemAnimusBinding::new);
-    registerAdaptation(GolemNodeWeaving.ID, GolemNodeWeaving::new);
-    registerAdaptation(GolemFrostFrame.ID, GolemFrostFrame::new);
-    registerAdaptation(GolemCopperFrame.ID, GolemCopperFrame::new);
-    registerAdaptation(GolemIronFrame.ID, GolemIronFrame::new);
-    registerAdaptation(GolemBoneFrame.ID, GolemBoneFrame::new);
-    registerAdaptation(GolemGuardianCore.ID, GolemGuardianCore::new);
-    registerAdaptation(GolemGathererCore.ID, GolemGathererCore::new);
-    registerAdaptation(GolemHarvesterCore.ID, GolemHarvesterCore::new);
-    registerAdaptation(GolemLumberCore.ID, GolemLumberCore::new);
-    registerAdaptation(GolemBreakerCore.ID, GolemBreakerCore::new);
-    registerAdaptation(GolemRancherCore.ID, GolemRancherCore::new);
-    registerAdaptation(GolemSorterCore.ID, GolemSorterCore::new);
-    registerAdaptation(GolemAnglerCore.ID, GolemAnglerCore::new);
-    registerAdaptation(GolemRunicAugments.ID, GolemRunicAugments::new);
-    registerAdaptation(GolemOverseer.ID, GolemOverseer::new);
-    registerAdaptation(GolemMending.ID, GolemMending::new);
-    registerAdaptation(GolemStasis.ID, GolemStasis::new);
-    registerAdaptation(GolemMasterwork.ID, GolemMasterwork::new);
+    registerAdaptation(GolemAnimusBinding.ID, infusing(GolemAnimusBinding::new));
+    registerAdaptation(GolemNodeWeaving.ID, infusing(GolemNodeWeaving::new));
+    registerAdaptation(GolemFrostFrame.ID, infusing(GolemFrostFrame::new));
+    registerAdaptation(GolemCopperFrame.ID, infusing(GolemCopperFrame::new));
+    registerAdaptation(GolemIronFrame.ID, infusing(GolemIronFrame::new));
+    registerAdaptation(GolemBoneFrame.ID, infusing(GolemBoneFrame::new));
+    registerAdaptation(GolemGuardianCore.ID, infusing(GolemGuardianCore::new));
+    registerAdaptation(GolemGathererCore.ID, infusing(GolemGathererCore::new));
+    registerAdaptation(GolemHarvesterCore.ID, infusing(GolemHarvesterCore::new));
+    registerAdaptation(GolemLumberCore.ID, infusing(GolemLumberCore::new));
+    registerAdaptation(GolemBreakerCore.ID, infusing(GolemBreakerCore::new));
+    registerAdaptation(GolemRancherCore.ID, infusing(GolemRancherCore::new));
+    registerAdaptation(GolemSorterCore.ID, infusing(GolemSorterCore::new));
+    registerAdaptation(GolemAnglerCore.ID, infusing(GolemAnglerCore::new));
+    registerAdaptation(GolemRunicAugments.ID, infusing(GolemRunicAugments::new));
+    registerAdaptation(GolemOverseer.ID, infusing(GolemOverseer::new));
+    registerAdaptation(GolemMending.ID, infusing(GolemMending::new));
+    registerAdaptation(GolemStasis.ID, infusing(GolemStasis::new));
+    registerAdaptation(GolemMasterwork.ID, infusing(GolemMasterwork::new));
     registerMutationKit(MutationKit.builder()
         .words(Text.key("adapt.mutated.noun.golemancy"), Text.key("adapt.mutated.adjective.golemancy"))
         .fuel(GolemancyFuel::new)
@@ -537,6 +539,16 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
   static NodeSettings nodeSettings(Config config) {
     return new NodeSettings(config.maxNodesPerChunk, config.nodeScanIntervalTicks, config.blocksPerNodeScan,
         config.maxOpenTasksPerNode, NodeVisibility.parse(config.nodeVisibility));
+  }
+
+  /** {@code factory}'s adaptation listing the plinth infusions it unlocks, as the current config has them. */
+  private static Supplier<SimpleAdaptation<?>> infusing(Supplier<? extends SimpleAdaptation<?>> factory) {
+    return () -> {
+      SimpleAdaptation<?> adaptation = factory.get();
+      Id id = adaptation.getId();
+      adaptation.registerStationRecipes(() -> GolemancyRuntime.plinthSettings().recipes().stationRecipes(id));
+      return adaptation;
+    };
   }
 
   static PlinthSettings plinthSettings(Config config) {

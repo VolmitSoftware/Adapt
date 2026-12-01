@@ -149,7 +149,7 @@ test('adaptation matrix covers every concrete adaptation and its actual skill re
     if (!skill) continue
     const locals = new Map([...code.matchAll(/\b(\w+)\s+(\w+)\s*=\s*new\s+\1\s*\(/g)].map(match => [match[2], match[1]]))
     for (const match of code.matchAll(/registerAdaptation\(([^;]+)\);/g)) {
-      const name = match[1].match(/^(\w+)\.ID,\s*(?:\1::new|\(\)\s*->\s*(?:\w+\s*=\s*)?new\s+\1\(.*\))$/)?.[1] ?? match[1].match(/^new (\w+)/)?.[1] ?? locals.get(match[1])
+      const name = match[1].match(/^(\w+)\.ID,\s*(?:\1::new|\w+\(\1::new\)|\(\)\s*->\s*(?:\w+\s*=\s*)?new\s+\1\(.*\))$/)?.[1] ?? match[1].match(/^new (\w+)/)?.[1] ?? locals.get(match[1])
       assert.ok(name, `Unresolved registration in ${file}: ${match[1]}`)
       assert.ok(!registered.has(name), `Duplicate registration: ${name}`)
       registered.set(name, skill)

@@ -7,6 +7,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.LingeringSound;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -48,6 +49,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
 
   private final Cooldowns throwCooldowns = cooldowns();
   private final Map<UUID, Long> rootReadyAt = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> nextFieldAt = new ConcurrentHashMap<>();
   private final ChronosArmedThrows armedThrows = new ChronosArmedThrows();
   public final ChronosStasis stasis = new ChronosStasis(this, () -> new ChronosStasis.Tuning(false,
       getConfig().fieldSlownessAmplifier, getConfig().fieldJumpLockAmplifier, 20, 250L, 12, 400L));
@@ -65,6 +67,8 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     statLore(v, Format.f(getRadius(level), 1), 1);
     statLore(v, Format.duration(getDurationMillis(level), 1), 2);
     statLore(v, TextFormat.AQUA, "* ", Format.duration(getConfig().rootTicks * 50D, 1), 3);
+    statLore(v, TextFormat.RED, "* ", Format.duration(getConfig().throwCooldownMillis, 1), 4);
+    statLore(v, TextFormat.RED, "* ", Format.duration(getFieldBreakMillis(), 1), 5);
   }
 
   @Override
@@ -72,6 +76,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     stasis.shutdown();
     armedThrows.clear();
     rootReadyAt.clear();
+    nextFieldAt.clear();
     super.unregister();
   }
 
@@ -81,6 +86,23 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     long now = System.currentTimeMillis();
     armedThrows.expire(now);
     rootReadyAt.values().removeIf((Long readyAt) -> readyAt <= now);
+    nextFieldAt.values().removeIf((Long at) -> at <= now);
+  }
+
+  /**
+   * Keeps the owner from throwing another field until {@link Config#fieldBreakMillis} after a field of theirs that
+   * ends at {@code endsAt}, so their fields never run back to back; Fast Hours calls it for the time it adds.
+   */
+  public void holdNextField(PlayerRef owner, long endsAt) {
+    long now = System.currentTimeMillis();
+    long clearAt = nextFieldAt.merge(owner.uuid(), endsAt + getFieldBreakMillis(), Math::max);
+    if (clearAt - now > throwCooldowns.remaining(owner.uuid(), getConfig().throwCooldownMillis)) {
+      HudStatus.cooldown(owner.uuid(), this, now, clearAt - now);
+    }
+  }
+
+  public long getFieldBreakMillis() {
+    return Math.max(0L, getConfig().fieldBreakMillis);
   }
 
   @Handle
@@ -113,7 +135,8 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
 
     e.setCancelled(true);
     long cooldownMillis = getConfig().throwCooldownMillis;
-    if (!stasis.isAccepting() || !throwCooldowns.isReady(p.uuid(), cooldownMillis)) {
+    if (!stasis.isAccepting() || !throwCooldowns.isReady(p.uuid(), cooldownMillis)
+        || nextFieldAt.getOrDefault(p.uuid(), 0L) > System.currentTimeMillis()) {
       ChronosSoundFX.playClockReject(this, p);
       return;
     }
@@ -153,6 +176,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
       throwCooldowns.clear(owner.uuid());
       return;
     }
+    holdNextField(owner, now + durationMillis);
     stasis.castFx(bubble);
     ChronosSoundFX.playTimeBombDetonate(this, owner, center);
     addStat(owner, "chronos.frozen-moment.fields", 1);
@@ -178,25 +202,27 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
   }
 
   public double getRadius(int level) {
-    return Math.min(12D, getConfig().radiusBase + (level * getConfig().radiusPerLevel));
+    return Math.min(24D, getConfig().radiusBase + (level * getConfig().radiusPerLevel));
   }
 
   public long getDurationMillis(int level) {
-    return Math.min(30000L, getConfig().durationMillisBase + (level * getConfig().durationMillisPerLevel));
+    return Math.min(60000L, getConfig().durationMillisBase + (level * getConfig().durationMillisPerLevel));
   }
 
   @ConfigDescription("Sneak-use an amethyst shard to throw a stasis field; your melee hits inside it root the target.")
   public static class Config extends SkillUpgrade.Config {
-    @ConfigDoc(value = "Field radius before level scaling, in blocks.", impact = "Higher values cover more ground; capped at 12.")
-    double radiusBase = 3.5;
+    @ConfigDoc(value = "Field radius before level scaling, in blocks.", impact = "Higher values cover more ground; capped at 24.")
+    double radiusBase = 7;
     @ConfigDoc(value = "Field radius added per level, in blocks.", impact = "Higher values widen the field at higher levels.")
-    double radiusPerLevel = 0.75;
-    @ConfigDoc(value = "Field duration before level scaling, in milliseconds.", impact = "Higher values keep the field up longer; capped at 30 seconds.")
-    long durationMillisBase = 4000;
+    double radiusPerLevel = 1.5;
+    @ConfigDoc(value = "Field duration before level scaling, in milliseconds.", impact = "Higher values keep the field up longer; capped at 60 seconds.")
+    long durationMillisBase = 8000;
     @ConfigDoc(value = "Field duration added per level, in milliseconds.", impact = "Higher values reward higher levels more.")
-    long durationMillisPerLevel = 1000;
+    long durationMillisPerLevel = 2000;
     @ConfigDoc(value = "Time between two throws, in milliseconds.", impact = "Lower values allow throwing more often.")
     long throwCooldownMillis = 15000;
+    @ConfigDoc(value = "Shortest gap between your field ending, including time Fast Hours adds, and your next throw, in milliseconds.", impact = "Higher values leave a longer opening before the next field.")
+    long fieldBreakMillis = 3000;
     @ConfigDoc(value = "Slowness amplifier on creatures inside the field.", impact = "Higher values hold them more firmly.")
     int fieldSlownessAmplifier = 4;
     @ConfigDoc(value = "Jump strength change inside the field, in sixths; negative values lower jumps.", impact = "Lower values keep creatures grounded.")

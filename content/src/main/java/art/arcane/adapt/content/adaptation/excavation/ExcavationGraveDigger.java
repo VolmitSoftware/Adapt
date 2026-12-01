@@ -50,6 +50,7 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -120,8 +121,20 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
     if (random.nextDouble() < getGraveChance(level)
         && graveCooldowns.isReady(p.uuid(), (long) getConfig().graveCooldownMillis)) {
       graveCooldowns.mark(p.uuid(), (long) getConfig().graveCooldownMillis);
-      disturbGrave(p, e.block().location(), random);
+      disturbGrave(p, e.block().location());
     }
+  }
+
+  /** Raises a zombie or skeleton grave mob over the dug block, hunting {@code digger}; null when nothing spawned. */
+  public static @Nullable EntityRef raiseGrave(PlayerRef digger, Loc blockLocation) {
+    Loc spawnAt = blockLocation.add(0.5, 0, 0.5);
+    Id graveType = ThreadLocalRandom.current().nextBoolean() ? Id.minecraft("zombie") : Id.minecraft("skeleton");
+    return spawnAt.world().spawn(graveType, spawnAt, (EntityRef spawned) -> {
+      spawned.data().set(GRAVE_MOB_KEY, (byte) 1);
+      if (spawned instanceof MobRef mob) {
+        mob.setTarget(digger);
+      }
+    });
   }
 
   private void dropLoot(PlayerRef p, Loc center, ThreadLocalRandom random) {
@@ -135,15 +148,8 @@ public class ExcavationGraveDigger extends SimpleAdaptation<ExcavationGraveDigge
     xp(p, getConfig().xpPerLoot);
   }
 
-  private void disturbGrave(PlayerRef p, Loc blockLocation, ThreadLocalRandom random) {
-    Loc spawnAt = blockLocation.add(0.5, 0, 0.5);
-    Id graveType = random.nextBoolean() ? Id.minecraft("zombie") : Id.minecraft("skeleton");
-    EntityRef grave = spawnAt.world().spawn(graveType, spawnAt, (EntityRef spawned) -> {
-      spawned.data().set(GRAVE_MOB_KEY, (byte) 1);
-      if (spawned instanceof MobRef mob) {
-        mob.setTarget(p);
-      }
-    });
+  private void disturbGrave(PlayerRef p, Loc blockLocation) {
+    EntityRef grave = raiseGrave(p, blockLocation);
     if (grave == null) {
       return;
     }

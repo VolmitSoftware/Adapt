@@ -49,6 +49,7 @@ public final class PetCollar extends PairAbility<PetCollar.Config> {
     super(slot, Config.class, Id.minecraft("lead"));
     registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(Ingredient.of(LEATHER), Ingredient.of(Id.minecraft("iron_nugget"))),
         AdaptApi.platform().host().items().create(LEATHER, 1)));
+    registerPairItem("pet_collar", this::collar);
   }
 
   @Override

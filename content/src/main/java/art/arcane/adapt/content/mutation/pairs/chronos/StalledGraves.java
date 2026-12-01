@@ -102,7 +102,7 @@ public final class StalledGraves extends PairAbility<StalledGraves.Config> {
     @ConfigDoc(value = "Chance a shovel dig in grave soil disturbs a grave.", impact = "Higher values raise graves more often.")
     double graveChance = 0.01D;
     @ConfigDoc(value = "Ticks a risen mob is held at levels 1, 2 and 3.", impact = "Higher values give more free hits.")
-    int[] heldTicksByLevel = {40, 60, 80};
+    int[] heldTicksByLevel = {80, 120, 160};
 
     public Config() {
       cooldownMillisByLevel = new long[]{45_000L, 45_000L, 45_000L};

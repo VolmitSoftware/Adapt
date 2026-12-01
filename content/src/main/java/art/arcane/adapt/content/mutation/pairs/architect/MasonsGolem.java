@@ -75,7 +75,8 @@ public final class MasonsGolem extends PairAbility<MasonsGolem.Config> {
     }
     PlayerRef builder = builder(e.location());
     if (builder != null && getActiveLevel(builder) > 0) {
-      AdaptApi.scheduler().runEntity(golem, () -> fire(builder, golem, golem.location(), false));
+      // The golem joins the world only after its spawn event, so it is a valid target from the next tick.
+      AdaptApi.scheduler().runAt(e.location(), () -> fire(builder, golem, golem.location(), false), 1L);
     }
   }
 

@@ -123,11 +123,10 @@ public final class CommandRuntimeMessages {
   public static final TextKey GOLEM_RETURN_OUTCOME = AdaptKeys.text("command.runtime.golem_return_outcome", "Use outcome=list, delivered, or missing. Select missing only after confirming no item was delivered.");
   public static final TextKey GOLEM_RETURN_UNAVAILABLE = AdaptKeys.text("command.runtime.golem_return_unavailable", "The node return is unavailable, already resolved, or still processing. Load its chunk and retry.");
   public static final TextKey GOLEM_RETURN_RESOLVED = AdaptKeys.text("command.runtime.golem_return_resolved", "Recorded node return {id} as {outcome}.");
-  public static final TextKey GOLEM_GIVE_DEBUG_REQUIRED = AdaptKeys.text("command.runtime.golem_give_debug_required", "Giving Golemancy items needs Adapt debug mode. Turn it on with /adapt debug mode.");
-  public static final TextKey GOLEM_GIVE_UNKNOWN_ITEM = AdaptKeys.text("command.runtime.golem_give_unknown_item", "{item} is not a Golemancy item id. Tab-complete item= to list them.");
-  public static final TextKey GOLEM_GIVEN = AdaptKeys.text("command.runtime.golem_given", "Gave {amount} x {item} to {player}.");
-  public static final TextKey GOLEM_GIVEN_ALL = AdaptKeys.text("command.runtime.golem_given_all", "Gave {player} one of every Golemancy item, runes at every tier: {count} items.");
-  public static final TextKey GOLEM_GIVE_DROPPED = AdaptKeys.text("command.runtime.golem_give_dropped", "Items that did not fit were dropped at {player}'s feet: {count}.");
+  public static final TextKey GIVE_UNKNOWN_ITEM = AdaptKeys.text("command.runtime.give_unknown_item", "{item} is not an Adapt item id or category.");
+  public static final TextKey GIVEN = AdaptKeys.text("command.runtime.given", "Gave {amount} x {item} to {player}.");
+  public static final TextKey GIVEN_MANY = AdaptKeys.text("command.runtime.given_many", "Gave {player} {count} items.");
+  public static final TextKey GIVE_DROPPED = AdaptKeys.text("command.runtime.give_dropped", "Items that did not fit were dropped at {player}'s feet: {count}.");
 
   private CommandRuntimeMessages() {
   }
@@ -251,10 +250,9 @@ public final class CommandRuntimeMessages {
     builder.add(GOLEM_RETURN_OUTCOME);
     builder.add(GOLEM_RETURN_UNAVAILABLE);
     builder.add(GOLEM_RETURN_RESOLVED);
-    builder.add(GOLEM_GIVE_DEBUG_REQUIRED);
-    builder.add(GOLEM_GIVE_UNKNOWN_ITEM);
-    builder.add(GOLEM_GIVEN);
-    builder.add(GOLEM_GIVEN_ALL);
-    builder.add(GOLEM_GIVE_DROPPED);
+    builder.add(GIVE_UNKNOWN_ITEM);
+    builder.add(GIVEN);
+    builder.add(GIVEN_MANY);
+    builder.add(GIVE_DROPPED);
   }
 }

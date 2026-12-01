@@ -31,7 +31,6 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
-import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.item.BoundSnowBall;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -71,6 +70,7 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
     super(ID);
     registerConfiguration(Config.class);
     registerItem(BoundSnowBall.ITEM);
+    registerGiveItem(Id.adapt("ranged/bound_snowball"), () -> BoundSnowBall.create(new BoundSnowBall.Data(null)));
     setLocalizationKey("adapt.ranged.web_shot");
     setIcon(COBWEB);
     setInterval(4900);
@@ -110,8 +110,7 @@ public class RangedWebBomb extends SimpleAdaptation<RangedWebBomb.Config> {
 
   @Override
   public void addStats(int level, StatLines v) {
-    v.addLore(TextFormat.GREEN + "+ " + Text.key("adapt.ranged.web_shot.lore1").resolve());
-    statLore(v, TextFormat.YELLOW, "+ ", level, 2);
+    statLore(v, TextFormat.YELLOW, "+ ", level, 1);
   }
 
 

@@ -40,7 +40,8 @@ public final class ThornedShadow extends PairAbility<ThornedShadow.Config> {
     statLore(v, Format.duration(getConfig().blindTicks * 50D, 0), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
+  // HIGH, before Umbral Form's HIGHEST damage handler lifts the veil this check reads.
+  @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof LivingRef attacker) || attacker instanceof PlayerRef
         || !EnchantingPairKit.melded(player) || getActiveLevel(player) <= 0 || thorns(player) <= 0) {

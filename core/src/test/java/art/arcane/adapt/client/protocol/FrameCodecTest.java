@@ -38,7 +38,7 @@ class FrameCodecTest {
   }
 
   @Test
-  void theDarkModePreferenceAndAPlayersToneSurviveARoundTripOnTheVersionFourWire() throws ClientProtocolException {
+  void theDarkModePreferenceAndAPlayersToneSurviveARoundTrip() throws ClientProtocolException {
     CatalogView sample = FrameSamples.catalog();
     PreferenceView darkMode = new PreferenceView(PlayerView.DARK_MODE.preferenceId(), "Dark mode", "LIGHT", List.of(
         new PreferenceChoiceView("LIGHT", "Light", IconRef.item("minecraft:white_stained_glass_pane"), 1),
@@ -57,7 +57,6 @@ class FrameCodecTest {
     assertThat(decoded).isEqualTo(player);
     assertThat(((ServerFrame.Player) decoded).player().tone()).isEqualTo(PageTone.DARK);
     assertThat(FrameCodec.decodeClient(FrameCodec.encodeClient(choose))).isEqualTo(choose);
-    assertThat(ClientProtocol.VERSION).isEqualTo(4);
   }
 
   @Test

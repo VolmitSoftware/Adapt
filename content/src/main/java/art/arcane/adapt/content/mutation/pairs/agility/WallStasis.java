@@ -118,9 +118,9 @@ public final class WallStasis extends PairAbility<WallStasis.Config> {
   @ConfigDescription("Projectiles near you stop while you hang on a wall, and fly on when you let go.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Radius of the stasis at levels 1, 2 and 3, in blocks.", impact = "Higher values stop shots further away.")
-    double[] radiusByLevel = {3D, 4D, 5D};
+    double[] radiusByLevel = {6D, 8D, 10D};
     @ConfigDoc(value = "Longest the stasis holds at levels 1, 2 and 3, in ticks.", impact = "Higher values hold shots longer.")
-    long[] holdTicksByLevel = {40L, 60L, 80L};
+    long[] holdTicksByLevel = {80L, 120L, 160L};
     @ConfigDoc(value = "Most projectiles one stasis holds.", impact = "Higher values stop bigger volleys.")
     int maxProjectiles = 16;
 

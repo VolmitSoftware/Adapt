@@ -8,6 +8,7 @@ import art.arcane.adapt.engine.ComponentPort;
 import art.arcane.adapt.engine.ComponentRegistrar;
 import art.arcane.adapt.engine.adaptation.EntityGuardPort;
 import art.arcane.adapt.engine.adaptation.ItemCooldownGroupPort;
+import art.arcane.adapt.engine.asset.BuiltinAssets;
 import art.arcane.adapt.engine.attribute.AdaptAttributeResolver;
 import art.arcane.adapt.engine.data.BlockStorePort;
 import art.arcane.adapt.engine.data.WorldDataPort;
@@ -87,6 +88,7 @@ public final class AdaptModBootstrap {
     private volatile ModWorldDataPort worldData;
 
     public AdaptModBootstrap(ModLoader loader, String loaderVersion, Path configDirectory, Predicate<String> modPresent) {
+        BuiltinAssets.preload(AdaptCore.class.getClassLoader());
         HostKey key = HostKeys.key();
         this.loader = Objects.requireNonNull(loader, "loader");
         this.loaderVersion = Objects.requireNonNull(loaderVersion, "loaderVersion");

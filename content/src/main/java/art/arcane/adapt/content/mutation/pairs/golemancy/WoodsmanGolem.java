@@ -13,7 +13,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.golemancy.GolemTaskDoneEvent;
+import art.arcane.adapt.content.adaptation.golemancy.GolemFirstChopEvent;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMode;
@@ -100,8 +100,8 @@ public final class WoodsmanGolem extends PairAbility<WoodsmanGolem.Config> {
   }
 
   @Handle(priority = EventPriority.MONITOR)
-  public void on(GolemTaskDoneEvent e) {
-    if (GolemWork.FELL.equals(e.task().type()) && Golems.runs(e.golem(), GolemCoreType.LUMBER) && getActiveLevel(e.owner()) > 0) {
+  public void on(GolemFirstChopEvent e) {
+    if (getActiveLevel(e.owner()) > 0) {
       BlockRef stump = GolemWork.target(e.golem(), e.task());
       if (stump != null) {
         fire(e.owner(), null, stump.center(), false, e.golem());

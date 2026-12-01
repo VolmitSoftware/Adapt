@@ -29,6 +29,7 @@ import art.arcane.adapt.api.item.ShapedRecipeParser;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.gui.NodePanels;
 import art.arcane.adapt.content.golem.item.ConfiguredShapedRecipe;
@@ -69,6 +70,8 @@ public class GolemBreakerCore extends SimpleAdaptation<GolemBreakerCore.Config> 
     setLocalizationKey("adapt.golemancy.breaker_core");
     setIcon(Id.minecraft("iron_pickaxe"));
     ShapedRecipeParser parser = ShapedRecipeParser.platform(GolemItems.resolver());
+    registerGiveItem(GolemItems.giveId("core/" + GolemCoreType.BREAKER.id()), () -> GolemItems.core(GolemCoreType.BREAKER));
+    registerGiveItem(GolemItems.giveId("node/" + NodeType.BREAKER.id()), () -> GolemItems.node(NodeType.BREAKER));
     GolemancySupport.registerRecipe(this, parser, CORE_RECIPE, getConfig().breakerCoreRecipe, RECIPE_LEVEL);
     GolemancySupport.registerRecipe(this, parser, NODE_RECIPE, getConfig().breakerNodeRecipe, RECIPE_LEVEL);
   }

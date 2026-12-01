@@ -12,6 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
+import java.util.function.Function;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,7 +21,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * The sample guide's chest menus as slot maps under {@code art/arcane/adapt/engine/gui/golden}; set
  * ADAPT_UPDATE_GUIDE_GOLDENS=1 to rewrite them. Marks: {@code =} bar, {@code H} header, {@code B} back, {@code <} {@code P}
  * {@code >} pager, {@code L} heading or label, {@code e} page, {@code x} locked page, {@code g} empty grid cell,
- * {@code i} ingredient, {@code a} arrow, {@code r} result, {@code o} item, a digit for a step, {@code .} empty.
+ * {@code i} ingredient, {@code a} arrow, {@code r} result, {@code s} station block, {@code o} item, a digit for a step,
+ * {@code .} empty. The recipe list notes a locked slot with the level that unlocks it and a slot that takes other items
+ * with them.
  */
 class GuideMenusGoldenTest {
   private static final Path SOURCE = Path.of("src/test/resources/art/arcane/adapt/engine/gui/golden");
@@ -63,12 +67,35 @@ class GuideMenusGoldenTest {
     check("blank-core", page(GuideFixture.entry("blank-core")));
   }
 
+  @Test
+  void recipes() {
+    List<RecipeView> recipes = GuideFixture.recipes();
+    GuiFrame.Layout<GuideMenus.Piece> layout = GuideMenus.recipes(recipes);
+    StringBuilder out = new StringBuilder("title Recipes\nH adaptation\nviewer level " + GuideFixture.RECIPE_LEVEL + "\n");
+    dump(out, layout, (GuiFrame.Cell<GuideMenus.Piece> cell) -> {
+      RecipeView recipe = recipes.get(cell.group());
+      RecipeGui.Note note = RecipeGui.note(cell.item(), recipe, GuideFixture.RECIPE_LEVEL);
+      StringBuilder text = new StringBuilder(note.locked() ? " locked \"Unlocks at level " + recipe.requiredLevel() + "\"" : "");
+      for (RecipeView.Item other : note.others()) {
+        text.append(text.isEmpty() ? " or " : ", ").append(other.icon().itemId());
+      }
+      return text.toString();
+    });
+    check("recipes", out.toString());
+  }
+
   private static String page(GuideView.Entry entry) {
     GuiFrame.Layout<GuideMenus.Piece> layout = GuideMenus.page(entry);
     StringBuilder out = new StringBuilder("title " + entry.title() + "\nH " + describe(entry.icon()) + " \"" + entry.title() + "\"\n");
     for (String line : GuideMenus.lines(entry)) {
       out.append("  lore \"").append(line).append("\"\n");
     }
+    dump(out, layout, (GuiFrame.Cell<GuideMenus.Piece> cell) -> "");
+    return out.toString();
+  }
+
+  /** Each page of {@code layout} as a slot map and its legend, each legend line ending with what {@code note} adds. */
+  private static void dump(StringBuilder out, GuiFrame.Layout<GuideMenus.Piece> layout, Function<GuiFrame.Cell<GuideMenus.Piece>, String> note) {
     for (int page = 0; page < layout.pageCount(); page++) {
       char[][] grid = grid(layout.bodyRows());
       StringBuilder legend = new StringBuilder();
@@ -78,6 +105,7 @@ class GuideMenusGoldenTest {
           case INGREDIENT -> piece.item().empty() ? 'g' : 'i';
           case ARROW -> 'a';
           case RESULT -> 'r';
+          case STATION -> 's';
           case STEP -> Character.forDigit(Math.min(9, piece.number()), 10);
           case LABEL -> 'L';
           case ITEM -> 'o';
@@ -92,11 +120,10 @@ class GuideMenusGoldenTest {
         } else {
           legend.append(describe(piece.item()));
         }
-        legend.append('\n');
+        legend.append(note.apply(cell)).append('\n');
       }
       append(out, page, layout.pageCount(), grid, legend);
     }
-    return out.toString();
   }
 
   private static char[][] grid(int bodyRows) {

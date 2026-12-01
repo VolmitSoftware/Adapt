@@ -4,9 +4,13 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.item.MixingRecipe;
+import art.arcane.adapt.api.item.StationRecipe;
 import art.arcane.adapt.engine.mutation.tool.MutationTools;
 
 import art.arcane.adapt.api.mutation.MutationTool;
+import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.client.protocol.FrameLimits;
+import art.arcane.adapt.engine.mutation.MutatedSkill;
 
 import art.arcane.adapt.engine.skill.LegacyContentNames;
 
@@ -34,13 +38,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 
 /**
  * Builds the {@link RecipeView}s every enabled adaptation unlocks, in the viewer's language: its crafting, cooking,
- * stonecutting and smithing recipes, its brews, and for an adaptation that mixes potions one mix per level at which
- * the number of bottles it takes changes.
+ * stonecutting and smithing recipes, its brews, for an adaptation that mixes potions one mix per level at which the
+ * number of bottles it takes changes, and its station recipes.
  */
 public final class RecipeViews {
   private static final String POTION_TEXTURES = "minecraft:textures/item/";
@@ -56,7 +61,10 @@ public final class RecipeViews {
   private RecipeViews() {
   }
 
-  /** Every enabled adaptation's recipes, adaptation by adaptation in registry order. */
+  /**
+   * Every enabled adaptation's recipes, adaptation by adaptation in registry order, then those of the pair abilities of
+   * every mutated skill, each on the page of the mutated adaptation it stands for.
+   */
   public static List<RecipeView> build(SkillRegistry registry, UUID viewer) {
     return LanguageAudience.call(viewer, () -> {
       RegistryLookup registries = AdaptCore.platform().host().registries();
@@ -68,6 +76,33 @@ public final class RecipeViews {
         for (Adaptation<?> adaptation : SkillHost.ownedAdaptations(skill)) {
           if (adaptation.isEnabled()) {
             views.addAll(of(adaptation, registries));
+          }
+        }
+      }
+      for (MutatedSkill mutated : registry.getBuiltMutatedSkills()) {
+        for (Signature<?> signature : mutated.getSignatures()) {
+          if (signature.usable()) {
+            views.addAll(of(signature, registries));
+          }
+        }
+      }
+      return List.copyOf(views);
+    });
+  }
+
+  /** The recipes the page of {@code adaptation} shows, as {@link #build} lists them for it. */
+  public static List<RecipeView> page(SkillRegistry registry, UUID viewer, Adaptation<?> adaptation) {
+    return LanguageAudience.call(viewer, () -> {
+      RegistryLookup registries = AdaptCore.platform().host().registries();
+      String page = ToolViews.page(adaptation);
+      List<RecipeView> views = new ArrayList<>();
+      if (adaptation.isEnabled() && adaptation.getSkill().isEnabled()) {
+        views.addAll(of(adaptation, registries));
+      }
+      for (MutatedSkill mutated : registry.getBuiltMutatedSkills()) {
+        for (Signature<?> signature : mutated.getSignatures()) {
+          if (signature.usable() && ToolViews.page(signature).equals(page)) {
+            views.addAll(of(signature, registries));
           }
         }
       }
@@ -91,6 +126,9 @@ public final class RecipeViews {
     }
     for (MixingRecipe mix : adaptation.getMixingRecipes()) {
       views.add(mix(page, mix));
+    }
+    for (StationRecipe station : adaptation.getStationRecipes()) {
+      views.add(station(page, station, registries));
     }
     return ordered(views);
   }
@@ -119,6 +157,19 @@ public final class RecipeViews {
         potion(mix.bottle(), mix.color().packed(), CatalogViews.plain(mix.name()), "", List.of()));
   }
 
+  /**
+   * {@code recipe} as the page of adaptation {@code page} draws it: the station block, the centre, then what goes around it.
+   * The tiers of one item, such as a rune's three, share a group.
+   */
+  public static RecipeView station(String page, StationRecipe recipe, RegistryLookup registries) {
+    List<RecipeView.Item> inputs = new ArrayList<>(2 + recipe.surroundings().size());
+    inputs.add(plain(recipe.station(), 1));
+    inputs.add(ingredient(recipe.center(), registries));
+    inputs.addAll(ingredients(recipe.surroundings(), registries));
+    RecipeView.Item result = item(recipe.result(), registries);
+    return new RecipeView(page, RecipeView.Kind.STATION, recipe.requiredLevel(), result.icon().itemId(), 0, inputs, result);
+  }
+
   /** {@code recipe} as the page of adaptation {@code page} draws it. */
   public static RecipeView crafted(String page, RecipeSpec recipe, RegistryLookup registries) {
     RecipeView.Item result = result(recipe, registries);
@@ -141,7 +192,8 @@ public final class RecipeViews {
         List<RecipeView.Item> inputs = ingredients(shapeless.ingredients(), registries);
         yield new RecipeView(page, RecipeView.Kind.SHAPELESS, recipe.requiredLevel(), madeOf(result), 0, inputs, result);
       }
-      case RecipeSpec.Cooking cooking -> single(page, RecipeView.Kind.COOKING, recipe, cooking.input(), result, registries);
+      case RecipeSpec.Cooking cooking -> new RecipeView(page, RecipeView.Kind.COOKING, recipe.requiredLevel(), madeOf(result), 0,
+          List.of(ingredient(cooking.input(), registries), plain(cookedAt(cooking.station()), 1)), result);
       case RecipeSpec.Stonecutting cutting -> single(page, RecipeView.Kind.STONECUTTING, recipe, cutting.input(), result, registries);
       case RecipeSpec.Smithing smithing -> {
         List<RecipeView.Item> inputs = List.of(
@@ -156,6 +208,16 @@ public final class RecipeViews {
                                    RegistryLookup registries) {
     List<RecipeView.Item> inputs = List.of(ingredient(input, registries));
     return new RecipeView(page, kind, recipe.requiredLevel(), madeOf(result), 0, inputs, result);
+  }
+
+  /** The block {@code station} stands for. */
+  private static Id cookedAt(RecipeSpec.CookingStation station) {
+    return switch (station) {
+      case FURNACE -> Id.minecraft("furnace");
+      case SMOKER -> Id.minecraft("smoker");
+      case BLAST_FURNACE -> Id.minecraft("blast_furnace");
+      case CAMPFIRE -> Id.minecraft("campfire");
+    };
   }
 
   private static List<RecipeView.Item> ingredients(List<Ingredient> ingredients, RegistryLookup registries) {
@@ -182,25 +244,50 @@ public final class RecipeViews {
 
   private static RecipeView.Item ingredient(Ingredient ingredient, RegistryLookup registries) {
     return switch (ingredient) {
-      case Ingredient.AnyOf any -> plain(new TreeSet<>(any.types()).first(), 1);
-      case Ingredient.Tag tag -> plain(tagMember(tag.tag(), registries), 1);
+      case Ingredient.AnyOf any -> choices(present(any.types(), registries));
+      case Ingredient.Tag tag -> choices(tagMembers(tag.tag(), registries));
       case Ingredient.Exact exact -> item(exact.item().copyWithAmount(1), registries);
       case Ingredient.Matching matching -> item(matching.example().copyWithAmount(1), registries);
     };
   }
 
-  /** A white member of the tag when it has one, as wool shows as white wool; otherwise its first member. */
-  private static Id tagMember(Id tag, RegistryLookup registries) {
-    TreeSet<Id> members = new TreeSet<>(registries.tagValues(RegistryKind.ITEM, tag));
+  /** The items of {@code types} the running game has, in id order; all of them when it has none. */
+  private static List<Id> present(Set<Id> types, RegistryLookup registries) {
+    List<Id> present = new ArrayList<>();
+    for (Id type : new TreeSet<>(types)) {
+      if (registries.exists(RegistryKind.ITEM, type)) {
+        present.add(type);
+      }
+    }
+    return present.isEmpty() ? List.copyOf(new TreeSet<>(types)) : present;
+  }
+
+  /**
+   * The tag's members in id order with a white member first when it has one, as wool shows as white wool first; the tag
+   * itself when the running game puts nothing in it.
+   */
+  private static List<Id> tagMembers(Id tag, RegistryLookup registries) {
+    List<Id> members = new ArrayList<>(new TreeSet<>(registries.tagValues(RegistryKind.ITEM, tag)));
     if (members.isEmpty()) {
-      return tag;
+      return List.of(tag);
     }
     for (Id member : members) {
       if (member.path().startsWith("white_")) {
-        return member;
+        members.remove(member);
+        members.addFirst(member);
+        break;
       }
     }
-    return members.first();
+    return members;
+  }
+
+  /** The first of {@code types} with the rest, up to the frame's limit, as the alternatives its slot turns through. */
+  static RecipeView.Item choices(List<Id> types) {
+    List<RecipeView.Item> alternatives = new ArrayList<>();
+    for (Id type : types.subList(1, Math.min(types.size(), FrameLimits.MAX_RECIPE_ALTERNATIVES + 1))) {
+      alternatives.add(plain(type, 1));
+    }
+    return new RecipeView.Item(IconRef.item(types.getFirst().toString()), "", "", 1, List.of(), alternatives);
   }
 
   private static RecipeView.Item plain(Id type, int count) {
@@ -240,7 +327,8 @@ public final class RecipeViews {
       PotionContents contents = potion.get();
       if (contents.customEffects().isEmpty() && contents.potion() != null) {
         return potion(stack.type(), VANILLA_POTIONS.getOrDefault(contents.potion().path().replaceFirst("^(strong|long)_", ""), WATER),
-            "", nameKey(stack.type(), contents.potion()), effects(registries.potionEffects(contents.potion()), registries));
+            stack.hasDisplayName() ? CatalogViews.plain(stack.displayName()) : "", nameKey(stack.type(), contents.potion()),
+            effects(registries.potionEffects(contents.potion()), registries));
       }
       String name = contents.name() != null ? contents.name() : stack.hasDisplayName() ? stack.displayName() : "";
       return potion(stack.type(), contents.color() == null ? WATER : contents.color().packed(), CatalogViews.plain(name),

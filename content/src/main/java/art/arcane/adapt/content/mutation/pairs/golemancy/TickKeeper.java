@@ -3,9 +3,11 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
@@ -70,61 +72,84 @@ public final class TickKeeper extends PairAbility<TickKeeper.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
+    ChronosAccelerate accelerate = owned(ChronosAccelerate.ID, ChronosAccelerate.class);
+    if (accelerate == null || !accelerate.isEnabled()) {
+      return Outcome.MISSED;
+    }
     PlayerRef owner = use.player();
     List<GolemHandle> workers = Golems.near(owner, getConfig().radius, (GolemHandle h) -> h.state().mode() == GolemMode.WORK
         && h.workStatus() == GolemWorkStatus.WORKING);
-    int radius = Math.max(1, (int) Math.round(byLevel(getConfig().radiusByLevel, use.level())));
+    int accelerateLevel = Mutations.level(accelerate, (Adaptation<?> held) -> held.getActiveLevel(owner));
     double rate = byLevel(getConfig().rateByLevel, use.level());
-    ThreadLocalRandom random = ThreadLocalRandom.current();
+    double cookBoost = accelerate.getCookBoostFraction(accelerateLevel) * rate;
+    double growChance = accelerate.getGrowChance(accelerateLevel) * rate;
+    int radius = Math.max(1, (int) Math.round(byLevel(getConfig().radiusByLevel, use.level())));
+    int advanced = 0;
     for (GolemHandle golem : workers.subList(0, Math.min(workers.size(), getConfig().maxGolems))) {
-      Loc center = golem.entity().location();
-      WorldRef world = center.world();
-      if (world == null) {
-        continue;
-      }
-      for (int sample = 0; sample < getConfig().samplesPerGolem; sample++) {
-        Loc target = new Loc(world, center.blockX() + random.nextInt(-radius, radius + 1), center.blockY() + random.nextInt(-1, 2),
-            center.blockZ() + random.nextInt(-radius, radius + 1));
-        AdaptApi.scheduler().runAt(target, () -> advance(owner, target, rate));
-      }
+      advanced += sweep(owner, golem.entity().location(), radius, cookBoost, growChance);
     }
-    return Outcome.MISSED;
+    return advanced > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
-  private void advance(PlayerRef owner, Loc target, double rate) {
-    WorldRef world = target.world();
-    if (world == null || !world.isChunkLoaded(target.blockX() >> 4, target.blockZ() >> 4)) {
-      return;
+  /** Advances every station and rolls every crop in the box around {@code center}; returns how many moved. */
+  private int sweep(PlayerRef owner, Loc center, int radius, double cookBoost, double growChance) {
+    WorldRef world = center.world();
+    if (world == null) {
+      return 0;
     }
-    BlockRef block = world.blockAt(target);
-    Id type = block.type();
-    if (ChronosAccelerate.FURNACE_TYPES.contains(type)) {
-      FurnaceRef furnace = block.furnace().orElse(null);
-      if (furnace != null) {
-        ChronosAura.advanceFurnace(this, owner, block, furnace, (int) Math.round(furnace.cookTimeTotal() * getConfig().cookBoost * rate));
+    int advanced = 0;
+    int visited = 0;
+    for (int dy = -1; dy <= 1; dy++) {
+      for (int dx = -radius; dx <= radius; dx++) {
+        for (int dz = -radius; dz <= radius; dz++) {
+          if (visited++ >= getConfig().maxBlocksPerGolem) {
+            return advanced;
+          }
+          int x = center.blockX() + dx;
+          int z = center.blockZ() + dz;
+          if (world.isChunkLoaded(x >> 4, z >> 4) && AdaptApi.scheduler().owns(world, x >> 4, z >> 4)
+              && advance(owner, world.blockAt(x, center.blockY() + dy, z), cookBoost, growChance)) {
+            advanced++;
+          }
+        }
       }
+    }
+    return advanced;
+  }
+
+  private boolean advance(PlayerRef owner, BlockRef block, double cookBoost, double growChance) {
+    Id type = block.type();
+    boolean furnace = ChronosAccelerate.FURNACE_TYPES.contains(type);
+    boolean advanced;
+    if (furnace) {
+      FurnaceRef station = block.furnace().orElse(null);
+      advanced = station != null
+          && ChronosAura.advanceFurnace(this, owner, block, station, (int) Math.round(station.cookTimeTotal() * cookBoost));
     } else if (ChronosAccelerate.BREWING_STAND.equals(type)) {
       BrewingStandRef stand = block.brewingStand().orElse(null);
-      if (stand != null) {
-        ChronosAura.advanceBrewingStand(this, owner, block, stand, (int) Math.round(400D * getConfig().cookBoost * rate));
+      advanced = stand != null && ChronosAura.advanceBrewingStand(this, owner, block, stand, (int) Math.round(400D * cookBoost));
+    } else {
+      if (!ChronosAura.growable(block) || ThreadLocalRandom.current().nextDouble() >= growChance
+          || !GolemWork.grow(this, owner, block)) {
+        return false;
       }
-    } else if (ChronosAura.growable(block) && ThreadLocalRandom.current().nextDouble() < getConfig().growChance * rate) {
-      GolemWork.grow(this, owner, block);
+      ChronosAccelerate.cropFx(this, block.world(), block.x(), block.y(), block.z(), owner);
+      return true;
     }
+    if (advanced) {
+      ChronosAccelerate.stationFx(this, block.world(), block.x(), block.y(), block.z(), furnace, owner);
+    }
+    return advanced;
   }
 
   @ConfigDescription("Your golems at work speed up crops, furnaces, smokers and brewing stands around them.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks around a working golem its aura reaches at levels 1, 2 and 3.", impact = "Higher values speed up a wider area.")
     double[] radiusByLevel = {2D, 3D, 4D};
-    @ConfigDoc(value = "Share of the aura's full rate at levels 1, 2 and 3.", impact = "Higher values speed things up more.")
+    @ConfigDoc(value = "Share of your Accelerate's rate the aura applies each second at levels 1, 2 and 3.", impact = "Higher values speed things up more.")
     double[] rateByLevel = {0.4D, 0.7D, 1D};
-    @ConfigDoc(value = "Chance at the full rate that a sampled crop grows a stage.", impact = "Higher values grow crops faster.")
-    double growChance = 0.35D;
-    @ConfigDoc(value = "Share of a furnace's cook time, or of a brew, skipped per sample at the full rate.", impact = "Higher values cook and brew faster.")
-    double cookBoost = 0.1D;
-    @ConfigDoc(value = "Blocks sampled around each working golem per second.", impact = "Higher values speed things up more but cost more.")
-    int samplesPerGolem = 4;
+    @ConfigDoc(value = "Most blocks visited around each working golem per second.", impact = "Lower values cap what a large farm costs; a level 3 aura spans 243 blocks.")
+    int maxBlocksPerGolem = 256;
     @ConfigDoc(value = "Most working golems that carry the aura at once.", impact = "Higher values speed up more workplaces at once.")
     int maxGolems = 8;
     @ConfigDoc(value = "Blocks from you within which working golems carry the aura.", impact = "Higher values reach golems farther away.")

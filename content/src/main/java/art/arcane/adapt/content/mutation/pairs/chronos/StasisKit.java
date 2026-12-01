@@ -31,7 +31,7 @@ import java.util.function.Predicate;
 final class StasisKit {
   static final int MAX_PINNED = 16;
   private static final Id SNOWBALL = Id.minecraft("snowball");
-  private static final Id AMETHYST_SHARD = Id.minecraft("amethyst_shard");
+  static final Id AMETHYST_SHARD = Id.minecraft("amethyst_shard");
 
   private StasisKit() {
   }

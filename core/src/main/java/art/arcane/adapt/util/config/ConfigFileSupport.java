@@ -113,10 +113,8 @@ public final class ConfigFileSupport {
         return loaded;
       } catch (Throwable e) {
         if (overwriteOnReadFailure) {
-          T normalizedFallback = normalizeConfig(fallback, normalizeBeforeWrite);
-          ConfigRewriteReporter.reportFallbackRewrite(canonicalFile, sourceTag, reason("invalid config", e));
-          IO.writeAll(canonicalFile, serialize(normalizedFallback, canonicalFile, sourceTag));
-          return normalizedFallback;
+          ConfigRewriteReporter.reportFallback(canonicalFile, sourceTag, reason("invalid config", e));
+          return normalizeConfig(fallback, normalizeBeforeWrite);
         }
 
         throw new IOException("Invalid config", e);
@@ -143,10 +141,8 @@ public final class ConfigFileSupport {
         return loaded;
       } catch (Throwable e) {
         if (overwriteOnReadFailure) {
-          T normalizedFallback = normalizeConfig(fallback, normalizeBeforeWrite);
-          ConfigRewriteReporter.reportFallbackRewrite(canonicalFile, sourceTag, reason("invalid legacy config", e));
-          IO.writeAll(canonicalFile, serialize(normalizedFallback, canonicalFile, sourceTag));
-          return normalizedFallback;
+          ConfigRewriteReporter.reportFallback(legacyFile, sourceTag, reason("invalid legacy config", e));
+          return normalizeConfig(fallback, normalizeBeforeWrite);
         }
 
         throw new IOException("Invalid legacy config", e);
@@ -365,10 +361,13 @@ public final class ConfigFileSupport {
   }
 
   private static String reason(String prefix, Throwable error) {
-    if (error == null || error.getMessage() == null || error.getMessage().isBlank()) {
-      return prefix;
+    String message = null;
+    for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+      if (cause.getMessage() != null && !cause.getMessage().isBlank()) {
+        message = cause.getMessage();
+      }
     }
-    return prefix + ": " + error.getMessage();
+    return message == null ? prefix : prefix + ": " + message;
   }
 
   private static String legacyPath(File file) {

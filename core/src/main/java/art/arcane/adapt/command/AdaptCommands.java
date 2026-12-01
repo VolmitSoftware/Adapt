@@ -76,6 +76,7 @@ public final class AdaptCommands implements DirectorInvocationHook {
     permissions.register("adapt.language.self", "Allows choosing your own language for this plugin.", PermissionDefault.TRUE);
     permissions.register("adapt.idontknowwhatimdoingiswear", "This is for the Adapt Testing command DEVELOPERS ONLY", PermissionDefault.OP);
     permissions.register("adapt.cheatitem", "Allows for you to create a Cheat Item (one time use Xp Items)", PermissionDefault.OP);
+    permissions.register("adapt.give", "Allows giving any Adapt item with /adapt give", PermissionDefault.OP);
     permissions.register("adapt.boost", "Allows for you to use the Boost command to boost XP gains", PermissionDefault.OP);
     permissions.register("adapt.boost.global", "Allows boosting XP gains for every player on the server", PermissionDefault.OP);
     permissions.register("adapt.gui", "Allows opening the Adapt GUI via /adapt gui", PermissionDefault.OP);

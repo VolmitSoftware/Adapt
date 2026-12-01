@@ -25,6 +25,7 @@ import art.arcane.adapt.content.protector.WorldGuardProtector;
 import art.arcane.adapt.content.protector.WorldGuardRegionPolicySource;
 import art.arcane.adapt.engine.AdaptPermissionRegistrar;
 import art.arcane.adapt.engine.ComponentRegistrar;
+import art.arcane.adapt.engine.asset.BuiltinAssets;
 import art.arcane.adapt.engine.bridge.HostKeys;
 import art.arcane.adapt.engine.data.WorldData;
 import art.arcane.adapt.engine.data.WorldDataLoader;
@@ -139,6 +140,7 @@ final class AdaptLifecycle {
   }
 
   void onLoad() {
+    BuiltinAssets.preload(AdaptCore.class.getClassLoader());
     HostKeys.key();
     if (adapt.getServer().getPluginManager().getPlugin("WorldGuard") != null) {
       WorldGuardFlags.register();

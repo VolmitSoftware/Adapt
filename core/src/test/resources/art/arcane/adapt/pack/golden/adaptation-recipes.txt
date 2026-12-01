@@ -98,8 +98,8 @@ lower:32 minecraft:bookx1 "" @adapt:adapt_ui/art/blank hidden
 lower:33 minecraft:bookx1 click "Levels" @adapt:adapt_ui/art/blank adapt:agility
 lower:34 minecraft:bookx1 click "Recipes" @adapt:adapt_ui/art/blank adapt:agility
 lower:35 minecraft:bookx1 click "Settings" @adapt:adapt_ui/art/blank adapt:agility
-cycle top:10 every 24 minecraft:stickx1 minecraft:featherx2
-cycle top:11 every 24 minecraft:airx1 minecraft:featherx2
-cycle top:19 every 24 minecraft:featherx2 minecraft:airx1
-cycle top:20 every 24 minecraft:stickx1 minecraft:airx1
-cycle top:24 every 24 minecraft:leather_bootsx1 minecraft:leather_bootsx1
+cycle top:10 every 20 minecraft:stickx1 minecraft:featherx2
+cycle top:11 every 20 minecraft:airx1 minecraft:featherx2
+cycle top:19 every 20 minecraft:featherx2 minecraft:airx1
+cycle top:20 every 20 minecraft:stickx1 minecraft:airx1
+cycle top:24 every 20 minecraft:leather_bootsx1 minecraft:leather_bootsx1

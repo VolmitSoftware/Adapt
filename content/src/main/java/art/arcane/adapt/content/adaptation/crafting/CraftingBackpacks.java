@@ -123,6 +123,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     needs(PlatformNeed.feature(EngineFeature.BUNDLES));
     registerConfiguration(Config.class);
     registerItem(BackpackItem.ITEM);
+    registerGiveItem(Id.adapt("crafting/backpack"), this::template);
     setIcon(BUNDLE);
     setInterval(17779);
     registerRecipe(RecipeSpec.shaped(CRAFT_RECIPE, recipeShape(), Map.of('L', Ingredient.of(Id.minecraft("leather")), 'C', Ingredient.of(Id.minecraft("chest"))), template()));
@@ -159,9 +160,6 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   @Override
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.GREEN + "+ " + TextFormat.GRAY + Text.key("adapt.crafting.backpacks.lore1").resolve());
-    v.addLore(TextFormat.YELLOW + "- " + TextFormat.GRAY + Text.key("adapt.crafting.backpacks.lore2").resolve());
-    v.addLore(TextFormat.YELLOW + "- " + TextFormat.GRAY + Text.key("adapt.crafting.backpacks.lore3").resolve());
-    v.addLore(TextFormat.YELLOW + "- " + TextFormat.GRAY + Text.key("adapt.crafting.backpacks.lore4").resolve());
   }
 
   private int capacity() {

@@ -10,6 +10,8 @@ import art.arcane.adapt.client.ui.kit.UiRamp;
 import art.arcane.adapt.client.ui.kit.UiRect;
 import art.arcane.adapt.client.ui.kit.UiTheme;
 import art.arcane.adapt.client.view.IconRef;
+import art.arcane.adapt.client.view.RecipeCells;
+import art.arcane.adapt.client.view.RecipeCycle;
 import art.arcane.adapt.client.view.RecipeView;
 
 import java.util.ArrayList;
@@ -21,9 +23,12 @@ import java.util.Map;
  * One recipe drawn as the station that makes it, in sunken slots {@link #SLOT} wide with {@link #SLOT_GAP} between
  * them: a crafting grid of two or three slots a side, an arrow and the result; a brew's ingredient over its bottle, piped
  * down as in a brewing stand, then the result bottle; a mix's ingredient piped to each of its bottles, every bottle an
- * empty glass in a dotted ring because any potion goes there; a cooking recipe's input over a flame. Stonecutting and
- * smithing set their inputs in a row. A recipe the shown level does not unlock is faded, with that level's numeral in a
- * badge on the result's corner. Every slot names its item in its tooltip, a potion with its effects.
+ * empty glass in a dotted ring because any potion goes there; a cooking recipe's input over a flame, whatever block
+ * cooks it; a station recipe's
+ * station block standing bare beside its centre item, which has the items set around it in a plus (a ring past four).
+ * Stonecutting and smithing set their inputs in a row. A slot that takes any of several items shows each in turn (see
+ * {@link RecipeCycle}). A recipe the shown level does not unlock is faded, with that level's numeral in a badge on the
+ * result's corner. Every slot names the item it shows in its tooltip, a potion with its effects.
  */
 final class RecipeDiagram extends UiGroup {
     static final int SLOT = 20;
@@ -64,9 +69,12 @@ final class RecipeDiagram extends UiGroup {
             recipe = view;
             clearChildren();
             inputs.clear();
-            for (int index = 0; index < view.inputs().size(); index++) {
+            int drawn = view.kind() == RecipeView.Kind.COOKING ? 1 : view.inputs().size();
+            for (int index = 0; index < drawn; index++) {
                 boolean any = view.kind() == RecipeView.Kind.MIXING && index < bottles(view);
-                inputs.add(add(new Slot(id() + ":in:" + index, view.inputs().get(index), false, any)));
+                Slot slot = add(new Slot(id() + ":in:" + index, view.inputs().get(index), false, any));
+                slot.bare = view.kind() == RecipeView.Kind.STATION && index == 0;
+                inputs.add(slot);
             }
             result = add(new Slot(id() + ":out", view.result(), true, false));
         }
@@ -75,8 +83,17 @@ final class RecipeDiagram extends UiGroup {
             slot.locked = locked;
         }
         result.locked = locked;
-        result.badge = locked ? view.requiredLevel() : 0;
-        result.setTooltip(tooltip(view.result(), result.badge));
+        result.badge(locked ? view.requiredLevel() : 0);
+    }
+
+    /** Starts the slots' turns through their choices at tick {@code tick}, when the recipe came into view. */
+    void since(long tick) {
+        for (Slot slot : inputs) {
+            slot.since = tick;
+        }
+        if (result != null) {
+            result.since = tick;
+        }
     }
 
     @Override
@@ -116,6 +133,7 @@ final class RecipeDiagram extends UiGroup {
             case BREWING, MIXING -> SLOT + PIPE + SLOT;
             case COOKING -> SLOT + FLAME_GAP + FLAME;
             case STONECUTTING, SMITHING -> SLOT;
+            case STATION -> row(3);
         };
     }
 
@@ -143,6 +161,7 @@ final class RecipeDiagram extends UiGroup {
             case BREWING, COOKING -> SLOT;
             case MIXING -> row(bottles(view));
             case STONECUTTING, SMITHING -> row(view.inputs().size());
+            case STATION -> SLOT + PIPE + row(3);
         };
     }
 
@@ -176,6 +195,18 @@ final class RecipeDiagram extends UiGroup {
             case STONECUTTING, SMITHING -> {
                 for (int index = 0; index < inputs.size(); index++) {
                     place(inputs.get(index), x + index * pitch, y, metrics);
+                }
+            }
+            case STATION -> {
+                int[] cells = RecipeCells.cells(recipe);
+                int left = x + SLOT + PIPE;
+                for (int index = 0; index < inputs.size(); index++) {
+                    int cell = cells[index];
+                    if (cell == RecipeCells.STATION) {
+                        place(inputs.get(index), x, y + pitch, metrics);
+                    } else {
+                        place(inputs.get(index), left + cell % 3 * pitch, y + cell / 3 * pitch, metrics);
+                    }
                 }
             }
         }
@@ -307,21 +338,44 @@ final class RecipeDiagram extends UiGroup {
         private final boolean any;
         private boolean locked;
         private int badge;
+        /** A station block, drawn on the page without a slot under it. */
+        private boolean bare;
+        /** The tick its turn through the item's choices started. */
+        private long since;
+        private RecipeView.Item shown;
 
         Slot(String id, RecipeView.Item item, boolean output, boolean any) {
             super(id);
             this.item = item;
             this.output = output;
             this.any = any;
-            if (any) {
-                setTooltip(Tooltip.of(ScreenText.ANY_POTION.text()));
-            } else if (!item.empty()) {
-                setTooltip(RecipeDiagram.tooltip(item, 0));
-            }
+            show(item);
         }
 
         RecipeView.Item item() {
             return item;
+        }
+
+        private void badge(int level) {
+            badge = level;
+            show(shown);
+        }
+
+        private void show(RecipeView.Item choice) {
+            shown = choice;
+            if (any) {
+                setTooltip(Tooltip.of(ScreenText.ANY_POTION.text()));
+            } else if (!choice.empty()) {
+                setTooltip(RecipeDiagram.tooltip(choice, badge));
+            }
+        }
+
+        /** Shows the choice in view at tick {@code tick}. */
+        void turn(long tick) {
+            RecipeView.Item choice = item.shown(tick - since);
+            if (choice != shown) {
+                show(choice);
+            }
         }
 
         /** Veils the slot, as a recipe the shown level does not unlock is. */
@@ -336,12 +390,14 @@ final class RecipeDiagram extends UiGroup {
 
         @Override
         public String label() {
-            return any ? ScreenText.ANY_POTION.text() : item.empty() ? "" : title(item);
+            return any ? ScreenText.ANY_POTION.text() : shown.empty() ? "" : title(shown);
         }
 
         @Override
         public void describe(Map<String, String> state) {
-            state.put("item", item.icon().itemId());
+            state.put("item", shown.icon().itemId());
+            state.put("choices", Integer.toString(item.choices().size()));
+            state.put("bare", Boolean.toString(bare));
             state.put("count", Integer.toString(item.count()));
             state.put("output", Boolean.toString(output));
             state.put("any", Boolean.toString(any));
@@ -366,11 +422,19 @@ final class RecipeDiagram extends UiGroup {
         @Override
         protected void paint(UiFrame frame) {
             UiRect box = bounds();
+            turn(frame.motion().now() / RecipeCycle.TICK_MILLIS);
             if (any) {
-                paintAny(frame, box.x(), box.y(), item, locked);
+                paintAny(frame, box.x(), box.y(), shown, locked);
                 return;
             }
-            paintSlot(frame, box.x(), box.y(), item, locked);
+            if (bare) {
+                UiIcons.paint(frame.draw(), shown.icon(), box.x() + INSET, box.y() + INSET, UiIcons.SIZE, false);
+                if (locked) {
+                    veil(frame.draw(), frame.theme(), box.x(), box.y());
+                }
+                return;
+            }
+            paintSlot(frame, box.x(), box.y(), shown, locked);
             if (badge > 0) {
                 UiDraw draw = frame.draw();
                 UiTheme theme = frame.theme();

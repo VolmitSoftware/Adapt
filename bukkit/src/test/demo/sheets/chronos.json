@@ -682,14 +682,14 @@
       },
       {
         "verb": "wait",
-        "ticks": 140
+        "ticks": 260
       }
     ],
     "expect": {
       "sound": "minecraft:block.note_block.bass",
       "particle": "end_rod"
     },
-    "maxTicks": 280,
+    "maxTicks": 400,
     "assert": [
       {
         "probe": "snapshot",

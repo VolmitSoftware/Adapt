@@ -37,12 +37,16 @@ import static org.assertj.core.api.Assertions.assertThat;
  * per-version catalog (adaptation, works / emulated / partial / disabled, reason) to {@code build/reports/platform-support}.
  * The 1.21.1 and 1.20.1 catalogs are kept under {@code src/test/resources/platform-support}; run with
  * {@code -Dadapt.updatePlatformCatalog=true} to rewrite them after an intended change. Mutation blocks are left out
- * here and checked per skill by {@code MutationBlockVersionsTest}.
+ * here and checked per skill by {@code MutationBlockVersionsTest}. Every registered recipe is built against each
+ * version's items the way the platform adapters resolve them: the 26.x id, else an older name from
+ * {@link art.arcane.adapt.platform.ContentAliases}; an item neither finds fails the test.
  */
 class PlatformSupportCatalogTest {
   private static final Path REPORTS = Path.of("build/reports/platform-support");
   private static final Path GOLDEN = Path.of("../core/src/test/resources/platform-support");
   private static final String HEADER = "skill\tadaptation\tstatus\treason";
+  /** A smithing recipe whose gear and materials are filtered per version; it once named an item 1.20.1 lacks. */
+  private static final Id ETCHED_REFORGE = Id.adapt("crafting-etched-reforge");
 
   @TempDir
   Path dataFolder;
@@ -60,6 +64,14 @@ class PlatformSupportCatalogTest {
   @Test
   void nothingIsDisabledOrEmulatedOn26_3() throws IOException {
     List<String> catalog = catalog("26.3", FakeGameContent.v26_3());
+
+    assertThat(PlatformSupport.leftOut()).isEmpty();
+    assertThat(catalog).allMatch((String row) -> row.equals(HEADER) || row.contains("\tworks\t"));
+  }
+
+  @Test
+  void nothingIsDisabledOrEmulatedOn26_2() throws IOException {
+    List<String> catalog = catalog("26.2", FakeGameContent.v26_2());
 
     assertThat(PlatformSupport.leftOut()).isEmpty();
     assertThat(catalog).allMatch((String row) -> row.equals(HEADER) || row.contains("\tworks\t"));
@@ -121,6 +133,8 @@ class PlatformSupportCatalogTest {
         RecipeSpec recipe = platform.recipes().spec(key);
         if (recipe.result().isEmpty()) {
           brokenRecipes.add(key + " has no result");
+        } else if (!host.registries().exists(RegistryKind.ITEM, recipe.result().type())) {
+          brokenRecipes.add(key + " makes " + recipe.result().type());
         }
         for (Ingredient ingredient : ingredients(recipe)) {
           if (!usable(host, ingredient)) {
@@ -128,7 +142,7 @@ class PlatformSupportCatalogTest {
           }
         }
       }
-      assertThat(platform.recipes().registered()).as("recipes registered on %s", version).isNotEmpty();
+      assertThat(platform.recipes().registered()).as("recipes registered on %s", version).contains(ETCHED_REFORGE);
       assertThat(brokenRecipes).as("recipes with items missing on %s", version).isEmpty();
       assertThat(adapt.handlerFailures()).as("handler failures on %s", version).isEmpty();
       // The registry snapshots list tag names, not tag contents, so item tags in recipes cannot resolve here; slow-path
@@ -157,7 +171,8 @@ class PlatformSupportCatalogTest {
       case Ingredient.AnyOf anyOf -> anyOf.types().stream().allMatch((Id type) -> host.registries().exists(RegistryKind.ITEM, type));
       case Ingredient.Tag tag -> true;
       case Ingredient.Exact exact -> !exact.item().isEmpty();
-      case Ingredient.Matching matching -> host.registries().exists(RegistryKind.ITEM, matching.base()) && !matching.example().isEmpty();
+      case Ingredient.Matching matching -> host.registries().exists(RegistryKind.ITEM, matching.base()) && !matching.example().isEmpty()
+          && host.registries().exists(RegistryKind.ITEM, matching.example().type());
     };
   }
 

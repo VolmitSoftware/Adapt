@@ -507,6 +507,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
 
   private void registerToolRecipe(Tool tool, List<String> shapes) {
     registerRecipe(RecipeSpec.shaped(Id.adapt(tool.recipeKey()), shapes, Map.of('S', Ingredient.of(Id.minecraft("string")), 'T', Ingredient.of(Id.minecraft("stick"))), ChalkWandItem.create(tool)).withRequiredLevel(tool.requiredLevel()));
+    registerGiveItem(Id.adapt("architect/chalk/" + tool.id()), () -> ChalkWandItem.create(tool));
   }
 
   private SelectionResult selectStart(Tool tool, UUID worldId, Point point, Plane plane) {

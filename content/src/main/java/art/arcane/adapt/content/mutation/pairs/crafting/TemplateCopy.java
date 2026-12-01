@@ -25,7 +25,7 @@ import java.util.List;
 
 /** Crafting leading Architect, second ability: a Mason's Template and paper craft into copies of its shape. */
 public final class TemplateCopy extends PairAbility<TemplateCopy.Config> {
-  static final Id RECIPE = Id.adapt("crafting-template-copy");
+  static final Id RECIPE = MasonsTemplate.COPY_RECIPE;
   private static final Id PAPER = Id.minecraft("paper");
 
   public TemplateCopy(MutationSlot slot) {

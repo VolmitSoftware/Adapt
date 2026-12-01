@@ -19,14 +19,14 @@ import java.util.concurrent.ThreadLocalRandom;
  * disturbs graves, so each grave ability rolls its own grave on earthen shovel digs. A grave mob carries the digger's
  * id.
  */
-final class Graves {
+public final class Graves {
   private static final DataKey<String> DIGGER = DataKey.adapt("excavation_pair_grave", DataCodecs.STRING);
 
   private Graves() {
   }
 
   /** A player's own shovel dig of earthen grave soil that rolls under {@code chance}. */
-  static boolean rolls(BlockBreakEvent e, double chance) {
+  public static boolean rolls(BlockBreakEvent e, double chance) {
     return Digging.shovelDig(e) && ExcavationFinds.isGraveSoil(e.block().type())
         && ThreadLocalRandom.current().nextDouble() < chance;
   }

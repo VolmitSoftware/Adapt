@@ -3207,11 +3207,6 @@ lore = ["Toparlanma aralığı", "Toparlanma hız artışı seviyesi"]
 [adapt.architect.elevator]
 name = "Asansör"
 description = "Hızlı dikey asansörler inşa et. Her Asansör Bloğunu ortada bir Ender İncisi ve etrafında 8 Yün ile üret."
-lore1 = "Asansör tarifinin kilidini açar: X=YÜN, Y=ENDER İNCİSİ"
-lore2 = "XXX"
-lore3 = "XYX"
-lore4 = "XXX"
-lore = ["Asansör tarifinin kilidini açar: X=YÜN, Y=ENDER İNCİSİ", "XXX", "XYX", "XXX"]
 
 [adapt.architect.foundation]
 name = "Sihirli Temel"
@@ -3229,8 +3224,6 @@ lore = ["Ellerin Cam için İpek Dokunuşu kazanır"]
 [adapt.architect.wireless_redstone]
 name = "Kızıltaş Kumandası"
 description = "Kızıltaş Meşalesi kullanarak kızıltaşı uzaktan açıp kapatmanı sağlar!"
-lore1 = "Hedef + Kızıltaş Meşalesi + Ender İncisi = 1 Kızıltaş Kumandası"
-lore = ["Hedef + Kızıltaş Meşalesi + Ender İncisi = 1 Kızıltaş Kumandası"]
 
 [adapt.architect.placement]
 name = "İnşaatçı Asası"
@@ -3337,8 +3330,6 @@ lore = ["Kesim Başına Blok", "Kesim Bekleme Süresi", "Alet Aşınması"]
 [adapt.axe.log_swap]
 name = "Lucy'nin Kütük Değiştiricisi"
 description = "Üretim Masasında kütüklerin türünü değiştir!"
-lore1 = "Herhangi türde 8 kütük + 1 fidan = fidanın türünde 8 kütük"
-lore = ["Herhangi türde 8 kütük + 1 fidan = fidanın türünde 8 kütük"]
 
 [adapt.axe.drop_to_inventory]
 name = "Balta Envantere Düşürme"
@@ -3425,20 +3416,14 @@ lore = ["Kalkan Devre Dışı Kalma Süresi", "Engelleyenlere Karşı Bonus Hasa
 [adapt.blocking.chain_armorer]
 name = "Mephistopheles Zincirleri"
 description = "Zincir Zırh üretmeni sağlar"
-lore1 = "Üretim tarifi diğerleriyle aynıdır, ancak bunun yerine demir parçaları kullanılır"
-lore = ["Üretim tarifi diğerleriyle aynıdır, ancak bunun yerine demir parçaları kullanılır"]
 
 [adapt.blocking.horse_armorer]
 name = "Üretilebilir At Zırhı"
 description = "At Zırhı üretmeni sağlar"
-lore1 = "Zırhı üretmek için kullanmak istediğin malzemeyle bir eyeri çevrele"
-lore = ["Zırhı üretmek için kullanmak istediğin malzemeyle bir eyeri çevrele"]
 
 [adapt.blocking.saddle_crafter]
 name = "Üretilebilir Eyer"
 description = "Deriyle Eyer üret"
-lore1 = "Tarif: 5 Deri:"
-lore = ["Tarif: 5 Deri:"]
 
 [adapt.blocking.multi_armor]
 name = "Çoklu Zırh"
@@ -3517,9 +3502,8 @@ lore = ["Kalkan Toparlanma Hızı", "Direnç Seviyesi"]
 name = "Falanks Zanaatkarı"
 item_name = "Netheritle Güçlendirilmiş Kalkan"
 description = "İki şekilli kalkan tarifinin kilidini açar; 2. seviyede kalkanı 1.200 dayanıklılığa güçlendirir ve sancak desenini korur."
-lore1 = "Seviye 1: WWW / PIP / .P. (W beyaz yün, P meşe tahtası, I demir)."
-lore2 = "Seviye 2: .N. / NSN / .N. (N netherit, S kalkan) 1.200 dayanıklılık verir."
-lore = ["Seviye 1: WWW / PIP / .P. (W beyaz yün, P meşe tahtası, I demir).", "Seviye 2: .N. / NSN / .N. (N netherit, S kalkan) 1.200 dayanıklılık verir."]
+lore1 = "Seviye 2, 1.200 dayanıklılık verir."
+lore = ["Seviye 2, 1.200 dayanıklılık verir."]
 
 [adapt.blocking.interpose]
 name = "Araya Girme"
@@ -3546,9 +3530,8 @@ lore = ["Temas Eden Ateş Bloğu Başına", "Temas Eden Lav Bloğu Başına"]
 [adapt.brewing.darkness]
 name = "Şişelenmiş Karanlık"
 description = "Görüşü karartan ve koşmayı engelleyen Karanlık İksirlerini demlemenin kilidini açar."
-lore1 = "Gece Görüşü İksiri + Siyah Beton = Karanlık İksiri (30 saniye)"
-lore2 = "Not: Karanlık, içen kişinin koşmasını engeller!"
-lore = ["Gece Görüşü İksiri + Siyah Beton = Karanlık İksiri (30 saniye)", "Not: Karanlık, içen kişinin koşmasını engeller!"]
+lore1 = "Not: Karanlık, içen kişinin koşmasını engeller!"
+lore = ["Not: Karanlık, içen kişinin koşmasını engeller!"]
 
 [adapt.brewing.doses]
 left = "Açıldı: {left}/{total} doz kaldı"
@@ -3557,90 +3540,59 @@ left = "Açıldı: {left}/{total} doz kaldı"
 name = "Şişelenmiş Acele"
 strong_name = "Şişelenmiş Acele 2"
 description = "Verimlilik yetmediğinde daha hızlı kazmak için Acele İksirlerini demlemenin kilidini açar."
-lore1 = "Hız İksiri + Ametist Parçası = Acele İksiri (60 saniye)"
-lore2 = "Hız İksiri + Ametist Bloğu = Acele İksiri-2 (30 saniye)"
-lore = ["Hız İksiri + Ametist Parçası = Acele İksiri (60 saniye)", "Hız İksiri + Ametist Bloğu = Acele İksiri-2 (30 saniye)"]
 
 [adapt.brewing.absorption]
 name = "Şişelenmiş Emilim"
 strong_name = "Şişelenmiş Emilim 2"
 description = "Geçici bonus kalpler için Emilim İksirlerini demlemenin kilidini açar."
-lore1 = "Anında Can + Nether Kuvarsı = Emilim İksiri (60 saniye)"
-lore2 = "Anında Can + Kuvars Bloğu = Emilim İksiri-2 (30 saniye)"
-lore = ["Anında Can + Nether Kuvarsı = Emilim İksiri (60 saniye)", "Anında Can + Kuvars Bloğu = Emilim İksiri-2 (30 saniye)"]
 
 [adapt.brewing.fatigue]
 name = "Şişelenmiş Yorgunluk"
 strong_name = "Şişelenmiş Yorgunluk 2"
 description = "Hedefin kazma ve saldırı hızını düşüren Madenci Yorgunluğu İksirlerini demlemenin kilidini açar."
-lore1 = "Zayıflık İksiri + Balçık Topu = Yorgunluk İksiri (60 saniye)"
-lore2 = "Zayıflık İksiri + Balçık Bloğu = Yorgunluk İksiri-2 (30 saniye)"
-lore = ["Zayıflık İksiri + Balçık Topu = Yorgunluk İksiri (60 saniye)", "Zayıflık İksiri + Balçık Bloğu = Yorgunluk İksiri-2 (30 saniye)"]
 
 [adapt.brewing.hunger]
 name = "Şişelenmiş Açlık"
 strong_name = "Şişelenmiş Açlık 2"
 description = "Hedefin yiyeceğini tüketen Açlık İksirlerini demlemenin kilidini açar."
-lore1 = "Garip İksir + Çürük Et = Açlık İksiri (60 saniye)"
-lore2 = "Zayıflık İksiri + Çürük Et = Açlık İksiri-2 (30 saniye)"
-lore = ["Garip İksir + Çürük Et = Açlık İksiri (60 saniye)", "Zayıflık İksiri + Çürük Et = Açlık İksiri-2 (30 saniye)"]
 
 [adapt.brewing.nausea]
 name = "Şişelenmiş Bulantı"
 strong_name = "Şişelenmiş Bulantı 2"
 description = "Hedefin görüşünü bozan Mide Bulantısı İksirlerini demlemenin kilidini açar."
-lore1 = "Garip İksir + Kahverengi Mantar = Bulantı İksiri (30 saniye)"
-lore2 = "Garip İksir + Kızıl Mantar = Bulantı İksiri-2 (15 saniye)"
-lore = ["Garip İksir + Kahverengi Mantar = Bulantı İksiri (30 saniye)", "Garip İksir + Kızıl Mantar = Bulantı İksiri-2 (15 saniye)"]
 
 [adapt.brewing.blindness]
 name = "Şişelenmiş Körlük"
 strong_name = "Şişelenmiş Körlük 2"
 description = "Hedefin görüşünü karartan Körlük İksirlerini demlemenin kilidini açar."
-lore1 = "Garip İksir + Mürekkep Kesesi = Körlük İksiri (30 saniye)"
-lore2 = "Garip İksir + Parlak Mürekkep Kesesi = Körlük İksiri-2 (15 saniye)"
-lore = ["Garip İksir + Mürekkep Kesesi = Körlük İksiri (30 saniye)", "Garip İksir + Parlak Mürekkep Kesesi = Körlük İksiri-2 (15 saniye)"]
 
 [adapt.brewing.resistance]
 name = "Şişelenmiş Direnç"
 strong_name = "Şişelenmiş Direnç 2"
 description = "Gelen hasarı azaltan Direnç İksirlerini demlemenin kilidini açar."
-lore1 = "Garip İksir + Demir Külçesi = Direnç İksiri (60 saniye)"
-lore2 = "Garip İksir + Demir Bloğu = Direnç İksiri-2 (30 saniye)"
-lore = ["Garip İksir + Demir Külçesi = Direnç İksiri (60 saniye)", "Garip İksir + Demir Bloğu = Direnç İksiri-2 (30 saniye)"]
 
 [adapt.brewing.health_boost]
 name = "Şişelenmiş Yaşam"
 strong_name = "Şişelenmiş Yaşam 2"
 description = "Ek maksimum kalp için Can Takviyesi İksirlerini demlemenin kilidini açar."
-lore1 = "Şifa İksiri + Altın Elma = Can Takviyesi İksiri (60 saniye)"
-lore2 = "Şifa İksiri + Efsunlu Altın Elma = Can Takviyesi İksiri-2 (60 saniye)"
-lore = ["Şifa İksiri + Altın Elma = Can Takviyesi İksiri (60 saniye)", "Şifa İksiri + Efsunlu Altın Elma = Can Takviyesi İksiri-2 (60 saniye)"]
 
 [adapt.brewing.decay]
 name = "Şişelenmiş Çürüme"
 strong_name = "Şişelenmiş Çürüme 2"
 description = "Hedefi çürümeyle kıvrandıran Solma İksirlerini demlemenin kilidini açar."
-lore1 = "Zayıflık İksiri + Zehirli Patates = Solma İksiri (16 saniye)"
-lore2 = "Zayıflık İksiri + Kızıl Kökler = Solma İksiri-2 (8 saniye)"
-lore = ["Zayıflık İksiri + Zehirli Patates = Solma İksiri (16 saniye)", "Zayıflık İksiri + Kızıl Kökler = Solma İksiri-2 (8 saniye)"]
 
 [adapt.brewing.saturation]
 name = "Şişelenmiş Doygunluk"
 strong_name = "Şişelenmiş Doygunluk 2"
 description = "Açlığı gideren Doygunluk İksirlerini demlemenin kilidini açar."
-lore1 = "Yenilenme İksiri + Fırınlanmış Patates = Doygunluk İksiri"
-lore2 = "Yenilenme İksiri + Saman Balyası = Doygunluk İksiri-2"
-lore = ["Yenilenme İksiri + Fırınlanmış Patates = Doygunluk İksiri", "Yenilenme İksiri + Saman Balyası = Doygunluk İksiri-2"]
 
 [adapt.chronos.time_in_a_bottle]
 name = "Şişedeki Zaman"
 description = "Zaman depolayan zamansal bir şişe taşı ve bu zamanı zamanlı blokları, büyüyebilen bitkileri ve yavru hayvanlar gibi büyüyebilen varlıkları hızlandırmak için harca. Tarif (Şekilsiz): Hız İksiri + Saat + Cam Şişe."
 lore1 = "Her tikte doldurulan depolanmış saniye"
 lore2 = "Depolanan saniye başına zaman hızlandırması"
-lore3 = "Tarif (Şekilsiz): Hız İksiri + Saat + Cam Şişe"
+lore = ["Her tikte doldurulan depolanmış saniye", "Depolanan saniye başına zaman hızlandırması"]
 max_stored_lore = "Maksimum depolanan süre"
-lore = ["Her tikte doldurulan depolanmış saniye", "Depolanan saniye başına zaman hızlandırması", "Tarif (Şekilsiz): Hız İksiri + Saat + Cam Şişe"]
 
 [adapt.chronos.aberrant_touch]
 name = "Sapkın Dokunuş"
@@ -3682,8 +3634,7 @@ description = "Zamansal bir alan oluşturan, varlıkları yavaşlatan ve mermile
 lore1 = "Zamansal alan yarıçapı"
 lore2 = "Zamansal alan süresi"
 lore3 = "Bomba bekleme süresi"
-lore4 = "Tarif (Şekilsiz): Saat + Kartopu + Elmas + Kum"
-lore = ["Zamansal alan yarıçapı", "Zamansal alan süresi", "Bomba bekleme süresi", "Tarif (Şekilsiz): Saat + Kartopu + Elmas + Kum"]
+lore = ["Zamansal alan yarıçapı", "Zamansal alan süresi", "Bomba bekleme süresi"]
 
 [adapt.chronos.temporal_echo]
 name = "Zamansal Yankı"
@@ -3890,26 +3841,16 @@ lore = ["Tamamlanan üretimlerden vanilya XP"]
 [adapt.crafting.reconstruction]
 name = "Maden Yeniden Oluşturma"
 description = "Madenleri temel bileşenlerinden yeniden üret!"
-lore1 = "8 düşen eşya ve 1 taşıyıcı blok = 1 maden (şekilsiz)"
-lore2 = "Düşen eşyalar eritilmiş olmalıdır (gerekiyorsa)"
-lore3 = "Hariç: Hurdalar, Kuvars, Zümrüt vb..."
-lore4 = "Taşıyıcı blok = Kaplama, ör: Taş, Netherrack, Derin Kayrak"
-lore = ["8 düşen eşya ve 1 taşıyıcı blok = 1 maden (şekilsiz)", "Düşen eşyalar eritilmiş olmalıdır (gerekiyorsa)", "Hariç: Hurdalar, Kuvars, Zümrüt vb...", "Taşıyıcı blok = Kaplama, ör: Taş, Netherrack, Derin Kayrak"]
 
 [adapt.crafting.leather]
 name = "Üretilebilir Deri"
 description = "Çürük Etten Deri üret"
-lore1 = "Onu (çürük eti) kamp ateşine atman yeterli!"
-lore = ["Onu (çürük eti) kamp ateşine atman yeterli!"]
 
 [adapt.crafting.backpacks]
 name = "Bir Boutilier'in Sırt Çantaları"
 description = "Tam yığınları saklayan ve kendi sandığı gibi açılan bir sırt çantası üret."
 lore1 = "Kendi deposunu açmak için Sırt Çantasına sağ tıkla"
-lore2 = "LLL : Deri, Deri, Deri"
-lore3 = "LCL : Deri, Sandık, Deri"
-lore4 = "LLL : Deri, Deri, Deri"
-lore = ["Kendi deposunu açmak için Sırt Çantasına sağ tıkla", "LLL : Deri, Deri, Deri", "LCL : Deri, Sandık, Deri", "LLL : Deri, Deri, Deri"]
+lore = ["Kendi deposunu açmak için Sırt Çantasına sağ tıkla"]
 deny_nested = "Bir sırt çantası başka bir sırt çantasını alamaz."
 deny_full = "Bu sırt çantasında yer kalmadı."
 cycle_needs_empty = "Depolama kipini değiştirmeden önce sırt çantasını boşalt."
@@ -3929,13 +3870,6 @@ lore4 = "açılan taşınabilir istasyon başına tüketilen açlık"
 [adapt.crafting.skulls]
 name = "Üretilebilir Kafatasları"
 description = "Malzemeler kullanarak Yaratık Kafaları üretebilirsin!"
-lore1 = "Kafa elde etmek için bir Kemik Bloğunu aşağıdakilerle çevrele:"
-lore2 = "Zombi: Çürük Et"
-lore3 = "İskelet: Kemik"
-lore4 = "Creeper: Barut"
-lore5 = "Wither: Nether Tuğlası"
-lore6 = "Ejderha: Ejderha Nefesi"
-lore = ["Kafa elde etmek için bir Kemik Bloğunu aşağıdakilerle çevrele:", "Zombi: Çürük Et", "İskelet: Kemik", "Creeper: Barut", "Wither: Nether Tuğlası", "Ejderha: Ejderha Nefesi"]
 
 [adapt.crafting.bulk_artisan]
 name = "Toplu Zanaatkar"
@@ -4990,7 +4924,6 @@ bone = "Kemik golem, kendi TragOul İskelet Hizmetkârlarından biridir."
 
 [adapt.golemancy.guide.bind]
 title = "Golemi bağla"
-core = "Bir Boş Animus Çekirdeği yap."
 frame = "Bakır, demir ve kemik golemlerin önce Çatı uyarlaması gerekir. Kar golemlerinin gerekmez."
 ritual = "Çekirdeği tut, çömel ve goleme sağ tıkla. Ritüel bitene kadar 4 blok içinde kal."
 tithe = "Bağlamak birkaç tecrübe seviyesine mal olur, ritüel bitince alınır."
@@ -5008,7 +4941,7 @@ signal = "Havaya sol tık: Gözetmen sinyalini gönderir. Değiştirmek için ç
 [adapt.golemancy.guide.role]
 title = "Goleme rol ver"
 line = "Golem, bağlandığı çekirdeğin rolünü üstlenir."
-learn = "Bir Çekirdek uyarlaması öğren, sonra o çekirdeği Boş Animus Çekirdeği ile yap."
+learn = "Bir Çekirdek uyarlaması öğren."
 bind = "Yeni bir golemi rol çekirdeğiyle bağla."
 change = "Rolü değiştirmek için golemi penceresinden serbest bırak ve yeniden bağla."
 roles = "Roller"
@@ -5038,7 +4971,6 @@ keeps = "Çekirdeklerini, rünlerini, eşyalarını ve evini korur."
 [adapt.golemancy.guide.nodes]
 title = "Düğüm yerleştir"
 line = "Düğümler golemlere nerede çalışacaklarını ve nereye teslim edeceklerini söyler."
-craft = "İhtiyacın olan düğümü bir Boş Düğümden yap."
 place = "Düğümü tut, çömel ve bir bloğun yüzüne sağ tıkla."
 edit = "Alanı, kanalı ve filtreyi ayarlamak için düğüme Asa ile sağ tıkla."
 containers = "Depolama, Girdi ve Filtre Düğümleri bir sandığa veya varile konur."
@@ -5082,7 +5014,6 @@ cost = "Her aşılama tecrübe seviyesine mal olur, bitince alınır."
 
 [adapt.golemancy.guide.runes]
 title = "Rünler"
-craft = "Boş Rünler yap."
 infuse = "Animus Kaidesinde bir Boş Rünü aşıla."
 slot = "Golemin penceresini aç ve rünü imlecinde tutarak bir rün yuvasına tıkla."
 slots = "Demir golemlerin en çok, kar golemlerinin en az rün yuvası vardır. Rün Güçlendirmeleri daha fazlasını ekler."
@@ -5175,27 +5106,19 @@ lore = ["Yiyecek) tüketimde ek doygunluk puanı"]
 name = "Bitkicinin Myconid'i"
 short_name = "Myconid"
 description = "Sana Miselyum üretme yeteneği verir"
-lore1 = "Herhangi bir Toprak ile birer Kahverengi ve Kırmızı Mantar, Miselyum üretir."
-lore = ["Herhangi bir Toprak ile birer Kahverengi ve Kırmızı Mantar, Miselyum üretir."]
 
 [adapt.herbalism.terralid]
 name = "Bitkicinin Terralid'i"
 short_name = "Terralid"
 description = "Sana Çimen Bloğu üretme yeteneği verir"
-lore1 = "3 Toprağın üzerine üç Tohum, 3 Çimen Bloğu üretir."
-lore = ["3 Toprağın üzerine üç Tohum, 3 Çimen Bloğu üretir."]
 
 [adapt.herbalism.cobweb]
 name = "Ağ Örücü"
 description = "Sana Üretim Masasında Örümcek Ağı üretme yeteneği verir"
-lore1 = "Dokuz İp, bir Örümcek Ağı üretir."
-lore = ["Dokuz İp, bir Örümcek Ağı üretir."]
 
 [adapt.herbalism.mushroom_blocks]
 name = "Mantar Yapıcı"
 description = "Sana Üretim Masasında Mantar Blokları üretme yeteneği verir"
-lore1 = "Bir blok için dört Mantar ya da bir sap için bir blok."
-lore = ["Bir blok için dört Mantar ya da bir sap için bir blok."]
 
 [adapt.herbalism.drop_to_inventory]
 name = "Çapa Envantere Düşürme"
@@ -5401,8 +5324,7 @@ description = "İp ve demirden bir tuzak üret; üzerinden geçen düşman yarat
 item = "Avcının Tuzağı"
 lore1 = "Yaratıkların yerinde kaldığı saniye"
 lore2 = "Tuzak başına tetiklenme hakkı"
-lore3 = "İp ve demirle üret, sonra kurmak için yere sağ tıkla"
-lore = ["Yaratıkların yerinde kaldığı saniye", "Tuzak başına tetiklenme hakkı", "İp ve demirle üret, sonra kurmak için yere sağ tıkla"]
+lore = ["Yaratıkların yerinde kaldığı saniye", "Tuzak başına tetiklenme hakkı"]
 
 [adapt.gui.common]
 previous = "Önceki"
@@ -5423,7 +5345,6 @@ title = "Seviye {level} ({used}/{maximum} Güç Kullanıldı)"
 
 [adapt.gui.adaptations]
 tools = "Aletler: {tools}"
-recipes = "Tarifler: {recipes}"
 none_available = "Kullanılabilir adaptasyon yok"
 permanent_learn_confirm = "Kalıcı öğrenmeyi doğrulamak için tekrar tıklayın"
 knowledge_shortage = "(Yalnızca {knowledge} kullanılabilir Bilginiz var)"
@@ -5849,9 +5770,8 @@ lore = ["Vuruşta/Öldürmede Ok Geri Kazanma Şansı", "Şans: "]
 [adapt.ranged.web_shot]
 name = "Ağ Tuzağı"
 description = "Vurduğunda hedefinin etrafını örümcek ağlarıyla çevrele!"
-lore1 = "Bir Kar Topunun etrafına 8 Örümcek Ağı koy ve fırlat!"
-lore2 = "saniyelik bir kafes, yaklaşık olarak."
-lore = ["Bir Kar Topunun etrafına 8 Örümcek Ağı koy ve fırlat!", "saniyelik bir kafes, yaklaşık olarak."]
+lore1 = "saniyelik bir kafes, yaklaşık olarak."
+lore = ["saniyelik bir kafes, yaklaşık olarak."]
 
 [adapt.ranged.force_shot]
 name = "Güçlü Atış"
@@ -5928,11 +5848,10 @@ lore = ["Kilitlenmek için bir canlıya bakarken yayını ger", "Arayan atışta
 [adapt.rift.remote_access]
 name = "Uzaktan Erişim"
 description = "Bir Emanet Anahtarı (Ender İncisi + Pusula) üret, onu bir depoya bağla ve o depoyu her yerden açmak için kullan."
-lore1 = "Ender İncisi + Pusula = Emanet Anahtarı"
-lore2 = "Bu eşya depolara uzaktan erişmeni sağlar"
-lore3 = "Üretildikten sonra kullanımını görmek için eşyaya bak"
+lore1 = "Bu eşya depolara uzaktan erişmeni sağlar"
+lore2 = "Üretildikten sonra kullanımını görmek için eşyaya bak"
+lore = ["Bu eşya depolara uzaktan erişmeni sağlar", "Üretildikten sonra kullanımını görmek için eşyaya bak"]
 notcontainer = "Bu bir depo değil"
-lore = ["Ender İncisi + Pusula = Emanet Anahtarı", "Bu eşya depolara uzaktan erişmeni sağlar", "Üretildikten sonra kullanımını görmek için eşyaya bak"]
 
 unbind = "Bağı kaldırmak için bir depodan uzakta eğilip havaya sol tıklayın."
 
@@ -5963,12 +5882,10 @@ lore = ["Alçalmak için sadece eğil, normalden daha yavaş düşeceksin!", "Be
 name = "Yarık Kapısı"
 description = "Bir geri çağırma kapısı (Zümrüt + Ametist Parçası + Ender İncisi) üret, ardından konumunu bağlamak için ona eğilip sol tıkla ve 5 saniyelik kanalize etmeden sonra geri ışınlanmak için sağ tıkla. Bağı kaldırmak için havaya eğilip sol tıkla."
 description_freehand = "Bir Ender Gözünü konumuna bağlamak için onunla eğilip sol tıkla, ardından 5 saniyelik kanalize etmeden sonra geri ışınlanmak için sağ tıkla. Bağı kaldırmak için havaya eğilip sol tıkla."
-lore1 = "ÜRETİM: Zümrüt + Ametist Parçası + Ender İncisi"
-lore2 = "Kullanmadan önce oku!"
-lore3 = "5 sn gecikme, "
-lore4 = "bu animasyon sırasında ölebilirsin"
+lore1 = "Kullanmadan önce oku!"
+lore2 = "bu animasyon sırasında ölebilirsin"
+lore = ["Kullanmadan önce oku!", "bu animasyon sırasında ölebilirsin"]
 warning = "5 sn gecikme, {danger}"
-lore = ["ÜRETİM: Zümrüt + Ametist Parçası + Ender İncisi", "Kullanmadan önce oku!", "5 sn gecikme, ", "bu animasyon sırasında ölebilirsin"]
 
 [adapt.rift.resist]
 name = "Yarık Direnci"
@@ -7099,9 +7016,9 @@ list_a_player_s_golems = "Bir oyuncunun golemlerini listele"
 release_one_of_a_player_s_golems = "Bir oyuncunun golemlerinden birini serbest bırak"
 golem_id_or_enough_of_its_first_characters_to_match_one_golem = "Golem kimliği veya tek bir golemle eşleşecek kadar ilk karakterleri"
 wake_a_player_s_loaded_golems = "Bir oyuncunun yüklü golemlerini uyandır"
-give_golemancy_items_for_testing_in_debug_mode_dormant_golems_and_shattered_cores_are_owner_bound_and_excluded = "Hata ayıklama modunda test için Golemcilik eşyaları verir. Uykudaki Golem ve Parçalanmış Çekirdek sahibine bağlıdır ve hariç tutulur."
-item_id_such_as_crook_core_guardian_node_deposit_rune_might_2_or_masterwork_heart_or_all_for_one_of_each = "Eşya kimliği; örneğin crook, core/guardian, node/deposit, rune/might/2 veya masterwork_heart, ya da her birinden bir tane için all"
-amount_from_1_to_64_defaults_to_1 = "1 ile 64 arası miktar, varsayılan 1"
+give_adapt_items_to_yourself_or_a_target_player = "Kendine veya hedef oyuncuya Adapt eşyaları ver"
+item_id_a_category_such_as_golemancy_or_all = "Eşya kimliği, golemancy gibi bir kategori veya all"
+amount_of_each_item_defaults_to_1 = "Her eşyadan miktar, varsayılan 1"
 adapt_resource_pack = "Adapt kaynak paketi"
 send_the_adapt_pack_again = "Adapt paketini yeniden gönder"
 
@@ -7219,11 +7136,10 @@ golem_released = "Golem {id}, {player} oyuncusunun listesinden serbest bırakıl
 golem_release_failed = "Golem {id} ({player}) serbest bırakılamadı. Tekrar dene."
 golem_release_active_unloaded = "Golem {id} ({player}) yüklenmemiş bir chunk içinde etkin. Serbest bırakmak için chunk'ını yükle veya kayıp olarak görününce serbest bırak."
 golems_woken = "{player} oyuncusunun {count} yüklü golemi uyandırılıyor."
-golem_give_debug_required = "Golemcilik eşyaları vermek için Adapt hata ayıklama modu gerekir. /adapt debug mode ile açın."
-golem_give_unknown_item = "{item} bir Golemcilik eşya kimliği değil. Listelemek için item= üzerinde Tab ile tamamlayın."
-golem_given = "{player} oyuncusuna {amount} x {item} verildi."
-golem_given_all = "{player} oyuncusuna her Golemcilik eşyasından bir tane verildi, her kademeden rünler: {count} eşya."
-golem_give_dropped = "Sığmayan eşyalar {player} oyuncusunun ayaklarının dibine bırakıldı: {count}."
+give_unknown_item = "{item} bir Adapt eşya kimliği veya kategorisi değil."
+given = "{player} oyuncusuna {amount} x {item} verildi."
+given_many = "{player} oyuncusuna {count} eşya verildi."
+give_dropped = "Sığmayan eşyalar {player} oyuncusunun ayaklarının dibine bırakıldı: {count}."
 
 golem_returns_header = "Yüklü parçalarda bulunan çözümlenmemiş düğüm iadeleri: {count}. outcome=delivered veya outcome=missing seçmeden önce teslimatı doğrula."
 golem_return_entry = "{id}: sahip {owner}, düğüm {type}."
@@ -34566,6 +34482,8 @@ description = "Fırlatabildiğin bir durağanlık alanı; içindeki vuruşların
 lore1 = "Alan Yarıçapı"
 lore2 = "Alan Süresi"
 lore3 = "Sabitleme Süresi"
+lore4 = "Fırlatma Bekleme Süresi"
+lore5 = "Alan Sonrası Ara"
 
 [adapt.upgrade.pickaxe.motherlode]
 name = "Ana Damar"

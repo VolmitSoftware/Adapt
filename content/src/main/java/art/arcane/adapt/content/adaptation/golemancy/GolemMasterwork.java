@@ -43,6 +43,7 @@ import art.arcane.adapt.content.golem.GolemStatDelta;
 import art.arcane.adapt.content.golem.GolemStatSource;
 import art.arcane.adapt.content.golem.GolemStats;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.plinth.InfusionRecipe;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -75,6 +76,7 @@ public class GolemMasterwork extends SimpleAdaptation<GolemMasterwork.Config> {
     needs(PlatformNeed.partialFeature(EngineFeature.ITEM_STACK_LIMITS, "golem items stack up to their base item's limit"));
     registerConfiguration(Config.class);
     setLocalizationKey("adapt.golemancy.masterwork");
+    registerGiveItem(GolemItems.giveId("masterwork_heart"), GolemItems::masterworkHeart);
     setIcon(Id.minecraft("heart_of_the_sea"));
     setInterval(auraIntervalMillis(getConfig()));
   }

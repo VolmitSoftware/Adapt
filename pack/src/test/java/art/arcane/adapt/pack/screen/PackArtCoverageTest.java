@@ -1,8 +1,10 @@
 package art.arcane.adapt.pack.screen;
 
 import art.arcane.adapt.client.screen.GuideSamples;
+import art.arcane.adapt.client.screen.RecipeSamples;
 import art.arcane.adapt.client.skin.SkinPlan;
 import art.arcane.adapt.client.theme.PageTone;
+import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.engine.asset.AssetCatalog;
 import art.arcane.adapt.pack.PackResources;
 import art.arcane.adapt.pack.TestCatalogs;
@@ -80,6 +82,9 @@ class PackArtCoverageTest {
   private static final long[] FIT_TICKS = {0, 37, 113, 260, 517, 799};
   /** The sample guide's index (empty) and pages drawn: how-to pages, a locked page, item pages, a long rune page and the unlocks page. */
   private static final List<String> GUIDE_PAGES = List.of("", "build", "role", "gather", "crook", "blank-core", "blank-node", "rune", "unlocks");
+  /** {@link RecipeSamples}' pages by sample name. */
+  private static final Map<String, String> RECIPE_PAGES = Map.of("shaped", RecipeSamples.ELEVATOR, "smithing", RecipeSamples.REFORGE,
+      "alternatives", RecipeSamples.PATCH, "station", RecipeSamples.RUNES);
 
   private record Built(Map<String, byte[]> files, PackManifest manifest, PackResources resources) {
   }
@@ -507,6 +512,15 @@ class PackArtCoverageTest {
         shot(screens, resources, support, ScreenSamples.golemancy(), "guide-" + (guidePage.isEmpty() ? "index" : guidePage) + suffix, null,
             (ScreenSamples samples) -> samples.screens.openGuide(samples.viewer, GuideSamples.SKILL, guidePage));
       }
+      for (Map.Entry<String, String> page : RECIPE_PAGES.entrySet()) {
+        for (long tick : List.of(0L, (long) RecipeView.Item.CYCLE_TICKS)) {
+          shot(screens, resources, support, ScreenSamples.recipeBook(), "recipe-" + page.getKey() + suffix + (tick > 0 ? "-2" : ""), null, tick,
+              (ScreenSamples samples) -> {
+                samples.screens.openAdaptation(samples.viewer, page.getValue());
+                samples.screens.tab(samples.viewer, 1);
+              });
+        }
+      }
     }
     for (PackSupport support : List.of(PackSupport.FULL, PackSupport.NONE)) {
       for (PageTone tone : PageTone.values()) {
@@ -541,6 +555,12 @@ class PackArtCoverageTest {
   /** The screen {@code open} shows, once for a viewer on light paper and once, named {@code -dark}, on dark paper. */
   private static void shot(List<Screen> screens, PackResources resources, PackSupport support, ScreenSamples samples, String name,
                            PackSlot hover, Consumer<ScreenSamples> open) {
+    shot(screens, resources, support, samples, name, hover, 0L, open);
+  }
+
+  /** As above, the window {@code tick} ticks after it opened. */
+  private static void shot(List<Screen> screens, PackResources resources, PackSupport support, ScreenSamples samples, String name,
+                           PackSlot hover, long tick, Consumer<ScreenSamples> open) {
     for (PageTone tone : PageTone.values()) {
       ScreenSamples viewer = samples.on(tone);
       viewer.windows.support = support;
@@ -550,7 +570,7 @@ class PackArtCoverageTest {
       if (viewer.windows.menu == null) {
         throw new IllegalStateException(shown + " opened nothing");
       }
-      screens.add(new Screen(shown, viewer.windows.menu, viewer.windows.surface, hover, 0L));
+      screens.add(new Screen(shown, viewer.windows.menu, viewer.windows.surface, hover, tick));
     }
   }
 

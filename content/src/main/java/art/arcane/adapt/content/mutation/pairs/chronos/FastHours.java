@@ -9,9 +9,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasis;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -28,7 +31,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Chronos leading Pickaxe, first ability: mining inside your own field comes with Haste, and every block broken there
- * earns the bubble time it picks back up when it would end. Earthshaker already bores without sneaking.
+ * earns the bubble time it picks back up, for one amethyst shard, when it would end. Earthshaker already bores without
+ * sneaking.
  */
 public final class FastHours extends PairAbility<FastHours.Config> {
   private static final Id HASTE = Id.minecraft("haste");
@@ -46,6 +50,7 @@ public final class FastHours extends PairAbility<FastHours.Config> {
     statLore(v, Format.f(byLevel(getConfig().hasteAmplifierByLevel, level) + 1D, 0), 1);
     statLore(v, Format.duration(getConfig().extendTicksPerBlock * 50D, 1), 2);
     statLore(v, Format.f(byLevel(getConfig().maxTimeByLevel, level), 2) + "x", 3);
+    statLore(v, TextFormat.RED, "* ", "1", 4);
   }
 
   @Handle(priority = EventPriority.LOWEST)
@@ -111,7 +116,10 @@ public final class FastHours extends PairAbility<FastHours.Config> {
     return fresh ? Outcome.INSTANT : Outcome.MISSED;
   }
 
-  /** Opens the time the field earned as a fresh bubble on the same spot. */
+  /**
+   * Opens the time the field earned as a fresh bubble on the same spot for one amethyst shard from the owner's
+   * inventory; without one the field ends and the owner is told once.
+   */
   private void carryOn(StasisKit.Field field, int earnedTicks) {
     FrozenMoment moment = StasisKit.frozenMoment();
     PlayerRef owner = AdaptApi.platform().host().player(field.owner());
@@ -120,11 +128,19 @@ public final class FastHours extends PairAbility<FastHours.Config> {
     }
     AdaptApi.scheduler().runEntity(owner, () -> {
       long now = System.currentTimeMillis();
-      ChronosStasis.StasisBubble bubble = moment.stasis.open(owner, field.center(), field.radius(), now,
-          now + (earnedTicks * 50L));
-      if (bubble != null) {
-        fields.open(field.owner(), field.center(), field.radius(), earnedTicks);
+      long endsAt = now + (earnedTicks * 50L);
+      ChronosStasis.StasisBubble bubble = moment.stasis.open(owner, field.center(), field.radius(), now, endsAt);
+      if (bubble == null) {
+        return;
       }
+      if (!payItemCost(owner, "shard", AdaptApi.platform().host().items().create(StasisKit.AMETHYST_SHARD, 1), 1,
+          () -> owner.inventory().removeItem(StasisKit.AMETHYST_SHARD, 1) == 1)) {
+        moment.stasis.retire(bubble);
+        owner.sendActionBar(Text.key(PairMessages.signatureKey(getSlot()) + ".no_shard").resolve(owner));
+        return;
+      }
+      moment.holdNextField(owner, endsAt);
+      fields.open(field.owner(), field.center(), field.radius(), earnedTicks);
     }, 1L);
   }
 

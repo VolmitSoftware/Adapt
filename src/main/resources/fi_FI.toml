@@ -3207,11 +3207,6 @@ lore = ["Toipumisikkuna", "Toipumisen nopeustehostuksen taso"]
 [adapt.architect.elevator]
 name = "Hissi"
 description = "Rakenna nopeita pystysuuntaisia hissejä. Valmista jokainen hissilohko asettamalla enderhelmi keskelle ja 8 villaa sen ympärille."
-lore1 = "Avaa hissiresepti: X=VILLA, Y=ENDERHELMI"
-lore2 = "XXX"
-lore3 = "XYX"
-lore4 = "XXX"
-lore = ["Avaa hissiresepti: X=VILLA, Y=ENDERHELMI", "XXX", "XYX", "XXX"]
 
 [adapt.architect.foundation]
 name = "Maaginen perusta"
@@ -3229,8 +3224,6 @@ lore = ["Kätesi saavat silkkikosketuksen lasille"]
 [adapt.architect.wireless_redstone]
 name = "Punakivikaukosäädin"
 description = "Voit käyttää punakivisoihtua punakiven kytkemiseen etänä!"
-lore1 = "Kohde + punakivisoihtu + enderhelmi = 1 punakivikaukosäädin"
-lore = ["Kohde + punakivisoihtu + enderhelmi = 1 punakivikaukosäädin"]
 
 [adapt.architect.placement]
 name = "Rakentajan sauva"
@@ -3337,8 +3330,6 @@ lore = ["Lohkoja hakkuuta kohden", "Hakkuun jäähyaika", "Työkalun kuluminen"]
 [adapt.axe.log_swap]
 name = "Lucyn tukkinvaihtaja"
 description = "Vaihda tukkien lajia työpöydässä!"
-lore1 = "8 mitä tahansa tukkia + 1 taimi = 8 taimen lajin tukkia"
-lore = ["8 mitä tahansa tukkia + 1 taimi = 8 taimen lajin tukkia"]
 
 [adapt.axe.drop_to_inventory]
 name = "Kirves: pudotukset tavaraluetteloon"
@@ -3425,20 +3416,14 @@ lore = ["Kilven lamautuksen kesto", "Lisävahinko torjuvia vastaan"]
 [adapt.blocking.chain_armorer]
 name = "Mefistofeleen ketjut"
 description = "Mahdollistaa rengaspanssarin valmistamisen"
-lore1 = "Valmistusresepti on sama kuin muillakin, mutta rautahipuilla"
-lore = ["Valmistusresepti on sama kuin muillakin, mutta rautahipuilla"]
 
 [adapt.blocking.horse_armorer]
 name = "Valmistettava hevosenhaarniska"
 description = "Mahdollistaa hevosenhaarniskan valmistamisen"
-lore1 = "Ympäröi satula haluamallasi materiaalilla haarniskan valmistamiseen"
-lore = ["Ympäröi satula haluamallasi materiaalilla haarniskan valmistamiseen"]
 
 [adapt.blocking.saddle_crafter]
 name = "Valmistettava satula"
 description = "Valmista satula nahasta"
-lore1 = "Resepti: 5 nahkaa:"
-lore = ["Resepti: 5 nahkaa:"]
 
 [adapt.blocking.multi_armor]
 name = "Monipanssari"
@@ -3517,9 +3502,8 @@ lore = ["Kilven palautumisnopeus", "Vastustuskyvyn taso"]
 name = "Falangiseppä"
 item_name = "Netheriittivahvistettu kilpi"
 description = "Avaa kaksi muotoiltua kilpireseptiä; tasolla 2 kilpi vahvistetaan 1 200 kestävyyteen ja sen lippukuvio säilyy."
-lore1 = "Taso 1: WWW / PIP / .P. (W valkoinen villa, P tammilankut, I rauta)."
-lore2 = "Taso 2: .N. / NSN / .N. (N netheriitti, S kilpi) antaa 1 200 kestävyyttä."
-lore = ["Taso 1: WWW / PIP / .P. (W valkoinen villa, P tammilankut, I rauta).", "Taso 2: .N. / NSN / .N. (N netheriitti, S kilpi) antaa 1 200 kestävyyttä."]
+lore1 = "Taso 2 antaa 1 200 kestävyyttä."
+lore = ["Taso 2 antaa 1 200 kestävyyttä."]
 
 [adapt.blocking.interpose]
 name = "Väliintulo"
@@ -3546,9 +3530,8 @@ lore = ["Jokaista koskettavaa tulilohkoa kohden", "Jokaista koskettavaa laavaloh
 [adapt.brewing.darkness]
 name = "Pullotettu pimeys"
 description = "Avaa pimeyden taikajuomien haudutuksen. Ne peittävät näkökentän ja estävät juoksemisen."
-lore1 = "Pimeänäön taikajuoma + musta betoni = Pimeyden taikajuoma (30 sekuntia)"
-lore2 = "Huomaa: pimeys estää juojaa juoksemasta!"
-lore = ["Pimeänäön taikajuoma + musta betoni = Pimeyden taikajuoma (30 sekuntia)", "Huomaa: pimeys estää juojaa juoksemasta!"]
+lore1 = "Huomaa: pimeys estää juojaa juoksemasta!"
+lore = ["Huomaa: pimeys estää juojaa juoksemasta!"]
 
 [adapt.brewing.doses]
 left = "Avattu: {left}/{total} annosta jäljellä"
@@ -3557,90 +3540,59 @@ left = "Avattu: {left}/{total} annosta jäljellä"
 name = "Pullotettu kiire"
 strong_name = "Pullotettu kiire 2"
 description = "Avaa kiireen taikajuomien haudutuksen nopeampaa louhintaa varten, kun tehokkuus ei riitä."
-lore1 = "Nopeustaikajuoma + ametistinsiru = Kiireen taikajuoma (60 sekuntia)"
-lore2 = "Nopeustaikajuoma + ametistilohko = Kiireen taikajuoma-2 (30 sekuntia)"
-lore = ["Nopeustaikajuoma + ametistinsiru = Kiireen taikajuoma (60 sekuntia)", "Nopeustaikajuoma + ametistilohko = Kiireen taikajuoma-2 (30 sekuntia)"]
 
 [adapt.brewing.absorption]
 name = "Pullotettu imeytyminen"
 strong_name = "Pullotettu imeytyminen 2"
 description = "Avaa imeytymisen taikajuomien haudutuksen väliaikaisia lisäsydämiä varten."
-lore1 = "Välitön parannus + kvartsi = Imeytymisen taikajuoma (60 sekuntia)"
-lore2 = "Välitön parannus + kvartsilohko = Imeytymisen taikajuoma-2 (30 sekuntia)"
-lore = ["Välitön parannus + kvartsi = Imeytymisen taikajuoma (60 sekuntia)", "Välitön parannus + kvartsilohko = Imeytymisen taikajuoma-2 (30 sekuntia)"]
 
 [adapt.brewing.fatigue]
 name = "Pullotettu väsymys"
 strong_name = "Pullotettu väsymys 2"
 description = "Avaa kaivuuväsymyksen taikajuomien haudutuksen. Ne hidastavat kohteen kaivamista ja hyökkäyksiä."
-lore1 = "Heikkoustaikajuoma + limapallo = Väsymyksen taikajuoma (60 sekuntia)"
-lore2 = "Heikkoustaikajuoma + limalohko = Väsymyksen taikajuoma-2 (30 sekuntia)"
-lore = ["Heikkoustaikajuoma + limapallo = Väsymyksen taikajuoma (60 sekuntia)", "Heikkoustaikajuoma + limalohko = Väsymyksen taikajuoma-2 (30 sekuntia)"]
 
 [adapt.brewing.hunger]
 name = "Pullotettu nälkä"
 strong_name = "Pullotettu nälkä 2"
 description = "Avaa nälän taikajuomien haudutuksen. Ne kuluttavat kohteen ruokaa."
-lore1 = "Hankala taikajuoma + mätä liha = Nälän taikajuoma (60 sekuntia)"
-lore2 = "Heikkoustaikajuoma + mätä liha = Nälän taikajuoma-2 (30 sekuntia)"
-lore = ["Hankala taikajuoma + mätä liha = Nälän taikajuoma (60 sekuntia)", "Heikkoustaikajuoma + mätä liha = Nälän taikajuoma-2 (30 sekuntia)"]
 
 [adapt.brewing.nausea]
 name = "Pullotettu pahoinvointi"
 strong_name = "Pullotettu pahoinvointi 2"
 description = "Avaa pahoinvoinnin taikajuomien haudutuksen. Ne vääristävät kohteen näkökenttää."
-lore1 = "Hankala taikajuoma + ruskea sieni = Pahoinvoinnin taikajuoma (30 sekuntia)"
-lore2 = "Hankala taikajuoma + karmiinisieni = Pahoinvoinnin taikajuoma-2 (15 sekuntia)"
-lore = ["Hankala taikajuoma + ruskea sieni = Pahoinvoinnin taikajuoma (30 sekuntia)", "Hankala taikajuoma + karmiinisieni = Pahoinvoinnin taikajuoma-2 (15 sekuntia)"]
 
 [adapt.brewing.blindness]
 name = "Pullotettu sokeus"
 strong_name = "Pullotettu sokeus 2"
 description = "Avaa sokeuden taikajuomien haudutuksen. Ne peittävät kohteen näkökyvyn."
-lore1 = "Hankala taikajuoma + mustepussi = Sokeuden taikajuoma (30 sekuntia)"
-lore2 = "Hankala taikajuoma + hehkuva mustepussi = Sokeuden taikajuoma-2 (15 sekuntia)"
-lore = ["Hankala taikajuoma + mustepussi = Sokeuden taikajuoma (30 sekuntia)", "Hankala taikajuoma + hehkuva mustepussi = Sokeuden taikajuoma-2 (15 sekuntia)"]
 
 [adapt.brewing.resistance]
 name = "Pullotettu vastustuskyky"
 strong_name = "Pullotettu vastustuskyky 2"
 description = "Avaa vastustuskyvyn taikajuomien haudutuksen. Ne vähentävät saatua vahinkoa."
-lore1 = "Hankala taikajuoma + rautaharkko = Vastustuskyvyn taikajuoma (60 sekuntia)"
-lore2 = "Hankala taikajuoma + rautalohko = Vastustuskyvyn taikajuoma-2 (30 sekuntia)"
-lore = ["Hankala taikajuoma + rautaharkko = Vastustuskyvyn taikajuoma (60 sekuntia)", "Hankala taikajuoma + rautalohko = Vastustuskyvyn taikajuoma-2 (30 sekuntia)"]
 
 [adapt.brewing.health_boost]
 name = "Pullotettu elämä"
 strong_name = "Pullotettu elämä 2"
 description = "Avaa terveyslisän taikajuomien haudutuksen ylimääräisiä maksimisydämiä varten."
-lore1 = "Välittömän parannuksen taikajuoma + kultainen omena = Terveyslisän taikajuoma (60 sekuntia)"
-lore2 = "Välittömän parannuksen taikajuoma + lumottu kultainen omena = Terveyslisän taikajuoma-2 (60 sekuntia)"
-lore = ["Välittömän parannuksen taikajuoma + kultainen omena = Terveyslisän taikajuoma (60 sekuntia)", "Välittömän parannuksen taikajuoma + lumottu kultainen omena = Terveyslisän taikajuoma-2 (60 sekuntia)"]
 
 [adapt.brewing.decay]
 name = "Pullotettu rappeutuminen"
 strong_name = "Pullotettu rappeutuminen 2"
 description = "Avaa kuihtumisen taikajuomien haudutuksen. Ne saavat kohteen kuihtumaan."
-lore1 = "Heikkoustaikajuoma + myrkyllinen peruna = Kuihtumisen taikajuoma (16 sekuntia)"
-lore2 = "Heikkoustaikajuoma + karmiinijuuret = Kuihtumisen taikajuoma-2 (8 sekuntia)"
-lore = ["Heikkoustaikajuoma + myrkyllinen peruna = Kuihtumisen taikajuoma (16 sekuntia)", "Heikkoustaikajuoma + karmiinijuuret = Kuihtumisen taikajuoma-2 (8 sekuntia)"]
 
 [adapt.brewing.saturation]
 name = "Pullotettu kylläisyys"
 strong_name = "Pullotettu kylläisyys 2"
 description = "Avaa kylläisyyden taikajuomien haudutuksen. Ne palauttavat nälkää."
-lore1 = "Uudistumistaikajuoma + uuniperuna = Kylläisyyden taikajuoma"
-lore2 = "Uudistumistaikajuoma + heinäpaali = Kylläisyyden taikajuoma-2"
-lore = ["Uudistumistaikajuoma + uuniperuna = Kylläisyyden taikajuoma", "Uudistumistaikajuoma + heinäpaali = Kylläisyyden taikajuoma-2"]
 
 [adapt.chronos.time_in_a_bottle]
 name = "Aikaa pullossa"
 description = "Kanna ajallista pulloa, joka varastoi aikaa ja kuluta sitä nopeuttaaksesi ajastettuja lohkoja, kasvavia ja ikääntyviä olentoja kuten eläinten poikasia. Resepti (muodoton): nopeustaikajuoma + kello + lasipullo."
 lore1 = "Joka tikillä kertyvät varastoidut sekunnit"
 lore2 = "Ajan kiihdytys varastoitua sekuntia kohden"
-lore3 = "Resepti (muodoton): nopeustaikajuoma + kello + lasipullo"
+lore = ["Joka tikillä kertyvät varastoidut sekunnit", "Ajan kiihdytys varastoitua sekuntia kohden"]
 max_stored_lore = "Suurin tallennettu aika"
-lore = ["Joka tikillä kertyvät varastoidut sekunnit", "Ajan kiihdytys varastoitua sekuntia kohden", "Resepti (muodoton): nopeustaikajuoma + kello + lasipullo"]
 
 [adapt.chronos.aberrant_touch]
 name = "Poikkeava kosketus"
@@ -3682,8 +3634,7 @@ description = "Heitä valmistettu aikapommi, joka luo ajallisen kentän, hidasta
 lore1 = "Ajallisen kentän säde"
 lore2 = "Ajallisen kentän kesto"
 lore3 = "Pommin jäähyaika"
-lore4 = "Resepti (muodoton): kello + lumipallo + timantti + hiekka"
-lore = ["Ajallisen kentän säde", "Ajallisen kentän kesto", "Pommin jäähyaika", "Resepti (muodoton): kello + lumipallo + timantti + hiekka"]
+lore = ["Ajallisen kentän säde", "Ajallisen kentän kesto", "Pommin jäähyaika"]
 
 [adapt.chronos.temporal_echo]
 name = "Ajallinen kaiku"
@@ -3890,26 +3841,16 @@ lore = ["Vanilla-kokemusta valmiista valmistuksista"]
 [adapt.crafting.reconstruction]
 name = "Malmin jälleenrakennus"
 description = "Valmista malmeja uudelleen niiden perusosista!"
-lore1 = "8 pudotusta ja 1 isäntä = 1 malmi (muodoton)"
-lore2 = "Pudotukset on sulatettava (jos mahdollista)"
-lore3 = "Ei sisällä: romua, kvartsia, smaragdeja jne..."
-lore4 = "Isäntä = ympäröivä kivi, esim.: kivi, netherrack, syväliuske"
-lore = ["8 pudotusta ja 1 isäntä = 1 malmi (muodoton)", "Pudotukset on sulatettava (jos mahdollista)", "Ei sisällä: romua, kvartsia, smaragdeja jne...", "Isäntä = ympäröivä kivi, esim.: kivi, netherrack, syväliuske"]
 
 [adapt.crafting.leather]
 name = "Valmistettava nahka"
 description = "Valmista nahkaa mädästä lihasta"
-lore1 = "Heitä se (mätä liha) nuotioon!"
-lore = ["Heitä se (mätä liha) nuotioon!"]
 
 [adapt.crafting.backpacks]
 name = "Boutilierin reput"
 description = "Valmista reppu, joka säilyttää kokonaisia pinoja ja avautuu omana säiliönään."
 lore1 = "Avaa repun oma säiliö hiiren oikealla painikkeella"
-lore2 = "LLL : Nahka, nahka, nahka"
-lore3 = "LCL : Nahka, arkku, nahka"
-lore4 = "LLL : Nahka, nahka, nahka"
-lore = ["Avaa repun oma säiliö hiiren oikealla painikkeella", "LLL : Nahka, nahka, nahka", "LCL : Nahka, arkku, nahka", "LLL : Nahka, nahka, nahka"]
+lore = ["Avaa repun oma säiliö hiiren oikealla painikkeella"]
 deny_nested = "Reppu ei voi säilyttää toista reppua."
 deny_full = "Tässä repussa ei ole enää tilaa."
 cycle_needs_empty = "Tyhjennä reppu ennen säilytystilan vaihtamista."
@@ -3929,13 +3870,6 @@ lore4 = "kulutettua nälkää avattua kannettavaa asemaa kohden"
 [adapt.crafting.skulls]
 name = "Valmistettavat kallot"
 description = "Materiaalien avulla voit valmistaa olentojen kalloja!"
-lore1 = "Ympäröi luukuutio seuraavilla saadaksesi kallon:"
-lore2 = "Zombi: mätä liha"
-lore3 = "Luuranko: luu"
-lore4 = "Creeper: ruuti"
-lore5 = "Wither: nethertiili"
-lore6 = "Lohikäärme: lohikäärmeen henkäys"
-lore = ["Ympäröi luukuutio seuraavilla saadaksesi kallon:", "Zombi: mätä liha", "Luuranko: luu", "Creeper: ruuti", "Wither: nethertiili", "Lohikäärme: lohikäärmeen henkäys"]
 
 [adapt.crafting.bulk_artisan]
 name = "Massakäsityöläinen"
@@ -4990,7 +4924,6 @@ bone = "Luugolemi on yksi omista TragOul-luustopalvelijoistasi."
 
 [adapt.golemancy.guide.bind]
 title = "Sido golemi"
-core = "Valmista Tyhjä animusydin."
 frame = "Kupari-, rauta- ja luugolemit tarvitsevat ensin Runko-mukautuksensa. Lumigolemit eivät tarvitse."
 ritual = "Pidä ydintä kädessä, hiivi ja napsauta golemia hiiren oikealla. Pysy 4 lohkon sisällä, kunnes rituaali päättyy."
 tithe = "Sitominen maksaa muutaman kokemustason, jotka otetaan rituaalin päättyessä."
@@ -5008,7 +4941,7 @@ signal = "Napsauta ilmaan vasemmalla: lähettää Valvojan merkin. Hiivi vaihtaa
 [adapt.golemancy.guide.role]
 title = "Anna golemille rooli"
 line = "Golemi hoitaa sen ytimen roolia, jolla se sidottiin."
-learn = "Opi Ydin-mukautus ja valmista se ydin Tyhjän animusytimen ympärille."
+learn = "Opi Ydin-mukautus."
 bind = "Sido uusi golemi roolin ytimellä."
 change = "Vaihda rooli vapauttamalla golemi sen ikkunassa ja sitomalla se uudelleen."
 roles = "Roolit"
@@ -5038,7 +4971,6 @@ keeps = "Se säilyttää ytimensä, riimunsa, esineensä ja kotinsa."
 [adapt.golemancy.guide.nodes]
 title = "Aseta solmu"
 line = "Solmut kertovat golemeille, missä työskennellä ja minne toimittaa."
-craft = "Valmista tarvitsemasi solmu Tyhjästä solmusta."
 place = "Pidä solmua kädessä, hiivi ja napsauta lohkon sivua oikealla."
 edit = "Napsauta solmua sauvalla oikealla asettaaksesi alueen, kanavan ja suodattimen."
 containers = "Talletus-, Syöte- ja Suodatinsolmut asetetaan arkkuun tai tynnyriin."
@@ -5082,7 +5014,6 @@ cost = "Jokainen infuusio maksaa kokemustasoja, jotka otetaan lopussa."
 
 [adapt.golemancy.guide.runes]
 title = "Riimut"
-craft = "Valmista Tyhjiä riimuja."
 infuse = "Infusoi Tyhjä riimu animusjalustalla."
 slot = "Avaa golemisi ikkuna ja napsauta riimupaikkaa riimu kursorissa."
 slots = "Rautagolemeilla on eniten riimupaikkoja, lumigolemeilla vähiten. Riimuvahvistukset lisäävät niitä."
@@ -5175,27 +5106,19 @@ lore = ["Ruoka) lisäkylläisyyspisteitä kulutuksessa"]
 name = "Yrttiläisen mykonidi"
 short_name = "Mykonidi"
 description = "Antaa sinulle kyvyn valmistaa myseliumia"
-lore1 = "Mikä tahansa multa ja ruskea & punainen sieni valmistaa myseliumia."
-lore = ["Mikä tahansa multa ja ruskea & punainen sieni valmistaa myseliumia."]
 
 [adapt.herbalism.terralid]
 name = "Yrttiläisen terralidi"
 short_name = "Terralidi"
 description = "Antaa sinulle kyvyn valmistaa ruoholohkoja"
-lore1 = "Kolme siementä 3 mullan päällä valmistaa 3 ruoholohkoa."
-lore = ["Kolme siementä 3 mullan päällä valmistaa 3 ruoholohkoa."]
 
 [adapt.herbalism.cobweb]
 name = "Seitinkutoja"
 description = "Antaa sinulle kyvyn valmistaa hämähäkinseittejä työpöydässä"
-lore1 = "Yhdeksän lankaa valmistaa hämähäkinseitin."
-lore = ["Yhdeksän lankaa valmistaa hämähäkinseitin."]
 
 [adapt.herbalism.mushroom_blocks]
 name = "Sienentekijä"
 description = "Antaa sinulle kyvyn valmistaa sienilohkoja työpöydässä"
-lore1 = "Neljä sientä lohkon tekemiseen, tai lohko varren tekemiseen."
-lore = ["Neljä sientä lohkon tekemiseen, tai lohko varren tekemiseen."]
 
 [adapt.herbalism.drop_to_inventory]
 name = "Kuokka: pudotukset tavaraluetteloon"
@@ -5401,8 +5324,7 @@ description = "Valmista langasta ja raudasta ansa; sen ylittävät vihamieliset 
 item = "Metsästäjän ansa"
 lore1 = "Sekuntia, jotka olennot ovat juurtuneina"
 lore2 = "Laukaisukertoja ansaa kohden"
-lore3 = "Valmista langasta ja raudasta, aseta se sitten napsauttamalla maata oikealla painikkeella"
-lore = ["Sekuntia, jotka olennot ovat juurtuneina", "Laukaisukertoja ansaa kohden", "Valmista langasta ja raudasta, aseta se sitten napsauttamalla maata oikealla painikkeella"]
+lore = ["Sekuntia, jotka olennot ovat juurtuneina", "Laukaisukertoja ansaa kohden"]
 
 [adapt.gui.common]
 previous = "Edellinen"
@@ -5423,7 +5345,6 @@ title = "Taso {level} ({used}/{maximum} voimaa käytössä)"
 
 [adapt.gui.adaptations]
 tools = "Työkalut: {tools}"
-recipes = "Reseptit: {recipes}"
 none_available = "Mukautuksia ei ole käytettävissä"
 permanent_learn_confirm = "Napsauta uudelleen vahvistaaksesi pysyvän oppimisen"
 knowledge_shortage = "(Sinulla on käytettävissä vain {knowledge} tietoa)"
@@ -5849,9 +5770,8 @@ lore = ["Mahdollisuus palauttaa nuolia osumasta/taposta", "Mahdollisuus: "]
 [adapt.ranged.web_shot]
 name = "Seittiansa"
 description = "Ympäröi kohde hämähäkinseiteillä osuessasi!"
-lore1 = "8 hämähäkinseittiä lumipallon ympärille ja heitä!"
-lore2 = "sekuntia häkkiä, suunnilleen."
-lore = ["8 hämähäkinseittiä lumipallon ympärille ja heitä!", "sekuntia häkkiä, suunnilleen."]
+lore1 = "sekuntia häkkiä, suunnilleen."
+lore = ["sekuntia häkkiä, suunnilleen."]
 
 [adapt.ranged.force_shot]
 name = "Voimalaukaus"
@@ -5928,11 +5848,10 @@ lore = ["Jännitä jousi katsoessasi olentoa lukittuaksesi siihen", "Jousen jä�
 [adapt.rift.remote_access]
 name = "Etäkäyttö"
 description = "Valmista reliikkiporttiavain (enderhelmi + kompassi), sido se säiliöön ja avaa sillä säiliö mistä tahansa."
-lore1 = "Enderhelmi + kompassi = Reliikkiporttiavain"
-lore2 = "Tämä esine mahdollistaa säiliöiden etäkäytön"
-lore3 = "Valmistuksen jälkeen katso esinettä nähdäksesi käyttöohjeet"
+lore1 = "Tämä esine mahdollistaa säiliöiden etäkäytön"
+lore2 = "Valmistuksen jälkeen katso esinettä nähdäksesi käyttöohjeet"
+lore = ["Tämä esine mahdollistaa säiliöiden etäkäytön", "Valmistuksen jälkeen katso esinettä nähdäksesi käyttöohjeet"]
 notcontainer = "Tuo ei ole säiliö"
-lore = ["Enderhelmi + kompassi = Reliikkiporttiavain", "Tämä esine mahdollistaa säiliöiden etäkäytön", "Valmistuksen jälkeen katso esinettä nähdäksesi käyttöohjeet"]
 
 unbind = "Pura sidonta hiipimällä ja napsauttamalla vasemmalla ilmaan poispäin säiliöstä."
 
@@ -5963,12 +5882,10 @@ lore = ["Laskeudu vain hiipimällä, niin putoat tavallista hitaammin!", "Jääh
 name = "Repeämäportti"
 description = "Valmista paluuportti (smaragdi + ametistinsirpale + enderhelmi), sido se sijaintiisi napsauttamalla hiipien vasemmalla ja teleporttaa takaisin oikealla napsautuksella 5 sekunnin kanavoinnin jälkeen. Pura sidonta napsauttamalla hiipien vasemmalla ilmaan."
 description_freehand = "Sido Ender-silmä sijaintiisi napsauttamalla sillä hiipien vasemmalla, ja teleporttaa takaisin oikealla napsautuksella 5 sekunnin kanavoinnin jälkeen. Pura sidonta napsauttamalla hiipien vasemmalla ilmaan."
-lore1 = "VALMISTUS: Smaragdi + ametistinsirpale + enderhelmi"
-lore2 = "Lue ennen käyttöä!"
-lore3 = "5 sekunnin viive, "
-lore4 = "voit kuolla tämän animaation aikana"
+lore1 = "Lue ennen käyttöä!"
+lore2 = "voit kuolla tämän animaation aikana"
+lore = ["Lue ennen käyttöä!", "voit kuolla tämän animaation aikana"]
 warning = "5s viive, {danger}"
-lore = ["VALMISTUS: Smaragdi + ametistinsirpale + enderhelmi", "Lue ennen käyttöä!", "5 sekunnin viive, ", "voit kuolla tämän animaation aikana"]
 
 [adapt.rift.resist]
 name = "Repeämävastustus"
@@ -7099,9 +7016,9 @@ list_a_player_s_golems = "Listaa pelaajan golemit"
 release_one_of_a_player_s_golems = "Vapauta yksi pelaajan golemeista"
 golem_id_or_enough_of_its_first_characters_to_match_one_golem = "Golemin tunnus tai niin monta sen alkumerkkiä, että vain yksi golemi täsmää"
 wake_a_player_s_loaded_golems = "Herätä pelaajan ladatut golemit"
-give_golemancy_items_for_testing_in_debug_mode_dormant_golems_and_shattered_cores_are_owner_bound_and_excluded = "Anna Golemantia-esineitä testaukseen vianetsintätilassa. Uinuvat golemit ja särkyneet ytimet ovat omistajaan sidottuja, eikä niitä anneta."
-item_id_such_as_crook_core_guardian_node_deposit_rune_might_2_or_masterwork_heart_or_all_for_one_of_each = "Esineen tunnus, esimerkiksi crook, core/guardian, node/deposit, rune/might/2 tai masterwork_heart, tai all yhtä jokaista varten"
-amount_from_1_to_64_defaults_to_1 = "Määrä väliltä 1–64, oletus 1"
+give_adapt_items_to_yourself_or_a_target_player = "Anna Adapt-esineitä itsellesi tai kohdepelaajalle"
+item_id_a_category_such_as_golemancy_or_all = "Esineen tunnus, luokka kuten golemancy, tai all"
+amount_of_each_item_defaults_to_1 = "Kunkin esineen määrä, oletus 1"
 adapt_resource_pack = "Adapt-resurssipaketti"
 send_the_adapt_pack_again = "Lähetä Adapt-paketti uudelleen"
 
@@ -7219,11 +7136,10 @@ golem_released = "Golemi {id} vapautettiin pelaajan {player} luettelosta."
 golem_release_failed = "Golemia {id} pelaajalta {player} ei voitu vapauttaa. Yritä uudelleen."
 golem_release_active_unloaded = "Pelaajan {player} golemi {id} on aktiivinen lataamattomassa chunkissa. Lataa sen chunkki vapauttaaksesi sen, tai vapauta se, kun se näkyy kadonneena."
 golems_woken = "Herätetään pelaajan {player} ladatut golemit: {count}."
-golem_give_debug_required = "Golemantia-esineiden antaminen vaatii Adapt-vianetsintätilan. Ota se käyttöön komennolla /adapt debug mode."
-golem_give_unknown_item = "{item} ei ole Golemantia-esineen tunnus. Tab-täydennä item= nähdäksesi ne."
-golem_given = "Annettiin {amount} x {item} pelaajalle {player}."
-golem_given_all = "Annettiin pelaajalle {player} yksi jokaista Golemantia-esinettä, riimuja kaikilla tasoilla: {count} esinettä."
-golem_give_dropped = "Esineet, jotka eivät mahtuneet, pudotettiin pelaajan {player} jalkojen juureen: {count}."
+give_unknown_item = "{item} ei ole Adapt-esineen tunnus eikä luokka."
+given = "Annettiin {amount} x {item} pelaajalle {player}."
+given_many = "Annettiin {count} esinettä pelaajalle {player}."
+give_dropped = "Esineet, jotka eivät mahtuneet, pudotettiin pelaajan {player} jalkojen juureen: {count}."
 
 golem_returns_header = "Ladatuista chunkeista löydetyt ratkaisemattomat solmupalautukset: {count}. Varmista toimitus ennen valintaa outcome=delivered tai outcome=missing."
 golem_return_entry = "{id}: omistaja {owner}, solmu {type}."
@@ -34566,6 +34482,8 @@ description = "Heitettävä pysähdyskenttä; iskusi sen sisällä juurruttavat 
 lore1 = "Kentän säde"
 lore2 = "Kentän kesto"
 lore3 = "Juurrutuksen kesto"
+lore4 = "Heiton jäähyaika"
+lore5 = "Tauko kentän jälkeen"
 
 [adapt.upgrade.pickaxe.motherlode]
 name = "Emäsuoni"

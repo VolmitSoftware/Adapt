@@ -3207,11 +3207,6 @@ lore = ["회복 가능 시간", "회복 속도 증가 단계"]
 [adapt.architect.elevator]
 name = "엘리베이터"
 description = "빠르게 수직 이동하는 엘리베이터를 건설합니다. 각 엘리베이터 블록은 중앙에 엔더 진주를 놓고 주위를 양털 8개로 둘러 제작합니다."
-lore1 = "엘리베이터 레시피 해금: X=양털, Y=엔더 진주"
-lore2 = "XXX"
-lore3 = "XYX"
-lore4 = "XXX"
-lore = ["엘리베이터 레시피 해금: X=양털, Y=엔더 진주", "XXX", "XYX", "XXX"]
 
 [adapt.architect.foundation]
 name = "마법 발판"
@@ -3229,8 +3224,6 @@ lore = ["유리에 대해 섬세한 손길 효과를 얻습니다"]
 [adapt.architect.wireless_redstone]
 name = "레드스톤 리모컨"
 description = "레드스톤 횃불을 사용하여 원격으로 레드스톤을 전환할 수 있습니다!"
-lore1 = "대상 + 레드스톤 횃불 + 엔더 진주 = 레드스톤 리모컨 1개"
-lore = ["대상 + 레드스톤 횃불 + 엔더 진주 = 레드스톤 리모컨 1개"]
 
 [adapt.architect.placement]
 name = "건축가의 지팡이"
@@ -3337,8 +3330,6 @@ lore = ["벌목당 블록 수", "벌목 재사용 대기시간", "도구 마모"
 [adapt.axe.log_swap]
 name = "루시의 원목 교환기"
 description = "제작대에서 원목의 종류를 변경하세요!"
-lore1 = "아무 종류의 원목 8개 + 묘목 1개 = 묘목 종류의 원목 8개"
-lore = ["아무 종류의 원목 8개 + 묘목 1개 = 묘목 종류의 원목 8개"]
 
 [adapt.axe.drop_to_inventory]
 name = "도끼 인벤토리 드롭"
@@ -3425,20 +3416,14 @@ lore = ["방패 무력화 지속시간", "막고 있는 대상에게 주는 추�
 [adapt.blocking.chain_armorer]
 name = "메피스토펠레스의 사슬"
 description = "사슬 갑옷을 제작할 수 있습니다"
-lore1 = "제작법은 다른 갑옷과 동일하지만, 철 조각을 대신 사용합니다"
-lore = ["제작법은 다른 갑옷과 동일하지만, 철 조각을 대신 사용합니다"]
 
 [adapt.blocking.horse_armorer]
 name = "제작 가능한 말 갑옷"
 description = "말 갑옷을 제작할 수 있습니다"
-lore1 = "안장을 원하는 재료로 둘러싸서 갑옷을 제작하세요"
-lore = ["안장을 원하는 재료로 둘러싸서 갑옷을 제작하세요"]
 
 [adapt.blocking.saddle_crafter]
 name = "제작 가능한 안장"
 description = "가죽으로 안장을 제작합니다"
-lore1 = "레시피: 가죽 5개:"
-lore = ["레시피: 가죽 5개:"]
 
 [adapt.blocking.multi_armor]
 name = "다중 방어구"
@@ -3517,9 +3502,8 @@ lore = ["방패 회복 속도", "저항 단계"]
 name = "방진 제작자"
 item_name = "네더라이트 강화 방패"
 description = "두 가지 정형 방패 제작법을 해금합니다. 레벨 2에서는 방패의 내구도를 1,200으로 강화하고 현수막 무늬를 보존합니다."
-lore1 = "레벨 1: WWW / PIP / .P. (W 흰색 양털, P 참나무 판자, I 철)."
-lore2 = "레벨 2: .N. / NSN / .N. (N 네더라이트, S 방패)로 내구도 1,200을 부여합니다."
-lore = ["레벨 1: WWW / PIP / .P. (W 흰색 양털, P 참나무 판자, I 철).", "레벨 2: .N. / NSN / .N. (N 네더라이트, S 방패)로 내구도 1,200을 부여합니다."]
+lore1 = "레벨 2는 내구도 1,200을 부여합니다."
+lore = ["레벨 2는 내구도 1,200을 부여합니다."]
 
 [adapt.blocking.interpose]
 name = "대신 막기"
@@ -3546,9 +3530,8 @@ lore = ["인접한 불 블록당", "인접한 용암 블록당"]
 [adapt.brewing.darkness]
 name = "병에 담긴 어둠"
 description = "시야를 가리고 질주를 막는 어둠의 물약을 양조할 수 있게 됩니다."
-lore1 = "야간 투시의 물약 + 검은색 콘크리트 = 어둠의 물약 (30초)"
-lore2 = "참고: 어둠은 마신 사람의 질주를 막습니다!"
-lore = ["야간 투시의 물약 + 검은색 콘크리트 = 어둠의 물약 (30초)", "참고: 어둠은 마신 사람의 질주를 막습니다!"]
+lore1 = "참고: 어둠은 마신 사람의 질주를 막습니다!"
+lore = ["참고: 어둠은 마신 사람의 질주를 막습니다!"]
 
 [adapt.brewing.doses]
 left = "개봉됨: {left}/{total}회분 남음"
@@ -3557,90 +3540,59 @@ left = "개봉됨: {left}/{total}회분 남음"
 name = "병에 담긴 성급함"
 strong_name = "병에 담긴 성급함 2"
 description = "효율만으로 부족할 때 더 빠르게 채굴할 수 있도록 성급함의 물약을 양조할 수 있게 됩니다."
-lore1 = "신속 물약 + 자수정 조각 = 성급함의 물약 (60초)"
-lore2 = "신속 물약 + 자수정 블록 = 성급함의 물약-2 (30초)"
-lore = ["신속 물약 + 자수정 조각 = 성급함의 물약 (60초)", "신속 물약 + 자수정 블록 = 성급함의 물약-2 (30초)"]
 
 [adapt.brewing.absorption]
 name = "병에 담긴 흡수"
 strong_name = "병에 담긴 흡수 2"
 description = "일시적인 추가 하트를 주는 흡수의 물약을 양조할 수 있게 됩니다."
-lore1 = "치유의 물약 + 네더 석영 = 흡수의 물약 (60초)"
-lore2 = "치유의 물약 + 석영 블록 = 흡수의 물약-2 (30초)"
-lore = ["치유의 물약 + 네더 석영 = 흡수의 물약 (60초)", "치유의 물약 + 석영 블록 = 흡수의 물약-2 (30초)"]
 
 [adapt.brewing.fatigue]
 name = "병에 담긴 피로"
 strong_name = "병에 담긴 피로 2"
 description = "대상의 채굴과 공격을 느리게 하는 채굴 피로의 물약을 양조할 수 있게 됩니다."
-lore1 = "나약함의 물약 + 슬라임볼 = 채굴 피로의 물약 (60초)"
-lore2 = "나약함의 물약 + 슬라임 블록 = 채굴 피로의 물약-2 (30초)"
-lore = ["나약함의 물약 + 슬라임볼 = 채굴 피로의 물약 (60초)", "나약함의 물약 + 슬라임 블록 = 채굴 피로의 물약-2 (30초)"]
 
 [adapt.brewing.hunger]
 name = "병에 담긴 허기"
 strong_name = "병에 담긴 허기 2"
 description = "대상의 허기를 소모시키는 허기의 물약을 양조할 수 있게 됩니다."
-lore1 = "어색한 물약 + 썩은 살점 = 허기의 물약 (60초)"
-lore2 = "나약함의 물약 + 썩은 살점 = 허기의 물약-2 (30초)"
-lore = ["어색한 물약 + 썩은 살점 = 허기의 물약 (60초)", "나약함의 물약 + 썩은 살점 = 허기의 물약-2 (30초)"]
 
 [adapt.brewing.nausea]
 name = "병에 담긴 멀미"
 strong_name = "병에 담긴 멀미 2"
 description = "대상의 시야를 일그러뜨리는 멀미의 물약을 양조할 수 있게 됩니다."
-lore1 = "어색한 물약 + 갈색 버섯 = 멀미의 물약 (30초)"
-lore2 = "어색한 물약 + 진홍빛 균 = 멀미의 물약-2 (15초)"
-lore = ["어색한 물약 + 갈색 버섯 = 멀미의 물약 (30초)", "어색한 물약 + 진홍빛 균 = 멀미의 물약-2 (15초)"]
 
 [adapt.brewing.blindness]
 name = "병에 담긴 실명"
 strong_name = "병에 담긴 실명 2"
 description = "대상의 시야를 가리는 실명의 물약을 양조할 수 있게 됩니다."
-lore1 = "어색한 물약 + 먹물 주머니 = 실명의 물약 (30초)"
-lore2 = "어색한 물약 + 발광 먹물 주머니 = 실명의 물약-2 (15초)"
-lore = ["어색한 물약 + 먹물 주머니 = 실명의 물약 (30초)", "어색한 물약 + 발광 먹물 주머니 = 실명의 물약-2 (15초)"]
 
 [adapt.brewing.resistance]
 name = "병에 담긴 저항"
 strong_name = "병에 담긴 저항 2"
 description = "받는 피해를 줄여 주는 저항의 물약을 양조할 수 있게 됩니다."
-lore1 = "어색한 물약 + 철 주괴 = 저항의 물약 (60초)"
-lore2 = "어색한 물약 + 철 블록 = 저항의 물약-2 (30초)"
-lore = ["어색한 물약 + 철 주괴 = 저항의 물약 (60초)", "어색한 물약 + 철 블록 = 저항의 물약-2 (30초)"]
 
 [adapt.brewing.health_boost]
 name = "병에 담긴 생명"
 strong_name = "병에 담긴 생명 2"
 description = "최대 하트를 늘려 주는 생명력 강화의 물약을 양조할 수 있게 됩니다."
-lore1 = "치유의 물약 + 황금 사과 = 생명력 강화의 물약 (60초)"
-lore2 = "치유의 물약 + 마법이 부여된 황금 사과 = 생명력 강화의 물약-2 (60초)"
-lore = ["치유의 물약 + 황금 사과 = 생명력 강화의 물약 (60초)", "치유의 물약 + 마법이 부여된 황금 사과 = 생명력 강화의 물약-2 (60초)"]
 
 [adapt.brewing.decay]
 name = "병에 담긴 부패"
 strong_name = "병에 담긴 부패 2"
 description = "대상을 시들게 하는 시듦의 물약을 양조할 수 있게 됩니다."
-lore1 = "나약함의 물약 + 독이 있는 감자 = 시듦의 물약 (16초)"
-lore2 = "나약함의 물약 + 진홍빛 뿌리 = 시듦의 물약-2 (8초)"
-lore = ["나약함의 물약 + 독이 있는 감자 = 시듦의 물약 (16초)", "나약함의 물약 + 진홍빛 뿌리 = 시듦의 물약-2 (8초)"]
 
 [adapt.brewing.saturation]
 name = "병에 담긴 포화"
 strong_name = "병에 담긴 포화 2"
 description = "허기를 회복시키는 포화의 물약을 양조할 수 있게 됩니다."
-lore1 = "재생의 물약 + 구운 감자 = 포화의 물약"
-lore2 = "재생의 물약 + 건초 더미 = 포화의 물약-2"
-lore = ["재생의 물약 + 구운 감자 = 포화의 물약", "재생의 물약 + 건초 더미 = 포화의 물약-2"]
 
 [adapt.chronos.time_in_a_bottle]
 name = "시간을 담은 병"
 description = "시간을 저장하는 시간의 병을 들고 다니며, 저장된 시간을 사용하여 시간이 걸리는 블록, 작물, 새끼 동물과 같은 성장 가능한 엔티티를 가속시킵니다. 레시피 (비정형): 신속의 물약 + 시계 + 유리병."
 lore1 = "틱마다 충전되는 저장 초"
 lore2 = "저장된 초당 시간 가속"
-lore3 = "레시피 (비정형): 신속의 물약 + 시계 + 유리병"
+lore = ["틱마다 충전되는 저장 초", "저장된 초당 시간 가속"]
 max_stored_lore = "저장 가능한 최대 시간"
-lore = ["틱마다 충전되는 저장 초", "저장된 초당 시간 가속", "레시피 (비정형): 신속의 물약 + 시계 + 유리병"]
 
 [adapt.chronos.aberrant_touch]
 name = "이질적 손길"
@@ -3682,8 +3634,7 @@ description = "제작된 시간 폭탄을 던져 시간의 장을 생성하고, 
 lore1 = "시간 장의 반경"
 lore2 = "시간 장의 지속시간"
 lore3 = "폭탄 재사용 대기시간"
-lore4 = "레시피 (비정형): 시계 + 눈덩이 + 다이아몬드 + 모래"
-lore = ["시간 장의 반경", "시간 장의 지속시간", "폭탄 재사용 대기시간", "레시피 (비정형): 시계 + 눈덩이 + 다이아몬드 + 모래"]
+lore = ["시간 장의 반경", "시간 장의 지속시간", "폭탄 재사용 대기시간"]
 
 [adapt.chronos.temporal_echo]
 name = "시간의 메아리"
@@ -3890,26 +3841,16 @@ lore = ["완료한 제작으로 얻는 바닐라 경험치"]
 [adapt.crafting.reconstruction]
 name = "광석 복원"
 description = "기본 재료로 광석을 다시 만드세요!"
-lore1 = "드롭 아이템 8개 + 모체 1개 = 광석 1개 (비정형)"
-lore2 = "드롭 아이템은 제련되어야 합니다 (해당되는 경우)"
-lore3 = "제외: 파편, 석영, 에메랄드 등..."
-lore4 = "모체 = 감싸는 블록. 예: 돌, 네더랙, 심층암"
-lore = ["드롭 아이템 8개 + 모체 1개 = 광석 1개 (비정형)", "드롭 아이템은 제련되어야 합니다 (해당되는 경우)", "제외: 파편, 석영, 에메랄드 등...", "모체 = 감싸는 블록. 예: 돌, 네더랙, 심층암"]
 
 [adapt.crafting.leather]
 name = "제작 가능한 가죽"
 description = "썩은 살점으로 가죽을 만듭니다"
-lore1 = "모닥불 위에 (썩은 살점을) 올려놓기만 하면 됩니다!"
-lore = ["모닥불 위에 (썩은 살점을) 올려놓기만 하면 됩니다!"]
 
 [adapt.crafting.backpacks]
 name = "부틸리에의 배낭"
 description = "묶음을 통째로 담고 그 자체가 상자처럼 열리는 배낭을 만듭니다."
 lore1 = "배낭을 우클릭하면 전용 상자가 열립니다"
-lore2 = "LLL : 가죽, 가죽, 가죽"
-lore3 = "LCL : 가죽, 상자, 가죽"
-lore4 = "LLL : 가죽, 가죽, 가죽"
-lore = ["배낭을 우클릭하면 전용 상자가 열립니다", "LLL : 가죽, 가죽, 가죽", "LCL : 가죽, 상자, 가죽", "LLL : 가죽, 가죽, 가죽"]
+lore = ["배낭을 우클릭하면 전용 상자가 열립니다"]
 deny_nested = "배낭 안에 다른 배낭을 넣을 수 없습니다."
 deny_full = "이 배낭에는 더 이상 자리가 없습니다."
 cycle_needs_empty = "보관 방식을 바꾸기 전에 배낭을 비우세요."
@@ -3929,13 +3870,6 @@ lore4 = "휴대용 작업대를 열 때마다 소모되는 허기"
 [adapt.crafting.skulls]
 name = "제작 가능한 머리"
 description = "재료를 사용하여 몹 머리를 제작할 수 있습니다!"
-lore1 = "뼈 블록을 다음 재료로 둘러싸면 머리를 얻습니다:"
-lore2 = "좀비: 썩은 살점"
-lore3 = "스켈레톤: 뼈"
-lore4 = "크리퍼: 화약"
-lore5 = "위더: 네더 벽돌"
-lore6 = "드래곤: 드래곤의 숨결"
-lore = ["뼈 블록을 다음 재료로 둘러싸면 머리를 얻습니다:", "좀비: 썩은 살점", "스켈레톤: 뼈", "크리퍼: 화약", "위더: 네더 벽돌", "드래곤: 드래곤의 숨결"]
 
 [adapt.crafting.bulk_artisan]
 name = "대량 장인"
@@ -4990,7 +4924,6 @@ bone = "뼈 골렘은 당신의 트라굴 해골 하수인 중 하나입니다."
 
 [adapt.golemancy.guide.bind]
 title = "골렘 결속하기"
-core = "빈 아니무스 핵을 제작하세요."
 frame = "구리, 철, 뼈 골렘은 먼저 골격 적응 능력이 필요합니다. 눈 골렘은 필요 없습니다."
 ritual = "핵을 들고 웅크린 채 골렘을 우클릭하세요. 의식이 끝날 때까지 4블록 안에 머무르세요."
 tithe = "결속에는 경험치 레벨이 조금 들며, 의식이 끝날 때 차감됩니다."
@@ -5008,7 +4941,7 @@ signal = "허공 좌클릭: 감독관 신호를 보냅니다. 웅크리면 신�
 [adapt.golemancy.guide.role]
 title = "골렘에게 역할 주기"
 line = "골렘은 결속에 쓴 핵의 역할을 맡습니다."
-learn = "핵 적응 능력을 배운 뒤, 빈 아니무스 핵으로 그 핵을 제작하세요."
+learn = "핵 적응 능력을 배우세요."
 bind = "역할 핵으로 새 골렘을 결속하세요."
 change = "역할을 바꾸려면 골렘 창에서 골렘을 해제한 뒤 다시 결속하세요."
 roles = "역할"
@@ -5038,7 +4971,6 @@ keeps = "핵, 룬, 아이템, 집은 그대로 유지됩니다."
 [adapt.golemancy.guide.nodes]
 title = "노드 설치하기"
 line = "노드는 골렘에게 일할 곳과 전달할 곳을 알려 줍니다."
-craft = "빈 노드로 필요한 노드를 제작하세요."
 place = "노드를 들고 웅크린 채 블록 면을 우클릭하세요."
 edit = "지팡이로 노드를 우클릭해 영역, 채널, 필터를 설정하세요."
 containers = "보관, 입력, 필터 노드는 상자나 통에 설치하세요."
@@ -5082,7 +5014,6 @@ cost = "주입할 때마다 경험치 레벨이 들며, 끝날 때 차감됩니�
 
 [adapt.golemancy.guide.runes]
 title = "룬"
-craft = "빈 룬을 제작하세요."
 infuse = "아니무스 받침대에서 빈 룬을 주입하세요."
 slot = "골렘 창을 열고 룬을 커서에 든 채 룬 슬롯을 클릭하세요."
 slots = "철 골렘은 룬 슬롯이 가장 많고 눈 골렘은 가장 적습니다. 룬 강화로 더 늘릴 수 있습니다."
@@ -5175,27 +5106,19 @@ lore = ["음식) 섭취 시 추가 포화 포인트"]
 name = "약초학자의 마이코니드"
 short_name = "마이코니드"
 description = "균사체를 제작할 수 있는 능력을 부여합니다"
-lore1 = "아무 흙 + 갈색 버섯 + 빨간 버섯으로 균사체를 제작합니다."
-lore = ["아무 흙 + 갈색 버섯 + 빨간 버섯으로 균사체를 제작합니다."]
 
 [adapt.herbalism.terralid]
 name = "약초학자의 대지"
 short_name = "대지"
 description = "잔디 블록을 제작할 수 있는 능력을 부여합니다"
-lore1 = "씨앗 3개를 흙 3개 위에 놓으면 잔디 블록 3개를 제작합니다."
-lore = ["씨앗 3개를 흙 3개 위에 놓으면 잔디 블록 3개를 제작합니다."]
 
 [adapt.herbalism.cobweb]
 name = "거미줄 제작자"
 description = "제작대에서 거미줄을 만들 수 있는 능력을 부여합니다"
-lore1 = "실 9개로 거미줄을 만듭니다."
-lore = ["실 9개로 거미줄을 만듭니다."]
 
 [adapt.herbalism.mushroom_blocks]
 name = "버섯 블록 제작자"
 description = "제작대에서 버섯 블록을 만들 수 있는 능력을 부여합니다"
-lore1 = "버섯 4개로 블록을, 블록으로 줄기를 만듭니다."
-lore = ["버섯 4개로 블록을, 블록으로 줄기를 만듭니다."]
 
 [adapt.herbalism.drop_to_inventory]
 name = "괭이 인벤토리 드롭"
@@ -5401,8 +5324,7 @@ description = "실과 철로 올가미를 제작합니다. 올가미를 지나�
 item = "사냥꾼의 올가미"
 lore1 = "몹이 묶이는 시간(초)"
 lore2 = "올가미당 발동 횟수"
-lore3 = "실과 철로 제작한 뒤 땅을 우클릭하여 설치"
-lore = ["몹이 묶이는 시간(초)", "올가미당 발동 횟수", "실과 철로 제작한 뒤 땅을 우클릭하여 설치"]
+lore = ["몹이 묶이는 시간(초)", "올가미당 발동 횟수"]
 
 [adapt.gui.common]
 previous = "이전"
@@ -5423,7 +5345,6 @@ title = "레벨 {level} (사용한 힘 {used}/{maximum})"
 
 [adapt.gui.adaptations]
 tools = "도구: {tools}"
-recipes = "레시피: {recipes}"
 none_available = "사용 가능한 적응 없음"
 permanent_learn_confirm = "다시 클릭하여 영구 습득을 확인하세요"
 knowledge_shortage = "(사용 가능한 지식: {knowledge})"
@@ -5849,9 +5770,8 @@ lore = ["적중/처치 시 화살 회수 확률", "확률: "]
 [adapt.ranged.web_shot]
 name = "거미줄 올가미"
 description = "대상을 맞추면 주위에 거미줄이 생깁니다!"
-lore1 = "눈덩이 주변에 거미줄 8개, 그리고 던지세요!"
-lore2 = "대략적인 가두기 시간(초)."
-lore = ["눈덩이 주변에 거미줄 8개, 그리고 던지세요!", "대략적인 가두기 시간(초)."]
+lore1 = "대략적인 가두기 시간(초)."
+lore = ["대략적인 가두기 시간(초)."]
 
 [adapt.ranged.force_shot]
 name = "강력 사격"
@@ -5928,11 +5848,10 @@ lore = ["생물을 바라보며 활을 당기면 고정", "추적 사격 후 활
 [adapt.rift.remote_access]
 name = "원격 접근"
 description = "유물 포트키(엔더 진주 + 나침반)를 제작해 보관함에 연결하면 어디서든 그 보관함을 열 수 있습니다."
-lore1 = "엔더 진주 + 나침반 = 유물 포트키"
-lore2 = "이 아이템으로 원격으로 보관함에 접근할 수 있습니다"
-lore3 = "제작 후 아이템을 보고 사용법을 확인하세요"
+lore1 = "이 아이템으로 원격으로 보관함에 접근할 수 있습니다"
+lore2 = "제작 후 아이템을 보고 사용법을 확인하세요"
+lore = ["이 아이템으로 원격으로 보관함에 접근할 수 있습니다", "제작 후 아이템을 보고 사용법을 확인하세요"]
 notcontainer = "그것은 보관함이 아닙니다"
-lore = ["엔더 진주 + 나침반 = 유물 포트키", "이 아이템으로 원격으로 보관함에 접근할 수 있습니다", "제작 후 아이템을 보고 사용법을 확인하세요"]
 
 unbind = "보관함이 없는 곳을 향해 웅크린 채 허공을 좌클릭하면 연결을 해제합니다."
 
@@ -5963,12 +5882,10 @@ lore = ["웅크리면 하강하며, 일반보다 느린 속도로 떨어집니�
 name = "균열 게이트"
 description = "귀환 게이트(에메랄드 + 자수정 조각 + 엔더 진주)를 제작한 뒤, 웅크린 채 좌클릭하여 현재 위치에 연결하고 우클릭하면 5초 채널링 후 그곳으로 돌아옵니다. 웅크린 채 허공을 좌클릭하면 연결이 해제됩니다."
 description_freehand = "엔더의 눈을 들고 웅크린 채 좌클릭하여 현재 위치에 연결한 뒤, 우클릭하면 5초 채널링 후 그곳으로 돌아옵니다. 웅크린 채 허공을 좌클릭하면 연결이 해제됩니다."
-lore1 = "제작: 에메랄드 + 자수정 조각 + 엔더 진주"
-lore2 = "사용 전에 읽어보세요!"
-lore3 = "5초 지연, "
-lore4 = "이 애니메이션 중에 죽을 수 있습니다"
+lore1 = "사용 전에 읽어보세요!"
+lore2 = "이 애니메이션 중에 죽을 수 있습니다"
+lore = ["사용 전에 읽어보세요!", "이 애니메이션 중에 죽을 수 있습니다"]
 warning = "5초 지연, {danger}"
-lore = ["제작: 에메랄드 + 자수정 조각 + 엔더 진주", "사용 전에 읽어보세요!", "5초 지연, ", "이 애니메이션 중에 죽을 수 있습니다"]
 
 [adapt.rift.resist]
 name = "균열 저항"
@@ -7099,9 +7016,9 @@ list_a_player_s_golems = "플레이어의 골렘 목록 보기"
 release_one_of_a_player_s_golems = "플레이어의 골렘 하나 해방하기"
 golem_id_or_enough_of_its_first_characters_to_match_one_golem = "골렘 ID, 또는 골렘 하나와 일치할 만큼의 앞부분 글자"
 wake_a_player_s_loaded_golems = "플레이어의 로드된 골렘 깨우기"
-give_golemancy_items_for_testing_in_debug_mode_dormant_golems_and_shattered_cores_are_owner_bound_and_excluded = "디버그 모드에서 테스트용 골렘술 아이템을 지급합니다. 휴면 골렘과 부서진 핵은 소유자에게 묶여 있어 제외됩니다."
-item_id_such_as_crook_core_guardian_node_deposit_rune_might_2_or_masterwork_heart_or_all_for_one_of_each = "아이템 ID. 예: crook, core/guardian, node/deposit, rune/might/2, masterwork_heart. all은 종류별 하나씩"
-amount_from_1_to_64_defaults_to_1 = "1~64 사이의 수량, 기본값 1"
+give_adapt_items_to_yourself_or_a_target_player = "자신 또는 대상 플레이어에게 Adapt 아이템 지급"
+item_id_a_category_such_as_golemancy_or_all = "아이템 ID, golemancy 같은 분류, 또는 all"
+amount_of_each_item_defaults_to_1 = "아이템별 수량, 기본값 1"
 adapt_resource_pack = "Adapt 리소스 팩"
 send_the_adapt_pack_again = "Adapt 팩 다시 보내기"
 
@@ -7219,11 +7136,10 @@ golem_released = "골렘 {id}을(를) {player}님의 명단에서 해방했습�
 golem_release_failed = "골렘 {id}의 해방에 실패했습니다. 소유자: {player}. 다시 시도하세요."
 golem_release_active_unloaded = "골렘 {id}(소유자 {player})은(는) 로드되지 않은 청크에서 활동 중입니다. 청크를 로드한 뒤 해방하거나, 실종 상태가 된 뒤 해방하세요."
 golems_woken = "{player}님의 로드된 골렘을 깨우는 중입니다: {count}마리."
-golem_give_debug_required = "골렘술 아이템을 지급하려면 Adapt 디버그 모드가 필요합니다. /adapt debug mode 로 켜세요."
-golem_give_unknown_item = "{item}은(는) 골렘술 아이템 ID가 아닙니다. item= 에서 Tab 자동 완성으로 목록을 확인하세요."
-golem_given = "{player}님에게 {item} {amount}개를 지급했습니다."
-golem_given_all = "{player}님에게 모든 골렘술 아이템을 하나씩 지급했습니다(룬은 모든 단계): {count}개."
-golem_give_dropped = "들어가지 않은 아이템은 {player}님의 발치에 떨어뜨렸습니다: {count}개."
+give_unknown_item = "{item}은(는) Adapt 아이템 ID나 분류가 아닙니다."
+given = "{player}님에게 {item} {amount}개를 지급했습니다."
+given_many = "{player}님에게 아이템 {count}개를 지급했습니다."
+give_dropped = "들어가지 않은 아이템은 {player}님의 발치에 떨어뜨렸습니다: {count}개."
 
 golem_returns_header = "불러온 청크에서 발견된 미해결 노드 반환: {count}개. 지급을 확인한 뒤 outcome=delivered 또는 outcome=missing을 선택하세요."
 golem_return_entry = "{id}: 소유자 {owner}, 노드 {type}."
@@ -34566,6 +34482,8 @@ description = "던질 수 있는 정지장이며, 그 안에서 공격한 대상
 lore1 = "정지장 반경"
 lore2 = "정지장 지속 시간"
 lore3 = "속박 지속 시간"
+lore4 = "던지기 재사용 대기시간"
+lore5 = "정지장 종료 후 대기 시간"
 
 [adapt.upgrade.pickaxe.motherlode]
 name = "대광맥"

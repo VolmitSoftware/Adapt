@@ -3207,11 +3207,6 @@ lore = ["Atsigavimo langas", "Atsigavimo greičio padidinimo pakopa"]
 [adapt.architect.elevator]
 name = "Liftas"
 description = "Statykite greitus vertikalius liftus. Kiekvieną lifto bloką pagaminkite iš Enderio perlo centre, apsupto 8 vilnos blokais."
-lore1 = "Atrakina lifto receptą: X=VILNA, Y=ENDERIO PERLAS"
-lore2 = "XXX"
-lore3 = "XYX"
-lore4 = "XXX"
-lore = ["Atrakina lifto receptą: X=VILNA, Y=ENDERIO PERLAS", "XXX", "XYX", "XXX"]
 
 [adapt.architect.foundation]
 name = "Magiški pamatai"
@@ -3229,8 +3224,6 @@ lore = ["Jūsų rankos įgyja šilko prisilietimą stiklui"]
 [adapt.architect.wireless_redstone]
 name = "Raudonakmenio pultelis"
 description = "Tai leidžia raudonakmenio fakelu nuotoliniu būdu perjungti raudonakmenį!"
-lore1 = "Taikinys + raudonakmenio fakelas + Enderio perlas = 1 raudonakmenio pultelis"
-lore = ["Taikinys + raudonakmenio fakelas + Enderio perlas = 1 raudonakmenio pultelis"]
 
 [adapt.architect.placement]
 name = "Statybininko lazdelė"
@@ -3337,8 +3330,6 @@ lore = ["Blokai per kirtimą", "Kirtimo pakartotinio naudojimo laikas", "Įranki
 [adapt.axe.log_swap]
 name = "Liucijos rąstų keitiklis"
 description = "Pakeiskite rąstų rūšį darbastalyje!"
-lore1 = "8 bet kokios rūšies rąstai + 1 sodinukas = 8 sodinuko rūšies rąstai"
-lore = ["8 bet kokios rūšies rąstai + 1 sodinukas = 8 sodinuko rūšies rąstai"]
 
 [adapt.axe.drop_to_inventory]
 name = "Kirvio grobis į inventorių"
@@ -3425,20 +3416,14 @@ lore = ["Skydo išjungimo trukmė", "Papildoma žala prieš blokuojančius"]
 [adapt.blocking.chain_armorer]
 name = "Mefistofelio grandinės"
 description = "Leidžia gaminti grandininius šarvus"
-lore1 = "Gamybos receptas toks pat kaip ir bet kurių kitų šarvų, tik vietoj medžiagos naudojami geležies grynuoliai"
-lore = ["Gamybos receptas toks pat kaip ir bet kurių kitų šarvų, tik vietoj medžiagos naudojami geležies grynuoliai"]
 
 [adapt.blocking.horse_armorer]
 name = "Gaminami žirgo šarvai"
 description = "Leidžia gaminti žirgo šarvus"
-lore1 = "Apjuoskite balną medžiaga, iš kurios norite pagaminti šarvus"
-lore = ["Apjuoskite balną medžiaga, iš kurios norite pagaminti šarvus"]
 
 [adapt.blocking.saddle_crafter]
 name = "Gaminamas balnas"
 description = "Pagaminkite balną iš odos"
-lore1 = "Receptas: 5 odos:"
-lore = ["Receptas: 5 odos:"]
 
 [adapt.blocking.multi_armor]
 name = "Daugiašarvis"
@@ -3517,9 +3502,8 @@ lore = ["Skydo atkūrimo greitis", "Atsparumo lygis"]
 name = "Falangos meistras"
 item_name = "Netheritu sustiprintas skydas"
 description = "Atrakina du formos skydo receptus; 2 lygiu skydas sustiprinamas iki 1 200 patvarumo ir išsaugomas jo vėliavos raštas."
-lore1 = "1 lygis: WWW / PIP / .P. (W balta vilna, P ąžuolo lentos, I geležis)."
-lore2 = "2 lygis: .N. / NSN / .N. (N netheritas, S skydas) suteikia 1 200 patvarumo."
-lore = ["1 lygis: WWW / PIP / .P. (W balta vilna, P ąžuolo lentos, I geležis).", "2 lygis: .N. / NSN / .N. (N netheritas, S skydas) suteikia 1 200 patvarumo."]
+lore1 = "2 lygis suteikia 1 200 patvarumo."
+lore = ["2 lygis suteikia 1 200 patvarumo."]
 
 [adapt.blocking.interpose]
 name = "Užstojimas"
@@ -3546,9 +3530,8 @@ lore = ["Už kiekvieną liečiamą ugnies bloką", "Už kiekvieną liečiamą la
 [adapt.brewing.darkness]
 name = "Tamsa butelyje"
 description = "Atrakina tamsos eliksyrų virimą; jie užtemdo regėjimą ir neleidžia bėgti sprintu."
-lore1 = "Naktinio matymo eliksyras + juodas betonas = tamsos eliksyras (30 sekundžių)"
-lore2 = "Pastaba: tamsa neleidžia gėrusiajam bėgti sprintu!"
-lore = ["Naktinio matymo eliksyras + juodas betonas = tamsos eliksyras (30 sekundžių)", "Pastaba: tamsa neleidžia gėrusiajam bėgti sprintu!"]
+lore1 = "Pastaba: tamsa neleidžia gėrusiajam bėgti sprintu!"
+lore = ["Pastaba: tamsa neleidžia gėrusiajam bėgti sprintu!"]
 
 [adapt.brewing.doses]
 left = "Atidarytas: liko {left}/{total} dozės"
@@ -3557,90 +3540,59 @@ left = "Atidarytas: liko {left}/{total} dozės"
 name = "Skubumas butelyje"
 strong_name = "Skubumas butelyje 2"
 description = "Atrakina skubumo eliksyrų virimą greitesniam kasimui, kai efektyvumo nepakanka."
-lore1 = "Greičio eliksyras + ametisto šukė = skubumo eliksyras (60 sekundžių)"
-lore2 = "Greičio eliksyras + ametisto blokas = skubumo eliksyras 2 (30 sekundžių)"
-lore = ["Greičio eliksyras + ametisto šukė = skubumo eliksyras (60 sekundžių)", "Greičio eliksyras + ametisto blokas = skubumo eliksyras 2 (30 sekundžių)"]
 
 [adapt.brewing.absorption]
 name = "Absorbcija butelyje"
 strong_name = "Absorbcija butelyje 2"
 description = "Atrakina absorbcijos eliksyrų virimą laikinoms papildomoms širdims gauti."
-lore1 = "Gydymo eliksyras + kvarcas = absorbcijos eliksyras (60 sekundžių)"
-lore2 = "Gydymo eliksyras + kvarco blokas = absorbcijos eliksyras 2 (30 sekundžių)"
-lore = ["Gydymo eliksyras + kvarcas = absorbcijos eliksyras (60 sekundžių)", "Gydymo eliksyras + kvarco blokas = absorbcijos eliksyras 2 (30 sekundžių)"]
 
 [adapt.brewing.fatigue]
 name = "Nuovargis butelyje"
 strong_name = "Nuovargis butelyje 2"
 description = "Atrakina kasimo nuovargio eliksyrų virimą; jie sulėtina taikinio kasimą ir atakas."
-lore1 = "Silpnumo eliksyras + gleivių kamuoliukas = nuovargio eliksyras (60 sekundžių)"
-lore2 = "Silpnumo eliksyras + gleivių blokas = nuovargio eliksyras 2 (30 sekundžių)"
-lore = ["Silpnumo eliksyras + gleivių kamuoliukas = nuovargio eliksyras (60 sekundžių)", "Silpnumo eliksyras + gleivių blokas = nuovargio eliksyras 2 (30 sekundžių)"]
 
 [adapt.brewing.hunger]
 name = "Alkis butelyje"
 strong_name = "Alkis butelyje 2"
 description = "Atrakina alkio eliksyrų virimą; jie eikvoja taikinio maistą."
-lore1 = "Keistas eliksyras + supuvusi mėsa = alkio eliksyras (60 sekundžių)"
-lore2 = "Silpnumo eliksyras + supuvusi mėsa = alkio eliksyras 2 (30 sekundžių)"
-lore = ["Keistas eliksyras + supuvusi mėsa = alkio eliksyras (60 sekundžių)", "Silpnumo eliksyras + supuvusi mėsa = alkio eliksyras 2 (30 sekundžių)"]
 
 [adapt.brewing.nausea]
 name = "Pykinimas butelyje"
 strong_name = "Pykinimas butelyje 2"
 description = "Atrakina pykinimo eliksyrų virimą; jie iškraipo taikinio regėjimą."
-lore1 = "Keistas eliksyras + rudasis grybas = pykinimo eliksyras (30 sekundžių)"
-lore2 = "Keistas eliksyras + raudonasis grybas = pykinimo eliksyras 2 (15 sekundžių)"
-lore = ["Keistas eliksyras + rudasis grybas = pykinimo eliksyras (30 sekundžių)", "Keistas eliksyras + raudonasis grybas = pykinimo eliksyras 2 (15 sekundžių)"]
 
 [adapt.brewing.blindness]
 name = "Aklumas butelyje"
 strong_name = "Aklumas butelyje 2"
 description = "Atrakina aklumo eliksyrų virimą; jie užtemdo taikinio regėjimą."
-lore1 = "Keistas eliksyras + rašalo maišelis = aklumo eliksyras (30 sekundžių)"
-lore2 = "Keistas eliksyras + švytinčio rašalo maišelis = aklumo eliksyras 2 (15 sekundžių)"
-lore = ["Keistas eliksyras + rašalo maišelis = aklumo eliksyras (30 sekundžių)", "Keistas eliksyras + švytinčio rašalo maišelis = aklumo eliksyras 2 (15 sekundžių)"]
 
 [adapt.brewing.resistance]
 name = "Atsparumas butelyje"
 strong_name = "Atsparumas butelyje 2"
 description = "Atrakina atsparumo eliksyrų virimą; jie sumažina gaunamą žalą."
-lore1 = "Keistas eliksyras + geležies luitas = atsparumo eliksyras (60 sekundžių)"
-lore2 = "Keistas eliksyras + geležies blokas = atsparumo eliksyras 2 (30 sekundžių)"
-lore = ["Keistas eliksyras + geležies luitas = atsparumo eliksyras (60 sekundžių)", "Keistas eliksyras + geležies blokas = atsparumo eliksyras 2 (30 sekundžių)"]
 
 [adapt.brewing.health_boost]
 name = "Gyvybė butelyje"
 strong_name = "Gyvybė butelyje 2"
 description = "Atrakina sveikatos padidinimo eliksyrų virimą papildomoms didžiausioms širdims gauti."
-lore1 = "Gydymo eliksyras + auksinis obuolys = sveikatos padidinimo eliksyras (60 sekundžių)"
-lore2 = "Gydymo eliksyras + užkerėtas auksinis obuolys = sveikatos padidinimo eliksyras 2 (60 sekundžių)"
-lore = ["Gydymo eliksyras + auksinis obuolys = sveikatos padidinimo eliksyras (60 sekundžių)", "Gydymo eliksyras + užkerėtas auksinis obuolys = sveikatos padidinimo eliksyras 2 (60 sekundžių)"]
 
 [adapt.brewing.decay]
 name = "Irimas butelyje"
 strong_name = "Irimas butelyje 2"
 description = "Atrakina nuvytimo eliksyrų virimą; jie sukelia taikiniui irimą."
-lore1 = "Silpnumo eliksyras + nuodinga bulvė = nuvytimo eliksyras (16 sekundžių)"
-lore2 = "Silpnumo eliksyras + raudonosios šaknys = nuvytimo eliksyras 2 (8 sekundės)"
-lore = ["Silpnumo eliksyras + nuodinga bulvė = nuvytimo eliksyras (16 sekundžių)", "Silpnumo eliksyras + raudonosios šaknys = nuvytimo eliksyras 2 (8 sekundės)"]
 
 [adapt.brewing.saturation]
 name = "Sotumas butelyje"
 strong_name = "Sotumas butelyje 2"
 description = "Atrakina sotumo eliksyrų virimą; jie atkuria alkį."
-lore1 = "Regeneracijos eliksyras + kepta bulvė = sotumo eliksyras"
-lore2 = "Regeneracijos eliksyras + šieno ryšulys = sotumo eliksyras 2"
-lore = ["Regeneracijos eliksyras + kepta bulvė = sotumo eliksyras", "Regeneracijos eliksyras + šieno ryšulys = sotumo eliksyras 2"]
 
 [adapt.chronos.time_in_a_bottle]
 name = "Laikas butelyje"
 description = "Nešiokitės laiko butelį, kuris kaupia laiką, ir išnaudokite jį, kad pagreitintumėte laiko blokus, augalus ir augančias būtybes, pavyzdžiui, gyvūnų jauniklius. Receptas (be formos): greičio eliksyras + laikrodis + stiklinis butelis."
 lore1 = "Kiekvieną tiksėjimą kaupiamos sekundės"
 lore2 = "Laiko pagreitinimas už kiekvieną sukauptą sekundę"
-lore3 = "Receptas (be formos): greičio eliksyras + laikrodis + stiklinis butelis"
+lore = ["Kiekvieną tiksėjimą kaupiamos sekundės", "Laiko pagreitinimas už kiekvieną sukauptą sekundę"]
 max_stored_lore = "Didžiausias sukauptas laikas"
-lore = ["Kiekvieną tiksėjimą kaupiamos sekundės", "Laiko pagreitinimas už kiekvieną sukauptą sekundę", "Receptas (be formos): greičio eliksyras + laikrodis + stiklinis butelis"]
 
 [adapt.chronos.aberrant_touch]
 name = "Iškrypęs prisilietimas"
@@ -3682,8 +3634,7 @@ description = "Išmeskite pagamintą chrono bombą, kuri sukuria laiko lauką, s
 lore1 = "Laiko lauko spindulys"
 lore2 = "Laiko lauko trukmė"
 lore3 = "Bombos pakartotinio naudojimo laikas"
-lore4 = "Receptas (be formos): laikrodis + sniego gniūžtė + deimantas + smėlis"
-lore = ["Laiko lauko spindulys", "Laiko lauko trukmė", "Bombos pakartotinio naudojimo laikas", "Receptas (be formos): laikrodis + sniego gniūžtė + deimantas + smėlis"]
+lore = ["Laiko lauko spindulys", "Laiko lauko trukmė", "Bombos pakartotinio naudojimo laikas"]
 
 [adapt.chronos.temporal_echo]
 name = "Laiko aidas"
@@ -3890,26 +3841,16 @@ lore = ["Įprasta XP už atliktus gaminimus"]
 [adapt.crafting.reconstruction]
 name = "Rūdų atkūrimas"
 description = "Iš naujo pagaminkite rūdas iš jų pagrindinių komponentų!"
-lore1 = "8 grobio vienetai ir 1 pagrindas = 1 rūda (be formos)"
-lore2 = "Grobis turi būti išlydytas (jei taikoma)"
-lore3 = "Neįskaitant: laužo, kvarco, smaragdų ir kt."
-lore4 = "Pagrindas = apvalkalas, pvz.: akmuo, pragarakmenis, giluminis skalūnas"
-lore = ["8 grobio vienetai ir 1 pagrindas = 1 rūda (be formos)", "Grobis turi būti išlydytas (jei taikoma)", "Neįskaitant: laužo, kvarco, smaragdų ir kt.", "Pagrindas = apvalkalas, pvz.: akmuo, pragarakmenis, giluminis skalūnas"]
 
 [adapt.crafting.leather]
 name = "Gaminama oda"
 description = "Pagaminkite odą iš supuvusios mėsos"
-lore1 = "Tiesiog užmeskite ją (supuvusią mėsą) ant laužo!"
-lore = ["Tiesiog užmeskite ją (supuvusią mėsą) ant laužo!"]
 
 [adapt.crafting.backpacks]
 name = "Boutilier kuprinės"
 description = "Pagaminkite kuprinę, kuri saugo ištisas krūvas ir atsidaro kaip atskira talpykla."
 lore1 = "Spustelėkite kuprinę dešiniuoju, kad atidarytumėte jos talpyklą"
-lore2 = "LLL : Oda, Oda, Oda"
-lore3 = "LCL : Oda, Skrynia, Oda"
-lore4 = "LLL : Oda, Oda, Oda"
-lore = ["Spustelėkite kuprinę dešiniuoju, kad atidarytumėte jos talpyklą", "LLL : Oda, Oda, Oda", "LCL : Oda, Skrynia, Oda", "LLL : Oda, Oda, Oda"]
+lore = ["Spustelėkite kuprinę dešiniuoju, kad atidarytumėte jos talpyklą"]
 deny_nested = "Kuprinėje negali būti kitos kuprinės."
 deny_full = "Šioje kuprinėje nebeliko vietos."
 cycle_needs_empty = "Ištuštinkite kuprinę prieš keisdami jos saugojimo būdą."
@@ -3929,13 +3870,6 @@ lore4 = "alkio sunaudojama atidarius kiekvieną nešiojamąją stotį"
 [adapt.crafting.skulls]
 name = "Gaminamos kaukolės"
 description = "Iš medžiagų galite pagaminti padarų kaukoles!"
-lore1 = "Apjuoskite kaulų bloką šiais daiktais, kad gautumėte kaukolę:"
-lore2 = "Zombis: supuvusi mėsa"
-lore3 = "Skeletas: kaulas"
-lore4 = "Kryperis: parakas"
-lore5 = "Viteris: Pragaro plyta"
-lore6 = "Drakonas: drakono kvapas"
-lore = ["Apjuoskite kaulų bloką šiais daiktais, kad gautumėte kaukolę:", "Zombis: supuvusi mėsa", "Skeletas: kaulas", "Kryperis: parakas", "Viteris: Pragaro plyta", "Drakonas: drakono kvapas"]
 
 [adapt.crafting.bulk_artisan]
 name = "Masinis amatininkas"
@@ -4990,7 +4924,6 @@ bone = "Kaulo golemas yra vienas iš tavo TragOul skeleto tarnų."
 
 [adapt.golemancy.guide.bind]
 title = "Susiek golemą"
-core = "Pasigamink Tuščią animus šerdį."
 frame = "Vario, geležies ir kaulo golemams pirmiausia reikia jų Karkaso adaptacijos. Sniego golemams nereikia."
 ritual = "Laikyk šerdį, pritūpk ir spustelėk golemą dešiniuoju pelės klavišu. Likk 4 blokų atstumu, kol ritualas baigsis."
 tithe = "Susiejimas kainuoja kelis patirties lygius, nuskaičiuojamus ritualo pabaigoje."
@@ -5008,7 +4941,7 @@ signal = "Kairysis klavišas į orą: siunčia tavo Prižiūrėtojo signalą. Pr
 [adapt.golemancy.guide.role]
 title = "Suteik golemui vaidmenį"
 line = "Golemas atlieka tos šerdies vaidmenį, su kuria buvo susietas."
-learn = "Išmok Šerdies adaptaciją, tada pasigamink tą šerdį iš Tuščios animus šerdies."
+learn = "Išmok Šerdies adaptaciją."
 bind = "Susiek naują golemą su vaidmens šerdimi."
 change = "Norėdamas pakeisti vaidmenį, paleisk golemą jo lange ir susiek iš naujo."
 roles = "Vaidmenys"
@@ -5038,7 +4971,6 @@ keeps = "Jis išsaugo savo šerdis, runas, daiktus ir namus."
 [adapt.golemancy.guide.nodes]
 title = "Padėk mazgą"
 line = "Mazgai nurodo golemams, kur dirbti ir kur pristatyti."
-craft = "Pasigamink reikiamą mazgą iš Tuščio mazgo."
 place = "Laikyk mazgą, pritūpk ir spustelėk bloko šoną dešiniuoju klavišu."
 edit = "Spustelėk mazgą lazda dešiniuoju klavišu, kad nustatytum plotą, kanalą ir filtrą."
 containers = "Padėjimo, Įvesties ir Filtro mazgai dedami ant skrynios ar statinės."
@@ -5082,7 +5014,6 @@ cost = "Kiekvienas įliejimas kainuoja patirties lygius, nuskaičiuojamus pabaig
 
 [adapt.golemancy.guide.runes]
 title = "Runos"
-craft = "Pasigamink Tuščių runų."
 infuse = "Įliek Tuščią runą ant animus pakylos."
 slot = "Atidaryk golemo langą ir spustelėk runos lizdą, laikydamas runą ant žymeklio."
 slots = "Geležies golemai turi daugiausia runų lizdų, sniego golemai mažiausiai. Runų patobulinimai prideda daugiau."
@@ -5175,27 +5106,19 @@ lore = ["Maistas) papildomi sotumo taškai suvartojus"]
 name = "Žolininko mikonidas"
 short_name = "Mikonidas"
 description = "Suteikia galimybę gaminti grybieną"
-lore1 = "Bet koks žemės blokas ir rudas bei raudonas grybas pagamina grybieną."
-lore = ["Bet koks žemės blokas ir rudas bei raudonas grybas pagamina grybieną."]
 
 [adapt.herbalism.terralid]
 name = "Žolininko terralidas"
 short_name = "Terralidas"
 description = "Suteikia galimybę gaminti žolės blokus"
-lore1 = "Trys sėklos virš 3 žemės blokų pagamina 3 žolės blokus."
-lore = ["Trys sėklos virš 3 žemės blokų pagamina 3 žolės blokus."]
 
 [adapt.herbalism.cobweb]
 name = "Voratinklių kūrėjas"
 description = "Suteikia galimybę gaminti voratinklius darbastalyje"
-lore1 = "Devyni siūlai pagamina voratinklį."
-lore = ["Devyni siūlai pagamina voratinklį."]
 
 [adapt.herbalism.mushroom_blocks]
 name = "Grybų gamintojas"
 description = "Suteikia galimybę gaminti grybų blokus darbastalyje"
-lore1 = "Iš keturių grybų pagaminamas blokas, o iš bloko – kotas."
-lore = ["Iš keturių grybų pagaminamas blokas, o iš bloko – kotas."]
 
 [adapt.herbalism.drop_to_inventory]
 name = "Kaplio grobis į inventorių"
@@ -5401,8 +5324,7 @@ description = "Pasigaminkite spąstus iš siūlų ir geležies; per juos perėj�
 item = "Medžiotojo spąstai"
 lore1 = "Kiek sekundžių padarai lieka įstrigę"
 lore2 = "Suveikimų skaičius vieniems spąstams"
-lore3 = "Pagaminkite iš siūlų ir geležies, tada spustelėkite žemę dešiniuoju pelės mygtuku, kad juos pastatytumėte"
-lore = ["Kiek sekundžių padarai lieka įstrigę", "Suveikimų skaičius vieniems spąstams", "Pagaminkite iš siūlų ir geležies, tada spustelėkite žemę dešiniuoju pelės mygtuku, kad juos pastatytumėte"]
+lore = ["Kiek sekundžių padarai lieka įstrigę", "Suveikimų skaičius vieniems spąstams"]
 
 [adapt.gui.common]
 previous = "Ankstesnis"
@@ -5423,7 +5345,6 @@ title = "Lygis {level} (naudojama galia: {used}/{maximum})"
 
 [adapt.gui.adaptations]
 tools = "Įrankiai: {tools}"
-recipes = "Receptai: {recipes}"
 none_available = "Adaptacijų nėra"
 permanent_learn_confirm = "Spustelėkite dar kartą, kad patvirtintumėte nuolatinį išmokimą"
 knowledge_shortage = "(Turite tik {knowledge} žinių)"
@@ -5849,9 +5770,8 @@ lore = ["Tikimybė atgauti strėles pataikius / nužudžius", "Tikimybė: "]
 [adapt.ranged.web_shot]
 name = "Voratinklio spąstai"
 description = "Pataikę į taikinį apsupkite jį voratinkliais!"
-lore1 = "8 voratinkliai aplink sniego gniūžtę – ir meskite!"
-lore2 = "narvo sekundžių, apytiksliai."
-lore = ["8 voratinkliai aplink sniego gniūžtę – ir meskite!", "narvo sekundžių, apytiksliai."]
+lore1 = "narvo sekundžių, apytiksliai."
+lore = ["narvo sekundžių, apytiksliai."]
 
 [adapt.ranged.force_shot]
 name = "Stiprus šūvis"
@@ -5928,11 +5848,10 @@ lore = ["Įtempkite lanką žiūrėdami į padarą, kad jį užfiksuotumėte", "
 [adapt.rift.remote_access]
 name = "Nuotolinė prieiga"
 description = "Pagaminkite Relikvijoriaus portalo raktą (Enderio perlas + kompasas), susiekite jį su talpykla ir naudokite, kad atvertumėte tą talpyklą iš bet kur."
-lore1 = "Enderio perlas + kompasas = Relikvijoriaus portalo raktas"
-lore2 = "Šis daiktas leidžia nuotoliniu būdu pasiekti talpyklas"
-lore3 = "Pagaminę pažiūrėkite į daiktą, kad pamatytumėte, kaip juo naudotis"
+lore1 = "Šis daiktas leidžia nuotoliniu būdu pasiekti talpyklas"
+lore2 = "Pagaminę pažiūrėkite į daiktą, kad pamatytumėte, kaip juo naudotis"
+lore = ["Šis daiktas leidžia nuotoliniu būdu pasiekti talpyklas", "Pagaminę pažiūrėkite į daiktą, kad pamatytumėte, kaip juo naudotis"]
 notcontainer = "Tai ne talpykla"
-lore = ["Enderio perlas + kompasas = Relikvijoriaus portalo raktas", "Šis daiktas leidžia nuotoliniu būdu pasiekti talpyklas", "Pagaminę pažiūrėkite į daiktą, kad pamatytumėte, kaip juo naudotis"]
 
 unbind = "Sėlindami spustelėkite kairiuoju pelės mygtuku į orą toliau nuo talpyklos, kad atsietumėte."
 
@@ -5963,12 +5882,10 @@ lore = ["Tiesiog sėlinkite, kad nusileistumėte, ir kristumėte lėčiau nei į
 name = "Plyšio vartai"
 description = "Pagaminkite grąžinimo vartus (smaragdas + ametisto šukė + Enderio perlas), tada sėlindami spustelėkite juos kairiuoju pelės mygtuku, kad susietumėte su savo vieta, ir spustelėkite dešiniuoju, kad po 5 sekundžių kanalo teleportuotumėtės atgal. Norėdami atsieti, sėlindami spustelėkite kairiuoju pelės mygtuku į orą."
 description_freehand = "Sėlindami spustelėkite kairiuoju pelės mygtuku su Enderio akimi, kad susietumėte ją su savo vieta, tada spustelėkite dešiniuoju, kad po 5 sekundžių kanalo teleportuotumėtės atgal. Norėdami atsieti, sėlindami spustelėkite kairiuoju pelės mygtuku į orą."
-lore1 = "GAMYBA: smaragdas + ametisto šukė + Enderio perlas"
-lore2 = "Perskaitykite prieš naudodami!"
-lore3 = "5 s delsa, "
-lore4 = "galite mirti, kol vyksta ši animacija"
+lore1 = "Perskaitykite prieš naudodami!"
+lore2 = "galite mirti, kol vyksta ši animacija"
+lore = ["Perskaitykite prieš naudodami!", "galite mirti, kol vyksta ši animacija"]
 warning = "5 s delsa, {danger}"
-lore = ["GAMYBA: smaragdas + ametisto šukė + Enderio perlas", "Perskaitykite prieš naudodami!", "5 s delsa, ", "galite mirti, kol vyksta ši animacija"]
 
 [adapt.rift.resist]
 name = "Plyšio atsparumas"
@@ -7099,9 +7016,9 @@ list_a_player_s_golems = "Išvardyti žaidėjo golemus"
 release_one_of_a_player_s_golems = "Paleisti vieną žaidėjo golemą"
 golem_id_or_enough_of_its_first_characters_to_match_one_golem = "Golemo ID arba tiek pirmųjų jo simbolių, kad atitiktų vieną golemą"
 wake_a_player_s_loaded_golems = "Pažadinti įkeltus žaidėjo golemus"
-give_golemancy_items_for_testing_in_debug_mode_dormant_golems_and_shattered_cores_are_owner_bound_and_excluded = "Duoti Golemantijos daiktus bandymams derinimo režimu. Snaudžiantys golemai ir sudužusios šerdys yra susieti su savininku, todėl neįtraukiami."
-item_id_such_as_crook_core_guardian_node_deposit_rune_might_2_or_masterwork_heart_or_all_for_one_of_each = "Daikto ID, pavyzdžiui, crook, core/guardian, node/deposit, rune/might/2 arba masterwork_heart, arba all po vieną"
-amount_from_1_to_64_defaults_to_1 = "Kiekis nuo 1 iki 64, numatytasis 1"
+give_adapt_items_to_yourself_or_a_target_player = "Duoti Adapt daiktų sau arba pasirinktam žaidėjui"
+item_id_a_category_such_as_golemancy_or_all = "Daikto ID, kategorija, pvz., golemancy, arba all"
+amount_of_each_item_defaults_to_1 = "Kiekvieno daikto kiekis, numatytasis 1"
 adapt_resource_pack = "Adapt išteklių paketas"
 send_the_adapt_pack_again = "Dar kartą išsiųsti Adapt paketą"
 
@@ -7219,11 +7136,10 @@ golem_released = "Golemas {id} paleistas iš žaidėjo {player} sąrašo."
 golem_release_failed = "Golemo {id} (žaidėjas {player}) paleisti nepavyko. Bandykite dar kartą."
 golem_release_active_unloaded = "Golemas {id} (žaidėjas {player}) yra aktyvus neįkeltame gabale. Įkelkite jo gabalą, kad jį paleistumėte, arba paleiskite jį, kai jis bus pažymėtas dingusiu."
 golems_woken = "Žadinami įkelti žaidėjo {player} golemai: {count}."
-golem_give_debug_required = "Golemantijos daiktams duoti reikia Adapt derinimo režimo. Įjunkite jį komanda /adapt debug mode."
-golem_give_unknown_item = "{item} nėra Golemantijos daikto ID. Naudokite Tab ties item=, kad pamatytumėte sąrašą."
-golem_given = "Žaidėjui {player} duota: {amount} x {item}."
-golem_given_all = "Žaidėjui {player} duota po vieną kiekvieną Golemantijos daiktą, visų lygių runos: {count} daiktų."
-golem_give_dropped = "Daiktai, kurie netilpo, numesti prie žaidėjo {player} kojų: {count}."
+give_unknown_item = "{item} nėra Adapt daikto ID ar kategorija."
+given = "Žaidėjui {player} duota: {amount} x {item}."
+given_many = "Žaidėjui {player} duota daiktų: {count}."
+give_dropped = "Daiktai, kurie netilpo, numesti prie žaidėjo {player} kojų: {count}."
 
 golem_returns_header = "Įkeltuose regionuose aptikti neišspręsti mazgų grąžinimai: {count}. Patikrinkite pristatymą prieš pasirinkdami outcome=delivered arba outcome=missing."
 golem_return_entry = "{id}: savininkas {owner}, mazgas {type}."
@@ -34566,6 +34482,8 @@ description = "Stazės laukas, kurį galite mesti; jo viduje jūsų smūgiai įk
 lore1 = "Lauko spindulys"
 lore2 = "Lauko trukmė"
 lore3 = "Įkalinimo vietoje trukmė"
+lore4 = "Metimo pakartotinio naudojimo laikas"
+lore5 = "Pertrauka po lauko"
 
 [adapt.upgrade.pickaxe.motherlode]
 name = "Pagrindinė gysla"

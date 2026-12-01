@@ -117,6 +117,7 @@ public abstract class Signature<C extends Signature.Config> extends SimpleAdapta
   protected final <T extends MutationTool<?>> T registerTool(T tool) {
     tools.add(tool);
     registerItem(tool.item());
+    tool.giveForms().forEach(this::registerGiveItem);
     for (RecipeSpec recipe : tool.recipes()) {
       registerRecipe(recipe.withRequiredLevel(Math.max(recipe.requiredLevel(), tool.requiredLevel())));
     }

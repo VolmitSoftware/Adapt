@@ -30,6 +30,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.item.ConfiguredShapedRecipe;
 import art.arcane.adapt.content.golem.item.GolemItems;
@@ -63,6 +64,8 @@ public class GolemLumberCore extends SimpleAdaptation<GolemLumberCore.Config> {
     setIcon(Id.minecraft("iron_axe"));
     setInterval(SWEEP_INTERVAL_MILLIS);
     ShapedRecipeParser parser = ShapedRecipeParser.platform(GolemItems.resolver());
+    registerGiveItem(GolemItems.giveId("core/" + GolemCoreType.LUMBER.id()), () -> GolemItems.core(GolemCoreType.LUMBER));
+    registerGiveItem(GolemItems.giveId("node/" + NodeType.LUMBER.id()), () -> GolemItems.node(NodeType.LUMBER));
     GolemancySupport.registerRecipe(this, parser, CORE_RECIPE, getConfig().lumberCoreRecipe, RECIPE_LEVEL);
     GolemancySupport.registerRecipe(this, parser, NODE_RECIPE, getConfig().lumberNodeRecipe, RECIPE_LEVEL);
   }

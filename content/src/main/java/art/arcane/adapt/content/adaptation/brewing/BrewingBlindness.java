@@ -31,7 +31,6 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -70,8 +69,6 @@ public class BrewingBlindness extends SimpleAdaptation<BrewingBlindness.Config> 
 
   @Override
   public void addStats(int level, StatLines v) {
-    v.addLore(TextFormat.GREEN + "+ " + Text.key("adapt.brewing.blindness.lore1").resolve());
-//        v.addLore(TextFormat.GREEN + "+ " + Text.key("adapt.brewing.blindness.lore2").resolve());
   }
 
   @Handle(priority = EventPriority.MONITOR)

@@ -97,7 +97,7 @@ final class FrameSamples {
         List.of(new KeptView("adapt:swords+adapt:stealth", "swords-machete", 1), new KeptView("adapt:swords+adapt:stealth", "stealth-sight", 2))));
     frames.put("server-mutation-tools", new ServerFrame.MutationTools(List.of(new ToolView("adapt:swords/upgrade/tempest_flow",
         "adapt:swords/tool/whetstone", "Whetstone", new IconRef("minecraft:flint", 4902919, null, "adapt:textures/gui/tool/tool-swords-whetstone.png"),
-        2, List.of(new ToolView.Ingredient("minecraft:flint", 2), new ToolView.Ingredient("#minecraft:stone_crafting_materials", 1))))));
+        2))));
     frames.put("server-mutation-spread", new ServerFrame.MutationSpread(spread()));
     frames.put("server-xp-guides", new ServerFrame.XpGuides("Earning XP", List.of(
         new XpGuideView("swords", List.of(), List.of(new XpGuideView.Section("swords", "Swords", List.of("Hit mobs with a sword", "Kill mobs with a sword")))),
@@ -124,7 +124,8 @@ final class FrameSamples {
                 "minecraft:textures/item/potion_overlay.png#ffff00|minecraft:textures/item/potion.png"), "Bottled Haste", "", 1,
                 List.of(new RecipeView.Effect("minecraft:haste", 1, 600, false)))),
         new RecipeView("adapt:architect/chalk_line", RecipeView.Kind.SHAPED, 2, "minecraft:string", 2, List.of(
-            new RecipeView.Item(IconRef.item("minecraft:string"), "", "", 1, List.of()), RecipeView.Item.NONE, RecipeView.Item.NONE,
+            new RecipeView.Item(IconRef.item("minecraft:string"), "", "", 1, List.of(),
+                List.of(new RecipeView.Item(IconRef.item("minecraft:cobweb"), "", "", 1, List.of()))), RecipeView.Item.NONE, RecipeView.Item.NONE,
             new RecipeView.Item(IconRef.item("minecraft:stick"), "", "", 1, List.of())),
             new RecipeView.Item(new IconRef("minecraft:stick", 4902922, null, null), "Chalk Polyline Wand", "", 1, List.of())))));
     RecipeView.Item crook = new RecipeView.Item(new IconRef("minecraft:iron_hoe", 4902969, null, null), "Golem Crook", "", 1, List.of());

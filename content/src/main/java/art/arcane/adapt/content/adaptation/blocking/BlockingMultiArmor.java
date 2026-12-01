@@ -74,6 +74,9 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
     super(ID);
     registerConfiguration(BlockingMultiArmor.Config.class);
     setLocalizationKey("adapt.blocking.multi_armor");
+    registerGiveItem(Id.adapt("blocking/armored_elytra"), () -> multiarmor.build(
+        AdaptApi.platform().host().items().create(ELYTRA, 1),
+        AdaptApi.platform().host().items().create(Id.minecraft("netherite_chestplate"), 1)));
     setIcon(ELYTRA);
     setInterval(20202);
     registerAdvancement(AdaptAdvancement.builder()

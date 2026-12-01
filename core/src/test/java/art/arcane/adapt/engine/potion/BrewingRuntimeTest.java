@@ -162,6 +162,52 @@ class BrewingRuntimeTest {
   }
 
   @Test
+  void gunpowderBrewsCustomPotionsTheGameHasNoRecipeForIntoSplashPotions() {
+    stand.setBottle(0, recipe.result().copy());
+    stand.setBottle(2, recipe.result().copy());
+    stand.setIngredient(FakeItem.of("gunpowder"));
+    stand.setFuel(FakeItem.of("blaze_powder"));
+
+    click(0, FakeItem.empty());
+    adapt.awaitTicks(() -> completed.get() != null, 5_000L);
+
+    assertThat(stand.bottle(0).type()).isEqualTo(Id.minecraft("splash_potion"));
+    assertThat(stand.bottle(0).potionContents()).isEqualTo(recipe.result().potionContents());
+    assertThat(stand.bottle(2).type()).isEqualTo(Id.minecraft("splash_potion"));
+    assertThat(stand.ingredient().isEmpty()).isTrue();
+    assertThat(completed.get().brewerId()).isEqualTo(player.uuid());
+    assertThat(completed.get().brewedPotions()).isEqualTo(2);
+  }
+
+  @Test
+  void dragonsBreathBrewsCustomSplashPotionsIntoLingeringOnes() {
+    stand.setBottle(1, recipe.result().copyAs(Potions.Type.SPLASH.material()));
+    stand.setIngredient(FakeItem.of("dragon_breath"));
+    stand.setFuel(FakeItem.of("blaze_powder"));
+
+    click(0, FakeItem.empty());
+    adapt.awaitTicks(() -> completed.get() != null, 5_000L);
+
+    assertThat(stand.bottle(1).type()).isEqualTo(Id.minecraft("lingering_potion"));
+    assertThat(stand.bottle(1).potionContents()).isEqualTo(recipe.result().potionContents());
+  }
+
+  @Test
+  void aStandHoldingAVanillaPotionIsLeftToTheGame() {
+    stand.setBottle(0, recipe.result().copy());
+    stand.setBottle(1, Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("swiftness")));
+    stand.setIngredient(FakeItem.of("gunpowder"));
+    stand.setFuel(FakeItem.of("blaze_powder"));
+
+    click(0, FakeItem.empty());
+    adapt.platform().scheduler().advance(10);
+
+    assertThat(completed.get()).isNull();
+    assertThat(stand.brewingTime()).isZero();
+    assertThat(stand.bottle(0).type()).isEqualTo(Id.minecraft("potion"));
+  }
+
+  @Test
   void potionBuilderWritesTheContentsOnThePlatformItem() {
     PotionContents contents = recipe.result().potionContents().orElseThrow();
 

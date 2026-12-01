@@ -87,7 +87,8 @@ public final class HomegrownHeads extends PairAbility<HomegrownHeads.Config> {
         heads.remove(entry.getKey(), head);
         PlayerRef player = AdaptApi.platform().host().player(entry.getKey());
         if (player != null) {
-          fire(player, e.entity(), spawned, false);
+          // The golem joins the world only after its spawn event, so it is a valid target from the next tick.
+          AdaptApi.scheduler().runAt(spawned, () -> fire(player, e.entity(), spawned, false), 1L);
         }
         return;
       }

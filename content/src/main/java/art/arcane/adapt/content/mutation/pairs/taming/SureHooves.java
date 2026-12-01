@@ -29,6 +29,8 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -42,10 +44,12 @@ public final class SureHooves extends PairAbility<SureHooves.Config> {
       Set.of(FARMLAND, Id.minecraft("sweet_berry_bush"), Id.minecraft("powder_snow")),
       Set.of(FARMLAND, Id.minecraft("sweet_berry_bush"), Id.minecraft("powder_snow"), Id.minecraft("cobweb"),
           Id.minecraft("honey_block"), Id.minecraft("soul_sand")));
+  private static final int CARRY_TICKS = 20;
+  private final Set<UUID> carrying = ConcurrentHashMap.newKeySet();
 
   public SureHooves(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("saddle"));
-    setInterval(250);
+    setInterval(50);
   }
 
   @Override
@@ -101,7 +105,7 @@ public final class SureHooves extends PairAbility<SureHooves.Config> {
 
   /** Hops {@code mount} over a fence or wall just ahead of it; false when there is none it can clear. */
   boolean vault(PlayerRef player, LivingRef mount, int level) {
-    if (!mount.isOnGround() || PetEvents.level(AgilityVault.ID, player) <= 0) {
+    if (!mount.isOnGround() || carrying.contains(mount.uuid()) || PetEvents.level(AgilityVault.ID, player) <= 0) {
       return false;
     }
     Vec3 heading = heading(player, mount);
@@ -115,8 +119,29 @@ public final class SureHooves extends PairAbility<SureHooves.Config> {
       return false;
     }
     mount.setVelocity(step.multiply(getConfig().forward).withY(height == 1 ? getConfig().hopOne : getConfig().hopTwo));
+    carrying.add(mount.uuid());
+    carry(mount, step, Math.floor(mount.location().y()) + height + 0.5D, CARRY_TICKS);
     fx(mount.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).burst(Particles.CLOUD, 4, 0.3D);
     return true;
+  }
+
+  /**
+   * Pushes the mount forward once it rises above {@code topY}, the top of the wall: while still rising it runs into
+   * the wall, which stops the hop's own forward push. Fences and walls stand half a block above their top block.
+   */
+  private void carry(LivingRef mount, Vec3 step, double topY, int ticksLeft) {
+    Runnable done = () -> carrying.remove(mount.uuid());
+    boolean scheduled = ticksLeft > 0 && AdaptApi.scheduler().runEntity(mount, () -> {
+      if (mount.location().y() >= topY) {
+        done.run();
+        mount.setVelocity(step.multiply(getConfig().forward).withY(getConfig().carryLift));
+      } else {
+        carry(mount, step, topY, ticksLeft - 1);
+      }
+    }, 1L, done);
+    if (!scheduled) {
+      done.run();
+    }
   }
 
   /**
@@ -179,5 +204,7 @@ public final class SureHooves extends PairAbility<SureHooves.Config> {
     double hopOne = 0.55D;
     @ConfigDoc(value = "Upward speed of a hop over a two block wall.", impact = "Higher values hop higher.")
     double hopTwo = 0.8D;
+    @ConfigDoc(value = "Upward speed given with the forward push once the mount is above the wall.", impact = "Higher values carry the mount farther past the wall.")
+    double carryLift = 0.2D;
   }
 }

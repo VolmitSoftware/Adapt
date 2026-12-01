@@ -96,6 +96,24 @@ class GuideMenusTest {
   }
 
   @Test
+  void aStationRecipeSetsItsCentreInAPlusWithTheStationBlockBesideIt() {
+    RecipeView infusion = GuideFixture.recipes().get(3);
+    GuiFrame.Page<GuideMenus.Piece> page = GuideMenus.recipes(List.of(infusion)).page(0);
+
+    int centre = GuideMenus.GRID_COLUMN + 1;
+    assertThat(at(page, 1, GuideMenus.STATION_COLUMN).item().kind()).isEqualTo(GuideMenus.Kind.STATION);
+    assertThat(at(page, 1, GuideMenus.STATION_COLUMN).item().item().icon().itemId()).isEqualTo("minecraft:lodestone");
+    assertThat(at(page, 1, centre).item().item().icon().itemId()).isEqualTo("minecraft:heart_of_the_sea");
+    assertThat(at(page, 0, centre).item().item().icon().itemId()).isEqualTo("minecraft:diamond_block");
+    assertThat(at(page, 1, centre + 1).item().item().icon().itemId()).isEqualTo("minecraft:iron_block");
+    assertThat(at(page, 2, centre).item().item().icon().itemId()).isEqualTo("minecraft:copper_block");
+    assertThat(at(page, 1, centre - 1).item().item().icon().itemId()).isEqualTo("minecraft:snow_block");
+    assertThat(at(page, 0, centre - 1)).as("corners stay empty").isNull();
+    assertThat(at(page, 1, GuideMenus.RESULT_COLUMN).item().kind()).isEqualTo(GuideMenus.Kind.RESULT);
+    assertThat(page.cells()).hasSize(8);
+  }
+
+  @Test
   void aNarrowShapedRecipeKeepsItsShapeInTheTopLeftOfTheGrid() {
     RecipeView.Item stick = GuideFixture.item("minecraft:stick", 1);
     RecipeView recipe = new RecipeView("a", RecipeView.Kind.SHAPED, 1, "", 1, List.of(stick, stick), stick);
@@ -108,13 +126,14 @@ class GuideMenusTest {
   }
 
   @Test
-  void aFurnaceRecipeIsOneRow() {
-    RecipeView recipe = new RecipeView("a", RecipeView.Kind.COOKING, 1, "", 1, List.of(GuideFixture.item("minecraft:iron_ore", 1)),
-        GuideFixture.item("minecraft:iron_ingot", 1));
+  void aFurnaceRecipeIsOneRowBesideItsFurnace() {
+    RecipeView recipe = new RecipeView("a", RecipeView.Kind.COOKING, 1, "", 1, List.of(GuideFixture.item("minecraft:iron_ore", 1),
+        GuideFixture.item("minecraft:furnace", 1)), GuideFixture.item("minecraft:iron_ingot", 1));
     GuiFrame.Layout<GuideMenus.Piece> layout = GuideMenus.page(page(new GuideView.Recipe(recipe)));
 
     assertThat(layout.bodyRows()).isEqualTo(1);
-    assertThat(layout.page(0).cells()).extracting(GuiFrame.Cell::column).containsExactly(2, 3, 4);
+    assertThat(layout.page(0).cells()).extracting(GuiFrame.Cell::column).containsExactly(1, 2, 3, 4);
+    assertThat(at(layout.page(0), 0, GuideMenus.STATION_COLUMN).item().item().icon().itemId()).isEqualTo("minecraft:furnace");
   }
 
   @Test

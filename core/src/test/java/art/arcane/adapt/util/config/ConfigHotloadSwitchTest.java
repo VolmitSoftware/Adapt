@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.engine.tick.TickedObject;
 import art.arcane.adapt.platform.AdaptScheduler;
+import art.arcane.volmlib.util.hotload.ConfigHotloadEngine;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 class ConfigHotloadSwitchTest extends AdaptTestBase {
+  private static final int MAX_WATCHER_THREADS = 8;
+
   private AdaptConfig previousConfig;
   private File adaptToml;
 
@@ -106,6 +109,61 @@ class ConfigHotloadSwitchTest extends AdaptTestBase {
       verify(ticker).register(any(TickedObject.class));
     } finally {
       hotload.stop();
+    }
+  }
+
+  @Test
+  void hotloadOnWatchesThousandsOfConfigsOnAFewThreads() throws Exception {
+    writeAdaptationTree(40, 30);
+    swapConfig(configWithHotload(true));
+    Set<Thread> before = liveThreads();
+    ConfigHotload hotload = new ConfigHotload();
+    hotload.start();
+    try {
+      Set<Thread> started = liveThreads();
+      started.removeAll(before);
+      assertThat(started).hasSizeLessThanOrEqualTo(MAX_WATCHER_THREADS);
+    } finally {
+      hotload.stop();
+    }
+  }
+
+  @Test
+  void hotloadOnSeesAnEditDeepInTheAdaptationTree() throws Exception {
+    writeAdaptationTree(3, 3);
+    swapConfig(configWithHotload(true));
+    ConfigHotload hotload = new ConfigHotload();
+    hotload.start();
+    try {
+      Field engineField = ConfigHotload.class.getDeclaredField("hotloadEngine");
+      engineField.setAccessible(true);
+      ConfigHotloadEngine engine = (ConfigHotloadEngine) engineField.get(hotload);
+      File nested = new File(dataFolder, "adaptations/adapt/group2/part1/second.toml");
+      Files.writeString(nested.toPath(), "value = 20\nextra = true\n", StandardCharsets.UTF_8);
+
+      Set<File> touched = new HashSet<>();
+      long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10L);
+      while (!touched.contains(nested.getAbsoluteFile()) && System.nanoTime() < deadline) {
+        for (ConfigHotloadEngine.StableContentSnapshot snapshot : engine.pollTouchedSnapshots()) {
+          touched.add(snapshot.file());
+        }
+        Thread.sleep(20L);
+      }
+
+      assertThat(touched).contains(nested.getAbsoluteFile());
+    } finally {
+      hotload.stop();
+    }
+  }
+
+  private void writeAdaptationTree(int groups, int partsPerGroup) throws Exception {
+    for (int group = 0; group < groups; group++) {
+      for (int part = 0; part < partsPerGroup; part++) {
+        File folder = new File(dataFolder, "adaptations/adapt/group" + group + "/part" + part);
+        Files.createDirectories(folder.toPath());
+        Files.writeString(new File(folder, "first.toml").toPath(), "value = 1\n", StandardCharsets.UTF_8);
+        Files.writeString(new File(folder, "second.toml").toPath(), "value = 2\n", StandardCharsets.UTF_8);
+      }
     }
   }
 

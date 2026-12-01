@@ -3,23 +3,29 @@ package art.arcane.adapt.engine.gui;
 import art.arcane.adapt.client.view.GuideGate;
 import art.arcane.adapt.client.view.GuideView;
 import art.arcane.adapt.client.view.PlayerView;
+import art.arcane.adapt.client.view.RecipeCells;
 import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.util.common.inventorygui.GuiFrame;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Where a guide lands in the chest menus. The index lists each section on its own rows behind a heading in column 0.
  * A page lists its blocks top to bottom: a recipe as a 3x3 crafting grid in columns 2 to 4 with an arrow and the result
- * on its middle row, a step as its number then its items, an arrow and its result, a row as its label then its items.
- * Text lines go to the page's header instead of the body.
+ * on its middle row (a station recipe as its centre in the middle of that grid, the items around it in a plus and the
+ * station block in column 1; any other recipe as its station block in column 1, then one row of inputs), a step as its
+ * number then its items, an arrow and
+ * its result, a row as its label then its items. Text lines go to the page's header instead of the body. An adaptation's
+ * recipe list draws each recipe the same way.
  */
 public final class GuideMenus {
   public static final int GRID_COLUMN = 2;
   public static final int ARROW_COLUMN = GRID_COLUMN + 3;
   public static final int RESULT_COLUMN = ARROW_COLUMN + 1;
+  public static final int STATION_COLUMN = GRID_COLUMN - 1;
   private static final int GRID = 3;
 
   private GuideMenus() {
@@ -30,6 +36,8 @@ public final class GuideMenus {
     INGREDIENT,
     ARROW,
     RESULT,
+    /** The block a station recipe is made at. */
+    STATION,
     /** A step's marker: its number and its text. */
     STEP,
     /** A row's label. */
@@ -124,13 +132,29 @@ public final class GuideMenus {
     return GuiFrame.blocks(blocks);
   }
 
+  /** {@code recipes}, one block each, every cell's group the index of its recipe. */
+  public static GuiFrame.Layout<Piece> recipes(List<RecipeView> recipes) {
+    List<List<List<GuiFrame.Cell<Piece>>>> blocks = new ArrayList<>();
+    for (int index = 0; index < recipes.size(); index++) {
+      blocks.add(recipe(recipes.get(index), index));
+    }
+    return GuiFrame.blocks(blocks);
+  }
+
   private static List<List<GuiFrame.Cell<Piece>>> recipe(RecipeView recipe, int block) {
+    if (recipe.kind() == RecipeView.Kind.STATION) {
+      return station(recipe, block);
+    }
     boolean crafted = recipe.kind() == RecipeView.Kind.SHAPED || recipe.kind() == RecipeView.Kind.SHAPELESS;
     if (!crafted) {
       List<GuiFrame.Cell<Piece>> row = new ArrayList<>();
+      row.add(new GuiFrame.Cell<>(0, STATION_COLUMN, block, Piece.of(Kind.STATION, RecipeCells.station(recipe))));
+      int[] cells = RecipeCells.cells(recipe);
       int column = GRID_COLUMN;
-      for (RecipeView.Item input : recipe.inputs()) {
-        row.add(new GuiFrame.Cell<>(0, column++, block, Piece.of(Kind.INGREDIENT, input)));
+      for (int index = 0; index < cells.length; index++) {
+        if (cells[index] != RecipeCells.STATION) {
+          row.add(new GuiFrame.Cell<>(0, column++, block, Piece.of(Kind.INGREDIENT, recipe.inputs().get(index))));
+        }
       }
       row.add(new GuiFrame.Cell<>(0, column++, block, Piece.of(Kind.ARROW, RecipeView.Item.NONE)));
       row.add(new GuiFrame.Cell<>(0, column, block, Piece.of(Kind.RESULT, recipe.result())));
@@ -150,6 +174,32 @@ public final class GuideMenus {
         cells.add(new GuiFrame.Cell<>(0, RESULT_COLUMN, block, Piece.of(Kind.RESULT, recipe.result())));
       }
       rows.add(cells);
+    }
+    return rows;
+  }
+
+  /** The inputs in the grid cells {@link RecipeCells} gives them, the station block left of the grid. */
+  private static List<List<GuiFrame.Cell<Piece>>> station(RecipeView recipe, int block) {
+    List<List<GuiFrame.Cell<Piece>>> rows = new ArrayList<>();
+    for (int row = 0; row < GRID; row++) {
+      rows.add(new ArrayList<>());
+    }
+    int middle = GRID / 2;
+    int[] cells = RecipeCells.cells(recipe);
+    for (int index = 0; index < cells.length; index++) {
+      RecipeView.Item input = recipe.inputs().get(index);
+      if (cells[index] == RecipeCells.STATION) {
+        rows.get(middle).add(new GuiFrame.Cell<>(0, STATION_COLUMN, block, Piece.of(Kind.STATION, input)));
+      } else {
+        rows.get(cells[index] / GRID).add(new GuiFrame.Cell<>(0, GRID_COLUMN + cells[index] % GRID, block,
+            Piece.of(Kind.INGREDIENT, input)));
+      }
+    }
+    List<GuiFrame.Cell<Piece>> row = rows.get(middle);
+    row.add(new GuiFrame.Cell<>(0, ARROW_COLUMN, block, Piece.of(Kind.ARROW, RecipeView.Item.NONE)));
+    row.add(new GuiFrame.Cell<>(0, RESULT_COLUMN, block, Piece.of(Kind.RESULT, recipe.result())));
+    for (List<GuiFrame.Cell<Piece>> line : rows) {
+      line.sort(Comparator.comparingInt((GuiFrame.Cell<Piece> cell) -> cell.column()));
     }
     return rows;
   }

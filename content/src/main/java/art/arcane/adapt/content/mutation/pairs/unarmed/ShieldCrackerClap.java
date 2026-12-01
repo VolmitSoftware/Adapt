@@ -47,6 +47,7 @@ public final class ShieldCrackerClap extends ClapAbility<ShieldCrackerClap.Confi
       if (blocker instanceof PlayerRef shielded) {
         shielded.setCooldown(BlockingShields.SHIELD, Math.max(shielded.cooldownTicks(BlockingShields.SHIELD), ticks));
       }
+      blocker.stopUsingItem();
       fx(blocker, FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.ITEM_SHIELD_BREAK, 0.9F, 0.8F);
     }
     release(player, 0D);

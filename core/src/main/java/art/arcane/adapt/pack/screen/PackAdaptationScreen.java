@@ -10,6 +10,8 @@ import art.arcane.adapt.client.view.LearnRules;
 import art.arcane.adapt.client.view.PreferenceChoiceView;
 import art.arcane.adapt.client.view.PreferenceOwner;
 import art.arcane.adapt.client.view.PreferenceView;
+import art.arcane.adapt.client.view.RecipeCells;
+import art.arcane.adapt.client.view.RecipeCycle;
 import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.localization.AdaptLanguage;
@@ -33,15 +35,18 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.Function;
 
 import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
 
 /**
  * An adaptation's page for pack viewers, in its skill's kit, as Levels, Recipes and Settings tabs. Levels: identity,
  * one pip per level (a click makes that level the target), description, the target level's stats, Learn up to the
- * target (armed, then confirmed, when learning is permanent) and Unlearn (on the first click). Recipes: the 3x3 grid
- * and result of the picked recipe group, its alternatives cycling every {@link #RECIPE_TICKS} ticks, and one pick slot
- * per group when there are several. Settings: one row per preference with its control (next or previous choice, a
+ * target (armed, then confirmed, when learning is permanent) and Unlearn (on the first click). Recipes: the picked
+ * recipe group drawn in its kind's form, turning through its recipes and the choices of its slots, a lock beside it while
+ * the viewer's level unlocks none of it, and one pick slot per group when there are several. Settings: one row per preference with its control (next or previous choice, a
  * switch for on and off, a lock when it cannot change) and Reset (armed, then confirmed).
  */
 final class PackAdaptationScreen {
@@ -49,7 +54,6 @@ final class PackAdaptationScreen {
   static final String LEVELS = "levels";
   static final String RECIPES = "recipes";
   static final String SETTINGS = "settings";
-  static final int RECIPE_TICKS = 24;
   static final String PREF_RULE = "pref.rule";
   static final String PREF_ROWS = "pref.rows";
   /** The foot label between back and the tabs: the level picked on Levels, the recipe count on Recipes. */
@@ -85,7 +89,7 @@ final class PackAdaptationScreen {
     int leaf = 0;
     int leaves = 1;
     switch (tab) {
-      case RECIPES -> recipes(frame, page, skill, recipes);
+      case RECIPES -> recipes(frame, page, skill, adaptation, recipes);
       case SETTINGS -> {
         leaves = settingsLeaves(adaptation.preferences().size(), page.layout().slots(PREF_ROWS).size());
         leaf = Math.min(state.page, leaves - 1);
@@ -296,13 +300,21 @@ final class PackAdaptationScreen {
     }
   }
 
-  private static void recipes(PackFrame frame, PageBuilder page, SkillView skill, List<List<RecipeView>> groups) {
+  private static void recipes(PackFrame frame, PageBuilder page, SkillView skill, AdaptationView adaptation,
+                              List<List<RecipeView>> groups) {
     PackScreens screens = frame.screens();
     PlayerRef viewer = frame.viewer();
+    int level = CatalogIndex.level(frame.player(), adaptation.id());
     int picked = Math.min(frame.state().recipe, groups.size() - 1);
     List<RecipeView> group = groups.get(picked);
-    page.text("recipe.name", PackLabels.coloured(SkillInk.of(skill.color()), name(group.get(0).result())));
-    recipe(page, page.layout().slots("recipe.grid"), page.layout().slot("recipe.result"), group);
+    int locked = lockedAt(group, level);
+    page.text("recipe.name", PackLabels.coloured(locked > 0 ? PackLabels.FAINT : SkillInk.of(skill.color()), name(group.get(0).result())));
+    recipe(page, page.layout().slots("recipe.grid"), page.layout().slot("recipe.result"), page.layout().slot("recipe.station"), group,
+        level);
+    if (locked > 0) {
+      page.put(page.layout().slot("recipe.lock"), PageBuilder.named(name(group.get(0).result()), List.of(unlocksAt(locked))), null,
+          page.resources().item(PackArt.LOCK_OFF, page.kit()));
+    }
     List<PackSlot> picks = groups.size() > 1 ? page.layout().slots("recipe.pick") : List.of();
     if (picked < picks.size()) {
       page.face(PackArt.TILE_SELECTED, picks.get(picked));
@@ -310,8 +322,7 @@ final class PackAdaptationScreen {
     for (int index = 0; index < picks.size() && index < groups.size(); index++) {
       RecipeView first = groups.get(index).get(0);
       int choice = index;
-      MenuIcon icon = PageBuilder.icon(first.result().icon(), name(first.result()), List.of(PackLabels.GREY
-          + AdaptLanguage.text(GuiMessages.PACK_UNLOCKS_AT, trusted("level", first.requiredLevel()))));
+      MenuIcon icon = PageBuilder.icon(first.result().icon(), name(first.result()), List.of(unlocksAt(first.requiredLevel())));
       page.put(picks.get(index), icon, (MenuClick click) -> screens.recipe(viewer, choice),
           page.resources().icon(first.result().icon(), page.kit(), index != picked));
     }
@@ -320,61 +331,88 @@ final class PackAdaptationScreen {
     }
   }
 
+  /** The lowest level {@code group} needs when {@code level} unlocks none of its recipes, else 0. */
+  static int lockedAt(List<RecipeView> group, int level) {
+    int lowest = 0;
+    for (RecipeView recipe : group) {
+      if (recipe.requiredLevel() <= level) {
+        return 0;
+      }
+      lowest = lowest == 0 ? recipe.requiredLevel() : Math.min(lowest, recipe.requiredLevel());
+    }
+    return lowest;
+  }
+
+  private static String unlocksAt(int level) {
+    return PackLabels.GREY + AdaptLanguage.text(GuiMessages.PACK_UNLOCKS_AT, trusted("level", level));
+  }
+
   /**
-   * One recipe group on the page: a tile under each of the nine {@code grid} slots, the selected tile and the arrow at
-   * {@code result}, and the inputs and result as real items, cycling through the group's recipes.
+   * One recipe group on the page in its kind's form (see {@link RecipeCells}): tiles under the grid slots the form uses,
+   * the station block bare at {@code station}, the selected tile and the arrow at {@code result}, and the inputs and
+   * result as real items, turning as {@link RecipeCycle} says every {@link RecipeView.Item#CYCLE_TICKS} ticks. A recipe
+   * {@code level} does not unlock says what level does in every tooltip.
    */
-  static void recipe(PageBuilder page, List<PackSlot> grid, PackSlot result, List<RecipeView> group) {
-    for (PackSlot tile : grid) {
-      page.face(PackArt.TILE, tile);
+  static void recipe(PageBuilder page, List<PackSlot> grid, PackSlot result, PackSlot station, List<RecipeView> group, int level) {
+    Set<Integer> tiles = new TreeSet<>();
+    for (RecipeView recipe : group) {
+      tiles.addAll(RecipeCells.tiles(recipe));
+    }
+    for (int tile : tiles) {
+      if (tile < grid.size()) {
+        page.face(PackArt.TILE, grid.get(tile));
+      }
     }
     page.face(PackArt.TILE_SELECTED, result);
     if (result != null) {
       page.paint(PackArt.arrow(page.resources().layout().grid().y(result)), page.resources().layout().grid().x(result));
     }
     for (int cell = 0; cell < grid.size(); cell++) {
-      List<MenuIcon> frames = new ArrayList<>(group.size());
-      for (RecipeView recipe : group) {
-        frames.add(item(cell(recipe, cell)));
-      }
-      place(page, grid.get(cell), frames);
+      int at = cell;
+      place(page, grid.get(cell), group, (RecipeView recipe) -> RecipeCells.at(recipe, at), level);
     }
-    List<MenuIcon> results = new ArrayList<>(group.size());
-    for (RecipeView recipe : group) {
-      results.add(item(recipe.result()));
-    }
-    place(page, result, results);
+    place(page, station, group, RecipeCells::station, level);
+    place(page, result, group, RecipeView::result, level);
   }
 
-  private static void place(PageBuilder page, PackSlot slot, List<MenuIcon> frames) {
+  private static void place(PageBuilder page, PackSlot slot, List<RecipeView> group, Function<RecipeView, RecipeView.Item> pick,
+                            int level) {
+    List<MenuIcon> frames = new ArrayList<>();
+    for (RecipeCycle.Frame frame : RecipeCycle.frames(group, pick)) {
+      int needs = frame.recipe().requiredLevel();
+      frames.add(item(frame.item(), needs > level ? List.of(unlocksAt(needs)) : List.of()));
+    }
+    show(page, slot, frames);
+  }
+
+  /** {@code item} as a real item at {@code slot}, turning through its choices. */
+  static void put(PageBuilder page, PackSlot slot, RecipeView.Item item) {
+    List<MenuIcon> frames = new ArrayList<>();
+    for (RecipeView.Item choice : item.choices()) {
+      frames.add(item(choice));
+    }
+    show(page, slot, frames);
+  }
+
+  private static void show(PageBuilder page, PackSlot slot, List<MenuIcon> frames) {
     if (slot == null || frames.stream().allMatch((MenuIcon icon) -> icon.type().equals(AIR))) {
       return;
     }
     page.put(slot, frames.get(0), null, null);
-    if (frames.size() > 1) {
-      page.cycle(new SlotCycle(slot, RECIPE_TICKS, frames));
+    if (frames.stream().distinct().count() > 1) {
+      page.cycle(new SlotCycle(slot, RecipeView.Item.CYCLE_TICKS, frames));
     }
-  }
-
-  /** The input in 3x3 grid cell {@code cell}: shaped recipes keep their width, the rest fill row by row. */
-  static RecipeView.Item cell(RecipeView recipe, int cell) {
-    int row = cell / 3;
-    int column = cell % 3;
-    int index;
-    if (recipe.kind() == RecipeView.Kind.SHAPED) {
-      int width = Math.max(1, recipe.width());
-      index = column < width ? (row * width) + column : -1;
-    } else {
-      index = cell;
-    }
-    return index < 0 || index >= recipe.inputs().size() ? RecipeView.Item.NONE : recipe.inputs().get(index);
   }
 
   static MenuIcon item(RecipeView.Item item) {
+    return item(item, List.of());
+  }
+
+  private static MenuIcon item(RecipeView.Item item, List<String> lore) {
     if (item.empty()) {
       return MenuIcon.of(AIR, null, List.of());
     }
-    return PageBuilder.stack(item.icon(), item.name().isEmpty() ? null : item.name(), List.of(), item.count());
+    return PageBuilder.stack(item.icon(), item.name().isEmpty() ? null : item.name(), lore, item.count());
   }
 
   /** The item's own name, else its item id's name in words ({@code minecraft:cobweb} is "Cobweb"). */

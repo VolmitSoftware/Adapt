@@ -114,10 +114,9 @@ class MutateScreenTest {
         UiRect own = fixture.find("banner:mutated-agility-rift-graft").bounds();
         assertTrue(lead.y() == tool.y() && tool.y() == partner.y() && lead.y() > own.bottom());
         assertTrue(lead.right() < tool.x() && tool.right() < partner.x());
-        fixture.state.acceptTools(List.of(new ToolView("agility-wall-jump", "tool-agility", "Tool of agility", ICON, 1,
-                List.of(new ToolView.Ingredient("minecraft:string", 3)))));
+        fixture.state.acceptTools(List.of(new ToolView("agility-wall-jump", "tool-agility", "Tool of agility", ICON, 1)));
         fixture.render();
-        assertEquals(List.of("§7Tool", "§73 × String"), fixture.find("banner:tool-agility").tooltip().lines());
+        assertEquals(List.of("§7Tool"), fixture.find("banner:tool-agility").tooltip().lines());
         for (String side : List.of("lead", "partner")) {
             assertNotNull(fixture.find("gains:" + side + ":" + (side.equals("lead") ? "agility" : "rift") + "-kept"));
             assertEquals(null, fixture.find("gains:" + side + ":upgraded-" + (side.equals("lead") ? "agility" : "rift")));

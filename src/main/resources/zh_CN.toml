@@ -3207,11 +3207,6 @@ lore = ["恢复操作时限", "恢复时的速度提升等级"]
 [adapt.architect.elevator]
 name = "电梯"
 description = "建造快速垂直电梯。在合成栏中央放一颗末影珍珠，周围放置 8 个羊毛，即可合成电梯方块。"
-lore1 = "解锁电梯配方：X = 羊毛，Y = 末影珍珠"
-lore2 = "XXX"
-lore3 = "XYX"
-lore4 = "XXX"
-lore = ["解锁电梯配方：X = 羊毛，Y = 末影珍珠", "XXX", "XYX", "XXX"]
 
 [adapt.architect.foundation]
 name = "魔法地基"
@@ -3229,8 +3224,6 @@ lore = ["双手对玻璃具有精准采集效果"]
 [adapt.architect.wireless_redstone]
 name = "红石遥控器"
 description = "使用红石火把远程控制红石供电！"
-lore1 = "标靶 + 红石火把 + 末影珍珠 = 1 个红石遥控器"
-lore = ["标靶 + 红石火把 + 末影珍珠 = 1 个红石遥控器"]
 
 [adapt.architect.placement]
 name = "建筑师之杖"
@@ -3337,8 +3330,6 @@ lore = ["每次砍伐的方块数", "砍伐冷却时间", "工具磨损"]
 [adapt.axe.log_swap]
 name = "露西的原木转换器"
 description = "在工作台中转换原木种类！"
-lore1 = "8 个任意原木 + 1 棵树苗 = 8 个该树苗对应的原木"
-lore = ["8 个任意原木 + 1 棵树苗 = 8 个该树苗对应的原木"]
 
 [adapt.axe.drop_to_inventory]
 name = "斧类掉落直入背包"
@@ -3425,20 +3416,14 @@ lore = ["盾牌失效时间", "对格挡目标的额外伤害"]
 [adapt.blocking.chain_armorer]
 name = "梅菲斯特之链"
 description = "允许合成锁链护甲。"
-lore1 = "配方形状与其他护甲相同，但材料改为铁粒"
-lore = ["配方形状与其他护甲相同，但材料改为铁粒"]
 
 [adapt.blocking.horse_armorer]
 name = "马铠合成"
 description = "允许合成马铠。"
-lore1 = "在鞍周围放置对应护甲材料进行合成"
-lore = ["在鞍周围放置对应护甲材料进行合成"]
 
 [adapt.blocking.saddle_crafter]
 name = "鞍具合成"
 description = "用皮革合成鞍。"
-lore1 = "配方：5 张皮革："
-lore = ["配方：5 张皮革："]
 
 [adapt.blocking.multi_armor]
 name = "复合护甲"
@@ -3517,9 +3502,8 @@ lore = ["盾牌恢复速度", "抗性提升等级"]
 name = "方阵工匠"
 item_name = "下界合金强化盾牌"
 description = "解锁两种有序盾牌配方；2 级可将盾牌强化至 1,200 点耐久度，并保留其旗帜图案。"
-lore1 = "1 级：WWW / PIP / .P.（W 白色羊毛，P 橡木木板，I 铁锭）。"
-lore2 = "2 级：.N. / NSN / .N.（N 下界合金锭，S 盾牌），获得 1,200 点耐久度。"
-lore = ["1 级：WWW / PIP / .P.（W 白色羊毛，P 橡木木板，I 铁锭）。", "2 级：.N. / NSN / .N.（N 下界合金锭，S 盾牌），获得 1,200 点耐久度。"]
+lore1 = "2 级获得 1,200 点耐久度。"
+lore = ["2 级获得 1,200 点耐久度。"]
 
 [adapt.blocking.interpose]
 name = "挺身相护"
@@ -3546,9 +3530,8 @@ lore = ["每个相邻火焰方块的加成", "每个相邻熔岩方块的加成"
 [adapt.brewing.darkness]
 name = "瓶装黑暗"
 description = "解锁黑暗药水酿造，遮蔽视野并阻止疾跑。"
-lore1 = "夜视药水 + 黑色混凝土 = 黑暗药水（30 秒）"
-lore2 = "注意：黑暗效果会阻止饮用者疾跑！"
-lore = ["夜视药水 + 黑色混凝土 = 黑暗药水（30 秒）", "注意：黑暗效果会阻止饮用者疾跑！"]
+lore1 = "注意：黑暗效果会阻止饮用者疾跑！"
+lore = ["注意：黑暗效果会阻止饮用者疾跑！"]
 
 [adapt.brewing.doses]
 left = "已开封：剩余 {left}/{total} 份"
@@ -3557,90 +3540,59 @@ left = "已开封：剩余 {left}/{total} 份"
 name = "瓶装急迫"
 strong_name = "瓶装急迫 2"
 description = "解锁急迫药水酿造，在效率附魔之外进一步加快挖掘。"
-lore1 = "迅捷药水 + 紫水晶碎片 = 急迫药水（60 秒）"
-lore2 = "迅捷药水 + 紫水晶块 = 2 级急迫药水（30 秒）"
-lore = ["迅捷药水 + 紫水晶碎片 = 急迫药水（60 秒）", "迅捷药水 + 紫水晶块 = 2 级急迫药水（30 秒）"]
 
 [adapt.brewing.absorption]
 name = "瓶装伤害吸收"
 strong_name = "瓶装伤害吸收 2"
 description = "解锁伤害吸收药水酿造，获得临时额外生命值。"
-lore1 = "治疗药水 + 下界石英 = 伤害吸收药水（60 秒）"
-lore2 = "治疗药水 + 石英块 = 2 级伤害吸收药水（30 秒）"
-lore = ["治疗药水 + 下界石英 = 伤害吸收药水（60 秒）", "治疗药水 + 石英块 = 2 级伤害吸收药水（30 秒）"]
 
 [adapt.brewing.fatigue]
 name = "瓶装疲劳"
 strong_name = "瓶装疲劳 2"
 description = "解锁挖掘疲劳药水酿造，降低目标的挖掘与攻击速度。"
-lore1 = "虚弱药水 + 黏液球 = 挖掘疲劳药水（60 秒）"
-lore2 = "虚弱药水 + 黏液块 = 2 级挖掘疲劳药水（30 秒）"
-lore = ["虚弱药水 + 黏液球 = 挖掘疲劳药水（60 秒）", "虚弱药水 + 黏液块 = 2 级挖掘疲劳药水（30 秒）"]
 
 [adapt.brewing.hunger]
 name = "瓶装饥饿"
 strong_name = "瓶装饥饿 2"
 description = "解锁饥饿药水酿造，消耗目标的饥饿值。"
-lore1 = "粗制的药水 + 腐肉 = 饥饿药水（60 秒）"
-lore2 = "虚弱药水 + 腐肉 = 2 级饥饿药水（30 秒）"
-lore = ["粗制的药水 + 腐肉 = 饥饿药水（60 秒）", "虚弱药水 + 腐肉 = 2 级饥饿药水（30 秒）"]
 
 [adapt.brewing.nausea]
 name = "瓶装反胃"
 strong_name = "瓶装反胃 2"
 description = "解锁反胃药水酿造，扭曲目标的视野。"
-lore1 = "粗制的药水 + 棕色蘑菇 = 反胃药水（30 秒）"
-lore2 = "粗制的药水 + 绯红菌 = 2 级反胃药水（15 秒）"
-lore = ["粗制的药水 + 棕色蘑菇 = 反胃药水（30 秒）", "粗制的药水 + 绯红菌 = 2 级反胃药水（15 秒）"]
 
 [adapt.brewing.blindness]
 name = "瓶装失明"
 strong_name = "瓶装失明 2"
 description = "解锁失明药水酿造，遮蔽目标的视线。"
-lore1 = "粗制的药水 + 墨囊 = 失明药水（30 秒）"
-lore2 = "粗制的药水 + 荧光墨囊 = 2 级失明药水（15 秒）"
-lore = ["粗制的药水 + 墨囊 = 失明药水（30 秒）", "粗制的药水 + 荧光墨囊 = 2 级失明药水（15 秒）"]
 
 [adapt.brewing.resistance]
 name = "瓶装抗性"
 strong_name = "瓶装抗性 2"
 description = "解锁抗性提升药水酿造，降低所受伤害。"
-lore1 = "粗制的药水 + 铁锭 = 抗性提升药水（60 秒）"
-lore2 = "粗制的药水 + 铁块 = 2 级抗性提升药水（30 秒）"
-lore = ["粗制的药水 + 铁锭 = 抗性提升药水（60 秒）", "粗制的药水 + 铁块 = 2 级抗性提升药水（30 秒）"]
 
 [adapt.brewing.health_boost]
 name = "瓶装生命"
 strong_name = "瓶装生命 2"
 description = "解锁生命提升药水酿造，提高生命值上限。"
-lore1 = "治疗药水 + 金苹果 = 生命提升药水（60 秒）"
-lore2 = "治疗药水 + 附魔金苹果 = 2 级生命提升药水（60 秒）"
-lore = ["治疗药水 + 金苹果 = 生命提升药水（60 秒）", "治疗药水 + 附魔金苹果 = 2 级生命提升药水（60 秒）"]
 
 [adapt.brewing.decay]
 name = "瓶装凋零"
 strong_name = "瓶装凋零 2"
 description = "解锁凋零药水酿造，使目标受到凋零侵蚀。"
-lore1 = "虚弱药水 + 毒马铃薯 = 凋零药水（16 秒）"
-lore2 = "虚弱药水 + 绯红菌索 = 2 级凋零药水（8 秒）"
-lore = ["虚弱药水 + 毒马铃薯 = 凋零药水（16 秒）", "虚弱药水 + 绯红菌索 = 2 级凋零药水（8 秒）"]
 
 [adapt.brewing.saturation]
 name = "瓶装饱和"
 strong_name = "瓶装饱和 2"
 description = "解锁饱和药水酿造，恢复饥饿值。"
-lore1 = "再生药水 + 烤马铃薯 = 饱和药水"
-lore2 = "再生药水 + 干草块 = 2 级饱和药水"
-lore = ["再生药水 + 烤马铃薯 = 饱和药水", "再生药水 + 干草块 = 2 级饱和药水"]
 
 [adapt.chronos.time_in_a_bottle]
 name = "时光之瓶"
 description = "携带时光之瓶储存时间，再消耗时间来加速计时方块、植物，以及幼年动物等可成长实体。无序配方：迅捷药水 + 时钟 + 玻璃瓶。"
 lore1 = "每游戏刻储存的秒数"
 lore2 = "每秒储存时间提供的加速量"
-lore3 = "无序配方：迅捷药水 + 时钟 + 玻璃瓶"
+lore = ["每游戏刻储存的秒数", "每秒储存时间提供的加速量"]
 max_stored_lore = "时间储存上限"
-lore = ["每游戏刻储存的秒数", "每秒储存时间提供的加速量", "无序配方：迅捷药水 + 时钟 + 玻璃瓶"]
 
 [adapt.chronos.aberrant_touch]
 name = "异时之触"
@@ -3682,8 +3634,7 @@ description = "投掷合成的时间炸弹，生成时间领域，减速实体�
 lore1 = "时间领域半径"
 lore2 = "时间领域持续时间"
 lore3 = "炸弹冷却时间"
-lore4 = "无序配方：时钟 + 雪球 + 钻石 + 沙子"
-lore = ["时间领域半径", "时间领域持续时间", "炸弹冷却时间", "无序配方：时钟 + 雪球 + 钻石 + 沙子"]
+lore = ["时间领域半径", "时间领域持续时间", "炸弹冷却时间"]
 
 [adapt.chronos.temporal_echo]
 name = "时间回声"
@@ -3890,26 +3841,16 @@ lore = ["实际完成合成获得的原版经验"]
 [adapt.crafting.reconstruction]
 name = "矿石重铸"
 description = "用矿石的基础材料重新合成矿石！"
-lore1 = "8 份掉落材料 + 1 个基底 = 1 个矿石（无序配方）"
-lore2 = "适用时，掉落材料须先经过熔炼"
-lore3 = "不包括下界合金碎片、下界石英、绿宝石等"
-lore4 = "基底为矿石所在岩石，如石头、下界岩、深板岩"
-lore = ["8 份掉落材料 + 1 个基底 = 1 个矿石（无序配方）", "适用时，掉落材料须先经过熔炼", "不包括下界合金碎片、下界石英、绿宝石等", "基底为矿石所在岩石，如石头、下界岩、深板岩"]
 
 [adapt.crafting.leather]
 name = "皮革合成"
 description = "用腐肉制作皮革。"
-lore1 = "把腐肉放到营火上就行！"
-lore = ["把腐肉放到营火上就行！"]
 
 [adapt.crafting.backpacks]
 name = "布蒂利埃的背包"
 description = "合成可储存整组物品、拥有独立容器界面的背包。"
 lore1 = "右击背包以打开其独立容器"
-lore2 = "LLL：皮革、皮革、皮革"
-lore3 = "LCL：皮革、箱子、皮革"
-lore4 = "LLL：皮革、皮革、皮革"
-lore = ["右击背包以打开其独立容器", "LLL：皮革、皮革、皮革", "LCL：皮革、箱子、皮革", "LLL：皮革、皮革、皮革"]
+lore = ["右击背包以打开其独立容器"]
 deny_nested = "背包不能装入另一个背包。"
 deny_full = "这个背包已没有剩余空间。"
 cycle_needs_empty = "切换存储模式前，请先清空背包。"
@@ -3929,13 +3870,6 @@ lore4 = "每次打开便携工作站消耗的饥饿值"
 [adapt.crafting.skulls]
 name = "头颅合成"
 description = "使用材料合成生物头颅！"
-lore1 = "在骨块周围放置以下材料即可合成头颅："
-lore2 = "僵尸：腐肉"
-lore3 = "骷髅：骨头"
-lore4 = "苦力怕：火药"
-lore5 = "凋灵骷髅：下界砖"
-lore6 = "末影龙：龙息"
-lore = ["在骨块周围放置以下材料即可合成头颅：", "僵尸：腐肉", "骷髅：骨头", "苦力怕：火药", "凋灵骷髅：下界砖", "末影龙：龙息"]
 
 [adapt.crafting.bulk_artisan]
 name = "批量工匠"
@@ -4990,7 +4924,6 @@ bone = "骨傀儡是你自己的血魔法骸骨仆从之一。"
 
 [adapt.golemancy.guide.bind]
 title = "绑定傀儡"
-core = "合成一个空白灵魂核心。"
 frame = "铜、铁、骨傀儡需要先掌握各自的骨架适应能力。雪傀儡不需要。"
 ritual = "手持核心，潜行并右键点击傀儡。仪式结束前请留在4格范围内。"
 tithe = "绑定会消耗少量经验等级，在仪式结束时扣除。"
@@ -5008,7 +4941,7 @@ signal = "左键点击空气：发送监工信号。潜行可切换信号。"
 [adapt.golemancy.guide.role]
 title = "为傀儡分配角色"
 line = "傀儡会担任绑定它所用核心的角色。"
-learn = "学会一项核心适应能力，然后用空白灵魂核心合成对应的核心。"
+learn = "学会一项核心适应能力。"
 bind = "用角色核心绑定一个新傀儡。"
 change = "要更换角色，在傀儡窗口中解除绑定，再重新绑定。"
 roles = "角色"
@@ -5038,7 +4971,6 @@ keeps = "它会保留核心、符文、物品和家。"
 [adapt.golemancy.guide.nodes]
 title = "放置节点"
 line = "节点告诉傀儡去哪里工作、往哪里送货。"
-craft = "用空白节点合成你需要的节点。"
 place = "手持节点，潜行并右键点击方块的一面。"
 edit = "用巧匠之杖右键点击节点，设置区域、频道和过滤。"
 containers = "存放、输入和过滤节点放在箱子或木桶上。"
@@ -5082,7 +5014,6 @@ cost = "每次灌注都会消耗经验等级，在结束时扣除。"
 
 [adapt.golemancy.guide.runes]
 title = "符文"
-craft = "合成空白符文。"
 infuse = "在灵魂基座上灌注空白符文。"
 slot = "打开傀儡窗口，把符文拿在光标上，点击符文槽。"
 slots = "铁傀儡的符文槽最多，雪傀儡最少。符文强化可增加更多。"
@@ -5175,27 +5106,19 @@ lore = ["进食后获得的额外饱和度"]
 name = "草药师的菌丝术"
 short_name = "菌丝术"
 description = "允许合成菌丝体。"
-lore1 = "任意泥土搭配棕色蘑菇和红色蘑菇，可合成菌丝体"
-lore = ["任意泥土搭配棕色蘑菇和红色蘑菇，可合成菌丝体"]
 
 [adapt.herbalism.terralid]
 name = "草药师的绿茵术"
 short_name = "绿茵术"
 description = "允许合成草方块。"
-lore1 = "在 3 个泥土上方放置三颗种子，可合成 3 个草方块"
-lore = ["在 3 个泥土上方放置三颗种子，可合成 3 个草方块"]
 
 [adapt.herbalism.cobweb]
 name = "蛛网编织"
 description = "允许在工作台中合成蜘蛛网。"
-lore1 = "九根线可合成一个蜘蛛网"
-lore = ["九根线可合成一个蜘蛛网"]
 
 [adapt.herbalism.mushroom_blocks]
 name = "蘑菇工匠"
 description = "允许在工作台中合成蘑菇方块。"
-lore1 = "四个蘑菇合成一个蘑菇方块；一个蘑菇方块可转换为蘑菇柄"
-lore = ["四个蘑菇合成一个蘑菇方块；一个蘑菇方块可转换为蘑菇柄"]
 
 [adapt.herbalism.drop_to_inventory]
 name = "锄类掉落直入背包"
@@ -5401,8 +5324,7 @@ description = "用线与铁合成陷阱，短暂定身经过的敌对生物。"
 item = "猎人陷阱"
 lore1 = "生物定身秒数"
 lore2 = "每个陷阱的可触发次数"
-lore3 = "用线与铁合成，右击地面布置"
-lore = ["生物定身秒数", "每个陷阱的可触发次数", "用线与铁合成，右击地面布置"]
+lore = ["生物定身秒数", "每个陷阱的可触发次数"]
 
 [adapt.gui.common]
 previous = "上一页"
@@ -5423,7 +5345,6 @@ title = "等级 {level}（已用力量 {used}/{maximum}）"
 
 [adapt.gui.adaptations]
 tools = "工具：{tools}"
-recipes = "配方：{recipes}"
 none_available = "没有可用的适应能力"
 permanent_learn_confirm = "再次点击以确认永久学习"
 knowledge_shortage = "（你仅有 {knowledge} 点可用知识）"
@@ -5849,9 +5770,8 @@ lore = ["命中或击杀时回收箭矢的概率", "概率："]
 [adapt.ranged.web_shot]
 name = "蛛网陷阱"
 description = "命中目标时，在其周围生成蜘蛛网！"
-lore1 = "用 8 个蜘蛛网围住一个雪球合成，然后投掷！"
-lore2 = "秒左右的束缚时间"
-lore = ["用 8 个蜘蛛网围住一个雪球合成，然后投掷！", "秒左右的束缚时间"]
+lore1 = "秒左右的束缚时间"
+lore = ["秒左右的束缚时间"]
 
 [adapt.ranged.force_shot]
 name = "强力射击"
@@ -5928,11 +5848,10 @@ lore = ["注视生物并拉弓以锁定", "追踪射击后的弓冷却时间", "
 [adapt.rift.remote_access]
 name = "远程存取"
 description = "用末影珍珠与指南针合成宝库传送钥，将其绑定到容器后，即可从任意位置打开该容器。"
-lore1 = "末影珍珠 + 指南针 = 宝库传送钥"
-lore2 = "此物品允许远程访问容器"
-lore3 = "合成后查看物品说明以了解用法"
+lore1 = "此物品允许远程访问容器"
+lore2 = "合成后查看物品说明以了解用法"
+lore = ["此物品允许远程访问容器", "合成后查看物品说明以了解用法"]
 notcontainer = "目标不是容器"
-lore = ["末影珍珠 + 指南针 = 宝库传送钥", "此物品允许远程访问容器", "合成后查看物品说明以了解用法"]
 
 unbind = "远离容器，潜行并左击空气以解绑。"
 
@@ -5963,12 +5882,10 @@ lore = ["潜行即可下降，下落速度低于正常速度", "冷却时间："
 name = "裂隙之门"
 description = "合成召回门（绿宝石 + 紫水晶碎片 + 末影珍珠），持有时潜行左击以绑定当前位置；右击后引导 5 秒，即可传送返回。潜行并左击空气可解绑。"
 description_freehand = "手持末影之眼潜行并左击，绑定当前位置；右击后引导 5 秒，即可传送返回。潜行并左击空气可解绑。"
-lore1 = "配方：绿宝石 + 紫水晶碎片 + 末影珍珠"
-lore2 = "使用前请阅读！"
-lore3 = "延迟 5 秒，"
-lore4 = "动画期间仍可能死亡"
+lore1 = "使用前请阅读！"
+lore2 = "动画期间仍可能死亡"
+lore = ["使用前请阅读！", "动画期间仍可能死亡"]
 warning = "延迟 5 秒，{danger}"
-lore = ["配方：绿宝石 + 紫水晶碎片 + 末影珍珠", "使用前请阅读！", "延迟 5 秒，", "动画期间仍可能死亡"]
 
 [adapt.rift.resist]
 name = "裂隙抗性"
@@ -7099,9 +7016,9 @@ list_a_player_s_golems = "列出玩家的傀儡"
 release_one_of_a_player_s_golems = "释放玩家的一个傀儡"
 golem_id_or_enough_of_its_first_characters_to_match_one_golem = "傀儡 ID，或足以只匹配一个傀儡的开头字符"
 wake_a_player_s_loaded_golems = "唤醒玩家已加载的傀儡"
-give_golemancy_items_for_testing_in_debug_mode_dormant_golems_and_shattered_cores_are_owner_bound_and_excluded = "在调试模式下发放用于测试的傀儡术物品。休眠傀儡和破碎核心与所有者绑定，不在发放范围内。"
-item_id_such_as_crook_core_guardian_node_deposit_rune_might_2_or_masterwork_heart_or_all_for_one_of_each = "物品 ID，例如 crook、core/guardian、node/deposit、rune/might/2 或 masterwork_heart；all 表示每种各一个"
-amount_from_1_to_64_defaults_to_1 = "数量，范围 1 到 64，默认为 1"
+give_adapt_items_to_yourself_or_a_target_player = "向自己或目标玩家发放 Adapt 物品"
+item_id_a_category_such_as_golemancy_or_all = "物品 ID、golemancy 之类的类别，或 all"
+amount_of_each_item_defaults_to_1 = "每种物品的数量，默认为 1"
 adapt_resource_pack = "Adapt 资源包"
 send_the_adapt_pack_again = "重新发送 Adapt 资源包"
 
@@ -7219,11 +7136,10 @@ golem_released = "已将傀儡 {id} 从 {player} 的名册中释放。"
 golem_release_failed = "无法释放傀儡 {id}（{player}）。请重试。"
 golem_release_active_unloaded = "傀儡 {id}（{player}）正在未加载的区块中活动。请加载其区块后再释放，或在它显示为失踪后释放。"
 golems_woken = "正在唤醒 {player} 已加载的 {count} 个傀儡。"
-golem_give_debug_required = "发放傀儡术物品需要开启 Adapt 调试模式。请使用 /adapt debug mode 开启。"
-golem_give_unknown_item = "{item} 不是傀儡术物品 ID。在 item= 处按 Tab 补全可列出全部 ID。"
-golem_given = "已向 {player} 发放 {amount} 个 {item}。"
-golem_given_all = "已向 {player} 发放每种傀儡术物品各一个（符文含所有阶级）：共 {count} 个。"
-golem_give_dropped = "放不下的物品已丢在 {player} 脚边：{count} 个。"
+give_unknown_item = "{item} 不是 Adapt 物品 ID 或类别。"
+given = "已向 {player} 发放 {amount} 个 {item}。"
+given_many = "已向 {player} 发放 {count} 个物品。"
+give_dropped = "放不下的物品已丢在 {player} 脚边：{count} 个。"
 
 golem_returns_header = "在已加载区块中发现的未解决节点返还：{count}项。确认是否交付后再选择outcome=delivered或outcome=missing。"
 golem_return_entry = "{id}：所有者{owner}，节点{type}。"
@@ -34566,6 +34482,8 @@ description = "可投掷的停滞领域；你在其中的攻击会定身目标�
 lore1 = "领域半径"
 lore2 = "领域持续时间"
 lore3 = "定身持续时间"
+lore4 = "投掷冷却时间"
+lore5 = "领域结束后的间隔"
 
 [adapt.upgrade.pickaxe.motherlode]
 name = "主矿脉"

@@ -61,6 +61,8 @@ class CleanCullTest extends GolemAbilityTest {
 
   private List<ItemRef> cull(GolemRig.Golem golem) {
     FakeLiving cow = mob("cow", 5.5D, 0.5D);
+    cow.setHealth(0D);
+    cow.setDead(true);
     EntityDeathEvent death = bench.adapt.post(new EntityDeathEvent(cow, null, golem.mob(), golem.mob(), DamageCause.ENTITY_ATTACK,
         List.of(), 0));
     bench.advance(1);

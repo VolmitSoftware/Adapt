@@ -14,6 +14,7 @@ tasks.named('test', Test).configure {
     exclude('art/arcane/adapt/mod/platform/ModEngineFeaturesTest*')
     exclude('art/arcane/adapt/mod/platform/ItemLookStampTest*')
     exclude('art/arcane/adapt/mod/feature/recipe/RecipeMapsTest*')
+    exclude('art/arcane/adapt/mod/feature/recipe/RecipeFactoryRenamedItemTest*')
     exclude('art/arcane/adapt/mod/platform/text/ComponentJsonTest*')
 }
 

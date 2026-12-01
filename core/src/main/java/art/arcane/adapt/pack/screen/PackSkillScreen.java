@@ -344,16 +344,13 @@ final class PackSkillScreen {
     page.rule(rule, spec.x() + placed.width() + PackFrame.RULE_GAP);
   }
 
-  /** A tool's tooltip: the adaptation level its recipe unlocks at, green once reached, then the recipe's ingredients. */
+  /** A tool's tooltip: the adaptation level its recipe unlocks at, green once reached. */
   static List<String> toolLines(PackFrame frame, ToolView tool) {
     List<String> lines = new ArrayList<>();
     boolean met = CatalogIndex.level(frame.player(), tool.adaptationId()) >= tool.requiredLevel();
     String requirement = AdaptLanguage.text(GuiMessages.REQUIREMENT_LEVEL,
         trusted("adaptation", frame.catalog().adaptationName(tool.adaptationId())), trusted("level", PackLabels.roman(tool.requiredLevel())));
     lines.add((met ? PackLabels.GREEN : PackLabels.GREY) + AdaptLanguage.text(GuiMessages.REQUIRES, trusted("requirement", requirement)));
-    for (ToolView.Ingredient ingredient : tool.ingredients()) {
-      lines.add(PackLabels.GREY + ingredient.count() + " × " + PackLabels.itemWords(ingredient.itemId()));
-    }
     return lines;
   }
 

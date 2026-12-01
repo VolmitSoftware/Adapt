@@ -42,18 +42,17 @@ public final class BrewedRations extends PairAbility<BrewedRations.Config> {
 
   public BrewedRations(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("honey_bottle"));
-    ItemRef potion = AdaptApi.platform().host().items().create(POTION, 1);
-    Ingredient brewed = new Ingredient.Matching(POTION, potion, (ItemRef item) -> !FoodMarks.effects(item).isEmpty());
     for (String food : FOODS) {
       ItemRef shown = AdaptApi.platform().host().items().create(Id.minecraft(food), 1);
-      registerRecipe(RecipeSpec.shapeless(recipe(food), List.of(new Ingredient.Matching(Id.minecraft(food), shown,
-          (ItemRef item) -> true), brewed), shown));
+      registerRecipe(RecipeSpec.shapeless(recipe(food), List.of(Ingredient.of(Id.minecraft(food)), Ingredient.of(POTION)),
+          shown));
     }
   }
 
   /**
-   * The recipe for one food. Each food has its own recipe of two matched ingredients, the shape Potion Splice crafts
-   * with, since a type list beside a matched potion never showed a result on Paper.
+   * The recipe for one food: the food and any potion, by type alone. Paper counts a stack a matched ingredient accepts
+   * once more and keeps that count for the recipes it checks next, so a matched potion here let Potion Splice's two
+   * matched potions claim a food and one potion. The prepare handler shows nothing for a potion without an effect.
    */
   static Id recipe(String food) {
     return Id.adapt(RECIPE_PREFIX + food.replace('_', '-'));

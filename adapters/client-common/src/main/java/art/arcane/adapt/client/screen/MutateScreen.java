@@ -18,7 +18,6 @@ import art.arcane.adapt.client.view.MutationWords;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
-import art.arcane.adapt.client.view.ToolView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -339,13 +338,13 @@ public final class MutateScreen extends AdaptScreen {
         boolean pair = view != null && draft.paired() && view.partner().equals(draft.partner()) && view.lead().equals(draft.lead());
         MutationSide leadSide = draft.side(draft.lead());
         MutationSide partnerSide = draft.paired() ? draft.side(draft.partner()) : null;
-        fill(leadSide, leadSide == null ? List.of() : withRecipes(leadSide.tools()), pair, words, leadGains, leadLoses, leadSurplus);
-        fill(partnerSide, partnerSide == null ? List.of() : withRecipes(partnerSide.tools()), pair, words, partnerGains,
+        fill(leadSide, leadSide == null ? List.of() : leadSide.tools(), pair, words, leadGains, leadLoses, leadSurplus);
+        fill(partnerSide, partnerSide == null ? List.of() : partnerSide.tools(), pair, words, partnerGains,
                 partnerLoses, partnerSurplus);
         candidates.set(view == null ? List.of() : view.candidates(), catalog, draft.partner(), words.level());
         if (pair) {
-            List<MutationEntry> tools = withRecipes(view.leadSide().tools());
-            tools.addAll(withRecipes(view.partnerSide().tools()));
+            List<MutationEntry> tools = new ArrayList<>(view.leadSide().tools());
+            tools.addAll(view.partnerSide().tools());
             banner.set(words.title(), view.name(), view.summary(), view.mutated(), view.leadSide().upgrades(), tools,
                     view.partnerSide().upgrades());
         } else {
@@ -381,23 +380,6 @@ public final class MutateScreen extends AdaptScreen {
         }
         loses.setLabel(words.loses(), Palette.lock());
         loses.add(side.lost(), SpreadToken.Look.LOST);
-    }
-
-    /** {@code tools} with each one's recipe after its detail, once the server has sent that tool. */
-    private List<MutationEntry> withRecipes(List<MutationEntry> tools) {
-        List<MutationEntry> shown = new ArrayList<>(tools.size());
-        for (MutationEntry entry : tools) {
-            ToolView tool = router().state().tool(entry.id());
-            if (tool == null) {
-                shown.add(entry);
-                continue;
-            }
-            List<String> lines = new ArrayList<>();
-            lines.add(entry.detail());
-            lines.addAll(ToolsSection.ingredients(tool));
-            shown.add(new MutationEntry(entry.id(), entry.icon(), entry.name(), String.join("\n", lines), entry.level()));
-        }
-        return shown;
     }
 
     /** The parent's level as the server's last answer gave it, which a merge in progress keeps, else the player's. */

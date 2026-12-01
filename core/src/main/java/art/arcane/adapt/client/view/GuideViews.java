@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.GuideBlock;
 import art.arcane.adapt.api.content.GuideItem;
 import art.arcane.adapt.api.content.GuidePage;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.item.StationRecipe;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.localization.AdaptLanguage;
@@ -90,7 +91,7 @@ public final class GuideViews {
     return blocks;
   }
 
-  /** Every recipe an enabled adaptation of {@code skill} registers, by key, as its own page draws it. */
+  /** Every recipe and station recipe an enabled adaptation of {@code skill} lists, by key, as its own page draws it. */
   private static Map<Id, RecipeView> recipes(Skill<?> skill, RegistryLookup registries) {
     Map<Id, RecipeView> recipes = new LinkedHashMap<>();
     for (Adaptation<?> adaptation : SkillHost.ownedAdaptations(skill)) {
@@ -99,6 +100,9 @@ public final class GuideViews {
       }
       for (RecipeSpec recipe : adaptation.getRecipes()) {
         recipes.putIfAbsent(recipe.key(), RecipeViews.crafted(ToolViews.page(adaptation), recipe, registries));
+      }
+      for (StationRecipe recipe : adaptation.getStationRecipes()) {
+        recipes.putIfAbsent(recipe.key(), RecipeViews.station(ToolViews.page(adaptation), recipe, registries));
       }
     }
     return recipes;

@@ -38,6 +38,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
  * Dressed panels drawn off screen for a person to look at: with {@code ADAPT_PANEL_PREVIEW=<folder>} in the environment it
@@ -158,6 +160,11 @@ class ThemedPanelPreviewTest {
         graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
         for (RasterDraw.ItemCall item : draw.items()) {
             int size = (int) Math.round(16 * item.scale() * SCALE);
+            BufferedImage texture = vanilla(item.itemId());
+            if (texture != null) {
+                graphics.drawImage(texture, item.x() * SCALE, item.y() * SCALE, item.x() * SCALE + size, item.y() * SCALE + size, 0, 0, 16, 16, null);
+                continue;
+            }
             graphics.setColor(new Color(0xFF000000 | (item.itemId().hashCode() & 0x7F7F7F) | 0x303030, true));
             graphics.fillRect(item.x() * SCALE + SCALE, item.y() * SCALE + SCALE, size - SCALE * 2, size - SCALE * 2);
         }
@@ -180,6 +187,34 @@ class ThemedPanelPreviewTest {
         }
         graphics.dispose();
         ImageIO.write(image, "png", file.toFile());
+    }
+
+    /**
+     * The item's texture from the client jar {@code adapt.pack.vanilla} names (its item texture, else its block's side or
+     * top), or null without the jar or the texture; items then draw as coloured squares.
+     */
+    private static BufferedImage vanilla(String itemId) {
+        String jar = System.getProperty("adapt.pack.vanilla");
+        int colon = itemId.indexOf(':');
+        if (jar == null || colon < 0) {
+            return null;
+        }
+        try (ZipFile zip = new ZipFile(jar)) {
+            for (String folder : List.of("item", "block")) {
+                for (String suffix : List.of("", "_side", "_top")) {
+                    ZipEntry entry = zip.getEntry("assets/" + itemId.substring(0, colon) + "/textures/" + folder + "/" + itemId.substring(colon + 1)
+                            + suffix + ".png");
+                    if (entry != null) {
+                        try (InputStream stream = zip.getInputStream(entry)) {
+                            return ImageIO.read(stream);
+                        }
+                    }
+                }
+            }
+            return null;
+        } catch (IOException broken) {
+            throw new UncheckedIOException(broken);
+        }
     }
 
     private static int over(int pixel, int backdrop) {

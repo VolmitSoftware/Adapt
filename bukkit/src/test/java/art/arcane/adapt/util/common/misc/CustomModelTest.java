@@ -21,7 +21,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
-import java.io.File;
 import java.lang.reflect.Field;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -78,7 +77,7 @@ class CustomModelTest extends AdaptTestBase {
         material = "PLAYER_HEAD"
         model = 0
         headTexture = "%s"
-        """.formatted(texture), modelsFile())).isTrue();
+        """.formatted(texture))).isTrue();
     CustomModel model = CustomModel.get(Id.minecraft("snowball"), "items", "experience-orb");
     ItemStack item = mock(ItemStack.class);
     when(item.getType()).thenReturn(Material.PLAYER_HEAD);
@@ -128,23 +127,19 @@ class CustomModelTest extends AdaptTestBase {
   }
 
   @Test
-  void malformedTextureReloadKeepsThePreviousModel() {
+  void malformedTextureSkipsOnlyThatEntry() {
     assertThat(CustomModel.reloadSnapshot("""
-        [items.knowledge-orb]
+        [items.experience-orb]
         material = "EXPERIENCE_BOTTLE"
-        """, modelsFile())).isTrue();
 
-    assertThat(CustomModel.reloadSnapshot("""
         [items.knowledge-orb]
         material = "PLAYER_HEAD"
         headTexture = "invalid"
-        """, modelsFile())).isFalse();
+        """)).isTrue();
 
     assertThat(CustomModel.get(Id.minecraft("snowball"), "items", "knowledge-orb").material())
+        .isEqualTo(Id.minecraft("snowball"));
+    assertThat(CustomModel.get(Id.minecraft("snowball"), "items", "experience-orb").material())
         .isEqualTo(Id.minecraft("experience_bottle"));
-  }
-
-  private File modelsFile() {
-    return new File(dataFolder, "models.toml");
   }
 }

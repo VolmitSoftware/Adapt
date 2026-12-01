@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** A skill page lists the tools its adaptations hand out, with what unlocks each recipe and the recipe. */
+/** A skill page lists the tools its adaptations hand out, with what unlocks each recipe. */
 class ToolShelfTest {
     private static final IconRef ICON = IconRef.item("minecraft:fishing_rod");
 
@@ -23,10 +23,9 @@ class ToolShelfTest {
     @Test
     void theToolsOfThePagesAdaptationsShowUnderTheirHeading() {
         fixture.state.acceptTools(List.of(
-                new ToolView("agility-wall-jump", "tool-agility-grappling-line", "Grappling Line", ICON, 1,
-                        List.of(new ToolView.Ingredient("minecraft:fishing_rod", 1), new ToolView.Ingredient("minecraft:string", 2))),
-                new ToolView("agility-super-jump", "tool-agility-later", "Later Tool", ICON, 1, List.of()),
-                new ToolView("rift-elsewhere", "tool-rift-anchor", "Rift Anchor", ICON, 1, List.of())));
+                new ToolView("agility-wall-jump", "tool-agility-grappling-line", "Grappling Line", ICON, 1),
+                new ToolView("agility-super-jump", "tool-agility-later", "Later Tool", ICON, 1),
+                new ToolView("rift-elsewhere", "tool-rift-anchor", "Rift Anchor", ICON, 1)));
         fixture.open(new Route.Skill("agility"));
         fixture.render();
 
@@ -36,7 +35,7 @@ class ToolShelfTest {
         UiNode line = fixture.find("tool:tool-agility-grappling-line");
         assertTrue(line.bounds().width() > 0);
         assertEquals("Grappling Line", line.tooltip().title());
-        assertEquals(List.of("§aRequires Wall Jump I", "§71 × Fishing rod", "§72 × String"), line.tooltip().lines());
+        assertEquals(List.of("§aRequires Wall Jump I"), line.tooltip().lines());
         assertTrue(fixture.find("tool:tool-agility-later").tooltip().lines().get(0).startsWith("§7Requires "));
         assertNull(fixture.find("tool:tool-rift-anchor"), "another skill's tool stays off this page");
 

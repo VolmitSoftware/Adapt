@@ -97,6 +97,34 @@ final class GuideFixture {
     return new GuideView(SKILL, entries);
   }
 
+  /** The level the recipe list's viewer has. */
+  static final int RECIPE_LEVEL = 2;
+
+  /**
+   * An adaptation's recipe list: a shaped recipe whose wool slots take any wool, a smithing recipe, a brew, a plinth
+   * infusion, and a shapeless recipe above {@link #RECIPE_LEVEL}.
+   */
+  static List<RecipeView> recipes() {
+    String page = "architect-elevator";
+    RecipeView.Item wool = new RecipeView.Item(IconRef.item("minecraft:white_wool"), "", "", 1, List.of(),
+        List.of(item("minecraft:black_wool", 1), item("minecraft:blue_wool", 1)));
+    RecipeView.Item elevator = look("minecraft:note_block", "architect-elevator", "Elevator");
+    RecipeView.Item none = RecipeView.Item.NONE;
+    RecipeView.Item heart = look("minecraft:heart_of_the_sea", "golemancy-masterwork-heart", "Masterwork Heart");
+    return List.of(
+        new RecipeView(page, RecipeView.Kind.SHAPED, 1, "elevator", 3, List.of(wool, wool, wool, wool,
+            item("minecraft:ender_pearl", 1), wool, wool, wool, wool), elevator),
+        new RecipeView(page, RecipeView.Kind.SMITHING, 1, "boots", 0, List.of(none, item("minecraft:diamond_boots", 1),
+            item("minecraft:feather", 1)), item("minecraft:diamond_boots", 1)),
+        new RecipeView(page, RecipeView.Kind.BREWING, 2, "swiftness", 0, List.of(item("minecraft:potion", 1),
+            item("minecraft:sugar", 1)), item("minecraft:potion", 1)),
+        new RecipeView(page, RecipeView.Kind.STATION, 2, "heart", 0, List.of(item("minecraft:lodestone", 1),
+            item("minecraft:heart_of_the_sea", 1), item("minecraft:diamond_block", 1), item("minecraft:iron_block", 1),
+            item("minecraft:copper_block", 1), item("minecraft:snow_block", 1)), heart),
+        new RecipeView(page, RecipeView.Kind.SHAPELESS, 3, "chalk", 0, List.of(item("minecraft:stick", 1),
+            item("minecraft:string", 1)), item("minecraft:stick", 1)));
+  }
+
   static GuideView.Entry entry(String id) {
     for (GuideView.Entry entry : guide().entries()) {
       if (entry.id().equals(id)) {

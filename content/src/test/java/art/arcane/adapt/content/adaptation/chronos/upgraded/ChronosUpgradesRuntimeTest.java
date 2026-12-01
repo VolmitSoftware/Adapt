@@ -293,6 +293,57 @@ class ChronosUpgradesRuntimeTest {
     assertThat(zombie.effect(SLOWNESS)).isNull();
   }
 
+  @Test
+  void frozenMomentWaitsOutTheBreakAfterAFieldBeforeTheNextThrow() throws InterruptedException {
+    mutate();
+    FrozenMoment moment = learn(FrozenMoment.class, 1);
+    shortFields(moment, 60_000L);
+    throwShardTo(6.5D);
+
+    Thread.sleep(200L);
+    int thrown = player.launched().size();
+    throwShard();
+
+    assertThat(player.launched()).hasSize(thrown);
+  }
+
+  @Test
+  void frozenMomentThrowsAgainOnceTheBreakIsOver() throws InterruptedException {
+    mutate();
+    FrozenMoment moment = learn(FrozenMoment.class, 1);
+    shortFields(moment, 100L);
+    throwShardTo(6.5D);
+
+    Thread.sleep(400L);
+    int thrown = player.launched().size();
+    throwShard();
+
+    assertThat(player.launched()).hasSize(thrown + 1);
+  }
+
+  /** Fields of 50 ms with no throw cooldown, so only the break between fields decides the next throw. */
+  private static void shortFields(FrozenMoment moment, long breakMillis) {
+    moment.getConfig().throwCooldownMillis = 0L;
+    moment.getConfig().durationMillisBase = 0L;
+    moment.getConfig().durationMillisPerLevel = 50L;
+    moment.getConfig().fieldBreakMillis = breakMillis;
+  }
+
+  private void throwShard() {
+    player.setSneaking(true);
+    player.holding(new FakeItem(AMETHYST_SHARD, 4));
+    adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        player.inventory().mainHand(), null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+  }
+
+  private void throwShardTo(double x) {
+    throwShard();
+    FakeProjectile shard = player.launched().getLast();
+    shard.teleport(new Loc(platform.world(), x, 61D, 0.5D), TeleportCause.PLUGIN);
+    platform.world().set((int) Math.floor(x), 60, 0, "stone");
+    adapt.post(new ProjectileHitEvent(shard, null, platform.world().blockAt((int) Math.floor(x), 60, 0), BlockFace.UP));
+  }
+
   private PlayerSwapHandItemsEvent swap() {
     return new PlayerSwapHandItemsEvent(player, player.inventory().offHand(), player.inventory().mainHand());
   }

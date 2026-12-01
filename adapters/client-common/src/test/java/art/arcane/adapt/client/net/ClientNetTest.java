@@ -33,6 +33,7 @@ import art.arcane.adapt.platform.menu.MenuSkin;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 
@@ -43,6 +44,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ClientNetTest {
     private static final ServerInfo SERVER = new ServerInfo("fabric", "26.3", ClientProtocol.PANEL);
+    /** What a 3.0.0 Paper 26.3 server answers a hello with: protocol 4. */
+    private static final String ACCEPT_3_0_0 = "01040570617065720432362e33ffffff01";
     private static final String HASH = "0123456789abcdef0123456789abcdef01234567";
     private static final CatalogView CATALOG = new CatalogView(42L, "en_us", List.of(), List.of());
     private static final PlayerHeader HEADER = new PlayerHeader(3, 0.25D, 1, 10, 0L);
@@ -314,6 +317,16 @@ class ClientNetTest {
     }
 
     @Test
+    void theAcceptOfAServerOnAnOlderProtocolDropsTheSessionAndWithdraws() {
+        net.connected();
+        transport.ready = true;
+        net.tick();
+        net.receive(HexFormat.of().parseHex(ACCEPT_3_0_0));
+        assertFalse(net.state().negotiated());
+        assertEquals(new ClientFrame.Hello(0, 0), transport.sent.get(1));
+    }
+
+    @Test
     void framesReachTheirSinksAndSinksSetTheCapabilityMask() {
         RecordingPanels panels = new RecordingPanels();
         List<Route> routes = new ArrayList<>();
@@ -352,7 +365,7 @@ class ClientNetTest {
     void toolsReachTheStateByPageAndASessionResetForgetsThem() {
         negotiate();
         ToolView whetstone = new ToolView("upgraded-swords-tempest-flow", "tool-swords-whetstone", "Whetstone",
-                IconRef.item("minecraft:flint"), 2, List.of(new ToolView.Ingredient("minecraft:flint", 2)));
+                IconRef.item("minecraft:flint"), 2);
         net.receive(encode(new ServerFrame.MutationTools(List.of(whetstone))));
 
         assertEquals(List.of(whetstone), net.state().tools("upgraded-swords-tempest-flow"));

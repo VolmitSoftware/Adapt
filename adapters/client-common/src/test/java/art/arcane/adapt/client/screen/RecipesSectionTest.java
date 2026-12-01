@@ -5,6 +5,7 @@ import art.arcane.adapt.client.ui.kit.UiLayout;
 import art.arcane.adapt.client.ui.kit.UiNode;
 import art.arcane.adapt.client.ui.kit.UiRect;
 import art.arcane.adapt.client.view.IconRef;
+import art.arcane.adapt.client.view.RecipeCycle;
 import art.arcane.adapt.client.view.RecipeView;
 import art.arcane.adapt.client.view.ToolView;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** An adaptation page draws the recipes the adaptation unlocks under "Recipes", above its settings pinned to the page foot, at every level. */
@@ -326,6 +328,85 @@ class RecipesSectionTest {
         ScreenLayoutTest.check(page, "one recipe");
     }
 
+    private static ScreenFixture alone(RecipeView recipe) {
+        ScreenFixture fixture = new ScreenFixture(SCREENS[1][0], SCREENS[1][1], SCREENS[1][2]);
+        fixture.state.acceptRecipes(List.of(recipe));
+        return fixture;
+    }
+
+    /** Moves the fixture's clock on to the next start of a {@link RecipeView.Item#CYCLE_TICKS} cycle and draws. */
+    private static long nextCycle(ScreenFixture fixture) {
+        long cycle = RecipeView.Item.CYCLE_TICKS * RecipeCycle.TICK_MILLIS;
+        fixture.clock.advance(cycle - Math.floorMod(fixture.clock.motion().now(), cycle));
+        fixture.render();
+        return fixture.clock.motion().now() / RecipeCycle.TICK_MILLIS;
+    }
+
+    @Test
+    void aSlotThatTakesAnyOfSeveralItemsShowsEachInTurnAndNamesTheOneInView() {
+        RecipeView.Item planks = new RecipeView.Item(IconRef.item("minecraft:oak_planks"), "", "", 1, List.of(),
+                List.of(item("minecraft:birch_planks"), item("minecraft:spruce_planks")));
+        ScreenFixture fixture = alone(new RecipeView(ONE, RecipeView.Kind.SHAPELESS, 1, "patch", 0, List.of(item("minecraft:shield"), planks),
+                item("minecraft:shield")));
+        fixture.open(new Route.Adaptation(ONE));
+        UiNode slot = fixture.find("recipe:0:in:1");
+        assertEquals("3", state(slot, "choices"));
+        List<String> seen = new ArrayList<>();
+        for (int turn = 0; turn < 3; turn++) {
+            long tick = nextCycle(fixture);
+            RecipeView.Item expected = planks.shown(tick);
+            assertEquals(expected.icon().itemId(), state(slot, "item"));
+            assertEquals(RecipeDiagram.title(expected), slot.tooltip().title());
+            seen.add(state(slot, "item"));
+        }
+        assertEquals(3, new HashSet<>(seen).size(), "every plank comes into view: " + seen);
+        assertEquals("1", state(fixture.find("recipe:0:in:0"), "choices"));
+    }
+
+    @Test
+    void aStationRecipeSetsItsItemsInAPlusBesideItsBareStation() {
+        RecipeView infusion = new RecipeView(ONE, RecipeView.Kind.STATION, 1, "rune", 0, List.of(item("minecraft:lodestone"),
+                item("minecraft:flint"), item("minecraft:sugar"), item("minecraft:feather"), item("minecraft:breeze_rod"),
+                item("minecraft:string")), item("minecraft:paper"));
+        ScreenFixture fixture = alone(infusion);
+        AdaptScreen page = fixture.open(new Route.Adaptation(ONE));
+        UiNode diagram = fixture.find("recipe:0");
+        assertEquals("station", state(diagram, "recipe"));
+        UiRect centre = fixture.find("recipe:0:in:1").bounds();
+        UiRect north = fixture.find("recipe:0:in:2").bounds();
+        UiRect east = fixture.find("recipe:0:in:3").bounds();
+        UiRect south = fixture.find("recipe:0:in:4").bounds();
+        UiRect west = fixture.find("recipe:0:in:5").bounds();
+        int pitch = RecipeDiagram.SLOT + RecipeDiagram.SLOT_GAP;
+        assertEquals(centre.x(), north.x());
+        assertEquals(centre.y() - pitch, north.y());
+        assertEquals(centre.x() + pitch, east.x());
+        assertEquals(centre.y(), east.y());
+        assertEquals(centre.y() + pitch, south.y());
+        assertEquals(centre.x() - pitch, west.x());
+        UiNode station = fixture.find("recipe:0:in:0");
+        assertEquals("true", state(station, "bare"));
+        assertEquals(centre.y(), station.bounds().y(), "the station stands level with the centre");
+        assertEquals(RecipeDiagram.PIPE, west.x() - station.bounds().right(), "beside the plus");
+        assertEquals(diagram.bounds().x(), station.bounds().x());
+        assertEquals(centre.y(), fixture.find("recipe:0:out").bounds().y(), "the result level with the centre");
+        assertEquals("Lodestone", station.tooltip().title());
+        ScreenLayoutTest.check(page, "station");
+    }
+
+    @Test
+    void aFoldedGroupTurnsThroughItsRecipesAsRecipeCycleSays() {
+        ScreenFixture fixture = fixture(SCREENS[0]);
+        fixture.open(new Route.Adaptation(SWAPS));
+        RecipesSection.Shelf shelf = (RecipesSection.Shelf) fixture.find("recipes");
+        fixture.click(shelf.cells().get(0));
+        List<RecipeView> members = shelf.cells().get(0).members();
+        for (int turn = 0; turn < members.size() + 1; turn++) {
+            long tick = nextCycle(fixture);
+            assertSame(members.get(RecipeCycle.at(members, tick).member()), shelf.detail().recipe(), "tick " + tick);
+        }
+    }
+
     @Test
     void anAdaptationWithoutRecipesHasNoSection() {
         ScreenFixture fixture = fixture(SCREENS[0]);
@@ -337,8 +418,8 @@ class RecipesSectionTest {
     @Test
     void recipesTakeOverFromTheToolsList() {
         ScreenFixture fixture = fixture(SCREENS[0]);
-        fixture.state.acceptTools(List.of(new ToolView(ONE, "tool-rift-anchor", "Rift Anchor", IconRef.item("minecraft:lodestone"), 1, List.of()),
-                new ToolView(NONE, "tool-stealth-pellet", "Smoke Pellet", IconRef.item("minecraft:firework_star"), 1, List.of())));
+        fixture.state.acceptTools(List.of(new ToolView(ONE, "tool-rift-anchor", "Rift Anchor", IconRef.item("minecraft:lodestone"), 1),
+                new ToolView(NONE, "tool-stealth-pellet", "Smoke Pellet", IconRef.item("minecraft:firework_star"), 1)));
         fixture.open(new Route.Adaptation(ONE));
         assertTrue(fixture.find("tool:0") == null || fixture.find("tool:0").parent() == null);
         fixture.open(new Route.Adaptation(NONE));

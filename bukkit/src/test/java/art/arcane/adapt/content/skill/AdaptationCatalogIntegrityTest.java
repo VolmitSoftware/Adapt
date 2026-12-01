@@ -33,7 +33,7 @@ class AdaptationCatalogIntegrityTest {
   private static final Pattern SUPER_ID = Pattern.compile("\\bsuper\\(ID\\)");
   private static final Pattern CONSTRUCTION = Pattern.compile("\\bnew\\s+(\\w+)\\s*\\(|\\b(\\w+)::new\\b");
   private static final Pattern REGISTRATION = Pattern.compile(
-      "\\bregisterAdaptation\\s*\\(\\s*(\\w+)\\.ID\\s*,\\s*(?:(\\w+)::new|\\(\\)\\s*->\\s*(?:\\w+\\s*=\\s*)?new\\s+(\\w+)\\s*\\()");
+      "\\bregisterAdaptation\\s*\\(\\s*(\\w+)\\.ID\\s*,\\s*(?:(?:\\w+\\s*\\(\\s*)?(\\w+)::new|\\(\\)\\s*->\\s*(?:\\w+\\s*=\\s*)?new\\s+(\\w+)\\s*\\()");
 
   @Test
   void everyConcreteAdaptationHasExactlyOneSkillConstructionPath() throws IOException {

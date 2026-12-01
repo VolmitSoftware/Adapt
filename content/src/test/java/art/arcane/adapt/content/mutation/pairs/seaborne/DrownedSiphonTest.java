@@ -66,6 +66,8 @@ class DrownedSiphonTest {
   private FakeLiving drowned() {
     FakeLiving drowned = sea.bench.world.add(new FakeLiving(Id.minecraft("drowned"), new Loc(sea.bench.world, 3.5D, SignatureBench.Y, 0.5D)));
     drowned.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.tool("trident", 250).enchant("loyalty", 2));
+    drowned.setHealth(0D);
+    drowned.setDead(true);
     return drowned;
   }
 }

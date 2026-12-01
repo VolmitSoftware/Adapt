@@ -76,6 +76,8 @@ public class GolemGathererCore extends SimpleAdaptation<GolemGathererCore.Config
     setIcon(Id.minecraft("hopper"));
     setInterval(SWEEP_INTERVAL_MILLIS);
     ShapedRecipeParser parser = ShapedRecipeParser.platform(GolemItems.resolver());
+    registerGiveItem(GolemItems.giveId("core/" + GolemCoreType.GATHERER.id()), () -> GolemItems.core(GolemCoreType.GATHERER));
+    registerGiveItem(GolemItems.giveId("node/" + NodeType.COLLECTION.id()), () -> GolemItems.node(NodeType.COLLECTION));
     GolemancySupport.registerRecipe(this, parser, CORE_RECIPE, getConfig().gathererCoreRecipe, RECIPE_LEVEL);
     GolemancySupport.registerRecipe(this, parser, NODE_RECIPE, getConfig().collectionNodeRecipe, RECIPE_LEVEL);
   }

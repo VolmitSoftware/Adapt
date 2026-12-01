@@ -28,8 +28,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -94,7 +92,6 @@ public class AxeCraftLogSwap extends SimpleAdaptation<AxeCraftLogSwap.Config> {
 
   @Override
   public void addStats(int level, StatLines v) {
-    v.addLore(TextFormat.GREEN + "+ " + TextFormat.GRAY + Text.key("adapt.axe.log_swap.lore1").resolve());
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)

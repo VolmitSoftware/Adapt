@@ -201,7 +201,7 @@ lore1 = "Most stacks per golem"
 name = "Tick Keeper"
 description = "Your golems at work carry a small Accelerate aura: crops, furnaces, smokers and brewing stands near a working golem advance as if you stood there."
 lore1 = "Aura radius in blocks"
-lore2 = "Of the full rate"
+lore2 = "Of Accelerate's rate"
 
 [mutated.signature.golemancy.herbalism.first]
 name = "Green Hands"

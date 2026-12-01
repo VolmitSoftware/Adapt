@@ -36,12 +36,12 @@ import static org.mockito.Mockito.doAnswer;
 
 class AdaptCommandTreeTest extends AdaptTestBase {
   private static final List<String> COMMANDS = List.of(
-      "boost", "claim-adaptation", "claim-skill", "client", "determine", "effects", "experience", "global-boost", "gui", "knowledge", "mutate", "mutation-reset", "theme", "unmutate",
+      "boost", "claim-adaptation", "claim-skill", "client", "determine", "effects", "experience", "give", "global-boost", "gui", "knowledge", "mutate", "mutation-reset", "theme", "unmutate",
       "language", "version", "configure", "reload",
       "clear adaptations", "clear all", "clear discoveries", "clear knowledge", "clear stats", "clear xp",
       "debug dump", "debug mode", "debug pap", "debug particle", "debug perf", "debug psp", "debug sound", "debug verbose", "debug version",
       "default adaptation", "default all", "default skill",
-      "golem give", "golem list", "golem release", "golem returns", "golem roster", "golem wake",
+      "golem list", "golem release", "golem returns", "golem roster", "golem wake",
       "pack offer",
       "orphans list", "orphans purge", "orphans refund",
       "reset confirm");
@@ -152,6 +152,7 @@ class AdaptCommandTreeTest extends AdaptTestBase {
         Map.entry("gui", "adapt.gui"),
         Map.entry("experience swords", "adapt.cheatitem"),
         Map.entry("knowledge swords", "adapt.cheatitem"),
+        Map.entry("give all", "adapt.give"),
         Map.entry("claim-skill swords 5", "adapt.determine"),
         Map.entry("claim-adaptation sword/poison_blade 1", "adapt.determine"),
         Map.entry("unmutate Viewer swords", "adapt.mutate.reset"),

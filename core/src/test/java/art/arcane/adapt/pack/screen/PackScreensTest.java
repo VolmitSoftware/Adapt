@@ -27,6 +27,7 @@ import art.arcane.adapt.pack.link.PackAudience;
 import art.arcane.adapt.pack.manifest.PackManifest;
 import art.arcane.adapt.pack.menu.PackMenuHost;
 import art.arcane.adapt.pack.surface.PackSlot;
+import art.arcane.adapt.pack.surface.SlotCycle;
 import art.arcane.adapt.pack.surface.PackSupport;
 import art.arcane.adapt.pack.surface.TitleRun;
 import art.arcane.adapt.pack.text.TitleComposer;
@@ -38,6 +39,9 @@ import art.arcane.adapt.pack.layout.TextSpec;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuButton;
+import art.arcane.adapt.platform.menu.MenuIcon;
+import art.arcane.adapt.client.view.RecipeView;
+import art.arcane.adapt.client.view.IconRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -511,12 +515,71 @@ class PackScreensTest {
     window().click(layout("adaptation.levels").slots("foot.tabs").get(1), ClickKind.LEFT);
 
     assertThat(window().surface.cycles()).isNotEmpty()
-        .allSatisfy((art.arcane.adapt.pack.surface.SlotCycle cycle) -> assertThat(cycle.periodTicks()).isEqualTo(24));
+        .allSatisfy((SlotCycle cycle) -> assertThat(cycle.periodTicks()).isEqualTo(RecipeView.Item.CYCLE_TICKS));
     Goldens.check("adaptation-recipes", dump());
 
     window().click(layout("adaptation.recipes").slots("recipe.pick").get(1), ClickKind.LEFT);
     assertThat(window().surface.cycles()).isEmpty();
     assertThat(window().surface.titleText()).contains("Pads");
+  }
+
+  @Test
+  void aRecipeTheViewersLevelDoesNotUnlockShowsALockAndWhatUnlocksIt() {
+    server.player = ScreenFixtures.player(1, 10L);
+    screens.openAdaptation(player, "adapt:agility/super_jump");
+    window().click(layout("adaptation.levels").slots("foot.tabs").get(1), ClickKind.LEFT);
+    PackSlot lock = layout("adaptation.recipes").slot("recipe.lock");
+    PackSlot result = layout("adaptation.recipes").slot("recipe.result");
+
+    assertThat(window().button(lock)).as("level I unlocks the first recipe of the group").isNull();
+    assertThat(window().surface.cycles()).filteredOn((SlotCycle cycle) -> cycle.slot().equals(result)).singleElement()
+        .satisfies((SlotCycle cycle) -> assertThat(cycle.frames()).anyMatch((MenuIcon frame) -> frame.lore().stream()
+            .anyMatch((String line) -> line.contains("Unlocks at level 2"))));
+    assertThat(PackAdaptationScreen.lockedAt(ScreenFixtures.recipes().subList(0, 2), 1)).isZero();
+    assertThat(PackAdaptationScreen.lockedAt(ScreenFixtures.recipes().subList(1, 2), 1)).isEqualTo(2);
+    assertThat(PackAdaptationScreen.lockedAt(ScreenFixtures.recipes(), 0)).isEqualTo(1);
+
+    window().click(layout("adaptation.recipes").slots("recipe.pick").get(1), ClickKind.LEFT);
+    assertThat(window().button(lock)).isNotNull();
+    assertThat(window().button(layout("adaptation.recipes").slot("recipe.result")).icon().lore())
+        .anyMatch((String line) -> line.contains("Unlocks at level 3"));
+  }
+
+  @Test
+  void aSmithingRecipeRunsAcrossTheMiddleRowBesideItsTable() {
+    RecipeView.Item none = RecipeView.Item.NONE;
+    RecipeView.Item sword = new RecipeView.Item(IconRef.item("minecraft:diamond_sword"), "", "", 1, List.of());
+    RecipeView.Item ingot = new RecipeView.Item(IconRef.item("minecraft:netherite_ingot"), "", "", 1, List.of());
+    server.recipes = List.of(new RecipeView("adapt:agility/super_jump", RecipeView.Kind.SMITHING, 1, "", 0, List.of(none, sword, ingot),
+        new RecipeView.Item(IconRef.item("minecraft:netherite_sword"), "", "", 1, List.of())));
+    screens.openAdaptation(player, "adapt:agility/super_jump");
+    window().click(layout("adaptation.levels").slots("foot.tabs").get(1), ClickKind.LEFT);
+    List<PackSlot> grid = layout("adaptation.recipes").slots("recipe.grid");
+
+    assertThat(window().button(grid.get(4)).icon().type()).isEqualTo(Id.minecraft("diamond_sword"));
+    assertThat(window().button(grid.get(5)).icon().type()).isEqualTo(Id.minecraft("netherite_ingot"));
+    assertThat(window().button(grid.get(0))).isNull();
+    assertThat(window().button(layout("adaptation.recipes").slot("recipe.station")).icon().type()).isEqualTo(Id.minecraft("smithing_table"));
+  }
+
+  @Test
+  void aSlotWithAlternativesTurnsThroughThemAndAGroupWaitsForItsLongestTurn() {
+    RecipeView.Item planks = new RecipeView.Item(IconRef.item("minecraft:oak_planks"), "", "", 1, List.of(),
+        List.of(new RecipeView.Item(IconRef.item("minecraft:birch_planks"), "", "", 1, List.of()),
+            new RecipeView.Item(IconRef.item("minecraft:spruce_planks"), "", "", 1, List.of())));
+    RecipeView.Item stick = new RecipeView.Item(IconRef.item("minecraft:stick"), "", "", 4, List.of());
+    RecipeView.Item bowl = new RecipeView.Item(IconRef.item("minecraft:bowl"), "", "", 1, List.of());
+    server.recipes = List.of(new RecipeView("adapt:agility/super_jump", RecipeView.Kind.SHAPELESS, 1, "wood", 0, List.of(planks, planks), stick),
+        new RecipeView("adapt:agility/super_jump", RecipeView.Kind.SHAPELESS, 1, "wood", 0, List.of(bowl), bowl));
+    screens.openAdaptation(player, "adapt:agility/super_jump");
+    window().click(layout("adaptation.levels").slots("foot.tabs").get(1), ClickKind.LEFT);
+    PackSlot first = layout("adaptation.recipes").slots("recipe.grid").get(0);
+
+    SlotCycle cycle = window().surface.cycles().stream()
+        .filter((SlotCycle each) -> each.slot().equals(first)).findFirst().orElseThrow();
+    assertThat(cycle.periodTicks()).isEqualTo(RecipeView.Item.CYCLE_TICKS);
+    assertThat(cycle.frames()).extracting((MenuIcon icon) -> icon.type().path())
+        .containsExactly("oak_planks", "birch_planks", "spruce_planks", "bowl");
   }
 
   @Test
@@ -616,8 +679,7 @@ class PackScreensTest {
         new PlayerAccess(false, true, true, listed, access));
     server.owners = Map.of(mutated, List.of("adapt:agility", "adapt:rift", mutated));
     server.kept = List.of(new KeptView(mutated, "adapt:agility/wall_jump", 1));
-    server.tools = List.of(new ToolView(own.id(), "adapt:agility/tool/hook", "Hook", ScreenFixtures.PLAIN, 2,
-        List.of(new ToolView.Ingredient("minecraft:string", 2))));
+    server.tools = List.of(new ToolView(own.id(), "adapt:agility/tool/hook", "Hook", ScreenFixtures.PLAIN, 2));
 
     assertThat(screens.openSkill(player, mutated)).isTrue();
     String first = window().surface.titleText();
@@ -632,9 +694,18 @@ class PackScreensTest {
         .anyMatch((String line) -> line.contains("Jump off walls."))
         .anyMatch((String line) -> line.contains("+1 jump"))
         .noneMatch((String line) -> line.contains("+2 jumps"));
-    assertThat(window().button(layout(PackSkillScreen.SHELF).slots("tools").get(0)).icon().lore()).anyMatch((String line) -> line.contains("2 × String"));
+    assertThat(window().button(layout(PackSkillScreen.SHELF).slots("tools").get(0)).icon().lore()).noneMatch((String line) -> line.contains("×"));
     assertThat(PackResources.kit(mutated, 1).kit()).isEqualTo("adapt:rift");
     assertThat(PackResources.kit(mutated, 1).partner()).isTrue();
+
+    RecipeView.Item string = new RecipeView.Item(IconRef.item("minecraft:string"), "", "", 1, List.of());
+    server.recipes = List.of(new RecipeView(own.id(), RecipeView.Kind.SHAPELESS, 2, "hook", 0, List.of(string, string),
+        new RecipeView.Item(IconRef.item("minecraft:tripwire_hook"), "Hook", "", 1, List.of())));
+    window().click(layout(PackSkillScreen.SHELF).slots("tools").get(0), ClickKind.LEFT);
+    assertThat(server.routes).contains(new Route.Adaptation(own.id()));
+    List<PackSlot> tabs = layout("adaptation.levels").slots("foot.tabs");
+    window().click(tabs.get(tabs.size() - 1), ClickKind.LEFT);
+    assertThat(window().surface.titleText()).contains("Hook");
   }
 
   @Test

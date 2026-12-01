@@ -173,6 +173,6 @@ public final class PearlStasis extends PairAbility<PearlStasis.Config> {
   @ConfigDescription("Your ender pearl hangs in your stasis field until it ends, then flies on.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Longest a pearl is held, in ticks, at levels 1, 2 and 3.", impact = "Higher values let you arrive later.")
-    int[] holdTicksByLevel = {60, 100, 160};
+    int[] holdTicksByLevel = {120, 200, 320};
   }
 }

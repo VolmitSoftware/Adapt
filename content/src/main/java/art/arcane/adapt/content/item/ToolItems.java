@@ -24,7 +24,7 @@ public final class ToolItems {
     return CustomItem.builder(id, baseItem).consumableBy(ToolItems::toolRecipe);
   }
 
-  private static boolean toolRecipe(Id recipe) {
+  static boolean toolRecipe(Id recipe) {
     return recipe.path().contains("/tool/");
   }
 

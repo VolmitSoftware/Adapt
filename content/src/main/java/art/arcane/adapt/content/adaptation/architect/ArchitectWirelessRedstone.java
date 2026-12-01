@@ -35,7 +35,6 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.item.BoundRedstoneTorch;
 import art.arcane.adapt.api.item.ItemCooldowns;
 import art.arcane.adapt.platform.EngineFeature;
@@ -112,6 +111,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
     needs(PlatformNeed.partialFeature(EngineFeature.ITEM_COOLDOWN_GROUPS, "no cooldown sweep on the item"));
     registerConfiguration(ArchitectWirelessRedstone.Config.class);
     registerItem(BoundRedstoneTorch.ITEM);
+    registerGiveItem(Id.adapt("architect/bound_redstone_torch"), () -> BoundRedstoneTorch.create(new BoundRedstoneTorch.Data(null, null)));
     setIcon(REDSTONE_TORCH);
     registerRecipe(RecipeSpec.shapeless(Id.adapt("remote-redstone-torch"), List.of(Ingredient.of(REDSTONE_TORCH), Ingredient.of(Id.minecraft("target")), Ingredient.of(Id.minecraft("ender_pearl"))), BoundRedstoneTorch.create(new BoundRedstoneTorch.Data(null, null))));
     registerAdvancement(AdaptAdvancement.builder()
@@ -137,7 +137,6 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
 
   @Override
   public void addStats(int level, StatLines element) {
-    element.addLore(TextFormat.GREEN + Text.key("adapt.architect.wireless_redstone.lore1").resolve());
   }
 
   @Handle(priority = EventPriority.HIGHEST)

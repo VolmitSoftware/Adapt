@@ -1,0 +1,55 @@
+title Recipes
+H adaptation
+viewer level 2
+
+page 1/3
+= = = = H = = = =
+. . i i i . . . .
+. . i i i a r . .
+. . i i i . . . .
+. s g i i a r . .
+B = = = P > = = =
+  r0c2 i minecraft:white_wool or minecraft:black_wool, minecraft:blue_wool
+  r0c3 i minecraft:white_wool or minecraft:black_wool, minecraft:blue_wool
+  r0c4 i minecraft:white_wool or minecraft:black_wool, minecraft:blue_wool
+  r1c2 i minecraft:white_wool or minecraft:black_wool, minecraft:blue_wool
+  r1c3 i minecraft:ender_pearl
+  r1c4 i minecraft:white_wool or minecraft:black_wool, minecraft:blue_wool
+  r1c6 r minecraft:note_block look 4903056 "Elevator"
+  r2c2 i minecraft:white_wool or minecraft:black_wool, minecraft:blue_wool
+  r2c3 i minecraft:white_wool or minecraft:black_wool, minecraft:blue_wool
+  r2c4 i minecraft:white_wool or minecraft:black_wool, minecraft:blue_wool
+  r3c1 s minecraft:smithing_table
+  r3c3 i minecraft:diamond_boots
+  r3c4 i minecraft:feather
+  r3c6 r minecraft:diamond_boots
+
+page 2/3
+= = = = H = = = =
+. s i i a r . . .
+. . . i . . . . .
+. s i i i a r . .
+. . . i . . . . .
+B = = < P > = = =
+  r0c1 s minecraft:brewing_stand
+  r0c2 i minecraft:potion
+  r0c3 i minecraft:sugar
+  r0c5 r minecraft:potion
+  r1c3 i minecraft:diamond_block
+  r2c1 s minecraft:lodestone
+  r2c2 i minecraft:snow_block
+  r2c3 i minecraft:heart_of_the_sea
+  r2c4 i minecraft:iron_block
+  r2c6 r minecraft:heart_of_the_sea look 4903055 "Masterwork Heart"
+  r3c3 i minecraft:copper_block
+
+page 3/3
+= = = = H = = = =
+. . i i g . . . .
+. . g g g a r . .
+. . g g g . . . .
+. . . . . . . . .
+B = = < P = = = =
+  r0c2 i minecraft:stick locked "Unlocks at level 3"
+  r0c3 i minecraft:string locked "Unlocks at level 3"
+  r1c6 r minecraft:stick locked "Unlocks at level 3"

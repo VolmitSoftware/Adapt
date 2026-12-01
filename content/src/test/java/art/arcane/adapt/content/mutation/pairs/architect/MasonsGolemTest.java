@@ -66,6 +66,21 @@ class MasonsGolemTest {
   }
 
   @Test
+  void aGolemStillJoiningTheWorldAtItsSpawnEventWakesBoundOnceItJoins() {
+    rig.learn(AbilitySlot.FIRST, 3, MasonsGolem.class);
+    rig.place(5, SignatureBench.Y + 2, 5, "carved_pumpkin");
+    RigMob golem = golem();
+    golem.setValid(false);
+
+    rig.bench.adapt.post(new CreatureSpawnEvent(golem, golem.location(), CreatureSpawnEvent.Reason.BUILD_SNOWMAN));
+    golem.setValid(true);
+    rig.bench.advance(1);
+
+    assertThat(golem.data().get(DataKey.adapt("masons-golem-builder", DataCodecs.STRING)))
+        .isEqualTo(rig.bench.player.uuid().toString());
+  }
+
+  @Test
   void aGolemSomeoneElseBuiltIsUnchanged() {
     rig.learn(AbilitySlot.FIRST, 3, MasonsGolem.class);
     rig.block(5, SignatureBench.Y + 2, 5, "carved_pumpkin");

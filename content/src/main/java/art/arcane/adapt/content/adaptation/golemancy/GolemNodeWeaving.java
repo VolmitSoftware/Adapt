@@ -83,6 +83,8 @@ public class GolemNodeWeaving extends SimpleAdaptation<GolemNodeWeaving.Config> 
     setIcon(Id.minecraft("clay_ball"));
     GolemancyRuntime.setNodeWeaving(this);
     ShapedRecipeParser parser = ShapedRecipeParser.platform(GolemItems.resolver());
+    registerGiveItem(GolemItems.giveId("blank_node"), GolemItems::blankNode);
+    registerGiveItem(GolemItems.giveId("node/" + NodeType.DEPOSIT.id()), () -> GolemItems.node(NodeType.DEPOSIT));
     GolemancySupport.registerRecipe(this, parser, BLANK_NODE_RECIPE, getConfig().blankNodeRecipe, RECIPE_LEVEL);
     GolemancySupport.registerRecipe(this, parser, DEPOSIT_NODE_RECIPE, getConfig().depositNodeRecipe, RECIPE_LEVEL);
   }

@@ -1,6 +1,5 @@
 package art.arcane.adapt.gameplay;
 
-import art.arcane.adapt.AdaptEnvironment;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.gui.ConfigGui;
@@ -48,7 +47,7 @@ public final class AppearanceFixtures {
                 }
                 String raw = "[items.experience-orb]\nmaterial = \"" + material
                     + "\"\nmodel = 71\n[items.knowledge-orb]\nmaterial = \"" + material + "\"\nmodel = 72\n";
-                if (!CustomModel.reloadSnapshot(raw, AdaptEnvironment.dataFile("models.toml"))) {
+                if (!CustomModel.reloadSnapshot(raw)) {
                     throw new IllegalStateException("Model snapshot rejected");
                 }
             }

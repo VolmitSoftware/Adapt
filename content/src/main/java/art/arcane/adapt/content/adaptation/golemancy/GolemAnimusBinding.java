@@ -116,6 +116,8 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     GolemancyRuntime.setProtectionPolicy(this);
     GolemancyRuntime.setLabelPolicy(this);
     ShapedRecipeParser parser = ShapedRecipeParser.platform(GolemItems.resolver());
+    registerGiveItem(GolemItems.giveId("crook"), GolemItems::crook);
+    registerGiveItem(GolemItems.giveId("blank_core"), GolemItems::blankCore);
     GolemancySupport.registerRecipe(this, parser, CROOK_RECIPE, getConfig().crookRecipe, RECIPE_LEVEL);
     GolemancySupport.registerRecipe(this, parser, BLANK_CORE_RECIPE, getConfig().blankCoreRecipe, RECIPE_LEVEL);
   }

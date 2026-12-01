@@ -44,7 +44,11 @@ final class PackGuideScreen {
   static final String LINE = "guide.line";
   static final String LABEL = "guide.label";
   static final String LABEL_TWO = "guide.label.two";
-  /** The body row columns: a recipe grid's and a step's items from {@link #GRID}, results at {@link #RESULT}, a row's items from {@link #ITEMS}. */
+  /**
+   * The body row columns: a recipe's station block at {@link #STATION}, a recipe grid's and a step's items from
+   * {@link #GRID}, results at {@link #RESULT}, a row's items from {@link #ITEMS}.
+   */
+  static final int STATION = 0;
   static final int GRID = 1;
   static final int RESULT = 6;
   static final int ITEMS = 5;
@@ -214,7 +218,8 @@ final class PackGuideScreen {
             cells.add(column(rows.get((placed.line() / 2) + row), GRID + column));
           }
         }
-        PackAdaptationScreen.recipe(page, cells, column(rows.get((placed.line() / 2) + 1), RESULT), List.of(recipe.recipe()));
+        PackSlot middle = rows.get((placed.line() / 2) + 1);
+        PackAdaptationScreen.recipe(page, cells, column(middle, RESULT), column(middle, STATION), List.of(recipe.recipe()), Integer.MAX_VALUE);
       }
       case GuideFlow.Items items -> {
         tiles(page, first, GRID, items.items());
@@ -222,7 +227,7 @@ final class PackGuideScreen {
           PackSlot result = column(first, RESULT);
           page.face(PackArt.TILE_SELECTED, result);
           page.paint(PackArt.arrow(y), grid.x(result));
-          page.put(result, PackAdaptationScreen.item(items.result()), null, null);
+          PackAdaptationScreen.put(page, result, items.result());
         }
       }
       case GuideFlow.Labelled labelled -> {
@@ -237,14 +242,12 @@ final class PackGuideScreen {
     }
   }
 
-  /** {@code items} as real items on tiles from column {@code from} of the row starting at {@code first}. */
+  /** {@code items} as real items on tiles from column {@code from} of the row starting at {@code first}, turning through their choices. */
   private static void tiles(PageBuilder page, PackSlot first, int from, List<RecipeView.Item> items) {
     for (int index = 0; index < items.size(); index++) {
       PackSlot slot = column(first, from + index);
       page.face(PackArt.TILE, slot);
-      if (!items.get(index).empty()) {
-        page.put(slot, PackAdaptationScreen.item(items.get(index)), null, null);
-      }
+      PackAdaptationScreen.put(page, slot, items.get(index));
     }
   }
 

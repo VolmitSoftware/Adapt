@@ -31,7 +31,6 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -71,8 +70,6 @@ public class BrewingAbsorption extends SimpleAdaptation<BrewingAbsorption.Config
 
   @Override
   public void addStats(int level, StatLines v) {
-    v.addLore(TextFormat.GREEN + "+ " + Text.key("adapt.brewing.absorption.lore1").resolve());
-    v.addLore(TextFormat.GREEN + "+ " + Text.key("adapt.brewing.absorption.lore2").resolve());
   }
 
   @Handle(priority = EventPriority.MONITOR)

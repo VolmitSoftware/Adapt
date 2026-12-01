@@ -23,8 +23,6 @@ import java.util.function.Predicate;
 final class GolemWork {
   /** A Breaker broke a block. */
   static final String BREAK = "break";
-  /** A Lumber golem felled a log. */
-  static final String FELL = "fell";
   /** A Gatherer picked a drop up. */
   static final String PICKUP = "pickup";
   /** An Angler landed a catch. */

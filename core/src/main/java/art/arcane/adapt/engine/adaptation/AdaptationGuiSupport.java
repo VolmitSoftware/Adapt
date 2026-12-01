@@ -28,11 +28,10 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.BrewingRecipe;
+import art.arcane.adapt.client.view.RecipeView;
+import art.arcane.adapt.client.view.RecipeViews;
 import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.api.mutation.SkillPair;
-import art.arcane.adapt.api.mutation.MutationTool;
-import art.arcane.adapt.engine.mutation.tool.MutationTools;
 import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.engine.mutation.upgrade.Lending;
 import art.arcane.adapt.engine.notification.AdaptHud;
@@ -49,18 +48,16 @@ import art.arcane.adapt.localization.catalog.GuiMessages;
 import art.arcane.adapt.localization.catalog.MutatedMessages;
 import art.arcane.adapt.localization.catalog.SnippetsMessages;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.item.ItemRef;
-import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.menu.MenuSession;
-import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.common.format.C;
 import art.arcane.adapt.util.common.inventorygui.GuiCloseSuppression;
 import art.arcane.adapt.util.common.inventorygui.GuiConfig;
 import art.arcane.adapt.engine.gui.LoreLists;
+import art.arcane.adapt.engine.gui.RecipeGui;
 import art.arcane.adapt.engine.gui.SettingsMenus;
 import art.arcane.adapt.engine.gui.SkillCards;
 import art.arcane.adapt.util.common.inventorygui.GuiElement;
@@ -76,11 +73,8 @@ import art.arcane.volmlib.util.math.M;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
@@ -299,10 +293,6 @@ final class AdaptationGuiSupport {
       if (!stats.lines().isEmpty()) {
         element.addLore(" ").addLore(stats.lines());
       }
-      List<String> recipes = recipeNames(adaptation, lvl);
-      if (!recipes.isEmpty()) {
-        element.addLore(C.AQUA + AdaptLanguage.text(GuiMessages.RECIPES, trusted("recipes", LoreLists.joined(recipes))));
-      }
       return element;
     });
 
@@ -312,9 +302,11 @@ final class AdaptationGuiSupport {
     if (tools != null) {
       GuiFrame.footer(w, GuiFrame.Slot.TOOLS, tools);
     }
-    GuiElement recipes = recipesElement(adaptation);
-    if (recipes != null) {
-      GuiFrame.footer(w, GuiFrame.Slot.LIST, recipes);
+    List<RecipeView> recipes = RecipeViews.page(AdaptCore.get().getAdaptServer().getSkillRegistry(), player.uuid(), adaptation);
+    if (!recipes.isEmpty()) {
+      GuiFrame.footer(w, GuiFrame.Slot.LIST, recipesElement(() -> RecipeGui.open(player, adaptation.getSkill(),
+          "skill/" + SkillHost.lineKey(adaptation.getSkill()) + "|" + adaptation.getId() + "|recipes",
+          header(adaptation, adaptPlayer, line, mylevel, heldState), recipes, mylevel, 0, () -> openGui(adaptation, player, currentPage))));
     }
     if (hasPreferences) {
       GuiFrame.footer(w, GuiFrame.Slot.SETTINGS, SettingsMenus.opener("adaptation-settings", () -> openSettings(adaptation, player, currentPage)));
@@ -380,23 +372,12 @@ final class AdaptationGuiSupport {
     return element;
   }
 
-  /** The footer's Recipes item: what each level's recipes make, by level; null when there are none. */
-  private static GuiElement recipesElement(Adaptation<?> adaptation) {
-    GuiElement element = null;
-    for (int level = 1; level <= adaptation.getMaxLevel(); level++) {
-      List<String> names = recipeNames(adaptation, level);
-      if (names.isEmpty()) {
-        continue;
-      }
-      if (element == null) {
-        element = GuiTheme.element("recipes", RECIPE_BOOK, "gui", "navigation", "recipes")
-            .setName(C.WHITE + AdaptLanguage.text(GuiMessages.PACK_RECIPES))
-            .setRole(MenuRole.INFO);
-      }
-      element.addLore(C.WHITE + AdaptLanguage.text(GuiMessages.PACK_LEVEL, trusted("level", Form.toRoman(level))))
-          .addLore(C.GRAY + LoreLists.joined(names));
-    }
-    return element;
+  /** The footer's Recipes item, opening the adaptation's recipes. */
+  private static GuiElement recipesElement(Runnable open) {
+    return GuiTheme.element("recipes", RECIPE_BOOK, "gui", "navigation", "recipes")
+        .setName(C.WHITE + AdaptLanguage.text(GuiMessages.PACK_RECIPES))
+        .setRole(MenuRole.NAVIGATION)
+        .onLeftClick((MenuClick click) -> open.run());
   }
 
   private static void clickLevel(Adaptation<?> adaptation, PlayerRef player, SoundPlayer spw, int lvl, int c, int pc, int currentPage) {
@@ -666,31 +647,6 @@ final class AdaptationGuiSupport {
         parent.run();
       }
     }, 1);
-  }
-
-  /** What the recipes {@code level} unlocks make, in recipe order; tools are left to the Tools item. */
-  static List<String> recipeNames(Adaptation<?> adaptation, int level) {
-    Set<Id> tools = new HashSet<>();
-    for (MutationTool<?> tool : MutationTools.handedOut(adaptation)) {
-      for (RecipeSpec recipe : tool.recipes()) {
-        tools.add(recipe.key());
-      }
-    }
-    Set<String> names = new LinkedHashSet<>();
-    for (RecipeSpec recipe : adaptation.getRecipes()) {
-      if (recipe.requiredLevel() == level && !tools.contains(recipe.key())) {
-        names.add(C.stripColor(recipe.result().displayName()).trim());
-      }
-    }
-    if (level == 1) {
-      for (BrewingRecipe brew : adaptation.getBrewingRecipes()) {
-        ItemRef result = brew.result();
-        String name = result.potionContents().map(PotionContents::name).orElse(null);
-        names.add(C.stripColor(name == null ? result.displayName() : name).trim());
-      }
-    }
-    names.remove("");
-    return List.copyOf(names);
   }
 
   private static List<String> requirementLore(Adaptation<?> adaptation, PlayerData data) {

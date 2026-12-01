@@ -457,4 +457,10 @@ public class FakeLiving extends FakeEntity implements LivingRef {
   public void setActiveItem(ItemRef item) {
     activeItem = item;
   }
+
+  @Override
+  public void stopUsingItem() {
+    handRaised = false;
+    activeItem = null;
+  }
 }

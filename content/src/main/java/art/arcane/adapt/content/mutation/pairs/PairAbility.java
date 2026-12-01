@@ -9,11 +9,13 @@ import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * What every built-in mutation ability shares: its messages under {@link PairMessages#signatureKey}, its config, its
@@ -35,6 +37,11 @@ public abstract class PairAbility<C extends PairAbility.Config> extends Signatur
   public static void register(ContentRegistrar registrar, String lead, String partner, AbilitySlot slot,
                               Function<MutationSlot, ? extends Signature<?>> factory) {
     registrar.signature(Id.adapt(lead), Id.adapt(partner), slot, factory);
+  }
+
+  /** Registers an item {@code /adapt give} hands out, {@code name} below this pair's id. */
+  protected final void registerPairItem(String name, Supplier<ItemRef> factory) {
+    registerGiveItem(getSlot().pair().child(name), factory);
   }
 
   /** {@link Config#cooldownMillisByLevel} at {@code level}. */

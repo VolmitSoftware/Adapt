@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.golem.plinth;
 
+import art.arcane.adapt.api.item.StationRecipe;
 import art.arcane.adapt.content.golem.GolemRuneType;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.Test;
 
@@ -260,6 +262,29 @@ class InfusionRecipesTest {
     assertThat(warnings).isEmpty();
     assertThat(recipes.match(resolver.exactItem("golemancy:blank_rune"), stones())).map(Infusion::result)
         .contains(Id.parse("golemancy:rune/order/1"));
+  }
+
+  @Test
+  void anAdaptationListsItsOwnEnabledInfusionsAsLodestoneRecipes() {
+    Map<String, InfusionRecipe> specs = new LinkedHashMap<>();
+    specs.put("Heart Two", new InfusionRecipe().result("golemancy:masterwork_heart").center("HEART_OF_THE_SEA")
+        .pedestals("DIAMOND_BLOCK", "IRON_BLOCK", "COPPER_BLOCK", "SNOW_BLOCK").unlock(InfusionRecipe.MASTERWORK.toString(), 2));
+    specs.put("other", new InfusionRecipe().result("golemancy:masterwork_heart").center("STONE")
+        .pedestals("STONE", "STONE", "STONE", "STONE").unlock(InfusionRecipe.RUNIC_AUGMENTS.toString(), 1));
+    specs.put("off", new InfusionRecipe().result("golemancy:masterwork_heart").center("DIAMOND")
+        .pedestals("STONE", "STONE", "STONE", "STONE").unlock(InfusionRecipe.MASTERWORK.toString(), 1).enabled(false));
+
+    List<StationRecipe> stations = InfusionRecipes.parse(specs, resolver, warnings::add).stationRecipes(InfusionRecipe.MASTERWORK);
+
+    assertThat(stations).hasSize(1);
+    StationRecipe heart = stations.get(0);
+    assertThat(heart.key()).isEqualTo(Id.adapt("golemancy-infusion-heart_two"));
+    assertThat(heart.station()).isEqualTo(Id.minecraft("lodestone"));
+    assertThat(heart.center()).isEqualTo(Ingredient.of(Id.minecraft("heart_of_the_sea")));
+    assertThat(heart.surroundings()).containsExactly(Ingredient.of(Id.minecraft("diamond_block")), Ingredient.of(Id.minecraft("iron_block")),
+        Ingredient.of(Id.minecraft("copper_block")), Ingredient.of(Id.minecraft("snow_block")));
+    assertThat(heart.result()).isSameAs(resolver.result("golemancy:masterwork_heart"));
+    assertThat(heart.requiredLevel()).isEqualTo(2);
   }
 
   private static InfusionRecipe recipe(String result) {

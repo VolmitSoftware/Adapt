@@ -65,7 +65,7 @@ class ShieldBubbleTest {
     StasisBench.cast(bench, 30.5D, SignatureBench.Y, 0.5D);
     FakeProjectile arrow = arrowAt(ShieldBubble.shieldCenter(bench.player));
 
-    bench.advance(44);
+    bench.advance(84);
 
     assertThat(arrow.velocity()).isEqualTo(FLIGHT);
     assertThat(arrow.hasGravity()).isTrue();

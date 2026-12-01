@@ -69,20 +69,32 @@ class FastHoursTest {
   }
 
   @Test
-  void blocksBrokenInsideKeepTheFieldUpAfterItWouldEnd() {
+  void blocksBrokenInsideKeepTheFieldUpAfterItWouldEndForOneShard() {
     learn(1);
     StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
-    bench.player.holding(FakeItem.tool("iron_pickaxe", 250));
-    for (int x = 1; x <= 3; x++) {
-      bench.world.set(x, 62, 0, "stone");
-      bench.breakBlock(bench.world.blockAt(x, 62, 0));
-    }
+    bench.player.inventory().setItem(5, new FakeItem(StasisBench.AMETHYST_SHARD, 2));
+    breakThreeInside();
 
     bench.advance(StasisBench.FIELD_TICKS + 2);
     bench.player.removeEffect(HASTE);
     dig();
 
     assertThat(haste()).isNotNull();
+    assertThat(bench.count(StasisBench.AMETHYST_SHARD)).isEqualTo(1);
+  }
+
+  @Test
+  void withoutAShardTheFieldEndsOnTimeAndSaysSoOnce() {
+    learn(1);
+    StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
+    breakThreeInside();
+
+    bench.advance(StasisBench.FIELD_TICKS + 2);
+    bench.player.removeEffect(HASTE);
+    dig();
+
+    assertThat(haste()).isNull();
+    assertThat(bench.player.actionBars()).filteredOn((String line) -> line.contains("amethyst shard")).hasSize(1);
   }
 
   @Test
@@ -99,6 +111,14 @@ class FastHoursTest {
   private void learn(int level) {
     bench.ability("chronos", "pickaxe", AbilitySlot.FIRST, level);
     bench.handler("chronos", "pickaxe", AbilitySlot.FIRST, FastHours.class);
+  }
+
+  private void breakThreeInside() {
+    bench.player.holding(FakeItem.tool("iron_pickaxe", 250));
+    for (int x = 1; x <= 3; x++) {
+      bench.world.set(x, 62, 0, "stone");
+      bench.breakBlock(bench.world.blockAt(x, 62, 0));
+    }
   }
 
   private void dig() {

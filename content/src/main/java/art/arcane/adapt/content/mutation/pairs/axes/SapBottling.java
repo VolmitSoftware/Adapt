@@ -39,6 +39,7 @@ public final class SapBottling extends PairAbility<SapBottling.Config> {
 
   public SapBottling(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("honey_bottle"));
+    registerPairItem("bottled_absorption", this::potion);
   }
 
   @Override

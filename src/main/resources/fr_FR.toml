@@ -3203,11 +3203,6 @@ lore = ["Fenêtre de rétablissement", "Palier du bonus de vitesse de rétabliss
 [adapt.architect.elevator]
 name = "Ascenseur"
 description = "Construisez des ascenseurs verticaux rapides. Fabriquez chaque bloc d'ascenseur avec une Perle de l'Ender au centre, entourée de 8 blocs de laine."
-lore1 = "Débloque la recette d'ascenseur : X=LAINE, Y=PERLE DE L'ENDER"
-lore2 = "XXX"
-lore3 = "XYX"
-lore4 = "XXX"
-lore = ["Débloque la recette d'ascenseur : X=LAINE, Y=PERLE DE L'ENDER", "XXX", "XYX", "XXX"]
 
 [adapt.architect.foundation]
 name = "Fondation Magique"
@@ -3225,8 +3220,6 @@ lore = ["Vos mains bénéficient de Toucher de soie sur le verre"]
 [adapt.architect.wireless_redstone]
 name = "Télécommande Redstone"
 description = "Vous permet d'utiliser une torche de redstone pour activer ou désactiver de la redstone à distance !"
-lore1 = "Cible + Torche de redstone + Perle de l'Ender = 1 Télécommande Redstone"
-lore = ["Cible + Torche de redstone + Perle de l'Ender = 1 Télécommande Redstone"]
 
 [adapt.architect.placement]
 name = "Baguette de Bâtisseur"
@@ -3333,8 +3326,6 @@ lore = ["Blocs par coupe", "Temps de recharge de coupe", "Usure de l'outil"]
 [adapt.axe.log_swap]
 name = "Transmutation de Bûches"
 description = "Changez l'essence de vos bûches dans un établi !"
-lore1 = "8 bûches de n'importe quel type + 1 pousse d'arbre = 8 bûches du type de la pousse"
-lore = ["8 bûches de n'importe quel type + 1 pousse d'arbre = 8 bûches du type de la pousse"]
 
 [adapt.axe.drop_to_inventory]
 name = "Hache : Butin en Inventaire"
@@ -3421,20 +3412,14 @@ lore = ["Durée de désactivation du bouclier", "Dégâts bonus contre une cible
 [adapt.blocking.chain_armorer]
 name = "Chaînes de Méphistophélès"
 description = "Vous permet de fabriquer l'armure de mailles."
-lore1 = "La recette de fabrication est identique aux autres armures, mais avec des pépites de fer"
-lore = ["La recette de fabrication est identique aux autres armures, mais avec des pépites de fer"]
 
 [adapt.blocking.horse_armorer]
 name = "Armure pour Cheval Artisanale"
 description = "Vous permet de fabriquer des armures pour cheval."
-lore1 = "Entourez une selle avec le matériau souhaité pour fabriquer l'armure"
-lore = ["Entourez une selle avec le matériau souhaité pour fabriquer l'armure"]
 
 [adapt.blocking.saddle_crafter]
 name = "Selle Artisanale"
 description = "Fabriquez une selle avec du cuir."
-lore1 = "Recette : 5 Cuirs :"
-lore = ["Recette : 5 Cuirs :"]
 
 [adapt.blocking.multi_armor]
 name = "Multi-Armure"
@@ -3513,9 +3498,8 @@ lore = ["Vitesse de récupération du bouclier", "Palier de Résistance"]
 name = "Forgeron de Phalange"
 item_name = "Bouclier renforcé en Netherite"
 description = "Débloque deux recettes de boucliers façonnés ; le niveau 2 renforce un bouclier jusqu'à 1 200 points de durabilité tout en conservant son motif de bannière."
-lore1 = "Niveau 1 : WWW / PIP / .P. (W laine blanche, P planches de chêne, I fer)."
-lore2 = "Niveau 2 : .N. / NSN / .N. (N netherite, S bouclier) confère 1 200 de durabilité."
-lore = ["Niveau 1 : WWW / PIP / .P. (W laine blanche, P planches de chêne, I fer).", "Niveau 2 : .N. / NSN / .N. (N netherite, S bouclier) confère 1 200 de durabilité."]
+lore1 = "Le niveau 2 confère 1 200 de durabilité."
+lore = ["Le niveau 2 confère 1 200 de durabilité."]
 
 [adapt.blocking.interpose]
 name = "Interposition"
@@ -3542,9 +3526,8 @@ lore = ["Par bloc de feu en contact", "Par bloc de lave en contact"]
 [adapt.brewing.darkness]
 name = "Obscurité en Flacon"
 description = "Débloque la préparation de Potions d'Obscurité, qui voilent la vue et empêchent de sprinter."
-lore1 = "Potion de Vision nocturne + Béton noir = Potion d'Obscurité (30 secondes)"
-lore2 = "Note : l'effet Obscurité empêche celui qui la boit de sprinter !"
-lore = ["Potion de Vision nocturne + Béton noir = Potion d'Obscurité (30 secondes)", "Note : l'effet Obscurité empêche celui qui la boit de sprinter !"]
+lore1 = "Note : l'effet Obscurité empêche celui qui la boit de sprinter !"
+lore = ["Note : l'effet Obscurité empêche celui qui la boit de sprinter !"]
 
 [adapt.brewing.doses]
 left = "Entamée : {left}/{total} doses restantes"
@@ -3553,90 +3536,59 @@ left = "Entamée : {left}/{total} doses restantes"
 name = "Célérité en Flacon"
 strong_name = "Célérité en Flacon II"
 description = "Débloque la préparation de Potions de Célérité pour miner plus vite lorsque Efficacité ne suffit plus."
-lore1 = "Potion de Rapidité + Éclat d'améthyste = Potion de Célérité (60 secondes)"
-lore2 = "Potion de Rapidité + Bloc d'améthyste = Potion de Célérité II (30 secondes)"
-lore = ["Potion de Rapidité + Éclat d'améthyste = Potion de Célérité (60 secondes)", "Potion de Rapidité + Bloc d'améthyste = Potion de Célérité II (30 secondes)"]
 
 [adapt.brewing.absorption]
 name = "Absorption en Flacon"
 strong_name = "Absorption en Flacon II"
 description = "Débloque la préparation de Potions d'Absorption conférant des cœurs supplémentaires temporaires."
-lore1 = "Soin instantané + Quartz = Potion d'Absorption (60 secondes)"
-lore2 = "Soin instantané + Bloc de quartz = Potion d'Absorption II (30 secondes)"
-lore = ["Soin instantané + Quartz = Potion d'Absorption (60 secondes)", "Soin instantané + Bloc de quartz = Potion d'Absorption II (30 secondes)"]
 
 [adapt.brewing.fatigue]
 name = "Fatigue en Flacon"
 strong_name = "Fatigue en Flacon II"
 description = "Débloque la préparation de Potions de Fatigue de minage, qui ralentissent le minage et les attaques de la cible."
-lore1 = "Potion de Faiblesse + Boule de Slime = Potion de Fatigue (60 secondes)"
-lore2 = "Potion de Faiblesse + Bloc de Slime = Potion de Fatigue II (30 secondes)"
-lore = ["Potion de Faiblesse + Boule de Slime = Potion de Fatigue (60 secondes)", "Potion de Faiblesse + Bloc de Slime = Potion de Fatigue II (30 secondes)"]
 
 [adapt.brewing.hunger]
 name = "Faim en Flacon"
 strong_name = "Faim en Flacon II"
 description = "Débloque la préparation de Potions de Faim, qui épuisent la nourriture de la cible."
-lore1 = "Potion étrange + Chair putréfiée = Potion de Faim (60 secondes)"
-lore2 = "Potion de Faiblesse + Chair putréfiée = Potion de Faim II (30 secondes)"
-lore = ["Potion étrange + Chair putréfiée = Potion de Faim (60 secondes)", "Potion de Faiblesse + Chair putréfiée = Potion de Faim II (30 secondes)"]
 
 [adapt.brewing.nausea]
 name = "Nausée en Flacon"
 strong_name = "Nausée en Flacon II"
 description = "Débloque la préparation de Potions de Nausée, qui déforment la vision de la cible."
-lore1 = "Potion étrange + Champignon brun = Potion de Nausée (30 secondes)"
-lore2 = "Potion étrange + Champignon carmin = Potion de Nausée II (15 secondes)"
-lore = ["Potion étrange + Champignon brun = Potion de Nausée (30 secondes)", "Potion étrange + Champignon carmin = Potion de Nausée II (15 secondes)"]
 
 [adapt.brewing.blindness]
 name = "Cécité en Flacon"
 strong_name = "Cécité en Flacon II"
 description = "Débloque la préparation de Potions de Cécité, qui plongent la cible dans le brouillard."
-lore1 = "Potion étrange + Poche d'encre = Potion de Cécité (30 secondes)"
-lore2 = "Potion étrange + Poche d'encre luisante = Potion de Cécité II (15 secondes)"
-lore = ["Potion étrange + Poche d'encre = Potion de Cécité (30 secondes)", "Potion étrange + Poche d'encre luisante = Potion de Cécité II (15 secondes)"]
 
 [adapt.brewing.resistance]
 name = "Résistance en Flacon"
 strong_name = "Résistance en Flacon II"
 description = "Débloque la préparation de Potions de Résistance, qui réduisent les dégâts subis."
-lore1 = "Potion étrange + Lingot de fer = Potion de Résistance (60 secondes)"
-lore2 = "Potion étrange + Bloc de fer = Potion de Résistance II (30 secondes)"
-lore = ["Potion étrange + Lingot de fer = Potion de Résistance (60 secondes)", "Potion étrange + Bloc de fer = Potion de Résistance II (30 secondes)"]
 
 [adapt.brewing.health_boost]
 name = "Vitalité en Flacon"
 strong_name = "Vitalité en Flacon II"
 description = "Débloque la préparation de Potions de Bonus de vie pour augmenter votre nombre maximum de cœurs."
-lore1 = "Potion de Soin instantané + Pomme dorée = Potion de Bonus de vie (60 secondes)"
-lore2 = "Potion de Soin instantané + Pomme dorée enchantée = Potion de Bonus de vie II (60 secondes)"
-lore = ["Potion de Soin instantané + Pomme dorée = Potion de Bonus de vie (60 secondes)", "Potion de Soin instantané + Pomme dorée enchantée = Potion de Bonus de vie II (60 secondes)"]
 
 [adapt.brewing.decay]
 name = "Flétrissure en Flacon"
 strong_name = "Flétrissure en Flacon II"
 description = "Débloque la préparation de Potions de Wither, qui infligent le flétrissement à la cible."
-lore1 = "Potion de Faiblesse + Pomme de terre empoisonnée = Potion de Wither (16 secondes)"
-lore2 = "Potion de Faiblesse + Racines carmin = Potion de Wither II (8 secondes)"
-lore = ["Potion de Faiblesse + Pomme de terre empoisonnée = Potion de Wither (16 secondes)", "Potion de Faiblesse + Racines carmin = Potion de Wither II (8 secondes)"]
 
 [adapt.brewing.saturation]
 name = "Saturation en Flacon"
 strong_name = "Saturation en Flacon II"
 description = "Débloque la préparation de Potions de Saturation, qui restaurent la faim."
-lore1 = "Potion de Régénération + Pomme de terre cuite = Potion de Saturation"
-lore2 = "Potion de Régénération + Botte de foin = Potion de Saturation II"
-lore = ["Potion de Régénération + Pomme de terre cuite = Potion de Saturation", "Potion de Régénération + Botte de foin = Potion de Saturation II"]
 
 [adapt.chronos.time_in_a_bottle]
 name = "Temps en Flacon"
 description = "Portez un flacon temporel qui accumule du temps et dépensez-le pour accélérer les blocs à progression, les cultures et les entités capables de grandir comme les bébés animaux. Recette (sans forme) : Potion de Rapidité + Horloge + Fiole."
 lore1 = "Secondes stockées par tick"
 lore2 = "Accélération temporelle par seconde dépensée"
-lore3 = "Recette (sans forme) : Potion de Rapidité + Horloge + Fiole"
+lore = ["Secondes stockées par tick", "Accélération temporelle par seconde dépensée"]
 max_stored_lore = "Temps stocké maximum"
-lore = ["Secondes stockées par tick", "Accélération temporelle par seconde dépensée", "Recette (sans forme) : Potion de Rapidité + Horloge + Fiole"]
 
 [adapt.chronos.aberrant_touch]
 name = "Toucher Aberrant"
@@ -3678,8 +3630,7 @@ description = "Lancez une bombe temporelle artisanale qui crée un champ tempore
 lore1 = "Rayon du champ temporel"
 lore2 = "Durée du champ temporel"
 lore3 = "Temps de recharge de la bombe"
-lore4 = "Recette (sans forme) : Horloge + Boule de neige + Diamant + Sable"
-lore = ["Rayon du champ temporel", "Durée du champ temporel", "Temps de recharge de la bombe", "Recette (sans forme) : Horloge + Boule de neige + Diamant + Sable"]
+lore = ["Rayon du champ temporel", "Durée du champ temporel", "Temps de recharge de la bombe"]
 
 [adapt.chronos.temporal_echo]
 name = "Écho Temporel"
@@ -3886,26 +3837,16 @@ lore = ["EXP vanilla obtenue lors des fabrications validées"]
 [adapt.crafting.reconstruction]
 name = "Reconstitution de Minerais"
 description = "Reconstituez des minerais à partir de leurs ressources extraites !"
-lore1 = "8 ressources extraites et 1 bloc hôte = 1 minerai (sans forme)"
-lore2 = "Les ressources doivent être fondues (le cas échéant)"
-lore3 = "Exclut : Fragments de Netherite, Quartz, Émeraudes, etc."
-lore4 = "Hôte = Roche d'origine. Ex : Roche, Netherrack, Ardoise des abîmes"
-lore = ["8 ressources extraites et 1 bloc hôte = 1 minerai (sans forme)", "Les ressources doivent être fondues (le cas échéant)", "Exclut : Fragments de Netherite, Quartz, Émeraudes, etc.", "Hôte = Roche d'origine. Ex : Roche, Netherrack, Ardoise des abîmes"]
 
 [adapt.crafting.leather]
 name = "Cuir Artisanal"
 description = "Fabriquez du cuir à partir de chair putréfiée."
-lore1 = "Placez simplement la chair putréfiée sur un feu de camp !"
-lore = ["Placez simplement la chair putréfiée sur un feu de camp !"]
 
 [adapt.crafting.backpacks]
 name = "Sacs à Dos d'Artisan"
 description = "Fabriquez un sac à dos capable de stocker des piles entières et de s'ouvrir comme un conteneur dédié."
 lore1 = "Faites un clic droit avec le sac à dos pour ouvrir son conteneur"
-lore2 = "LLL : Cuir, Cuir, Cuir"
-lore3 = "LCL : Cuir, Coffre, Cuir"
-lore4 = "LLL : Cuir, Cuir, Cuir"
-lore = ["Faites un clic droit avec le sac à dos pour ouvrir son conteneur", "LLL : Cuir, Cuir, Cuir", "LCL : Cuir, Coffre, Cuir", "LLL : Cuir, Cuir, Cuir"]
+lore = ["Faites un clic droit avec le sac à dos pour ouvrir son conteneur"]
 deny_nested = "Un sac à dos ne peut pas contenir un autre sac à dos."
 deny_full = "Il n'y a plus de place dans ce sac à dos."
 cycle_needs_empty = "Videz le sac à dos avant de changer son mode de stockage."
@@ -3925,13 +3866,6 @@ lore4 = "Faim consommée par station portative ouverte"
 [adapt.crafting.skulls]
 name = "Crânes Artisanaux"
 description = "Fabriquez des crânes de créatures à l'aide de matériaux !"
-lore1 = "Entourez un bloc d'os avec l'élément suivant pour obtenir un crâne :"
-lore2 = "Zombie : Chair putréfiée"
-lore3 = "Squelette : Os"
-lore4 = "Creeper : Poudre à canon"
-lore5 = "Squelette Wither : Brique du Nether"
-lore6 = "Dragon : Souffle de dragon"
-lore = ["Entourez un bloc d'os avec l'élément suivant pour obtenir un crâne :", "Zombie : Chair putréfiée", "Squelette : Os", "Creeper : Poudre à canon", "Squelette Wither : Brique du Nether", "Dragon : Souffle de dragon"]
 
 [adapt.crafting.bulk_artisan]
 name = "Artisan de Masse"
@@ -4986,7 +4920,6 @@ bone = "Un golem d'os est l'un de tes Serviteurs Squelettiques de Trag'Oul."
 
 [adapt.golemancy.guide.bind]
 title = "Lier un golem"
-core = "Fabrique un Noyau d'Animus vierge."
 frame = "Les golems de cuivre, de fer et d'os ont d'abord besoin de leur adaptation d'Armature. Ceux de neige n'en ont pas besoin."
 ritual = "Tiens le noyau, accroupis-toi et fais un clic droit sur le golem. Reste à moins de 4 blocs jusqu'à la fin du rituel."
 tithe = "La liaison coûte quelques niveaux d'expérience, prélevés à la fin du rituel."
@@ -5004,7 +4937,7 @@ signal = "Clic gauche dans le vide : envoie ton signal de Superviseur. Accroupis
 [adapt.golemancy.guide.role]
 title = "Donner un rôle à un golem"
 line = "Un golem occupe le rôle du noyau avec lequel il a été lié."
-learn = "Apprends une adaptation de Noyau, puis fabrique ce noyau à partir d'un Noyau d'Animus vierge."
+learn = "Apprends une adaptation de Noyau."
 bind = "Lie un golem neuf avec le noyau de rôle."
 change = "Pour changer de rôle, libère le golem depuis sa fenêtre et lie-le de nouveau."
 roles = "Rôles"
@@ -5034,7 +4967,6 @@ keeps = "Il garde ses noyaux, ses runes, ses objets et son foyer."
 [adapt.golemancy.guide.nodes]
 title = "Poser un nœud"
 line = "Les nœuds indiquent aux golems où travailler et où livrer."
-craft = "Fabrique le nœud voulu à partir d'un Nœud vierge."
 place = "Tiens le nœud, accroupis-toi et fais un clic droit sur la face d'un bloc."
 edit = "Fais un clic droit sur le nœud avec la Houlette pour régler sa zone, son canal et son filtre."
 containers = "Les Nœuds de dépôt, d'entrée et de filtre se posent sur un coffre ou un tonneau."
@@ -5078,7 +5010,6 @@ cost = "Chaque infusion coûte des niveaux d'expérience, prélevés à la fin."
 
 [adapt.golemancy.guide.runes]
 title = "Runes"
-craft = "Fabrique des Runes vierges."
 infuse = "Infuse une Rune vierge sur le Socle d'Animus."
 slot = "Ouvre la fenêtre de ton golem et clique sur un emplacement de rune avec la rune sur le curseur."
 slots = "Les golems de fer ont le plus d'emplacements de rune, ceux de neige le moins. Augmentations runiques en ajoute."
@@ -5171,27 +5102,19 @@ lore = ["Nourriture) points de saturation supplémentaires à la consommation"]
 name = "Culture Myconide"
 short_name = "Culture Myconide"
 description = "Vous permet de fabriquer du mycélium."
-lore1 = "N'importe quelle terre avec un champignon brun et un champignon rouge donne du mycélium."
-lore = ["N'importe quelle terre avec un champignon brun et un champignon rouge donne du mycélium."]
 
 [adapt.herbalism.terralid]
 name = "Verdissement Terralide"
 short_name = "Verdissement Terralide"
 description = "Vous permet de fabriquer des blocs d'herbe."
-lore1 = "Trois graines au-dessus de 3 blocs de terre donnent 3 blocs d'herbe."
-lore = ["Trois graines au-dessus de 3 blocs de terre donnent 3 blocs d'herbe."]
 
 [adapt.herbalism.cobweb]
 name = "Tisseur de Toiles"
 description = "Vous permet de fabriquer des toiles d'araignée dans un établi."
-lore1 = "Neuf ficelles permettent de fabriquer une toile d'araignée."
-lore = ["Neuf ficelles permettent de fabriquer une toile d'araignée."]
 
 [adapt.herbalism.mushroom_blocks]
 name = "Façonneur de Champignons"
 description = "Vous permet de fabriquer des blocs de champignon dans un établi."
-lore1 = "Quatre champignons forment un bloc, et un bloc permet d'obtenir une tige."
-lore = ["Quatre champignons forment un bloc, et un bloc permet d'obtenir une tige."]
 
 [adapt.herbalism.drop_to_inventory]
 name = "Houe : Butin en Inventaire"
@@ -5397,8 +5320,7 @@ description = "Fabriquez un collet de ficelle et de fer ; les créatures hostile
 item = "Collet de Chasseur"
 lore1 = "Secondes d'immobilisation des créatures"
 lore2 = "Charges de déclenchement par collet"
-lore3 = "Fabriquez-le avec de la ficelle et du fer, puis faites un clic droit au sol pour le poser"
-lore = ["Secondes d'immobilisation des créatures", "Charges de déclenchement par collet", "Fabriquez-le avec de la ficelle et du fer, puis faites un clic droit au sol pour le poser"]
+lore = ["Secondes d'immobilisation des créatures", "Charges de déclenchement par collet"]
 
 [adapt.gui.common]
 previous = "Précédente"
@@ -5419,7 +5341,6 @@ title = "Niveau {level} ({used}/{maximum} Puissance utilisée)"
 
 [adapt.gui.adaptations]
 tools = "Outils : {tools}"
-recipes = "Recettes : {recipes}"
 none_available = "Aucune Adaptation disponible"
 permanent_learn_confirm = "Cliquez à nouveau pour confirmer l'apprentissage permanent"
 knowledge_shortage = "(Vous n'avez que {knowledge} Connaissance disponible)"
@@ -5845,9 +5766,8 @@ lore = ["Chance de récupérer les flèches à l'impact ou à l'élimination", "
 [adapt.ranged.web_shot]
 name = "Tir Entoilé"
 description = "Entourez votre cible de toiles d'araignée lorsque vous la touchez !"
-lore1 = "8 toiles d'araignée autour d'une boule de neige, puis lancez-la !"
-lore2 = "secondes de cage environ."
-lore = ["8 toiles d'araignée autour d'une boule de neige, puis lancez-la !", "secondes de cage environ."]
+lore1 = "secondes de cage environ."
+lore = ["secondes de cage environ."]
 
 [adapt.ranged.force_shot]
 name = "Tir Puissant"
@@ -5924,11 +5844,10 @@ lore = ["Bandez un arc en visant une créature pour la verrouiller", "Temps de r
 [adapt.rift.remote_access]
 name = "Accès à Distance"
 description = "Fabriquez un Portoloin Reliquaire (perle de l'Ender + boussole), liez-le à un conteneur, et utilisez-le pour ouvrir ce conteneur depuis n'importe où."
-lore1 = "Perle de l'Ender + Boussole = Portoloin Reliquaire"
-lore2 = "Cet objet vous permet d'accéder à des conteneurs à distance"
-lore3 = "Une fois fabriqué, consultez l'objet pour voir son fonctionnement"
+lore1 = "Cet objet vous permet d'accéder à des conteneurs à distance"
+lore2 = "Une fois fabriqué, consultez l'objet pour voir son fonctionnement"
+lore = ["Cet objet vous permet d'accéder à des conteneurs à distance", "Une fois fabriqué, consultez l'objet pour voir son fonctionnement"]
 notcontainer = "Ce n'est pas un conteneur"
-lore = ["Perle de l'Ender + Boussole = Portoloin Reliquaire", "Cet objet vous permet d'accéder à des conteneurs à distance", "Une fois fabriqué, consultez l'objet pour voir son fonctionnement"]
 
 unbind = "Accroupissez-vous et faites un clic gauche dans le vide, loin d'un conteneur, pour dissocier la clé."
 
@@ -5959,12 +5878,10 @@ lore = ["Accroupissez-vous simplement pour redescendre à une vitesse ralentie !
 name = "Portail de Faille"
 description = "Fabriquez une pierre de rappel (Émeraude + Éclat d'améthyste + Perle de l'Ender), puis faites un clic gauche en vous accroupissant pour y lier votre position, et un clic droit pour vous y téléporter après 5 secondes de canalisation. Faites un clic gauche accroupi dans le vide pour dissocier la position."
 description_freehand = "Faites un clic gauche en vous accroupissant avec un Œil de l'Ender pour le lier à votre position, puis un clic droit pour vous y téléporter après 5 secondes de canalisation. Faites un clic gauche accroupi dans le vide pour le dissocier."
-lore1 = "FABRICATION : Émeraude + Éclat d'améthyste + Perle de l'Ender"
-lore2 = "Lisez bien avant d'utiliser !"
-lore3 = "Délai de 5s, "
-lore4 = "vous pouvez mourir pendant cette animation"
+lore1 = "Lisez bien avant d'utiliser !"
+lore2 = "vous pouvez mourir pendant cette animation"
+lore = ["Lisez bien avant d'utiliser !", "vous pouvez mourir pendant cette animation"]
 warning = "Délai de 5s, {danger}"
-lore = ["FABRICATION : Émeraude + Éclat d'améthyste + Perle de l'Ender", "Lisez bien avant d'utiliser !", "Délai de 5s, ", "vous pouvez mourir pendant cette animation"]
 
 [adapt.rift.resist]
 name = "Résistance de Faille"
@@ -7095,9 +7012,9 @@ list_a_player_s_golems = "Lister les golems d'un joueur"
 release_one_of_a_player_s_golems = "Libérer l'un des golems d'un joueur"
 golem_id_or_enough_of_its_first_characters_to_match_one_golem = "Identifiant du golem, ou assez de ses premiers caractères pour désigner un seul golem"
 wake_a_player_s_loaded_golems = "Réveiller les golems chargés d'un joueur"
-give_golemancy_items_for_testing_in_debug_mode_dormant_golems_and_shattered_cores_are_owner_bound_and_excluded = "Donner des objets de Golémancie pour les tests en mode débogage. Les golems dormants et les noyaux brisés sont liés à leur propriétaire et exclus."
-item_id_such_as_crook_core_guardian_node_deposit_rune_might_2_or_masterwork_heart_or_all_for_one_of_each = "Identifiant d'objet, comme crook, core/guardian, node/deposit, rune/might/2 ou masterwork_heart, ou all pour un de chaque"
-amount_from_1_to_64_defaults_to_1 = "Quantité de 1 à 64, 1 par défaut"
+give_adapt_items_to_yourself_or_a_target_player = "Donner des objets Adapt à toi ou à un joueur ciblé"
+item_id_a_category_such_as_golemancy_or_all = "ID d'objet, une catégorie comme golemancy, ou all"
+amount_of_each_item_defaults_to_1 = "Quantité de chaque objet, 1 par défaut"
 adapt_resource_pack = "Pack de ressources Adapt"
 send_the_adapt_pack_again = "Renvoyer le pack Adapt"
 
@@ -7215,11 +7132,10 @@ golem_released = "Golem {id} libéré du registre de {player}."
 golem_release_failed = "Le golem {id} de {player} n'a pas pu être libéré. Réessayez."
 golem_release_active_unloaded = "Le golem {id} de {player} est actif dans un chunk non chargé. Chargez son chunk pour le libérer, ou libérez-le une fois qu'il apparaît comme disparu."
 golems_woken = "Réveil des golems chargés de {player} : {count}."
-golem_give_debug_required = "Donner des objets de Golémancie nécessite le mode débogage d'Adapt. Activez-le avec /adapt debug mode."
-golem_give_unknown_item = "{item} n'est pas un identifiant d'objet de Golémancie. Complétez item= avec Tab pour les lister."
-golem_given = "{amount} x {item} donné à {player}."
-golem_given_all = "{player} a reçu un exemplaire de chaque objet de Golémancie, runes de chaque niveau : {count} objets."
-golem_give_dropped = "Les objets qui ne rentraient pas ont été jetés aux pieds de {player} : {count}."
+give_unknown_item = "{item} n'est ni un ID ni une catégorie d'objets Adapt."
+given = "{amount} x {item} donné à {player}."
+given_many = "{count} objets donnés à {player}."
+give_dropped = "Les objets qui ne rentraient pas ont été jetés aux pieds de {player} : {count}."
 
 golem_returns_header = "Retours de nœuds non résolus découverts dans les chunks chargés : {count}. Vérifiez la livraison avant de choisir outcome=delivered ou outcome=missing."
 golem_return_entry = "{id} : propriétaire {owner}, nœud {type}."
@@ -34562,6 +34478,8 @@ description = "Un champ de stase que vous pouvez lancer ; vos coups à l'intéri
 lore1 = "Rayon du champ"
 lore2 = "Durée du champ"
 lore3 = "Durée d'enracinement"
+lore4 = "Temps de recharge du lancer"
+lore5 = "Pause après un champ"
 
 [adapt.upgrade.pickaxe.motherlode]
 name = "Filon Mère"

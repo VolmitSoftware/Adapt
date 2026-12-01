@@ -91,6 +91,6 @@ public final class StilledFlow extends PairAbility<StilledFlow.Config> {
   @ConfigDescription("Lava and water inside your own field stop flowing until it ends.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks from the field's middle where fluids hold at levels 1, 2 and 3; never past the field.", impact = "Higher values still more of a lava pocket.")
-    double[] radiusByLevel = {3D, 4D, 5D};
+    double[] radiusByLevel = {6D, 8D, 10D};
   }
 }

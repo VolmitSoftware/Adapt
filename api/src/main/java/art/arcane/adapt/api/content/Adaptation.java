@@ -7,7 +7,9 @@ import art.arcane.adapt.api.ability.AbilityRefundReason;
 import art.arcane.adapt.api.asset.Icon;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.item.MixingRecipe;
+import art.arcane.adapt.api.item.StationRecipe;
 import art.arcane.adapt.api.item.CustomItem;
+import art.arcane.adapt.api.item.GiveItem;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -118,8 +120,20 @@ public interface Adaptation<T extends AdaptationConfig> extends ContentComponent
     return List.of();
   }
 
+  /** The recipes made at a block of the world this adaptation unlocks, as the current config has them; none by default. */
+  @ApiStatus.Experimental
+  default List<StationRecipe> getStationRecipes() {
+    return List.of();
+  }
+
   /** The custom items this adaptation registered. */
   List<CustomItem.Definition<?>> getItems();
+
+  /** The items {@code /adapt give} hands out for this adaptation; none by default. */
+  @ApiStatus.Experimental
+  default List<GiveItem> getGiveItems() {
+    return List.of();
+  }
 
   /** Adds the stat lines of one level, in the viewer's language. */
   void addStats(int level, StatLines lines);

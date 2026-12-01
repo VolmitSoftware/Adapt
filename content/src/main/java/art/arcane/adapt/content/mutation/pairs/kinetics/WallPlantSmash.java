@@ -6,17 +6,19 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilityWallJump;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.event.player.PrePlayerAttackEntityEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -27,6 +29,8 @@ import java.util.UUID;
 /** Kinetics leading Agility, second ability: a smash after a Wall Jump release adds the latch height to the fall. */
 public final class WallPlantSmash extends PairAbility<WallPlantSmash.Config> {
   private static final BlockFace[] SIDES = {BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
+  /** Vanilla's least fall distance for a mace smash. */
+  private static final double SMASH_FALL = 1.5D;
   private final Map<UUID, Latch> latches = playerState();
 
   public WallPlantSmash(MutationSlot slot) {
@@ -48,17 +52,19 @@ public final class WallPlantSmash extends PairAbility<WallPlantSmash.Config> {
     latches.put(p.uuid(), new Latch(heightAboveGround(p), System.currentTimeMillis()));
   }
 
-  @Handle(priority = EventPriority.HIGH, ignoreCancelled = false)
-  public void on(EntityAttemptSmashAttackEvent e) {
-    PlayerRef p = KineticsKit.smasher(e);
-    if (p == null || getActiveLevel(p) <= 0) {
+  /** Before the hit: Paper reads the fall for the smash damage first and posts the smash attempt only after the hit. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(PrePlayerAttackEntityEvent e) {
+    PlayerRef p = e.player();
+    if (!e.willAttack() || !(e.attacked() instanceof LivingRef target) || p.fallDistance() <= SMASH_FALL || p.isGliding()
+        || !ItemKinds.isMace(p.inventory().mainHand()) || getActiveLevel(p) <= 0) {
       return;
     }
     Latch latch = latches.get(p.uuid());
     if (latch == null || System.currentTimeMillis() - latch.at() > getConfig().windowMillis) {
       return;
     }
-    fire(p, e.target(), p.location(), false, e);
+    fire(p, target, p.location(), false);
   }
 
   @Override

@@ -74,7 +74,7 @@ public final class FrozenBolt extends PairAbility<FrozenBolt.Config> {
   @ConfigDescription("Storm Strike's lightning holds the mob it hits in a small Stasis Field, hanging in place for your next throw.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks the struck mob is held at levels 1, 2 and 3.", impact = "Higher values hold mobs longer.")
-    int[] holdTicksByLevel = {20, 30, 40};
+    int[] holdTicksByLevel = {40, 60, 80};
 
     public Config() {
       cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.content.golem.GolemActResult;
 import art.arcane.adapt.content.golem.GolemBody;
@@ -12,6 +13,7 @@ import art.arcane.adapt.content.golem.node.NodeContext;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
 import art.arcane.adapt.content.golem.node.ScanBudget;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
@@ -139,7 +141,7 @@ final class LumberNodeBehavior implements NodeBehavior {
     if (golem.actIndex() == 0) {
       return GolemActResult.WORKING;
     }
-    return felling.settling() ? settle(golem, view, felling, plan, world) : fell(golem, view, felling, plan, world);
+    return felling.settling() ? settle(golem, view, felling, plan, world) : fell(golem, task, view, felling, plan, world);
   }
 
   @Override
@@ -147,7 +149,8 @@ final class LumberNodeBehavior implements NodeBehavior {
     return ACT_INTERVAL_TICKS;
   }
 
-  private GolemActResult fell(GolemContext golem, TreeView view, LumberFellings.Felling felling, LumberRules.Plan plan, UUID world) {
+  private GolemActResult fell(GolemContext golem, GolemTask task, TreeView view, LumberFellings.Felling felling, LumberRules.Plan plan,
+                              UUID world) {
     Batch batch = batch(view, felling, LumberRules.logsThisAct(plan.logsPerSecond(), golem.actIndex()), golem.room());
     if (batch == null) {
       fellings.finish(world, felling);
@@ -159,7 +162,12 @@ final class LumberNodeBehavior implements NodeBehavior {
       }
     }
     if (!batch.parts().isEmpty()) {
+      boolean firstChop = felling.cursor() == 0;
       actions.fell(golem, felling.tree(), batch.parts());
+      PlayerRef owner = golem.owner();
+      if (firstChop && owner != null) {
+        AdaptApi.events().post(new GolemFirstChopEvent(owner, golem.handle(), task));
+      }
     }
     if (batch.logs() > 0) {
       golem.workXp(core.config().workXpPerLog * batch.logs());

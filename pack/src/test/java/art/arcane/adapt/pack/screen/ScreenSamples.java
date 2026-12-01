@@ -2,6 +2,7 @@ package art.arcane.adapt.pack.screen;
 
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.screen.GuideSamples;
+import art.arcane.adapt.client.screen.RecipeSamples;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.CatalogIndex;
@@ -88,6 +89,8 @@ final class ScreenSamples implements PackViews, PackActions {
       "excavation", "golemancy", "herbalism", "hunter", "kinetics", "nether", "pickaxe", "ranged", "rift", "seaborne", "stealth", "swords", "taming",
       "tragoul", "unarmed");
   static final int KIT_ADAPTATIONS = 12;
+  /** The skills of {@link RecipeSamples}' pages. */
+  static final List<String> RECIPE_SKILLS = List.of("architect", "crafting", "blocking", "golemancy");
   private static final Object[][] SEATS = {
       {"agility", "Agility", 0x2A5E18, 24}, {"architect", "Architect", 0x7A4A1E, 0}, {"axes", "Axes", 0x6B440C, 0},
       {"blocking", "Blocking", 0x3E5F80, 0}, {"brewing", "Brewing", 0x763078, 35}, {"chronos", "Chronos", 0x1C6B5A, 23},
@@ -126,52 +129,73 @@ final class ScreenSamples implements PackViews, PackActions {
   private final boolean anyLead;
   /** Whether the catalog has {@link GuideSamples}' Golemancy and its guide, and the player its progress. */
   private final boolean guided;
+  /** Whether the catalog has {@link RecipeSamples}' pages and the player their levels. */
+  private final boolean recipeBook;
   PackScreens screens;
   long now = 1_000L;
 
   ScreenSamples() {
-    this(catalog(), false, PageTone.LIGHT, false);
+    this(catalog(), false, PageTone.LIGHT, false, false);
   }
 
-  private ScreenSamples(CatalogIndex catalog, boolean anyLead, PageTone tone, boolean guided) {
+  private ScreenSamples(CatalogIndex catalog, boolean anyLead, PageTone tone, boolean guided, boolean recipeBook) {
     this.catalog = catalog;
-    this.player = guided ? guided(player(catalog, tone)) : player(catalog, tone);
+    PlayerView base = player(catalog, tone);
+    this.player = guided ? with(base, GuideSamples.player(), List.of(GuideSamples.SKILL)) : recipeBook ? with(base, RecipeSamples.player(), RECIPE_SKILLS) : base;
     this.anyLead = anyLead;
     this.guided = guided;
+    this.recipeBook = recipeBook;
   }
 
   /** These samples for a viewer who reads on {@code tone}'s paper. */
   ScreenSamples on(PageTone tone) {
-    return new ScreenSamples(catalog, anyLead, tone, guided);
+    return new ScreenSamples(catalog, anyLead, tone, guided, recipeBook);
   }
 
   /** The samples with {@link GuideSamples}' Golemancy added, its guide, and the sample player's Golemancy progress. */
   static ScreenSamples golemancy() {
+    return new ScreenSamples(added(GuideSamples.catalog(), List.of(GuideSamples.SKILL)), false, PageTone.LIGHT, true, false);
+  }
+
+  /** The samples with {@link RecipeSamples}' skills added, their recipes, and the sample player's levels in them. */
+  static ScreenSamples recipeBook() {
+    return new ScreenSamples(added(RecipeSamples.catalog(), RECIPE_SKILLS), false, PageTone.LIGHT, false, true);
+  }
+
+  /** The sample catalog with the skills {@code ids} of {@code other} added. */
+  private static CatalogIndex added(CatalogView other, List<String> ids) {
     CatalogIndex base = catalog();
     List<SkillView> skills = new ArrayList<>(base.catalog().skills());
-    for (SkillView skill : GuideSamples.catalog().skills()) {
-      if (skill.id().equals(GuideSamples.SKILL)) {
+    for (SkillView skill : other.skills()) {
+      if (ids.contains(skill.id())) {
         skills.add(skill);
       }
     }
     CatalogView view = base.catalog();
-    return new ScreenSamples(new CatalogIndex(new CatalogView(view.revision(), view.locale(), skills, view.preferences()), base.shortNames()),
-        false, PageTone.LIGHT, true);
+    return new CatalogIndex(new CatalogView(view.revision(), view.locale(), skills, view.preferences()), base.shortNames());
   }
 
-  /** {@code player} with {@link GuideSamples#player()}'s Golemancy levels, line and access added. */
-  private static PlayerView guided(PlayerView player) {
-    PlayerView golemancy = GuideSamples.player();
+  /** {@code player} with {@code other}'s lines, levels and access for the skills {@code ids} added. */
+  private static PlayerView with(PlayerView player, PlayerView other, List<String> ids) {
     List<SkillLineView> lines = new ArrayList<>(player.skills());
-    lines.add(CatalogIndex.line(golemancy, GuideSamples.SKILL));
     Map<String, Integer> levels = new HashMap<>(player.adaptationLevels());
-    levels.put(GuideSamples.BINDING, golemancy.adaptationLevels().get(GuideSamples.BINDING));
-    levels.put(GuideSamples.IRON, golemancy.adaptationLevels().get(GuideSamples.IRON));
     PlayerAccess access = player.access();
     List<String> skills = new ArrayList<>(access.skills());
-    skills.add(GuideSamples.SKILL);
     Map<String, List<List<String>>> rows = new LinkedHashMap<>(access.adaptationRows());
-    rows.put(GuideSamples.SKILL, golemancy.access().adaptationRows().get(GuideSamples.SKILL));
+    for (String id : ids) {
+      lines.add(CatalogIndex.line(other, id));
+      skills.add(id);
+      List<List<String>> skillRows = other.access().adaptationRows().get(id);
+      rows.put(id, skillRows);
+      for (List<String> row : skillRows) {
+        for (String adaptation : row) {
+          Integer level = other.adaptationLevels().get(adaptation);
+          if (level != null) {
+            levels.put(adaptation, level);
+          }
+        }
+      }
+    }
     return new PlayerView(player.header(), lines, levels, player.preferences(),
         new PlayerAccess(access.debug(), access.refunds(), access.preferences(), skills, rows));
   }
@@ -197,7 +221,7 @@ final class ScreenSamples implements PackViews, PackActions {
           IconSprites.withSprite(IconRef.item("minecraft:iron_pickaxe"), MutationIcons.tile(PairKeys.parse(key))), 0x23406E, true,
           List.of(ids(kitAdaptationViews(lead)), ids(kitAdaptationViews(partner))), List.of(enabled()), both(lead, partner)));
     }
-    return new ScreenSamples(new CatalogIndex(new CatalogView(1L, "en_US", skills, List.of(darkMode())), Map.of()), true, PageTone.LIGHT, false);
+    return new ScreenSamples(new CatalogIndex(new CatalogView(1L, "en_US", skills, List.of(darkMode())), Map.of()), true, PageTone.LIGHT, false, false);
   }
 
   /** The one adaptation of built-in kit {@code kit}'s skill in {@link #everyKit()}. */
@@ -494,7 +518,11 @@ final class ScreenSamples implements PackViews, PackActions {
 
   @Override
   public List<RecipeView> recipes(PlayerRef ignored, String adaptationId) {
-    return adaptationId.equals(COBWEB) ? recipes() : List.of();
+    if (adaptationId.equals(COBWEB)) {
+      return recipes();
+    }
+    return recipeBook ? RecipeSamples.recipes().stream().filter((RecipeView recipe) -> recipe.adaptationId().equals(adaptationId)).toList()
+        : List.of();
   }
 
   @Override
@@ -564,8 +592,7 @@ final class ScreenSamples implements PackViews, PackActions {
 
   private static ToolView tool(String adaptationId, String path, String name) {
     Id id = Id.adapt(path);
-    return new ToolView(adaptationId, id.toString(), name, IconSprites.withSprite(IconRef.item("minecraft:paper"), IconSprites.tool(id)), 2,
-        List.of(new ToolView.Ingredient("minecraft:gunpowder", 2), new ToolView.Ingredient("#minecraft:logs", 1)));
+    return new ToolView(adaptationId, id.toString(), name, IconSprites.withSprite(IconRef.item("minecraft:paper"), IconSprites.tool(id)), 2);
   }
 
   @Override

@@ -16,7 +16,7 @@ import java.util.Map;
 
 /**
  * The "Tools" block of an adaptation page: one line per mutation tool the adaptation hands out, its icon and name, with
- * the level its recipe unlocks at and the recipe in the line's tooltip.
+ * the level its recipe unlocks at in the line's tooltip. The page's recipes draw the recipe.
  */
 final class ToolsSection {
     private final SectionHeading heading = new SectionHeading("heading:tools", ScreenText.TOOLS.text());
@@ -43,24 +43,6 @@ final class ToolsSection {
         for (int index = 0; index < lines.size(); index++) {
             flow.add(lines.get(index), index == 0 ? AdaptScreen.PAGE_GAP : 1);
         }
-    }
-
-    /** The recipe as tooltip lines, one per ingredient: how many and its name in the client's language. */
-    static List<String> recipe(ToolView tool) {
-        List<String> lines = new ArrayList<>(tool.ingredients().size());
-        for (String ingredient : ingredients(tool)) {
-            lines.add("§7" + ingredient);
-        }
-        return lines;
-    }
-
-    /** The recipe's ingredients as plain text, one per line: how many and its name in the client's language. */
-    static List<String> ingredients(ToolView tool) {
-        List<String> lines = new ArrayList<>(tool.ingredients().size());
-        for (ToolView.Ingredient ingredient : tool.ingredients()) {
-            lines.add(ingredient.count() + " × " + ScreenText.itemName(ingredient.itemId()));
-        }
-        return lines;
     }
 
     /** What the tool's recipe waits for: its adaptation at the level that unlocks it, green once the player has it. */

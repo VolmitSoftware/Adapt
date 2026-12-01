@@ -67,11 +67,12 @@ public class ConfigRewriteReporter {
     }
   }
 
-  public static void reportFallbackRewrite(File file, String source, String reason) {
+  public static void reportFallback(File file, String source, String reason) {
     String path = relativize(file);
     String sourceTag = source == null || source.isBlank() ? "config" : source;
     String reasonText = reason == null || reason.isBlank() ? "invalid/unsupported content" : reason;
-    AdaptEnvironment.warn("Rewrote " + sourceTag + " [" + path + "] using fallback defaults (" + reasonText + ").");
+    AdaptEnvironment.warn("Could not load " + sourceTag + " [" + path + "] (" + reasonText
+        + "); using defaults and leaving the file unchanged.");
   }
 
   private static List<Change> computeDiff(String before, String after) {

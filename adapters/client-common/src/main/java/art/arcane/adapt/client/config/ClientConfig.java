@@ -39,7 +39,10 @@ public final class ClientConfig {
         this.stored = stored;
     }
 
-    /** Reads {@code file}; a missing or unreadable file gives every section its defaults. */
+    /**
+     * Reads {@code file}; a missing or unreadable file gives every section its defaults. An unreadable file is never
+     * written, so a hand edit with a typo survives until it is fixed.
+     */
     public static ClientConfig load(Path file) {
         Objects.requireNonNull(file, "file");
         if (!Files.isRegularFile(file)) {
@@ -47,11 +50,14 @@ public final class ClientConfig {
         }
         try {
             JsonElement parsed = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
-            return new ClientConfig(file, parsed.isJsonObject() ? parsed.getAsJsonObject() : new JsonObject());
+            if (parsed.isJsonObject()) {
+                return new ClientConfig(file, parsed.getAsJsonObject());
+            }
+            LOGGER.warn("Could not read {}, using defaults and leaving it unchanged: not a JSON object", file);
         } catch (IOException | JsonParseException failure) {
-            LOGGER.warn("Could not read {}, using defaults: {}", file, failure.getMessage());
-            return new ClientConfig(file, new JsonObject());
+            LOGGER.warn("Could not read {}, using defaults and leaving it unchanged: {}", file, failure.getMessage());
         }
+        return memory();
     }
 
     /** A config that is never written, for tests and for clients without a config directory. */

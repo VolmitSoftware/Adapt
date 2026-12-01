@@ -7,9 +7,10 @@ public final class ClientProtocol {
   public static final String CHANNEL = NAMESPACE + ":" + PATH;
   /**
    * The one wire version this codec speaks; version 3 sends enums by name, version 4 carries the player-wide
-   * preferences in the catalog and their values under {@code PreferenceOwner.PLAYER}.
+   * preferences in the catalog and their values under {@code PreferenceOwner.PLAYER}, version 5 sends the items a recipe
+   * slot also takes and no tool ingredients.
    */
-  public static final int VERSION = 4;
+  public static final int VERSION = 5;
 
   public static final int SCREENS = 1;
   public static final int PANEL = 1 << 1;

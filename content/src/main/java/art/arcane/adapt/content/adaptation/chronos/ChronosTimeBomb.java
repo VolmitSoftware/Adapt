@@ -140,6 +140,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
         PlatformNeed.attribute(Attributes.BLOCK_BREAK_SPEED));
     registerConfiguration(Config.class);
     registerItem(ChronoTimeBombItem.ITEM);
+    registerGiveItem(Id.adapt("chronos/chrono_time_bomb"), ChronoTimeBombItem::withData);
     setIcon(Id.minecraft("tnt"));
     setInterval(IDLE_TICK_INTERVAL_MILLIS);
 
@@ -227,7 +228,6 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     statLore(v, Format.f(getRadius(level), 1), 1);
     statLore(v, TextFormat.YELLOW, "+ ", (getDurationTicks(level) / 20D) + "s", 2);
     statLore(v, TextFormat.RED, "* ", (getCooldownMillis() / 1000D) + "s", 3);
-    v.addLore(TextFormat.GRAY + "* " + Text.key("adapt.chronos.time_bomb.lore4").resolve());
   }
 
   private double getRadius(int level) {

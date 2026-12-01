@@ -26,6 +26,8 @@ public final class BukkitTrees {
       case "mangrove" -> TreeType.MANGROVE;
       case "tall_mangrove" -> TreeType.TALL_MANGROVE;
       case "azalea_tree" -> TreeType.AZALEA;
+      case "crimson_fungus_planted" -> TreeType.CRIMSON_FUNGUS;
+      case "warped_fungus_planted" -> TreeType.WARPED_FUNGUS;
       default -> null;
     };
   }

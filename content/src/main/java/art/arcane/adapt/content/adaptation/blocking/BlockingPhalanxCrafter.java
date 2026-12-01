@@ -74,6 +74,7 @@ public class BlockingPhalanxCrafter extends SimpleAdaptation<BlockingPhalanxCraf
             " N "), Map.of('N', Ingredient.of(Id.minecraft("netherite_ingot")),
             'S', Ingredient.of(SHIELD)), buildNetheriteShield()).withRequiredLevel(2);
     registerRecipe(netheriteRecipe);
+    registerGiveItem(Id.adapt("blocking/netherite_shield"), BlockingPhalanxCrafter::buildNetheriteShield);
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("shield"))
         .key("challenge_blocking_phalanx_25")
@@ -137,11 +138,10 @@ public class BlockingPhalanxCrafter extends SimpleAdaptation<BlockingPhalanxCraf
 
   @Override
   public void addStats(int level, StatLines v) {
-    v.addLore(TextFormat.GREEN + "+ " + TextFormat.GRAY + Text.key("adapt.blocking.phalanx_crafter.lore1").resolve());
     if (level >= 2) {
-      v.addLore(TextFormat.GREEN + "+ " + TextFormat.GRAY + Text.key("adapt.blocking.phalanx_crafter.lore2").resolve());
+      v.addLore(TextFormat.GREEN + "+ " + TextFormat.GRAY + Text.key("adapt.blocking.phalanx_crafter.lore1").resolve());
     } else {
-      v.addLore(TextFormat.DARK_GRAY + "+ " + TextFormat.DARK_GRAY + Text.key("adapt.blocking.phalanx_crafter.lore2").resolve());
+      v.addLore(TextFormat.DARK_GRAY + "+ " + TextFormat.DARK_GRAY + Text.key("adapt.blocking.phalanx_crafter.lore1").resolve());
     }
   }
 

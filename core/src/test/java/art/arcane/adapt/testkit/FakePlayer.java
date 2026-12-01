@@ -265,6 +265,12 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   }
 
   @Override
+  public void stopUsingItem() {
+    super.stopUsingItem();
+    blocking = false;
+  }
+
+  @Override
   public boolean isOnTeamWith(PlayerRef other) {
     return teammates.contains(other.name());
   }

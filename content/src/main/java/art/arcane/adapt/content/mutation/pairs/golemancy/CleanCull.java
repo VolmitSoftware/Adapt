@@ -55,12 +55,12 @@ public final class CleanCull extends PairAbility<CleanCull.Config> {
   @Override
   public Outcome run(BlockUse use) {
     EntityDeathEvent e = context(EntityDeathEvent.class);
-    LivingRef victim = use.target();
     HunterTrophySkinner skinner = PairAbility.owned(HunterTrophySkinner.ID, HunterTrophySkinner.class);
     int level = Golems.level(skinner, use.player());
-    if (e == null || victim == null || level <= 0) {
+    if (e == null || level <= 0) {
       return Outcome.MISSED;
     }
+    LivingRef victim = e.entity();
     double share = byLevel(getConfig().shareByLevel, use.level());
     ThreadLocalRandom random = ThreadLocalRandom.current();
     HunterTrophies.DropOutcome drops = HunterTrophies.decideDrops(random.nextDouble(), random.nextDouble(),

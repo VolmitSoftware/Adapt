@@ -2,11 +2,13 @@ package art.arcane.adapt.content.golem.plinth;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.item.ExactIngredient;
+import art.arcane.adapt.api.item.StationRecipe;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.api.item.MaterialNames;
 import art.arcane.adapt.content.golem.item.MultisetMatch;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.ArrayList;
@@ -27,6 +29,8 @@ public final class InfusionRecipes {
   public static final int MAX_DURATION_TICKS = 6000;
   public static final InfusionRecipes EMPTY = new InfusionRecipes(List.of());
   private static final String MASTERWORK_HEART = "masterwork_heart";
+  private static final Id LODESTONE = Id.minecraft("lodestone");
+  private static final String KEY_PREFIX = "golemancy-infusion-";
   private static final Set<Id> AIR = Set.of(Id.minecraft("air"), Id.minecraft("cave_air"), Id.minecraft("void_air"));
 
   private final List<Infusion> infusions;
@@ -68,6 +72,38 @@ public final class InfusionRecipes {
   /** Every infusion in the order a match tries them. */
   public List<Infusion> infusions() {
     return infusions;
+  }
+
+  /** The infusions {@code adaptation} unlocks, as recipes made at the plinth's lodestone. */
+  public List<StationRecipe> stationRecipes(Id adaptation) {
+    List<StationRecipe> recipes = new ArrayList<>();
+    for (Infusion infusion : infusions) {
+      if (adaptation.equals(Id.tryParseAdapt(infusion.unlockAdaptation()))) {
+        List<Ingredient> pedestals = new ArrayList<>(infusion.pedestalItems().size());
+        for (Id pedestal : infusion.pedestalItems()) {
+          pedestals.add(stationIngredient(pedestal));
+        }
+        recipes.add(new StationRecipe(stationKey(infusion.id()), LODESTONE, stationIngredient(infusion.centerItem()), pedestals,
+            infusion.resultItem().get(), infusion.unlockLevel()));
+      }
+    }
+    return recipes;
+  }
+
+  /** The recipe key of the infusion configured as {@code id}. */
+  public static Id stationKey(String id) {
+    StringBuilder path = new StringBuilder(KEY_PREFIX);
+    for (char character : id.toLowerCase(Locale.ROOT).toCharArray()) {
+      boolean allowed = (character >= 'a' && character <= 'z') || (character >= '0' && character <= '9') || character == '_' || character == '-';
+      path.append(allowed ? character : '_');
+    }
+    return Id.adapt(path.toString());
+  }
+
+  /** A Golemancy item as the exact item it is, anything else as its material. */
+  private static Ingredient stationIngredient(Id item) {
+    ExactIngredient exact = GolemItems.NAMESPACE.equals(item.namespace()) ? GolemItems.ingredient(item) : null;
+    return exact == null ? Ingredient.of(item) : new Ingredient.Matching(exact.base(), GolemItems.resolve(item), exact.matches());
   }
 
   public Optional<Infusion> match(ItemRef center, List<ItemRef> pedestals) {

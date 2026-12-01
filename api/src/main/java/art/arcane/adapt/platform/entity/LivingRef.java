@@ -203,4 +203,7 @@ public interface LivingRef extends EntityRef {
 
   /** Item currently being used (drawn bow, raised shield, food being eaten); empty when none. */
   ItemRef activeItem();
+
+  /** Interrupts the {@link #activeItem}, as an axe hit lowers a raised shield; nothing when none is in use. */
+  void stopUsingItem();
 }

@@ -200,7 +200,7 @@ final class ScreenFixtures {
 
     @Override
     public List<RecipeView> recipes(PlayerRef viewer, String adaptationId) {
-      return adaptationId.equals("adapt:agility/super_jump") ? recipes : List.of();
+      return recipes.stream().filter((RecipeView recipe) -> recipe.adaptationId().equals(adaptationId)).toList();
     }
 
     @Override

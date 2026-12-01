@@ -29,7 +29,7 @@ class ToolViewsTest {
   Path dataFolder;
 
   @Test
-  void everyToolSitsOnAnAdaptationPageWithItsLookAndARecipe() {
+  void everyToolSitsOnAnAdaptationPageWithItsLookAndItsRecipeDrawnThere() {
     TestPlatform platform = TestPlatform.builder(dataFolder).build();
     platform.host().runGame(FakeGameContent.v26_3());
     try (TestAdapt adapt = TestAdapt.start(platform, new BuiltinAddon())) {
@@ -42,9 +42,12 @@ class ToolViewsTest {
           pages.add(upgrade.getId().toString());
         }
       }
+      List<RecipeView> recipes = RecipeViews.build(registry, UUID.randomUUID());
       for (ToolView tool : tools) {
         assertThat(tool.name()).as(tool.toolId()).isNotBlank().doesNotContain("§");
-        assertThat(tool.ingredients()).as(tool.toolId()).isNotEmpty();
+        assertThat(recipes).as("recipe drawn on the page of " + tool.toolId())
+            .anyMatch((RecipeView recipe) -> recipe.adaptationId().equals(tool.adaptationId())
+                && recipe.result().icon().customModelData() == tool.icon().customModelData());
         assertThat(tool.icon().customModelData()).isEqualTo(ItemLooks.number(LegacyContentNames.of(tool.toolId())));
         assertThat(tool.icon().spriteId()).isEqualTo(IconSprites.texture("tool", LegacyContentNames.of(tool.toolId())));
       }

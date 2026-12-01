@@ -129,10 +129,7 @@ public class BrewingManager {
 
     BrewingRecipe recipe = findMatchingRecipe(standBlock);
     if (recipe == null) {
-      BrewingTask removed = activeTasks.remove(standBlock);
-      if (removed != null) {
-        removed.cancel();
-      }
+      upgradeBottles(standBlock, stand, clicker);
       return;
     }
 
@@ -159,10 +156,34 @@ public class BrewingManager {
       }
     }
 
+    start(recipe, BrewingTask.Bottles.of(recipe), standBlock, clicker);
+  }
+
+  /**
+   * Starts the bottle upgrade the stand calls for when no Adapt recipe matches, keeping one already brewing, and
+   * stops a brew the stand no longer fits.
+   */
+  private void upgradeBottles(BlockRef standBlock, BrewingStandRef stand, PlayerRef clicker) {
+    BottleUpgrade upgrade = BottleUpgrade.of(stand);
+    BrewingTask active = activeTasks.get(standBlock);
+    if (upgrade != null && active != null && active.getRecipe().id().equals(upgrade.id())) {
+      return;
+    }
+    BrewingTask removed = activeTasks.remove(standBlock);
+    if (removed != null) {
+      removed.cancel();
+    }
+    if (upgrade != null) {
+      start(upgrade.recipe(), upgrade.bottles(), standBlock, clicker);
+    }
+  }
+
+  private void start(BrewingRecipe recipe, BrewingTask.Bottles bottles, BlockRef standBlock, PlayerRef brewer) {
     BrewingTask task = BrewingTask.create(
         recipe,
+        bottles,
         standBlock,
-        clicker.uuid(),
+        brewer.uuid(),
         finished -> activeTasks.remove(standBlock, finished)
     );
     activeTasks.put(standBlock, task);
@@ -213,7 +234,7 @@ public class BrewingManager {
     }
 
     for (BrewingRecipe recipe : recipes.keySet()) {
-      if (BrewingTask.isValid(recipe, standBlock)) {
+      if (BrewingTask.isValid(recipe, BrewingTask.Bottles.of(recipe), standBlock)) {
         return recipe;
       }
     }

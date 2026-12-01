@@ -27,6 +27,7 @@ import art.arcane.adapt.util.director.handlers.BooleanHandler;
 import art.arcane.adapt.util.director.handlers.ByteHandler;
 import art.arcane.adapt.util.director.handlers.DoubleHandler;
 import art.arcane.adapt.util.director.handlers.FloatHandler;
+import art.arcane.adapt.util.director.handlers.GiveItemHandler;
 import art.arcane.adapt.util.director.handlers.IntegerHandler;
 import art.arcane.adapt.util.director.handlers.LongHandler;
 import art.arcane.adapt.util.director.handlers.PageToneHandler;
@@ -51,6 +52,7 @@ public final class DirectorSystem {
       new ByteHandler(),
       new DoubleHandler(),
       new FloatHandler(),
+      new GiveItemHandler(),
       new IntegerHandler(),
       new LongHandler(),
       new PageToneHandler(),

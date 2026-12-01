@@ -2,20 +2,16 @@ package art.arcane.adapt.client.server;
 
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptLog;
-import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.content.Skill;
-import art.arcane.adapt.engine.skill.SkillHost;
+import art.arcane.adapt.api.item.GiveItem;
+import art.arcane.adapt.engine.item.GiveCatalog;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.client.protocol.ClientProtocolException;
 import art.arcane.adapt.client.protocol.FrameCodec;
 import art.arcane.adapt.client.protocol.FrameLimits;
 import art.arcane.adapt.client.protocol.ItemDescriptor;
 import art.arcane.adapt.client.protocol.ServerFrame;
-import art.arcane.adapt.engine.item.ExperienceOrb;
-import art.arcane.adapt.engine.item.KnowledgeOrb;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
-import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.common.misc.CustomModel;
 import art.arcane.volmlib.util.localization.LocalizationSnapshot;
@@ -23,26 +19,21 @@ import art.arcane.volmlib.util.localization.LocalizationSnapshot;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
 /**
- * The Adapt items a native client adds to its recipe viewer: a Knowledge Orb and an Experience Orb without contents,
- * then the output of every enabled Adapt recipe that is not a plain vanilla stack, in recipe key order, each exact
- * stack once. An item carries {@link ItemOps#encodeNbt} of its one-item stack, so the client rebuilds the stack the
- * recipe sync shows. A list is sent as {@link ServerFrame.CustomItems} chunks of at most {@link #CHUNK_BYTES} encoded
- * bytes followed by one empty {@code CustomItems}; the client collects chunks and replaces its whole list when the
- * empty frame arrives, so an empty list is just the empty frame.
+ * The Adapt items a native client adds to its recipe viewer: every item {@link GiveCatalog} lists, in its order, under
+ * its give id, each exact stack once. An item carries {@link ItemOps#encodeNbt} of its one-item stack, so the client
+ * rebuilds the stack the recipe sync shows. A list is sent as {@link ServerFrame.CustomItems} chunks of at most
+ * {@link #CHUNK_BYTES} encoded bytes followed by one empty {@code CustomItems}; the client collects chunks and replaces
+ * its whole list when the empty frame arrives, so an empty list is just the empty frame.
  */
 public final class CustomItemCatalog {
   /** Encoded size a chunk stays under, well inside {@link FrameLimits#MAX_S2C_BYTES} and every transport's limit. */
   public static final int CHUNK_BYTES = 262144;
-  public static final String KNOWLEDGE_ORB = "adapt:knowledge_orb";
-  public static final String EXPERIENCE_ORB = "adapt:experience_orb";
 
   private CustomItemCatalog() {
   }
@@ -55,18 +46,18 @@ public final class CustomItemCatalog {
   }
 
   /** What a built list depends on; a viewer whose last list had another key gets the list again. */
-  public record Key(long catalogRevision, String locale, LocalizationSnapshot texts, long modelGeneration, List<String> recipes) {
+  public record Key(long catalogRevision, String locale, LocalizationSnapshot texts, long modelGeneration, List<String> items) {
     public Key {
-      recipes = List.copyOf(recipes);
+      items = List.copyOf(items);
     }
   }
 
   public static Key key(SkillRegistry registry, String locale, LocalizationSnapshot texts) {
-    List<String> recipes = new ArrayList<>();
-    for (RecipeSpec recipe : enabledRecipes(registry)) {
-      recipes.add(recipe.key().toString());
+    List<String> items = new ArrayList<>();
+    for (GiveItem item : GiveCatalog.items(registry)) {
+      items.add(item.id().toString());
     }
-    return new Key(registry.getCatalogRevision(), locale, texts, CustomModel.generation(), recipes);
+    return new Key(registry.getCatalogRevision(), locale, texts, CustomModel.generation(), items);
   }
 
   /** Builds the list in the caller's language scope with the running platform's items. */
@@ -76,29 +67,10 @@ public final class CustomItemCatalog {
 
   static List<Source> sources(SkillRegistry registry) {
     List<Source> sources = new ArrayList<>();
-    sources.add(new Source(KNOWLEDGE_ORB, KnowledgeOrb.with(Map.of())));
-    sources.add(new Source(EXPERIENCE_ORB, ExperienceOrb.with(Map.of())));
-    for (RecipeSpec recipe : enabledRecipes(registry)) {
-      sources.add(new Source(recipe.key().toString(), recipe.result()));
+    for (GiveItem item : GiveCatalog.items(registry)) {
+      sources.add(new Source(item.id().toString(), item.create()));
     }
     return sources;
-  }
-
-  private static List<RecipeSpec> enabledRecipes(SkillRegistry registry) {
-    List<RecipeSpec> recipes = new ArrayList<>();
-    for (Skill<?> skill : registry.getSkills()) {
-      if (!skill.isEnabled()) {
-        continue;
-      }
-      recipes.addAll(skill.getRecipes());
-      for (Adaptation<?> adaptation : SkillHost.ownedAdaptations(skill)) {
-        if (adaptation.isEnabled()) {
-          recipes.addAll(adaptation.getRecipes());
-        }
-      }
-    }
-    recipes.sort(Comparator.comparing((RecipeSpec recipe) -> recipe.key().toString()));
-    return recipes;
   }
 
   /**

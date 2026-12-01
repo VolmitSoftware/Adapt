@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCorpseExplosion;
+import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -33,8 +34,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Kinetics leading Tragoul, first ability: smashed mobs can drop a bone globe, and a high smash sets off a wider
- * corpse blast for each mob it kills.
+ * Kinetics leading Tragoul, first ability: smashed mobs can drop a bone globe, and a high smash carries the corpse
+ * blast of each mob it kills past the edge of its own nova.
  */
 public final class GraveSmash extends PairAbility<GraveSmash.Config> {
   private static final int MAX_TRACKED = 64;
@@ -138,31 +139,61 @@ public final class GraveSmash extends PairAbility<GraveSmash.Config> {
     }, getConfig().globeLifeTicks);
   }
 
+  /** Blasts the hostile mobs past the reach of the kill's own nova, out to that reach times the level's scale. */
   private void blast(PlayerRef p, LivingRef victim, int level) {
+    double covered = novaReach(p);
+    if (covered <= 0D) {
+      return;
+    }
     Loc at = victim.location();
-    double radius = getConfig().blastRadius * byLevel(getConfig().blastScaleByLevel, level);
-    for (LivingRef foe : KineticsKit.foes(this, p, at, radius, KineticsKit.MAX_CREATURES)) {
-      if (!foe.uuid().equals(victim.uuid()) && foe.has(EntityTrait.MONSTER)) {
+    double radius = covered * byLevel(getConfig().blastScaleByLevel, level);
+    int hit = 0;
+    for (LivingRef foe : KineticsKit.foes(this, p, at, radius, Integer.MAX_VALUE)) {
+      if (hit >= KineticsKit.MAX_CREATURES) {
+        break;
+      }
+      if (!foe.uuid().equals(victim.uuid()) && foe.has(EntityTrait.MONSTER) && !insideNova(at, foe.location(), covered)) {
         foe.damage(getConfig().blastDamage, p);
+        hit++;
       }
     }
-    fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, p).ring(Particles.DAMAGE_INDICATOR, radius * 0.7D, 16, 0.5D);
+    fx(at, FxPriority.COMBAT, FxKind.AESTHETIC, p).ring(Particles.DAMAGE_INDICATOR, radius, 32, 0.5D);
+  }
+
+  /** The widest nova the player's own Corpse Explosion or Plague Nova sets off on a kill; 0 when neither is held. */
+  private static double novaReach(PlayerRef p) {
+    double reach = 0D;
+    TragoulCorpseExplosion explosion = PairAbility.owned(TragoulCorpseExplosion.ID, TragoulCorpseExplosion.class);
+    int explosionLevel = explosion == null || !explosion.isEnabled() ? 0 : explosion.getActiveLevel(p);
+    if (explosionLevel > 0) {
+      reach = explosion.getRadius(explosionLevel);
+    }
+    PlagueNova nova = PairAbility.owned(PlagueNova.ID, PlagueNova.class);
+    int novaLevel = nova == null || !nova.isEnabled() ? 0 : nova.getActiveLevel(p);
+    if (novaLevel > 0) {
+      reach = Math.max(reach, nova.getNovaRadius(novaLevel));
+    }
+    return reach;
+  }
+
+  /** A nova takes every mob in the box of half-width {@code reach} around the corpse, not just a sphere. */
+  private static boolean insideNova(Loc corpse, Loc mob, double reach) {
+    return Math.abs(mob.x() - corpse.x()) <= reach && Math.abs(mob.y() - corpse.y()) <= reach
+        && Math.abs(mob.z() - corpse.z()) <= reach;
   }
 
   private record Smash(UUID player, int level, long at) {
   }
 
-  @ConfigDescription("Smashed mobs can drop a bone globe, and a high smash sets off a wider corpse blast for each mob it kills.")
+  @ConfigDescription("Smashed mobs can drop a bone globe, and a high smash widens the corpse blast of each mob it kills.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a smashed mob drops a bone globe at levels 1, 2 and 3.", impact = "Higher values give more globes.")
     double[] globeChanceByLevel = {0.3D, 0.5D, 0.7D};
-    @ConfigDoc(value = "How many times as wide the corpse blast is at levels 1, 2 and 3.", impact = "Higher values blast a wider area.")
+    @ConfigDoc(value = "How many times as wide as your corpse blast or nova the blast reaches at levels 1, 2 and 3.", impact = "Higher values blast a wider area.")
     double[] blastScaleByLevel = {1.25D, 1.5D, 2D};
     @ConfigDoc(value = "Least fall distance for a smash kill to blast, in blocks.", impact = "Higher values need a higher drop.")
     double blastFallDistance = 8D;
-    @ConfigDoc(value = "Corpse blast reach before scaling, in blocks.", impact = "Higher values blast a wider area.")
-    double blastRadius = 3D;
-    @ConfigDoc(value = "Damage the corpse blast deals to each hostile mob.", impact = "Higher values make the blast deadlier.")
+    @ConfigDoc(value = "Damage the blast deals to each hostile mob past the edge of your corpse blast or nova.", impact = "Higher values make the blast deadlier.")
     double blastDamage = 4D;
     @ConfigDoc(value = "Ticks a dropped globe lasts.", impact = "Higher values leave longer to pick it up.")
     int globeLifeTicks = 200;

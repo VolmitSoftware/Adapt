@@ -39,6 +39,7 @@ public final class GlobeBottling extends PairAbility<GlobeBottling.Config> {
 
   public GlobeBottling(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("glass_bottle"));
+    registerPairItem("bottled_bone_globe", () -> bottled(false, 1));
   }
 
   @Override
@@ -74,18 +75,23 @@ public final class GlobeBottling extends PairAbility<GlobeBottling.Config> {
     if (player.gameMode() != GameMode.CREATIVE) {
       player.inventory().removeSimilar(bottle(), 1);
     }
+    player.inventory().addItem(bottled(blood, use.level()));
+    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+        .sound(Sounds.BLOCK_BREWING_STAND_BREW, 0.8F, blood ? 0.9F : 1.3F);
+    return Outcome.INSTANT;
+  }
+
+  /** A bottled blood globe is Healing, a bone globe Resistance. */
+  private ItemRef bottled(boolean blood, int level) {
     ItemRef potion = AdaptApi.platform().host().items().create(POTION);
     if (blood) {
       potion.setPotionContents(PotionContents.of(Id.minecraft(
-          byLevel(getConfig().healingTierByLevel, use.level()) >= 2 ? "strong_healing" : "healing")));
+          byLevel(getConfig().healingTierByLevel, level) >= 2 ? "strong_healing" : "healing")));
     } else {
       potion.setPotionContents(PotionContents.EMPTY.withColor(BONE_WHITE).withCustomEffects(
           List.of(EffectInstance.of(RESISTANCE, getConfig().resistanceTicks, 0))));
     }
-    player.inventory().addItem(potion);
-    fx(player.location().add(0, 1, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .sound(Sounds.BLOCK_BREWING_STAND_BREW, 0.8F, blood ? 0.9F : 1.3F);
-    return Outcome.INSTANT;
+    return potion;
   }
 
   private static ItemRef bottle() {

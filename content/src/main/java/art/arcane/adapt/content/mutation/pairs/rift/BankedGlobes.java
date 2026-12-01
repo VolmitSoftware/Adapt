@@ -41,6 +41,8 @@ public final class BankedGlobes extends PairAbility<BankedGlobes.Config> {
 
   public BankedGlobes(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("snowball"));
+    registerPairItem("banked_bone_globe", () -> banked(TragoulBoneHarvest.globe(false)));
+    registerPairItem("banked_blood_globe", () -> banked(TragoulBoneHarvest.globe(true)));
   }
 
   @Override
@@ -89,7 +91,7 @@ public final class BankedGlobes extends PairAbility<BankedGlobes.Config> {
     }
     e.setCancelled(true);
     TragoulBoneHarvest harvest = PairAbility.owned(TragoulBoneHarvest.ID, TragoulBoneHarvest.class);
-    if (harvest == null || !harvest.isEnabled()) {
+    if (harvest == null || !harvest.isEnabled() || getActiveLevel(player) <= 0) {
       return;
     }
     boolean blood = held.data().get(BANKED_KEY) == (byte) 1;
@@ -104,15 +106,20 @@ public final class BankedGlobes extends PairAbility<BankedGlobes.Config> {
     if (globe == null || !globe.isValid() || globe.isDead() || !AdaptApi.scheduler().owns(globe)) {
       return Outcome.MISSED;
     }
-    ItemRef banked = globe.item().copy();
-    banked.data().set(BANKED_KEY, (byte) (MAGMA_CREAM.equals(banked.type()) ? 1 : 0));
     PlayerRef player = use.player();
-    if (!RiftEnderStash.store(player, banked)) {
+    if (!RiftEnderStash.store(player, banked(globe.item()))) {
       return Outcome.MISSED;
     }
     globe.remove();
     RiftVoidMagnet.pullFx(this, player, 1);
     return Outcome.INSTANT;
+  }
+
+  /** A copy of a Bone Harvest globe stack that can be used from the hand. */
+  private static ItemRef banked(ItemRef globe) {
+    ItemRef banked = globe.copy();
+    banked.data().set(BANKED_KEY, (byte) (MAGMA_CREAM.equals(banked.type()) ? 1 : 0));
+    return banked;
   }
 
   @ConfigDescription("Bone Harvest globes left lying go to your ender chest.")

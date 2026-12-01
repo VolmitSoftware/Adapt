@@ -19,7 +19,6 @@ public final class GuiMessages {
   public static final TextKey NO_SKILLS_AVAILABLE = AdaptKeys.text("gui.skills.none_available", "No skills available");
   public static final TextKey NO_ADAPTATIONS_AVAILABLE = AdaptKeys.text("gui.adaptations.none_available", "No adaptations available");
   public static final TextKey TOOLS = AdaptKeys.text("gui.adaptations.tools", "Tools: {tools}");
-  public static final TextKey RECIPES = AdaptKeys.text("gui.adaptations.recipes", "Recipes: {recipes}");
   public static final TextKey PERMANENT_LEARN_CONFIRM = AdaptKeys.text("gui.adaptations.permanent_learn_confirm", "Click again to confirm permanent learn");
   public static final TextKey KNOWLEDGE_SHORTAGE = AdaptKeys.text("gui.adaptations.knowledge_shortage", "(You only have {knowledge} Knowledge Available)");
   public static final TextKey VAULT_LEARN_COST = AdaptKeys.text("gui.adaptations.vault_learn_cost", "{amount} Vault Cost");
@@ -114,7 +113,6 @@ public final class GuiMessages {
     builder.add(CANCEL);
     builder.add(APPLY_CHANGE);
     builder.add(TOOLS);
-    builder.add(RECIPES);
     builder.add(PAGE_OF);
     builder.add(BACK_TO_SKILLS);
     builder.add(SKILLS);

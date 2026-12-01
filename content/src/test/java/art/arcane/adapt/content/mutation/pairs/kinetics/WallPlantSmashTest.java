@@ -4,6 +4,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.event.player.PrePlayerAttackEntityEvent;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -47,7 +48,7 @@ class WallPlantSmashTest {
     k.bench.upgrade("agility", Skyrunner.class, 1);
 
     k.bench.adapt.post(new PlayerToggleSneakEvent(k.bench.player, false));
-    k.smash(zombie, 2F);
+    attack(2F);
 
     assertThat(k.bench.player.fallDistance()).isCloseTo(5F, within(1.0E-4F));
   }
@@ -58,9 +59,20 @@ class WallPlantSmashTest {
     k.bench.upgrade("agility", Skyrunner.class, 1);
 
     k.bench.adapt.post(new PlayerToggleSneakEvent(k.bench.player, false));
-    k.smash(zombie, 2F);
+    attack(2F);
 
     assertThat(k.bench.player.fallDistance()).isCloseTo(6F, within(1.0E-4F));
+  }
+
+  @Test
+  void theSmashPostedAfterTheHitAddsNothing() {
+    k.learn(AbilitySlot.SECOND, 3, WallPlantSmash.class);
+    k.bench.upgrade("agility", Skyrunner.class, 1);
+
+    k.bench.adapt.post(new PlayerToggleSneakEvent(k.bench.player, false));
+    k.smash(zombie, 2F);
+
+    assertThat(k.bench.player.fallDistance()).isCloseTo(2F, within(1.0E-4F));
   }
 
   @Test
@@ -68,8 +80,14 @@ class WallPlantSmashTest {
     k.learn(AbilitySlot.SECOND, 3, WallPlantSmash.class);
 
     k.bench.adapt.post(new PlayerToggleSneakEvent(k.bench.player, false));
-    k.smash(zombie, 2F);
+    attack(2F);
 
     assertThat(k.bench.player.fallDistance()).isCloseTo(2F, within(1.0E-4F));
+  }
+
+  private void attack(float fall) {
+    k.bench.player.setFallDistance(fall);
+    k.bench.adapt.post(new PrePlayerAttackEntityEvent(k.bench.player, zombie, true));
+    k.bench.advance(2);
   }
 }

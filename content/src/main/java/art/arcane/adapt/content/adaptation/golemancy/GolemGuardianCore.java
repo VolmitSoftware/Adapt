@@ -91,6 +91,8 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
     setIcon(Id.minecraft("shield"));
     setInterval(SWEEP_INTERVAL_MILLIS);
     ShapedRecipeParser parser = ShapedRecipeParser.platform(GolemItems.resolver());
+    registerGiveItem(GolemItems.giveId("core/" + GolemCoreType.GUARDIAN.id()), () -> GolemItems.core(GolemCoreType.GUARDIAN));
+    registerGiveItem(GolemItems.giveId("node/" + NodeType.GUARD.id()), () -> GolemItems.node(NodeType.GUARD));
     GolemancySupport.registerRecipe(this, parser, CORE_RECIPE, getConfig().guardianCoreRecipe, RECIPE_LEVEL);
     GolemancySupport.registerRecipe(this, parser, NODE_RECIPE, getConfig().guardNodeRecipe, RECIPE_LEVEL);
   }

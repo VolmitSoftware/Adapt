@@ -203,6 +203,11 @@ public final class GolemItems {
         Text.key("adapt.golemancy.guide.golem").with("body", body.displayName()));
   }
 
+  /** The id {@code /adapt give} hands out the golem item {@code path} by, such as {@code golemancy/core/guardian}. */
+  public static Id giveId(String path) {
+    return Id.adapt(NAMESPACE + "/" + path);
+  }
+
   public static ItemRef resolve(Id id) {
     return variant(id).map(GolemItems::create).orElse(null);
   }

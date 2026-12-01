@@ -1,7 +1,10 @@
 package art.arcane.adapt.client.view;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.GuideBlock;
+import art.arcane.adapt.api.content.GuidePage;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.item.StationRecipe;
 import art.arcane.adapt.content.BuiltinAddon;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -92,17 +95,24 @@ class GuideViewsTest {
     }
   }
 
+  /** Walkthrough pages that draw a recipe inline instead of being an item's page. */
+  private static final Set<String> WALKTHROUGH_PAGES = Set.of("bind", "role", "nodes", "runes");
+
   @Test
-  void everyRecipeTheSkillRegistersHasOneItemPageListedInItsLook() {
+  void everyRecipeTheSkillListsIsDrawnOnceOnAnItemPageInItsLook() {
     Skill<?> skill = registry.getSkill(GOLEMANCY);
     Set<String> registered = new HashSet<>();
     for (Adaptation<?> adaptation : SkillHost.ownedAdaptations(skill)) {
       if (adaptation.isEnabled()) {
         adaptation.getRecipes().forEach((art.arcane.adapt.platform.recipe.RecipeSpec recipe) -> registered.add(recipe.key().toString()));
+        adaptation.getStationRecipes().forEach((StationRecipe recipe) -> registered.add(recipe.key().toString()));
       }
     }
     int pages = 0;
     for (GuideView.Entry entry : guide.entries()) {
+      if (WALKTHROUGH_PAGES.contains(entry.id())) {
+        continue;
+      }
       for (GuideView.Block block : entry.blocks()) {
         if (block instanceof GuideView.Recipe recipe) {
           pages++;
@@ -124,14 +134,36 @@ class GuideViewsTest {
   }
 
   @Test
-  void runePagesShowEachTierAsAnInfusionStep() {
+  void runePagesDrawEachTierAsAnInfusionAfterItsCost() {
     GuideView.Entry might = entry("rune-might");
     List<GuideView.Step> steps = might.blocks().stream().filter(GuideView.Step.class::isInstance).map(GuideView.Step.class::cast).toList();
-    assertThat(steps).hasSize(3);
+    List<RecipeView> infusions = might.blocks().stream().filter(GuideView.Recipe.class::isInstance)
+        .map((GuideView.Block block) -> ((GuideView.Recipe) block).recipe()).toList();
     assertThat(steps).extracting(GuideView.Step::number).containsExactly(1, 2, 3);
-    assertThat(steps.get(0).items()).hasSize(3);
-    assertThat(steps.get(0).items().get(0).icon().customModelData()).as("blank rune in the center").isPositive();
-    assertThat(steps.get(2).result().icon().customModelData()).isPositive();
+    assertThat(steps).allSatisfy((GuideView.Step step) -> assertThat(step.items()).isEmpty());
+    assertThat(infusions).hasSize(3).allSatisfy((RecipeView infusion) -> {
+      assertThat(infusion.kind()).isEqualTo(RecipeView.Kind.STATION);
+      assertThat(infusion.inputs()).hasSize(6);
+      assertThat(infusion.inputs().get(0).icon().itemId()).isEqualTo("minecraft:lodestone");
+      assertThat(infusion.result().name()).isEqualTo("Might Rune");
+    });
+    assertThat(infusions.get(0).inputs().get(1).name()).as("blank rune in the center").isEqualTo("Blank Rune");
+    assertThat(infusions.get(0).inputs().subList(2, 6)).extracting((RecipeView.Item item) -> item.icon().itemId())
+        .containsExactly("minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:piston", "minecraft:piston");
+    assertThat(infusions).extracting(RecipeView::requiredLevel).containsExactly(1, 3, 5);
+    GuideView.Entry heart = entry("masterwork-heart");
+    assertThat(heart.blocks()).filteredOn(GuideView.Recipe.class::isInstance).hasSize(1);
+  }
+
+  @Test
+  void everyRecipeAGuidePageNamesIsOneTheSkillLists() {
+    for (Skill<?> skill : registry.getSkills()) {
+      for (GuidePage page : skill.getGuide()) {
+        long crafts = page.blocks().stream().filter(GuideBlock.Craft.class::isInstance).count();
+        GuideView.Entry entry = entry(page.id());
+        assertThat(entry.blocks().stream().filter(GuideView.Recipe.class::isInstance).count()).as(page.id()).isEqualTo(crafts);
+      }
+    }
   }
 
   @Test

@@ -1,7 +1,9 @@
 package art.arcane.adapt.mod.feature.recipe;
 
 import art.arcane.adapt.mod.feature.mixin.ShapedRecipeAccess;
+import art.arcane.adapt.mod.platform.ModContentAliases;
 import art.arcane.adapt.mod.platform.ModRefs;
+import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
@@ -30,7 +32,6 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Predicate;
 
 /** Builds vanilla recipes from Adapt recipe specs. Throws IllegalArgumentException for unknown items or tags. */
@@ -142,12 +143,14 @@ final class RecipeFactory {
         return stack.copy();
     }
 
+    /** The item of a 26.x id on this version, under its older name where it was renamed ({@code turtle_scute}). */
     private static Item item(Id id) {
-        Optional<Item> item = BuiltInRegistries.ITEM.getOptional(ModRefs.identifier(id));
-        if (item.isEmpty() || item.get() == net.minecraft.world.item.Items.AIR) {
+        ResourceLocation location = ModContentAliases.location(BuiltInRegistries.ITEM, RegistryKind.ITEM, id);
+        Item item = location == null ? null : BuiltInRegistries.ITEM.get(location);
+        if (item == null || item == net.minecraft.world.item.Items.AIR) {
             throw new IllegalArgumentException("Unknown item " + id);
         }
-        return item.get();
+        return item;
     }
 
     private static final class Collector {

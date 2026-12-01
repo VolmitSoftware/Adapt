@@ -94,6 +94,13 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
     registerConfiguration(Config.class);
     setLocalizationKey("adapt.golemancy.runic_augments");
     setIcon(ContentIds.itemOr(Id.minecraft("guster_pottery_sherd"), Id.minecraft("explorer_pottery_sherd")));
+    registerGiveItem(GolemItems.giveId("blank_rune"), GolemItems::blankRune);
+    for (GolemRuneType aspect : GolemRuneType.values()) {
+      for (int tier = GolemRuneType.MIN_TIER; tier <= GolemRuneType.MAX_TIER; tier++) {
+        GolemRune rune = new GolemRune(aspect, tier);
+        registerGiveItem(GolemItems.giveId("rune/" + aspect.id() + "/" + tier), () -> GolemItems.rune(rune));
+      }
+    }
     GolemancySupport.registerRecipe(this, ShapedRecipeParser.platform(GolemItems.resolver()), BLANK_RUNE_RECIPE,
         getConfig().blankRuneRecipe, RECIPE_LEVEL);
   }

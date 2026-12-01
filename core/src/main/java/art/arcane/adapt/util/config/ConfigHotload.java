@@ -174,15 +174,13 @@ public final class ConfigHotload {
     return applied;
   }
 
+  /** Each watched folder watches its whole tree on one watch service, so only the three roots are passed. */
   private void startWatching() {
-    List<File> folders = new ArrayList<>(List.of(skillsFolder, adaptationsFolder, localeLanguageFolder));
-    addSubfolders(skillsFolder, folders);
-    addSubfolders(adaptationsFolder, folders);
     hotloadEngine.configure(
         WATCHER_POLL_MS,
         HOTLOAD_COOLDOWN_MS,
         List.of(adaptConfigFile, modelsFile),
-        folders
+        List.of(skillsFolder, adaptationsFolder, localeLanguageFolder)
     );
     hotloadIo = worker("Adapt-Config-Hotload-IO");
     operatorDiffs = worker("Adapt-Config-Hotload-Diff");
@@ -404,7 +402,7 @@ public final class ConfigHotload {
       }
 
       if (isModelsConfigFile(file)) {
-        return reloadModelsConfig(file, raw);
+        return CustomModel.reloadSnapshot(raw);
       }
 
       return validateConfig(raw, file);
@@ -455,10 +453,6 @@ public final class ConfigHotload {
     }
 
     return validateConfig(raw, file);
-  }
-
-  private boolean reloadModelsConfig(File file, String raw) {
-    return CustomModel.reloadSnapshot(raw, file);
   }
 
   private void refreshGlobalRuntimeSettings() {
@@ -585,17 +579,6 @@ public final class ConfigHotload {
   /** The skill or adaptation a config file below {@code folder} belongs to: {@code <namespace>/<path>.toml}. */
   private Id contentId(File folder, File file) {
     return AdaptEnvironment.contentIdOfConfig(folder.getAbsoluteFile().toPath().relativize(file.getAbsoluteFile().toPath()).toString());
-  }
-
-  private static void addSubfolders(File folder, List<File> out) {
-    File[] children = folder == null ? null : folder.listFiles(File::isDirectory);
-    if (children == null) {
-      return;
-    }
-    for (File child : children) {
-      out.add(child);
-      addSubfolders(child, out);
-    }
   }
 
   private List<File> listKnownConfigFiles() {

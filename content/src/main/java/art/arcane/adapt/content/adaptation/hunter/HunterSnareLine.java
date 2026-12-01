@@ -36,7 +36,6 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
@@ -72,6 +71,7 @@ public class HunterSnareLine extends SimpleAdaptation<HunterSnareLine.Config> {
     super(ID);
     registerConfiguration(Config.class);
     registerItem(ITEM);
+    registerGiveItem(Id.adapt("hunter/snare_line"), () -> HunterSnares.buildSnareItem(1));
     setIcon(HunterSnares.TRIPWIRE_HOOK);
     setInterval(250);
     registerRecipe(RecipeSpec.shaped(Id.adapt("hunter-snare"), List.of(
@@ -111,7 +111,6 @@ public class HunterSnareLine extends SimpleAdaptation<HunterSnareLine.Config> {
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getRootDurationTicks(level) / 20.0D, 1), 1);
     statLore(v, TextFormat.YELLOW, "+ ", getCharges(level), 2);
-    v.addLore(TextFormat.GRAY + "- " + Text.key("adapt.hunter.snare_line.lore3").resolve());
   }
 
   static int scaleInt(double levelPercent, int base, double factor) {

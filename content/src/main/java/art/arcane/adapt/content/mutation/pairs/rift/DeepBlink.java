@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWater;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -95,13 +96,18 @@ public final class DeepBlink extends PairAbility<DeepBlink.Config> {
       if (!pearl.isValid() || pearl.isDead()) {
         return;
       }
-      if (!pearl.isInWater() || ticksLeft <= 1) {
+      if (!inWater(pearl) || ticksLeft <= 1) {
         pearl.setGravity(true);
         return;
       }
       pearl.setVelocity(launch);
       keepStraight(pearl, launch, ticksLeft - 1);
     }, 1L);
+  }
+
+  /** The pearl's own water flag stays false until its first tick, so the block it is in counts too. */
+  private static boolean inWater(ProjectileRef pearl) {
+    return pearl.isInWater() || SeaborneWater.isWater(pearl.world().blockAt(pearl.location()));
   }
 
   @ConfigDescription("Rift Blink underwater goes further and refills air; pearls thrown underwater fly straight.")

@@ -70,6 +70,7 @@ import org.mockito.MockedStatic;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -89,6 +90,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ClientUiServiceTest {
+  /** The hello a 3.0.0 mod client sends: protocol 4 with every capability it knew. */
+  private static final String HELLO_3_0_0 = "2004ffffff01";
+
   @TempDir
   Path data;
 
@@ -146,8 +150,8 @@ class ClientUiServiceTest {
     assertThat(items.get(items.size() - 1).items()).isEmpty();
     List<String> ids = items.stream().flatMap((ServerFrame.CustomItems frame) -> frame.items().stream())
         .map(ItemDescriptor::id).toList();
-    assertThat(ids).startsWith(CustomItemCatalog.KNOWLEDGE_ORB, CustomItemCatalog.EXPERIENCE_ORB)
-        .contains("adapt:rift-remote-access").doesNotHaveDuplicates();
+    assertThat(ids).startsWith("adapt:engine/experience_orb/agility", "adapt:engine/knowledge_orb/agility")
+        .contains("adapt:rift/bound_ender_pearl").doesNotHaveDuplicates();
   }
 
   @Test
@@ -549,6 +553,20 @@ class ClientUiServiceTest {
   }
 
   @Test
+  void aModClientOfAnOlderProtocolIsServedNothingAndGetsTheChest() {
+    clearInvocations(menus);
+    service.receive(player.uuid(), HexFormat.of().parseHex(HELLO_3_0_0));
+
+    AdaptScreens.openSkills(player);
+    AdaptScreens.openAdaptation(player, blink);
+
+    assertThat(service.capability(player.uuid())).isEmpty();
+    assertThat(link.frames(player.uuid())).isEmpty();
+    verify(menus, times(2)).open(eq(player), any(ChestMenu.class));
+    assertThat(platform.log().warnings()).noneMatch((String warning) -> warning.contains("client"));
+  }
+
+  @Test
   void quittingForgetsTheClient() throws ClientProtocolException {
     hello(ClientProtocol.ALL);
 
@@ -715,7 +733,7 @@ class ClientUiServiceTest {
     ServerFrame.MutationTools tools = only(ServerFrame.MutationTools.class);
     assertThat(tools.tools()).extracting(ToolView::toolId).containsExactly("adapt:agility/tool/grappling_line", "adapt:rift/tool/anchor", "adapt:rift/tool/eye");
     assertThat(tools.tools()).extracting(ToolView::adaptationId).allMatch((String page) -> page.contains("/upgrade/"));
-    assertThat(tools.tools()).allMatch((ToolView tool) -> !tool.ingredients().isEmpty() && tool.icon().customModelData() != 0);
+    assertThat(tools.tools()).allMatch((ToolView tool) -> tool.icon().customModelData() != 0);
   }
 
   @Test

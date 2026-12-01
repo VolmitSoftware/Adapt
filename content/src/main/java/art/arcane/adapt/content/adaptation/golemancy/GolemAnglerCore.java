@@ -30,6 +30,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.gui.NodePanels;
 import art.arcane.adapt.content.golem.item.ConfiguredShapedRecipe;
@@ -64,6 +65,8 @@ public class GolemAnglerCore extends SimpleAdaptation<GolemAnglerCore.Config> {
     setIcon(Id.minecraft("fishing_rod"));
     setInterval(SWEEP_INTERVAL_MILLIS);
     ShapedRecipeParser parser = ShapedRecipeParser.platform(GolemItems.resolver());
+    registerGiveItem(GolemItems.giveId("core/" + GolemCoreType.ANGLER.id()), () -> GolemItems.core(GolemCoreType.ANGLER));
+    registerGiveItem(GolemItems.giveId("node/" + NodeType.FISHING.id()), () -> GolemItems.node(NodeType.FISHING));
     GolemancySupport.registerRecipe(this, parser, CORE_RECIPE, getConfig().anglerCoreRecipe, RECIPE_LEVEL);
     GolemancySupport.registerRecipe(this, parser, NODE_RECIPE, getConfig().fishingNodeRecipe, RECIPE_LEVEL);
   }

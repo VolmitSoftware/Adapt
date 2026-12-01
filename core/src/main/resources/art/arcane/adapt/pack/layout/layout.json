@@ -1517,6 +1517,12 @@
     "recipe.result": [
      "top:24"
     ],
+    "recipe.station": [
+     "top:18"
+    ],
+    "recipe.lock": [
+     "top:25"
+    ],
     "recipe.pick": [
      "lower:0",
      "lower:1",
@@ -1593,6 +1599,12 @@
     ],
     "recipe.result": [
      "top:24"
+    ],
+    "recipe.station": [
+     "top:18"
+    ],
+    "recipe.lock": [
+     "top:25"
     ],
     "recipe.pick": [
      "top:36",

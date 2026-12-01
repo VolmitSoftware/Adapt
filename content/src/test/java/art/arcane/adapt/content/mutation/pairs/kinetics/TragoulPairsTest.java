@@ -58,20 +58,33 @@ class TragoulPairsTest {
   }
 
   @Test
-  void aHighSmashKillSetsOffAWiderCorpseBlast() {
+  void aHighSmashKillBlastsMobsPastTheNovasEdge() {
+    assertThat(blastOnZombieAt(8.5D)).isGreaterThanOrEqualTo(4D);
+  }
+
+  @Test
+  void aHighSmashKillLeavesMobsInsideTheNovaToTheNova() {
+    assertThat(blastOnZombieAt(3.5D)).isZero();
+  }
+
+  /**
+   * Damage a zombie at (1.5, {@code z}) takes when a level 3 high smash kills a zombie at (1.5, 0.5) beside a level 1
+   * Plague Nova, whose nova reaches 5.5 blocks.
+   */
+  private double blastOnZombieAt(double z) {
     GraveSmash ability = k.learn(AbilitySlot.FIRST, 3, GraveSmash.class);
     ability.getConfig().globeChanceByLevel = new double[]{0D, 0D, 0D};
     k.bench.upgrade("tragoul", PlagueNova.class, 1);
     k.holdMace();
     FakeLiving victim = k.zombie(1.5D, 0.5D);
-    FakeLiving bystander = k.zombie(1.5D, 6D);
+    FakeLiving bystander = k.zombie(1.5D, z);
+    k.smash(victim, 9F);
     double before = bystander.damageTaken();
 
-    k.smash(victim, 9F);
     k.bench.adapt.post(new EntityDeathEvent(victim, k.bench.player, k.bench.player, k.bench.player,
         DamageCause.ENTITY_ATTACK, List.of(), 0));
 
-    assertThat(bystander.damageTaken() - before).isGreaterThanOrEqualTo(4D);
+    return bystander.damageTaken() - before;
   }
 
   @Test

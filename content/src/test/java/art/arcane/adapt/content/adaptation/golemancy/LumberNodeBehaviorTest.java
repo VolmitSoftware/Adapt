@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.golemancy;
 import art.arcane.adapt.AdaptTestBase;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.event.EventRegistry;
 import art.arcane.adapt.content.golem.GolemActResult;
 import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemBody;
@@ -252,6 +253,22 @@ class LumberNodeBehaviorTest extends AdaptTestBase {
     verify(field.block(0, 68, 0), never()).breakNaturally(isNull());
     verify(field.block(0, 68, 0), never()).breakNaturally(any(ItemRef.class));
     feedback.verify(() -> LumberFeedback.play(eq(core), any(), any(Loc.class), eq(LumberFeedback.Kind.FELL)), times(4));
+  }
+
+  @Test
+  void onlyTheFirstChopOfATreeIsAnnounced() {
+    level(2);
+    tree(Id.minecraft("oak_log"), Id.minecraft("oak_leaves"), 0, 0, 5, false);
+    GolemTask task = fell(0, 64, 0);
+    EventRegistry events = mock(EventRegistry.class);
+    scheduling.when(AdaptApi::events).thenReturn(events);
+
+    behavior.act(golem(0), task);
+    verify(events, never()).post(any(GolemFirstChopEvent.class));
+    behavior.act(golem(1), task);
+    behavior.act(golem(2), task);
+
+    verify(events, times(1)).post(any(GolemFirstChopEvent.class));
   }
 
   @Test

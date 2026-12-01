@@ -14,6 +14,7 @@ import art.arcane.adapt.util.common.io.Json;
 import art.arcane.adapt.util.common.scheduling.Tasks;
 import art.arcane.adapt.util.config.ConfigFileSupport;
 import art.arcane.adapt.util.config.ConfigHotload;
+import art.arcane.adapt.util.config.TomlCodec;
 import art.arcane.volmlib.util.collection.KMap;
 import art.arcane.volmlib.util.hotload.ConfigHotloadEngine;
 import art.arcane.volmlib.util.io.IO;
@@ -56,25 +57,12 @@ public record CustomModel(Id material, int model, Id modelKey, String headTextur
         current = updateChecker;
         if (current == null) {
           current = new UpdateChecker();
+          current.load(false);
           updateChecker = current;
         }
       }
     }
 
-    return current;
-  }
-
-  private static UpdateChecker passiveChecker() {
-    UpdateChecker current = updateChecker;
-    if (current == null) {
-      synchronized (CustomModel.class) {
-        current = updateChecker;
-        if (current == null) {
-          current = new UpdateChecker(true);
-          updateChecker = current;
-        }
-      }
-    }
     return current;
   }
 
@@ -94,49 +82,44 @@ public record CustomModel(Id material, int model, Id modelKey, String headTextur
     GENERATION.incrementAndGet();
   }
 
+  /** Reads models.toml again; false when it could not be read, which is already logged. */
   public static boolean reloadFromDisk() {
-    try {
-      return checker().reloadFromDisk(false);
-    } finally {
-      GENERATION.incrementAndGet();
-    }
+    return reload(false);
   }
 
+  /** As {@link #reloadFromDisk()}, but a missing file keeps the loaded icons instead of creating the file. */
   public static boolean reloadFromDiskPassive() {
-    try {
-      return passiveChecker().reloadFromDisk(true);
-    } finally {
-      GENERATION.incrementAndGet();
-    }
+    return reload(true);
   }
 
-  public static boolean reloadSnapshot(String raw, File sourceFile) {
+  private static boolean reload(boolean passive) {
     try {
-      return applySnapshot(raw, sourceFile);
-    } finally {
-      GENERATION.incrementAndGet();
-    }
-  }
-
-  private static boolean applySnapshot(String raw, File sourceFile) {
-    UpdateChecker current = updateChecker;
-    if (current == null) {
       synchronized (CustomModel.class) {
-        current = updateChecker;
+        UpdateChecker current = updateChecker;
         if (current == null) {
-          try {
-            current = new UpdateChecker(raw, sourceFile);
-            updateChecker = current;
-            return true;
-          } catch (IOException error) {
-            AdaptLog.error("Failed to apply models config snapshot");
-            AdaptLog.error(error);
-            return false;
-          }
+          current = new UpdateChecker();
+          updateChecker = current;
         }
+        return current.load(passive);
       }
+    } finally {
+      GENERATION.incrementAndGet();
     }
-    return current.reloadSnapshot(raw, sourceFile);
+  }
+
+  public static boolean reloadSnapshot(String raw) {
+    try {
+      synchronized (CustomModel.class) {
+        UpdateChecker current = updateChecker;
+        if (current == null) {
+          current = new UpdateChecker();
+          updateChecker = current;
+        }
+        return current.reloadSnapshot(raw);
+      }
+    } finally {
+      GENERATION.incrementAndGet();
+    }
   }
 
   public ItemRef toItemStack() {
@@ -191,7 +174,7 @@ public record CustomModel(Id material, int model, Id modelKey, String headTextur
       material = MaterialNames.modded(raw);
     }
     if (material == null || material.isAir() || !isItem(material)) {
-      throw new IllegalArgumentException("Material must be a usable item");
+      throw new IllegalArgumentException("'" + raw + "' is not an item on this server");
     }
     return material;
   }
@@ -238,51 +221,57 @@ public record CustomModel(Id material, int model, Id modelKey, String headTextur
     private final File modelsFile;
     private final KMap<String, CustomModel> cache = new KMap<>();
     private JsonObject json = new JsonObject();
+    /** False while the file on disk could not be parsed: the in-memory entries then never replace it. */
+    private boolean writable = true;
 
-    public UpdateChecker() {
-      this(false);
-    }
-
-    private UpdateChecker(boolean passive) {
+    private UpdateChecker() {
       modelsFile = AdaptEnvironment.dataFile("models.toml");
-
-      try {
-        readFile(passive);
-      } catch (IOException e) {
-        AdaptLog.error("Failed to read models.toml");
-        AdaptLog.error(e);
-      }
     }
 
-    private UpdateChecker(String raw, File sourceFile) throws IOException {
-      modelsFile = AdaptEnvironment.dataFile("models.toml");
-      json = parseSnapshot(raw, sourceFile);
-    }
-
-    public boolean reloadFromDisk(boolean passive) {
+    /**
+     * Loads models.toml. An unreadable file is left as it is and the built-in icons are used in memory; a bad entry
+     * is reported and skipped while every other entry loads.
+     */
+    public boolean load(boolean passive) {
       synchronized (lock) {
-        try {
-          readFile(passive);
-          cache.clear();
+        cache.clear();
+        if (!modelsFile.exists()) {
+          if (passive) {
+            AdaptLog.warn("models.toml is missing; keeping the icons already loaded.");
+            return false;
+          }
+          json = new JsonObject();
+          writable = true;
+          scheduleWrite();
+          ConfigFileSupport.recordMissingConfigCreated();
           return true;
-        } catch (IOException e) {
-          AdaptLog.error("Failed to read models.toml");
-          AdaptLog.error(e);
+        }
+
+        try {
+          json = parseModels(IO.readAll(modelsFile));
+          writable = true;
+          return true;
+        } catch (IOException error) {
+          json = new JsonObject();
+          writable = false;
+          AdaptLog.warn("models.toml could not be read (" + error.getMessage()
+              + "); using built-in icons and leaving the file unchanged.");
           return false;
         }
       }
     }
 
-    public boolean reloadSnapshot(String raw, File sourceFile) {
+    public boolean reloadSnapshot(String raw) {
       synchronized (lock) {
         try {
-          JsonObject loaded = parseSnapshot(raw, sourceFile);
-          json = loaded;
+          json = parseModels(raw);
+          writable = true;
           cache.clear();
           return true;
         } catch (IOException error) {
-          AdaptLog.error("Failed to apply models config snapshot");
-          AdaptLog.error(error);
+          writable = false;
+          AdaptLog.warn("models.toml could not be read (" + error.getMessage()
+              + "); keeping the icons already loaded and leaving the file unchanged.");
           return false;
         }
       }
@@ -317,19 +306,8 @@ public record CustomModel(Id material, int model, Id modelKey, String headTextur
         }
 
         try {
-          Id material = node.has("material") ? parseMaterial(node.get("material").getAsString()) : fallback;
-          String texture = node.has("headTexture") ? node.get("headTexture").getAsString() : null;
-          if (texture != null && !texture.isBlank()) {
-            skinUrl(texture);
-          }
-          return new CustomModel(
-              material,
-              node.has("model") ? node.get("model").getAsInt() : 0,
-              node.has("modelKey") ? Id.tryParse(node.get("modelKey").getAsString()) : EMPTY_KEY,
-              texture
-          );
-        } catch (RuntimeException | IOException error) {
-          AdaptLog.warn("Invalid model at " + String.join(".", path) + ": " + error.getMessage());
+          return parseEntry(node, fallback);
+        } catch (IOException | RuntimeException error) {
           return new CustomModel(fallback, 0, EMPTY_KEY, null);
         }
       }
@@ -354,6 +332,9 @@ public record CustomModel(Id material, int model, Id modelKey, String headTextur
         node.addProperty("model", data.model);
         node.addProperty("modelKey", (data.modelKey == null ? EMPTY_KEY : data.modelKey).toString());
         node.addProperty("headTexture", data.headTexture == null ? "" : data.headTexture);
+        if (!writable) {
+          return data;
+        }
       }
 
       scheduleWrite();
@@ -376,67 +357,60 @@ public record CustomModel(Id material, int model, Id modelKey, String headTextur
       });
     }
 
-    public void readFile(boolean passive) throws IOException {
-      synchronized (lock) {
-        if (modelsFile.exists()) {
-          String raw = IO.readAll(modelsFile);
-          if (raw == null || raw.isBlank()) {
-            json = new JsonObject();
-            return;
-          }
-
-          json = parseSnapshot(raw, modelsFile);
-          return;
-        }
-
-        if (passive) {
-          throw new IOException("models.toml is missing");
-        }
-
-        json = new JsonObject();
-        scheduleWrite();
-        ConfigFileSupport.recordMissingConfigCreated();
-      }
-    }
-
-    private JsonObject parseSnapshot(String raw, File sourceFile) throws IOException {
-      if (raw == null) {
-        throw new IOException("Models config snapshot is missing");
-      }
-      if (raw.isBlank()) {
-        return new JsonObject();
-      }
-      JsonElement parsed = ConfigFileSupport.parseToJsonElement(raw, sourceFile);
-      if (parsed == null || !parsed.isJsonObject()) {
-        throw new IOException("Invalid models config snapshot");
-      }
-      JsonObject loaded = parsed.getAsJsonObject();
-      validateModels(loaded, "models");
+    private static JsonObject parseModels(String raw) throws IOException {
+      JsonObject loaded = parseTable(raw);
+      reportInvalidEntries(loaded, "");
       return loaded;
     }
 
-    private void validateModels(JsonObject node, String path) throws IOException {
-      try {
-        if (node.has("material")) {
-          parseMaterial(node.get("material").getAsString());
-        }
-        if (node.has("model")) {
-          node.get("model").getAsInt();
-        }
-        if (node.has("modelKey") && Id.tryParse(node.get("modelKey").getAsString()) == null) {
-          throw new IllegalArgumentException("Invalid item model key");
-        }
-        if (node.has("headTexture") && !node.get("headTexture").getAsString().isBlank()) {
-          skinUrl(node.get("headTexture").getAsString());
-        }
-        for (Map.Entry<String, JsonElement> entry : node.entrySet()) {
-          if (entry.getValue().isJsonObject()) {
-            validateModels(entry.getValue().getAsJsonObject(), path + "." + entry.getKey());
-          }
-        }
-      } catch (RuntimeException | IOException error) {
-        throw new IOException("Invalid custom model at " + path, error);
+    private static JsonObject parseTable(String raw) throws IOException {
+      if (raw == null || raw.isBlank()) {
+        return new JsonObject();
       }
+      JsonElement parsed;
+      try {
+        parsed = TomlCodec.toJsonElement(raw);
+      } catch (IOException error) {
+        Throwable cause = error.getCause();
+        throw new IOException(cause != null && cause.getMessage() != null ? cause.getMessage() : "not valid TOML", error);
+      }
+      if (parsed == null || !parsed.isJsonObject()) {
+        throw new IOException("expected a table of entries");
+      }
+      return parsed.getAsJsonObject();
+    }
+
+    private static void reportInvalidEntries(JsonObject node, String path) {
+      try {
+        parseEntry(node, EMPTY_KEY);
+      } catch (IOException | RuntimeException error) {
+        String reason = error.getMessage() != null ? error.getMessage() : error.getClass().getSimpleName();
+        AdaptLog.warn("Skipping models.toml entry " + path + ": " + reason);
+      }
+      for (Map.Entry<String, JsonElement> entry : node.entrySet()) {
+        if (entry.getValue().isJsonObject()) {
+          String child = path.isEmpty() ? entry.getKey() : path + "." + entry.getKey();
+          reportInvalidEntries(entry.getValue().getAsJsonObject(), child);
+        }
+      }
+    }
+
+    private static CustomModel parseEntry(JsonObject node, Id fallback) throws IOException {
+      Id material = node.has("material") ? parseMaterial(node.get("material").getAsString()) : fallback;
+      int model = node.has("model") ? node.get("model").getAsInt() : 0;
+      Id modelKey = EMPTY_KEY;
+      if (node.has("modelKey")) {
+        String rawKey = node.get("modelKey").getAsString();
+        modelKey = Id.tryParse(rawKey);
+        if (modelKey == null) {
+          throw new IllegalArgumentException("invalid item model key '" + rawKey + "'");
+        }
+      }
+      String texture = node.has("headTexture") ? node.get("headTexture").getAsString() : null;
+      if (texture != null && !texture.isBlank()) {
+        skinUrl(texture);
+      }
+      return new CustomModel(material, model, modelKey, texture);
     }
 
     public void writeFile() throws IOException {
@@ -449,11 +423,32 @@ public record CustomModel(Id material, int model, Id modelKey, String headTextur
       }
     }
 
+    /**
+     * Writes the entries when the file is missing, or when it still parses and the entries were loaded from it.
+     * Otherwise the file is left as it is; returns what the file then holds.
+     */
     private String writeSerialized() throws IOException {
       synchronized (lock) {
+        if (modelsFile.exists()) {
+          String current = IO.readAll(modelsFile);
+          if (!writable || !parses(current)) {
+            writable = false;
+            return current;
+          }
+        }
         String toml = ConfigFileSupport.serializeJsonElementToToml(json);
         IO.writeAll(modelsFile, toml);
+        writable = true;
         return toml;
+      }
+    }
+
+    private static boolean parses(String raw) {
+      try {
+        parseTable(raw);
+        return true;
+      } catch (IOException error) {
+        return false;
       }
     }
   }

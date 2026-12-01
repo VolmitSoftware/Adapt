@@ -66,6 +66,18 @@ class HomegrownHeadsTest {
   }
 
   @Test
+  void aGolemStillJoiningTheWorldAtItsSpawnEventGainsHealthOnceItJoins() {
+    learn(3);
+    harvestPumpkin();
+
+    FakeLiving golem = build(false);
+    golem.setValid(true);
+    bench.advance(1);
+
+    assertThat(golem.attributeBase(Attributes.MAX_HEALTH)).isCloseTo(6D, within(1.0E-9D));
+  }
+
+  @Test
   void withoutYourOwnPumpkinTheGolemIsPlain() {
     learn(3);
 
@@ -84,6 +96,12 @@ class HomegrownHeadsTest {
   }
 
   private FakeLiving build() {
+    FakeLiving golem = build(true);
+    bench.advance(1);
+    return golem;
+  }
+
+  private FakeLiving build(boolean inWorld) {
     bench.world.set(new BlockPos(2, SignatureBench.Y + 2, 0), FakeBlockState.of("carved_pumpkin"));
     BlockRef head = bench.world.blockAt(2, SignatureBench.Y + 2, 0);
     bench.adapt.post(new BlockPlaceEvent(bench.player, head, FakeBlockState.of("air"), head.relative(0, -1, 0),
@@ -92,6 +110,7 @@ class HomegrownHeadsTest {
     FakeLiving golem = bench.world.add(new FakeLiving(Id.minecraft("snow_golem"), at));
     golem.setAttributeBase(Attributes.MAX_HEALTH, 4D);
     golem.setHealth(4D);
+    golem.setValid(inWorld);
     bench.adapt.post(new CreatureSpawnEvent(golem, at, CreatureSpawnEvent.Reason.BUILD_SNOWMAN));
     return golem;
   }

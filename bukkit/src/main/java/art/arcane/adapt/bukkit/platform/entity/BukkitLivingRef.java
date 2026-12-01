@@ -471,6 +471,11 @@ public class BukkitLivingRef extends BukkitEntityRef implements LivingRef {
     return BukkitRefs.item(PaperCompat.activeItem(living()));
   }
 
+  @Override
+  public void stopUsingItem() {
+    PaperCompat.clearActiveItem(living());
+  }
+
   private AttributeInstance instance(Id attribute) {
     return instance(living(), attribute);
   }

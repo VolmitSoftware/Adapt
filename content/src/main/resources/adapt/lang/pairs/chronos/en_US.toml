@@ -268,10 +268,12 @@ lore2 = "Risen mobs held for"
 
 [mutated.signature.chronos.pickaxe.first]
 name = "Fast Hours"
-description = "Inside your own Stasis Field you mine with Haste. Each block you break inside keeps the field up a little longer."
+description = "Inside your own Stasis Field you mine with Haste. Each block you break inside keeps the field up a little longer, for one amethyst shard."
 lore1 = "Haste level"
 lore2 = "Field time per block"
 lore3 = "Longest field time"
+lore4 = "Amethyst shard to keep the field up"
+no_shard = "No amethyst shard, so the field did not keep going"
 
 [mutated.signature.chronos.pickaxe.second]
 name = "Stilled Flow"

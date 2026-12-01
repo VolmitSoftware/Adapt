@@ -26,6 +26,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PrePlayerAttackEntityEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -209,6 +210,18 @@ class CrookInteractionsTest extends AdaptTestBase {
     verify(link).setUseBlock(UseResult.DENY);
     verify(handle).setHomeChest(GolemAnchor.of(WORLD, 40, 64, 0));
     verify(clickChest(40), never()).setUseBlock(any(UseResult.class));
+  }
+
+  @Test
+  void anEnderChestLinksAsTheHomeChest() {
+    armLinkMode();
+    BlockRef ender = mock(BlockRef.class);
+    when(ender.type()).thenReturn(Id.minecraft("ender_chest"));
+    when(ender.location()).thenReturn(new Loc(world, 40, 64D, 0D));
+
+    interactions.on(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND, crook, ender, null, null, null, null));
+
+    verify(handle).setHomeChest(GolemAnchor.of(WORLD, 40, 64, 0));
   }
 
   @Test

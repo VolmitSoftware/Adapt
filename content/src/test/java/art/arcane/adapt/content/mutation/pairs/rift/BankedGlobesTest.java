@@ -16,6 +16,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -87,6 +88,24 @@ class BankedGlobesTest {
     assertThat(use.isCancelled()).isTrue();
     assertThat(bench.player.hasEffect(Id.minecraft("regeneration"))).isTrue();
     assertThat(bench.player.inventory().mainHand().isEmpty()).isTrue();
+  }
+
+  @Test
+  void aBankedGlobeIsInertForAPlayerWithoutTheAbility() {
+    bench.ability("rift", "tragoul", AbilitySlot.THIRD, 3);
+    kill(MAGMA_CREAM, bench.player.uuid());
+    bench.advance(65);
+    ItemRef banked = bench.player.enderChest().item(bench.player.enderChest().first(MAGMA_CREAM));
+    FakePlayer stranger = bench.platform.player("Stranger", 0.5D, SignatureBench.Y, 2.5D);
+    bench.adapt.join(stranger);
+    stranger.inventory().setMainHand(banked);
+
+    PlayerInteractEvent use = bench.adapt.post(new PlayerInteractEvent(stranger, InteractAction.RIGHT_CLICK_AIR,
+        Hand.MAIN_HAND, banked, null, null, null, null, null));
+
+    assertThat(use.isCancelled()).isTrue();
+    assertThat(stranger.hasEffect(Id.minecraft("regeneration"))).isFalse();
+    assertThat(stranger.inventory().mainHand().isEmpty()).isFalse();
   }
 
   @Test

@@ -46,7 +46,7 @@ class StilledFlowTest {
     learn(1);
     StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
 
-    assertThat(flow("water", 6).isCancelled()).isFalse();
+    assertThat(flow("water", 9).isCancelled()).isFalse();
   }
 
   @Test
@@ -54,7 +54,7 @@ class StilledFlowTest {
     learn(3);
     StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
 
-    assertThat(flow("water", 6).isCancelled()).isTrue();
+    assertThat(flow("water", 9).isCancelled()).isTrue();
   }
 
   @Test

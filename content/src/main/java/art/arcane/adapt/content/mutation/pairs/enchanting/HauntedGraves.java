@@ -9,11 +9,14 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingGrindstones;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationGraveDigger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.excavation.Graves;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
@@ -22,20 +25,27 @@ import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Enchanting leading Excavation, first ability: a mob a grave raises against you wears one enchanted piece, and
- * killing it pays more experience and may siphon that enchantment into a book.
+ * killing it pays more experience and may siphon that enchantment into a book. Inside the mutation Grave Digger is
+ * fused into Gravekeeper, which opens no graves, so earthen shovel digs open the ability's own.
  */
 public final class HauntedGraves extends PairAbility<HauntedGraves.Config> {
   private static final DataKey<String> HAUNT = DataKey.adapt("enchanting-haunted-grave", DataCodecs.STRING);
+  private final Map<UUID, Long> graveReady = new ConcurrentHashMap<>();
   private static final List<Piece> PIECES = List.of(
       new Piece(EquipmentSlot.HEAD, Id.minecraft("iron_helmet"), Id.minecraft("protection")),
       new Piece(EquipmentSlot.CHEST, Id.minecraft("iron_chestplate"), Id.minecraft("thorns")),
@@ -52,6 +62,24 @@ public final class HauntedGraves extends PairAbility<HauntedGraves.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().payoutByLevel, level), 1), 1);
     statLore(v, Format.pc(byLevel(getConfig().bookChanceByLevel, level), 0), 2);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockBreakEvent e) {
+    PlayerRef player = e.player();
+    if (getActiveLevel(player) <= 0 || Mutations.farmed(e.block()) || !Graves.rolls(e, getConfig().graveChance)) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    if (graveReady.getOrDefault(player.uuid(), 0L) <= now) {
+      graveReady.put(player.uuid(), now + getConfig().graveCooldownMillis);
+      ExcavationGraveDigger.raiseGrave(player, e.block().location());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    graveReady.remove(e.player().uuid());
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -122,8 +150,12 @@ public final class HauntedGraves extends PairAbility<HauntedGraves.Config> {
   private record Piece(EquipmentSlot slot, Id item, Id enchantment) {
   }
 
-  @ConfigDescription("Grave mobs raised against you wear one enchanted piece and pay more when you kill them.")
+  @ConfigDescription("Earthen digs open graves whose mobs wear one enchanted piece and pay more when you kill them.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Chance an earthen shovel dig opens a grave.", impact = "Higher values raise more haunted graves.")
+    double graveChance = 0.03D;
+    @ConfigDoc(value = "Milliseconds between graves for one player.", impact = "Higher values space graves out.")
+    long graveCooldownMillis = 20_000L;
     @ConfigDoc(value = "Experience a haunted grave mob drops, as a multiple of its own, at levels 1, 2 and 3.", impact = "Higher values pay more experience.")
     double[] payoutByLevel = {1.5D, 2D, 3D};
     @ConfigDoc(value = "Flat experience added to a haunted grave mob's drop.", impact = "Higher values pay more experience.")

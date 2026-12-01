@@ -3207,11 +3207,6 @@ lore = ["Khoảng Thời Gian Hồi Phục", "Cấp Tăng Tốc Hồi Phục"]
 [adapt.architect.elevator]
 name = "Thang Máy"
 description = "Xây thang máy để dịch chuyển nhanh theo chiều dọc. Chế tạo mỗi Khối Thang Máy với một Ngọc Ender ở giữa, bao quanh bởi 8 khối Len."
-lore1 = "Mở khóa công thức thang máy: X=LEN, Y=NGỌC ENDER"
-lore2 = "XXX"
-lore3 = "XYX"
-lore4 = "XXX"
-lore = ["Mở khóa công thức thang máy: X=LEN, Y=NGỌC ENDER", "XXX", "XYX", "XXX"]
 
 [adapt.architect.foundation]
 name = "Nền Tảng Ma Thuật"
@@ -3229,8 +3224,6 @@ lore = ["Tay bạn có được Chạm Lụa cho Kính"]
 [adapt.architect.wireless_redstone]
 name = "Điều Khiển Redstone Từ Xa"
 description = "Cho phép bạn dùng đuốc redstone để bật/tắt redstone từ xa!"
-lore1 = "Mục Tiêu + Đuốc Redstone + Ngọc Ender = 1 Điều Khiển Redstone Từ Xa"
-lore = ["Mục Tiêu + Đuốc Redstone + Ngọc Ender = 1 Điều Khiển Redstone Từ Xa"]
 
 [adapt.architect.placement]
 name = "Gậy Xây Dựng"
@@ -3337,8 +3330,6 @@ lore = ["Khối Mỗi Lần Chặt", "Thời Gian Hồi Chặt", "Hao Mòn Công
 [adapt.axe.log_swap]
 name = "Đổi Gỗ Của Lucy"
 description = "Đổi loại gỗ trong Bàn Chế Tạo!"
-lore1 = "8 Gỗ bất kỳ + 1 cây non = 8 gỗ cùng loại cây non"
-lore = ["8 Gỗ bất kỳ + 1 cây non = 8 gỗ cùng loại cây non"]
 
 [adapt.axe.drop_to_inventory]
 name = "Rìu Nhặt Vào Túi Đồ"
@@ -3425,20 +3416,14 @@ lore = ["Thời Gian Vô Hiệu Hóa Khiên", "Sát Thương Thưởng Lên Mụ
 [adapt.blocking.chain_armorer]
 name = "Xích Của Mephistopheles"
 description = "Cho phép bạn chế tạo Giáp Xích"
-lore1 = "Công thức chế tạo giống các giáp khác, nhưng dùng cốm sắt thay thế"
-lore = ["Công thức chế tạo giống các giáp khác, nhưng dùng cốm sắt thay thế"]
 
 [adapt.blocking.horse_armorer]
 name = "Giáp Ngựa Chế Tạo Được"
 description = "Cho phép bạn chế tạo Giáp Ngựa"
-lore1 = "Bao quanh yên ngựa bằng vật liệu bạn muốn dùng để chế tạo giáp"
-lore = ["Bao quanh yên ngựa bằng vật liệu bạn muốn dùng để chế tạo giáp"]
 
 [adapt.blocking.saddle_crafter]
 name = "Yên Ngựa Chế Tạo Được"
 description = "Chế tạo Yên Ngựa bằng Da"
-lore1 = "Công thức: 5 Da:"
-lore = ["Công thức: 5 Da:"]
 
 [adapt.blocking.multi_armor]
 name = "Đa Giáp"
@@ -3517,9 +3502,8 @@ lore = ["Tốc Độ Hồi Khiên", "Cấp Kháng Cự"]
 name = "Thợ Rèn Phalanx"
 item_name = "Khiên gia cố bằng Netherite"
 description = "Mở khóa hai công thức khiên định hình; cấp 2 gia cố khiên lên 1.200 độ bền và giữ nguyên hoa văn cờ hiệu."
-lore1 = "Cấp 1: WWW / PIP / .P. (W len trắng, P ván gỗ sồi, I sắt)."
-lore2 = "Cấp 2: .N. / NSN / .N. (N netherite, S khiên) cho 1.200 độ bền."
-lore = ["Cấp 1: WWW / PIP / .P. (W len trắng, P ván gỗ sồi, I sắt).", "Cấp 2: .N. / NSN / .N. (N netherite, S khiên) cho 1.200 độ bền."]
+lore1 = "Cấp 2 cho 1.200 độ bền."
+lore = ["Cấp 2 cho 1.200 độ bền."]
 
 [adapt.blocking.interpose]
 name = "Che Chắn"
@@ -3546,9 +3530,8 @@ lore = ["Mỗi Khối Lửa Chạm Vào", "Mỗi Khối Dung Nham Chạm Vào"]
 [adapt.brewing.darkness]
 name = "Bóng Tối Đóng Chai"
 description = "Mở khóa pha Thuốc Bóng Tối, làm che khuất tầm nhìn và ngăn chạy nước rút."
-lore1 = "Thuốc Nhìn Đêm + Bê Tông Đen = Thuốc Bóng Tối (30 giây)"
-lore2 = "Lưu ý rằng thuốc này ngăn người dùng chạy nước rút!"
-lore = ["Thuốc Nhìn Đêm + Bê Tông Đen = Thuốc Bóng Tối (30 giây)", "Lưu ý rằng thuốc này ngăn người dùng chạy nước rút!"]
+lore1 = "Lưu ý rằng thuốc này ngăn người dùng chạy nước rút!"
+lore = ["Lưu ý rằng thuốc này ngăn người dùng chạy nước rút!"]
 
 [adapt.brewing.doses]
 left = "Đã mở: còn {left}/{total} liều"
@@ -3557,90 +3540,59 @@ left = "Đã mở: còn {left}/{total} liều"
 name = "Đào Nhanh Đóng Chai"
 strong_name = "Đào Nhanh Đóng Chai 2"
 description = "Mở khóa pha Thuốc Đào Nhanh để khai thác nhanh hơn khi Hiệu Suất là chưa đủ."
-lore1 = "Thuốc Tốc Độ + Mảnh Thạch Anh Tím = Thuốc Đào Nhanh (60 giây)"
-lore2 = "Thuốc Tốc Độ + Khối Thạch Anh Tím = Thuốc Đào Nhanh-2 (30 giây)"
-lore = ["Thuốc Tốc Độ + Mảnh Thạch Anh Tím = Thuốc Đào Nhanh (60 giây)", "Thuốc Tốc Độ + Khối Thạch Anh Tím = Thuốc Đào Nhanh-2 (30 giây)"]
 
 [adapt.brewing.absorption]
 name = "Hấp Thụ Đóng Chai"
 strong_name = "Hấp Thụ Đóng Chai 2"
 description = "Mở khóa pha Thuốc Hấp Thụ để nhận thêm tim tạm thời."
-lore1 = "Hồi Máu Tức Thì + Thạch Anh = Thuốc Hấp Thụ (60 giây)"
-lore2 = "Hồi Máu Tức Thì + Khối Thạch Anh = Thuốc Hấp Thụ-2 (30 giây)"
-lore = ["Hồi Máu Tức Thì + Thạch Anh = Thuốc Hấp Thụ (60 giây)", "Hồi Máu Tức Thì + Khối Thạch Anh = Thuốc Hấp Thụ-2 (30 giây)"]
 
 [adapt.brewing.fatigue]
 name = "Mệt Mỏi Đóng Chai"
 strong_name = "Mệt Mỏi Đóng Chai 2"
 description = "Mở khóa pha Thuốc Đào Chậm, làm chậm tốc độ đào và tấn công của mục tiêu."
-lore1 = "Thuốc Yếu Đuối + Bóng Slime = Thuốc Mệt Mỏi (60 giây)"
-lore2 = "Thuốc Yếu Đuối + Khối Slime = Thuốc Mệt Mỏi-2 (30 giây)"
-lore = ["Thuốc Yếu Đuối + Bóng Slime = Thuốc Mệt Mỏi (60 giây)", "Thuốc Yếu Đuối + Khối Slime = Thuốc Mệt Mỏi-2 (30 giây)"]
 
 [adapt.brewing.hunger]
 name = "Đói Đóng Chai"
 strong_name = "Đói Đóng Chai 2"
 description = "Mở khóa pha Thuốc Đói, làm cạn thanh đói của mục tiêu."
-lore1 = "Thuốc Vụng Về + Thịt Thối = Thuốc Đói (60 giây)"
-lore2 = "Thuốc Yếu Đuối + Thịt Thối = Thuốc Đói-2 (30 giây)"
-lore = ["Thuốc Vụng Về + Thịt Thối = Thuốc Đói (60 giây)", "Thuốc Yếu Đuối + Thịt Thối = Thuốc Đói-2 (30 giây)"]
 
 [adapt.brewing.nausea]
 name = "Buồn Nôn Đóng Chai"
 strong_name = "Buồn Nôn Đóng Chai 2"
 description = "Mở khóa pha Thuốc Buồn Nôn, làm méo tầm nhìn của mục tiêu."
-lore1 = "Thuốc Vụng Về + Nấm Nâu = Thuốc Buồn Nôn (30 giây)"
-lore2 = "Thuốc Vụng Về + Nấm Đỏ Thẫm = Thuốc Buồn Nôn-2 (15 giây)"
-lore = ["Thuốc Vụng Về + Nấm Nâu = Thuốc Buồn Nôn (30 giây)", "Thuốc Vụng Về + Nấm Đỏ Thẫm = Thuốc Buồn Nôn-2 (15 giây)"]
 
 [adapt.brewing.blindness]
 name = "Mù Lòa Đóng Chai"
 strong_name = "Mù Lòa Đóng Chai 2"
 description = "Mở khóa pha Thuốc Mù Lòa, làm che khuất tầm nhìn của mục tiêu."
-lore1 = "Thuốc Vụng Về + Túi Mực = Thuốc Mù Lòa (30 giây)"
-lore2 = "Thuốc Vụng Về + Túi Mực Phát Sáng = Thuốc Mù Lòa-2 (15 giây)"
-lore = ["Thuốc Vụng Về + Túi Mực = Thuốc Mù Lòa (30 giây)", "Thuốc Vụng Về + Túi Mực Phát Sáng = Thuốc Mù Lòa-2 (15 giây)"]
 
 [adapt.brewing.resistance]
 name = "Kháng Cự Đóng Chai"
 strong_name = "Kháng Cự Đóng Chai 2"
 description = "Mở khóa pha Thuốc Kháng Cự, giúp giảm sát thương phải nhận."
-lore1 = "Thuốc Vụng Về + Thỏi Sắt = Thuốc Kháng Cự (60 giây)"
-lore2 = "Thuốc Vụng Về + Khối Sắt = Thuốc Kháng Cự-2 (30 giây)"
-lore = ["Thuốc Vụng Về + Thỏi Sắt = Thuốc Kháng Cự (60 giây)", "Thuốc Vụng Về + Khối Sắt = Thuốc Kháng Cự-2 (30 giây)"]
 
 [adapt.brewing.health_boost]
 name = "Sinh Mệnh Đóng Chai"
 strong_name = "Sinh Mệnh Đóng Chai 2"
 description = "Mở khóa pha Thuốc Tăng Máu để có thêm tim tối đa."
-lore1 = "Thuốc Hồi Máu Tức Thì + Táo Vàng = Thuốc Tăng Máu (60 giây)"
-lore2 = "Thuốc Hồi Máu Tức Thì + Táo Vàng Phù Phép = Thuốc Tăng Máu-2 (60 giây)"
-lore = ["Thuốc Hồi Máu Tức Thì + Táo Vàng = Thuốc Tăng Máu (60 giây)", "Thuốc Hồi Máu Tức Thì + Táo Vàng Phù Phép = Thuốc Tăng Máu-2 (60 giây)"]
 
 [adapt.brewing.decay]
 name = "Phân Hủy Đóng Chai"
 strong_name = "Phân Hủy Đóng Chai 2"
 description = "Mở khóa pha Thuốc Héo Úa, khiến mục tiêu bị phân hủy."
-lore1 = "Thuốc Yếu Đuối + Khoai Tây Độc = Thuốc Héo Úa (16 giây)"
-lore2 = "Thuốc Yếu Đuối + Rễ Đỏ Thẫm = Thuốc Héo Úa-2 (8 giây)"
-lore = ["Thuốc Yếu Đuối + Khoai Tây Độc = Thuốc Héo Úa (16 giây)", "Thuốc Yếu Đuối + Rễ Đỏ Thẫm = Thuốc Héo Úa-2 (8 giây)"]
 
 [adapt.brewing.saturation]
 name = "Bão Hòa Đóng Chai"
 strong_name = "Bão Hòa Đóng Chai 2"
 description = "Mở khóa pha Thuốc Bão Hòa, giúp hồi thanh đói."
-lore1 = "Thuốc Hồi Sinh + Khoai Tây Nướng = Thuốc Bão Hòa"
-lore2 = "Thuốc Hồi Sinh + Bó Cỏ Khô = Thuốc Bão Hòa-2"
-lore = ["Thuốc Hồi Sinh + Khoai Tây Nướng = Thuốc Bão Hòa", "Thuốc Hồi Sinh + Bó Cỏ Khô = Thuốc Bão Hòa-2"]
 
 [adapt.chronos.time_in_a_bottle]
 name = "Thời Gian Trong Chai"
 description = "Mang theo một chai thời gian tích trữ thời gian và tiêu thụ để tăng tốc khối có bộ hẹn giờ, cây trồng, và thực thể có tuổi như động vật con. Công thức (Không Định Hình): Thuốc Tốc Độ + Đồng Hồ + Chai Thủy Tinh."
 lore1 = "Số giây tích trữ mỗi tick"
 lore2 = "Tăng tốc thời gian mỗi giây tích trữ"
-lore3 = "Công thức (Không Định Hình): Thuốc Tốc Độ + Đồng Hồ + Chai Thủy Tinh"
+lore = ["Số giây tích trữ mỗi tick", "Tăng tốc thời gian mỗi giây tích trữ"]
 max_stored_lore = "Thời gian lưu trữ tối đa"
-lore = ["Số giây tích trữ mỗi tick", "Tăng tốc thời gian mỗi giây tích trữ", "Công thức (Không Định Hình): Thuốc Tốc Độ + Đồng Hồ + Chai Thủy Tinh"]
 
 [adapt.chronos.aberrant_touch]
 name = "Chạm Dị Thường"
@@ -3682,8 +3634,7 @@ description = "Ném một quả bom thời gian đã chế tạo để tạo ra 
 lore1 = "Bán kính trường thời không"
 lore2 = "Thời lượng trường thời không"
 lore3 = "Thời gian hồi bom"
-lore4 = "Công thức (Không Định Hình): Đồng Hồ + Cầu Tuyết + Kim Cương + Cát"
-lore = ["Bán kính trường thời không", "Thời lượng trường thời không", "Thời gian hồi bom", "Công thức (Không Định Hình): Đồng Hồ + Cầu Tuyết + Kim Cương + Cát"]
+lore = ["Bán kính trường thời không", "Thời lượng trường thời không", "Thời gian hồi bom"]
 
 [adapt.chronos.temporal_echo]
 name = "Tiếng Vọng Thời Gian"
@@ -3890,26 +3841,16 @@ lore = ["Kinh nghiệm thường từ các lần chế tạo hoàn tất"]
 [adapt.crafting.reconstruction]
 name = "Tái Tạo Quặng"
 description = "Chế tạo lại quặng từ nguyên liệu cơ bản!"
-lore1 = "8 Vật Phẩm Rơi và 1 Vật Chủ = 1 Quặng (không định hình)"
-lore2 = "Vật phẩm rơi phải được nung (nếu áp dụng)"
-lore3 = "Không bao gồm: Mảnh Vụn, Thạch Anh, và Ngọc Lục Bảo v.v..."
-lore4 = "Vật Chủ = Lớp Bọc. vd: Đá, Đá Địa Ngục, Đá Phiến Sâu"
-lore = ["8 Vật Phẩm Rơi và 1 Vật Chủ = 1 Quặng (không định hình)", "Vật phẩm rơi phải được nung (nếu áp dụng)", "Không bao gồm: Mảnh Vụn, Thạch Anh, và Ngọc Lục Bảo v.v...", "Vật Chủ = Lớp Bọc. vd: Đá, Đá Địa Ngục, Đá Phiến Sâu"]
 
 [adapt.crafting.leather]
 name = "Da Chế Tạo Được"
 description = "Chế tạo Da từ Thịt Thối"
-lore1 = "Chỉ cần ném (thịt thối) lên lửa trại!"
-lore = ["Chỉ cần ném (thịt thối) lên lửa trại!"]
 
 [adapt.crafting.backpacks]
 name = "Ba Lô Của Boutilier"
 description = "Chế tạo một ba lô chứa nguyên cả chồng và mở ra như một rương riêng."
 lore1 = "Chuột phải vào ba lô để mở rương riêng của nó"
-lore2 = "LLL : Da, Da, Da"
-lore3 = "LCL : Da, Rương, Da"
-lore4 = "LLL : Da, Da, Da"
-lore = ["Chuột phải vào ba lô để mở rương riêng của nó", "LLL : Da, Da, Da", "LCL : Da, Rương, Da", "LLL : Da, Da, Da"]
+lore = ["Chuột phải vào ba lô để mở rương riêng của nó"]
 deny_nested = "Ba lô không thể chứa một ba lô khác."
 deny_full = "Ba lô này không còn chỗ trống."
 cycle_needs_empty = "Hãy dốc sạch ba lô trước khi đổi cách chứa đồ."
@@ -3929,13 +3870,6 @@ lore4 = "Thanh đói tiêu hao mỗi lần mở trạm di động"
 [adapt.crafting.skulls]
 name = "Đầu Lâu Chế Tạo Được"
 description = "Dùng Nguyên Liệu để Chế Tạo Đầu Lâu Quái Vật!"
-lore1 = "Bao quanh Khối Xương bằng các vật liệu sau để nhận đầu lâu:"
-lore2 = "Zombie: Thịt Thối"
-lore3 = "Skeleton: Xương"
-lore4 = "Creeper: Thuốc Súng"
-lore5 = "Wither: Gạch Địa Ngục"
-lore6 = "Rồng: Hơi Thở Rồng"
-lore = ["Bao quanh Khối Xương bằng các vật liệu sau để nhận đầu lâu:", "Zombie: Thịt Thối", "Skeleton: Xương", "Creeper: Thuốc Súng", "Wither: Gạch Địa Ngục", "Rồng: Hơi Thở Rồng"]
 
 [adapt.crafting.bulk_artisan]
 name = "Nghệ Nhân Hàng Loạt"
@@ -4990,7 +4924,6 @@ bone = "Golem xương là một trong những Tôi Tớ Xương TragOul của b�
 
 [adapt.golemancy.guide.bind]
 title = "Liên kết một golem"
-core = "Chế tạo một Lõi Animus Trống."
 frame = "Golem đồng, sắt và xương cần năng lực thích nghi Khung của chúng trước. Golem tuyết thì không cần."
 ritual = "Cầm lõi, ngồi xổm và nhấp chuột phải vào golem. Ở trong phạm vi 4 khối đến khi nghi thức kết thúc."
 tithe = "Liên kết tốn vài cấp kinh nghiệm, trừ khi nghi thức kết thúc."
@@ -5008,7 +4941,7 @@ signal = "Nhấp chuột trái vào không khí: gửi tín hiệu Giám Sát. N
 [adapt.golemancy.guide.role]
 title = "Giao vai trò cho golem"
 line = "Golem làm vai trò của lõi mà nó được liên kết."
-learn = "Học một năng lực thích nghi Lõi, rồi chế tạo lõi đó từ một Lõi Animus Trống."
+learn = "Học một năng lực thích nghi Lõi."
 bind = "Liên kết một golem mới bằng lõi vai trò."
 change = "Để đổi vai trò, thả golem trong cửa sổ của nó rồi liên kết lại."
 roles = "Vai trò"
@@ -5038,7 +4971,6 @@ keeps = "Nó giữ lại các lõi, cổ tự, vật phẩm và nhà."
 [adapt.golemancy.guide.nodes]
 title = "Đặt một nút"
 line = "Nút cho golem biết nơi làm việc và nơi giao hàng."
-craft = "Chế tạo nút bạn cần từ một Nút Trống."
 place = "Cầm nút, ngồi xổm và nhấp chuột phải vào mặt khối."
 edit = "Nhấp chuột phải vào nút bằng Gậy Móc để đặt vùng, kênh và bộ lọc."
 containers = "Nút Gửi Đồ, Đầu Vào và Bộ Lọc đặt trên rương hoặc thùng."
@@ -5082,7 +5014,6 @@ cost = "Mỗi lần truyền tốn cấp kinh nghiệm, trừ khi kết thúc."
 
 [adapt.golemancy.guide.runes]
 title = "Cổ Tự"
-craft = "Chế tạo Cổ Tự Trống."
 infuse = "Truyền một Cổ Tự Trống tại Bệ Animus."
 slot = "Mở cửa sổ golem và nhấp vào một ô cổ tự khi đang cầm cổ tự trên con trỏ."
 slots = "Golem sắt có nhiều ô cổ tự nhất, golem tuyết ít nhất. Cường hóa Rune thêm ô."
@@ -5175,27 +5106,19 @@ lore = ["Thức ăn) điểm bão hòa thêm khi ăn"]
 name = "Nấm Sợi Thảo Dược"
 short_name = "Nấm Sợi"
 description = "Cho bạn khả năng chế tạo Sợi Nấm"
-lore1 = "Bất kỳ Đất nào, và một Nấm Nâu & Đỏ sẽ tạo ra Sợi Nấm."
-lore = ["Bất kỳ Đất nào, và một Nấm Nâu & Đỏ sẽ tạo ra Sợi Nấm."]
 
 [adapt.herbalism.terralid]
 name = "Khối Cỏ Thảo Dược"
 short_name = "Khối Cỏ"
 description = "Cho bạn khả năng chế tạo Khối Cỏ"
-lore1 = "Ba Hạt Giống, trên 3 Đất, sẽ tạo ra 3 Khối Cỏ."
-lore = ["Ba Hạt Giống, trên 3 Đất, sẽ tạo ra 3 Khối Cỏ."]
 
 [adapt.herbalism.cobweb]
 name = "Thợ Dệt Mạng"
 description = "Cho bạn khả năng chế tạo Mạng Nhện trong Bàn Chế Tạo"
-lore1 = "Chín Sợi Dây sẽ tạo ra một Mạng Nhện."
-lore = ["Chín Sợi Dây sẽ tạo ra một Mạng Nhện."]
 
 [adapt.herbalism.mushroom_blocks]
 name = "Chế Tạo Khối Nấm"
 description = "Cho bạn khả năng chế tạo Khối Nấm trong Bàn Chế Tạo"
-lore1 = "Bốn Nấm để tạo khối, hoặc một khối để tạo thân nấm."
-lore = ["Bốn Nấm để tạo khối, hoặc một khối để tạo thân nấm."]
 
 [adapt.herbalism.drop_to_inventory]
 name = "Cuốc Nhặt Vào Túi Đồ"
@@ -5401,8 +5324,7 @@ description = "Chế tạo bẫy bằng dây và sắt; sinh vật thù địch 
 item = "Cạm Bẫy Của Thợ Săn"
 lore1 = "Số giây sinh vật bị giữ chân"
 lore2 = "Lượt kích hoạt mỗi bẫy"
-lore3 = "Chế tạo bằng dây và sắt, rồi nhấp chuột phải xuống đất để đặt"
-lore = ["Số giây sinh vật bị giữ chân", "Lượt kích hoạt mỗi bẫy", "Chế tạo bằng dây và sắt, rồi nhấp chuột phải xuống đất để đặt"]
+lore = ["Số giây sinh vật bị giữ chân", "Lượt kích hoạt mỗi bẫy"]
 
 [adapt.gui.common]
 previous = "Trước"
@@ -5423,7 +5345,6 @@ title = "Cấp {level} (Đã dùng {used}/{maximum} năng lượng)"
 
 [adapt.gui.adaptations]
 tools = "Công cụ: {tools}"
-recipes = "Công thức: {recipes}"
 none_available = "Không có thích nghi khả dụng"
 permanent_learn_confirm = "Nhấp lại để xác nhận học vĩnh viễn"
 knowledge_shortage = "(Bạn chỉ có {knowledge} kiến thức khả dụng)"
@@ -5849,9 +5770,8 @@ lore = ["Cơ hội Thu Hồi Mũi Tên khi Trúng/Hạ Gục", "Cơ hội: "]
 [adapt.ranged.web_shot]
 name = "Bẫy Mạng Nhện"
 description = "Bao quanh mục tiêu bằng mạng nhện khi bạn bắn trúng!"
-lore1 = "8 Mạng Nhện quanh Cầu Tuyết, và ném!"
-lore2 = "giây bẫy lồng, xấp xỉ."
-lore = ["8 Mạng Nhện quanh Cầu Tuyết, và ném!", "giây bẫy lồng, xấp xỉ."]
+lore1 = "giây bẫy lồng, xấp xỉ."
+lore = ["giây bẫy lồng, xấp xỉ."]
 
 [adapt.ranged.force_shot]
 name = "Phát Bắn Mạnh"
@@ -5928,11 +5848,10 @@ lore = ["Kéo cung khi nhìn vào sinh vật để khóa mục tiêu", "Hồi ch
 [adapt.rift.remote_access]
 name = "Truy Cập Từ Xa"
 description = "Chế tạo Chìa Khóa Thánh Tích (Ngọc Ender + La Bàn), liên kết nó với một thùng chứa và dùng nó để mở thùng chứa đó từ bất cứ đâu."
-lore1 = "Ngọc Ender + La Bàn = Chìa Khóa Thánh Tích"
-lore2 = "Vật phẩm này cho phép bạn truy cập thùng chứa từ xa"
-lore3 = "Sau khi chế tạo, nhìn vào vật phẩm để xem cách dùng"
+lore1 = "Vật phẩm này cho phép bạn truy cập thùng chứa từ xa"
+lore2 = "Sau khi chế tạo, nhìn vào vật phẩm để xem cách dùng"
+lore = ["Vật phẩm này cho phép bạn truy cập thùng chứa từ xa", "Sau khi chế tạo, nhìn vào vật phẩm để xem cách dùng"]
 notcontainer = "Đó không phải thùng chứa"
-lore = ["Ngọc Ender + La Bàn = Chìa Khóa Thánh Tích", "Vật phẩm này cho phép bạn truy cập thùng chứa từ xa", "Sau khi chế tạo, nhìn vào vật phẩm để xem cách dùng"]
 
 unbind = "Cúi người và nhấp chuột trái vào khoảng không cách xa thùng chứa để hủy liên kết."
 
@@ -5963,12 +5882,10 @@ lore = ["Chỉ cần cúi người để hạ xuống, bạn sẽ rơi chậm h�
 name = "Cổng Khe Nứt"
 description = "Chế tạo một cổng quay về (Ngọc Lục Bảo + Mảnh Thạch Anh Tím + Ngọc Ender), sau đó cúi người và nhấp chuột trái vào nó để liên kết vị trí của bạn, rồi nhấp chuột phải để dịch chuyển về sau 5 giây niệm. Cúi người và nhấp chuột trái vào khoảng không để hủy liên kết."
 description_freehand = "Cúi người và nhấp chuột trái bằng Mắt Ender để liên kết nó với vị trí của bạn, sau đó nhấp chuột phải để dịch chuyển về sau 5 giây niệm. Cúi người và nhấp chuột trái vào khoảng không để hủy liên kết."
-lore1 = "CHẾ TẠO: Ngọc Lục Bảo + Mảnh Thạch Anh Tím + Ngọc Ender"
-lore2 = "Đọc trước khi dùng!"
-lore3 = "Trễ 5 giây, "
-lore4 = "bạn có thể chết trong lúc thực hiện"
+lore1 = "Đọc trước khi dùng!"
+lore2 = "bạn có thể chết trong lúc thực hiện"
+lore = ["Đọc trước khi dùng!", "bạn có thể chết trong lúc thực hiện"]
 warning = "Trễ 5 giây, {danger}"
-lore = ["CHẾ TẠO: Ngọc Lục Bảo + Mảnh Thạch Anh Tím + Ngọc Ender", "Đọc trước khi dùng!", "Trễ 5 giây, ", "bạn có thể chết trong lúc thực hiện"]
 
 [adapt.rift.resist]
 name = "Kháng Khe Nứt"
@@ -7099,9 +7016,9 @@ list_a_player_s_golems = "Liệt kê các golem của một người chơi"
 release_one_of_a_player_s_golems = "Giải phóng một golem của người chơi"
 golem_id_or_enough_of_its_first_characters_to_match_one_golem = "ID golem, hoặc đủ số ký tự đầu để khớp với một golem duy nhất"
 wake_a_player_s_loaded_golems = "Đánh thức các golem đã tải của một người chơi"
-give_golemancy_items_for_testing_in_debug_mode_dormant_golems_and_shattered_cores_are_owner_bound_and_excluded = "Tặng vật phẩm Thuật Golem để thử nghiệm ở chế độ gỡ lỗi. Golem Ngủ Đông và Lõi Vỡ Nát gắn với chủ sở hữu nên bị loại trừ."
-item_id_such_as_crook_core_guardian_node_deposit_rune_might_2_or_masterwork_heart_or_all_for_one_of_each = "ID vật phẩm, như crook, core/guardian, node/deposit, rune/might/2 hoặc masterwork_heart, hoặc all để nhận mỗi loại một cái"
-amount_from_1_to_64_defaults_to_1 = "Số lượng từ 1 đến 64, mặc định là 1"
+give_adapt_items_to_yourself_or_a_target_player = "Tặng vật phẩm Adapt cho bản thân hoặc người chơi mục tiêu"
+item_id_a_category_such_as_golemancy_or_all = "ID vật phẩm, một danh mục như golemancy, hoặc all"
+amount_of_each_item_defaults_to_1 = "Số lượng mỗi vật phẩm, mặc định là 1"
 adapt_resource_pack = "Gói tài nguyên Adapt"
 send_the_adapt_pack_again = "Gửi lại gói Adapt"
 
@@ -7219,11 +7136,10 @@ golem_released = "Đã giải phóng golem {id} khỏi danh sách của {player}
 golem_release_failed = "Không thể giải phóng golem {id} của {player}. Hãy thử lại."
 golem_release_active_unloaded = "Golem {id} của {player} đang hoạt động trong một chunk chưa tải. Hãy tải chunk của nó để giải phóng, hoặc giải phóng khi nó được đánh dấu là mất tích."
 golems_woken = "Đang đánh thức các golem đã tải của {player}: {count}."
-golem_give_debug_required = "Tặng vật phẩm Thuật Golem cần chế độ gỡ lỗi của Adapt. Bật bằng /adapt debug mode."
-golem_give_unknown_item = "{item} không phải ID vật phẩm Thuật Golem. Dùng Tab tại item= để xem danh sách."
-golem_given = "Đã tặng {amount} x {item} cho {player}."
-golem_given_all = "Đã tặng {player} mỗi vật phẩm Thuật Golem một cái, Cổ Tự ở mọi cấp: {count} vật phẩm."
-golem_give_dropped = "Vật phẩm không vừa đã được thả dưới chân {player}: {count}."
+give_unknown_item = "{item} không phải ID hay danh mục vật phẩm Adapt."
+given = "Đã tặng {amount} x {item} cho {player}."
+given_many = "Đã tặng {count} vật phẩm cho {player}."
+give_dropped = "Vật phẩm không vừa đã được thả dưới chân {player}: {count}."
 
 golem_returns_header = "Lượt hoàn trả nút chưa giải quyết tìm thấy trong các vùng đã tải: {count}. Xác nhận việc giao trước khi chọn outcome=delivered hoặc outcome=missing."
 golem_return_entry = "{id}: chủ sở hữu {owner}, nút {type}."
@@ -34566,6 +34482,8 @@ description = "Một trường ngưng đọng bạn có thể ném; đòn đánh
 lore1 = "Bán Kính Trường"
 lore2 = "Thời Lượng Trường"
 lore3 = "Thời Lượng Giữ Chân"
+lore4 = "Thời Gian Hồi Ném"
+lore5 = "Khoảng Nghỉ Sau Trường"
 
 [adapt.upgrade.pickaxe.motherlode]
 name = "Mạch Quặng Mẹ"

@@ -14,6 +14,7 @@ import art.arcane.adapt.client.ui.kit.UiRamp;
 import art.arcane.adapt.client.ui.kit.UiRect;
 import art.arcane.adapt.client.ui.kit.UiTheme;
 import art.arcane.adapt.client.ui.kit.UiTome;
+import art.arcane.adapt.client.view.RecipeCycle;
 import art.arcane.adapt.client.view.RecipeView;
 
 import java.util.ArrayList;
@@ -30,7 +31,8 @@ import java.util.Map;
  * drops columns to even out its rows and draws no hairlines. Under the grid one frame of fixed size, the size
  * of the tallest recipe, draws the recipe under the pointer or keyboard focus, else the one last clicked, else the first
  * the shown level unlocks, so nothing moves while the pointer runs over the cells. A shelf longer than
- * {@link #MOST_ROWS} rows gives each group one cell instead, whose frame turns through the group's recipes. A cell the
+ * {@link #MOST_ROWS} rows gives each group one cell instead, whose frame turns through the group's recipes as
+ * {@link RecipeCycle} says. A cell the
  * shown level does not unlock is dimmed with that level's numeral in a badge in its corner.
  */
 final class RecipesSection {
@@ -46,7 +48,6 @@ final class RecipesSection {
     static final int FRAME_PAD = 2 * Card.PAD;
     /** How much taller than its content a frame grows when the page has height to spare. */
     static final int FRAME_GROWTH = 16;
-    static final long TURN_MILLIS = 1200L;
     private static final int FADE = 0xA0;
     private final SectionHeading heading = new SectionHeading("heading:recipes", ScreenText.RECIPES.text());
     private final Shelf shelf = new Shelf("recipes", "recipe");
@@ -368,16 +369,19 @@ final class RecipesSection {
             return 0;
         }
 
-        /** Puts the recipe the frame should show into it, turning through a folded cell's group by {@code now}. */
+        /** Puts the recipe the frame should show into it, turning through a folded cell's group by {@code now}, in milliseconds. */
         private void showDetail(UiFrame frame, long now) {
             if (cells.isEmpty()) {
                 return;
             }
             List<RecipeView> members = cells.get(current(frame)).members;
-            RecipeView recipe = members.get((int) (now / TURN_MILLIS % members.size()));
+            long tick = now / RecipeCycle.TICK_MILLIS;
+            RecipeCycle.Turn turn = RecipeCycle.at(members, tick);
+            RecipeView recipe = members.get(turn.member());
             Frame detail = frames.get(0);
             boolean other = recipe != detail.diagram.recipe();
             detail.diagram.show(recipe, level);
+            detail.diagram.since(tick - turn.ticks());
             if (other && !detail.bounds().isEmpty()) {
                 detail.place(detail.bounds(), frame == null ? null : frame.draw());
             }

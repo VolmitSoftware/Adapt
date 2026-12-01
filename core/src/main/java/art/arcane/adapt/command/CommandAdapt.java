@@ -16,7 +16,9 @@ import art.arcane.adapt.client.server.AdaptScreens;
 import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.engine.gui.ConfigGui;
 import art.arcane.adapt.engine.gui.MutationGui;
+import art.arcane.adapt.api.item.GiveItem;
 import art.arcane.adapt.engine.item.ExperienceOrb;
+import art.arcane.adapt.engine.item.GiveCatalog;
 import art.arcane.adapt.engine.item.KnowledgeOrb;
 import art.arcane.adapt.engine.adaptation.AdaptationRequirements;
 import art.arcane.adapt.engine.mutation.SkillMutations;
@@ -36,9 +38,11 @@ import art.arcane.adapt.localization.LanguageSwitcherPort;
 import art.arcane.adapt.localization.catalog.CommandRuntimeMessages;
 import art.arcane.adapt.localization.catalog.SnippetsMessages;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.command.FConst;
 import art.arcane.adapt.util.director.context.AdaptationListingHandler;
+import art.arcane.adapt.util.director.handlers.GiveItemHandler;
 import art.arcane.adapt.util.director.handlers.PageToneHandler;
 import art.arcane.adapt.util.director.specialhandlers.NullablePlayerHandler;
 import art.arcane.volmlib.util.director.DirectorOrigin;
@@ -63,6 +67,7 @@ import static art.arcane.volmlib.util.localization.MessageArgument.untrusted;
 @Director(name = "adapt", description = "Adapt skills, adaptations, and admin tools", descriptionKey = "adapt.command.help.adapt_skills_adaptations_and_admin_tools")
 public class CommandAdapt {
   private static final String NO_SKILL = "---";
+  private static final String GIVE_PERMISSION = "adapt.give";
 
   static final double MINIMUM_XP_BOOST = -0.99D;
   static final double MAXIMUM_XP_BOOST = 999D;
@@ -760,6 +765,57 @@ public class CommandAdapt {
           CommandRuntimeMessages.UNKNOWN_SKILL_ORB,
           untrusted("skill", CommandTargets.shown(skillName.name(), skillId))
       )));
+    }
+  }
+
+  @Director(description = "Give Adapt items to yourself or a target player", descriptionKey = "adapt.command.help.give_adapt_items_to_yourself_or_a_target_player")
+  @CommandPermission(GIVE_PERMISSION)
+  public void give(
+      @Param(aliases = "item", description = "Item id, a category such as golemancy, or all", descriptionKey = "adapt.command.help.item_id_a_category_such_as_golemancy_or_all")
+      GiveItemHandler.Selection item,
+      @Param(aliases = "amount", description = "Amount of each item, defaults to 1", defaultValue = "1", descriptionKey = "adapt.command.help.amount_of_each_item_defaults_to_1")
+      int amount,
+      @Param(aliases = "player", description = "Target player, defaults to you", defaultValue = "---", customHandler = NullablePlayerHandler.class, descriptionKey = "adapt.command.help.target_player_defaults_to_you")
+      PlayerRef player
+  ) {
+    CommandSource sender = CommandContext.source();
+    if (!sender.hasPermission(GIVE_PERMISSION)) {
+      FConst.error(AdaptLanguage.text(CommandRuntimeMessages.MISSING_PERMISSION, trusted("permission", GIVE_PERMISSION)))
+          .send(sender);
+      return;
+    }
+    List<GiveItem> chosen = GiveCatalog.select(GiveCatalog.items(registry()), item.name());
+    if (chosen.isEmpty()) {
+      FConst.error(AdaptLanguage.text(CommandRuntimeMessages.GIVE_UNKNOWN_ITEM, untrusted("item", item.name()))).send(sender);
+      return;
+    }
+    PlayerRef targetPlayer = resolveTargetPlayer(player, sender);
+    if (targetPlayer == null) {
+      return;
+    }
+    CommandTargetExecutor.run(targetPlayer, () -> giveItems(chosen, amount, targetPlayer, sender), sender);
+  }
+
+  private void giveItems(List<GiveItem> chosen, int amount, PlayerRef targetPlayer, CommandSource sender) {
+    int given = 0;
+    int dropped = 0;
+    for (GiveItem giveItem : chosen) {
+      for (ItemRef stack : GiveCatalog.stacks(giveItem, amount)) {
+        given += stack.amount();
+        for (ItemRef leftover : targetPlayer.inventory().addItem(stack)) {
+          targetPlayer.world().dropItemNaturally(targetPlayer.location().position(), leftover);
+          dropped += leftover.amount();
+        }
+      }
+    }
+    CommandTargetExecutor.send(sender, FConst.success(chosen.size() == 1
+        ? AdaptLanguage.text(CommandRuntimeMessages.GIVEN, trusted("amount", given),
+        untrusted("item", GiveCatalog.name(chosen.getFirst().id())), untrusted("player", targetPlayer.name()))
+        : AdaptLanguage.text(CommandRuntimeMessages.GIVEN_MANY, untrusted("player", targetPlayer.name()),
+        trusted("count", given))));
+    if (dropped > 0) {
+      CommandTargetExecutor.send(sender, FConst.info(AdaptLanguage.text(CommandRuntimeMessages.GIVE_DROPPED,
+          untrusted("player", targetPlayer.name()), trusted("count", dropped))));
     }
   }
 

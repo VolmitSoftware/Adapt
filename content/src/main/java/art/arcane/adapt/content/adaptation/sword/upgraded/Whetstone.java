@@ -31,6 +31,7 @@ import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -110,6 +111,16 @@ public final class Whetstone extends MutationTool<Whetstone.Data> {
 
   private RecipeSpec recipe(Grind grind, List<String> shape, Map<Character, Ingredient> parts) {
     return RecipeSpec.shaped(ID.withPath(ID.path() + "/" + grind.name().toLowerCase(Locale.ROOT)), shape, parts, create(new Data(grind))).withRequiredLevel(1);
+  }
+
+  /** One stone per grind, as the three recipes make them. */
+  @Override
+  public Map<String, Data> giveData() {
+    Map<String, Data> data = new LinkedHashMap<>();
+    for (Grind grind : Grind.values()) {
+      data.put(grind.name().toLowerCase(Locale.ROOT), new Data(grind));
+    }
+    return data;
   }
 
   @Override

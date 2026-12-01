@@ -73,6 +73,8 @@ public class GolemHarvesterCore extends SimpleAdaptation<GolemHarvesterCore.Conf
     setIcon(Id.minecraft("iron_hoe"));
     setInterval(SWEEP_INTERVAL_MILLIS);
     ShapedRecipeParser parser = ShapedRecipeParser.platform(GolemItems.resolver());
+    registerGiveItem(GolemItems.giveId("core/" + GolemCoreType.HARVESTER.id()), () -> GolemItems.core(GolemCoreType.HARVESTER));
+    registerGiveItem(GolemItems.giveId("node/" + NodeType.HARVEST.id()), () -> GolemItems.node(NodeType.HARVEST));
     GolemancySupport.registerRecipe(this, parser, CORE_RECIPE, getConfig().harvesterCoreRecipe, RECIPE_LEVEL);
     GolemancySupport.registerRecipe(this, parser, NODE_RECIPE, getConfig().harvestNodeRecipe, RECIPE_LEVEL);
   }

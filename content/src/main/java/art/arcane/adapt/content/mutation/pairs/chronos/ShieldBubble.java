@@ -184,8 +184,8 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
   @ConfigDescription("A field thrown with a shield in your off hand also raises a bubble on the shield that follows you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks the shield bubble follows you at levels 1, 2 and 3.", impact = "Higher values carry a frozen volley farther.")
-    int[] followTicksByLevel = {40, 60, 80};
+    int[] followTicksByLevel = {80, 120, 160};
     @ConfigDoc(value = "Shield bubble radius in blocks at levels 1, 2 and 3.", impact = "Higher values stop more shots.")
-    double[] radiusByLevel = {2D, 2.5D, 3D};
+    double[] radiusByLevel = {4D, 5D, 6D};
   }
 }

@@ -61,6 +61,15 @@ class ShieldCrackerClapTest {
   }
 
   @Test
+  void aClappedShieldStopsBlockingWhileStillHeldUp() {
+    bench.ability("unarmed", "blocking", AbilitySlot.SECOND, 1);
+
+    moves.clap();
+
+    assertThat(blocker.isBlocking()).isFalse();
+  }
+
+  @Test
   void noRaisedShieldInFrontMeansNoClap() {
     bench.ability("unarmed", "blocking", AbilitySlot.SECOND, 3);
     blocker.setBlocking(false);

@@ -23,8 +23,8 @@ import art.arcane.adapt.testkit.FakeProjectile;
 final class StasisBench {
   static final Id AMETHYST_SHARD = Id.minecraft("amethyst_shard");
   static final Id MAGIC = Id.minecraft("magic");
-  /** Frozen Moment's field at level 1: 5 seconds. */
-  static final int FIELD_TICKS = 100;
+  /** Frozen Moment's field at level 1: 10 seconds. */
+  static final int FIELD_TICKS = 200;
 
   private StasisBench() {
   }

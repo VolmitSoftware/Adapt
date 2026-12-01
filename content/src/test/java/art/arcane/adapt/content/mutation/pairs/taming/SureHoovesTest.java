@@ -52,6 +52,27 @@ class SureHoovesTest {
   }
 
   @Test
+  void aRiddenMountStoppedByTheFenceIsPushedOverOnceItRisesAboveIt() {
+    pets.learn(1);
+    PetMob horse = ride("horse");
+    horse.setOnGround(true);
+    pets.player.moveTo(new Loc(pets.bench.world, 0.5D, 62D, 0.5D, -90F, 0F));
+    AdaptPorts.install(PlayerInputPort.class, (PlayerRef rider) -> new PlayerInput(true, false, false, false, false, false, false));
+    pets.bench.world.set(new BlockPos(1, 61, 0), FakeBlockState.of("oak_fence"));
+    assertThat(pets.handler(SureHooves.class).vault(pets.player, horse, 1)).isTrue();
+    horse.setVelocity(Vec3.ZERO);
+    horse.setOnGround(false);
+
+    pets.bench.advance(2);
+    assertThat(horse.velocity()).isEqualTo(Vec3.ZERO);
+    horse.moveTo(new Loc(pets.bench.world, 0.5D, 62.6D, 0.5D));
+    pets.bench.advance(1);
+
+    assertThat(horse.velocity().x()).isPositive();
+    assertThat(horse.velocity().y()).isPositive();
+  }
+
+  @Test
   void aStillMountWithNoForwardKeyDoesNotHop() {
     pets.learn(1);
     PetMob horse = ride("horse");

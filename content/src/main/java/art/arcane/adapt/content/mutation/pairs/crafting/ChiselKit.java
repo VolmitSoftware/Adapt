@@ -51,6 +51,7 @@ public final class ChiselKit extends PairAbility<ChiselKit.Config> {
     super(slot, Config.class, FLINT);
     registerRecipe(RecipeSpec.shapeless(RECIPE, List.of(Ingredient.of(FLINT), Ingredient.of(Id.minecraft("iron_nugget"))),
         AdaptApi.platform().host().items().create(FLINT, 1)));
+    registerPairItem("chisel", () -> chisel(byLevel(getConfig().usesByLevel, 1)));
   }
 
   @Override

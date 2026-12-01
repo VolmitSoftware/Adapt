@@ -5,6 +5,7 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectPattern;
 import art.arcane.adapt.content.item.MasonsTemplate;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
@@ -51,6 +52,16 @@ class TemplateCopyTest {
   }
 
   @Test
+  void aPatternedTemplateAndPaperShowACopyInTheResultSlot() {
+    craft.ability(AbilitySlot.SECOND, 1, TemplateCopy.class);
+
+    PrepareItemCraftEvent e = craft.prepare(CraftingBench.item("paper"), TemplateCopy.RECIPE, tool().create(source()),
+        CraftingBench.item("paper"));
+
+    assertThat(tool().read(e.result()).orElseThrow().hasPattern()).isTrue();
+  }
+
+  @Test
   void theTopLevelMakesThreeCopiesForThreePaper() {
     craft.ability(AbilitySlot.SECOND, 3, TemplateCopy.class);
     craft.bench.player.inventory().addItem(CraftingBench.item("paper", 2));
@@ -79,10 +90,14 @@ class TemplateCopyTest {
   }
 
   private CraftItemEvent copy() {
+    return craft.craft(CraftingBench.item("paper"), TemplateCopy.RECIPE, tool().create(source()), CraftingBench.item("paper"));
+  }
+
+  private MasonsTemplate.Data source() {
     MasonsTemplate.Data source = new MasonsTemplate.Data();
     source.pattern = ArchitectPattern.copy(craft.bench.world, 10, 61, 10, 11, 61, 10);
     source.turns = 2;
-    return craft.craft(CraftingBench.item("paper"), TemplateCopy.RECIPE, tool().create(source), CraftingBench.item("paper"));
+    return source;
   }
 
   private int templates() {

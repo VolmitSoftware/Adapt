@@ -27,6 +27,7 @@ import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.plinth.Infusion;
+import art.arcane.adapt.content.golem.plinth.InfusionRecipes;
 import art.arcane.adapt.content.golem.plinth.PlinthSettings;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
@@ -77,7 +78,7 @@ public final class GolemancyGuide {
     GuideItem blank = GolemItems.guideItem(GolemItemKind.BLANK_CORE);
     pages.add(GuidePage.builder("bind", section, text("bind.title"), blank)
         .unlockedBy(GolemAnimusBinding.ID, 1)
-        .step(text("bind.core"), List.of(), blank)
+        .craft(Id.adapt("golemancy-blank-core"))
         .step(text("bind.frame"), List.of(golem(GolemBody.COPPER), golem(GolemBody.IRON), golem(GolemBody.BONE)), null)
         .step(text("bind.ritual"), List.of(blank), golem(GolemBody.FROST))
         .line(text("bind.tithe"))
@@ -103,7 +104,8 @@ public final class GolemancyGuide {
     pages.add(GuidePage.builder("role", section, text("role.title"), gatherer)
         .unlockedBy(GolemAnimusBinding.ID, 1)
         .line(text("role.line"))
-        .step(text("role.learn"), List.of(blank), gatherer)
+        .step(text("role.learn"), List.of(), null)
+        .craft(Id.adapt("golemancy-gatherer-core"))
         .step(text("role.bind"), List.of(gatherer), golem(GolemBody.COPPER))
         .line(text("role.change"))
         .row(text("role.roles"), roles)
@@ -134,7 +136,8 @@ public final class GolemancyGuide {
     pages.add(GuidePage.builder("nodes", section, text("nodes.title"), blankNode)
         .unlockedBy(GolemNodeWeaving.ID, 1)
         .line(text("nodes.line"))
-        .step(text("nodes.craft"), List.of(blankNode), collection)
+        .craft(Id.adapt("golemancy-blank-node"))
+        .craft(Id.adapt("golemancy-deposit-node"))
         .step(text("nodes.place"), List.of(collection), null)
         .step(text("nodes.edit"), List.of(crook), null)
         .line(text("nodes.containers"))
@@ -204,7 +207,7 @@ public final class GolemancyGuide {
         .build());
     pages.add(GuidePage.builder("runes", section, text("runes.title"), might)
         .unlockedBy(GolemRunicAugments.ID, 1)
-        .step(text("runes.craft"), List.of(), blankRune)
+        .craft(Id.adapt("golemancy-blank-rune"))
         .step(text("runes.infuse"), List.of(blankRune), might)
         .step(text("runes.slot"), List.of(might, crook), null)
         .line(text("runes.slots"))
@@ -305,8 +308,8 @@ public final class GolemancyGuide {
     GuidePage.Builder page = GuidePage.builder("rune-" + aspect.id(), section, Text.key("adapt.golemancy.item.rune.name").with("aspect", aspect.displayName()),
         first).unlockedBy(Id.parseAdapt(tiers.get(0).unlockAdaptation()), tiers.get(0).unlockLevel());
     for (Infusion tier : tiers) {
-      page.step(text("rune.tier").with("tier", tier.runeTier()).with("levels", tier.essenceLevels()), ingredients(tier),
-          GolemItems.guideRune(new GolemRune(aspect, tier.runeTier())));
+      page.step(text("rune.tier").with("tier", tier.runeTier()).with("levels", tier.essenceLevels()), List.of(), null)
+          .craft(InfusionRecipes.stationKey(tier.id()));
     }
     for (int level = 1; level <= GolemRuneType.MAX_TIER; level++) {
       for (String line : GolemRunes.describe(new GolemRune(aspect, level), GolemMastery.Perks.NONE)) {
@@ -325,25 +328,11 @@ public final class GolemancyGuide {
     GuideItem heart = GolemItems.guideItem(GolemItemKind.MASTERWORK_HEART);
     pages.add(GuidePage.builder("masterwork-heart", section, text("heart.title"), heart)
         .unlockedBy(Id.parseAdapt(recipe.get().unlockAdaptation()), recipe.get().unlockLevel())
-        .step(text("heart.infuse").with("levels", recipe.get().essenceLevels()), ingredients(recipe.get()), heart)
+        .step(text("heart.infuse").with("levels", recipe.get().essenceLevels()), List.of(), null)
+        .craft(InfusionRecipes.stationKey(recipe.get().id()))
         .line(text("heart.line"))
         .row(text("fits"), fits(GolemFit.masterworkHeart()).golems())
         .build());
-  }
-
-  /** An infusion's center item, then its pedestal items, the same item counted once. */
-  private static List<GuideItem> ingredients(Infusion infusion) {
-    Map<Id, Integer> counts = new LinkedHashMap<>();
-    counts.put(infusion.centerItem(), 1);
-    for (Id pedestal : infusion.pedestalItems()) {
-      counts.merge(pedestal, 1, Integer::sum);
-    }
-    List<GuideItem> items = new ArrayList<>(counts.size());
-    for (Map.Entry<Id, Integer> entry : counts.entrySet()) {
-      GuideItem item = GolemItems.guideItem(entry.getKey());
-      items.add((item == null ? GuideItem.of(entry.getKey()) : item).times(entry.getValue()));
-    }
-    return items;
   }
 
   /** Which adaptation level registers each of the skill's recipes. */

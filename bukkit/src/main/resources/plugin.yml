@@ -43,6 +43,9 @@ permissions:
   adapt.cheatitem:
     description: Allows for you to create a Cheat Item (one time use Xp Items)
     default: op
+  adapt.give:
+    description: Allows giving any Adapt item with /adapt give
+    default: op
   adapt.boost:
     description: Allows for you to use the Boost command to boost XP gains
     default: op

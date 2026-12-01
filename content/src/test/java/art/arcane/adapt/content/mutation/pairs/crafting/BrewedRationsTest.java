@@ -54,14 +54,13 @@ class BrewedRationsTest {
   }
 
   @Test
-  void eachFoodCraftsFromTwoMatchedIngredientsAsPotionSpliceDoes() {
+  void eachFoodCraftsFromPlainTypesThatLeavePotionSpliceNoPredicateCountsToClaimTheGrid() {
     craft.ability(AbilitySlot.FIRST, 1, BrewedRations.class);
 
-    RecipeSpec.Shapeless recipe = (RecipeSpec.Shapeless) craft.bench.platform.recipes().spec(BrewedRations.recipe("bread"));
-
-    assertThat(recipe.ingredients()).allMatch((Ingredient ingredient) -> ingredient instanceof Ingredient.Matching);
-    assertThat(((Ingredient.Matching) recipe.ingredients().get(0)).matches().test(CraftingBench.item("bread"))).isTrue();
-    assertThat(((Ingredient.Matching) recipe.ingredients().get(1)).matches().test(Potions.of("speed", 3600))).isTrue();
+    for (String food : BrewedRations.FOODS) {
+      RecipeSpec.Shapeless recipe = (RecipeSpec.Shapeless) craft.bench.platform.recipes().spec(BrewedRations.recipe(food));
+      assertThat(recipe.ingredients()).containsExactly(Ingredient.of(Id.minecraft(food)), Ingredient.of(Id.minecraft("potion")));
+    }
     assertThat(craft.bench.platform.recipes().registered().stream()
         .filter((Id key) -> key.path().startsWith(BrewedRations.RECIPE_PREFIX)).count()).isEqualTo(BrewedRations.FOODS.size());
   }

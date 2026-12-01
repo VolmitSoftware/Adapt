@@ -100,6 +100,7 @@ public abstract class SkillUpgrade<C extends SkillUpgrade.Config> extends Simple
   protected final <T extends MutationTool<?>> T registerTool(T tool) {
     tools.add(tool);
     registerItem(tool.item());
+    tool.giveForms().forEach(this::registerGiveItem);
     for (RecipeSpec recipe : tool.recipes()) {
       registerRecipe(recipe.withRequiredLevel(Math.max(recipe.requiredLevel(), tool.requiredLevel())));
     }

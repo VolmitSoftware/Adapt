@@ -3207,11 +3207,6 @@ lore = ["Herstelvenster", "Niveau snelheidsboost bij herstel"]
 [adapt.architect.elevator]
 name = "Lift"
 description = "Bouw snelle verticale liften. Maak elk liftblok met een enderparel in het midden, omringd door 8 wol."
-lore1 = "Ontgrendelt liftrecept: X=WOL, Y=ENDERPAREL"
-lore2 = "XXX"
-lore3 = "XYX"
-lore4 = "XXX"
-lore = ["Ontgrendelt liftrecept: X=WOL, Y=ENDERPAREL", "XXX", "XYX", "XXX"]
 
 [adapt.architect.foundation]
 name = "Magisch Fundament"
@@ -3229,8 +3224,6 @@ lore = ["Je handen krijgen Zijdezacht voor glas"]
 [adapt.architect.wireless_redstone]
 name = "Redstone-Afstandsbediening"
 description = "Hiermee kun je een redstonefakkel gebruiken om redstone op afstand te schakelen!"
-lore1 = "Doelwit + Redstonefakkel + Enderparel = 1 Redstone-Afstandsbediening"
-lore = ["Doelwit + Redstonefakkel + Enderparel = 1 Redstone-Afstandsbediening"]
 
 [adapt.architect.placement]
 name = "Bouwerstaf"
@@ -3337,8 +3330,6 @@ lore = ["Blokken per hak", "Afkoeltijd hakken", "Gereedschapsslijtage"]
 [adapt.axe.log_swap]
 name = "Lucy's Stammenwisselaar"
 description = "Verander de houtsoort van stammen in een werkbank!"
-lore1 = "8 stammen van elk type + 1 boompje = 8 stammen van het type van het boompje"
-lore = ["8 stammen van elk type + 1 boompje = 8 stammen van het type van het boompje"]
 
 [adapt.axe.drop_to_inventory]
 name = "Bijl: Drops naar Inventaris"
@@ -3425,20 +3416,14 @@ lore = ["Duur schilduitschakeling", "Extra schade tegen blokkeren"]
 [adapt.blocking.chain_armorer]
 name = "Ketens van Mephistopheles"
 description = "Hiermee kun je maliënpantser maken"
-lore1 = "Het recept is hetzelfde als elk ander, maar dan met ijzerklompjes"
-lore = ["Het recept is hetzelfde als elk ander, maar dan met ijzerklompjes"]
 
 [adapt.blocking.horse_armorer]
 name = "Maakbaar Paardenharnas"
 description = "Hiermee kun je paardenharnas maken"
-lore1 = "Omring een zadel met het materiaal dat je wilt gebruiken om het harnas te maken"
-lore = ["Omring een zadel met het materiaal dat je wilt gebruiken om het harnas te maken"]
 
 [adapt.blocking.saddle_crafter]
 name = "Maakbaar Zadel"
 description = "Maak een zadel met leer"
-lore1 = "Recept: 5 Leer:"
-lore = ["Recept: 5 Leer:"]
 
 [adapt.blocking.multi_armor]
 name = "Multipantser"
@@ -3517,9 +3502,8 @@ lore = ["Snelheid schildherstel", "Weerstandsniveau"]
 name = "Falanxmaker"
 item_name = "Met netheriet versterkt schild"
 description = "Ontgrendelt twee gevormde schildrecepten; niveau 2 versterkt een schild tot 1.200 duurzaamheid en behoudt het banierpatroon."
-lore1 = "Niveau 1: WWW / PIP / .P. (W witte wol, P eikenhouten planken, I ijzer)."
-lore2 = "Niveau 2: .N. / NSN / .N. (N netheriet, S schild) geeft 1.200 duurzaamheid."
-lore = ["Niveau 1: WWW / PIP / .P. (W witte wol, P eikenhouten planken, I ijzer).", "Niveau 2: .N. / NSN / .N. (N netheriet, S schild) geeft 1.200 duurzaamheid."]
+lore1 = "Niveau 2 geeft 1.200 duurzaamheid."
+lore = ["Niveau 2 geeft 1.200 duurzaamheid."]
 
 [adapt.blocking.interpose]
 name = "Tussenkomen"
@@ -3546,9 +3530,8 @@ lore = ["Per aanrakend vuurblok", "Per aanrakend lavablok"]
 [adapt.brewing.darkness]
 name = "Gebottelde Duisternis"
 description = "Ontgrendelt het brouwen van drankjes van duisternis, die je zicht verhullen en sprinten voorkomen."
-lore1 = "Drankje van nachtzicht + zwart beton = drankje van duisternis (30 seconden)"
-lore2 = "Let op: duisternis voorkomt dat de drinker kan sprinten!"
-lore = ["Drankje van nachtzicht + zwart beton = drankje van duisternis (30 seconden)", "Let op: duisternis voorkomt dat de drinker kan sprinten!"]
+lore1 = "Let op: duisternis voorkomt dat de drinker kan sprinten!"
+lore = ["Let op: duisternis voorkomt dat de drinker kan sprinten!"]
 
 [adapt.brewing.doses]
 left = "Geopend: nog {left}/{total} slokken"
@@ -3557,90 +3540,59 @@ left = "Geopend: nog {left}/{total} slokken"
 name = "Gebottelde Haast"
 strong_name = "Gebottelde Haast 2"
 description = "Ontgrendelt het brouwen van drankjes van haast om sneller te delven, wanneer Efficiëntie niet genoeg is."
-lore1 = "Drankje van snelheid + amethistscherf = drankje van haast (60 seconden)"
-lore2 = "Drankje van snelheid + amethistblok = drankje van haast-2 (30 seconden)"
-lore = ["Drankje van snelheid + amethistscherf = drankje van haast (60 seconden)", "Drankje van snelheid + amethistblok = drankje van haast-2 (30 seconden)"]
 
 [adapt.brewing.absorption]
 name = "Gebottelde Absorptie"
 strong_name = "Gebottelde Absorptie 2"
 description = "Ontgrendelt het brouwen van drankjes van absorptie voor tijdelijke extra harten."
-lore1 = "Directe genezing + netherkwarts = drankje van absorptie (60 seconden)"
-lore2 = "Directe genezing + kwartsblok = drankje van absorptie-2 (30 seconden)"
-lore = ["Directe genezing + netherkwarts = drankje van absorptie (60 seconden)", "Directe genezing + kwartsblok = drankje van absorptie-2 (30 seconden)"]
 
 [adapt.brewing.fatigue]
 name = "Gebottelde Mijnmoeheid"
 strong_name = "Gebottelde Mijnmoeheid 2"
 description = "Ontgrendelt het brouwen van drankjes van mijnmoeheid, die het graven en aanvallen van een doelwit vertragen."
-lore1 = "Drankje van zwakte + slijmbal = drankje van mijnmoeheid (60 seconden)"
-lore2 = "Drankje van zwakte + slijmblok = drankje van mijnmoeheid-2 (30 seconden)"
-lore = ["Drankje van zwakte + slijmbal = drankje van mijnmoeheid (60 seconden)", "Drankje van zwakte + slijmblok = drankje van mijnmoeheid-2 (30 seconden)"]
 
 [adapt.brewing.hunger]
 name = "Gebottelde Honger"
 strong_name = "Gebottelde Honger 2"
 description = "Ontgrendelt het brouwen van drankjes van honger, die het voedsel van een doelwit laten afnemen."
-lore1 = "Vreemd drankje + rot vlees = drankje van honger (60 seconden)"
-lore2 = "Drankje van zwakte + rot vlees = drankje van honger-2 (30 seconden)"
-lore = ["Vreemd drankje + rot vlees = drankje van honger (60 seconden)", "Drankje van zwakte + rot vlees = drankje van honger-2 (30 seconden)"]
 
 [adapt.brewing.nausea]
 name = "Gebottelde Misselijkheid"
 strong_name = "Gebottelde Misselijkheid 2"
 description = "Ontgrendelt het brouwen van drankjes van misselijkheid, die het zicht van een doelwit vervormen."
-lore1 = "Vreemd drankje + bruine paddenstoel = drankje van misselijkheid (30 seconden)"
-lore2 = "Vreemd drankje + karmozijnrode zwam = drankje van misselijkheid-2 (15 seconden)"
-lore = ["Vreemd drankje + bruine paddenstoel = drankje van misselijkheid (30 seconden)", "Vreemd drankje + karmozijnrode zwam = drankje van misselijkheid-2 (15 seconden)"]
 
 [adapt.brewing.blindness]
 name = "Gebottelde Blindheid"
 strong_name = "Gebottelde Blindheid 2"
 description = "Ontgrendelt het brouwen van drankjes van blindheid, die het zicht van een doelwit verhullen."
-lore1 = "Vreemd drankje + inktzak = drankje van blindheid (30 seconden)"
-lore2 = "Vreemd drankje + gloei-inktzak = drankje van blindheid-2 (15 seconden)"
-lore = ["Vreemd drankje + inktzak = drankje van blindheid (30 seconden)", "Vreemd drankje + gloei-inktzak = drankje van blindheid-2 (15 seconden)"]
 
 [adapt.brewing.resistance]
 name = "Gebottelde Weerstand"
 strong_name = "Gebottelde Weerstand 2"
 description = "Ontgrendelt het brouwen van drankjes van weerstand, die inkomende schade verminderen."
-lore1 = "Vreemd drankje + ijzerstaaf = drankje van weerstand (60 seconden)"
-lore2 = "Vreemd drankje + ijzerblok = drankje van weerstand-2 (30 seconden)"
-lore = ["Vreemd drankje + ijzerstaaf = drankje van weerstand (60 seconden)", "Vreemd drankje + ijzerblok = drankje van weerstand-2 (30 seconden)"]
 
 [adapt.brewing.health_boost]
 name = "Gebotteld Leven"
 strong_name = "Gebotteld Leven 2"
 description = "Ontgrendelt het brouwen van drankjes van gezondheidsboost voor extra maximale harten."
-lore1 = "Drankje van directe genezing + gouden appel = drankje van gezondheidsboost (60 seconden)"
-lore2 = "Drankje van directe genezing + betoverde gouden appel = drankje van gezondheidsboost-2 (60 seconden)"
-lore = ["Drankje van directe genezing + gouden appel = drankje van gezondheidsboost (60 seconden)", "Drankje van directe genezing + betoverde gouden appel = drankje van gezondheidsboost-2 (60 seconden)"]
 
 [adapt.brewing.decay]
 name = "Gebotteld Verval"
 strong_name = "Gebotteld Verval 2"
 description = "Ontgrendelt het brouwen van drankjes van wither, die een doelwit laten wegrotten."
-lore1 = "Drankje van zwakte + giftige aardappel = drankje van wither (16 seconden)"
-lore2 = "Drankje van zwakte + karmozijnrode wortels = drankje van wither-2 (8 seconden)"
-lore = ["Drankje van zwakte + giftige aardappel = drankje van wither (16 seconden)", "Drankje van zwakte + karmozijnrode wortels = drankje van wither-2 (8 seconden)"]
 
 [adapt.brewing.saturation]
 name = "Gebottelde Verzadiging"
 strong_name = "Gebottelde Verzadiging 2"
 description = "Ontgrendelt het brouwen van drankjes van verzadiging, die honger herstellen."
-lore1 = "Drankje van regeneratie + gebakken aardappel = drankje van verzadiging"
-lore2 = "Drankje van regeneratie + hooibaal = drankje van verzadiging-2"
-lore = ["Drankje van regeneratie + gebakken aardappel = drankje van verzadiging", "Drankje van regeneratie + hooibaal = drankje van verzadiging-2"]
 
 [adapt.chronos.time_in_a_bottle]
 name = "Tijd in een Fles"
 description = "Draag een temporele fles die tijd opslaat en besteed die om getimede blokken, groeibare gewassen en verouderbare entiteiten zoals babydieren te versnellen. Recept (vormloos): drankje van snelheid + klok + glazen fles."
 lore1 = "Opgeslagen seconden opgeladen per tick"
 lore2 = "Tijdversnelling per opgeslagen seconde"
-lore3 = "Recept (vormloos): drankje van snelheid + klok + glazen fles"
+lore = ["Opgeslagen seconden opgeladen per tick", "Tijdversnelling per opgeslagen seconde"]
 max_stored_lore = "Maximaal opgeslagen tijd"
-lore = ["Opgeslagen seconden opgeladen per tick", "Tijdversnelling per opgeslagen seconde", "Recept (vormloos): drankje van snelheid + klok + glazen fles"]
 
 [adapt.chronos.aberrant_touch]
 name = "Afwijkende Aanraking"
@@ -3682,8 +3634,7 @@ description = "Gooi een gemaakte chronobom die een temporeel veld creëert, enti
 lore1 = "Temporeel veld radius"
 lore2 = "Temporeel veld duur"
 lore3 = "Bom-herlaadtijd"
-lore4 = "Recept (Vormloos): Klok + Sneeuwbal + Diamant + Zand"
-lore = ["Temporeel veld radius", "Temporeel veld duur", "Bom-herlaadtijd", "Recept (Vormloos): Klok + Sneeuwbal + Diamant + Zand"]
+lore = ["Temporeel veld radius", "Temporeel veld duur", "Bom-herlaadtijd"]
 
 [adapt.chronos.temporal_echo]
 name = "Temporele Echo"
@@ -3890,26 +3841,16 @@ lore = ["Vanilla XP uit voltooide maaksels"]
 [adapt.crafting.reconstruction]
 name = "Ertsreconstructie"
 description = "Maak ertsen opnieuw van hun basiscomponenten!"
-lore1 = "8 van de drops en 1 omhulsel = 1 erts (vormloos)"
-lore2 = "Drops moeten gesmolten zijn (indien van toepassing)"
-lore3 = "Uitgezonderd: schroot, kwarts, smaragden enz..."
-lore4 = "Omhulsel = het omringende blok, bijv. steen, netherrack, diepleisteen"
-lore = ["8 van de drops en 1 omhulsel = 1 erts (vormloos)", "Drops moeten gesmolten zijn (indien van toepassing)", "Uitgezonderd: schroot, kwarts, smaragden enz...", "Omhulsel = het omringende blok, bijv. steen, netherrack, diepleisteen"]
 
 [adapt.crafting.leather]
 name = "Maakbaar Leer"
 description = "Maak leer van rot vlees"
-lore1 = "Gooi het (rot vlees) gewoon op het kampvuur!"
-lore = ["Gooi het (rot vlees) gewoon op het kampvuur!"]
 
 [adapt.crafting.backpacks]
 name = "De Rugzakken van een Boutilier"
 description = "Maak een rugzak die hele stapels opbergt en als eigen container opengaat."
 lore1 = "Rechtsklik op de rugzak om zijn eigen container te openen"
-lore2 = "LLL : Leer, Leer, Leer"
-lore3 = "LCL : Leer, Kist, Leer"
-lore4 = "LLL : Leer, Leer, Leer"
-lore = ["Rechtsklik op de rugzak om zijn eigen container te openen", "LLL : Leer, Leer, Leer", "LCL : Leer, Kist, Leer", "LLL : Leer, Leer, Leer"]
+lore = ["Rechtsklik op de rugzak om zijn eigen container te openen"]
 deny_nested = "Een rugzak kan geen tweede rugzak bevatten."
 deny_full = "Er is geen ruimte meer in deze rugzak."
 cycle_needs_empty = "Maak de rugzak leeg voordat je de opslagwijze wisselt."
@@ -3929,13 +3870,6 @@ lore4 = "Honger verbruikt per geopend draagbaar station"
 [adapt.crafting.skulls]
 name = "Maakbare Schedels"
 description = "Met materialen kun je mobschedels maken!"
-lore1 = "Omring een botblok met het volgende om een schedel te krijgen:"
-lore2 = "Zombie: rot vlees"
-lore3 = "Skelet: bot"
-lore4 = "Creeper: buskruit"
-lore5 = "Wither: netherbaksteen"
-lore6 = "Draak: drakenadem"
-lore = ["Omring een botblok met het volgende om een schedel te krijgen:", "Zombie: rot vlees", "Skelet: bot", "Creeper: buskruit", "Wither: netherbaksteen", "Draak: drakenadem"]
 
 [adapt.crafting.bulk_artisan]
 name = "Bulkvakman"
@@ -4990,7 +4924,6 @@ bone = "Een botgolem is een van je eigen TragOul-skeletdienaren."
 
 [adapt.golemancy.guide.bind]
 title = "Een golem binden"
-core = "Maak een Lege animuskern."
 frame = "Koper-, ijzer- en botgolems hebben eerst hun Frame-aanpassing nodig. Sneeuwgolems niet."
 ritual = "Houd de kern vast, sluip en klik met rechts op de golem. Blijf binnen 4 blokken tot het ritueel eindigt."
 tithe = "Binden kost een paar ervaringsniveaus, afgetrokken aan het einde van het ritueel."
@@ -5008,7 +4941,7 @@ signal = "Linksklik in de lucht: stuurt je Opziener-signaal. Sluip om het te wis
 [adapt.golemancy.guide.role]
 title = "Een golem een rol geven"
 line = "Een golem vervult de rol van de kern waarmee hij is gebonden."
-learn = "Leer een Kern-aanpassing en maak die kern rond een Lege animuskern."
+learn = "Leer een Kern-aanpassing."
 bind = "Bind een nieuwe golem met de rolkern."
 change = "Om de rol te wijzigen, laat je de golem los in zijn venster en bind je hem opnieuw."
 roles = "Rollen"
@@ -5038,7 +4971,6 @@ keeps = "Hij behoudt zijn kernen, runen, voorwerpen en thuis."
 [adapt.golemancy.guide.nodes]
 title = "Een knooppunt plaatsen"
 line = "Knooppunten vertellen golems waar ze werken en waar ze afleveren."
-craft = "Maak het knooppunt dat je nodig hebt van een Leeg knooppunt."
 place = "Houd het knooppunt vast, sluip en rechtsklik op de zijkant van een blok."
 edit = "Rechtsklik met de Staf op het knooppunt om gebied, kanaal en filter in te stellen."
 containers = "Opslag-, Invoer- en Filterknooppunten komen op een kist of vat."
@@ -5082,7 +5014,6 @@ cost = "Elke infusie kost ervaringsniveaus, afgetrokken aan het einde."
 
 [adapt.golemancy.guide.runes]
 title = "Runen"
-craft = "Maak Lege runen."
 infuse = "Doordrenk een Lege rune op de Animussokkel."
 slot = "Open het venster van je golem en klik op een runeslot met de rune op je cursor."
 slots = "IJzergolems hebben de meeste runeslots, sneeuwgolems de minste. Runenversterkingen voegt er meer toe."
@@ -5175,27 +5106,19 @@ lore = ["Voedsel) extra verzadigingspunten bij consumptie"]
 name = "Myconide van de Kruidkundige"
 short_name = "Myconide"
 description = "Geeft je de mogelijkheid om Mycelium te maken"
-lore1 = "Elke aarde en een bruine & rode paddenstoel maken Mycelium."
-lore = ["Elke aarde en een bruine & rode paddenstoel maken Mycelium."]
 
 [adapt.herbalism.terralid]
 name = "Terralide van de Kruidkundige"
 short_name = "Terralide"
 description = "Geeft je de mogelijkheid om Grasblokken te maken"
-lore1 = "Drie zaden boven 3 aarde maken 3 grasblokken."
-lore = ["Drie zaden boven 3 aarde maken 3 grasblokken."]
 
 [adapt.herbalism.cobweb]
 name = "Webmaker"
 description = "Geeft je de mogelijkheid om spinnenwebben te maken in een werkbank"
-lore1 = "Negen draden maken een spinnenweb."
-lore = ["Negen draden maken een spinnenweb."]
 
 [adapt.herbalism.mushroom_blocks]
 name = "Paddenstoelenmaker"
 description = "Geeft je de mogelijkheid om paddenstoelenblokken te maken in een werkbank"
-lore1 = "Vier paddenstoelen om een blok te maken, of een blok om een stengel te maken."
-lore = ["Vier paddenstoelen om een blok te maken, of een blok om een stengel te maken."]
 
 [adapt.herbalism.drop_to_inventory]
 name = "Schoffel: Drops naar Inventaris"
@@ -5401,8 +5324,7 @@ description = "Maak een strik van draad en ijzer; vijandige mobs die eroverheen 
 item = "Jagersstrik"
 lore1 = "Seconden dat mobs vastzitten"
 lore2 = "Activeringen per strik"
-lore3 = "Maak hem met draad en ijzer en klik met rechts op de grond om hem te plaatsen"
-lore = ["Seconden dat mobs vastzitten", "Activeringen per strik", "Maak hem met draad en ijzer en klik met rechts op de grond om hem te plaatsen"]
+lore = ["Seconden dat mobs vastzitten", "Activeringen per strik"]
 
 [adapt.gui.common]
 previous = "Vorige"
@@ -5423,7 +5345,6 @@ title = "Niveau {level} ({used}/{maximum} kracht gebruikt)"
 
 [adapt.gui.adaptations]
 tools = "Gereedschap: {tools}"
-recipes = "Recepten: {recipes}"
 none_available = "Geen aanpassingen beschikbaar"
 permanent_learn_confirm = "Klik opnieuw om permanent leren te bevestigen"
 knowledge_shortage = "(Je hebt maar {knowledge} kennis beschikbaar)"
@@ -5849,9 +5770,8 @@ lore = ["Kans om pijlen te herstellen bij treffer/dood", "Kans: "]
 [adapt.ranged.web_shot]
 name = "Webstrik"
 description = "Omring je doelwit met spinnenwebben wanneer je ze raakt!"
-lore1 = "8 spinnenwebben rond een sneeuwbal, en gooi!"
-lore2 = "seconden in een kooi, ongeveer."
-lore = ["8 spinnenwebben rond een sneeuwbal, en gooi!", "seconden in een kooi, ongeveer."]
+lore1 = "seconden in een kooi, ongeveer."
+lore = ["seconden in een kooi, ongeveer."]
 
 [adapt.ranged.force_shot]
 name = "Krachtschot"
@@ -5928,11 +5848,10 @@ lore = ["Span een boog terwijl je naar een wezen kijkt om het te vergrendelen", 
 [adapt.rift.remote_access]
 name = "Toegang op Afstand"
 description = "Maak een Reliekschrijn Portkey (enderparel + kompas), koppel hem aan een container en open die container daarmee vanaf elke plek."
-lore1 = "Enderparel + Kompas = Reliekschrijn Portkey"
-lore2 = "Met dit item kun je containers op afstand openen"
-lore3 = "Eenmaal gemaakt, bekijk het item om het gebruik te zien"
+lore1 = "Met dit item kun je containers op afstand openen"
+lore2 = "Eenmaal gemaakt, bekijk het item om het gebruik te zien"
+lore = ["Met dit item kun je containers op afstand openen", "Eenmaal gemaakt, bekijk het item om het gebruik te zien"]
 notcontainer = "Dat is geen container"
-lore = ["Enderparel + Kompas = Reliekschrijn Portkey", "Met dit item kun je containers op afstand openen", "Eenmaal gemaakt, bekijk het item om het gebruik te zien"]
 
 unbind = "Sluip en klik met links in de lucht, weg van een container, om te ontkoppelen."
 
@@ -5963,12 +5882,10 @@ lore = ["Sluip gewoon om af te dalen, en je valt langzamer dan normaal!", "Afkoe
 name = "Rift Poort"
 description = "Maak een terugroeppoort (smaragd + amethistscherf + enderparel), klik er sluipend met links op om je locatie te koppelen en klik met rechts om na 5 seconden kanaliseren terug te teleporteren. Klik sluipend met links in de lucht om te ontkoppelen."
 description_freehand = "Klik sluipend met links met een Enderoog om het aan je locatie te koppelen en klik daarna met rechts om na 5 seconden kanaliseren terug te teleporteren. Klik sluipend met links in de lucht om te ontkoppelen."
-lore1 = "MAKEN: Smaragd + Amethistscherf + Enderparel"
-lore2 = "Lees voor gebruik!"
-lore3 = "5s vertraging, "
-lore4 = "je kunt sterven tijdens deze animatie"
+lore1 = "Lees voor gebruik!"
+lore2 = "je kunt sterven tijdens deze animatie"
+lore = ["Lees voor gebruik!", "je kunt sterven tijdens deze animatie"]
 warning = "5s vertraging, {danger}"
-lore = ["MAKEN: Smaragd + Amethistscherf + Enderparel", "Lees voor gebruik!", "5s vertraging, ", "je kunt sterven tijdens deze animatie"]
 
 [adapt.rift.resist]
 name = "Rift Weerstand"
@@ -7099,9 +7016,9 @@ list_a_player_s_golems = "De golems van een speler weergeven"
 release_one_of_a_player_s_golems = "Een van de golems van een speler vrijlaten"
 golem_id_or_enough_of_its_first_characters_to_match_one_golem = "Golem-ID, of genoeg van de eerste tekens om één golem aan te wijzen"
 wake_a_player_s_loaded_golems = "De geladen golems van een speler wekken"
-give_golemancy_items_for_testing_in_debug_mode_dormant_golems_and_shattered_cores_are_owner_bound_and_excluded = "Geef Golemantie-voorwerpen voor tests in debugmodus. Sluimerende golems en verbrijzelde kernen zijn aan hun eigenaar gebonden en uitgesloten."
-item_id_such_as_crook_core_guardian_node_deposit_rune_might_2_or_masterwork_heart_or_all_for_one_of_each = "Voorwerp-id, zoals crook, core/guardian, node/deposit, rune/might/2 of masterwork_heart, of all voor één van elk"
-amount_from_1_to_64_defaults_to_1 = "Aantal van 1 tot 64, standaard 1"
+give_adapt_items_to_yourself_or_a_target_player = "Adapt-voorwerpen geven aan jezelf of een doelspeler"
+item_id_a_category_such_as_golemancy_or_all = "Voorwerp-ID, een categorie zoals golemancy, of all"
+amount_of_each_item_defaults_to_1 = "Aantal van elk voorwerp, standaard 1"
 adapt_resource_pack = "Adapt-bronpakket"
 send_the_adapt_pack_again = "Het Adapt-pakket opnieuw verzenden"
 
@@ -7219,11 +7136,10 @@ golem_released = "Golem {id} is vrijgelaten uit de lijst van {player}."
 golem_release_failed = "Golem {id} van {player} kon niet worden vrijgelaten. Probeer het opnieuw."
 golem_release_active_unloaded = "Golem {id} van {player} is actief in een niet-geladen chunk. Laad zijn chunk om hem vrij te laten, of laat hem vrij zodra hij als vermist staat."
 golems_woken = "De geladen golems van {player} worden gewekt: {count}."
-golem_give_debug_required = "Voor het geven van Golemantie-voorwerpen is de debugmodus van Adapt nodig. Zet hem aan met /adapt debug mode."
-golem_give_unknown_item = "{item} is geen id van een Golemantie-voorwerp. Vul item= aan met Tab om ze te tonen."
-golem_given = "{amount} x {item} gegeven aan {player}."
-golem_given_all = "{player} kreeg van elk Golemantie-voorwerp één, runen in elk niveau: {count} voorwerpen."
-golem_give_dropped = "Voorwerpen die niet pasten, zijn voor de voeten van {player} neergelegd: {count}."
+give_unknown_item = "{item} is geen Adapt-voorwerp-ID of -categorie."
+given = "{amount} x {item} gegeven aan {player}."
+given_many = "{count} voorwerpen gegeven aan {player}."
+give_dropped = "Voorwerpen die niet pasten, zijn voor de voeten van {player} neergelegd: {count}."
 
 golem_returns_header = "Onopgeloste teruggaven van knooppunten ontdekt in geladen chunks: {count}. Bevestig de levering voordat je outcome=delivered of outcome=missing kiest."
 golem_return_entry = "{id}: eigenaar {owner}, knooppunt {type}."
@@ -34566,6 +34482,8 @@ description = "Een stasisveld dat je kunt gooien; je treffers erin zetten doelwi
 lore1 = "Veldstraal"
 lore2 = "Duur van het veld"
 lore3 = "Duur vastzetten"
+lore4 = "Afkoeltijd worp"
+lore5 = "Pauze na een veld"
 
 [adapt.upgrade.pickaxe.motherlode]
 name = "Moederader"

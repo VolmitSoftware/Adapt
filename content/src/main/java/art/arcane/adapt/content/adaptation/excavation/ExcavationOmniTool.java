@@ -68,6 +68,8 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
     super(ID);
     registerConfiguration(ExcavationOmniTool.Config.class);
     setLocalizationKey("adapt.excavation.omni_tool");
+    registerGiveItem(Id.adapt("excavation/omni_tool"), () -> omniTool.build(netherite("pickaxe"), netherite("axe"),
+        netherite("shovel"), netherite("sword")));
     setIcon(Id.minecraft("disc_fragment_5"));
     setInterval(20202);
     registerAdvancement(AdaptAdvancement.builder()
@@ -84,6 +86,10 @@ public class ExcavationOmniTool extends SimpleAdaptation<ExcavationOmniTool.Conf
         .build());
     registerMilestone("challenge_excavation_omni_1k", "excavation.omni-tool.auto-swaps", 1000, 400);
     registerMilestone("challenge_excavation_omni_25k", "excavation.omni-tool.auto-swaps", 25000, 1500);
+  }
+
+  private static ItemRef netherite(String tool) {
+    return AdaptApi.platform().host().items().create(Id.minecraft("netherite_" + tool), 1);
   }
 
 

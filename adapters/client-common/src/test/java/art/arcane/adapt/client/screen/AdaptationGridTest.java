@@ -630,8 +630,7 @@ class AdaptationGridTest {
         if (tools) {
             List<ToolView> handed = new ArrayList<>();
             for (String name : List.of("Second Chance", "Leviathan", "Tidal Graft")) {
-                handed.add(new ToolView(mutatedId(name), "tool-" + mutatedId(name), name + " Tool", IconRef.item("minecraft:clock"), 1,
-                        List.of(new ToolView.Ingredient("minecraft:string", 1))));
+                handed.add(new ToolView(mutatedId(name), "tool-" + mutatedId(name), name + " Tool", IconRef.item("minecraft:clock"), 1));
             }
             fixture.state.acceptTools(handed);
         }

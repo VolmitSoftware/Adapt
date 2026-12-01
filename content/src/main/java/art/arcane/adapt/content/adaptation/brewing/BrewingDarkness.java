@@ -65,8 +65,7 @@ public class BrewingDarkness extends SimpleAdaptation<BrewingDarkness.Config> {
 
   @Override
   public void addStats(int level, StatLines v) {
-    v.addLore(TextFormat.GREEN + "+ " + Text.key("adapt.brewing.darkness.lore1").resolve());
-    v.addLore(TextFormat.GRAY + "- " + Text.key("adapt.brewing.darkness.lore2").resolve());
+    v.addLore(TextFormat.GRAY + "- " + Text.key("adapt.brewing.darkness.lore1").resolve());
   }
 
   @Handle(priority = EventPriority.MONITOR)

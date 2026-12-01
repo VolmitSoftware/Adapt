@@ -51,14 +51,14 @@ class PearlStasisTest {
   }
 
   @Test
-  void theFirstLevelLetsThePearlFlyOnAfterThreeSeconds() {
+  void theFirstLevelLetsThePearlFlyOnAfterSixSeconds() {
     learn(1);
     StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
     FakeProjectile pearl = pearl(3.5D);
     bench.advance(1);
     clearOfTheBubble(pearl);
 
-    bench.advance(61);
+    bench.advance(121);
 
     assertThat(pearl.velocity()).isEqualTo(FLIGHT);
     assertThat(pearl.hasGravity()).isTrue();
@@ -72,9 +72,9 @@ class PearlStasisTest {
     bench.advance(1);
     clearOfTheBubble(pearl);
 
-    bench.advance(61);
+    bench.advance(121);
     Vec3 stillHeld = pearl.velocity();
-    bench.advance(StasisBench.FIELD_TICKS);
+    bench.advance(160);
 
     assertThat(stillHeld).isEqualTo(Vec3.ZERO);
     assertThat(pearl.velocity()).isEqualTo(FLIGHT);
@@ -98,7 +98,7 @@ class PearlStasisTest {
 
   /** Moves a held pearl past Frozen Moment's own bubble, which would hold it again on its next pulse. */
   private void clearOfTheBubble(FakeProjectile pearl) {
-    pearl.moveTo(new Loc(bench.world, 12.5D, 62D, 0.5D));
+    pearl.moveTo(new Loc(bench.world, 16.5D, 62D, 0.5D));
   }
 
   private FakeProjectile pearl(double x) {

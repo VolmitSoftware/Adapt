@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PrePlayerAttackEntityEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
@@ -29,6 +30,8 @@ import java.util.Optional;
 
 
 public final class CrookInteractions {
+  /** Has no block inventory; Void Deposit delivers from a golem homed on one into its owner's own ender chest. */
+  private static final Id ENDER_CHEST = Id.minecraft("ender_chest");
   private final CrookGestures<GolemHandle> gestures = new CrookGestures<>();
   private final NodeAreaSelector areas;
 
@@ -117,7 +120,7 @@ public final class CrookInteractions {
   private void linkHomeChest(PlayerInteractEvent e, PlayerRef player, long now) {
     BlockRef block = e.clickedBlock();
     Optional<GolemHandle> target = gestures.linkTarget(player.uuid(), now);
-    boolean container = target.isPresent() && block != null && block.container() != null;
+    boolean container = target.isPresent() && block != null && (block.container() != null || ENDER_CHEST.equals(block.type()));
     if (CrookGestures.onBlock(target.isPresent(), container) != CrookGestures.Action.LINK_CHEST) {
       return;
     }

@@ -447,6 +447,14 @@ public final class PaperCompat {
     }
   }
 
+  public static void clearActiveItem(LivingEntity entity) {
+    try {
+      entity.clearActiveItem();
+    } catch (NoSuchMethodError absent) {
+      // Spigot cannot interrupt an item in use; the caller's cooldown is all it gets there.
+    }
+  }
+
   public static boolean isHandRaised(LivingEntity entity) {
     try {
       return entity.isHandRaised();

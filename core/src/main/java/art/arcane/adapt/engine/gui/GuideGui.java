@@ -144,14 +144,15 @@ public final class GuideGui {
     return window;
   }
 
-  private static GuiElement piece(Skill<?> skill, GuiFrame.Cell<GuideMenus.Piece> cell) {
+  /** The element of one body cell of a guide page or recipe list. */
+  static GuiElement piece(Skill<?> skill, GuiFrame.Cell<GuideMenus.Piece> cell) {
     GuideMenus.Piece piece = cell.item();
     String id = "guide-" + cell.row() + "-" + cell.column();
     return switch (piece.kind()) {
       case INGREDIENT -> piece.item().empty()
           ? GuiTheme.element(id, CELL, "gui", "guide", "cell").setName(" ").setRole(MenuRole.DECORATION)
           : item(id, piece.item()).setRole(MenuRole.INFO);
-      case ITEM, RESULT -> item(id, piece.item()).setRole(MenuRole.INFO);
+      case ITEM, RESULT, STATION -> item(id, piece.item()).setRole(MenuRole.INFO);
       case ARROW -> GuiTheme.element(id, ARROW, "gui", "guide", "arrow").setName(" ").setRole(MenuRole.DECORATION);
       case STEP -> step(id, piece);
       case LABEL -> heading(id, skill, piece.text());

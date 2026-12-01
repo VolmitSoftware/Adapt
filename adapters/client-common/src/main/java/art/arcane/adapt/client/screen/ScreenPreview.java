@@ -35,7 +35,8 @@ import java.util.Map;
 
 /**
  * Development preview of the Adapt pages with no server: with {@code -Dadapt.client.preview=screens} the "Open skills"
- * key opens the skills page over {@link PreviewSamples}, with Golemancy and its guide from {@link GuideSamples}. Requests go to a stand-in server that answers a few ticks
+ * key opens the skills page over {@link PreviewSamples}, with Golemancy and its guide from {@link GuideSamples} and recipe pages from
+ * {@link RecipeSamples}. Requests go to a stand-in server that answers a few ticks
  * later, so the waiting state shows, and applies learn, unlearn and preference changes with the real rules.
  */
 public final class ScreenPreview implements ClientFrameSender {
@@ -50,10 +51,11 @@ public final class ScreenPreview implements ClientFrameSender {
 
     public ScreenPreview(UiHost host, UiMotion motion, FeedbackSink fallback) {
         state.negotiated(ClientProtocol.VERSION, new ServerInfo("preview", "preview",
-                ClientProtocol.SCREENS | ClientProtocol.PANEL | ClientProtocol.GUIDES));
-        state.acceptCatalog(GuideSamples.catalog());
-        state.acceptPlayer(GuideSamples.player());
+                ClientProtocol.SCREENS | ClientProtocol.PANEL | ClientProtocol.GUIDES | ClientProtocol.RECIPES));
+        state.acceptCatalog(RecipeSamples.catalog());
+        state.acceptPlayer(RecipeSamples.player());
         state.acceptSkillGuides("Guide", List.of(GuideSamples.guide()));
+        state.acceptRecipes(RecipeSamples.recipes());
         router = new ScreenRouter(host, state, actions, motion, PageThemes.defaults(), fallback);
     }
 

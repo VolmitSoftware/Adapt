@@ -114,6 +114,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     needs(PlatformNeed.partialFeature(EngineFeature.ITEM_COOLDOWN_GROUPS, "no cooldown sweep on the item"));
     registerConfiguration(Config.class);
     registerItem(BoundEyeOfEnder.ITEM);
+    registerGiveItem(Id.adapt("rift/bound_eye_of_ender"), () -> BoundEyeOfEnder.create(new BoundEyeOfEnder.Data(null)));
     reservationKey = DataKey.adapt("rift_gate_eye_reservation", DataCodecs.BYTE_ARRAY);
     setIcon(Id.minecraft("respawn_anchor"));
     setInterval(1322);
@@ -160,11 +161,8 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
 
   @Override
   public void addStats(int level, StatLines v) {
-    if (getConfig().requireCraftedEye) {
-      v.addLore(TextFormat.YELLOW + Text.key("adapt.rift.gate.lore1").resolve());
-    }
-    v.addLore(TextFormat.RED + Text.key("adapt.rift.gate.lore2").resolve());
-    v.addLore(TextFormat.ITALIC + Text.key("adapt.rift.gate.warning").withMarkup("danger", TextFormat.UNDERLINE + "" + TextFormat.RED + Text.key("adapt.rift.gate.lore4").resolve()).resolve());
+    v.addLore(TextFormat.RED + Text.key("adapt.rift.gate.lore1").resolve());
+    v.addLore(TextFormat.ITALIC + Text.key("adapt.rift.gate.warning").withMarkup("danger", TextFormat.UNDERLINE + "" + TextFormat.RED + Text.key("adapt.rift.gate.lore2").resolve()).resolve());
   }
 
   @Override

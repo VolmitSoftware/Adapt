@@ -2,13 +2,13 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.golemancy.GolemFirstChopEvent;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
-import art.arcane.adapt.content.skill.SkillAxes;
-import art.arcane.adapt.content.adaptation.golemancy.GolemTaskDoneEvent;
 import art.arcane.adapt.content.golem.GolemTarget;
 import art.arcane.adapt.content.golem.GolemTask;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeContainer;
@@ -33,21 +33,21 @@ class WoodsmanGolemTest extends GolemAbilityTest {
   }
 
   @Test
-  void aLumberGolemFellsTheRestOfTheTree() {
+  void theRestOfTheTreeFallsAtTheGolemsFirstChop() {
     learn(1);
     assertThat(handler(WoodsmanGolem.class)).isNotNull();
     GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.LUMBER, 3.5D, 0.5D);
     FakeContainer chest = rig.homeChest(golem, 8, 8);
-    for (int y = 1; y <= 4; y++) {
-      bench.world.set(5, SignatureBench.Y + y, 5, "oak_log");
-    }
-    bench.world.set(5, SignatureBench.Y + 5, 5, "oak_leaves");
+    tree();
+    bench.world.set(5, SignatureBench.Y + 4, 5, "air");
 
-    done(golem, "fell", 5, 5);
+    firstChop(golem);
 
-    assertThat(bench.world.blockAt(new BlockPos(5, SignatureBench.Y + 4, 5)).isAir()).isTrue();
+    assertThat(bench.world.blockAt(new BlockPos(5, SignatureBench.Y + 1, 5)).isAir()).isTrue();
+    assertThat(bench.world.blockAt(new BlockPos(5, SignatureBench.Y + 3, 5)).isAir()).isTrue();
+    assertThat(bench.world.blockAt(new BlockPos(5, SignatureBench.Y, 5)).type()).isEqualTo(Id.minecraft("oak_log"));
     assertThat(bench.world.blockAt(new BlockPos(5, SignatureBench.Y + 5, 5)).isAir()).isFalse();
-    assertThat(chest.contains(Id.minecraft("oak_log"), 4)).isTrue();
+    assertThat(chest.contains(Id.minecraft("oak_log"), 3)).isTrue();
   }
 
   @Test
@@ -55,19 +55,23 @@ class WoodsmanGolemTest extends GolemAbilityTest {
     learn(2);
     GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.LUMBER, 3.5D, 0.5D);
     rig.homeChest(golem, 8, 8);
-    for (int y = 1; y <= 4; y++) {
-      bench.world.set(5, SignatureBench.Y + y, 5, "oak_log");
-    }
-    bench.world.set(5, SignatureBench.Y + 5, 5, "oak_leaves");
+    tree();
 
-    done(golem, "fell", 5, 5);
+    firstChop(golem);
 
     assertThat(bench.world.blockAt(new BlockPos(5, SignatureBench.Y + 5, 5)).isAir()).isTrue();
   }
 
-  private void done(GolemRig.Golem golem, String type, int x, int z) {
-    GolemTask task = GolemTask.builder(type, GolemTarget.block(bench.world.uid(), x, SignatureBench.Y, z)).build();
-    bench.adapt.post(new GolemTaskDoneEvent(bench.player, golem.handle(), golem.mob().location(), task));
+  private void tree() {
+    for (int y = 0; y <= 4; y++) {
+      bench.world.set(5, SignatureBench.Y + y, 5, "oak_log");
+    }
+    bench.world.set(5, SignatureBench.Y + 5, 5, "oak_leaves");
+  }
+
+  private void firstChop(GolemRig.Golem golem) {
+    GolemTask task = GolemTask.builder("fell", GolemTarget.block(bench.world.uid(), 5, SignatureBench.Y, 5)).build();
+    bench.adapt.post(new GolemFirstChopEvent(bench.player, golem.handle(), task));
     bench.advance(2);
   }
 }

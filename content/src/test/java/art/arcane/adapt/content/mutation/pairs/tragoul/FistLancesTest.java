@@ -3,8 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulLance;
-import art.arcane.adapt.content.adaptation.unarmed.UnarmedComboChain;
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.content.skill.SkillUnarmed;
@@ -35,7 +34,7 @@ class FistLancesTest {
   @BeforeEach
   void start() {
     bench = new SignatureBench(data, List.of(SkillTragOul.class, SkillUnarmed.class));
-    parents = LanceTestKit.parents(Map.of(TragoulLance.ID, 1, UnarmedComboChain.ID, 1));
+    parents = LanceTestKit.parents(Map.of(TragoulLance.ID, 1));
   }
 
   @AfterEach
@@ -80,9 +79,6 @@ class FistLancesTest {
   }
 
   private void combo(int stacks) {
-    UnarmedComboChain chain = PairAbility.owned(UnarmedComboChain.ID, UnarmedComboChain.class);
-    for (int hit = 0; hit < stacks; hit++) {
-      chain.combo.build(bench.player, 10, 3_000L, System.currentTimeMillis());
-    }
+    assertThat(bench.upgrade("unarmed", UnbrokenCombo.class, 1).addStacks(bench.player, stacks)).isTrue();
   }
 }

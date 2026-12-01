@@ -6,15 +6,18 @@ import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
+import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /**
  * A craftable item an upgrade or signature hands the player. The owner registers it with {@code registerTool};
@@ -51,6 +54,25 @@ public abstract class MutationTool<D> {
 
   /** Adds lines below the tool's conventional lore, in the viewer's language, for the data a stack carries. */
   public void applyLore(D data, List<String> lines) {
+  }
+
+  /**
+   * The data of each stack {@code /adapt give} hands out, by the suffix added to the item's id; {@code ""} is the
+   * item's id itself. The definition's default data by default; empty when no stack is useful without play.
+   */
+  public Map<String, D> giveData() {
+    return Map.of("", item.defaultData());
+  }
+
+  /** The stacks {@code /adapt give} hands out by id: the item's id, with {@code /<suffix>} for each other {@link #giveData()} entry. */
+  public final Map<Id, Supplier<ItemRef>> giveForms() {
+    Id id = item.id();
+    Map<Id, Supplier<ItemRef>> forms = new LinkedHashMap<>();
+    for (Map.Entry<String, D> form : giveData().entrySet()) {
+      D data = form.getValue();
+      forms.put(form.getKey().isEmpty() ? id : id.withPath(id.path() + "/" + form.getKey()), () -> create(data));
+    }
+    return forms;
   }
 
   /** The tool's item definition. */

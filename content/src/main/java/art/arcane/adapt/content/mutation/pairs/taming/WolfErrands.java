@@ -248,7 +248,8 @@ final class WolfErrands {
 
   /**
    * Steps {@code wolf} one block through lava toward {@code toward}, past the pathfinding that would lead it back to
-   * the shore; false when neither here nor there is lava.
+   * the shore, and from the lava up onto a one block shore; false when there is no lava here, ahead, or under the step
+   * ahead, as at a pool flush with its shore.
    */
   private static boolean wade(MobRef wolf, Loc at, Loc toward) {
     double dx = toward.x() - at.x();
@@ -260,7 +261,12 @@ final class WolfErrands {
     double step = Math.min(WADE_STEP, distance);
     Loc next = at.add(dx / distance * step, 0D, dz / distance * step);
     BlockRef ahead = next.world().blockAt(next);
-    if ((!inLava(at) && !LAVA.equals(ahead.type())) || ahead.isSolid()) {
+    if (inLava(at) && ahead.isSolid() && !ahead.relative(0, 1, 0).isSolid()) {
+      next = next.add(0D, ahead.y() + 1D - next.y(), 0D);
+      ahead = ahead.relative(0, 1, 0);
+    }
+    if ((!inLava(at) && !LAVA.equals(ahead.type()) && !LAVA.equals(ahead.relative(0, -1, 0).type()))
+        || ahead.isSolid()) {
       return false;
     }
     wolf.stopPathing();

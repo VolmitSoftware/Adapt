@@ -56,11 +56,10 @@ public final class DrownedSiphon extends PairAbility<DrownedSiphon.Config> {
   @Override
   public Outcome run(BlockUse use) {
     EntityDeathEvent e = context(EntityDeathEvent.class);
-    LivingRef drowned = use.target();
-    if (e == null || drowned == null
-        || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
+    if (e == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
       return Outcome.MISSED;
     }
+    LivingRef drowned = e.entity();
     ItemRef held = drowned.equipment(EquipmentSlot.MAIN_HAND);
     e.drops().removeIf((ItemRef drop) -> SeaborneKit.TRIDENT.equals(drop.type()));
     ItemRef trident = held.copyWithAmount(1);

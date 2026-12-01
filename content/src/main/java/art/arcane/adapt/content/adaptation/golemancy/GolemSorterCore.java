@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.item.ShapedRecipeParser;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.gui.NodePanels;
 import art.arcane.adapt.content.golem.item.ConfiguredShapedRecipe;
@@ -93,6 +94,9 @@ public class GolemSorterCore extends SimpleAdaptation<GolemSorterCore.Config> {
     setInterval(SWEEP_INTERVAL_MILLIS);
     Config config = getConfig();
     ShapedRecipeParser parser = ShapedRecipeParser.platform(GolemItems.resolver());
+    registerGiveItem(GolemItems.giveId("core/" + GolemCoreType.SORTER.id()), () -> GolemItems.core(GolemCoreType.SORTER));
+    registerGiveItem(GolemItems.giveId("node/" + NodeType.INPUT.id()), () -> GolemItems.node(NodeType.INPUT));
+    registerGiveItem(GolemItems.giveId("node/" + NodeType.FILTER.id()), () -> GolemItems.node(NodeType.FILTER));
     GolemancySupport.registerRecipe(this, parser, CORE_RECIPE, config.sorterCoreRecipe, CORE_RECIPE_LEVEL);
     GolemancySupport.registerRecipe(this, parser, INPUT_RECIPE, config.inputNodeRecipe, CORE_RECIPE_LEVEL);
     GolemancySupport.registerRecipe(this, parser, FILTER_RECIPE, config.filterNodeRecipe, Math.max(CORE_RECIPE_LEVEL, config.filterLevel));

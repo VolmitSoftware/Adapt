@@ -155,7 +155,7 @@ public class ChronosAccelerate extends SimpleAdaptation<ChronosAccelerate.Config
     return getConfig().baseRadius + (Math.max(1, level) * getConfig().radiusPerLevel);
   }
 
-  private double getGrowChance(int level) {
+  public double getGrowChance(int level) {
     return Math.max(0D, Math.min(1D, getConfig().baseGrowChance + (Math.max(1, level) * getConfig().growChancePerLevel)));
   }
 
@@ -163,7 +163,7 @@ public class ChronosAccelerate extends SimpleAdaptation<ChronosAccelerate.Config
     return Math.min(getConfig().maxSamplesPerPulse, getConfig().baseSamplesPerPulse + level);
   }
 
-  private double getCookBoostFraction(int level) {
+  public double getCookBoostFraction(int level) {
     return Math.min(getConfig().maxCookBoostFraction,
         getConfig().baseCookBoostFraction + (Math.max(1, level) * getConfig().cookBoostFractionPerLevel));
   }

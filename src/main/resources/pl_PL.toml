@@ -3207,11 +3207,6 @@ lore = ["Okno na podniesienie się", "Poziom premii do prędkości po podniesien
 [adapt.architect.elevator]
 name = "Winda"
 description = "Buduj szybkie windy pionowe. Każdy Blok Windy wytwórz z Perłą Endu na środku, otoczoną 8 blokami wełny."
-lore1 = "Odblokowuje przepis na windę: X=WEŁNA, Y=PERŁA ENDU"
-lore2 = "XXX"
-lore3 = "XYX"
-lore4 = "XXX"
-lore = ["Odblokowuje przepis na windę: X=WEŁNA, Y=PERŁA ENDU", "XXX", "XYX", "XXX"]
 
 [adapt.architect.foundation]
 name = "Magiczny Fundament"
@@ -3229,8 +3224,6 @@ lore = ["Twoje ręce zyskują jedwabny dotyk dla szkła"]
 [adapt.architect.wireless_redstone]
 name = "Pilot Redstone"
 description = "Pozwala zdalnie przełączać redstone za pomocą pochodni z czerwienitu!"
-lore1 = "Cel + pochodnia z czerwienitu + Perła Endu = 1 Pilot Redstone"
-lore = ["Cel + pochodnia z czerwienitu + Perła Endu = 1 Pilot Redstone"]
 
 [adapt.architect.placement]
 name = "Różdżka Budowniczego"
@@ -3337,8 +3330,6 @@ lore = ["Bloki na ścięcie", "Czas odnowienia ścinania", "Zużycie narzędzia"
 [adapt.axe.log_swap]
 name = "Zamieniacz Pni Lucy"
 description = "Zmieniaj rodzaj pni na stole rzemieślniczym!"
-lore1 = "8 pni dowolnego rodzaju + 1 sadzonka = 8 pni rodzaju sadzonki"
-lore = ["8 pni dowolnego rodzaju + 1 sadzonka = 8 pni rodzaju sadzonki"]
 
 [adapt.axe.drop_to_inventory]
 name = "Siekiera: Łupy do Ekwipunku"
@@ -3425,20 +3416,14 @@ lore = ["Czas wyłączenia tarczy", "Dodatkowe obrażenia przeciw blokującym"]
 [adapt.blocking.chain_armorer]
 name = "Łańcuchy Mefistofelesa"
 description = "Pozwala wytwarzać kolczugę"
-lore1 = "Przepis jest taki sam jak na każdy inny pancerz, ale z bryłkami żelaza"
-lore = ["Przepis jest taki sam jak na każdy inny pancerz, ale z bryłkami żelaza"]
 
 [adapt.blocking.horse_armorer]
 name = "Wytwarzalna Zbroja dla Konia"
 description = "Pozwala wytwarzać zbroję dla konia"
-lore1 = "Otocz siodło materiałem, z którego chcesz wytworzyć zbroję"
-lore = ["Otocz siodło materiałem, z którego chcesz wytworzyć zbroję"]
 
 [adapt.blocking.saddle_crafter]
 name = "Wytwarzalne Siodło"
 description = "Wytwórz siodło ze skóry"
-lore1 = "Przepis: 5 skóry:"
-lore = ["Przepis: 5 skóry:"]
 
 [adapt.blocking.multi_armor]
 name = "Multi-Pancerz"
@@ -3517,9 +3502,8 @@ lore = ["Prędkość odzyskiwania tarczy", "Poziom odporności"]
 name = "Wytwórca Falangi"
 item_name = "Tarcza Wzmocniona Netherytem"
 description = "Odblokowuje dwa kształtowe przepisy na tarcze; poziom 2 wzmacnia tarczę do 1200 punktów wytrzymałości i zachowuje jej wzór sztandaru."
-lore1 = "Poziom 1: WWW / PIP / .P. (W biała wełna, P deski dębowe, I żelazo)."
-lore2 = "Poziom 2: .N. / NSN / .N. (N netheryt, S tarcza) nadaje 1200 wytrzymałości."
-lore = ["Poziom 1: WWW / PIP / .P. (W biała wełna, P deski dębowe, I żelazo).", "Poziom 2: .N. / NSN / .N. (N netheryt, S tarcza) nadaje 1200 wytrzymałości."]
+lore1 = "Poziom 2 nadaje 1200 wytrzymałości."
+lore = ["Poziom 2 nadaje 1200 wytrzymałości."]
 
 [adapt.blocking.interpose]
 name = "Osłona"
@@ -3546,9 +3530,8 @@ lore = ["Za każdy stykający się blok ognia", "Za każdy stykający się blok 
 [adapt.brewing.darkness]
 name = "Ciemność w Butelce"
 description = "Odblokowuje warzenie mikstur ciemności, które ograniczają widzenie i uniemożliwiają sprint."
-lore1 = "Mikstura noktowizji + czarny beton = mikstura ciemności (30 sekund)"
-lore2 = "Uwaga: ciemność uniemożliwia pijącemu sprint!"
-lore = ["Mikstura noktowizji + czarny beton = mikstura ciemności (30 sekund)", "Uwaga: ciemność uniemożliwia pijącemu sprint!"]
+lore1 = "Uwaga: ciemność uniemożliwia pijącemu sprint!"
+lore = ["Uwaga: ciemność uniemożliwia pijącemu sprint!"]
 
 [adapt.brewing.doses]
 left = "Otwarta: zostało {left}/{total} dawek"
@@ -3557,90 +3540,59 @@ left = "Otwarta: zostało {left}/{total} dawek"
 name = "Pośpiech w Butelce"
 strong_name = "Pośpiech w Butelce 2"
 description = "Odblokowuje warzenie mikstur pośpiechu do szybszego kopania, gdy Wydajność nie wystarcza."
-lore1 = "Mikstura szybkości + odłamek ametystu = mikstura pośpiechu (60 sekund)"
-lore2 = "Mikstura szybkości + blok ametystu = mikstura pośpiechu II (30 sekund)"
-lore = ["Mikstura szybkości + odłamek ametystu = mikstura pośpiechu (60 sekund)", "Mikstura szybkości + blok ametystu = mikstura pośpiechu II (30 sekund)"]
 
 [adapt.brewing.absorption]
 name = "Absorpcja w Butelce"
 strong_name = "Absorpcja w Butelce 2"
 description = "Odblokowuje warzenie mikstur absorpcji, które dają tymczasowe dodatkowe serca."
-lore1 = "Natychmiastowe leczenie + kwarc = mikstura absorpcji (60 sekund)"
-lore2 = "Natychmiastowe leczenie + blok kwarcu = mikstura absorpcji II (30 sekund)"
-lore = ["Natychmiastowe leczenie + kwarc = mikstura absorpcji (60 sekund)", "Natychmiastowe leczenie + blok kwarcu = mikstura absorpcji II (30 sekund)"]
 
 [adapt.brewing.fatigue]
 name = "Zmęczenie w Butelce"
 strong_name = "Zmęczenie w Butelce 2"
 description = "Odblokowuje warzenie mikstur zmęczenia, które spowalniają kopanie i ataki celu."
-lore1 = "Mikstura osłabienia + kula szlamu = mikstura zmęczenia (60 sekund)"
-lore2 = "Mikstura osłabienia + blok szlamu = mikstura zmęczenia II (30 sekund)"
-lore = ["Mikstura osłabienia + kula szlamu = mikstura zmęczenia (60 sekund)", "Mikstura osłabienia + blok szlamu = mikstura zmęczenia II (30 sekund)"]
 
 [adapt.brewing.hunger]
 name = "Głód w Butelce"
 strong_name = "Głód w Butelce 2"
 description = "Odblokowuje warzenie mikstur głodu, które wyczerpują jedzenie celu."
-lore1 = "Dziwna mikstura + zgniłe mięso = mikstura głodu (60 sekund)"
-lore2 = "Mikstura osłabienia + zgniłe mięso = mikstura głodu II (30 sekund)"
-lore = ["Dziwna mikstura + zgniłe mięso = mikstura głodu (60 sekund)", "Mikstura osłabienia + zgniłe mięso = mikstura głodu II (30 sekund)"]
 
 [adapt.brewing.nausea]
 name = "Nudności w Butelce"
 strong_name = "Nudności w Butelce 2"
 description = "Odblokowuje warzenie mikstur nudności, które zniekształcają widzenie celu."
-lore1 = "Dziwna mikstura + brązowy grzyb = mikstura nudności (30 sekund)"
-lore2 = "Dziwna mikstura + karmazynowy grzyb = mikstura nudności II (15 sekund)"
-lore = ["Dziwna mikstura + brązowy grzyb = mikstura nudności (30 sekund)", "Dziwna mikstura + karmazynowy grzyb = mikstura nudności II (15 sekund)"]
 
 [adapt.brewing.blindness]
 name = "Ślepota w Butelce"
 strong_name = "Ślepota w Butelce 2"
 description = "Odblokowuje warzenie mikstur ślepoty, które przesłaniają wzrok celu."
-lore1 = "Dziwna mikstura + torbiel z atramentem = mikstura ślepoty (30 sekund)"
-lore2 = "Dziwna mikstura + świecąca torbiel z atramentem = mikstura ślepoty II (15 sekund)"
-lore = ["Dziwna mikstura + torbiel z atramentem = mikstura ślepoty (30 sekund)", "Dziwna mikstura + świecąca torbiel z atramentem = mikstura ślepoty II (15 sekund)"]
 
 [adapt.brewing.resistance]
 name = "Odporność w Butelce"
 strong_name = "Odporność w Butelce 2"
 description = "Odblokowuje warzenie mikstur odporności, które zmniejszają otrzymywane obrażenia."
-lore1 = "Dziwna mikstura + sztabka żelaza = mikstura odporności (60 sekund)"
-lore2 = "Dziwna mikstura + blok żelaza = mikstura odporności II (30 sekund)"
-lore = ["Dziwna mikstura + sztabka żelaza = mikstura odporności (60 sekund)", "Dziwna mikstura + blok żelaza = mikstura odporności II (30 sekund)"]
 
 [adapt.brewing.health_boost]
 name = "Życie w Butelce"
 strong_name = "Życie w Butelce 2"
 description = "Odblokowuje warzenie mikstur zwiększonego zdrowia, które dają dodatkowe maksymalne serca."
-lore1 = "Mikstura natychmiastowego leczenia + złote jabłko = mikstura zwiększonego zdrowia (60 sekund)"
-lore2 = "Mikstura natychmiastowego leczenia + zaklęte złote jabłko = mikstura zwiększonego zdrowia II (60 sekund)"
-lore = ["Mikstura natychmiastowego leczenia + złote jabłko = mikstura zwiększonego zdrowia (60 sekund)", "Mikstura natychmiastowego leczenia + zaklęte złote jabłko = mikstura zwiększonego zdrowia II (60 sekund)"]
 
 [adapt.brewing.decay]
 name = "Rozkład w Butelce"
 strong_name = "Rozkład w Butelce 2"
 description = "Odblokowuje warzenie mikstur uschnięcia, które dotykają cel rozkładem."
-lore1 = "Mikstura osłabienia + trujący ziemniak = mikstura uschnięcia (16 sekund)"
-lore2 = "Mikstura osłabienia + karmazynowe korzenie = mikstura uschnięcia II (8 sekund)"
-lore = ["Mikstura osłabienia + trujący ziemniak = mikstura uschnięcia (16 sekund)", "Mikstura osłabienia + karmazynowe korzenie = mikstura uschnięcia II (8 sekund)"]
 
 [adapt.brewing.saturation]
 name = "Nasycenie w Butelce"
 strong_name = "Nasycenie w Butelce 2"
 description = "Odblokowuje warzenie mikstur nasycenia, które przywracają głód."
-lore1 = "Mikstura regeneracji + pieczony ziemniak = mikstura nasycenia"
-lore2 = "Mikstura regeneracji + snop siana = mikstura nasycenia II"
-lore = ["Mikstura regeneracji + pieczony ziemniak = mikstura nasycenia", "Mikstura regeneracji + snop siana = mikstura nasycenia II"]
 
 [adapt.chronos.time_in_a_bottle]
 name = "Czas w Butelce"
 description = "Noś butelkę czasu, która gromadzi czas, i wydawaj go na przyspieszanie bloków działających w czasie, roślin oraz dorastających istot, takich jak młode zwierzęta. Przepis (bezkształtny): mikstura szybkości + zegar + szklana butelka."
 lore1 = "Zgromadzone sekundy ładowane co tick"
 lore2 = "Przyspieszenie czasu na zgromadzoną sekundę"
-lore3 = "Przepis (bezkształtny): mikstura szybkości + zegar + szklana butelka"
+lore = ["Zgromadzone sekundy ładowane co tick", "Przyspieszenie czasu na zgromadzoną sekundę"]
 max_stored_lore = "Maksymalny zmagazynowany czas"
-lore = ["Zgromadzone sekundy ładowane co tick", "Przyspieszenie czasu na zgromadzoną sekundę", "Przepis (bezkształtny): mikstura szybkości + zegar + szklana butelka"]
 
 [adapt.chronos.aberrant_touch]
 name = "Aberracyjny Dotyk"
@@ -3682,8 +3634,7 @@ description = "Rzuć wytworzoną bombę czasu, która tworzy pole czasowe, spowa
 lore1 = "Promień pola czasowego"
 lore2 = "Czas trwania pola czasowego"
 lore3 = "Czas odnowienia bomby"
-lore4 = "Przepis (bezkształtny): zegar + śnieżka + diament + piasek"
-lore = ["Promień pola czasowego", "Czas trwania pola czasowego", "Czas odnowienia bomby", "Przepis (bezkształtny): zegar + śnieżka + diament + piasek"]
+lore = ["Promień pola czasowego", "Czas trwania pola czasowego", "Czas odnowienia bomby"]
 
 [adapt.chronos.temporal_echo]
 name = "Echo Czasu"
@@ -3890,26 +3841,16 @@ lore = ["Zwykłe doświadczenie z ukończonego wytwarzania"]
 [adapt.crafting.reconstruction]
 name = "Rekonstrukcja Rud"
 description = "Wytwarzaj rudy ponownie z ich podstawowych składników!"
-lore1 = "8 łupów i 1 nośnik = 1 ruda (bezkształtnie)"
-lore2 = "Łupy muszą być przetopione (jeśli dotyczy)"
-lore3 = "Nie obejmuje: złomu, kwarcu, szmaragdów itp..."
-lore4 = "Nośnik = otoczenie, np.: kamień, netherrack, łupek"
-lore = ["8 łupów i 1 nośnik = 1 ruda (bezkształtnie)", "Łupy muszą być przetopione (jeśli dotyczy)", "Nie obejmuje: złomu, kwarcu, szmaragdów itp...", "Nośnik = otoczenie, np.: kamień, netherrack, łupek"]
 
 [adapt.crafting.leather]
 name = "Wytwarzalna Skóra"
 description = "Wytwarzaj skórę ze zgniłego mięsa"
-lore1 = "Po prostu wrzuć je (zgniłe mięso) do ogniska!"
-lore = ["Po prostu wrzuć je (zgniłe mięso) do ogniska!"]
 
 [adapt.crafting.backpacks]
 name = "Plecaki Boutiliera"
 description = "Wytwórz plecak, który mieści całe stosy i otwiera się jako własny pojemnik."
 lore1 = "Kliknij plecak prawym przyciskiem, aby otworzyć jego pojemnik"
-lore2 = "LLL : skóra, skóra, skóra"
-lore3 = "LCL : skóra, skrzynia, skóra"
-lore4 = "LLL : skóra, skóra, skóra"
-lore = ["Kliknij plecak prawym przyciskiem, aby otworzyć jego pojemnik", "LLL : skóra, skóra, skóra", "LCL : skóra, skrzynia, skóra", "LLL : skóra, skóra, skóra"]
+lore = ["Kliknij plecak prawym przyciskiem, aby otworzyć jego pojemnik"]
 deny_nested = "Plecak nie pomieści innego plecaka."
 deny_full = "W tym plecaku nie ma już miejsca."
 cycle_needs_empty = "Opróżnij plecak, zanim zmienisz jego tryb przechowywania."
@@ -3929,13 +3870,6 @@ lore4 = "Głód zużywany za każdą otwartą przenośną stację"
 [adapt.crafting.skulls]
 name = "Wytwarzalne Czaszki"
 description = "Używając materiałów, możesz wytwarzać czaszki mobów!"
-lore1 = "Otocz blok kości następującymi przedmiotami, aby uzyskać czaszkę:"
-lore2 = "Zombie: zgniłe mięso"
-lore3 = "Szkielet: kość"
-lore4 = "Creeper: proch strzelniczy"
-lore5 = "Wither: netherowa cegła"
-lore6 = "Smok: smoczy oddech"
-lore = ["Otocz blok kości następującymi przedmiotami, aby uzyskać czaszkę:", "Zombie: zgniłe mięso", "Szkielet: kość", "Creeper: proch strzelniczy", "Wither: netherowa cegła", "Smok: smoczy oddech"]
 
 [adapt.crafting.bulk_artisan]
 name = "Hurtowy Rzemieślnik"
@@ -4990,7 +4924,6 @@ bone = "Kościany golem to jeden z twoich Szkieletowych Sług TragOul."
 
 [adapt.golemancy.guide.bind]
 title = "Zwiąż golema"
-core = "Wytwórz Pusty rdzeń animusa."
 frame = "Miedziane, żelazne i kościane golemy potrzebują najpierw adaptacji Szkieletu. Śnieżne jej nie potrzebują."
 ritual = "Weź rdzeń, kucnij i kliknij golema prawym przyciskiem. Zostań w promieniu 4 bloków do końca rytuału."
 tithe = "Związanie kosztuje kilka poziomów doświadczenia, pobranych po rytuale."
@@ -5008,7 +4941,7 @@ signal = "Lewy przycisk w powietrze: wysyła sygnał Nadzorcy. Kucnij, aby go zm
 [adapt.golemancy.guide.role]
 title = "Nadaj golemowi rolę"
 line = "Golem pełni rolę rdzenia, którym został związany."
-learn = "Poznaj adaptację Rdzenia, potem wytwórz ten rdzeń z Pustego rdzenia animusa."
+learn = "Poznaj adaptację Rdzenia."
 bind = "Zwiąż nowego golema rdzeniem roli."
 change = "Aby zmienić rolę, uwolnij golema w jego oknie i zwiąż go ponownie."
 roles = "Role"
@@ -5038,7 +4971,6 @@ keeps = "Zachowuje swoje rdzenie, runy, przedmioty i dom."
 [adapt.golemancy.guide.nodes]
 title = "Postaw węzeł"
 line = "Węzły mówią golemom, gdzie pracować i gdzie dostarczać."
-craft = "Wytwórz potrzebny węzeł z Pustego węzła."
 place = "Weź węzeł, kucnij i kliknij prawym ścianę bloku."
 edit = "Kliknij węzeł Laską prawym przyciskiem, aby ustawić obszar, kanał i filtr."
 containers = "Węzły składowania, wejścia i filtra stawia się na skrzyni lub beczce."
@@ -5082,7 +5014,6 @@ cost = "Każda infuzja kosztuje poziomy doświadczenia, pobrane na końcu."
 
 [adapt.golemancy.guide.runes]
 title = "Runy"
-craft = "Wytwórz Puste runy."
 infuse = "Nasyć Pustą runę na Postumencie Animusa."
 slot = "Otwórz okno golema i kliknij miejsce na runę, trzymając runę na kursorze."
 slots = "Żelazne golemy mają najwięcej miejsc na runy, śnieżne najmniej. Runiczne ulepszenia dodają kolejne."
@@ -5175,27 +5106,19 @@ lore = ["Jedzenie) dodatkowe punkty nasycenia przy spożyciu"]
 name = "Mykonid Zielarza"
 short_name = "Mykonid"
 description = "Daje możliwość wytwarzania grzybni"
-lore1 = "Dowolna ziemia oraz brązowy i czerwony grzyb wytworzą grzybnię."
-lore = ["Dowolna ziemia oraz brązowy i czerwony grzyb wytworzą grzybnię."]
 
 [adapt.herbalism.terralid]
 name = "Terralid Zielarza"
 short_name = "Terralid"
 description = "Daje możliwość wytwarzania bloków trawy"
-lore1 = "Trzy nasiona nad 3 blokami ziemi wytworzą 3 bloki trawy."
-lore = ["Trzy nasiona nad 3 blokami ziemi wytworzą 3 bloki trawy."]
 
 [adapt.herbalism.cobweb]
 name = "Twórca Pajęczyn"
 description = "Daje możliwość wytwarzania pajęczyn na stole rzemieślniczym"
-lore1 = "Dziewięć nici wytworzy pajęczynę."
-lore = ["Dziewięć nici wytworzy pajęczynę."]
 
 [adapt.herbalism.mushroom_blocks]
 name = "Grzybiarz"
 description = "Daje możliwość wytwarzania bloków grzyba na stole rzemieślniczym"
-lore1 = "Cztery grzyby tworzą blok, a blok tworzy trzon grzyba."
-lore = ["Cztery grzyby tworzą blok, a blok tworzy trzon grzyba."]
 
 [adapt.herbalism.drop_to_inventory]
 name = "Motyka: Łupy do Ekwipunku"
@@ -5401,8 +5324,7 @@ description = "Wytwórz sidła z nici i żelaza; wrogie moby, które w nie wejd�
 item = "Sidła Łowcy"
 lore1 = "Sekundy unieruchomienia mobów"
 lore2 = "Liczba aktywacji na sidła"
-lore3 = "Wytwórz z nici i żelaza, a potem kliknij prawym przyciskiem ziemię, aby je ustawić"
-lore = ["Sekundy unieruchomienia mobów", "Liczba aktywacji na sidła", "Wytwórz z nici i żelaza, a potem kliknij prawym przyciskiem ziemię, aby je ustawić"]
+lore = ["Sekundy unieruchomienia mobów", "Liczba aktywacji na sidła"]
 
 [adapt.gui.common]
 previous = "Poprzedni"
@@ -5423,7 +5345,6 @@ title = "Poziom {level} (wykorzystana moc: {used}/{maximum})"
 
 [adapt.gui.adaptations]
 tools = "Narzędzia: {tools}"
-recipes = "Receptury: {recipes}"
 none_available = "Brak dostępnych adaptacji"
 permanent_learn_confirm = "Kliknij ponownie, aby potwierdzić stałą naukę"
 knowledge_shortage = "(Dostępna wiedza: tylko {knowledge})"
@@ -5849,9 +5770,8 @@ lore = ["Szansa na odzyskanie strzał po trafieniu/zabiciu", "Szansa: "]
 [adapt.ranged.web_shot]
 name = "Pajęcza Pułapka"
 description = "Otocz cel pajęczynami, gdy go trafisz!"
-lore1 = "8 pajęczyn wokół śnieżki i rzucaj!"
-lore2 = "sekundy w klatce, mniej więcej."
-lore = ["8 pajęczyn wokół śnieżki i rzucaj!", "sekundy w klatce, mniej więcej."]
+lore1 = "sekundy w klatce, mniej więcej."
+lore = ["sekundy w klatce, mniej więcej."]
 
 [adapt.ranged.force_shot]
 name = "Siłowy Strzał"
@@ -5928,11 +5848,10 @@ lore = ["Naciągnij łuk, patrząc na stworzenie, aby je namierzyć", "Czas odno
 [adapt.rift.remote_access]
 name = "Zdalny Dostęp"
 description = "Wytwórz Relikwiarzowy Świstoklik (Perła Endu + kompas), przywiąż go do pojemnika i używaj go, aby otwierać ten pojemnik z dowolnego miejsca."
-lore1 = "Perła Endu + kompas = Relikwiarzowy Świstoklik"
-lore2 = "Ten przedmiot pozwala na zdalny dostęp do pojemników"
-lore3 = "Po wytworzeniu spójrz na przedmiot, aby zobaczyć sposób użycia"
+lore1 = "Ten przedmiot pozwala na zdalny dostęp do pojemników"
+lore2 = "Po wytworzeniu spójrz na przedmiot, aby zobaczyć sposób użycia"
+lore = ["Ten przedmiot pozwala na zdalny dostęp do pojemników", "Po wytworzeniu spójrz na przedmiot, aby zobaczyć sposób użycia"]
 notcontainer = "To nie jest pojemnik"
-lore = ["Perła Endu + kompas = Relikwiarzowy Świstoklik", "Ten przedmiot pozwala na zdalny dostęp do pojemników", "Po wytworzeniu spójrz na przedmiot, aby zobaczyć sposób użycia"]
 
 unbind = "Skradaj się i kliknij lewym przyciskiem w powietrze z dala od pojemnika, aby odwiązać."
 
@@ -5963,12 +5882,10 @@ lore = ["Po prostu skradaj się, aby opadać, a będziesz spadać wolniej niż n
 name = "Brama Szczeliny"
 description = "Wytwórz bramę przywołania (szmaragd + odłamek ametystu + Perła Endu), a następnie kliknij ją lewym przyciskiem podczas skradania, aby przywiązać swoją lokalizację, i prawym przyciskiem, aby teleportować się z powrotem po 5 sekundach kanałowania. Kliknij lewym przyciskiem w powietrze podczas skradania, aby odwiązać."
 description_freehand = "Kliknij lewym przyciskiem podczas skradania, trzymając Oko Endu, aby przywiązać je do swojej lokalizacji, a następnie prawym przyciskiem, aby teleportować się z powrotem po 5 sekundach kanałowania. Kliknij lewym przyciskiem w powietrze podczas skradania, aby odwiązać."
-lore1 = "WYTWARZANIE: szmaragd + odłamek ametystu + Perła Endu"
-lore2 = "Przeczytaj przed użyciem!"
-lore3 = "5 s opóźnienia, "
-lore4 = "możesz zginąć podczas tej animacji"
+lore1 = "Przeczytaj przed użyciem!"
+lore2 = "możesz zginąć podczas tej animacji"
+lore = ["Przeczytaj przed użyciem!", "możesz zginąć podczas tej animacji"]
 warning = "5 s opóźnienia, {danger}"
-lore = ["WYTWARZANIE: szmaragd + odłamek ametystu + Perła Endu", "Przeczytaj przed użyciem!", "5 s opóźnienia, ", "możesz zginąć podczas tej animacji"]
 
 [adapt.rift.resist]
 name = "Odporność Szczeliny"
@@ -7099,9 +7016,9 @@ list_a_player_s_golems = "Wyświetl golemy gracza"
 release_one_of_a_player_s_golems = "Uwolnij jednego z golemów gracza"
 golem_id_or_enough_of_its_first_characters_to_match_one_golem = "ID golema albo tyle jego pierwszych znaków, by pasował tylko jeden golem"
 wake_a_player_s_loaded_golems = "Obudź załadowane golemy gracza"
-give_golemancy_items_for_testing_in_debug_mode_dormant_golems_and_shattered_cores_are_owner_bound_and_excluded = "Przekaż przedmioty Golemancji do testów w trybie debugowania. Uśpione golemy i roztrzaskane rdzenie są przypisane do właściciela i zostają pominięte."
-item_id_such_as_crook_core_guardian_node_deposit_rune_might_2_or_masterwork_heart_or_all_for_one_of_each = "ID przedmiotu, na przykład crook, core/guardian, node/deposit, rune/might/2 lub masterwork_heart, albo all dla po jednym z każdego"
-amount_from_1_to_64_defaults_to_1 = "Ilość od 1 do 64, domyślnie 1"
+give_adapt_items_to_yourself_or_a_target_player = "Daj przedmioty Adapt sobie lub wskazanemu graczowi"
+item_id_a_category_such_as_golemancy_or_all = "ID przedmiotu, kategoria, np. golemancy, albo all"
+amount_of_each_item_defaults_to_1 = "Ilość każdego przedmiotu, domyślnie 1"
 adapt_resource_pack = "Paczka zasobów Adapt"
 send_the_adapt_pack_again = "Wyślij ponownie paczkę Adapt"
 
@@ -7219,11 +7136,10 @@ golem_released = "Golem {id} został uwolniony ze spisu gracza {player}."
 golem_release_failed = "Nie udało się uwolnić golema {id} gracza {player}. Spróbuj ponownie."
 golem_release_active_unloaded = "Golem {id} gracza {player} jest aktywny w niezaładowanym chunku. Załaduj jego chunk, aby go uwolnić, albo uwolnij go, gdy zostanie oznaczony jako zaginiony."
 golems_woken = "Budzenie załadowanych golemów gracza {player}: {count}."
-golem_give_debug_required = "Przekazywanie przedmiotów Golemancji wymaga trybu debugowania Adapt. Włącz go poleceniem /adapt debug mode."
-golem_give_unknown_item = "{item} nie jest ID przedmiotu Golemancji. Użyj Tab przy item=, aby je wyświetlić."
-golem_given = "Przekazano graczowi {player}: {amount} x {item}."
-golem_given_all = "Przekazano graczowi {player} po jednym przedmiocie Golemancji, z runami każdego poziomu: {count} przedmiotów."
-golem_give_dropped = "Przedmioty, które się nie zmieściły, upuszczono pod nogami gracza {player}: {count}."
+give_unknown_item = "{item} nie jest ID ani kategorią przedmiotów Adapt."
+given = "Przekazano graczowi {player}: {amount} x {item}."
+given_many = "Przekazano graczowi {player} przedmioty: {count}."
+give_dropped = "Przedmioty, które się nie zmieściły, upuszczono pod nogami gracza {player}: {count}."
 
 golem_returns_header = "Nierozstrzygnięte zwroty węzłów znalezione we wczytanych chunkach: {count}. Potwierdź dostarczenie przed wybraniem outcome=delivered lub outcome=missing."
 golem_return_entry = "{id}: właściciel {owner}, węzeł {type}."
@@ -34566,6 +34482,8 @@ description = "Pole stazy, którym możesz rzucać; twoje ciosy w jego wnętrzu 
 lore1 = "Promień pola"
 lore2 = "Czas trwania pola"
 lore3 = "Czas unieruchomienia"
+lore4 = "Czas odnowienia rzutu"
+lore5 = "Przerwa po polu"
 
 [adapt.upgrade.pickaxe.motherlode]
 name = "Główna Żyła"

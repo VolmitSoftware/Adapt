@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulLance;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -75,6 +76,21 @@ class TrackingLanceTest {
     LanceTestKit.kill(bench, MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D), 2D);
 
     assertThat(prey.damageTaken()).isPositive();
+  }
+
+  @Test
+  void theLanceFollowsTheTrailStalkersTrailDraws() {
+    bench.ability("tragoul", "hunter", AbilitySlot.FIRST, 1);
+    StalkersTrail stalkers = bench.upgrade("hunter", StalkersTrail.class, 1);
+    FakeLiving prey = MutationKit.zombie(bench.world, 14.5D, SignatureBench.Y, 0.5D);
+    prey.setHealth(100D);
+    bench.platform.host().track(prey);
+    stalkers.wounds.mark(bench.player, prey, 400L, 64D, 64);
+
+    LanceTestKit.kill(bench, MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D), 2D);
+
+    assertThat(prey.damageTaken()).isPositive();
+    assertThat(near.damageTaken()).isZero();
   }
 
   private FakeLiving trailed(double x) {

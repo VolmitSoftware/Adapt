@@ -91,6 +91,26 @@ class DeepBlinkTest {
   }
 
   @Test
+  void aPearlInsideWaterStaysLevelBeforeItsOwnWaterFlagIsSet() {
+    bench.ability("rift", "seaborne", AbilitySlot.FIRST, 1);
+    Loc at = new Loc(bench.world, 0.5D, SignatureBench.Y + 1.5D, 0.5D);
+    bench.world.set(0, SignatureBench.Y + 1, 0, "water");
+    FakeProjectile pearl = bench.world.add(new FakeProjectile(Id.minecraft("ender_pearl"), at));
+    pearl.setShooter(bench.player);
+    pearl.setVelocity(new Vec3(1D, 0D, 0D));
+
+    bench.adapt.post(new ProjectileLaunchEvent(pearl));
+    bench.advance(1);
+
+    assertThat(pearl.hasGravity()).isFalse();
+    assertThat(pearl.velocity()).isEqualTo(new Vec3(1D, 0D, 0D));
+
+    bench.world.set(0, SignatureBench.Y + 1, 0, "air");
+    bench.advance(1);
+    assertThat(pearl.hasGravity()).isTrue();
+  }
+
+  @Test
   void aPearlNotYetInTheWorldAtItsLaunchStillLosesItsGravity() {
     bench.ability("rift", "seaborne", AbilitySlot.FIRST, 1);
     bench.player.setInWater(true);

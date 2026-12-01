@@ -6,6 +6,8 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
+import art.arcane.adapt.content.adaptation.hunter.HunterWounds;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -42,24 +44,29 @@ public final class TrackingLance extends LanceAbility<TrackingLance.Config> {
 
   @Override
   protected void landed(PlayerRef player, int level, EntityDeathEvent death, LivingRef target, boolean killed) {
-    HunterBloodTrail trail = trail();
-    if (!killed && trail != null) {
-      trail.wounds.mark(player, target, getConfig().renewTicks, byLevel(getConfig().reachByLevel, level),
+    HunterWounds wounds = wounds(player);
+    if (!killed && wounds != null) {
+      wounds.mark(player, target, getConfig().renewTicks, byLevel(getConfig().reachByLevel, level),
           getConfig().maxTrails);
     }
   }
 
   private @Nullable LivingRef prey(PlayerRef player, LivingRef corpse, Loc from, double reach) {
-    HunterBloodTrail trail = trail();
-    EntityRef prey = trail == null ? null : trail.wounds.nearestPrey(player);
+    HunterWounds wounds = wounds(player);
+    EntityRef prey = wounds == null ? null : wounds.nearestPrey(player);
     return prey instanceof LivingRef living && living.location().sameWorld(from)
         && living.location().distanceSquared(from) <= reach * reach
         && LanceShots.lanceable(this, player, corpse, living) ? living : null;
   }
 
-  private static @Nullable HunterBloodTrail trail() {
+  /** The wounds the player's trails live in: Stalker's Trail's when it stands in for Blood Trail, else Blood Trail's. */
+  private static @Nullable HunterWounds wounds(PlayerRef player) {
+    StalkersTrail stalkers = PairAbility.owned(StalkersTrail.ID, StalkersTrail.class);
+    if (stalkers != null && stalkers.isEnabled() && stalkers.getActiveLevel(player) > 0) {
+      return stalkers.wounds;
+    }
     HunterBloodTrail trail = PairAbility.owned(HunterBloodTrail.ID, HunterBloodTrail.class);
-    return trail == null || !trail.isEnabled() ? null : trail;
+    return trail == null || !trail.isEnabled() ? null : trail.wounds;
   }
 
   @ConfigDescription("Kills fire a lance at the mob your Blood Trail follows, and the hit renews its trail.")

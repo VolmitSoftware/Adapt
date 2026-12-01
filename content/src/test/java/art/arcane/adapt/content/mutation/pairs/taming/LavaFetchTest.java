@@ -74,6 +74,47 @@ class LavaFetchTest {
   }
 
   @Test
+  void aWolfAtTheShoreOfAPoolFlushWithTheGroundWadesInAndBringsTheItemBack() {
+    pets.learn(3);
+    pets.upgrade("taming", OneMind.class, 1);
+    pets.upgrade("nether", Hellwalker.class, 1);
+    pets.wolf(1.5D, 0.5D);
+    for (int x = 2; x <= 6; x++) {
+      pets.bench.world.set(new BlockPos(x, 60, 0), FakeBlockState.of("lava"));
+    }
+    FakeItemEntity item = pets.bench.world.add(new FakeItemEntity(new Loc(pets.bench.world, 4.5D, 60.7D, 0.5D), FakeItem.of("diamond")));
+
+    pets.handler(LavaFetch.class).onTick();
+    pets.bench.advance(80);
+
+    assertThat(item.isValid()).isFalse();
+    assertThat(pets.bench.world.items()).anySatisfy((FakeItemEntity brought) -> {
+      assertThat(brought.item().type()).isEqualTo(Id.minecraft("diamond"));
+      assertThat(brought.location().distance(pets.player.location())).isLessThan(2.5D);
+    });
+  }
+
+  @Test
+  void aWolfInThePoolClimbsOntoTheShoreWithTheItem() {
+    pets.learn(3);
+    pets.upgrade("taming", OneMind.class, 1);
+    pets.upgrade("nether", Hellwalker.class, 1);
+    for (int x = 0; x <= 8; x++) {
+      pets.bench.world.set(new BlockPos(x, 60, 0), FakeBlockState.of(x <= 3 ? "stone" : "lava"));
+    }
+    PetMob wolf = pets.wolf(5.5D, 0.5D);
+    wolf.moveTo(new Loc(pets.bench.world, 5.5D, 60.2D, 0.5D));
+    FakeItemEntity item = pets.bench.world.add(new FakeItemEntity(new Loc(pets.bench.world, 7.5D, 60.5D, 0.5D), FakeItem.of("diamond")));
+
+    pets.handler(LavaFetch.class).onTick();
+    pets.bench.advance(80);
+
+    assertThat(item.isValid()).isFalse();
+    assertThat(wolf.location().blockY()).isEqualTo(61);
+    assertThat(wolf.location().blockX()).isEqualTo(3);
+  }
+
+  @Test
   void anItemOnDryGroundIsLeftToFetch() {
     pets.learn(3);
     pets.upgrade("taming", OneMind.class, 1);

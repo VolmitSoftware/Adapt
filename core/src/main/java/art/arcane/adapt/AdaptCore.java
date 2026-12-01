@@ -124,13 +124,11 @@ public final class AdaptCore {
   public synchronized void startServices() {
     current = this;
     if (assets.bundles().stream().noneMatch((InstalledBundle bundle) -> Id.ADAPT.equals(bundle.namespace()))) {
-      assets.install(BuiltinAssets.bundle(AdaptCore.class.getClassLoader()), Id.ADAPT);
+      assets.install(BuiltinAssets.take(AdaptCore.class.getClassLoader()), Id.ADAPT);
     }
     languagePending = true;
     AdaptHud.start();
-    if (!CustomModel.reloadFromDisk()) {
-      AdaptLog.warn("Failed to load models config during startup migration.");
-    }
+    CustomModel.reloadFromDisk();
     if (!AdaptConfig.get().isCustomModels()) {
       CustomModel.clear();
     }

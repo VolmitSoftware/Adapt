@@ -78,6 +78,7 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
     super(ID);
     registerConfiguration(Config.class);
     registerItem(ChronoTimeBottle.ITEM);
+    registerGiveItem(Id.adapt("chronos/chrono_time_bottle"), () -> ChronoTimeBottle.withStoredSeconds(0));
     setLocalizationKey("adapt.chronos.time_in_a_bottle");
     setIcon(Id.minecraft("clock"));
     setInterval(ChronosBottle.CHARGE_INTERVAL_MILLIS);
@@ -129,7 +130,6 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
     statLore(v, Format.f(bottle.getChargePerSecond(level), 2), 1);
     statLore(v, TextFormat.YELLOW, "+ ", Math.round(bottle.getCookTicksPerStoredSecond(level)), 2);
     statLore(v, TextFormat.AQUA, "+ ", formatStoredSeconds(bottle.getMaxStoredSeconds(level)), Text.key("adapt.chronos.time_in_a_bottle.max_stored_lore"));
-    v.addLore(TextFormat.GRAY + "* " + Text.key("adapt.chronos.time_in_a_bottle.lore3").resolve());
   }
 
   static double maxStoredSeconds(double base, double perLevel, int level) {

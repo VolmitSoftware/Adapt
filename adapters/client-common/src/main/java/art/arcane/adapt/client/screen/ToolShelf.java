@@ -19,7 +19,6 @@ import art.arcane.adapt.client.view.AdaptationView;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.client.view.ToolView;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,9 +28,9 @@ import java.util.function.Consumer;
 /**
  * The row of a skill page that holds a mutation's kept originals and, beside them on the right, a "Tools" block: a
  * medallion for every mutation tool an adaptation on the page hands out, in the page's order. Side by side the two
- * share the height the kept medallions already take; either one alone has the full width. A tool's tooltip names it,
- * the adaptation level its recipe unlocks at (green once the player has it) and the recipe; a click opens that
- * adaptation's page. A medallion has a gold rim once the recipe is unlocked.
+ * share the height the kept medallions already take; either one alone has the full width. A tool's tooltip names it
+ * and the adaptation level its recipe unlocks at (green once the player has it); a click opens that adaptation's page,
+ * which draws the recipe. A medallion has a gold rim once the recipe is unlocked.
  */
 final class ToolShelf {
     private static final int GAP = 2;
@@ -86,12 +85,9 @@ final class ToolShelf {
         }
     }
 
-    /** The tooltip lines of {@code tool}: what unlocks its recipe, then the recipe. */
+    /** The tooltip lines of {@code tool}: what unlocks its recipe. */
     static List<String> lines(CatalogIndex catalog, PlayerView player, ToolView tool) {
-        List<String> lines = new ArrayList<>(tool.ingredients().size() + 1);
-        lines.add(ToolsSection.requirement(catalog, player, tool));
-        lines.addAll(ToolsSection.recipe(tool));
-        return lines;
+        return List.of(ToolsSection.requirement(catalog, player, tool));
     }
 
     /**

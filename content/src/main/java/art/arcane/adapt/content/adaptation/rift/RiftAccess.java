@@ -77,6 +77,7 @@ public class RiftAccess extends SimpleAdaptation<RiftAccess.Config> {
     super(ID);
     registerConfiguration(Config.class);
     registerItem(BoundEnderPearl.ITEM);
+    registerGiveItem(Id.adapt("rift/bound_ender_pearl"), () -> BoundEnderPearl.create(new BoundEnderPearl.Data(null)));
     setLocalizationKey("adapt.rift.remote_access");
     setIcon(Id.minecraft("nether_star"));
     registerRecipe(RecipeSpec.shapeless(Id.adapt("rift-remote-access"), List.of(Ingredient.of(Id.minecraft("ender_pearl")), Ingredient.of(Id.minecraft("compass"))), BoundEnderPearl.create(new BoundEnderPearl.Data(null))));
@@ -116,7 +117,6 @@ public class RiftAccess extends SimpleAdaptation<RiftAccess.Config> {
   public void addStats(int level, StatLines v) {
     v.addLore(TextFormat.ITALIC + Text.key("adapt.rift.remote_access.lore1").resolve());
     v.addLore(TextFormat.ITALIC + Text.key("adapt.rift.remote_access.lore2").resolve());
-    v.addLore(TextFormat.ITALIC + Text.key("adapt.rift.remote_access.lore3").resolve());
     v.addLore(TextFormat.ITALIC + Text.key("adapt.rift.remote_access.unbind").resolve());
   }
 

@@ -6,7 +6,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.unarmed.UnarmedComboChain;
+import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
@@ -36,12 +36,13 @@ public final class FistLances extends LanceAbility<FistLances.Config> {
     return base + (stacks(player) * byLevel(getConfig().damagePerStackByLevel, level));
   }
 
+  /** Unbroken Combo's live stacks: on a mutated Unarmed line Combo Chain only builds through it. */
   private int stacks(PlayerRef player) {
-    UnarmedComboChain chain = PairAbility.owned(UnarmedComboChain.ID, UnarmedComboChain.class);
-    if (chain == null || !chain.isEnabled() || LanceShots.level(player, UnarmedComboChain.ID) <= 0) {
+    UnbrokenCombo combo = PairAbility.owned(UnbrokenCombo.ID, UnbrokenCombo.class);
+    if (combo == null || !combo.isEnabled() || combo.getActiveLevel(player) <= 0) {
       return 0;
     }
-    return chain.combo.stacks(player, getConfig().comboWindowMillis, System.currentTimeMillis());
+    return combo.combo.stacks(player, getConfig().comboWindowMillis, System.currentTimeMillis());
   }
 
   @ConfigDescription("A bare hand kill mid combo fires a lance that hits harder for each Combo Chain stack.")

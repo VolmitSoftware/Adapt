@@ -298,13 +298,13 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   private double getRadius(int level) {
     double configured = getConfig().baseRadius
         + ((Math.max(1, level) - 1D) * getConfig().radiusPerLevel);
-    return clamp(configured, 1D, 12D);
+    return clamp(configured, 1D, 24D);
   }
 
   private long getDurationMillis(int level) {
     long configured = getConfig().baseDurationMillis
         + ((Math.max(1, level) - 1L) * getConfig().durationPerLevelMillis);
-    return clamp(configured, 500L, 30_000L);
+    return clamp(configured, 500L, 60_000L);
   }
 
   private long getCooldownMillis() {
@@ -374,13 +374,13 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     @ConfigDoc(value = "Consumes the amethyst shard used to deploy a stasis bubble.", impact = "True makes each admitted cast cost one shard.")
     boolean consumeShard = true;
     @ConfigDoc(value = "Base radius of the stasis bubble in blocks.", impact = "Higher values affect a larger area within the hard radius limit.")
-    double baseRadius = 3.5D;
+    double baseRadius = 7D;
     @ConfigDoc(value = "Extra bubble radius granted per adaptation level.", impact = "Higher values make leveling expand the bubble faster.")
-    double radiusPerLevel = 0.75D;
+    double radiusPerLevel = 1.5D;
     @ConfigDoc(value = "Base bubble lifetime in milliseconds.", impact = "Higher values keep the bubble active longer within the hard duration limit.")
-    long baseDurationMillis = 3_000L;
+    long baseDurationMillis = 6_000L;
     @ConfigDoc(value = "Extra bubble lifetime in milliseconds per adaptation level.", impact = "Higher values make leveling extend the bubble duration faster.")
-    long durationPerLevelMillis = 750L;
+    long durationPerLevelMillis = 1_500L;
     @ConfigDoc(value = "Cooldown between bubble deployments in milliseconds.", impact = "Higher values force longer waits between casts.")
     long cooldownMillis = 20_000L;
     @ConfigDoc(value = "Vertical offset of the bubble center above the caster.", impact = "Higher values raise the bubble center off the ground.")

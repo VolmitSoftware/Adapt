@@ -553,6 +553,11 @@ public class ModLivingRef extends ModEntityRef implements LivingRef {
         return ModRefs.item(living().getUseItem().copy());
     }
 
+    @Override
+    public void stopUsingItem() {
+        living().stopUsingItem();
+    }
+
     private AttributeInstance instance(Id attribute) {
         Holder<Attribute> holder = ModConversions.attribute(attribute);
         return holder == null ? null : living().getAttribute(holder);

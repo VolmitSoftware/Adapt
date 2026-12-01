@@ -8,6 +8,7 @@ import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
@@ -72,6 +73,23 @@ class ThornedShadowTest {
     bench.ability("enchanting", "stealth", AbilitySlot.THIRD, 1);
     TestMob zombie = hidden(false);
     veiled();
+
+    Moves.hit(bench, zombie, bench.player, 2D);
+
+    assertThat(zombie.damageTaken()).isCloseTo(4D, within(1.0E-9D));
+  }
+
+  @Test
+  void aHitThatBreaksUmbralFormsVeilStillLands() {
+    bench.ability("enchanting", "stealth", AbilitySlot.THIRD, 1);
+    bench.player.setEquipment(EquipmentSlot.CHEST, FakeItem.tool("iron_chestplate", 240).enchant("thorns", 2));
+    UmbralForm umbral = bench.upgrade("stealth", UmbralForm.class, 3);
+    bench.player.setSneaking(true);
+    bench.adapt.post(new PlayerToggleSneakEvent(bench.player, true));
+    umbral.onTick();
+    bench.advance(1);
+    assertThat(bench.player.hasEffect(Id.minecraft("invisibility"))).isTrue();
+    TestMob zombie = TestMob.spawn(bench.platform, "zombie", 1.5D, 0D);
 
     Moves.hit(bench, zombie, bench.player, 2D);
 

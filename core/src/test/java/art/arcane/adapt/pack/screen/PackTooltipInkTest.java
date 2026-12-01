@@ -139,8 +139,7 @@ class PackTooltipInkTest {
         new PlayerAccess(false, true, true, listed, access));
     server.owners = Map.of(mutated, List.of("adapt:agility", "adapt:rift", mutated));
     server.kept = List.of(new KeptView(mutated, "adapt:agility/wall_jump", 1));
-    server.tools = List.of(new ToolView(own.id(), "adapt:agility/tool/hook", "Hook", ScreenFixtures.PLAIN, 2,
-        List.of(new ToolView.Ingredient("minecraft:string", 2))));
+    server.tools = List.of(new ToolView(own.id(), "adapt:agility/tool/hook", "Hook", ScreenFixtures.PLAIN, 2));
 
     assertThat(screens.openSkill(player, mutated)).isTrue();
     assertInked("mutated skill");

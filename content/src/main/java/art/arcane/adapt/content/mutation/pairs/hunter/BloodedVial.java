@@ -35,6 +35,7 @@ public final class BloodedVial extends PairAbility<BloodedVial.Config> {
 
   public BloodedVial(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("honey_bottle"));
+    registerPairItem("blooded_vial", () -> vial(1));
   }
 
   @Override
@@ -63,11 +64,16 @@ public final class BloodedVial extends PairAbility<BloodedVial.Config> {
     if (e == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
       return Outcome.MISSED;
     }
-    ItemRef vial = AdaptApi.platform().host().items().create(Id.minecraft("honey_bottle"));
-    vial.data().set(VIAL, byLevel(getConfig().draughtTicksByLevel, use.level()));
-    vial.setDisplayName(Text.key(PairMessages.signatureKey(getSlot()) + ".vial").resolve());
-    e.drops().add(vial);
+    e.drops().add(vial(use.level()));
     return Outcome.INSTANT;
+  }
+
+  /** The vial a kill leaves at {@code level}. */
+  private ItemRef vial(int level) {
+    ItemRef vial = AdaptApi.platform().host().items().create(Id.minecraft("honey_bottle"));
+    vial.data().set(VIAL, byLevel(getConfig().draughtTicksByLevel, level));
+    vial.setDisplayName(Text.key(PairMessages.signatureKey(getSlot()) + ".vial").resolve());
+    return vial;
   }
 
   @Handle(priority = EventPriority.MONITOR)

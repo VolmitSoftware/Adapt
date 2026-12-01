@@ -3290,6 +3290,8 @@ description = "The bottle stores more, the aura speeds crops and stations, buffs
 lore1 = "Field Radius"
 lore2 = "Field Duration"
 lore3 = "Root Duration"
+lore4 = "Throw Cooldown"
+lore5 = "Break After a Field"
 name = "Frozen Moment"
 description = "A stasis field you can throw; your hits inside it root targets."
 
@@ -4040,11 +4042,6 @@ preference_ascent = "Upward travel"
 [architect.elevator]
 name = "Elevator"
 description = "Build fast vertical elevators. Craft each Elevator Block with an Ender Pearl in the center, surrounded by 8 Wool."
-lore1 = "Unlocks elevator recipe: X=WOOL, Y=ENDER PEARL"
-lore2 = "XXX"
-lore3 = "XYX"
-lore4 = "XXX"
-lore = ["Unlocks elevator recipe: X=WOOL, Y=ENDER PEARL", "XXX", "XYX", "XXX"]
 
 [architect.foundation]
 name = "Magic Foundation"
@@ -4062,8 +4059,6 @@ lore = ["Your hands gain silk touch for Glass"]
 [architect.wireless_redstone]
 name = "Redstone Remote"
 description = "This allows for you to use a redstone torch to toggle redstone, remotely!"
-lore1 = "Target + Redstone Torch + Ender Pearl = 1 Redstone Remote"
-lore = ["Target + Redstone Torch + Ender Pearl = 1 Redstone Remote"]
 
 [architect.placement]
 name = "Builder's Wand"
@@ -4202,8 +4197,6 @@ short_name = "Chop"
 [axe.log_swap]
 name = "Lucy's Log-Swapper"
 description = "Change the flavor of logs in a Crafting Table!"
-lore1 = "8 Log of any kind + 1 sapling = 8 log of the sapling's type"
-lore = ["8 Log of any kind + 1 sapling = 8 log of the sapling's type"]
 
 [axe.drop_to_inventory]
 name = "Axe Drop to Inventory"
@@ -4314,20 +4307,14 @@ twelve = "12 blocks"
 [blocking.chain_armorer]
 name = "Chains of Mephistopheles"
 description = "Allows you to craft Chainmail Armor"
-lore1 = "The Crafting recipe is the same as any other, but with iron nuggets instead"
-lore = ["The Crafting recipe is the same as any other, but with iron nuggets instead"]
 
 [blocking.horse_armorer]
 name = "Craftable Horse Armor"
 description = "Allows you to craft Horse Armor"
-lore1 = "Surround a saddle with the material you want to use to craft the armor"
-lore = ["Surround a saddle with the material you want to use to craft the armor"]
 
 [blocking.saddle_crafter]
 name = "Craftable Saddle"
 description = "Craft a Saddle with Leather"
-lore1 = "Recipe: 5 Leather:"
-lore = ["Recipe: 5 Leather:"]
 
 [blocking.multi_armor]
 name = "Multi-Armor"
@@ -4406,9 +4393,8 @@ lore = ["Shield Recovery Speed", "Resistance Tier"]
 name = "Phalanx Crafter"
 item_name = "Netherite-Reinforced Shield"
 description = "Unlock two shaped shield recipes; level 2 reinforces a shield to 1,200 durability and preserves its banner face."
-lore1 = "Level 1: WWW / PIP / .P. (W white wool, P oak planks, I iron)."
-lore2 = "Level 2: .N. / NSN / .N. (N netherite, S shield) gives 1,200 durability."
-lore = ["Level 1: WWW / PIP / .P. (W white wool, P oak planks, I iron).", "Level 2: .N. / NSN / .N. (N netherite, S shield) gives 1,200 durability."]
+lore1 = "Level 2 gives 1,200 durability."
+lore = ["Level 2 gives 1,200 durability."]
 
 [blocking.interpose]
 name = "Interpose"
@@ -4438,89 +4424,58 @@ lore = ["Per Touching Fire Block", "Per Touching Lava Block"]
 [brewing.darkness]
 name = "Bottled Darkness"
 description = "Unlocks brewing Potions of Darkness, which shroud vision and prevent sprinting."
-lore1 = "NightVision Potion + Black Concrete = Potion of Darkness (30 seconds)"
-lore2 = "Note: Darkness prevents the drinker from sprinting!"
-lore = ["NightVision Potion + Black Concrete = Potion of Darkness (30 seconds)", "Note: Darkness prevents the drinker from sprinting!"]
+lore1 = "Note: Darkness prevents the drinker from sprinting!"
+lore = ["Note: Darkness prevents the drinker from sprinting!"]
 
 [brewing.haste]
 name = "Bottled Haste"
 strong_name = "Bottled Haste 2"
 description = "Unlocks brewing Potions of Haste for faster mining, when Efficiency is not enough."
-lore1 = "Speed Potion + Amethyst Shard = Potion of Haste (60 seconds)"
-lore2 = "Speed Potion + Amethyst Block = Potion of Haste-2 (30 seconds)"
-lore = ["Speed Potion + Amethyst Shard = Potion of Haste (60 seconds)", "Speed Potion + Amethyst Block = Potion of Haste-2 (30 seconds)"]
 
 [brewing.absorption]
 name = "Bottled Absorption"
 strong_name = "Bottled Absorption 2"
 description = "Unlocks brewing Potions of Absorption for temporary bonus hearts."
-lore1 = "Instant Heal + Quartz = Potion of Absorption (60 seconds)"
-lore2 = "Instant Heal + Quartz Block = Potion of Absorption-2 (30 seconds)"
-lore = ["Instant Heal + Quartz = Potion of Absorption (60 seconds)", "Instant Heal + Quartz Block = Potion of Absorption-2 (30 seconds)"]
 
 [brewing.fatigue]
 name = "Bottled Fatigue"
 strong_name = "Bottled Fatigue 2"
 description = "Unlocks brewing Potions of Mining Fatigue, which slow a target's digging and attacks."
-lore1 = "Weakness Potion + Slime Ball = Potion of Fatigue (60 seconds)"
-lore2 = "Weakness Potion + Slime Block = Potion of Fatigue-2 (30 seconds)"
-lore = ["Weakness Potion + Slime Ball = Potion of Fatigue (60 seconds)", "Weakness Potion + Slime Block = Potion of Fatigue-2 (30 seconds)"]
 
 [brewing.hunger]
 name = "Bottled Hunger"
 strong_name = "Bottled Hunger 2"
 description = "Unlocks brewing Potions of Hunger, which drain a target's food."
-lore1 = "Awkward Potion + Rotten Flesh = Potion of Hunger (60 seconds)"
-lore2 = "Weakness Potion + Rotten Flesh = Potion of Hunger-2 (30 seconds)"
-lore = ["Awkward Potion + Rotten Flesh = Potion of Hunger (60 seconds)", "Weakness Potion + Rotten Flesh = Potion of Hunger-2 (30 seconds)"]
 
 [brewing.nausea]
 name = "Bottled Nausea"
 strong_name = "Bottled Nausea 2"
 description = "Unlocks brewing Potions of Nausea, which warp a target's vision."
-lore1 = "Awkward Potion + Brown Mushroom = Potion of Nausea (30 seconds)"
-lore2 = "Awkward Potion + Crimson Fungus = Potion of Nausea-2 (15 seconds)"
-lore = ["Awkward Potion + Brown Mushroom = Potion of Nausea (30 seconds)", "Awkward Potion + Crimson Fungus = Potion of Nausea-2 (15 seconds)"]
 
 [brewing.blindness]
 name = "Bottled Blindness"
 strong_name = "Bottled Blindness 2"
 description = "Unlocks brewing Potions of Blindness, which shroud a target's sight."
-lore1 = "Awkward Potion + Ink sack = Potion of Blindness (30 seconds)"
-lore2 = "Awkward Potion + Glowing Ink Sack = Potion of Blindness-2 (15 seconds)"
-lore = ["Awkward Potion + Ink sack = Potion of Blindness (30 seconds)", "Awkward Potion + Glowing Ink Sack = Potion of Blindness-2 (15 seconds)"]
 
 [brewing.resistance]
 name = "Bottled Resistance"
 strong_name = "Bottled Resistance 2"
 description = "Unlocks brewing Potions of Resistance, which reduce incoming damage."
-lore1 = "Awkward Potion + Iron Ingot = Potion of Resistance (60 seconds)"
-lore2 = "Awkward Potion + Iron Block = Potion of Resistance-2 (30 seconds)"
-lore = ["Awkward Potion + Iron Ingot = Potion of Resistance (60 seconds)", "Awkward Potion + Iron Block = Potion of Resistance-2 (30 seconds)"]
 
 [brewing.health_boost]
 name = "Bottled Life"
 strong_name = "Bottled Life 2"
 description = "Unlocks brewing Potions of Health Boost for extra maximum hearts."
-lore1 = "Instant-Healing Potion + Golden Apple = Potion of Health Boost (60 seconds)"
-lore2 = "Instant-Healing Potion + Enchanted Golden Apple = Potion of Health Boost-2 (60 seconds)"
-lore = ["Instant-Healing Potion + Golden Apple = Potion of Health Boost (60 seconds)", "Instant-Healing Potion + Enchanted Golden Apple = Potion of Health Boost-2 (60 seconds)"]
 
 [brewing.decay]
 name = "Bottled Decay"
 strong_name = "Bottled Decay 2"
 description = "Unlocks brewing Potions of Wither, which afflict a target with decay."
-lore1 = "Weakness Potion + Poisonous Potato = Potion of Wither (16 seconds)"
-lore2 = "Weakness Potion + Crimson Roots = Potion of Wither-2 (8 seconds)"
-lore = ["Weakness Potion + Poisonous Potato = Potion of Wither (16 seconds)", "Weakness Potion + Crimson Roots = Potion of Wither-2 (8 seconds)"]
 
 [brewing.saturation]
 name = "Bottled Saturation"
 strong_name = "Bottled Saturation 2"
 description = "Unlocks brewing Potions of Saturation, which restore hunger."
-lore1 = "Regen Potion + Baked Potato = Potion of Saturation"
-lore2 = "Regen Potion + Hay Bale = Potion of Saturation-2"
-lore = ["Regen Potion + Baked Potato = Potion of Saturation", "Regen Potion + Hay Bale = Potion of Saturation-2"]
 
 [brewing.doses]
 left = "Opened: {left}/{total} doses left"
@@ -4612,9 +4567,8 @@ name = "Time in a Bottle"
 description = "Carry a temporal bottle that stores time and spend it to accelerate timed blocks, growables, and Ageable entities such as baby animals. Recipe (Shapeless): Swiftness Potion + Clock + Glass Bottle."
 lore1 = "Stored seconds charged each tick"
 lore2 = "Time acceleration per stored second"
-lore3 = "Recipe (Shapeless): Swiftness Potion + Clock + Glass Bottle"
+lore = ["Stored seconds charged each tick", "Time acceleration per stored second"]
 max_stored_lore = "Maximum stored time"
-lore = ["Stored seconds charged each tick", "Time acceleration per stored second", "Recipe (Shapeless): Swiftness Potion + Clock + Glass Bottle"]
 
 [chronos.aberrant_touch]
 name = "Aberrant Touch"
@@ -4655,8 +4609,7 @@ description = "Throw a crafted chrono bomb that creates a temporal field, slows 
 lore1 = "Temporal field radius"
 lore2 = "Temporal field duration"
 lore3 = "Bomb cooldown"
-lore4 = "Recipe (Shapeless): Clock + Snowball + Diamond + Sand"
-lore = ["Temporal field radius", "Temporal field duration", "Bomb cooldown", "Recipe (Shapeless): Clock + Snowball + Diamond + Sand"]
+lore = ["Temporal field radius", "Temporal field duration", "Bomb cooldown"]
 
 [chronos.temporal_echo]
 name = "Temporal Echo"
@@ -4795,26 +4748,16 @@ lore = ["Vanilla XP from committed crafts"]
 [crafting.reconstruction]
 name = "Ore Reconstruction"
 description = "Recraft ores from their base components!"
-lore1 = "8 of the Drops and 1 Host = 1 Ore (shapeless)"
-lore2 = "Drops must be smelted (if applicable)"
-lore3 = "Not including: Scraps, Quarts, and Emeralds etc..."
-lore4 = "Host = Encasement. ie: Stone, Netherack, Deepslate"
-lore = ["8 of the Drops and 1 Host = 1 Ore (shapeless)", "Drops must be smelted (if applicable)", "Not including: Scraps, Quarts, and Emeralds etc...", "Host = Encasement. ie: Stone, Netherack, Deepslate"]
 
 [crafting.leather]
 name = "Craftable Leather"
 description = "Craft Leather from Rotten Flesh"
-lore1 = "Just toss it(rotten flesh) on the campfire!"
-lore = ["Just toss it(rotten flesh) on the campfire!"]
 
 [crafting.backpacks]
 name = "A Boutilier's Backpacks"
 description = "Craft a Backpack that stores whole stacks and opens as its own container."
 lore1 = "Right-click the Backpack to open its own container"
-lore2 = "LLL : Leather, Leather, Leather"
-lore3 = "LCL : Leather, Chest, Leather"
-lore4 = "LLL : Leather, Leather, Leather"
-lore = ["Right-click the Backpack to open its own container", "LLL : Leather, Leather, Leather", "LCL : Leather, Chest, Leather", "LLL : Leather, Leather, Leather"]
+lore = ["Right-click the Backpack to open its own container"]
 deny_nested = "A Backpack cannot hold another Backpack."
 deny_full = "There is no room left in this Backpack."
 cycle_needs_empty = "Empty the Backpack before switching its storage mode."
@@ -4834,13 +4777,6 @@ lore4 = "Hunger consumed per portable station opened"
 [crafting.skulls]
 name = "Craftable Skulls"
 description = "Using Materials you can Craft Mob Skulls!"
-lore1 = "Surround a Bone Block with the following to get a skull:"
-lore2 = "Zombie: Rotting Flesh"
-lore3 = "Skeleton: Bone"
-lore4 = "Creeper: Gunpowder"
-lore5 = "Wither: Nether Brick"
-lore6 = "Dragon: Dragons Breath"
-lore = ["Surround a Bone Block with the following to get a skull:", "Zombie: Rotting Flesh", "Skeleton: Bone", "Creeper: Gunpowder", "Wither: Nether Brick", "Dragon: Dragons Breath"]
 
 [crafting.bulk_artisan]
 name = "Bulk Artisan"
@@ -5567,28 +5503,20 @@ short_name = "Hippo"
 [herbalism.myconid]
 name = "Herbalist's Myconid"
 description = "Gives you the ability to craft Mycelium"
-lore1 = "Any Dirt, and a Brown & Red Mushroom will craft Mycelium."
-lore = ["Any Dirt, and a Brown & Red Mushroom will craft Mycelium."]
 short_name = "Myconid"
 
 [herbalism.terralid]
 name = "Herbalist's Terralid"
 description = "Gives you the ability to craft Grass Blocks"
-lore1 = "Three Seeds, over 3 Dirt, will craft 3 Grass Blocks."
-lore = ["Three Seeds, over 3 Dirt, will craft 3 Grass Blocks."]
 short_name = "Terralid"
 
 [herbalism.cobweb]
 name = "Webby Creator"
 description = "Gives you the ability to craft Cobwebs in a Crafting Table"
-lore1 = "Nine String, will craft a Cobweb."
-lore = ["Nine String, will craft a Cobweb."]
 
 [herbalism.mushroom_blocks]
 name = "Mushroom Maker"
 description = "Gives you the ability to craft Mushroom Blocks in a Crafting Table"
-lore1 = "Four Mushrooms to make a block, or a block to make a stem."
-lore = ["Four Mushrooms to make a block, or a block to make a stem."]
 
 [herbalism.drop_to_inventory]
 name = "Hoe Drop to Inventory"
@@ -5815,8 +5743,7 @@ description = "Craft a string-and-iron snare; hostile mobs that cross it are roo
 item = "Hunter's Snare"
 lore1 = "Seconds mobs are rooted"
 lore2 = "Trigger charges per snare"
-lore3 = "Craft with string and iron, then right-click the ground to set it"
-lore = ["Seconds mobs are rooted", "Trigger charges per snare", "Craft with string and iron, then right-click the ground to set it"]
+lore = ["Seconds mobs are rooted", "Trigger charges per snare"]
 
 [items.backpack]
 name = "Backpack"
@@ -6369,9 +6296,8 @@ lore = ["Chance to Recover Arrows on Hit/Kill", "Chance: "]
 [ranged.web_shot]
 name = "Web Snare"
 description = "Surround cobwebs around your target when you hit them!"
-lore1 = "8 Cobwebs around a Snowball, and throw!"
-lore2 = "seconds of a cage, roughly."
-lore = ["8 Cobwebs around a Snowball, and throw!", "seconds of a cage, roughly."]
+lore1 = "seconds of a cage, roughly."
+lore = ["seconds of a cage, roughly."]
 
 [ranged.force_shot]
 name = "Force Shot"
@@ -6460,11 +6386,10 @@ preference_landing = "Landing snap"
 unbind = "Sneak and left-click air away from a container to unbind."
 name = "Remote Access"
 description = "Craft a Reliquary Portkey (ender pearl + compass), bind it to a container, and use it to open that container from anywhere."
-lore1 = "Ender Pearl + Compass = Reliquary Portkey"
-lore2 = "This item allows you to access containers remotely"
-lore3 = "Once crafted look at item to see usage"
+lore1 = "This item allows you to access containers remotely"
+lore2 = "Once crafted look at item to see usage"
+lore = ["This item allows you to access containers remotely", "Once crafted look at item to see usage"]
 notcontainer = "That's not a container"
-lore = ["Ender Pearl + Compass = Reliquary Portkey", "This item allows you to access containers remotely", "Once crafted look at item to see usage"]
 
 [rift.remote_access.preferences]
 confirm_unbind = "Confirm unbinding"
@@ -6518,12 +6443,10 @@ lore = ["Just Sneak to descend, and you will fall at a less than normal rate!", 
 name = "Rift Gate"
 description = "Craft a recall gate (Emerald + Amethyst Shard + Ender Pearl), then sneak-left-click it to bind your location and right-click to teleport back after a 5 second channel. Sneak-left-click into the air to unbind."
 description_freehand = "Sneak-left-click with an Eye of Ender to bind it to your location, then right-click to teleport back after a 5 second channel. Sneak-left-click into the air to unbind."
-lore1 = "CRAFTING: Emerald + Amethyst shard + Ender Pearl"
-lore2 = "Read before using!"
-lore3 = "5s delay, "
-lore4 = "you can die while you are in this animation"
+lore1 = "Read before using!"
+lore2 = "you can die while you are in this animation"
+lore = ["Read before using!", "you can die while you are in this animation"]
 warning = "5s delay, {danger}"
-lore = ["CRAFTING: Emerald + Amethyst shard + Ender Pearl", "Read before using!", "5s delay, ", "you can die while you are in this animation"]
 
 [rift.resist]
 name = "Rift Resistance"
@@ -8527,7 +8450,6 @@ bone = "A bone golem is one of your own Tragoul Skeletal Servants."
 
 [golemancy.guide.bind]
 title = "Bind a golem"
-core = "Craft a Blank Animus Core."
 frame = "Copper, iron and bone golems need their Frame adaptation first. Snow golems need none."
 ritual = "Hold the core, sneak and right-click the golem. Stay within 4 blocks until the ritual ends."
 tithe = "Binding costs a few experience levels, taken when the ritual ends."
@@ -8545,7 +8467,7 @@ signal = "Left-click the air: send your Overseer signal. Sneak to change it."
 [golemancy.guide.role]
 title = "Give a golem a role"
 line = "A golem works the role of the core it was bound with."
-learn = "Learn a Core adaptation, then craft that core around a Blank Animus Core."
+learn = "Learn a Core adaptation."
 bind = "Bind a fresh golem with the role core."
 change = "To change the role, release the golem from its window and bind it again."
 roles = "Roles"
@@ -8575,7 +8497,6 @@ keeps = "It keeps its cores, runes, items and home."
 [golemancy.guide.nodes]
 title = "Place a node"
 line = "Nodes tell golems where to work and where to deliver."
-craft = "Craft the node you need from a Blank Node."
 place = "Hold the node, sneak and right-click a block face."
 edit = "Right-click the node with the Crook to set its area, channel and filter."
 containers = "Deposit, Input and Filter Nodes go on a chest or barrel."
@@ -8619,7 +8540,6 @@ cost = "Each infusion costs experience levels, taken when it ends."
 
 [golemancy.guide.runes]
 title = "Runes"
-craft = "Craft Blank Runes."
 infuse = "Infuse a Blank Rune at the Animus Plinth."
 slot = "Open your golem's window and click a rune slot with the rune on your cursor."
 slots = "Iron golems have the most rune slots, snow golems the fewest. Runic Augments adds more."

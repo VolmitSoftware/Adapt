@@ -662,15 +662,10 @@ public final class FrameCodec {
     out.string(tool.name(), TEXT);
     writeIcon(out, tool.icon());
     out.varInt(tool.requiredLevel());
-    out.list(tool.ingredients(), FrameLimits.MAX_TOOL_INGREDIENTS, (FrameWriter writer, ToolView.Ingredient ingredient) -> {
-      writer.string(ingredient.itemId(), ID);
-      writer.varInt(ingredient.count());
-    });
   }
 
   private static ToolView readTool(FrameReader in) {
-    return new ToolView(in.string(ID), in.string(ID), in.string(TEXT), readIcon(in), in.varInt(),
-        in.list(FrameLimits.MAX_TOOL_INGREDIENTS, (FrameReader reader) -> new ToolView.Ingredient(reader.string(ID), reader.varInt())));
+    return new ToolView(in.string(ID), in.string(ID), in.string(TEXT), readIcon(in), in.varInt());
   }
 
   private static KeptView readKept(FrameReader in) {
@@ -724,6 +719,11 @@ public final class FrameCodec {
   }
 
   private static void writeRecipeItem(FrameWriter out, RecipeView.Item item) {
+    writeRecipeChoice(out, item);
+    out.list(item.alternatives(), FrameLimits.MAX_RECIPE_ALTERNATIVES, FrameCodec::writeRecipeChoice);
+  }
+
+  private static void writeRecipeChoice(FrameWriter out, RecipeView.Item item) {
     writeIcon(out, item.icon());
     out.string(item.name(), TEXT);
     out.string(item.nameKey(), ID);
@@ -737,6 +737,12 @@ public final class FrameCodec {
   }
 
   private static RecipeView.Item readRecipeItem(FrameReader in) {
+    RecipeView.Item item = readRecipeChoice(in);
+    return new RecipeView.Item(item.icon(), item.name(), item.nameKey(), item.count(), item.effects(),
+        in.list(FrameLimits.MAX_RECIPE_ALTERNATIVES, FrameCodec::readRecipeChoice));
+  }
+
+  private static RecipeView.Item readRecipeChoice(FrameReader in) {
     return new RecipeView.Item(readIcon(in), in.string(TEXT), in.string(ID), in.varInt(), in.list(FrameLimits.MAX_RECIPE_EFFECTS,
         (FrameReader reader) -> new RecipeView.Effect(reader.string(ID), reader.varInt(), reader.varInt(), reader.bool())));
   }

@@ -21,6 +21,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 
 public final class BrewingTask implements Runnable {
 
@@ -28,6 +30,7 @@ public final class BrewingTask implements Runnable {
   private static final Id BREWING_STAND = Id.minecraft("brewing_stand");
 
   private final BrewingRecipe recipe;
+  private final Bottles bottles;
   private final BlockRef block;
   private final Loc location;
   private final AdaptPlayer brewerRuntime;
@@ -41,7 +44,8 @@ public final class BrewingTask implements Runnable {
 
   private BrewingTask(Context context) {
     this.recipe = Objects.requireNonNull(context.recipe());
-    this.block = Objects.requireNonNull(context.block());
+    this.bottles = Objects.requireNonNull(context.bottles());
+    this.block =Objects.requireNonNull(context.block());
     this.location = block.location();
     this.brewerId = Objects.requireNonNull(context.brewerId());
     AdaptServer server = server();
@@ -52,8 +56,9 @@ public final class BrewingTask implements Runnable {
     this.brewTime = totalBrewTime;
   }
 
-  public static BrewingTask create(BrewingRecipe recipe, BlockRef block, UUID brewerId, Consumer<BrewingTask> completion) {
-    return new BrewingTask(new Context(recipe, block, brewerId, completion));
+  public static BrewingTask create(BrewingRecipe recipe, Bottles bottles, BlockRef block, UUID brewerId,
+                                   Consumer<BrewingTask> completion) {
+    return new BrewingTask(new Context(recipe, bottles, block, brewerId, completion));
   }
 
   public void start() {
@@ -99,7 +104,7 @@ public final class BrewingTask implements Runnable {
         && adaptPlayer.getPlayer() == brewerSession;
   }
 
-  public static boolean isValid(BrewingRecipe recipe, BlockRef block) {
+  public static boolean isValid(BrewingRecipe recipe, Bottles bottles, BlockRef block) {
     if (recipe == null || block == null || !block.type().equals(BREWING_STAND)) {
       return false;
     }
@@ -109,7 +114,7 @@ public final class BrewingTask implements Runnable {
       return false;
     }
     BrewingStandRef stand = found.get();
-    if (!hasRecipeInputs(recipe, stand)) {
+    if (!hasRecipeInputs(recipe, bottles, stand)) {
       return false;
     }
 
@@ -145,14 +150,14 @@ public final class BrewingTask implements Runnable {
     }
     BrewingStandRef stand = found.get();
     if (!initialized) {
-      if (!isValid(recipe, block)) {
+      if (!isValid(recipe, bottles, block)) {
         cancel();
         return;
       }
       consumeFuel(stand);
       initialized = true;
       stand.setBrewingTime(DEFAULT_BREW_TIME);
-    } else if (!hasRecipeInputs(recipe, stand)) {
+    } else if (!hasRecipeInputs(recipe, bottles, stand)) {
       cancel();
       return;
     }
@@ -163,8 +168,8 @@ public final class BrewingTask implements Runnable {
       int brewedPotions = 0;
       for (int i = 0; i < BrewingStandRef.BOTTLE_SLOTS; i++) {
         ItemRef input = stand.bottle(i);
-        if (!input.isEmpty() && recipe.basePotion().isSimilar(input)) {
-          stand.setBottle(i, recipe.result().copy());
+        if (!input.isEmpty() && bottles.takes().test(input)) {
+          stand.setBottle(i, bottles.brew().apply(input));
           brewedPotions++;
         }
       }
@@ -214,7 +219,7 @@ public final class BrewingTask implements Runnable {
     return ingredient != null && !ingredient.isEmpty() && !AdaptItems.refuses(ingredient, VanillaUse.WORKSTATION);
   }
 
-  private static boolean hasRecipeInputs(BrewingRecipe recipe, BrewingStandRef stand) {
+  private static boolean hasRecipeInputs(BrewingRecipe recipe, Bottles bottles, BrewingStandRef stand) {
     ItemRef ingredient = stand.ingredient();
     if (!acceptsIngredient(ingredient) || !recipe.ingredient().equals(ingredient.type())) {
       return false;
@@ -222,7 +227,7 @@ public final class BrewingTask implements Runnable {
 
     for (int i = 0; i < BrewingStandRef.BOTTLE_SLOTS; i++) {
       ItemRef input = stand.bottle(i);
-      if (!input.isEmpty() && recipe.basePotion().isSimilar(input)) {
+      if (!input.isEmpty() && bottles.takes().test(input)) {
         return true;
       }
     }
@@ -235,6 +240,15 @@ public final class BrewingTask implements Runnable {
     return core == null ? null : core.getAdaptServer();
   }
 
-  private record Context(BrewingRecipe recipe, BlockRef block, UUID brewerId, Consumer<BrewingTask> completion) {
+  /** Which stand bottles a brew takes, and what each one becomes. */
+  public record Bottles(Predicate<ItemRef> takes, UnaryOperator<ItemRef> brew) {
+    /** A recipe's bottles: its base potion, each becoming a copy of its result. */
+    public static Bottles of(BrewingRecipe recipe) {
+      return new Bottles(recipe.basePotion()::isSimilar, (ItemRef bottle) -> recipe.result().copy());
+    }
+  }
+
+  private record Context(BrewingRecipe recipe, Bottles bottles, BlockRef block, UUID brewerId,
+                         Consumer<BrewingTask> completion) {
   }
 }
