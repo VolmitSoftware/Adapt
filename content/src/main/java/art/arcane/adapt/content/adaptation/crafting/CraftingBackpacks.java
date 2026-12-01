@@ -365,7 +365,7 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   private String ensureIdentity(PlayerRef p, ItemRef hand, BackpackItem.Data data,
                                 BackpackItem.Mode mode, int capacity, ItemRef[] stored) {
     String id = data.getId();
-    if (id != null && !duplicateIdentity(contents(p.inventory()), hand, id)) {
+    if (id != null && !duplicateIdentity(contents(p.inventory()), p.inventory().heldSlot(), id)) {
       return id;
     }
 
@@ -379,22 +379,18 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
   }
 
   /** A cloned backpack would otherwise let a write-back land on the wrong stack. */
-  static boolean duplicateIdentity(ItemRef[] contents, ItemRef self, String id) {
+  static boolean duplicateIdentity(ItemRef[] contents, int heldSlot, String id) {
     if (contents == null || id == null) {
       return false;
     }
 
-    int matches = 0;
-    for (ItemRef candidate : contents) {
-      if (candidate == null || candidate == self) {
-        continue;
-      }
-      if (id.equals(BackpackItem.identityOf(candidate))) {
-        matches++;
+    for (int slot = 0; slot < contents.length; slot++) {
+      ItemRef candidate = contents[slot];
+      if (slot != heldSlot && candidate != null && id.equals(BackpackItem.identityOf(candidate))) {
+        return true;
       }
     }
-
-    return matches > 0;
+    return false;
   }
 
   private static ItemRef[] contents(InventoryRef inventory) {

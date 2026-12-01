@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.architect.ArchitectWirelessRedstone;
 import art.arcane.adapt.content.item.BoundRedstoneTorch;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
@@ -13,20 +14,29 @@ import java.util.List;
 
 /** The Redstone Remotes a player carries, and pulsing one as if they had used it. */
 final class Remotes {
+  private static final int OFF_HAND_SLOT = 40;
+
   private Remotes() {
   }
 
   /** The bound remotes in the player's hands and inventory, main hand first, whose target is within {@code reach}. */
   static List<ItemRef> bound(PlayerRef player, double reach) {
-    List<ItemRef> found = new ArrayList<>();
+    PlayerInventoryRef inventory = player.inventory();
     List<ItemRef> carried = new ArrayList<>();
-    carried.add(player.inventory().mainHand());
-    carried.add(player.inventory().offHand());
-    carried.addAll(player.inventory().contents());
+    carried.add(inventory.mainHand());
+    carried.add(inventory.offHand());
+    int held = inventory.heldSlot();
+    List<ItemRef> contents = inventory.contents();
+    for (int slot = 0; slot < contents.size(); slot++) {
+      if (slot != held && slot != OFF_HAND_SLOT) {
+        carried.add(contents.get(slot));
+      }
+    }
+    List<ItemRef> found = new ArrayList<>();
     for (ItemRef item : carried) {
       Loc target = target(item);
       if (target != null && target.world() != null && target.world().equals(player.world())
-          && target.distanceSquared(player.location()) <= reach * reach && !holds(found, item)) {
+          && target.distanceSquared(player.location()) <= reach * reach) {
         found.add(item);
       }
     }
@@ -49,14 +59,5 @@ final class Remotes {
     }
     BoundRedstoneTorch.Data data = BoundRedstoneTorch.getBinding(item);
     return data == null ? null : data.getLocation();
-  }
-
-  private static boolean holds(List<ItemRef> found, ItemRef item) {
-    for (ItemRef existing : found) {
-      if (existing == item) {
-        return true;
-      }
-    }
-    return false;
   }
 }

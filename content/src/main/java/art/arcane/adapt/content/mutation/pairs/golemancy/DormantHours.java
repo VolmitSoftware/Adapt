@@ -14,11 +14,10 @@ import art.arcane.adapt.content.golem.item.GolemItemKind;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.item.ChronoTimeBottle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-
-import java.util.List;
 
 /**
  * Golemancy leading Chronos, second ability: each Dormant Golem you carry banks the time it sleeps into the Time in a
@@ -65,11 +64,12 @@ public final class DormantHours extends PairAbility<DormantHours.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    PlayerRef player = use.player();
-    List<ItemRef> contents = player.inventory().contents();
+    PlayerInventoryRef inventory = use.player().inventory();
     int sleeping = 0;
+    int bottleSlot = -1;
     ItemRef bottle = null;
-    for (ItemRef item : contents) {
+    for (int slot = 0; slot < inventory.size(); slot++) {
+      ItemRef item = inventory.item(slot);
       if (item == null || item.isEmpty()) {
         continue;
       }
@@ -77,6 +77,7 @@ public final class DormantHours extends PairAbility<DormantHours.Config> {
         sleeping += item.amount();
       } else if (bottle == null && ChronoTimeBottle.isBindableItem(item)) {
         bottle = item;
+        bottleSlot = slot;
       }
     }
     if (sleeping <= 0 || bottle == null) {
@@ -89,6 +90,7 @@ public final class DormantHours extends PairAbility<DormantHours.Config> {
       return Outcome.MISSED;
     }
     ChronoTimeBottle.setStoredSeconds(bottle, Math.min(cap, stored + banked));
+    inventory.setItem(bottleSlot, bottle);
     return Outcome.INSTANT;
   }
 

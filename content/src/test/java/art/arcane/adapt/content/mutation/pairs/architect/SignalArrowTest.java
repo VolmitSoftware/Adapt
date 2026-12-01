@@ -4,6 +4,7 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectWirelessRedstone;
 import art.arcane.adapt.content.item.BoundRedstoneTorch;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.content.skill.SkillRanged;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -63,6 +65,18 @@ class SignalArrowTest {
     rig.bench.advance(2);
 
     assertThat(rig.bench.player.heardSounds()).isEmpty();
+  }
+
+  @Test
+  void aRemoteInTheOffHandIsSentOnceSoTheSecondRemoteGetsItsTurn() {
+    Loc offHandLever = new Loc(rig.bench.world, 4, SignatureBench.Y, 4);
+    Loc packedLever = new Loc(rig.bench.world, -4, SignatureBench.Y, 4);
+    rig.bench.player.inventory().setOffHand(BoundRedstoneTorch.withData(offHandLever, BlockFace.UP));
+    rig.bench.player.inventory().setItem(3, BoundRedstoneTorch.withData(packedLever, BlockFace.UP));
+
+    List<ItemRef> remotes = Remotes.bound(rig.bench.player, 32D);
+
+    assertThat(remotes).extracting(Remotes::target).containsExactly(offHandLever, packedLever);
   }
 
   private void lever() {

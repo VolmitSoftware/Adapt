@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * Player inventory with vanilla slot numbering: 0-35 storage (0-8 hotbar), 36-39 armour (feet to head), 40 off hand.
  * A modded inventory adds storage slots from 41 on, as inventory mods that append to the player container do. Slot
- * reads return the live stack, like Bukkit mirrors.
+ * reads return the live stack, like Bukkit mirrors; {@link #contents()} returns copies, as every platform does.
  */
 public final class FakeInventory implements PlayerInventoryRef {
   private static final int STORAGE = 36;
@@ -172,11 +172,11 @@ public final class FakeInventory implements PlayerInventoryRef {
 
   @Override
   public List<ItemRef> contents() {
-    List<ItemRef> contents = new ArrayList<>(slots.length);
-    for (int slot = 0; slot < slots.length; slot++) {
-      contents.add(item(slot));
+    List<ItemRef> copies = new ArrayList<>(slots.length);
+    for (ItemRef item : slots) {
+      copies.add(item == null ? FakeItem.empty() : item.copy());
     }
-    return contents;
+    return copies;
   }
 
   @Override

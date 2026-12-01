@@ -668,10 +668,6 @@ class ArchitectToolkitTest {
         count += item.amount();
       }
     }
-    ItemRef off = player.inventory().offHand();
-    if (off != null && !off.isEmpty() && off.type().equals(type) && !player.inventory().contents().contains(off)) {
-      count += off.amount();
-    }
     return count;
   }
 }

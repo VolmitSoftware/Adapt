@@ -5,6 +5,7 @@ import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeInventory;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.AfterEach;
@@ -170,10 +171,25 @@ class CraftingBackpacksTest {
     ItemRef clone = backpack("same", BackpackItem.Mode.SLOTS, null);
     ItemRef unrelated = backpack("different", BackpackItem.Mode.SLOTS, null);
 
-    assertThat(CraftingBackpacks.duplicateIdentity(new ItemRef[]{opened, clone}, opened, "same")).isTrue();
-    assertThat(CraftingBackpacks.duplicateIdentity(new ItemRef[]{opened, unrelated}, opened, "same")).isFalse();
-    assertThat(CraftingBackpacks.duplicateIdentity(null, opened, "same")).isFalse();
-    assertThat(CraftingBackpacks.duplicateIdentity(new ItemRef[]{opened}, opened, null)).isFalse();
+    assertThat(CraftingBackpacks.duplicateIdentity(new ItemRef[]{opened, clone}, 0, "same")).isTrue();
+    assertThat(CraftingBackpacks.duplicateIdentity(new ItemRef[]{opened, unrelated}, 0, "same")).isFalse();
+    assertThat(CraftingBackpacks.duplicateIdentity(null, 0, "same")).isFalse();
+    assertThat(CraftingBackpacks.duplicateIdentity(new ItemRef[]{opened}, 0, null)).isFalse();
+  }
+
+  @Test
+  void theHeldBackpackIsNotTakenForItsOwnCloneWhenTheInventoryHandsBackCopies() {
+    FakeInventory inventory = new FakeInventory();
+    inventory.setHeldSlot(2);
+    inventory.setMainHand(backpack("same", BackpackItem.Mode.SLOTS, null));
+    ItemRef[] contents = inventory.contents().toArray(new ItemRef[0]);
+
+    assertThat(CraftingBackpacks.duplicateIdentity(contents, inventory.heldSlot(), "same")).isFalse();
+
+    inventory.setOffHand(backpack("same", BackpackItem.Mode.SLOTS, null));
+    ItemRef[] cloned = inventory.contents().toArray(new ItemRef[0]);
+
+    assertThat(CraftingBackpacks.duplicateIdentity(cloned, inventory.heldSlot(), "same")).isTrue();
   }
 
   // ---------------------------------------------------------------- helpers

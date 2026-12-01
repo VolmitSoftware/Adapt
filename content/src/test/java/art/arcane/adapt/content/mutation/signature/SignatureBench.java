@@ -98,15 +98,10 @@ public final class SignatureBench {
   /** Items of {@code type} in the inventory, the off hand and on the ground. */
   public int count(Id type) {
     int count = 0;
-    List<ItemRef> contents = player.inventory().contents();
-    for (ItemRef item : contents) {
+    for (ItemRef item : player.inventory().contents()) {
       if (item != null && !item.isEmpty() && item.type().equals(type)) {
         count += item.amount();
       }
-    }
-    ItemRef off = player.inventory().offHand();
-    if (off != null && !off.isEmpty() && off.type().equals(type) && !contents.contains(off)) {
-      count += off.amount();
     }
     for (FakeItemEntity item : world.items()) {
       if (item.isValid() && item.item().type().equals(type)) {
