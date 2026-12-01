@@ -17,6 +17,7 @@ import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
@@ -37,6 +38,7 @@ public final class RunningDose extends PairAbility<RunningDose.Config> {
   private final Map<UUID, Long> bankedAt = playerState();
   private final Map<UUID, Boolean> banked = playerState();
   private final Map<UUID, Boolean> wasOnGround = playerState();
+  private final Map<UUID, Boolean> topAtStart = playerState();
   private final RunningUse runs = new RunningUse(playerState());
 
   public RunningDose(MutationSlot slot) {
@@ -51,16 +53,32 @@ public final class RunningDose extends PairAbility<RunningDose.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerInteractEvent e) {
-    if (getActiveLevel(e.player()) > 0) {
-      runs.mark(e, (PlayerInteractEvent use) -> POTION.equals(use.item().type()));
+    PlayerRef player = e.player();
+    if (getActiveLevel(player) <= 0) {
+      return;
     }
+    runs.mark(e, RunningDose::potion);
+    InteractAction action = e.action();
+    if ((action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK) && potion(e)) {
+      topAtStart.put(player.uuid(), AgilityMoves.atTopSpeed(player));
+    }
+  }
+
+  private static boolean potion(PlayerInteractEvent e) {
+    return e.item() != null && POTION.equals(e.item().type());
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemConsumeEvent e) {
     PlayerRef player = e.player();
-    if (POTION.equals(e.item().type()) && getActiveLevel(player) > 0 && (runs.take(player) != null || player.isSprinting())) {
-      Drink before = new Drink(new ArrayList<>(player.effects()));
+    if (!POTION.equals(e.item().type()) || getActiveLevel(player) <= 0) {
+      return;
+    }
+    boolean started = runs.take(player) != null;
+    boolean topThen = Boolean.TRUE.equals(topAtStart.remove(player.uuid()));
+    if (started || player.isSprinting()) {
+      // The drink stops the sprint and with it Slipstream's run, so top speed is read from when the drink began.
+      Drink before = new Drink(new ArrayList<>(player.effects()), (started && topThen) || AgilityMoves.atTopSpeed(player));
       AdaptApi.scheduler().runEntity(player, () -> fire(player, null, player.location(), false, before), 1L);
     }
   }
@@ -85,7 +103,7 @@ public final class RunningDose extends PairAbility<RunningDose.Config> {
     Drink drink = context(Drink.class);
     List<EffectInstance> before = drink == null ? List.of() : drink.before();
     player.setSprinting(true);
-    boolean top = AgilityMoves.runProgress(player) >= 0.98D;
+    boolean top = drink != null && drink.top();
     int lengthened = 0;
     for (EffectInstance effect : player.effects()) {
       if (!top || effect.isInfinite() || before.contains(effect)) {
@@ -111,8 +129,8 @@ public final class RunningDose extends PairAbility<RunningDose.Config> {
     return Outcome.INSTANT;
   }
 
-  /** The effects a player had before the drink. */
-  private record Drink(List<EffectInstance> before) {
+  /** The effects a player had before the drink, and whether it was drunk at Slipstream's top speed. */
+  private record Drink(List<EffectInstance> before, boolean top) {
   }
 
   @ConfigDescription("Potions drunk at top run speed last longer, and leaping brews bank an extra air charge.")

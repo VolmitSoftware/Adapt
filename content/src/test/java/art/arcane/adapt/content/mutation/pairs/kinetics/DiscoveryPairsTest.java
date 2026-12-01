@@ -1,28 +1,35 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.ExplorersLuck;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsSurfaceSkate;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillDiscovery;
+import art.arcane.adapt.engine.fx.ViewerDisplayPort;
 import art.arcane.adapt.platform.entity.AttributeOperation;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockBrushEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
-import art.arcane.adapt.testkit.RecordingFx;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -43,31 +50,32 @@ class DiscoveryPairsTest {
 
   @AfterEach
   void stop() {
+    AdaptPorts.uninstall(ViewerDisplayPort.class);
     k.close();
   }
 
   @Test
-  void seismicSurveyShowsAnOreBelowTheImpact() {
+  void seismicSurveyOutlinesAnOreBelowTheImpact() {
     k.learn(AbilitySlot.FIRST, 1, SeismicSurvey.class);
+    Outlines outlines = Outlines.install();
     k.ground("stone");
     k.bench.world.set(0, Y - 4, 1, "iron_ore");
 
     k.smash(k.zombie(1.5D, 0.5D), 4F);
-    k.bench.advance(12);
 
-    assertThat(k.bench.platform.fx().particles()).anyMatch((RecordingFx.Particle particle) -> particle.spec().equals(Particles.END_ROD));
+    assertThat(outlines.shown).containsExactly("target-0:" + (Y - 4) + ":1");
   }
 
   @Test
   void seismicSurveyMissesOresBeyondItsDepth() {
     k.learn(AbilitySlot.FIRST, 1, SeismicSurvey.class);
+    Outlines outlines = Outlines.install();
     k.ground("stone");
     k.bench.world.set(0, Y - 9, 0, "iron_ore");
 
     k.smash(k.zombie(1.5D, 0.5D), 4F);
-    k.bench.advance(12);
 
-    assertThat(k.bench.platform.fx().particles()).noneMatch((RecordingFx.Particle particle) -> particle.spec().equals(Particles.END_ROD));
+    assertThat(outlines.shown).isEmpty();
   }
 
   @Test
@@ -117,6 +125,20 @@ class DiscoveryPairsTest {
   }
 
   @Test
+  void mappedGroundSpeedsAGlideWhereTheGameHasNoFrictionAttribute() {
+    MappedGround ability = k.learn(AbilitySlot.THIRD, 1, MappedGround.class);
+    k.bench.upgrade("discovery", ExplorersLuck.class, 1);
+    k.bench.player.withoutAttributes(Attributes.FRICTION_MODIFIER);
+    k.bench.player.setSprinting(true);
+    ability.getPlayer(k.bench.player).addStat("discovery.trailblazer.biome." + k.bench.world.blockAt(0, Y, 0).biome(), 1);
+
+    move();
+
+    assertThat(k.bench.player.modifier(Attributes.MOVEMENT_SPEED,
+        AdaptAttributeService.get().modifierKey(ability.getId().toString(), "mapped-ground")).amount()).isEqualTo(0.1D);
+  }
+
+  @Test
   void mappedGroundSkipsANewBiome() {
     MappedGround ability = k.learn(AbilitySlot.THIRD, 1, MappedGround.class);
     k.bench.upgrade("discovery", ExplorersLuck.class, 1);
@@ -143,5 +165,58 @@ class DiscoveryPairsTest {
   private void move() {
     Loc from = k.bench.player.location();
     k.bench.adapt.post(new PlayerMoveEvent(k.bench.player, from, from.add(0.3D, 0D, 0D)));
+  }
+
+  /** The block outlines shown to players, by key. */
+  private static final class Outlines implements ViewerDisplayPort {
+    final List<String> shown = new CopyOnWriteArrayList<>();
+
+    static Outlines install() {
+      Outlines outlines = new Outlines();
+      AdaptPorts.install(ViewerDisplayPort.class, outlines);
+      return outlines;
+    }
+
+    @Override
+    public boolean showBlock(String channel, String key, PlayerRef viewer, Loc location, BlockStateRef block,
+                             Rgb glowColor, int durationTicks) {
+      shown.add(key);
+      return true;
+    }
+
+    @Override
+    public boolean showLine(String channel, String key, PlayerRef viewer, Loc start, Loc end, BlockStateRef block,
+                            Rgb glowColor, double thickness, int durationTicks) {
+      return true;
+    }
+
+    @Override
+    public boolean showCuboid(String channel, String key, PlayerRef viewer, Loc minimum, Vec3 size,
+                              BlockStateRef block, Rgb glowColor, boolean inside, int durationTicks) {
+      return true;
+    }
+
+    @Override
+    public boolean showPersistentBlock(String channel, String key, PlayerRef viewer, Loc location,
+                                       BlockStateRef block, Rgb glowColor) {
+      return true;
+    }
+
+    @Override
+    public boolean isShowing(String channel, String key, UUID viewerId, Loc location) {
+      return shown.contains(key);
+    }
+
+    @Override
+    public void clearViewer(String channel, UUID viewerId) {
+    }
+
+    @Override
+    public void clearViewerKey(String channel, String key, UUID viewerId) {
+    }
+
+    @Override
+    public void clearChannel(String channel) {
+    }
   }
 }

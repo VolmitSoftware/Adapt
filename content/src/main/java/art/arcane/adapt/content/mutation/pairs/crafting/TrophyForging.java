@@ -14,10 +14,12 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -75,12 +77,28 @@ public final class TrophyForging extends PairAbility<TrophyForging.Config> {
     e.setResult(forged);
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityShootBowEvent e) {
+    String bane = e.bow().data().get(BANE);
+    if (bane != null) {
+      e.projectile().data().set(BANE, bane);
+    }
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    if (!(e.damager() instanceof PlayerRef player)) {
+    PlayerRef player;
+    String bane;
+    if (e.damager() instanceof PlayerRef striker) {
+      player = striker;
+      bane = striker.inventory().mainHand().data().get(BANE);
+    } else if (e.damager() instanceof ProjectileRef shot && shot.shooter() instanceof PlayerRef shooter) {
+      player = shooter;
+      String loosed = shot.data().get(BANE);
+      bane = loosed != null ? loosed : shot.item().data().get(BANE);
+    } else {
       return;
     }
-    String bane = player.inventory().mainHand().data().get(BANE);
     if (bane != null && bane.equals(e.entity().type().toString()) && getActiveLevel(player) > 0) {
       fire(player, null, e.entity().location(), false, e);
     }

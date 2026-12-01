@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.rift.upgraded.PhaseStep;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWater;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -23,16 +24,27 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.function.Predicate;
+
 /**
  * Rift leading Seaborne, first ability: a Rift Blink underwater reaches further and refills air, and a pearl thrown
- * underwater flies straight.
+ * underwater flies straight. Phase Step, the mutated line's blink, only takes a double jump with the feet in water from
+ * players who hold this.
  */
 public final class DeepBlink extends PairAbility<DeepBlink.Config> {
   private static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
   private static final int TICKS_PER_BUBBLE = 30;
+  private final Predicate<PlayerRef> underwaterBlink = (PlayerRef player) -> getActiveLevel(player) > 0;
 
   public DeepBlink(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("prismarine_shard"));
+    PhaseStep.underwaterWhile(underwaterBlink);
+  }
+
+  @Override
+  public void unregister() {
+    PhaseStep.stopUnderwater(underwaterBlink);
+    super.unregister();
   }
 
   @Override

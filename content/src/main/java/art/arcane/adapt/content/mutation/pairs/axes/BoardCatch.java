@@ -78,8 +78,7 @@ public final class BoardCatch extends PairAbility<BoardCatch.Config> {
       return;
     }
     GuardStacks.add(player, getConfig().guardCap);
-    int left = player.cooldownTicks(axe);
-    player.setCooldown(axe, (int) Math.round(left * (1D - byLevel(getConfig().cooldownCutByLevel, level))));
+    AxesKit.cutThrowCooldown(player, axe, byLevel(getConfig().cooldownCutByLevel, level));
     fx(player.eyeLocation(), FxPriority.COMBAT, FxKind.AESTHETIC, player)
         .burst(Particles.CRIT, 8, 0.3D)
         .sound(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.3F);

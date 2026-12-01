@@ -52,7 +52,7 @@ public final class ShallowGrave extends PairAbility<ShallowGrave.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, byLevel(getConfig().rollsByLevel, level), 1);
     statLore(v, byLevel(getConfig().gravesByLevel, level), 2);
-    statLore(v, level >= getConfig().globeLevel ? "on" : "off", 3);
+    statLore(v, onOff(level >= getConfig().globeLevel), 3);
   }
 
   @Handle(priority = EventPriority.MONITOR)

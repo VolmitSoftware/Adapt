@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -12,6 +13,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryBetterMending;
 import art.arcane.adapt.content.adaptation.discovery.XpMending;
+import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -54,9 +56,13 @@ public final class BrineMending extends PairAbility<BrineMending.Config> {
     if (e == null || mendingLevel <= 0) {
       return Outcome.MISSED;
     }
-    XpMending.Rates rates = mending.rates(mendingLevel);
+    // This press cancels the click, so it stands in for Unity Prime's top-level mend when Unity Prime is held.
+    UnityPrime prime = PairAbility.owned(UnityPrime.ID, UnityPrime.class);
+    boolean primed = prime != null && UnityPrime.covers(mending, player);
+    Adaptation<?> owner = primed ? prime : mending;
+    XpMending.Rates rates = mending.rates(primed ? mending.getMaxLevel() : mendingLevel);
     XpMending.Rates wet = new XpMending.Rates(rates.repairPerXp() * multiplier(use.level()), rates.maxXpSpend(), rates.cooldownTicks());
-    if (XpMending.mend(mending, player, wet, e).outcome() != XpMending.Outcome.MENDED) {
+    if (XpMending.mend(owner, player, wet, e).outcome() != XpMending.Outcome.MENDED) {
       return Outcome.MISSED;
     }
     fx(player.location().add(0D, 1D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player).burst(Particles.BUBBLE, 10, 0.4D);

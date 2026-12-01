@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.seaborne;
 
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.Signature;
@@ -28,6 +29,7 @@ import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.testkit.AbilityHitLiving;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeItemEntity;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -44,9 +46,14 @@ final class SeaBench {
   final String partner;
 
   SeaBench(Path data, Class<? extends SimpleSkill<?>> partnerSkill, String partner) {
+    this(data, partnerSkill, partner, false);
+  }
+
+  /** With {@code partnerFirst} the partner's handlers register, and so run at one priority, before Seaborne's. */
+  SeaBench(Path data, Class<? extends SimpleSkill<?>> partnerSkill, String partner, boolean partnerFirst) {
     List<Class<? extends SimpleSkill<?>>> skills = new ArrayList<>();
     skills.add(SkillSeaborne.class);
-    skills.add(partnerSkill);
+    skills.add(partnerFirst ? 0 : 1, partnerSkill);
     bench = new SignatureBench(data, skills);
     this.partner = partner;
   }
@@ -90,6 +97,16 @@ final class SeaBench {
   /** A zombie {@code distance} blocks ahead of the player along +x. */
   FakeLiving zombie(double distance) {
     return MutationKit.zombie(bench.world, 0.5D + distance, SignatureBench.Y, 0.5D);
+  }
+
+  /** A zombie {@code distance} blocks ahead along +x that posts the damage a player deals it, as a server does. */
+  AbilityHitLiving postingZombie(double distance, Adaptation<?> probe) {
+    AbilityHitLiving zombie = new AbilityHitLiving(bench.adapt, probe, Id.minecraft("zombie"),
+        new Loc(bench.world, 0.5D + distance, SignatureBench.Y, 0.5D));
+    zombie.trait(EntityTrait.MONSTER);
+    zombie.trait(EntityTrait.ENEMY);
+    zombie.trait(EntityTrait.UNDEAD);
+    return bench.world.add(zombie);
   }
 
   /** A hostile mob {@code distance} blocks ahead of the player along +x that can hold a target. */

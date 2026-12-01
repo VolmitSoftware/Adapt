@@ -2,357 +2,357 @@
 
 [mutated.signature.herbalism.brewing.first]
 name = "Steeped Meal"
-description = "Food eaten with Herbalist's Hippo adds time to each beneficial potion on you for every food point it restores, never past the potion's starting length."
-lore1 = "Potion time per food point"
+description = "Passive: each food you eat gives back lost time to the beneficial potion effects on you, a set amount for every hunger point the meal restored. An effect never runs longer than it did when it started. Needs Iron Stomach (the upgrade that makes food fill you more)."
+lore1 = "Potion time per hunger point"
 
 [mutated.signature.herbalism.brewing.second]
 name = "Wild Pantry"
-description = "Herbalist's Luck can also roll brewing ingredients: spider eyes from grass, glistering melon slices from melons, and now and then a golden carrot from ripe carrots."
+description = "Passive: breaking grass can drop a spider eye, breaking a melon can drop a glistering melon slice, and breaking a ripe carrot crop can, more rarely, drop a golden carrot. Needs Harvest Moon (the upgrade that took over Herbalist's Luck), and the chance grows with its level."
 lore1 = "Share of Herbalist's Luck chance"
 
 [mutated.signature.herbalism.enchanting.third]
 name = "Blue Petals"
-description = "Breaking flowers with Herbalist's Luck can drop lapis lazuli. Cornflowers are twice as likely."
+description = "Passive: breaking a flower can drop a lapis lazuli, and cornflowers drop it more often than other flowers. Needs Harvest Moon (the upgrade that took over Herbalist's Luck)."
 lore1 = "Lapis chance per flower"
 
 [mutated.signature.herbalism.nether.third]
 name = "Rooted in Ash"
-description = "Rooted Footing also works on nylium, soul soil and soul sand, and falls there cost you less food to soften."
+description = "Passive: Rooted Footing (part of your fall damage is paid from your food bar instead of your health) also works when you land on crimson or warped nylium, soul soil or soul sand. Falls there cost less food per point of damage softened."
 lore1 = "Less food per fall"
 
 [mutated.signature.herbalism.swords.third]
 name = "Rooted Stance"
-description = "With a sword in hand on grass, moss or farmland, Rooted Footing steadies you against knockback."
+description = "Passive: while you hold a sword and stand on farmland, grass, moss, mycelium or dirt, you take less knockback. Needs Rooted Footing."
 lore1 = "Knockback resisted"
 
 [mutated.signature.herbalism.chronos.first]
 name = "Head Start"
-description = "Crops you replant with Harvest & Replant or Compost Cascade come back a few stages grown, so a field you work crops faster."
+description = "Passive: crops your Harvest Moon sweep replants (right-click a ripe crop with a hoe) come back a few growth stages along instead of from seed, never fully ripe. The same goes for crops replanted when you sneak and right-click a composter."
 lore1 = "Stages grown on replant"
 
 [mutated.signature.herbalism.chronos.second]
 name = "Echo Harvest"
-description = "Harvest & Replant on a crop repeats a moment later on the next ripe crop down the row, as Temporal Echo replays a shot, and keeps going while it finds them."
+description = "Passive: after a Harvest Moon sweep (right-click a ripe crop with a hoe to harvest and replant the crops around it), the harvest runs on down the row, away from you. Every moment it harvests and replants the next ripe crop in that line, until the row ends or you stop holding a hoe."
 lore1 = "Crops echoed"
 lore2 = "Time between echoes"
 
 [mutated.signature.herbalism.chronos.third]
 name = "Dandelion Drift"
-description = "Sneak while falling with a flower in your hand and you drift down slowly, paid in food instead of a time budget."
-lore1 = "Blocks drifted per food"
+description = "Sneak while falling with a flower in either hand to drift down slowly, as with Slow Falling. It costs one hunger point (half a drumstick) for every few blocks you sink, and ends when you stop sneaking, put the flower away or run out of food."
+lore1 = "Blocks drifted per hunger point"
 
 [mutated.signature.herbalism.enchanting.first]
 name = "Harvest Lore"
-description = "Crops picked with Harvest & Replant drop a little experience. With an enchanted book in hand, it charges Echo of Knowledge faster instead."
+description = "Passive: your Harvest Moon sweeps (right-click a ripe crop with a hoe) drop an experience point for every few crops harvested. With Soulforged and an enchanted book in your main hand, that experience charges the book instead, and each full charge raises one of its enchantments a level."
 lore1 = "Crops per experience point"
 lore2 = "Book charge rate"
 
 [mutated.signature.herbalism.architect.first]
 name = "Overgrowth Pass"
-description = "Spore Bloom also weathers the blocks you placed nearby: cobblestone and stone bricks turn mossy, and vines hang from their undersides. Only your own placements change."
+description = "Passive: when you start a Spore Bloom (sneak and place a red or brown mushroom on mycelium or podzol), cobblestone, stone bricks and their walls that you placed nearby turn mossy. Some of them also grow a vine underneath. Only blocks you placed recently change."
 lore1 = "Weathering reach"
 lore2 = "Vine chance"
 
 [mutated.signature.herbalism.architect.second]
 name = "Row Sowing"
-description = "Sneak-sowing seeds plants them along the guide of the chalk wand you carry instead of around you, so a long row or a curved bed is planted in one go."
+description = "Sneak and right-click with seeds while a Chalk Wand (Master Builder's wand) with a drawn guide sits in your off hand or hotbar. The seeds are planted one per spot on the farmland along that guide, or on soul sand for nether wart. Needs Wildgrowth."
 lore1 = "Tiles sown along the guide"
 
 [mutated.signature.herbalism.architect.third]
 name = "Planter Boxes"
-description = "Crops growing on dirt or farmland you placed yourself get an extra stage from each growth pulse, so raised beds and rooftop gardens grow faster than a field."
+description = "Passive: while you have Wildgrowth (an aura that grows crops around you), crops on dirt, farmland, grass or soul sand that you placed yourself can grow an extra stage every moment. Only soil you placed recently and within the aura's reach counts."
 lore1 = "Extra stage chance per pulse"
 
 [mutated.signature.herbalism.brewing.third]
 name = "Spore Cloud"
-description = "A Spore Bloom made with a lingering potion in your off hand leaves that potion's cloud hanging over the bloomed ground. The bottle is used up."
+description = "Start a Spore Bloom (sneak and place a red or brown mushroom on mycelium or podzol) with a lingering potion in your off hand to use the bottle and leave its cloud over the bloom's center. Every mob and player in the cloud, you included, gets the potion's effects while it lasts."
 lore1 = "Cloud time"
 
 [mutated.signature.herbalism.enchanting.second]
 name = "Lore Compost"
-description = "Compost Cascade takes the enchanted gear in your off hand. Each piece gives its enchantments back as experience, as Grindstone Recovery pays."
-lore1 = "Share of Grindstone Recovery's bonus"
+description = "Sneak and right-click a composter with enchanted gear or an enchanted book in your off hand to compost it. The item is used up and you get experience for each of its enchantment levels. Needs Harvest Moon, which runs the composter cascade."
+lore1 = "Share of Grindstone Recovery's bonus XP"
 
 [mutated.signature.herbalism.nether.first]
 name = "Hellgarden"
-description = "Wildgrowth grows crimson and warped fungus on matching nylium into huge fungi, a few every half minute."
+description = "Passive: while you have Wildgrowth (an aura that grows crops around you), a crimson fungus on crimson nylium or a warped fungus on warped nylium within its reach grows into a huge fungus. Only a few grow in each stretch of time."
 lore1 = "Huge fungi per 30 seconds"
 
 [mutated.signature.herbalism.nether.second]
 name = "Nylium Bloom"
-description = "Sneak-use a crimson or warped fungus on netherrack and nylium blooms outward, the way Spore Bloom spreads mycelium on dirt."
+description = "Sneak and right-click netherrack with a crimson or warped fungus to use the fungus and turn the netherrack around that spot into crimson or warped nylium, spreading outward ring by ring. Only netherrack with air above it changes."
 lore1 = "Bloom reach"
 
 [mutated.signature.herbalism.swords.first]
 name = "Swarm Blade"
-description = "With a flower in your off hand, the bees around you follow your sword's target and sting it, and the stings carry your Poisoned Blade poison."
+description = "Hit a mob with a sword while you hold a flower in your off hand to send a few of the bees near you at it. They sting it for a few seconds, and with Witherblade each sting also poisons it. Needs Wildgrowth."
 lore1 = "Bees in the swarm"
-lore2 = "Share of Poisoned Blade's poison"
+lore2 = "Share of Poisoned Blade's poison time"
 
 [mutated.signature.herbalism.swords.second]
 name = "Tangling Pulse"
-description = "While you hold a sword, the growth pulse around you catches hostile mobs standing on grass or crops in roots and slows them, as Hamstring slows."
+description = "Passive: while you hold a sword and have Wildgrowth, roots catch the hostile mobs near you that stand in crops or on grass, dirt, moss or farmland, giving them Slowness for a moment."
 lore1 = "Root reach"
 lore2 = "Slow time"
 [mutated.signature.herbalism.hunter.first]
 name = "Forager's Edge"
-description = "Food you grew and harvested yourself grants Strength and Speed for a short time when you eat it."
+description = "Passive: food that drops from ripe crops you break, such as carrots, potatoes or berries, is noted as yours. Eating one of those foods gives you Strength and Speed for a few seconds. With Harvest Moon, only the crop you click counts, not the whole sweep."
 lore1 = "Boost length"
 
 [mutated.signature.herbalism.hunter.second]
 name = "Thorn Hedge"
-description = "Sweet berry bushes you planted hurt and slow mobs twice as much, and a mob caught in one starts a Blood Trail."
+description = "Passive: sweet berry bushes you plant sting hostile mobs inside them for extra damage and Slowness. A stung mob also leaves a blood trail that only you can see, for a few seconds."
 lore1 = "Extra sting damage"
 lore2 = "Trail length"
 
 [mutated.signature.herbalism.hunter.third]
 name = "Blood Meal"
-description = "A kill near your fields grows the crops around the body a stage, as a Growth Aura pulse would."
+description = "Passive: when you kill a mob, the growing crops around its body each grow one stage. Needs Wildgrowth."
 lore1 = "Reach around the body"
 
 [mutated.signature.herbalism.seaborne.first]
 name = "Monsoon Fields"
-description = "While you are wet, Growth Aura reaches farther, and at the top level grows one more stage. From level 2, crops your Harvest Moon replants while wet come back a stage grown."
-lore1 = "Wet aura reach"
-lore2 = "Replanted stages"
+description = "Passive: while you stand in water or rain and have Wildgrowth, a second growth pulse grows crops farther out around you, for a little food per stage. At level 3 it also grows crops close to you. From level 2, crops your Harvest Moon sweep replants while you are wet come back a stage grown."
+lore1 = "Wet growth reach"
+lore2 = "Stages on a wet replant"
 
 [mutated.signature.herbalism.seaborne.second]
 name = "Fish Fertilizer"
-description = "Compost Cascade takes raw fish and seagrass from your inventory, and each fish fills several layers."
+description = "Passive: when you sneak and right-click a composter to run Harvest Moon's composter cascade, raw fish and seagrass from your inventory go in first. Each fish fills several layers of the composter and each seagrass one, until it is full."
 lore1 = "Layers per fish"
 
 [mutated.signature.herbalism.seaborne.third]
 name = "Rain Shield"
-description = "In rain or water, a hit Hungry Shield takes costs no food and the rain soaks a little more of it."
+description = "Passive: while you are in water or rain, each hit you take loses a flat amount of damage. The food Iron Stomach takes for that hit (it pays part of each hit from your food bar) is given back, up to a limit."
 lore1 = "Damage soaked"
 lore2 = "Food kept per hit"
 
 [mutated.signature.herbalism.blocking.first]
 name = "Well-Fed Guard"
-description = "For a few seconds after you eat, blocked hits cost your shield no durability and return the meal's saturation as absorption."
+description = "Passive: for a few seconds after you eat any food, your shield takes no durability damage. Each hit you block in that time gives you absorption (extra health that soaks damage), drawn from the saturation the meal gave, up to a cap."
 lore1 = "Guard after eating"
-lore2 = "Most absorption"
+lore2 = "Most absorption per meal"
 
 [mutated.signature.herbalism.blocking.second]
 name = "Mushroom Wall"
-description = "Sneak-placing a mushroom with a shield in your other hand grows a mushroom wall in front of you instead of a carpet underfoot."
+description = "Sneak and place a red or brown mushroom while you hold a shield in your off hand to grow a wall of mushroom blocks, two blocks high, just in front of you. It uses the mushroom, and the wall disappears after a few seconds."
 lore1 = "Wall width"
 lore2 = "Wall lasts"
 
 [mutated.signature.herbalism.blocking.third]
 name = "Rooted Shield"
-description = "On farmland, grass or moss, your raised shield cannot be pushed back and guards a wider arc."
+description = "Passive: while you raise a shield standing on farmland, grass, moss, mycelium or dirt, you take no knockback. Melee hits and projectiles from your sides are blocked as well, within a wider arc than a shield normally covers."
 lore1 = "Guard arc"
 
 [mutated.signature.herbalism.crafting.first]
 name = "Field Baker"
-description = "A Harvest Moon sweep with a crafting table in your off hand bakes the harvest on the spot: wheat into bread, potatoes into baked potatoes and beetroots into soup. From level 2, Provisioner adds a portion."
+description = "Hold a crafting table in your off hand during a Harvest Moon sweep (right-click a ripe crop with a hoe), and part of the harvest comes out cooked. Wheat comes out as bread, potatoes as baked potatoes and beetroots as beetroot soup, using bowls you carry. From level 2, Provisioner adds one more of each."
 lore1 = "Harvest baked"
 
 [mutated.signature.herbalism.crafting.second]
 name = "Hand-Baked Meals"
-description = "Food you crafted yourself fills you more when you eat it."
-lore1 = "Extra food per meal"
+description = "Passive: food you craft yourself, such as bread or pumpkin pie, is noted as yours. Eating one of those foods gives you extra hunger points and saturation."
+lore1 = "Extra hunger points per meal"
 
 [mutated.signature.herbalism.crafting.third]
 name = "Baling Composter"
-description = "Compost Cascade bales the produce around it and in your pack: wheat into hay bales, melon slices into melons, dried kelp into blocks."
+description = "Passive: when you sneak and right-click a composter to run Harvest Moon's composter cascade, loose wheat, melon slices and dried kelp around it and in your inventory are packed into hay bales, melons and dried kelp blocks. The blocks and any loose leftovers go to your inventory."
 lore1 = "Pull radius"
 
 [mutated.signature.herbalism.kinetics.first]
 name = "Stomp Harvest"
-description = "Landing on farmland from a height harvests and replants the ripe crops around you, as Harvest Moon does."
-lore1 = "Least fall"
+description = "Land on farmland from a fall high enough to hurt to harvest and replant the ripe crops around you, as a Harvest Moon sweep does. No hoe is needed, and the produce drops on the ground. Needs Harvest Moon."
+lore1 = "Least fall height"
 lore2 = "Harvest radius"
 
 [mutated.signature.herbalism.kinetics.second]
 name = "Fed Spring"
-description = "A meal puts spring in your legs: you jump higher for a while after you eat."
-lore1 = "Extra jump height"
+description = "Passive: each food you eat gives you Jump Boost for a while, so you jump higher."
+lore1 = "Extra jump height in blocks"
 lore2 = "Spring lasts"
 
 [mutated.signature.herbalism.kinetics.third]
 name = "Skating Bloom"
-description = "Crops you skate past with Surface Skate gain a growth step, paid from your food as Growth Aura is."
-lore1 = "Steps per crop"
+description = "Passive: while you sprint along the ground, the growing crops right around your path grow, costing a little food for each stage. It stops when your food runs low. Needs Wildgrowth."
+lore1 = "Stages per crop"
 lore2 = "Path radius"
 
 [mutated.signature.herbalism.stealth.first]
 name = "Swarm Cover"
-description = "While you hold a flower, the bees around you swarm a mob that targets you, blinding it so it loses you."
+description = "Passive: while you hold a flower, a mob that starts targeting you is swarmed by bees near you. It is blinded for a moment and loses track of you. It only works when bees are close by."
 lore1 = "Bees sent"
 lore2 = "Blindness"
 
 [mutated.signature.herbalism.stealth.second]
 name = "Quiet Harvest"
-description = "While hidden by Shadowmeld or Umbral Form, a hoe harvests and replants crops silently without breaking your cover."
-lore1 = "Silent crops"
+description = "Sneak and right-click a ripe crop with a hoe while you are invisible, from Umbral Form or a potion, to pick and replant just that crop in silence. The produce goes straight to your inventory, and you can pick a few crops each time you turn invisible."
+lore1 = "Silent picks per hiding"
 
 [mutated.signature.herbalism.stealth.third]
 name = "Night Snack"
-description = "Eating a golden carrot or glow berries while sneaking turns you invisible at once."
+description = "Eat a golden carrot or glow berries while sneaking to turn invisible for a few seconds. While it lasts, mobs cannot start targeting you."
 lore1 = "Hidden for"
 [mutated.signature.herbalism.agility.first]
 name = "Second Breakfast"
-description = "Food eaten with Herbalist's Hippo puts you near top running speed at once, and your sprinting and sprint jumps cost no hunger for a while after."
-lore1 = "Running speed filled"
+description = "Passive: eating any food gives you Speed, and for a while sprinting and sprint jumps cost no hunger. The Speed is stronger at the top level. Needs Iron Stomach (the upgrade that makes food fill you more)."
+lore1 = "Speed boost strength"
 lore2 = "Free sprint time"
 
 [mutated.signature.herbalism.agility.second]
 name = "Hungry Sidestep"
-description = "When Hungry Shield moves a melee hit into your food, the blow also knocks you a step to the side, out of the attacker's reach, as Cat Reflexes does."
+description = "Passive: when Iron Stomach (it pays part of each hit from your food bar) takes food for a melee hit, the blow pushes you a step to the side and back, out of the attacker's reach."
 lore1 = "Sidestep distance"
 
 [mutated.signature.herbalism.agility.third]
 name = "Grown Footholds"
-description = "While you cling to a wall, the growth aura grows vines down the wall below you, so you can slide back down the face you climbed. Each vine costs food."
+description = "Passive: when you cling to a wall (sneak against it in midair, from Skyrunner), vines grow down the wall from where you hang, so you can climb back down. Each vine costs a little food, and it happens once per climb, until you land. Needs Wildgrowth."
 lore1 = "Vine blocks per climb"
 
 [mutated.signature.herbalism.excavation.first]
 name = "Root Hunter"
-description = "Potatoes, carrots and beetroots taken with Harvest & Replant roll Treasure Hunter loot from the soil underneath, without breaking the farmland."
-lore1 = "Share of Treasure Hunter's chance"
+description = "Passive: each ripe potato, carrot or beetroot crop your Harvest Moon sweep harvests (right-click a ripe crop with a hoe) can turn up a buried treasure from the soil. The farmland stays in place, and one sweep finds only a few. Needs Gravekeeper."
+lore1 = "Share of the treasure chance"
 
 [mutated.signature.herbalism.excavation.second]
 name = "Shovel Sowing"
-description = "Sneak-sowing seeds on dirt or grass tills it first with the shovel on your hotbar, which pays the durability, and plants the seeds."
+description = "Sneak and right-click dirt or grass with seeds while a shovel is in your hotbar to till the ground around that spot into farmland and plant the seeds. Each spot uses one seed and one point of the shovel's durability. Needs Wildgrowth."
 lore1 = "Tiles sown per click"
 
 [mutated.signature.herbalism.excavation.third]
 name = "Soft Ground Footing"
-description = "Rooted Footing covers sand, gravel, clay and mud as well, and fall damage it pays from food costs less."
-lore1 = "Less food per fall"
+description = "Passive: Rooted Footing (part of your fall damage is paid from your food bar instead of your health) also works when you land on sand, gravel, clay, mud and other soft ground. Every fall it softens costs less food."
+lore1 = "Food saved per fall"
 
 [mutated.signature.herbalism.pickaxe.first]
 name = "Cave Garden"
-description = "Underground, the growth aura also ripens glow berries, spreads moss over stone and lengthens pointed dripstone around you, and from level 3 grows amethyst buds."
+description = "Passive: while there are blocks above your head, such as underground, a pulse around you puts glow berries on cave vines, spreads moss onto stone next to moss and makes hanging dripstone grow longer. At level 3 it also grows amethyst buds on budding amethyst. Needs Wildgrowth."
 lore1 = "Cave blocks grown per pulse"
 
 [mutated.signature.herbalism.pickaxe.second]
 name = "Moss Bloom"
-description = "Sneak-place moss on stone or deepslate and it blooms out like Spore Bloom's mushrooms, turning the stone around it to moss and cobble to mossy cobble."
+description = "Sneak and place a moss block on stone, deepslate, tuff, andesite, diorite or granite to spread moss around it. Exposed blocks of those kinds nearby turn into moss blocks, and cobblestone and stone bricks turn mossy."
 lore1 = "Bloom reach"
 
 [mutated.signature.herbalism.pickaxe.third]
 name = "Miner's Lunch"
-description = "Glow berries eaten below sea level give you Haste for a while, so a cave crop keeps you mining."
+description = "Passive: eating glow berries below sea level gives you Haste for a while. Needs Iron Stomach (the upgrade that makes food fill you more)."
 lore1 = "Haste level"
 lore2 = "Haste time"
 
 [mutated.signature.herbalism.ranged.first]
 name = "Hive Mark"
-description = "While you hold a flower, the bees around you attack the mob you just shot, and come back to you after."
+description = "Shoot a mob while you hold a flower to send a few of the bees near you after it. They sting it for a few seconds, then fly back to you. Needs Wildgrowth."
 lore1 = "Bees sent"
 lore2 = "Chase time"
 
 [mutated.signature.herbalism.ranged.second]
 name = "Seeded Arrows"
-description = "Your arrows stuck in farmland pulse growth around them for a while, paid from your food as the growth aura is."
+description = "Passive: an arrow you shoot into farmland makes a few of the crops around it grow a stage every second, for a while, at a little food per stage. It stops once the arrow is gone or your food runs low. Needs Wildgrowth."
 lore1 = "Pulse reach"
-lore2 = "Pulse time"
+lore2 = "Growth time per arrow"
 
 [mutated.signature.herbalism.ranged.third]
 name = "Fed Quiver"
-description = "Arrows that hit you while Hungry Shield takes the damage into your food can drop into your inventory."
+description = "Passive: when an arrow hits you and Iron Stomach takes food for the hit (it pays part of each hit from your food bar), the arrow may land in your inventory."
 lore1 = "Catch chance"
 
 [mutated.signature.herbalism.taming.second]
 name = "Shared Supper"
-description = "When you eat, your pets nearby eat with you and heal for part of what the food gave you."
+description = "Passive: when you eat, each hurt pet near you heals a little for every hunger point the meal restored."
 lore1 = "Reach to your pets"
-lore2 = "Health per food point"
+lore2 = "Health per hunger point"
 
 [mutated.signature.herbalism.taming.third]
 name = "Flower Lure"
-description = "Holding a flower, wild animals nearby follow you, and with a flower in your off hand Wild Empathy's instant tame comes easier."
+description = "Passive: while you hold a flower and have Wildgrowth, untamed animals near you walk over to you. With a flower in your off hand, right-clicking a tameable animal with its taming food has an extra chance to tame it at once, using one food."
 lore1 = "Follow reach"
-lore2 = "Extra tame chance"
+lore2 = "Extra instant tame chance"
 [mutated.signature.herbalism.axes.first]
 name = "Orchard Shake"
-description = "A Harvest Moon sweep also shakes the trees in its reach: their leaves drop apples, saplings and sticks into your inventory, and the leaves stay up."
+description = "Passive: each Harvest Moon sweep (right-click a ripe crop with a hoe) also shakes the trees near the crop you clicked. Their leaves give you what they would drop, such as saplings, sticks and apples, straight into your inventory and stay up. A shaken tree needs a long rest first."
 lore1 = "Shake reach"
 lore2 = "Rest per tree"
 
 [mutated.signature.herbalism.axes.second]
 name = "Grove Aura"
-description = "While Wildgrowth is around you, saplings near you grow one stage at a time."
+description = "Passive: while you have Wildgrowth, saplings and mangrove propagules near you get a growth step every so often, as from bone meal, until they grow into trees."
 lore1 = "Time per stage"
 
 [mutated.signature.herbalism.axes.third]
 name = "Melon Sweep"
-description = "Breaking a melon or pumpkin with an axe harvests every ripe one connected to that patch into your inventory and leaves the stems."
+description = "Break a melon or pumpkin with an axe to also harvest the melons and pumpkins linked to it through their stems, straight into your inventory. The stems stay to grow more."
 lore1 = "Most fruit per swing"
 
 [mutated.signature.herbalism.discovery.third]
 name = "Tasting Notes"
-description = "Each food you eat for the first time is noted. Every few new foods you have tasted add 1 to each meal through Herbalist's Hippo."
+description = "Passive: every kind of food you eat is noted the first time. For every few different foods you have tasted, each meal gives one more hunger point, up to a cap. Needs Iron Stomach (the upgrade that makes food fill you more)."
 lore1 = "New foods per bonus point"
-lore2 = "Most bonus food"
+lore2 = "Most bonus hunger points"
 
 [mutated.signature.herbalism.rift.second]
 name = "Void Compost"
-description = "Compost Cascade also draws compostable items from your ender chest."
+description = "Passive: when you sneak and right-click a composter to run Harvest Moon's composter cascade, compostable items from your ender chest are composted too. They fill the composter, and anything past full comes out as bone meal."
 lore1 = "Most items drawn"
 
 [mutated.signature.herbalism.rift.third]
 name = "Chorus Luck"
-description = "Herbalist's Luck works on chorus plants: breaking one can drop an ender pearl."
+description = "Passive: breaking a chorus plant or chorus flower can drop an ender pearl. Needs Harvest Moon (the upgrade that took over Herbalist's Luck)."
 lore1 = "Pearl chance per plant"
 
 [mutated.signature.herbalism.tragoul.first]
 name = "Grave Compost"
-description = "Compost Cascade takes the rotten flesh, bones and Bone Harvest globes on the ground around it. Each globe grows the crops in its reach."
+description = "Passive: when you sneak and right-click a composter to run Harvest Moon's composter cascade, rotten flesh and bones lying on the ground nearby are composted too. Bone Harvest globes (dropped by your kills) lying there are used up, and each one grows the crops around the composter."
 lore1 = "Stages per globe"
 
 [mutated.signature.herbalism.tragoul.second]
 name = "Blood Fertilizer"
-description = "When your food is too low for Wildgrowth to pay, its growth goes on paid with blood from your Crimson Tide reservoir."
+description = "Passive: once your food is too low for Wildgrowth (the aura that grows crops around you) to pay, crops in its reach keep growing on blood from Crimson Tide's reservoir (your stored overhealing). Each point of blood pays for a few growth steps."
 lore1 = "Growth steps per blood"
 
 [mutated.signature.herbalism.tragoul.third]
 name = "Hungry Reservoir"
-description = "Hungry Shield no longer stops at your last 6 food: past that point it absorbs from your blood reservoir."
-lore1 = "Damage per blood"
+description = "Passive: when Iron Stomach (it pays part of each hit from your food bar) runs out of food to spend, the rest of its share of each hit is paid from Crimson Tide's blood reservoir (your stored overhealing) instead of your health."
+lore1 = "Damage soaked per blood point"
 
 [mutated.signature.herbalism.unarmed.first]
 name = "Well Fed Fists"
-description = "Food you eat past full with Herbalist's Hippo turns into strength in your hands: each extra point adds bare hand damage for a short time."
+description = "Passive: when a food you eat would fill your food bar past full, each hunger point that does not fit adds damage to your punches with an empty hand for a while, up to a cap. Needs Iron Stomach."
 lore1 = "Damage per extra point"
 lore2 = "Most points counted"
-lore3 = "Strength time"
+lore3 = "Bonus damage time"
 
 [mutated.signature.herbalism.unarmed.second]
 name = "Grounded Breath"
-description = "While you Meditate, Hungry Shield refills: the meditation pulses also put food back."
-lore1 = "Pulses per food"
+description = "Passive: sneak and stand still with both hands empty, as you do to Meditate, and you get back one hunger point every few seconds until your food bar is full. Needs Iron Stomach."
+lore1 = "Seconds per hunger point"
 
 [mutated.signature.herbalism.unarmed.third]
 name = "Planted Feet"
-description = "Standing on farmland, grass or moss roots you: knockback barely moves you, and Disarm cannot take your off hand."
+description = "Passive: while you stand on farmland, grass, moss, mycelium or dirt, you take less knockback, and a hit that knocks the item out of your off hand puts it straight back."
 lore1 = "Knockback taken away"
 
 [mutated.signature.herbalism.discovery.first]
 name = "Heirloom Crops"
-description = "Every 64 of a crop you sweep with Harvest Moon banks a little more yield for that crop, the way Field Notes banks per species."
+description = "Passive: your Harvest Moon sweeps (right-click a ripe crop with a hoe) keep a lifetime count of each kind of produce they gather. The more of one kind you have swept, the more extra of it each sweep gives, up to a cap."
 lore1 = "Yield per 64 swept"
 lore2 = "Most banked yield"
 
 [mutated.signature.herbalism.discovery.second]
 name = "Field Survey"
-description = "While Wildgrowth is around you, the ripe crops, bee nests and wild berries nearby glow for you, as Keen Eye outlines chests."
+description = "Passive: while you have Wildgrowth, ripe crops, ripe berry bushes, bee nests and beehives around you get an outline only you can see, renewed every few seconds."
 lore1 = "Survey reach"
 
 [mutated.signature.herbalism.golemancy.first]
 name = "Harvest Crew"
-description = "When you sweep a field with Harvest Moon, your Harvester golems nearby come to the field and carry its produce to your nearest Deposit Node."
+description = "Passive: when you do a Harvest Moon sweep (right-click a ripe crop with a hoe) while one of your Harvester golems is nearby, your Harvesters walk to the field. The produce goes straight into your nearest Deposit Node (the container your golems deliver to)."
 lore1 = "Golems answer from"
 
 [mutated.signature.herbalism.golemancy.second]
 name = "Shared Compost"
-description = "A Compost Cascade on a composter beside your Deposit Node composts the seeds and produce your golems delivered and puts bone meal in the node for each Harvester nearby."
+description = "Passive: when you sneak and right-click a composter right next to one of your Deposit Nodes to run Harvest Moon's composter cascade, compostable items in the node are composted too. The node gets bone meal back for each of your Harvester golems working nearby."
 lore1 = "Bone meal per Harvester"
 
 [mutated.signature.herbalism.golemancy.third]
 name = "Homegrown Heads"
-description = "While you hold pumpkins you grew and harvested yourself, a snow golem you build for Frost Frame starts with more health."
+description = "Passive: each pumpkin you break is noted. Build a snow golem with a carved pumpkin or jack o'lantern while you have one noted, and the golem starts with extra health, using up one noted pumpkin. Needs Forgemaster."
 lore1 = "Extra golem health"

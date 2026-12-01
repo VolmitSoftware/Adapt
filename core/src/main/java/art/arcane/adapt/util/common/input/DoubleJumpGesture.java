@@ -18,19 +18,19 @@ import java.util.UUID;
  * Jump, then one more jump press in the air. The press that leaves the ground counts as the first; after walking off
  * an edge both presses happen in the air. Jump input comes from the player input packet (1.21.2+), from the Adapt
  * client's reports ({@link ReportedJumps}) or, for other clients before 1.21.2, from flight requests
- * ({@link MidairJumps}). Never completes while flying, gliding, riding, swimming or climbing, or for a player who
- * may fly.
+ * ({@link MidairJumps}). Never completes while flying, gliding, riding or climbing, or for a player who may fly,
+ * nor in water unless the caller asks for it.
  */
 public final class DoubleJumpGesture implements DoubleJump {
   private static final Id CLIMBABLE = Id.minecraft("climbable");
   private final Map<UUID, State> states = PlayerStateRegistry.newPlayerMap();
 
   @Override
-  public boolean update(PlayerRef p) {
+  public boolean update(PlayerRef p, boolean inWater) {
     State state = states.computeIfAbsent(p.uuid(), unused -> new State());
     PlayerInput input = AdaptPorts.get(PlayerInputPort.class, PlayerInputPort.NONE).currentInput(p);
     if (input != null) {
-      return updateKeys(p, state, input.jump(), input.jump() && !state.lastJump);
+      return updateKeys(p, state, input.jump(), input.jump() && !state.lastJump, inWater);
     }
     if (ReportedJumps.reporting(p.uuid())) {
       stopMidair(p, state);
@@ -38,13 +38,13 @@ public final class DoubleJumpGesture implements DoubleJump {
       boolean pressed = state.reportedPresses >= 0L && presses != state.reportedPresses;
       state.reportedPresses = presses;
       boolean down = ReportedJumps.down(p.uuid());
-      return updateKeys(p, state, down || pressed, pressed || down && !state.lastJump);
+      return updateKeys(p, state, down || pressed, pressed || down && !state.lastJump, inWater);
     }
     MidairJumps midair = MidairJumps.active();
-    return midair != null && updateMidair(p, state, midair);
+    return midair != null && updateMidair(p, state, midair, inWater);
   }
 
-  private boolean updateKeys(PlayerRef p, State state, boolean jump, boolean pressed) {
+  private boolean updateKeys(PlayerRef p, State state, boolean jump, boolean pressed, boolean inWater) {
     boolean onGround = p.isOnGround();
     boolean completed = false;
     if (onGround) {
@@ -53,7 +53,7 @@ public final class DoubleJumpGesture implements DoubleJump {
       state.airbornePresses = jump ? 1 : 0;
     } else if (pressed) {
       state.airbornePresses++;
-      if (state.airbornePresses >= 2 && isJumpContext(p)) {
+      if (state.airbornePresses >= 2 && isJumpContext(p, inWater)) {
         state.airbornePresses = 0;
         completed = true;
       }
@@ -68,10 +68,10 @@ public final class DoubleJumpGesture implements DoubleJump {
    * ask to fly, and a vanilla client asks after two jump presses less than 7 ticks apart, the first usually being the
    * one that left the ground.
    */
-  private boolean updateMidair(PlayerRef p, State state, MidairJumps midair) {
+  private boolean updateMidair(PlayerRef p, State state, MidairJumps midair, boolean inWater) {
     long presses = midair.listen(p, this);
     boolean completed = state.midairPresses >= 0 && presses != state.midairPresses && !p.isOnGround()
-        && isJumpContext(p);
+        && isJumpContext(p, inWater);
     state.midairPresses = presses;
     return completed;
   }
@@ -99,13 +99,13 @@ public final class DoubleJumpGesture implements DoubleJump {
     }
   }
 
-  private boolean isJumpContext(PlayerRef p) {
+  private boolean isJumpContext(PlayerRef p, boolean inWater) {
     if (p.isGliding() || p.isFlying() || p.allowFlight() || p.vehicle() != null) {
       return false;
     }
 
     BlockRef feet = p.world().blockAt(p.location());
-    return !feet.isLiquid()
+    return (!feet.isLiquid() || inWater && p.isInWater())
         && !AdaptCore.platform().host().registries().isTagged(RegistryKind.BLOCK, CLIMBABLE, feet.type());
   }
 

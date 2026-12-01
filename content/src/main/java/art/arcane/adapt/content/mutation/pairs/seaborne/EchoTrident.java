@@ -33,7 +33,7 @@ public final class EchoTrident extends PairAbility<EchoTrident.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 1);
-    statLore(v, level >= getConfig().stormLevel ? "on" : "off", 2);
+    statLore(v, onOff(level >= getConfig().stormLevel), 2);
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)

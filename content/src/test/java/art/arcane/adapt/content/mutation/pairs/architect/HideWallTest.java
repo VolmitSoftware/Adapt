@@ -3,6 +3,8 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.junit.jupiter.api.AfterEach;
@@ -41,6 +43,24 @@ class HideWallTest {
     rig.place(0, SignatureBench.Y + 1, 3, "stone");
 
     assertThat(hunter.target()).isNull();
+  }
+
+  @Test
+  void aHunterSilentStepHoldsOffStillLosesYouBehindTheWall() {
+    rig.learn(AbilitySlot.FIRST, 3, HideWall.class);
+    RigMob hunter = rig.bench.world.add(new RigMob(Id.minecraft("zombie"), new Loc(rig.bench.world, 0.5D, SignatureBench.Y, 6.5D)));
+    rig.bench.player.setSneaking(true);
+    rig.bench.adapt.post(new PlayerToggleSneakEvent(rig.bench.player, true));
+    EntityTargetEvent hunt = rig.bench.adapt.post(new EntityTargetEvent(hunter, rig.bench.player,
+        EntityTargetEvent.Reason.TARGET_ATTACKED_ENTITY));
+    assertThat(hunt.isCancelled()).isTrue();
+
+    rig.place(0, SignatureBench.Y + 1, 3, "stone");
+    rig.bench.player.setSneaking(false);
+    rig.bench.adapt.post(new PlayerToggleSneakEvent(rig.bench.player, false));
+
+    assertThat(rig.bench.adapt.post(new EntityTargetEvent(hunter, rig.bench.player,
+        EntityTargetEvent.Reason.CLOSEST_PLAYER)).isCancelled()).isTrue();
   }
 
   @Test

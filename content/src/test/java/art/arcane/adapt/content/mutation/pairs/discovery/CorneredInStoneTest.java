@@ -4,6 +4,7 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
+import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.content.skill.SkillHunter;
@@ -60,6 +61,17 @@ class CorneredInStoneTest {
     struck();
 
     assertThat(extra(ability)).isEqualTo(3D);
+  }
+
+  @Test
+  void aHitAddsArmorWhileUnityPrimeRunsWorldArmor() {
+    CorneredInStone ability = learn(1);
+    bench.player.setModifier(Attributes.ARMOR, new AttributeMod(
+        AdaptAttributeService.get().modifierKey(UnityPrime.ID.toString(), "armor"), 4D, AttributeOperation.ADD_VALUE));
+
+    struck();
+
+    assertThat(extra(ability)).isEqualTo(1D);
   }
 
   @Test

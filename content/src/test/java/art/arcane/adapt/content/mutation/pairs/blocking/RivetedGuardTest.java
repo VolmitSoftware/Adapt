@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.pairs.crafting.Forging;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
@@ -57,6 +59,24 @@ class RivetedGuardTest {
 
     assertThat(paid).isPositive();
     assertThat(carried("oak_planks")).isEqualTo(64 - paid);
+  }
+
+  @Test
+  void aTunedMasterworkShieldMendsWhenAMaterialTakesTheWear() {
+    shield.ability(AbilitySlot.FIRST, 3, RivetedGuard.class);
+    ItemRef tuned = Forging.mark(FakeItem.tool("shield", 336), 40);
+    tuned.setDamage(100);
+    shield.bench.player.inventory().setOffHand(tuned);
+    shield.bench.player.inventory().addItem(new FakeItem(Id.minecraft("iron_nugget"), 64));
+    int paid = 0;
+    for (int hit = 0; hit < 20 && paid == 0; hit++) {
+      paid += wear(2).damage() == 0 ? 1 : 0;
+    }
+
+    shield.bench.advance(2);
+
+    assertThat(paid).isEqualTo(1);
+    assertThat(shield.bench.player.inventory().offHand().damage()).isEqualTo(100 - 20);
   }
 
   @Test

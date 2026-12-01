@@ -183,11 +183,11 @@ class GolemIronFrameTest extends AdaptTestBase {
     assertThat(lore(2)).containsExactly("+ 20 Bonus Health for Iron Golems", "+ 4 Bonus Armor for Iron Golems",
         "+ 3 Bonus Attack Damage for Iron Golems", "+ 10 Extra Health per Iron Ingot Repair");
     assertThat(lore(3)).containsExactly("+ 30 Bonus Health for Iron Golems", "+ 6 Bonus Armor for Iron Golems",
-        "+ 4.5 Bonus Attack Damage for Iron Golems", "+ 15 Extra Health per Iron Ingot Repair", "+ 1 Extra Hostiles Hit per Punch");
+        "+ 4.5 Bonus Attack Damage for Iron Golems", "+ 15 Extra Health per Iron Ingot Repair", "+ 1 Extra Hostile Mobs Hit per Punch");
     assertThat(lore(4)).containsExactly("+ 40 Bonus Health for Iron Golems", "+ 8 Bonus Armor for Iron Golems",
-        "+ 6 Bonus Attack Damage for Iron Golems", "+ 20 Extra Health per Iron Ingot Repair", "+ 1 Extra Hostiles Hit per Punch");
+        "+ 6 Bonus Attack Damage for Iron Golems", "+ 20 Extra Health per Iron Ingot Repair", "+ 1 Extra Hostile Mobs Hit per Punch");
     assertThat(lore(5)).containsExactly("+ 50 Bonus Health for Iron Golems", "+ 10 Bonus Armor for Iron Golems",
-        "+ 7.5 Bonus Attack Damage for Iron Golems", "+ 25 Extra Health per Iron Ingot Repair", "+ 2 Extra Hostiles Hit per Punch",
+        "+ 7.5 Bonus Attack Damage for Iron Golems", "+ 25 Extra Health per Iron Ingot Repair", "+ 2 Extra Hostile Mobs Hit per Punch",
         "+ 20% Attack Damage in Colossus Form");
   }
 

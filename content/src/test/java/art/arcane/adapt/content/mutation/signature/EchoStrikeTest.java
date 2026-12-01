@@ -62,7 +62,7 @@ class EchoStrikeTest {
 
     assertThat(convergence.getSignature()).isInstanceOf(EchoStrike.class);
     assertThat(C.stripColor(convergence.getDisplayName())).isEqualTo("Echo Strike");
-    assertThat(convergence.getDescription()).startsWith("Every third sword hit");
+    assertThat(convergence.getDescription()).startsWith("Passive: every few melee hits with a sword");
     assertThat(List.of(convergence.getCostFor(1), convergence.getCostFor(2), convergence.getCostFor(3)))
         .isEqualTo(MutationPrice.ABILITY.costs());
     assertThat(convergence.getCooldownMillis(3)).isZero();

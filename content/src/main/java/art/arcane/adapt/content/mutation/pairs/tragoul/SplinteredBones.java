@@ -38,7 +38,7 @@ public final class SplinteredBones extends PairAbility<SplinteredBones.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, byLevel(getConfig().stacksByLevel, level), 1);
-    statLore(v, level >= getConfig().shieldBreakLevel ? "on" : "off", 2);
+    statLore(v, onOff(level >= getConfig().shieldBreakLevel), 2);
   }
 
   @Override

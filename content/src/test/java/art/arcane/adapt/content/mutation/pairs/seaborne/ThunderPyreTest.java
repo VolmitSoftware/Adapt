@@ -2,6 +2,8 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Maelstrom;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulGlobe;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
@@ -47,6 +49,22 @@ class ThunderPyreTest {
     sea.bench.advance(1);
 
     assertThat(neighbour.health()).isLessThanOrEqualTo(17D);
+  }
+
+  @Test
+  void aGlobeOfPainShareStrikingFirstLeavesTheBoltOnTheMobYouHit() {
+    sea.close();
+    sea = new SeaBench(data, SkillTragOul.class, "tragoul", true);
+    sea.ability(AbilitySlot.THIRD, 1, ThunderPyre.class);
+    sea.bench.upgrade("seaborne", Maelstrom.class, 1);
+    sea.inWater(false);
+    FakeLiving zombie = sea.zombie(1D);
+    FakeLiving neighbour = sea.postingZombie(2.5D, PairAbility.owned(TragoulGlobe.ID, TragoulGlobe.class));
+
+    sea.punch(zombie, 9D);
+
+    assertThat(sea.bench.world.lightningStrikes())
+        .containsExactly(neighbour.location().position(), zombie.location().position());
   }
 
   @Test

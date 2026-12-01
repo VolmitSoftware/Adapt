@@ -9,7 +9,6 @@ import art.arcane.adapt.content.adaptation.hunter.HunterBloodTrail;
 import art.arcane.adapt.content.adaptation.hunter.HunterWounds;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
@@ -53,10 +52,8 @@ public final class TrackingLance extends LanceAbility<TrackingLance.Config> {
 
   private @Nullable LivingRef prey(PlayerRef player, LivingRef corpse, Loc from, double reach) {
     HunterWounds wounds = wounds(player);
-    EntityRef prey = wounds == null ? null : wounds.nearestPrey(player);
-    return prey instanceof LivingRef living && living.location().sameWorld(from)
-        && living.location().distanceSquared(from) <= reach * reach
-        && LanceShots.lanceable(this, player, corpse, living) ? living : null;
+    return wounds == null ? null : LanceShots.nearest(this, player, corpse, from, reach,
+        (LivingRef living) -> wounds.trails(player.uuid(), living.uuid()));
   }
 
   /** The wounds the player's trails live in: Stalker's Trail's when it stands in for Blood Trail, else Blood Trail's. */

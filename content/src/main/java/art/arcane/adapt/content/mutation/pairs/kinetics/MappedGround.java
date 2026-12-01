@@ -68,8 +68,8 @@ public final class MappedGround extends PairAbility<MappedGround.Config> {
   }
 
   private static boolean skating(PlayerRef p) {
-    Id key = AdaptAttributeService.get().modifierKey(KineticsSurfaceSkate.ID.toString(), "slide");
-    return p.hasAttribute(Attributes.FRICTION_MODIFIER) && p.modifier(Attributes.FRICTION_MODIFIER, key) != null;
+    KineticsSurfaceSkate skate = PairAbility.owned(KineticsSurfaceSkate.ID, KineticsSurfaceSkate.class);
+    return skate != null && skate.skating(p);
   }
 
   private boolean mapped(PlayerRef p) {

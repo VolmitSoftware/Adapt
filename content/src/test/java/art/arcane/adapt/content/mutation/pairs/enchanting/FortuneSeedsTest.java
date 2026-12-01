@@ -7,6 +7,7 @@ import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
+import art.arcane.adapt.platform.event.block.BlockGrowEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -72,6 +73,30 @@ class FortuneSeedsTest {
 
     assertThat(click.cursor().isEmpty()).isFalse();
     assertThat(harvest(new FakeItem(Id.minecraft("wheat_seeds"), 20))).isEqualTo(2);
+  }
+
+  @Test
+  void aMelonGrownBesideASeededStemDropsWithItsFortune() {
+    bench.ability("enchanting", "herbalism", AbilitySlot.SECOND, 3);
+    ItemRef seeds = Moves.bookClick(bench, new FakeItem(Id.minecraft("melon_seeds"), 10), Moves.book("fortune", 3)).currentItem();
+
+    int most = 0;
+    for (int i = 0; i < 40; i++) {
+      most = Math.max(most, harvestMelon(seeds));
+    }
+    assertThat(most).isBetween(4, 6);
+  }
+
+  private int harvestMelon(ItemRef seeds) {
+    bench.world.set(0, SignatureBench.Y, 3, "melon_stem");
+    BlockRef stem = bench.world.blockAt(0, SignatureBench.Y, 3);
+    bench.adapt.post(new BlockPlaceEvent(bench.player, stem, stem.state(), bench.world.blockAt(0, SignatureBench.Y - 1, 3), seeds, Hand.MAIN_HAND));
+    bench.world.set(1, SignatureBench.Y, 3, "melon");
+    BlockRef fruit = bench.world.blockAt(1, SignatureBench.Y, 3);
+    bench.adapt.post(new BlockGrowEvent(fruit, fruit.state()));
+    ItemEntityRef drop = bench.world.createItemEntity(new Vec3(1.5D, SignatureBench.Y, 3.5D), new FakeItem(Id.minecraft("melon_slice"), 3));
+    bench.adapt.post(new BlockDropItemEvent(bench.player, fruit, fruit.state(), List.of(drop)));
+    return drop.item().amount();
   }
 
   private int harvest(ItemRef seeds) {

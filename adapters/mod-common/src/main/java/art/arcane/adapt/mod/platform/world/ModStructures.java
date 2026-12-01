@@ -7,6 +7,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.ChunkStructures;
 import art.arcane.adapt.platform.world.GeneratedStructure;
+import art.arcane.adapt.platform.world.LocatedStructure;
 import art.arcane.adapt.platform.world.WorldRef;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -62,8 +63,9 @@ final class ModStructures {
                 level.getServer());
     }
 
-    static Loc locateNearest(WorldRef world, ServerLevel level, Loc origin, Id structureType, int radiusChunks,
-                             boolean findUnexplored) {
+    /** The nearest structure of the type and which structure it is, like a cartography map search. */
+    static LocatedStructure locate(WorldRef world, ServerLevel level, Loc origin, Id structureType, int radiusChunks,
+                                   boolean findUnexplored) {
         Optional<StructureType<?>> type = BuiltInRegistries.STRUCTURE_TYPE.getOptional(ModConversions.identifier(structureType));
         if (type.isEmpty()) {
             return null;
@@ -81,7 +83,8 @@ final class ModStructures {
             return null;
         }
         BlockPos pos = found.getFirst();
-        return new Loc(world, pos.getX(), pos.getY(), pos.getZ());
+        return new LocatedStructure(new Loc(world, pos.getX(), pos.getY(), pos.getZ()),
+            ModConversions.id(registry.getKey(found.getSecond().value())));
     }
 
     private static ChunkStructures loaded(ServerLevel level, LevelChunk chunk) {

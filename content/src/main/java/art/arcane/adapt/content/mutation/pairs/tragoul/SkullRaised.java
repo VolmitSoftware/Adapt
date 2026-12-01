@@ -26,7 +26,7 @@ public final class SkullRaised extends SkullServantAbility<SkullRaised.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().damageByLevel, level), 0), 1);
-    statLore(v, witherTicks(level) > 0 ? "on" : "off", 2);
+    statLore(v, onOff(witherTicks(level) > 0), 2);
   }
 
   @Override

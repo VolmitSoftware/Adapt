@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -94,6 +95,11 @@ public abstract class PairAbility<C extends PairAbility.Config> extends Signatur
   public static double scaled(int level, int topLevel, double atFirstLevel, double atTopLevel) {
     double power = topLevel <= 1 ? 1D : Math.min(1D, Math.max(0D, (level - 1D) / (topLevel - 1D)));
     return atFirstLevel + ((atTopLevel - atFirstLevel) * power);
+  }
+
+  /** "On" or "Off" in the server's language, the value of a stat line that tells whether a level has a part. */
+  protected static String onOff(boolean on) {
+    return Text.key(on ? "adapt.preferences.on" : "adapt.preferences.off").resolve();
   }
 
   /** The registered adaptation {@code id}, such as a parent's original or upgrade, when it is a {@code type}. */

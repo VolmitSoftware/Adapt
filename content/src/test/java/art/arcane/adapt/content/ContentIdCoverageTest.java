@@ -53,6 +53,7 @@ class ContentIdCoverageTest {
       Map.entry("content/adaptation/discovery/DiscoveryKeenEye.java#trial_spawner", "compared with block types"),
       Map.entry("content/adaptation/golemancy/GathererWork.java#bundle", "compared with item types"),
       Map.entry("content/adaptation/crafting/CraftingPreferences.java#bundle", "preference of Crafting Backpacks, disabled without bundles"),
+      Map.entry("content/adaptation/crafting/CraftingMasterwork.java#wolf_armor", "compared with crafted item types; without wolf armor no craft matches"),
       Map.entry("content/item/BackpackItem.java#bundle", "item made only by Crafting Backpacks, disabled without bundles"),
       Map.entry("content/mutation/pairs/rift/ConduitCrafter.java#crafter", "compared with block types; without crafters the ability never finds one"),
       Map.entry("content/mutation/pairs/kinetics/MountedLunge.java#lunge", "enchantment read only from a spear; without spears the jab never comes"));

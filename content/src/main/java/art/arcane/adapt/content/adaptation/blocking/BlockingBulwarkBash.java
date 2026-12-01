@@ -92,7 +92,7 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
   @Override
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getRange(level), 1), 1);
-    statLore(v, Format.pc(getDamageBonus(level), 0), 2);
+    statLore(v, Format.f(getBaseDamage(level), 1), 2);
     statLore(v, TextFormat.YELLOW, "* ", Format.duration(getCooldownTicks(level) * 50D, 1), 3);
   }
 

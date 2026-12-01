@@ -16,6 +16,7 @@ import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -34,6 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * nearest Gatherer golem instead, and the golem takes it home.
  */
 public final class OverflowSnatch extends PairAbility<OverflowSnatch.Config> {
+  private static final int STORAGE_SLOTS = 36;
   private final Map<UUID, Long> nextPulse = new ConcurrentHashMap<>();
 
   public OverflowSnatch(MutationSlot slot) {
@@ -87,9 +89,12 @@ public final class OverflowSnatch extends PairAbility<OverflowSnatch.Config> {
     return Outcome.INSTANT;
   }
 
+  /** Whether every storage slot is taken; armor, off hand and Paper's body and saddle slots never take a pickup. */
   private static boolean full(PlayerRef player) {
-    for (ItemRef slot : player.inventory().contents()) {
-      if (slot == null || slot.isEmpty()) {
+    PlayerInventoryRef inventory = player.inventory();
+    for (int slot = 0; slot < Math.min(STORAGE_SLOTS, inventory.size()); slot++) {
+      ItemRef item = inventory.item(slot);
+      if (item == null || item.isEmpty()) {
         return false;
       }
     }

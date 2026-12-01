@@ -15,7 +15,6 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosAccelerate;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAura;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMode;
-import art.arcane.adapt.content.golem.GolemWorkStatus;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -77,8 +76,7 @@ public final class TickKeeper extends PairAbility<TickKeeper.Config> {
       return Outcome.MISSED;
     }
     PlayerRef owner = use.player();
-    List<GolemHandle> workers = Golems.near(owner, getConfig().radius, (GolemHandle h) -> h.state().mode() == GolemMode.WORK
-        && h.workStatus() == GolemWorkStatus.WORKING);
+    List<GolemHandle> workers = Golems.near(owner, getConfig().radius, (GolemHandle h) -> h.state().mode() == GolemMode.WORK);
     int accelerateLevel = Mutations.level(accelerate, (Adaptation<?> held) -> held.getActiveLevel(owner));
     double rate = byLevel(getConfig().rateByLevel, use.level());
     double cookBoost = accelerate.getCookBoostFraction(accelerateLevel) * rate;

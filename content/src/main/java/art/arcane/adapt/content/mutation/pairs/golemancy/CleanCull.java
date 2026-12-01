@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.golemancy;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -25,7 +26,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Golemancy leading Hunter, second ability: animals your Rancher golems cull count as clean Trophy Skinner kills, so a
- * full pen pays out trophies and the odd head.
+ * full pen pays out trophies, and the head roll pays bones for an animal that has no head.
  */
 public final class CleanCull extends PairAbility<CleanCull.Config> {
   public CleanCull(MutationSlot slot) {
@@ -70,9 +71,9 @@ public final class CleanCull extends PairAbility<CleanCull.Config> {
       e.drops().add(HunterTrophies.trophyDrop(victim.type(), 1 + random.nextInt(2)));
       paid = true;
     }
-    ItemRef head = drops.head() ? HunterTrophies.headDrop(victim.type()) : null;
-    if (head != null) {
-      e.drops().add(head);
+    if (drops.head()) {
+      ItemRef head = HunterTrophies.headDrop(victim.type());
+      e.drops().add(head != null ? head : AdaptApi.platform().host().items().create(Id.minecraft("bone"), 1 + random.nextInt(2)));
       paid = true;
     }
     return paid ? Outcome.INSTANT : Outcome.MISSED;

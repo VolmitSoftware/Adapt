@@ -193,6 +193,7 @@ adapt:kinetics	adapt:kinetics/mounted_shock	disabled	item minecraft:iron_spear
 adapt:kinetics	adapt:kinetics/phalanx_reach	disabled	item minecraft:iron_spear
 adapt:kinetics	adapt:kinetics/quake_guard	disabled	item minecraft:mace
 adapt:kinetics	adapt:kinetics/rebound_anvil	disabled	item minecraft:mace
+adapt:kinetics	adapt:kinetics/rubber_soul	disabled	attribute minecraft:bounciness
 adapt:kinetics	adapt:kinetics/terminal_toggle	disabled	attribute minecraft:gravity
 adapt:kinetics	adapt:kinetics/upgrade/comet	disabled	item minecraft:mace
 adapt:kinetics	adapt:kinetics/windburst	disabled	item minecraft:mace

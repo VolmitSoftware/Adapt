@@ -22,9 +22,11 @@ import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -38,6 +40,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerFishEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -102,15 +105,20 @@ public class SeaborneFishersFantasy extends SimpleAdaptation<SeaborneFishersFant
           xp(p, config.skillXpOnSuccess);
         }
 
-        float pitch = (float) Math.min(2.0D, 1.2D + (0.08D * level));
-        float chimePitch = (float) Math.min(2.0D, 1.5D + (0.05D * level));
-        fx(p.location().add(0D, 0.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-            .particle(Particles.SPLASH, 6, 0D, 0.3D, 0D, 0.25D, 0.05D)
-            .particle(Particles.GLOW, 4, 0D, 0.4D, 0D, 0.3D, 0D)
-            .dustBurst(3, 0.3D, 0.9F)
-            .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.4F, pitch, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, chimePitch);
+        bonusCatchFx(this, p.location(), p, level);
       }
     });
+  }
+
+  /** The splash, glow and chime of a Fisher's Fantasy bonus catch by the fisher standing at {@code at}. */
+  public static void bonusCatchFx(ContentComponent source, Loc at, PlayerRef cause, int level) {
+    float pitch = (float) Math.min(2.0D, 1.2D + (0.08D * level));
+    float chimePitch = (float) Math.min(2.0D, 1.5D + (0.05D * level));
+    Fx.now(source, at.add(0D, 0.5D, 0D), FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
+        .particle(Particles.SPLASH, 6, 0D, 0.3D, 0D, 0.25D, 0.05D)
+        .particle(Particles.GLOW, 4, 0D, 0.4D, 0D, 0.3D, 0D)
+        .dustBurst(3, 0.3D, 0.9F)
+        .chord(Sounds.BLOCK_CONDUIT_ACTIVATE, 0.4F, pitch, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, chimePitch);
   }
 
   @ConfigDescription("Fishing can grant one bounded bonus item, vanilla XP, and Seaborne XP.")

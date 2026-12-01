@@ -14,7 +14,9 @@ import art.arcane.adapt.content.golem.GolemMode;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemState;
 import art.arcane.adapt.content.golem.GolemWorkStatus;
+import art.arcane.adapt.content.golem.GolemTaskBoards;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -113,6 +115,13 @@ final class GolemRig implements AutoCloseable {
     A adaptation = all.stream().filter(type::isInstance).map(type::cast).findFirst().orElseThrow();
     bench.profile.getData().getSkillLine(skill).setAdaptation(adaptation, level);
     return adaptation;
+  }
+
+  /** Real task boards that the golem runtime hands out, every node unknown to them. */
+  GolemTaskBoards boards() {
+    GolemTaskBoards boards = new GolemTaskBoards((NodeKey key) -> Optional.empty());
+    runtime.when(GolemancyRuntime::boards).thenReturn(Optional.of(boards));
+    return boards;
   }
 
   /** Gives the golem a home chest at ({@code x}, Y, {@code z}) and returns its inventory. */

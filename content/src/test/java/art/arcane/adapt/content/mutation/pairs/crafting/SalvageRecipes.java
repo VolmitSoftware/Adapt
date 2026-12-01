@@ -24,6 +24,23 @@ final class SalvageRecipes {
             Map.of('I', RecipeChoice.ofTypes(List.of(Id.minecraft("iron_ingot")))), List.of(), FakeItem.of("iron_block")));
   }
 
+  /** An iron chestplate from eight ingots. */
+  static void addChestplate(TestPlatform platform) {
+    platform.recipes().serverRecipe(new EngineRecipeView(Id.minecraft("iron_chestplate"), RecipeView.Kind.SHAPED,
+        List.of("I I", "III", "III"), Map.of('I', RecipeChoice.ofTypes(List.of(Id.minecraft("iron_ingot")))), List.of(),
+        FakeItem.of("iron_chestplate")));
+  }
+
+  /**
+   * A repair like Ossuary Repair's: any armor piece and a bone, shown as an iron chestplate, with the chestplate not the
+   * first armor type its slot lists.
+   */
+  static void addAnyArmorRepair(TestPlatform platform) {
+    RecipeChoice armor = RecipeChoice.ofTypes(List.of(Id.minecraft("chainmail_boots"), Id.minecraft("iron_chestplate")));
+    platform.recipes().serverRecipe(new EngineRecipeView(Id.adapt("any-armor-repair"), RecipeView.Kind.SHAPELESS, List.of(),
+        Map.of(), List.of(armor, RecipeChoice.ofTypes(List.of(Id.minecraft("bone")))), FakeItem.of("iron_chestplate")));
+  }
+
   /** A shapeless recipe that takes {@code item} and a bone and gives {@code item} back, as a repair or a crate does. */
   static void addPackedAround(TestPlatform platform, String item) {
     platform.recipes().serverRecipe(new EngineRecipeView(Id.adapt("packed-" + item), RecipeView.Kind.SHAPELESS, List.of(),

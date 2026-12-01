@@ -20,9 +20,12 @@ import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 
-/** Crafting leading Excavation, third ability: a Masterwork shovel makes Tunneler take extra cells around each block. */
+/**
+ * Crafting leading Excavation, third ability: a Masterwork shovel makes Tunneler take extra cells around each block,
+ * from the ring one block further out once Tunneler has taken the whole ring.
+ */
 public final class MasterworkSpade extends PairAbility<MasterworkSpade.Config> {
-  private final ExcavationPlane plane = new ExcavationPlane(this, (PlayerRef player, List<BlockRef> carved) -> {
+  private final ExcavationPlane plane = new ExcavationPlane(this, 2, (PlayerRef player, List<BlockRef> carved) -> {
   });
 
   public MasterworkSpade(MutationSlot slot) {

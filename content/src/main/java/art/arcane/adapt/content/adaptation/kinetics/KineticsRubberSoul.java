@@ -1,10 +1,12 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
@@ -36,6 +38,7 @@ public class KineticsRubberSoul extends SimpleAdaptation<KineticsRubberSoul.Conf
 
   public KineticsRubberSoul() {
     super(ID);
+    needs(PlatformNeed.nativeAttribute(Attributes.BOUNCINESS));
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("slime_ball"));
     setInterval(1000);

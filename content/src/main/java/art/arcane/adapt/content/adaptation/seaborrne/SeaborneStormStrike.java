@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.seaborrne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
@@ -41,6 +42,7 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
   private static final int MAX_REMEMBERED_TARGETS = 32;
 
   private final Map<UUID, Tally> tallies = playerState();
+  private final ThreadLocal<int[]> posting = ThreadLocal.withInitial(() -> new int[1]);
 
   public SeaborneStormStrike() {
     super(ID);
@@ -56,6 +58,19 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     statLore(v, getStrikeEvery(level, false), 2);
     statLore(v, Format.f(getDamage(level, true), 1), 3);
     statLore(v, getStrikeEvery(level, true), 4);
+  }
+
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.LOWEST, ignoreCancelled = false)
+  public void opened(EntityDamageByEntityEvent e) {
+    posting.get()[0]++;
+  }
+
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void closed(EntityDamageByEntityEvent e) {
+    int[] depth = posting.get();
+    depth[0] = Math.max(0, depth[0] - 1);
   }
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -74,7 +89,8 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     boolean thunder = SeaborneWet.isInThunderstorm(attacker);
     long now = System.currentTimeMillis();
     Tally tally = tallies.computeIfAbsent(attacker.uuid(), (UUID ignored) -> new Tally());
-    if (!tally.hit(target.uuid(), now, getStrikeEvery(strike.level(), thunder), getConfig())) {
+    boolean chained = posting.get()[0] > 1;
+    if (!tally.hit(target.uuid(), now, getStrikeEvery(strike.level(), thunder), getConfig(), chained)) {
       return;
     }
 
@@ -150,13 +166,18 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
   private record Strike(PlayerRef attacker, LivingRef target, int level) {
   }
 
-  /** One attacker's hit counts per target, forgetting a target after a quiet spell. */
+  /**
+   * One attacker's hit counts per target, forgetting a target after a quiet spell. A chained hit, one posted while
+   * another damage event is still being posted on the same thread (a Globe of Pain share), keeps its own strike gap,
+   * so it never takes the strike of the hit that set it off, whichever handler runs first.
+   */
   static final class Tally {
     private final Map<UUID, Count> targets = new LinkedHashMap<>();
     private long lastStrikeAt;
+    private long lastChainedStrikeAt;
 
     /** Counts a hit on {@code target} at {@code now}; true when it calls a strike. */
-    synchronized boolean hit(UUID target, long now, int every, Config config) {
+    synchronized boolean hit(UUID target, long now, int every, Config config, boolean chained) {
       forget(now, Math.max(1000L, config.targetMemoryMillis));
       Count count = targets.remove(target);
       if (count == null) {
@@ -171,13 +192,18 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
       count.lastHitAt = now;
       count.sinceStrike++;
       boolean due = count.struckAt == 0L || count.sinceStrike >= every;
+      long lastOfKind = chained ? lastChainedStrikeAt : lastStrikeAt;
       if (!due || now - count.struckAt < Math.max(0L, config.targetStrikeGapMillis)
-          || now - lastStrikeAt < Math.max(0L, config.strikeGapMillis)) {
+          || now - lastOfKind < Math.max(0L, config.strikeGapMillis)) {
         return false;
       }
       count.sinceStrike = 0;
       count.struckAt = now;
-      lastStrikeAt = now;
+      if (chained) {
+        lastChainedStrikeAt = now;
+      } else {
+        lastStrikeAt = now;
+      }
       return true;
     }
 
@@ -210,7 +236,7 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     int minimumStrikeEvery = 2;
     @ConfigDoc(value = "Shortest time between two strikes on the same target, in milliseconds.", impact = "Higher values limit strikes on one target.")
     long targetStrikeGapMillis = 1500;
-    @ConfigDoc(value = "Shortest time between any two of your strikes, in milliseconds.", impact = "Higher values limit strikes against crowds.")
+    @ConfigDoc(value = "Shortest time between two of your strikes, in milliseconds; strikes on hits your hits set off, such as Globe of Pain shares, keep their own count.", impact = "Higher values limit strikes against crowds.")
     long strikeGapMillis = 600;
     @ConfigDoc(value = "Time a target is remembered after your last hit on it, in milliseconds; after that the next hit counts as the first again.", impact = "Lower values let returning to a target strike again sooner.")
     long targetMemoryMillis = 20000;

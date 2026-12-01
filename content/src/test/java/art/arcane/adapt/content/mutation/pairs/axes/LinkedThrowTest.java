@@ -1,12 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulVault;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillEnchanting;
-import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,9 +18,10 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Axes leading Enchanting, third ability: Linked Throw brings a Soul Linked axe back after a miss. */
+/** Axes leading Enchanting, third ability: Linked Throw saves a Soul Linked axe a throw would break. */
 class LinkedThrowTest {
   private static final Id AXE = Id.minecraft("iron_axe");
+  private static final int DURABILITY = 250;
 
   @TempDir
   Path data;
@@ -37,10 +39,11 @@ class LinkedThrowTest {
   }
 
   @Test
-  void aLinkedAxeThatMissesComesBackAfterFourSeconds() {
-    axes.bench.ability("axes", "enchanting", AbilitySlot.THIRD, 1);
+  void aThrowThatWouldBreakALinkedAxeBringsItBackAfterFourSeconds() {
+    learn(1);
+    axes.bench.player.holding(axe(DURABILITY - 2, true));
 
-    axes.land(linked(), axes.bench.world.blockAt(0, 62, 9));
+    throwAtTheGround();
     axes.bench.advance(79);
     assertThat(axes.bench.player.inventory().mainHand().isEmpty()).isTrue();
     axes.bench.advance(1);
@@ -49,30 +52,61 @@ class LinkedThrowTest {
   }
 
   @Test
-  void theTopLevelBringsItBackInTwo() {
-    axes.bench.ability("axes", "enchanting", AbilitySlot.THIRD, 3);
+  void theSavedAxeKeepsOneDurabilityAndItsLink() {
+    ItemRef saved = LinkedThrow.spared(axe(DURABILITY - 2, true));
 
-    axes.land(linked(), axes.bench.world.blockAt(0, 62, 9));
+    assertThat(saved.damage()).isEqualTo(DURABILITY - 1);
+    assertThat(saved.data().has(EnchantingSoulVault.TOKEN_KEY)).isTrue();
+  }
+
+  @Test
+  void theTopLevelBringsItBackInTwo() {
+    learn(3);
+    axes.bench.player.holding(axe(DURABILITY - 2, true));
+
+    throwAtTheGround();
     axes.bench.advance(40);
 
     assertThat(axes.bench.player.inventory().mainHand().type()).isEqualTo(AXE);
   }
 
   @Test
-  void anUnlinkedAxeStaysWhereItLanded() {
-    axes.bench.ability("axes", "enchanting", AbilitySlot.THIRD, 3);
+  void anUnlinkedAxeStillBreaks() {
+    learn(3);
+    axes.bench.player.holding(axe(DURABILITY - 2, false));
 
-    axes.land(axes.stamped(8D), axes.bench.world.blockAt(0, 62, 9));
+    throwAtTheGround();
     axes.bench.advance(100);
 
-    assertThat(axes.bench.player.inventory().mainHand().isEmpty()).isTrue();
+    assertThat(axes.bench.count(AXE)).isZero();
   }
 
-  private ProjectileRef linked() {
-    ProjectileRef ball = axes.stamped(8D);
-    ItemRef look = ball.item();
-    look.data().set(EnchantingSoulVault.TOKEN_KEY, "token");
-    ball.setItem(look);
-    return ball;
+  @Test
+  void aLinkedAxeWithDurabilityToSpareComesBackAtOnceAsAnyWorldsplitterThrow() {
+    learn(1);
+    axes.bench.player.holding(axe(0, true));
+
+    throwAtTheGround();
+    axes.bench.advance(1);
+
+    assertThat(axes.bench.player.inventory().mainHand().type()).isEqualTo(AXE);
+  }
+
+  private void learn(int level) {
+    axes.bench.ability("axes", "enchanting", AbilitySlot.THIRD, level);
+    axes.bench.upgrade("axes", Worldsplitter.class, 1);
+  }
+
+  private void throwAtTheGround() {
+    axes.land(axes.worldsplitterThrow(), axes.bench.world.blockAt(0, 60, 9));
+  }
+
+  private static ItemRef axe(int damage, boolean linked) {
+    ItemRef axe = FakeItem.tool(AXE, DURABILITY);
+    axe.setDamage(damage);
+    if (linked) {
+      axe.data().set(EnchantingSoulVault.TOKEN_KEY, "token");
+    }
+    return axe;
   }
 }

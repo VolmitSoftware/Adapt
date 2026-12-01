@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -33,9 +34,14 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class HideWall extends PairAbility<HideWall.Config> {
   private final Map<UUID, Hidden> hidden = new ConcurrentHashMap<>();
+  private final Map<UUID, Hunt> hunts = new ConcurrentHashMap<>();
 
   /** A mob that lost you: who it lost and until when. */
   record Hidden(UUID player, long untilMillis) {
+  }
+
+  /** A mob's last try to target a player, kept even when refused: Silent Step refuses every try while you sneak. */
+  record Hunt(UUID player, long atMillis) {
   }
 
   public HideWall(MutationSlot slot) {
@@ -64,6 +70,18 @@ public final class HideWall extends PairAbility<HideWall.Config> {
     }
   }
 
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  @ReceiveCancelledEvents
+  public void hunted(EntityTargetEvent e) {
+    if (e.entity() instanceof MobRef mob && e.target() instanceof PlayerRef player && getActiveLevel(player) > 0) {
+      long now = System.currentTimeMillis();
+      if (hunts.size() > 256) {
+        hunts.values().removeIf((Hunt entry) -> now - entry.atMillis() > getConfig().huntMemoryMillis);
+      }
+      hunts.put(mob.uuid(), new Hunt(player.uuid(), now));
+    }
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Hidden lost = hidden.get(e.entity().uuid());
@@ -84,12 +102,13 @@ public final class HideWall extends PairAbility<HideWall.Config> {
       return Outcome.MISSED;
     }
     double reach = getConfig().reach;
-    long until = System.currentTimeMillis() + byLevel(getConfig().hiddenMillisByLevel, use.level());
+    long now = System.currentTimeMillis();
+    long until = now + byLevel(getConfig().hiddenMillisByLevel, use.level());
     int lost = 0;
     for (EntityRef entity : player.nearbyEntities(reach, reach, reach)) {
-      if (entity instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(player.uuid())
-          && between(player, mob, wall)) {
+      if (entity instanceof MobRef mob && hunting(mob, player, now) && between(player, mob, wall)) {
         mob.setTarget(null);
+        hunts.remove(mob.uuid());
         hidden.put(mob.uuid(), new Hidden(player.uuid(), until));
         lost++;
       }
@@ -98,11 +117,19 @@ public final class HideWall extends PairAbility<HideWall.Config> {
       return Outcome.MISSED;
     }
     if (hidden.size() > 256) {
-      long now = System.currentTimeMillis();
       hidden.values().removeIf((Hidden entry) -> entry.untilMillis() < now);
     }
     fx(player.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, player).only(player).burst(Particles.SMOKE, 8, 0.4D);
     return Outcome.INSTANT;
+  }
+
+  /** Whether {@code mob} targets {@code player} or tried to within {@link Config#huntMemoryMillis}. */
+  private boolean hunting(MobRef mob, PlayerRef player, long now) {
+    if (mob.target() != null && mob.target().uuid().equals(player.uuid())) {
+      return true;
+    }
+    Hunt hunt = hunts.get(mob.uuid());
+    return hunt != null && hunt.player().equals(player.uuid()) && now - hunt.atMillis() <= getConfig().huntMemoryMillis;
   }
 
   /** True when the block sits on the line from the mob's eyes to the player's eyes. */
@@ -133,6 +160,8 @@ public final class HideWall extends PairAbility<HideWall.Config> {
     double hiddenHitBonus = 0.5D;
     @ConfigDoc(value = "How far from you hunting mobs are checked, in blocks.", impact = "Higher values hide you from farther mobs.")
     double reach = 16D;
+    @ConfigDoc(value = "How long after a mob last tried to target you it still counts as hunting you, in milliseconds.", impact = "Higher values let a wall hide you from mobs that went for you longer ago.")
+    long huntMemoryMillis = 3_000L;
 
     public Config() {
       cooldownMillisByLevel = new long[]{15_000L, 12_000L, 9_000L};

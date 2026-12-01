@@ -5,7 +5,9 @@ import art.arcane.adapt.content.adaptation.pickaxe.PickaxeGemPolish;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.content.skill.SkillTragOul;
+import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeItemEntity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,6 +47,20 @@ class GraveRobberTest {
     bench.breakBlock(bench.world.set(2, 60, 2, "skeleton_skull").blockAt(2, 60, 2));
 
     assertThat(bench.count(GLOBE)).isEqualTo(1);
+  }
+
+  @Test
+  void theGlobePaysBoneHarvestsBuffWhenPickedUp() {
+    bench.kit.learn("pickaxe", "tragoul", AbilitySlot.THIRD, 3);
+
+    bench.breakBlock(bench.world.set(2, 60, 2, "skeleton_skull").blockAt(2, 60, 2));
+    FakeItemEntity globe = bench.world.items().stream()
+        .filter((FakeItemEntity item) -> item.isValid() && item.item().type().equals(GLOBE)).findFirst().orElseThrow();
+    EntityPickupItemEvent pickup = bench.adapt.post(new EntityPickupItemEvent(bench.player, globe, 0));
+
+    assertThat(pickup.isCancelled()).isTrue();
+    assertThat(globe.isValid()).isFalse();
+    assertThat(bench.player.effects()).isNotEmpty();
   }
 
   @Test

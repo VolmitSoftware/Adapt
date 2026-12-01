@@ -51,7 +51,7 @@ public final class TrophyBones extends PairAbility<TrophyBones.Config> {
     if (e == null || harvest == null || random.nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
       return Outcome.MISSED;
     }
-    harvest.dropGlobe(use.player(), e, random.nextBoolean(), harvest.getActiveLevel(use.player()));
+    harvest.dropGlobe(use.player(), e.entity().location(), random.nextBoolean(), harvest.getActiveLevel(use.player()));
     return Outcome.INSTANT;
   }
 

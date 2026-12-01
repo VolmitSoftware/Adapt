@@ -1,19 +1,23 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -23,9 +27,13 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Axes leading Unarmed, second ability: for a few seconds after you throw your axe, bare hand hits add Sunder stacks. */
+/**
+ * Axes leading Unarmed, second ability: for a few seconds after you throw your axe, bare hand hits add Sunder stacks,
+ * and an axe that comes back meanwhile goes into the inventory instead of the empty hand.
+ */
 public final class EmptyHanded extends PairAbility<EmptyHanded.Config> {
-  private final Map<UUID, Long> thrownAt = new ConcurrentHashMap<>();
+  private static final int STORAGE_SLOTS = 36;
+  private final Map<UUID, Throw> thrown = new ConcurrentHashMap<>();
 
   public EmptyHanded(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather"));
@@ -40,7 +48,16 @@ public final class EmptyHanded extends PairAbility<EmptyHanded.Config> {
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     if (getActiveLevel(player) > 0 && AxesKit.justThrown(player) != null) {
-      thrownAt.put(player.uuid(), System.currentTimeMillis());
+      thrown.put(player.uuid(), new Throw(System.currentTimeMillis(), player.inventory().heldSlot()));
+    }
+  }
+
+  /** Worldsplitter puts a landed axe straight back into an empty hand, so it is moved aside a tick later. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ProjectileHitEvent e) {
+    PlayerRef player = AxesKit.thrower(e.projectile());
+    if (player != null && windowOpen(player, getActiveLevel(player))) {
+      AdaptApi.scheduler().runEntity(player, () -> stow(player), 1L);
     }
   }
 
@@ -51,16 +68,42 @@ public final class EmptyHanded extends PairAbility<EmptyHanded.Config> {
       return;
     }
     ItemRef hand = hit.attacker().inventory().mainHand();
-    Long at = thrownAt.get(hit.attacker().uuid());
-    if ((hand == null || hand.isEmpty()) && at != null
-        && System.currentTimeMillis() - at <= byLevel(getConfig().windowMillisByLevel, hit.level())) {
+    if ((hand == null || hand.isEmpty()) && windowOpen(hit.attacker(), hit.level())) {
       fire(hit.attacker(), hit.target(), hit.target().location(), false);
+    }
+  }
+
+  private boolean windowOpen(PlayerRef player, int level) {
+    Throw last = thrown.get(player.uuid());
+    return level > 0 && last != null
+        && System.currentTimeMillis() - last.at() <= byLevel(getConfig().windowMillisByLevel, level);
+  }
+
+  /**
+   * Moves the axe back in the slot it was thrown from to another free slot while the window lasts; a full inventory
+   * leaves it. A player who changed slots since holds something else.
+   */
+  private void stow(PlayerRef player) {
+    PlayerInventoryRef inventory = player.inventory();
+    ItemRef hand = inventory.mainHand();
+    Throw last = thrown.get(player.uuid());
+    if (last == null || inventory.heldSlot() != last.slot() || hand == null || !ItemKinds.isAxe(hand)
+        || !windowOpen(player, getActiveLevel(player))) {
+      return;
+    }
+    for (int slot = 0; slot < STORAGE_SLOTS; slot++) {
+      ItemRef there = inventory.item(slot);
+      if (slot != inventory.heldSlot() && (there == null || there.isEmpty())) {
+        inventory.setItem(slot, hand);
+        inventory.setMainHand(AdaptApi.platform().host().items().empty());
+        return;
+      }
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    thrownAt.remove(e.player().uuid());
+    thrown.remove(e.player().uuid());
   }
 
   @Override
@@ -70,7 +113,10 @@ public final class EmptyHanded extends PairAbility<EmptyHanded.Config> {
         : Outcome.MISSED;
   }
 
-  @ConfigDescription("Bare hand hits add Sunder stacks for a few seconds after you throw your axe.")
+  private record Throw(long at, int slot) {
+  }
+
+  @ConfigDescription("Bare hand hits add Sunder stacks for a few seconds after you throw your axe, which comes back into the inventory meanwhile.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long after a throw bare hand hits Sunder, at levels 1, 2 and 3, in milliseconds.", impact = "Higher values give more time to punch.")
     long[] windowMillisByLevel = {3_000L, 4_000L, 5_000L};

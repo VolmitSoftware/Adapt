@@ -5,6 +5,7 @@ import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.content.skill.SkillUnarmed;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.testkit.FakeItem;
@@ -67,6 +68,16 @@ class GraveBrawlerTest {
 
       assertThat(killWithBones().drops()).hasSize(2);
     }
+  }
+
+  @Test
+  void anEarthenShovelDigOpensAGraveInsideTheMutation() {
+    learn(1).getConfig().graveChance = 1D;
+    bench.player.holding(FakeItem.tool("iron_shovel", 250));
+
+    bench.platform.protection().attemptBreak(bench.player, bench.world.set(0, 60, 3, "dirt").blockAt(0, 60, 3));
+
+    assertThat(bench.world.entities()).filteredOn((EntityRef entity) -> CombatXp.isGraveMob(entity)).hasSize(1);
   }
 
   @Test

@@ -78,11 +78,14 @@ class PlatformSupportCatalogTest {
   }
 
   @Test
-  void nothingIsDisabledOrEmulatedOn26_1_2() throws IOException {
+  void onlyRubberSoulAndBouncingPackAreDisabledOn26_1_2() throws IOException {
     List<String> catalog = catalog("26.1.2", FakeGameContent.v26_1_2());
 
-    assertThat(PlatformSupport.leftOut()).isEmpty();
-    assertThat(catalog).allMatch((String row) -> row.equals(HEADER) || row.contains("\tworks\t"));
+    assertThat(PlatformSupport.leftOut()).extracting(PlatformSupport.LeftOut::name)
+        .containsExactlyInAnyOrder("adapt:kinetics/rubber_soul", "adapt:mutated/taming/adapt/kinetics/signature/first");
+    assertThat(catalog).allMatch((String row) -> row.equals(HEADER) || row.contains("\tworks\t")
+        || row.equals("adapt:kinetics\tadapt:kinetics/rubber_soul\tdisabled\tattribute minecraft:bounciness")
+        || row.equals("adapt:taming\tadapt:mutated/taming/adapt/kinetics/signature/first\tdisabled\tattribute minecraft:bounciness"));
   }
 
   @Test

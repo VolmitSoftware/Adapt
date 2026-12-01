@@ -4,6 +4,7 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
+import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.content.skill.SkillSwords;
@@ -48,6 +49,15 @@ class GroundTruthTest {
   @Test
   void theTopLevelDoublesIt() {
     assertThat(armor(3)).isCloseTo(4D, within(1.0E-6D));
+  }
+
+  @Test
+  void oneFoeRaisesTheArmorUnityPrimeRuns() {
+    bench.player.removeModifier(Attributes.ARMOR, AdaptAttributeService.get().modifierKey(DiscoveryArmor.ID.toString(), "armor"));
+    bench.player.setModifier(Attributes.ARMOR, new AttributeMod(
+        AdaptAttributeService.get().modifierKey(UnityPrime.ID.toString(), "armor"), 4D, AttributeOperation.ADD_VALUE));
+
+    assertThat(armor(1)).isCloseTo(2D, within(1.0E-6D));
   }
 
   @Test

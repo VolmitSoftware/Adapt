@@ -670,7 +670,7 @@ public final class AdaptationHost extends ComponentHost implements AdaptationRun
         .title(C.WHITE + "[     " + adaptation.getDisplayName() + C.WHITE + "     ]")
         .description(AdaptLanguage.text(
             RuntimeMessages.ADVANCEMENT_UNLOCK,
-            trusted("description", adaptation.getDescription()),
+            trusted("description", adaptation.getDescription().strip().replaceFirst("[.。]$", "")),
             trusted("instruction", AdaptLanguage.text(SnippetsMessages.GUI_UNLOCK_THIS_BY_CLICKING)),
             untrusted("block", AdaptConfig.get().adaptActivatorBlockName)
         ))

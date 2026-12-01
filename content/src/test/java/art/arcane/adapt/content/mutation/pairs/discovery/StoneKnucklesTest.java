@@ -4,6 +4,7 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
+import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.content.skill.SkillUnarmed;
@@ -56,6 +57,16 @@ class StoneKnucklesTest {
         AdaptAttributeService.get().modifierKey(DiscoveryArmor.ID.toString(), "armor"), 20D, AttributeOperation.ADD_VALUE));
 
     assertThat(bench.kit.hit(bench.player, zombie, 2D, false).damage()).isCloseTo(7D, within(1.0E-6D));
+  }
+
+  @Test
+  void aPunchHitsHarderWhileUnityPrimeRunsWorldArmor() {
+    bench.ability("discovery", "unarmed", AbilitySlot.FIRST, 1);
+    bench.player.removeModifier(Attributes.ARMOR, AdaptAttributeService.get().modifierKey(DiscoveryArmor.ID.toString(), "armor"));
+    bench.player.setModifier(Attributes.ARMOR, new AttributeMod(
+        AdaptAttributeService.get().modifierKey(UnityPrime.ID.toString(), "armor"), 8D, AttributeOperation.ADD_VALUE));
+
+    assertThat(bench.kit.hit(bench.player, zombie, 2D, false).damage()).isCloseTo(3.2D, within(1.0E-6D));
   }
 
   @Test

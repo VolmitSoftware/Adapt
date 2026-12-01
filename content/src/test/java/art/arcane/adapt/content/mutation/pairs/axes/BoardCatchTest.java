@@ -1,10 +1,12 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
@@ -49,6 +51,23 @@ class BoardCatchTest {
     assertThat(axes.bench.player.inventory().mainHand().type()).isEqualTo(AXE);
     assertThat(axes.bench.player.cooldownTicks(AXE)).isLessThanOrEqualTo(30);
     assertThat(GuardStacks.held(axes.bench.player)).isEqualTo(1);
+  }
+
+  @Test
+  void aCatchCutsWhatIsLeftOfWorldsplittersThrowCooldown() {
+    axes.bench.ability("axes", "blocking", AbilitySlot.THIRD, 3);
+    Worldsplitter splitter = axes.bench.upgrade("axes", Worldsplitter.class, 1);
+    axes.bench.player.holding(FakeItem.tool(AXE, 250));
+    FakeLiving zombie = MutationKit.zombie(axes.bench.world, 0.5D, 61D, 3.5D);
+    ProjectileRef ball = axes.worldsplitterThrow();
+    ball.teleport(axes.bench.player.location().add(0D, 0D, 3D), null);
+
+    axes.land(ball, zombie);
+    axes.bench.player.setBlocking(true);
+    axes.bench.advance(4);
+
+    assertThat(axes.bench.player.inventory().mainHand().type()).isEqualTo(AXE);
+    assertThat(splitter.throwing.cooldowns.remaining(axes.bench.player.uuid(), 2_000L)).isLessThanOrEqualTo(1_000L);
   }
 
   @Test

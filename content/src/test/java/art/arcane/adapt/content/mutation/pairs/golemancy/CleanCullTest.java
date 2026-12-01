@@ -9,6 +9,7 @@ import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeLiving;
 
 import java.util.List;
@@ -44,6 +45,19 @@ class CleanCullTest extends GolemAbilityTest {
     }
 
     assertThat(paid).isTrue();
+  }
+
+  @Test
+  void theHeadRollOfAnAnimalWithNoHeadPaysBones() {
+    learn(3);
+    rig.learn("hunter", StalkersTrail.class, 3);
+    GolemRig.Golem rancher = rig.golem(GolemBody.COPPER, GolemCoreType.RANCHER, 3.5D, 0.5D);
+    boolean bones = false;
+    for (int i = 0; i < 2000 && !bones; i++) {
+      bones = cull(rancher).stream().anyMatch((ItemRef drop) -> drop.type().equals(Id.minecraft("bone")));
+    }
+
+    assertThat(bones).isTrue();
   }
 
   @Test

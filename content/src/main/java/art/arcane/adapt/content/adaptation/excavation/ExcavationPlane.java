@@ -17,27 +17,33 @@ import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
 /**
- * Breaks the ring of soft blocks around a dug block, in the plane the player faces: flat when looking steeply up or
+ * Breaks the rings of soft blocks around a dug block, in the plane the player faces: flat when looking steeply up or
  * down, otherwise upright across the view. The break runs one tick after the dig so the origin is gone first.
  */
 public final class ExcavationPlane {
-  private static final int[][] PLANE_OFFSETS = {
-      {0, 1}, {0, -1}, {1, 0}, {-1, 0}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}
-  };
-
   private final Adaptation<?> owner;
+  private final List<int[]> cells;
   private final BiConsumer<PlayerRef, List<BlockRef>> onCarved;
 
-  /** {@code onCarved} runs on the player's thread with the bonus blocks broken. */
+  /**
+   * A plane of the eight blocks around the dug one. {@code onCarved} runs on the player's thread with the bonus blocks
+   * broken.
+   */
   public ExcavationPlane(Adaptation<?> owner, BiConsumer<PlayerRef, List<BlockRef>> onCarved) {
+    this(owner, 1, onCarved);
+  }
+
+  /** A plane of the {@code reach} rings around the dug block, taken nearest ring first. */
+  public ExcavationPlane(Adaptation<?> owner, int reach, BiConsumer<PlayerRef, List<BlockRef>> onCarved) {
     this.owner = owner;
+    this.cells = cells(reach);
     this.onCarved = onCarved;
   }
 
   /** Schedules the plane around {@code origin}; false when no neighbour qualifies. */
   public boolean carve(PlayerRef p, BlockRef origin, int bonus, int durabilityCost, Predicate<Id> allowed) {
     Id originType = origin.type();
-    List<int[]> targetOffsets = new ArrayList<>(PLANE_OFFSETS.length);
+    List<int[]> targetOffsets = new ArrayList<>(cells.size());
     for (int[] offset : ring(p)) {
       int dx = offset[0];
       int dy = offset[1];
@@ -122,13 +128,13 @@ public final class ExcavationPlane {
     onCarved.accept(player, carved);
   }
 
-  /** The eight {dx, dy, dz} offsets around a block in the plane the player faces. */
-  public static List<int[]> ring(PlayerRef p) {
+  /** The {dx, dy, dz} offsets of this plane's rings around a block, in the plane the player faces. */
+  private List<int[]> ring(PlayerRef p) {
     float pitch = p.location().pitch();
     boolean horizontal = pitch >= 50 || pitch <= -50;
     boolean facingX = !horizontal && isFacingX(p.location().yaw());
-    List<int[]> ring = new ArrayList<>(PLANE_OFFSETS.length);
-    for (int[] offset : PLANE_OFFSETS) {
+    List<int[]> ring = new ArrayList<>(cells.size());
+    for (int[] offset : cells) {
       if (horizontal) {
         ring.add(new int[]{offset[0], 0, offset[1]});
       } else if (facingX) {
@@ -138,6 +144,20 @@ public final class ExcavationPlane {
       }
     }
     return ring;
+  }
+
+  /** The {a, b} cells of rings 1 to {@code reach} in a plane, each ring's straight cells first and its corners last. */
+  private static List<int[]> cells(int reach) {
+    List<int[]> cells = new ArrayList<>();
+    for (int d = 1; d <= reach; d++) {
+      cells.addAll(List.of(new int[]{0, d}, new int[]{0, -d}, new int[]{d, 0}, new int[]{-d, 0}));
+      for (int k = 1; k < d; k++) {
+        cells.addAll(List.of(new int[]{k, d}, new int[]{-k, d}, new int[]{k, -d}, new int[]{-k, -d},
+            new int[]{d, k}, new int[]{d, -k}, new int[]{-d, k}, new int[]{-d, -k}));
+      }
+      cells.addAll(List.of(new int[]{d, d}, new int[]{-d, d}, new int[]{d, -d}, new int[]{-d, -d}));
+    }
+    return List.copyOf(cells);
   }
 
   private static boolean isFacingX(float yaw) {

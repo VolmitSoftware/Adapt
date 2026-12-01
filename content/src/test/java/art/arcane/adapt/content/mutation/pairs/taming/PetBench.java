@@ -19,6 +19,7 @@ import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.TestPlatform;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -32,7 +33,11 @@ final class PetBench {
   private final AbilitySlot slot;
 
   PetBench(Path data, Class<? extends SimpleSkill<?>> partnerSkill, String partner, AbilitySlot slot) {
-    bench = new SignatureBench(data, List.of(SkillTaming.class, partnerSkill));
+    this(TestPlatform.builder(data).build(), partnerSkill, partner, slot);
+  }
+
+  PetBench(TestPlatform platform, Class<? extends SimpleSkill<?>> partnerSkill, String partner, AbilitySlot slot) {
+    bench = new SignatureBench(platform, List.of(SkillTaming.class, partnerSkill));
     player = bench.player;
     this.partner = partner;
     this.slot = slot;

@@ -14,6 +14,7 @@ import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
+import art.arcane.adapt.engine.support.PlatformSupport;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
@@ -32,6 +33,7 @@ import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.testkit.FakeGameContent;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -388,6 +390,17 @@ class KineticsUpgradesRuntimeTest {
     featherweight.onPlayerPreferencesChanged(PlayerApi.profile(profile));
 
     assertThat(player.attributeValue(Attributes.BOUNCINESS)).isCloseTo(before + featherweight.getBounciness(1), within(1.0E-9D));
+  }
+
+  @Test
+  void featherweightStaysWhereBouncinessIsMissingWithoutItsSprings() {
+    TestPlatform legacy = TestPlatform.builder(data.resolve("legacy")).build();
+    legacy.host().runGame(FakeGameContent.v1_21_1());
+
+    PlatformSupport.Verdict verdict = PlatformSupport.check(upgrade(Featherweight.class).getPlatformNeeds(), legacy.host());
+
+    assertThat(verdict.usable()).isTrue();
+    assertThat(verdict.partialText()).contains("minecraft:bounciness");
   }
 
   @Test

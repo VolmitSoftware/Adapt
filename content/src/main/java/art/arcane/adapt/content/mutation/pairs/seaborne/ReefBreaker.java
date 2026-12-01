@@ -43,7 +43,7 @@ public final class ReefBreaker extends PairAbility<ReefBreaker.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, "x" + Format.f(byLevel(getConfig().speedByLevel, level), 1), 1);
-    statLore(v, level >= getConfig().wholeDropLevel ? "on" : "off", 2);
+    statLore(v, onOff(level >= getConfig().wholeDropLevel), 2);
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)

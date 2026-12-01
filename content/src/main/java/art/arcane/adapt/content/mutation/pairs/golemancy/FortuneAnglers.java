@@ -13,6 +13,7 @@ import art.arcane.adapt.content.adaptation.seaborrne.SeaborneFishWhisperer;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneFishersFantasy;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemState;
 import art.arcane.adapt.content.golem.GolemWorkSpeed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -20,12 +21,13 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Golemancy leading Seaborne, first ability: Angler golems roll Fisher's Fantasy on their catches at part of your
- * chance, and with Fish Whisperer fish come to their bobbers sooner.
+ * chance, the extra fish riding home with the catch, and with Fish Whisperer fish come to their bobbers sooner.
  */
 public final class FortuneAnglers extends PairAbility<FortuneAnglers.Config> {
   private static final List<Id> CATCHES = List.of(Id.minecraft("cod"), Id.minecraft("salmon"), Id.minecraft("tropical_fish"));
@@ -84,11 +86,14 @@ public final class FortuneAnglers extends PairAbility<FortuneAnglers.Config> {
     GolemHandle golem = context(GolemHandle.class);
     int fantasy = Golems.level(SeaborneFishersFantasy.ID, use.player());
     double chance = getConfig().chancePerFantasyLevel * fantasy * byLevel(getConfig().shareByLevel, use.level());
-    if (golem == null || fantasy <= 0 || ThreadLocalRandom.current().nextDouble() >= chance) {
+    if (golem == null || !Golems.awake(golem) || fantasy <= 0 || ThreadLocalRandom.current().nextDouble() >= chance) {
       return Outcome.MISSED;
     }
     Id fish = CATCHES.get(ThreadLocalRandom.current().nextInt(CATCHES.size()));
-    GolemWork.deliver(golem, List.of(AdaptApi.platform().host().items().create(fish)));
+    List<String> carried = new ArrayList<>(golem.state().carried());
+    carried.add(GolemState.encodeItem(AdaptApi.platform().host().items().create(fish)));
+    golem.setCarriedEncoded(carried);
+    SeaborneFishersFantasy.bonusCatchFx(this, golem.entity().location(), use.player(), fantasy);
     return Outcome.INSTANT;
   }
 

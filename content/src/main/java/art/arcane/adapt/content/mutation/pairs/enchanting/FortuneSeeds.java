@@ -20,12 +20,15 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
+import art.arcane.adapt.platform.event.block.BlockGrowEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -38,6 +41,8 @@ public final class FortuneSeeds extends PairAbility<FortuneSeeds.Config> {
   private static final Set<Id> SEEDS = Set.of(Id.minecraft("wheat_seeds"), Id.minecraft("beetroot_seeds"),
       Id.minecraft("carrot"), Id.minecraft("potato"), Id.minecraft("melon_seeds"), Id.minecraft("pumpkin_seeds"),
       Id.minecraft("torchflower_seeds"), Id.minecraft("pitcher_pod"), Id.minecraft("nether_wart"));
+  private static final Set<Id> FRUITS = Set.of(Id.minecraft("melon"), Id.minecraft("pumpkin"));
+  private static final List<BlockFace> SIDES = List.of(BlockFace.NORTH, BlockFace.SOUTH, BlockFace.WEST, BlockFace.EAST);
   private static final DataKey<Integer> SEEDED = DataKey.adapt("enchanting-fortune-seeds", DataCodecs.INT);
 
   public FortuneSeeds(MutationSlot slot) {
@@ -75,6 +80,24 @@ public final class FortuneSeeds extends PairAbility<FortuneSeeds.Config> {
     int fortune = placed == null ? 0 : placed.data().getOrDefault(SEEDED, 0);
     if (fortune > 0) {
       e.block().data().set(SEEDED, fortune);
+    }
+  }
+
+  /** A melon or pumpkin grows beside its stem, so the stem's mark moves onto the fruit it grew. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(BlockGrowEvent e) {
+    Id fruit = e.newState().type();
+    if (!FRUITS.contains(fruit)) {
+      return;
+    }
+    for (BlockFace face : SIDES) {
+      BlockRef stem = e.block().relative(face);
+      int fortune = stem.data().getOrDefault(SEEDED, 0);
+      if (fortune > 0 && stem.type().path().endsWith(fruit.path() + "_stem")) {
+        stem.data().remove(SEEDED);
+        e.block().data().set(SEEDED, fortune);
+        return;
+      }
     }
   }
 

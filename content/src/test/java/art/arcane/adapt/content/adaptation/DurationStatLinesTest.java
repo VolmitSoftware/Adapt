@@ -2,8 +2,12 @@ package art.arcane.adapt.content.adaptation;
 
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.content.adaptation.agility.AgilityArmorUp;
+import art.arcane.adapt.content.adaptation.blocking.BlockingBulwarkBash;
+import art.arcane.adapt.content.adaptation.brewing.BrewingLingering;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTemporalEcho;
 import art.arcane.adapt.content.skill.SkillAgility;
+import art.arcane.adapt.content.skill.SkillBlocking;
+import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestContent;
@@ -38,16 +42,30 @@ class DurationStatLinesTest {
   void durationsComputedAsDoublesKeepTheirShortForm() {
     assertThat(lines(TestContent.adaptation(SkillAgility.ID, AgilityArmorUp::new), 3)).containsExactly(
         "\u00a7a+ 5.4\u00a77 Max Armor",
-        "\u00a7e* 5.4s\u00a77 Armor-Up Time",
-        "\u00a7e* 8s\u00a77 Armor Decay Time");
+        "\u00a7e* 5.4s\u00a77 Sprint Time to Full Armor",
+        "\u00a7e* 8s\u00a77 Drain Time after You Stop");
   }
 
   @Test
   void durationsBelowASecondAndWholeMillisecondCooldownsKeepTheirForms() {
     assertThat(lines(TestContent.adaptation(SkillChronos.ID, ChronosTemporalEcho::new), 1)).containsExactly(
         "\u00a7a+ 800ms\u00a77 Echo Delay",
-        "\u00a7a+ 54%\u00a77 Echo Velocity Factor",
+        "\u00a7a+ 54%\u00a77 Echo Speed",
         "\u00a7e* 4.5 seconds\u00a77 Echo Cooldown");
+  }
+
+  @Test
+  void lingeringBrewShowsItsExtraTicksAsSeconds() {
+    List<String> lines = lines(TestContent.adaptation(SkillBrewing.ID, BrewingLingering::new), 5);
+
+    assertThat(lines.get(0)).isEqualTo("§a+ 30 seconds§7 Flat time added to effects");
+  }
+
+  @Test
+  void bulwarkBashShowsTheDamageItAddsInHealth() {
+    List<String> lines = lines(TestContent.adaptation(SkillBlocking.ID, BlockingBulwarkBash::new), 5);
+
+    assertThat(lines.get(1)).isEqualTo("§a+ 3.5§7 Bash Damage");
   }
 
   private static List<String> lines(art.arcane.adapt.api.content.Adaptation<?> adaptation, int level) {

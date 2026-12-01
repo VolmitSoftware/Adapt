@@ -38,7 +38,7 @@ public final class ScrapLance extends LanceAbility<ScrapLance.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().bonusByLevel, level), 0), 1);
-    statLore(v, level >= getConfig().salvageLevel ? "on" : "off", 2);
+    statLore(v, onOff(level >= getConfig().salvageLevel), 2);
   }
 
   @Override

@@ -401,6 +401,25 @@ class PackScreensTest {
   }
 
   @Test
+  void aMutateMedalWrapsItsDescriptionToTooltipWidth() {
+    screens.openMutate(player, "adapt:agility");
+    pick(0);
+
+    List<String> lore = window().button(layout(PackMutateScreen.SCREEN).slots("gains.lead").get(0)).icon().lore();
+    assertThat(lore.size()).isGreaterThan(3);
+    for (String line : lore) {
+      String plain = LegacyText.plain(line);
+      assertThat(PackFontMetrics.vanilla().width(plain)).as(plain).isLessThanOrEqualTo(PackLabels.TOOLTIP_WIDTH);
+    }
+  }
+
+  @Test
+  void aNoteStatLineKeepsItsOwnMarkWithoutAPlus() {
+    assertThat(LegacyText.plain(PackLabels.stat("§7* §72s Root Duration"))).isEqualTo("* 2s Root Duration");
+    assertThat(LegacyText.plain(PackLabels.stat("§a4.2§7 Field Radius"))).isEqualTo("+ 4.2 Field Radius");
+  }
+
+  @Test
   void mutateOpensTheSpreadAndBackReturnsToTheSkill() {
     screens.openSkill(player, "adapt:agility");
 

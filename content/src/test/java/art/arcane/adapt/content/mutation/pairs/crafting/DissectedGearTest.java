@@ -55,6 +55,19 @@ class DissectedGearTest {
   }
 
   @Test
+  void aDroppedChestplateComesApartBesideARepairRecipeForAnyArmor() {
+    gear = craft.ability(AbilitySlot.THIRD, 1, DissectedGear.class);
+    craft.learn("discovery", "discovery/field_notes", 1, DiscoveryFieldNotes.class);
+    SalvageRecipes.addChestplate(craft.bench.platform);
+    SalvageRecipes.addAnyArmorRepair(craft.bench.platform);
+    craft.dropAhead(dropOf(CraftingBench.item("iron_chestplate")));
+
+    craft.sneakUse(FakeItem.tool("shears", 238));
+
+    assertThat(craft.bench.count(Id.minecraft("iron_ingot"))).isEqualTo(4);
+  }
+
+  @Test
   void theDailyCapStopsCrediting() {
     gear = craft.ability(AbilitySlot.THIRD, 3, DissectedGear.class);
     gear.getConfig().dailyCap = 3;

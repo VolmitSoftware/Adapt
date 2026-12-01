@@ -10,8 +10,9 @@ import java.util.UUID;
 /**
  * Watches players for a double jump: a jump, then one more jump press in the air. The press that leaves the ground
  * counts as the first; after walking off an edge both presses happen in the air. Never completes while the player
- * flies, glides, rides, swims or climbs, or may fly. Jump presses come from the client's input where the platform
- * reads it, from the Adapt client mod, or from the flight request a vanilla client sends after two quick presses.
+ * flies, glides, rides or climbs, or may fly, nor in water unless the caller asks for it. Jump presses come from the
+ * client's input where the platform reads it, from the Adapt client mod, or from the flight request a vanilla client
+ * sends after two quick presses.
  *
  * <p>Each instance keeps its own per-player state; an adaptation holds one and feeds it every movement.
  */
@@ -23,7 +24,12 @@ public interface DoubleJump {
   }
 
   /** Reads the player's input now; true once, at the moment the double jump completes. */
-  boolean update(PlayerRef player);
+  default boolean update(PlayerRef player) {
+    return update(player, false);
+  }
+
+  /** {@link #update(PlayerRef)}, where {@code inWater} also counts presses made with the feet in water. */
+  boolean update(PlayerRef player, boolean inWater);
 
   /** Forgets the presses seen so far and keeps listening, for a player who moved without walking (a teleport). */
   void restart(UUID player);

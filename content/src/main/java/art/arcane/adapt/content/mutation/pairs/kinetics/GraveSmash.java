@@ -35,13 +35,15 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Kinetics leading Tragoul, first ability: smashed mobs can drop a bone globe, and a high smash carries the corpse
- * blast of each mob it kills past the edge of its own nova.
+ * blast of each mob it kills past the edge of its own nova. Paper posts the smash attempt after the hit lands, so a
+ * kill's death comes first there; either order pairs up.
  */
 public final class GraveSmash extends PairAbility<GraveSmash.Config> {
   private static final int MAX_TRACKED = 64;
   private static final long KILL_WINDOW_MILLIS = 1000L;
   private final Map<UUID, UUID> globes = new ConcurrentHashMap<>();
   private final Map<UUID, Smash> smashes = new ConcurrentHashMap<>();
+  private final Map<UUID, Kill> kills = new ConcurrentHashMap<>();
 
   public GraveSmash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("soul_lantern"));
@@ -62,14 +64,15 @@ public final class GraveSmash extends PairAbility<GraveSmash.Config> {
   public void unregister() {
     globes.clear();
     smashes.clear();
+    kills.clear();
     super.unregister();
   }
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = false)
   public void on(EntityAttemptSmashAttackEvent e) {
     PlayerRef p = KineticsKit.smasher(e);
-    if (p != null && getActiveLevel(p) > 0) {
-      fire(p, e.target(), p.location(), Mutations.farmed(p, e.target()), (double) p.fallDistance());
+    if (p != null && e.target() != null && getActiveLevel(p) > 0) {
+      fire(p, e.target(), p.location(), Mutations.farmed(p, e.target()), new Hit(e.target(), p.fallDistance()));
     }
   }
 
@@ -77,12 +80,16 @@ public final class GraveSmash extends PairAbility<GraveSmash.Config> {
   public void on(EntityDeathEvent e) {
     PlayerRef p = e.killer();
     Smash smash = smashes.remove(e.entity().uuid());
-    if (p == null || smash == null || !smash.player().equals(p.uuid())
-        || System.currentTimeMillis() - smash.at() > KILL_WINDOW_MILLIS
-        || KineticsKit.learned(TragoulCorpseExplosion.ID, p) <= 0) {
+    if (p == null || KineticsKit.learned(TragoulCorpseExplosion.ID, p) <= 0) {
       return;
     }
-    blast(p, e.entity(), smash.level());
+    if (smash == null) {
+      if (getActiveLevel(p) > 0 && kills.size() < MAX_TRACKED) {
+        kills.put(e.entity().uuid(), new Kill(p.uuid(), System.currentTimeMillis()));
+      }
+    } else if (smash.player().equals(p.uuid()) && fresh(smash.at())) {
+      blast(p, e.entity(), smash.level());
+    }
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -107,15 +114,23 @@ public final class GraveSmash extends PairAbility<GraveSmash.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef p = use.player();
-    LivingRef target = use.target();
-    Double fall = context(Double.class);
-    if (target == null || fall == null) {
+    Hit hit = context(Hit.class);
+    if (hit == null) {
       return Outcome.MISSED;
     }
+    LivingRef target = hit.target();
     boolean landed = false;
-    if (fall >= getConfig().blastFallDistance && smashes.size() < MAX_TRACKED) {
-      smashes.put(target.uuid(), new Smash(p.uuid(), use.level(), System.currentTimeMillis()));
-      landed = KineticsKit.learned(TragoulCorpseExplosion.ID, p) > 0;
+    if (hit.fall() >= getConfig().blastFallDistance) {
+      Kill kill = kills.remove(target.uuid());
+      if (kill != null) {
+        if (kill.player().equals(p.uuid()) && fresh(kill.at())) {
+          blast(p, target, use.level());
+          landed = true;
+        }
+      } else if (smashes.size() < MAX_TRACKED) {
+        smashes.put(target.uuid(), new Smash(p.uuid(), use.level(), System.currentTimeMillis()));
+        landed = KineticsKit.learned(TragoulCorpseExplosion.ID, p) > 0;
+      }
     }
     if (KineticsKit.learned(TragoulBoneHarvest.ID, p) > 0 && globes.size() < MAX_TRACKED
         && ThreadLocalRandom.current().nextDouble() < byLevel(getConfig().globeChanceByLevel, use.level())) {
@@ -182,7 +197,17 @@ public final class GraveSmash extends PairAbility<GraveSmash.Config> {
         && Math.abs(mob.z() - corpse.z()) <= reach;
   }
 
+  private static boolean fresh(long at) {
+    return System.currentTimeMillis() - at <= KILL_WINDOW_MILLIS;
+  }
+
+  private record Hit(LivingRef target, double fall) {
+  }
+
   private record Smash(UUID player, int level, long at) {
+  }
+
+  private record Kill(UUID player, long at) {
   }
 
   @ConfigDescription("Smashed mobs can drop a bone globe, and a high smash widens the corpse blast of each mob it kills.")

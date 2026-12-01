@@ -64,6 +64,7 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
   public static final Id ID = Id.adapt("rift/upgrade/phase_step");
 
   private static final Set<Predicate<PlayerRef>> QUIET = ConcurrentHashMap.newKeySet();
+  private static final Set<Predicate<PlayerRef>> UNDERWATER = ConcurrentHashMap.newKeySet();
   private final Cooldowns blinkCooldowns = cooldowns();
   private final DoubleJump doubleJump = DoubleJump.create();
   private final Map<UUID, Loc> pendingBlinks = new ConcurrentHashMap<>();
@@ -91,8 +92,21 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     QUIET.remove(check);
   }
 
+  /** Players {@code check} accepts can double jump to blink with their feet in water, until {@link #stopUnderwater}. */
+  public static void underwaterWhile(Predicate<PlayerRef> check) {
+    UNDERWATER.add(check);
+  }
+
+  public static void stopUnderwater(Predicate<PlayerRef> check) {
+    UNDERWATER.remove(check);
+  }
+
   private static boolean quiet(PlayerRef p) {
-    for (Predicate<PlayerRef> check : QUIET) {
+    return accepts(QUIET, p);
+  }
+
+  private static boolean accepts(Set<Predicate<PlayerRef>> checks, PlayerRef p) {
+    for (Predicate<PlayerRef> check : checks) {
       if (check.test(p)) {
         return true;
       }
@@ -135,7 +149,7 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
       doubleJump.reset(p.uuid());
       return;
     }
-    if (doubleJump.update(p) && !pendingBlinks.containsKey(p.uuid())
+    if (doubleJump.update(p, accepts(UNDERWATER, p)) && !pendingBlinks.containsKey(p.uuid())
         && blinkCooldowns.isReady(p.uuid(), getConfig().cooldownMillis)) {
       blink(p, getActiveLevel(p));
     }

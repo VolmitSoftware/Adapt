@@ -17,6 +17,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
@@ -34,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class BorrowedAirtime extends PairAbility<BorrowedAirtime.Config> {
   private final Map<UUID, Integer> rearmed = new ConcurrentHashMap<>();
-  private final Map<UUID, Integer> chargesBefore = new ConcurrentHashMap<>();
+  private final Map<UUID, Charges> chargesBefore = new ConcurrentHashMap<>();
 
   public BorrowedAirtime(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("phantom_membrane"));
@@ -49,7 +50,7 @@ public final class BorrowedAirtime extends PairAbility<BorrowedAirtime.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityPotionEffectEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || !WatchKit.SLOW_FALLING.equals(e.modifiedType())
-        || e.newEffect() == null || getActiveLevel(player) <= 0) {
+        || e.newEffect() == null || !WatchKit.pulse(player, e.newEffect()) || getActiveLevel(player) <= 0) {
       return;
     }
     AgilityAirDash dash = airDash();
@@ -78,18 +79,16 @@ public final class BorrowedAirtime extends PairAbility<BorrowedAirtime.Config> {
   @Handle(priority = EventPriority.LOWEST)
   public void before(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    AgilityAirDash dash = airDash();
-    if (dash != null && getActiveLevel(player) > 0 && WatchKit.drifting(player)) {
-      chargesBefore.put(player.uuid(), dash.chargesUsed.getOrDefault(player.uuid(), 0));
+    if (e.action() == InteractAction.LEFT_CLICK_AIR && getActiveLevel(player) > 0 && WatchKit.drifting(player)) {
+      chargesBefore.put(player.uuid(), Charges.of(player));
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(PlayerInteractEvent e) {
     PlayerRef player = e.player();
-    Integer before = chargesBefore.remove(player.uuid());
-    AgilityAirDash dash = airDash();
-    if (before == null || dash == null || dash.chargesUsed.getOrDefault(player.uuid(), 0) <= before) {
+    Charges before = chargesBefore.remove(player.uuid());
+    if (before == null || !Charges.of(player).dashedSince(before)) {
       return;
     }
     Vec3 velocity = player.velocity();
@@ -119,6 +118,20 @@ public final class BorrowedAirtime extends PairAbility<BorrowedAirtime.Config> {
   private static @Nullable AgilityAirDash airDash() {
     AgilityAirDash dash = PairAbility.owned(AgilityAirDash.ID, AgilityAirDash.class);
     return dash == null || !dash.isEnabled() ? null : dash;
+  }
+
+  /** Air Dash's spent charges and Skyrunner's charges left, which a mutated Agility dashes with instead. */
+  private record Charges(int airDashSpent, int skyrunnerLeft) {
+    static Charges of(PlayerRef player) {
+      AgilityAirDash dash = airDash();
+      Skyrunner skyrunner = PairAbility.owned(Skyrunner.ID, Skyrunner.class);
+      return new Charges(dash == null ? 0 : dash.chargesUsed.getOrDefault(player.uuid(), 0),
+          skyrunner == null ? 0 : skyrunner.charges.getOrDefault(player.uuid(), 0));
+    }
+
+    boolean dashedSince(Charges before) {
+      return airDashSpent > before.airDashSpent || skyrunnerLeft < before.skyrunnerLeft;
+    }
   }
 
   @ConfigDescription("Pocket Watch's slow fall rearms Air Dash, and dashes during it go farther.")

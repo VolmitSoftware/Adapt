@@ -191,7 +191,7 @@ adapt:kinetics	adapt:kinetics/mounted_shock	disabled	item minecraft:iron_spear
 adapt:kinetics	adapt:kinetics/phalanx_reach	disabled	item minecraft:iron_spear
 adapt:kinetics	adapt:kinetics/quake_guard	works	
 adapt:kinetics	adapt:kinetics/rebound_anvil	works	
-adapt:kinetics	adapt:kinetics/rubber_soul	works	
+adapt:kinetics	adapt:kinetics/rubber_soul	disabled	attribute minecraft:bounciness
 adapt:kinetics	adapt:kinetics/soft_catch	works	
 adapt:kinetics	adapt:kinetics/surface_skate	works	
 adapt:kinetics	adapt:kinetics/terminal_toggle	works	
@@ -291,6 +291,7 @@ adapt:swords	adapt:sword/machete	works
 adapt:swords	adapt:sword/poison_blade	works	
 adapt:swords	adapt:sword/riposte_window	works	
 adapt:swords	adapt:sword/whetstone_ritual	works	
+adapt:taming	adapt:mutated/taming/adapt/kinetics/signature/first	disabled	attribute minecraft:bounciness
 adapt:taming	adapt:tame/alphas_command	works	
 adapt:taming	adapt:tame/battle_bond	works	
 adapt:taming	adapt:tame/beast_recall	works	

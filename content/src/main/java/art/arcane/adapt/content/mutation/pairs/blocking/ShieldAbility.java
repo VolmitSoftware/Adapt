@@ -303,6 +303,12 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
       return spend;
     }
 
+    /** Stacks the counter of {@code hit} spent, 0 when that hit drew no counter. */
+    static int countered(PlayerRef defender, AdaptEvent hit) {
+      CounterSpend done = COUNTERS.get(defender.uuid());
+      return done != null && done.hit().dispatchId() == hit.dispatchId() ? done.stacks() : 0;
+    }
+
     /** Counter Guard's strike for {@code stacks} spent stacks, dealt now; the damage it dealt. */
     public static double strike(PairAbility<?> owner, PlayerRef defender, LivingRef attacker, int stacks) {
       double before = attacker.health() + attacker.absorption();

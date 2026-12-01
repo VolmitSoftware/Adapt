@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -28,6 +29,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -79,7 +81,7 @@ public final class PetCollar extends PairAbility<PetCollar.Config> {
         || !player.uuid().equals(pet.tameOwner()) || getActiveLevel(player) <= 0) {
       return;
     }
-    Set<String> pets = pets(player);
+    Set<String> pets = kept(player);
     if (pets.contains(pet.uuid().toString()) || pets.size() >= byLevel(getConfig().petsByLevel, getActiveLevel(player))) {
       return;
     }
@@ -104,7 +106,7 @@ public final class PetCollar extends PairAbility<PetCollar.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     int called = 0;
-    for (String id : pets(player)) {
+    for (String id : kept(player)) {
       EntityRef pet = AdaptApi.platform().host().entity(UUID.fromString(id));
       if (pet == null || !pet.isValid()) {
         continue;
@@ -115,10 +117,36 @@ public final class PetCollar extends PairAbility<PetCollar.Config> {
     return called > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDeathEvent e) {
+    UUID ownerId = e.entity().tameOwner();
+    PlayerRef owner = ownerId == null ? null : AdaptApi.platform().host().player(ownerId);
+    if (owner == null) {
+      return;
+    }
+    Set<String> pets = pets(owner);
+    if (pets.remove(e.entity().uuid().toString())) {
+      owner.data().set(PETS, new ArrayList<>(pets));
+    }
+  }
+
   /** The pets {@code owner} has collared, by entity id. */
   static Set<String> pets(PlayerRef owner) {
     List<String> stored = owner.data().get(PETS);
     return stored == null ? new LinkedHashSet<>() : new LinkedHashSet<>(stored);
+  }
+
+  /** {@code owner}'s collared pets, less any loaded one that is gone or now belongs to someone else. */
+  private static Set<String> kept(PlayerRef owner) {
+    Set<String> pets = pets(owner);
+    if (pets.removeIf((String id) -> lost(owner, AdaptApi.platform().host().entity(UUID.fromString(id))))) {
+      owner.data().set(PETS, new ArrayList<>(pets));
+    }
+    return pets;
+  }
+
+  private static boolean lost(PlayerRef owner, @Nullable EntityRef pet) {
+    return pet != null && (!pet.isValid() || pet.isDead() || !owner.uuid().equals(pet.tameOwner()));
   }
 
   @ConfigDescription("Leather and an iron nugget craft a collar; collared pets answer a sneaking call from anywhere.")

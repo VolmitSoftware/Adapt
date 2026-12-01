@@ -2,359 +2,359 @@
 
 [mutated.signature.pickaxe.architect.second]
 name = "Chalked Bore"
-description = "Sneak-mine stone on one of your Chalk Line guides and Tunnel Bore runs along the guide, cutting a marked line or curve as one passage."
+description = "Sneak and mine stone or deepslate that lies on your chalk guide (the markers a Chalk Wand from Master Builder draws), with the wand in your off hand or hotbar. Earthshaker bores along the guide, breaking the rock on it as one passage, curves included. Each block costs pickaxe durability."
 lore1 = "Guide blocks per bore"
 lore2 = "Durability per block"
 
 [mutated.signature.pickaxe.architect.third]
 name = "Backfill Vein"
-description = "After Veinminer clears a vein, the holes it left are filled with cobblestone or cobbled deepslate from your inventory."
-lore1 = "Holes filled"
+description = "Passive: after Motherlode breaks a vein (mining one ore breaks every connected block of it), the holes it left are filled with cobblestone or cobbled deepslate from your inventory, deepslate for deepslate ores when you have it. It stops when you run out, and never fills the spot you stand in."
+lore1 = "Most holes filled per vein"
 
 [mutated.signature.pickaxe.brewing.first]
 name = "Bottled Vein"
-description = "Each ore Veinminer breaks adds time to the helpful potion effects on you, up to the length they had when first seen."
+description = "Passive: each ore Motherlode breaks along a vein (the connected ores after the one you mine) adds a little time back to the helpful potion effects on you. An effect never gets more time than it had left when this first touched it, so veins hold your potions steady rather than lengthen them."
 lore1 = "Time per ore"
 
 [mutated.signature.pickaxe.brewing.second]
 name = "Tempered Draught"
-description = "Drink a potion with a pickaxe in your other hand and Repair Rhythm restores the pickaxe by a set amount."
+description = "Drink any potion, water bottles included, while your other hand holds a damaged pickaxe, and the pickaxe gets some durability back. It works only while you hold Eternal Pick (your pickaxe never breaks and mining repairs it)."
 lore1 = "Durability restored"
 
 [mutated.signature.pickaxe.brewing.third]
 name = "Blazing Smelt"
-description = "Carrying blaze powder raises Autosmelt's extra ingot chance, burning one powder for every few ores smelted this way."
+description = "Passive: iron, gold and copper ore that Motherlode smelts (those ores drop ingots when mined with a pickaxe) may drop one more ingot while you carry blaze powder. One blaze powder burns for every few ores mined this way. Silk Touch turns it off."
 lore1 = "Extra ingot chance"
 lore2 = "Ores per powder"
 
 [mutated.signature.pickaxe.chronos.first]
 name = "Rewound Pick"
-description = "When Unbreakable Pact catches your pickaxe at 1 durability, time winds it back and restores the wear it took recently."
-lore1 = "Wear wound back"
+description = "Passive: when Eternal Pick saves your pickaxe from breaking (it stops at its last point of durability), the durability it lost over the last stretch of mining comes back at once."
+lore1 = "Recent wear restored"
 
 [mutated.signature.pickaxe.chronos.second]
 name = "Stone Debt"
-description = "While Stone Skin stacks are up, Borrowed Time defers more of each hit you take and pays it back over a few seconds."
-lore1 = "Extra deferred"
+description = "Passive: while Eternal Pick's mining Resistance is on you (every few blocks you mine raise it a level), an extra share of each hit you take is held back and dealt to you over the next few seconds, as Borrowed Time does. These payments never take you below half a heart."
+lore1 = "Extra share of each hit delayed"
 
 [mutated.signature.pickaxe.chronos.third]
 name = "Lasting Survey"
-description = "Quarry Sense outlines stay up longer, and walking back to a spot you scanned shows its outlines again without a new scan."
+description = "Passive: each Quarry Sense scan (sneak and right-click with an iron or better pickaxe) also outlines the ores around you for longer, and the spot is remembered for a few minutes. Walk back to where you scanned and those outlines show again, with no new scan or cost."
 lore1 = "Outline time"
-lore2 = "Spot remembered"
+lore2 = "Scanned spot remembered for"
 
 [mutated.signature.pickaxe.enchanting.first]
 name = "Book Bound Pick"
-description = "Carry an enchanted book of Fortune or Silk Touch and your pickaxe uses it on ore: Silk Touch while you sneak, Fortune otherwise. The book is kept."
-lore1 = "Highest Fortune"
+description = "Passive: carry an enchanted book of Fortune or Silk Touch, and ore you mine with a pickaxe that has neither enchantment borrows it. Sneak while mining to get the ore block itself as with Silk Touch, or mine normally for Fortune's extra drops. The book is never used up."
+lore1 = "Highest Fortune level lent"
 
 [mutated.signature.pickaxe.enchanting.second]
 name = "Mending Pact"
-description = "When Unbreakable Pact holds a Mending pickaxe at 1 durability, experience orbs nearby are pulled in to repair it."
+description = "Passive: when Eternal Pick saves a pickaxe enchanted with Mending from breaking (it stops at its last point of durability), experience orbs around you are pulled to you, so Mending can start repairing it."
 lore1 = "Pull radius"
 
 [mutated.signature.pickaxe.enchanting.third]
 name = "Vein Experience"
-description = "Veinminer chains drop more experience from ores that give it, such as coal, lapis, redstone, diamond, emerald and quartz."
+description = "Passive: blocks Motherlode breaks along a vein (the connected blocks after the one you mine) drop more experience orbs when they drop any, as coal, lapis, redstone, diamond, emerald and quartz ores do."
 lore1 = "Extra experience"
 
 [mutated.signature.pickaxe.kinetics.first]
 name = "Drop Shaft"
-description = "Break the block under your feet with a pickaxe and keep falling: each next block breaks as you reach it, and the landing is soft as hay."
-lore1 = "Blocks down"
+description = "Break the block under your feet with a pickaxe, without sneaking, and you keep digging as you drop: each block below you breaks as you reach it. Most of the fall damage is taken away, and the shaft stops at the hardest blocks such as obsidian and never opens into water or lava."
+lore1 = "Blocks broken below the first"
 
 [mutated.signature.pickaxe.kinetics.second]
 name = "Quarry Quake"
-description = "Each Stone Skin stack adds armor toughness to Quake Guard's brace after a smash."
-lore1 = "Toughness per stack"
+description = "Passive: every few blocks you mine raise Eternal Pick's mining Resistance a level. Each mace smash (a mace hit while falling) that lands while it is on you gives you extra armor toughness for a few seconds. It grows with each level of that Resistance and stacks on Quake Guard's brace."
+lore1 = "Toughness per Resistance level"
 
 [mutated.signature.pickaxe.kinetics.third]
 name = "Vein Burst"
-description = "The last ore of a Veinminer chain bursts out like a small Windburst, throwing nearby mobs away from you."
+description = "Passive: when Motherlode breaks a vein (mining one ore breaks every connected block of it), a gust bursts from the last block of the vein and throws the hostile mobs around it away from you, without damaging them."
 lore1 = "Burst radius"
 
 [mutated.signature.pickaxe.ranged.first]
 name = "Stone Splinters"
-description = "Blocks Tunnel Bore breaks can fire a stone shard at the nearest hostile. Shards carry your Arrow Piercing and Pinning Shot."
-lore1 = "Shard chance"
-lore2 = "Reach"
+description = "Passive: each extra block Earthshaker bores (mining rock with a pickaxe also breaks the 3 by 3 face around it) may fire a stone shard that damages the nearest hostile mob in range. With Stormshot a shard also hits the next hostile mob behind it, and with Hunter's Web it slows its target."
+lore1 = "Shard chance per bored block"
+lore2 = "Shard reach"
 
 [mutated.signature.pickaxe.ranged.second]
 name = "Chisel Shot"
-description = "Ore Chisel's air click reaches much farther: a stone chip flies out to the ore and chisels it where it sits."
-lore1 = "Extra reach"
+description = "While you hold Motherlode, right-click the air with a pickaxe while aiming at an ore beyond arm's reach, and a stone chip flies out to chisel it. Each shot costs pickaxe durability and may knock a piece of ore loose where it sits, and the ore block stays in place."
+lore1 = "Extra chisel reach"
 
 [mutated.signature.pickaxe.ranged.third]
 name = "Quarry Archer"
-description = "Each Stone Skin stack adds arrow damage while you shoot standing on stone or deepslate."
-lore1 = "Damage per stack"
+description = "Passive: arrows you shoot while standing on stone or deepslate, with Eternal Pick's mining Resistance on you (every few blocks you mine raise it a level), deal extra damage for each level of that Resistance."
+lore1 = "Arrow damage per Resistance level"
 
 [mutated.signature.pickaxe.tragoul.first]
 name = "Blooded Pick"
-description = "While you are above half health, a damaged pickaxe drinks 1 health from you every so many blocks and restores durability."
-lore1 = "Blocks per drink"
-lore2 = "Durability restored"
+description = "Passive: while you are above half health, every so many blocks you mine with a damaged pickaxe take a little of your health and put durability back on the pickaxe."
+lore1 = "Blocks mined per drink"
+lore2 = "Durability restored per drink"
 
 [mutated.signature.pickaxe.tragoul.second]
 name = "Fossil Raise"
-description = "Breaking a bone block with a pickaxe raises a Skeletal Servant from it at no bone cost, one at a time, for a limited time."
-lore1 = "Servant lasts"
+description = "Break a natural bone block, such as one from a buried fossil, with a pickaxe to raise a Skeletal Servant (a skeleton that fights for you) from it for a limited time, with no bones spent. Only one servant raised this way stands at a time."
+lore1 = "Servant lasts for"
 
 [mutated.signature.pickaxe.tragoul.third]
 name = "Grave Robber"
-description = "A head or skull Trophy Polish breaks free can also drop a Bone Harvest globe."
+description = "Passive: a natural head or skull you mine with a pickaxe may also drop a bone globe from Bone Harvest. Pick it up before it fades to get short random buffs."
 lore1 = "Globe chance"
 
 [mutated.signature.pickaxe.rift.first]
 name = "Deep Pocket Pick"
-description = "With a full inventory, pickaxe drops go to your ender chest. Veinminer chains also pull loose drops near the vein into it."
-lore1 = "Vein pull radius"
+description = "Passive: when your inventory is full, drops from blocks you mine with a pickaxe go to your ender chest instead of the ground. After Motherlode breaks a vein (mining one ore breaks every connected block of it), loose items lying around the vein go to your ender chest too."
+lore1 = "Pull radius around each vein block"
 
 [mutated.signature.pickaxe.rift.second]
 name = "Spare Pick Pull"
-description = "When Unbreakable Pact stops your pickaxe at 1 durability, the worn pick goes into your ender chest and the best spare pickaxe there comes to your hand."
-lore1 = "Spare durability needed"
+description = "Passive: when Eternal Pick saves the pickaxe in your hand from breaking (it stops at its last point of durability), it trades places with the best spare pickaxe in your ender chest, highest material first, then most durability left."
+lore1 = "Durability a spare needs left"
 
 [mutated.signature.pickaxe.rift.third]
 name = "End Stone Rush"
-description = "Obsidian Rush also works on end stone and purpur."
-lore1 = "Break speed"
+description = "Passive: while you hold Earthshaker, hitting end stone, end stone bricks or purpur blocks with a pickaxe makes you mine them faster for a few seconds."
+lore1 = "Extra break speed on End blocks"
 
 [mutated.signature.pickaxe.unarmed.first]
 name = "Quarry Knuckles"
-description = "Each stone block you mine stores fist damage for 10 seconds. Switch to an empty hand and your next punch spends it."
-lore1 = "Most damage stored"
+description = "Passive: each stone or deepslate block you mine with a pickaxe stores a little extra punch damage, up to a cap, kept for a few seconds after your last block. Switch to an empty hand and your next hit adds all of it."
+lore1 = "Most punch damage stored"
 
 [mutated.signature.pickaxe.unarmed.second]
 name = "Last Swing Hands"
-description = "When Unbreakable Pact stops your pickaxe at 1 durability, your hands take over: Iron Fists mine stone close to pickaxe speed for a while."
-lore1 = "Duration"
-lore2 = "Share of pickaxe speed"
+description = "Passive: with Titan Fists, when Eternal Pick saves your pickaxe from breaking (it stops at its last point of durability), your bare hands mine stone and deepslate at a share of that pickaxe's speed for a while."
+lore1 = "Fast hands last"
+lore2 = "Share of the pickaxe's speed"
 
 [mutated.signature.pickaxe.unarmed.third]
 name = "Rockslide Charge"
-description = "A sprinting bare-hand hit spends your Stone Skin stacks on a Battering Charge that throws the target further for each stack."
-lore1 = "Blocks of throw per stack"
-lore2 = "Most stacks spent"
+description = "Passive: with Titan Fists, a sprinting punch with an empty hand while Eternal Pick's mining Resistance is on you (every few blocks you mine raise it a level) spends that Resistance to throw the target away from you, farther for each level spent."
+lore1 = "Throw distance per Resistance level"
+lore2 = "Most Resistance levels spent"
 
 [mutated.signature.pickaxe.agility.first]
 name = "Chimney Climb"
-description = "Mine the block above you while clinging to the shaft wall with Wall Jump and you are lifted a block, so a vertical shaft becomes a ladder you cut as you climb."
+description = "Cling to the side of a shaft (sneak in the air beside a wall) while you hold Skyrunner, and mine the block just above your head with a pickaxe to be lifted a block. Keep mining upward to climb the shaft, up to a few lifts per climb."
 lore1 = "Lifts per climb"
 
 [mutated.signature.pickaxe.agility.second]
 name = "Ore Rush"
-description = "Each ore Veinminer breaks banks Wind Up steps. Start sprinting within 5 seconds and they send you running out of the mine."
-lore1 = "Steps per ore"
-lore2 = "Most steps"
+description = "Passive: with Slipstream, each ore Motherlode breaks along a vein (the connected ores after the one you mine) banks some running speed. Start sprinting within a few seconds to spend it all at once: more ore means a faster and longer burst."
+lore1 = "Speed steps banked per ore"
+lore2 = "Most speed steps banked"
 
 [mutated.signature.pickaxe.agility.third]
 name = "Seam Leap"
-description = "Ore Chisel's right click on an ore out of reach pulls you up to it and holds you against the face, so you can chisel a high seam without building up."
+description = "Right-click with a pickaxe while aiming at an ore a few blocks away, beyond arm's reach, to be pulled up to it, as long as you hold Motherlode and Skyrunner. You get Slow Falling for a moment on the way, so you can mine a high seam without building up."
 lore1 = "Leap reach"
 
 [mutated.signature.pickaxe.excavation.first]
 name = "Pick and Sieve"
-description = "Your pickaxe digs dirt, sand, gravel and clay near shovel speed, and with Gravekeeper those digs still turn up bones, treasure and bonus drops."
+description = "Passive: your pickaxe digs dirt, sand, gravel, mud and clay at close to shovel speed. With Gravekeeper, those pickaxe digs can still turn up its treasure, bones and extra clay balls as a shovel would."
 lore1 = "Share of shovel speed"
 
 [mutated.signature.pickaxe.excavation.second]
 name = "Clay Vein"
-description = "Sneak-mine clay or gravel and Veinminer chains through the connected blocks, sending them to your inventory."
-lore1 = "Most blocks"
+description = "While you hold Motherlode, sneak and mine clay or gravel with a pickaxe to break the connected blocks of the same kind too, with their drops sent to your inventory. Each block costs pickaxe durability."
+lore1 = "Most blocks per chain"
 
 [mutated.signature.pickaxe.excavation.third]
 name = "Shared Rhythm"
-description = "When Repair Rhythm fixes your pickaxe, the shovel on your hotbar gets the same repair."
-lore1 = "Share of the repair"
+description = "Passive: each time Eternal Pick repairs your pickaxe as you mine, the first damaged shovel on your hotbar gets a share of the same repair."
+lore1 = "Share of each repair"
 
 [mutated.signature.pickaxe.hunter.first]
 name = "Stone Listener"
-description = "Tunnel Bore and Veinminer breaks show you the hostile mobs near you through the rock for a moment, outlined like a Blood Trail mark."
-lore1 = "Radius"
-lore2 = "Shown for"
+description = "Passive: when Earthshaker bores a face or Motherlode breaks a vein (every connected block of an ore you mine), hostile mobs around you get a red outline you can see through rock for a few seconds. With Earthshaker, mining rock with a pickaxe also breaks the 3 by 3 face around it."
+lore1 = "Reveal radius"
+lore2 = "Outlines shown for"
 
 [mutated.signature.pickaxe.hunter.second]
 name = "Spawner Trophy"
-description = "A spawner you break with a pickaxe also drops its mob's Trophy Skinner materials."
-lore1 = "Trophy rolls"
+description = "Passive: a natural spawner you break with a pickaxe also drops trophy materials for its mob, the kind Stalker's Trail's trophy kills give, such as bones from a skeleton spawner or string from a spider spawner."
+lore1 = "Trophy rolls per spawner"
 
 [mutated.signature.pickaxe.hunter.third]
 name = "Pit Trap"
-description = "Break the block under a hostile mob's feet with your pickaxe and it drops into the hole, is slowed, and starts a Blood Trail at any health."
+description = "Break the block a hostile mob stands on with a pickaxe to drop it into the hole, slowed for a few seconds. With Stalker's Trail it also starts its blood trail on the mob (a glowing trail only you can see) at any health."
 lore1 = "Slowed for"
 
 [mutated.signature.pickaxe.seaborne.first]
 name = "Dry Bore"
-description = "Tunnel Bore under water pushes the water out of each face it cuts and holds an air pocket there for a while, so you can cut a sea floor tunnel and breathe in it."
-lore1 = "Pocket held"
+description = "Passive: when Earthshaker bores a face (mining rock with a pickaxe also breaks the 3 by 3 face around it) next to water, each block it cuts there is kept clear of water for a while, so you can tunnel under water and breathe in the gap."
+lore1 = "Each cut kept dry for"
 
 [mutated.signature.pickaxe.seaborne.second]
 name = "Salvage Scan"
-description = "Quarry Sense under water also outlines sunken chests and barrels, the ones Deep Salvager would mark."
-lore1 = "Most containers"
+description = "Passive: a Quarry Sense scan (sneak and right-click with an iron or better pickaxe) made while you are in water also outlines the chests and barrels around you in gold, such as those in shipwrecks and ruins."
+lore1 = "Most containers outlined"
 
 [mutated.signature.pickaxe.seaborne.third]
 name = "Quench Strike"
-description = "Mine a block next to lava while you are wet and the lava it touches is quenched into obsidian or cobblestone before it can flow at you."
-lore1 = "Lava quenched"
+description = "Passive: while you stand in water or rain, mining a block next to lava with a pickaxe turns the lava touching that block into obsidian, or cobblestone where the lava is flowing, before it can reach you."
+lore1 = "Lava blocks quenched per block"
 
 [mutated.signature.pickaxe.axes.first]
 name = "Bark Chisel"
-description = "Ore Chisel works on logs: right-click a log with your pickaxe to chip off a plank and a stick while the log stays put, until its chips are spent. With Bark Hide, chips harden your skin."
+description = "While you hold Motherlode, right-click a log with a pickaxe to chip a plank and a stick off it while the log stays in place, a few chips per log. With Bark Hide, every few chips also give you a little absorption, up to a cap."
 lore1 = "Chips per log"
-lore2 = "Chips per hardening"
+lore2 = "Chips per half heart of absorption"
 
 [mutated.signature.pickaxe.axes.second]
 name = "Mineshaft Bore"
-description = "Tunnel Bore clears planks and fences, then rails and cobwebs, so an old mineshaft opens up as you bore through it. The wood comes to your inventory and chests are left standing."
+description = "While you hold Earthshaker, sneak and mine stone, planks or a fence with a pickaxe to also clear the planks and fences in the face around that block, and rails and cobwebs too from level 2, so an old mineshaft opens as you dig. What it clears goes to your inventory."
 lore1 = "Block kinds cleared"
 
 [mutated.signature.pickaxe.axes.third]
 name = "Hafted Pick"
-description = "Your pickaxe swings like an axe at cave pests: a hit on a silverfish, cave spider or endermite also strikes the ones beside it in Cleave's cone."
-lore1 = "Damage to others"
-lore2 = "Others struck"
+description = "Passive: when you hit a silverfish, cave spider or endermite with a pickaxe, a few other such pests near it in front of you take a share of the hit."
+lore1 = "Share of the hit to other pests"
+lore2 = "Other pests struck"
 
 [mutated.signature.pickaxe.discovery.first]
 name = "Seam Survey"
-description = "A Quarry Sense scan also outlines geodes, then mineshafts and dungeons, then other buried structures, inside part of its radius."
-lore1 = "Share of the radius"
+description = "Passive: each Quarry Sense scan (sneak and right-click with an iron or better pickaxe) also outlines budding amethyst nearby, so you can find geodes. From level 2 it outlines spawners and mineshafts too, and from level 3 every other structure around you."
+lore1 = "Share of the survey radius"
 
 [mutated.signature.pickaxe.discovery.second]
 name = "Polished Relic"
-description = "Heads and skulls you break free with Trophy Polish come out appraised and pay a Relic Appraiser's worth of experience at once."
-lore1 = "Appraisal paid"
+description = "Passive: with Explorer's Luck, each natural head or skull you mine with a pickaxe, the kind Trophy Polish rewards, also drops a burst of extra experience orbs."
+lore1 = "Experience multiplier"
 
 [mutated.signature.pickaxe.discovery.third]
 name = "Assay Chisel"
-description = "An Ore Chisel chip reads the vein behind it: the rest of the vein glows for you for a short time, and the action bar says how many blocks are in it."
-lore1 = "Glow time"
-lore2 = "Most blocks read"
+description = "While you hold Motherlode, right-click an ore with a pickaxe to read its vein: the connected ore of that kind glows for you for a while, and your action bar shows how many blocks the vein has."
+lore1 = "Vein glows for"
+lore2 = "Most vein blocks read"
 count = "{count} blocks in this vein"
 
 [mutated.signature.pickaxe.golemancy.first]
 name = "Ember Smelter"
-description = "Iron, gold and copper you mine smelt in the hands of your nearest golem with an Ember rune, and the ingots come to you, with a better chance at Autosmelt's extra ingot."
-lore1 = "Golem within"
-lore2 = "Extra ingot chance"
+description = "Passive: while one of your golems carrying an Ember rune is near, iron, gold and copper ore you mine with a pickaxe is smelted into ingots with a better chance at an extra one, and the ingots go straight to your inventory. Silk Touch turns it off."
+lore1 = "Ember golem range"
+lore2 = "Extra ingot chance multiplier"
 
 [mutated.signature.pickaxe.golemancy.second]
 name = "Chisel Feed"
-description = "Chips you knock off iron and copper ore with Ore Chisel go straight to mending your nearest hurt golem instead of dropping."
-lore1 = "Golem within"
-lore2 = "Health per chip"
+description = "While you hold Motherlode, right-click iron or copper ore with a pickaxe while one of your golems nearby is hurt, and the chips you knock off mend that golem. Each chip costs pickaxe durability, and the ore stays in place."
+lore1 = "Golem range"
+lore2 = "Health mended per chip"
 
 [mutated.signature.pickaxe.golemancy.third]
 name = "Spare Pick"
-description = "When your pickaxe reaches Unbreakable Pact's last point of durability, your nearest copper or Gatherer golem brings you a spare pickaxe from its home chest."
-lore1 = "Golem within"
+description = "Passive: when Eternal Pick saves your pickaxe from breaking (it stops at its last point of durability), your nearest copper golem or golem with a Gatherer core brings you the best spare pickaxe from its home chest."
+lore1 = "Golem range"
 
 [mutated.signature.pickaxe.herbalism.first]
 name = "Geode Picking"
-description = "Mining an amethyst cluster, glow lichen or cave vines with a pickaxe can replant it like Harvest and Replant, so cave crops regrow where you mined them."
+description = "Passive: an amethyst cluster, glow lichen or cave vines you mine with a pickaxe may grow back in the same spot, the cluster as a small amethyst bud and the vines without berries."
 lore1 = "Replant chance"
 
 [mutated.signature.pickaxe.herbalism.second]
 name = "Lush Sense"
-description = "A Quarry Sense scan also outlines azalea, rooted dirt and spore blossoms, so you can tell where a lush cave lies under you."
-lore1 = "Share of the radius"
+description = "Passive: each Quarry Sense scan (sneak and right-click with an iron or better pickaxe) also outlines moss, rooted dirt, azalea, hanging roots and spore blossoms nearby in green, so you can tell where a lush cave lies."
+lore1 = "Share of the survey radius"
 
 [mutated.signature.pickaxe.herbalism.third]
 name = "Fungus Vein"
-description = "Sneak-mine a mushroom or fungus block and Veinminer brings caps, stems, wart blocks and shroomlights down together into your inventory."
-lore1 = "Most blocks"
+description = "While you hold Motherlode, sneak and mine part of a huge mushroom or nether fungus tree with a pickaxe to break the connected caps, stems, wart blocks and shroomlights too, with the drops sent to your inventory. Each block costs pickaxe durability."
+lore1 = "Most blocks per chain"
 
 [mutated.signature.pickaxe.nether.first]
 name = "Molten Bore"
-description = "Tunnel Bore works on netherrack, basalt and blackstone at Netherrack Mason's speed, and from level 2 the lava it opens cools to obsidian before it can flow."
-lore1 = "Share of Mason's speed"
-lore2 = "Opened lava cooled"
+description = "Passive: with Netherrack Mason, your pickaxe mines netherrack, basalt and blackstone faster. While you hold Earthshaker, sneak and mine those blocks to bore out the face around them too, and from level 2 lava sources the bore opens turn to obsidian."
+lore1 = "Share of Netherrack Mason's speed"
+lore2 = "Opened lava sources cooled"
 
 [mutated.signature.pickaxe.nether.second]
 name = "Piglin Pass"
-description = "Mining nether gold ore, then gilded blackstone, then gold blocks does not anger piglins that see it, while Piglin Broker has you on its books."
-lore1 = "Gold kinds covered"
+description = "Passive: for a few seconds after you mine nether gold ore with a pickaxe, piglins will not target you, so mining gold near them does not start a fight. Gilded blackstone counts from level 2, and gold and raw gold blocks from level 3."
+lore1 = "Kinds of gold covered"
 
 [mutated.signature.pickaxe.nether.third]
 name = "Lava Seal"
-description = "When a block you mine lets lava out next to you, Fire Resistance holds off the burn completely for a few seconds and Lava Walker carries you out of the flow."
-lore1 = "Fire immunity"
+description = "Passive: when you mine a block next to lava with a pickaxe, close to you, you get Fire Resistance and a burst of speed for a few seconds, and any fire on you goes out."
+lore1 = "Fire Resistance lasts"
 
 [mutated.signature.pickaxe.stealth.first]
 name = "Muffled Pick"
-description = "Sculk sensors and shriekers do not hear most of your sneaking mining, and at level 3 none of it, so you can mine an ancient city without waking the Warden."
-lore1 = "Sneaking breaks unheard"
+description = "Passive: while you sneak with a pickaxe in hand, sculk sensors and shriekers may not hear the blocks you break, with a better chance at each level, so you can mine through an ancient city without waking the Warden."
+lore1 = "Chance sculk misses a break"
 
 [mutated.signature.pickaxe.stealth.second]
 name = "Cave Ambush"
-description = "A sneaking pickaxe hit on a mob that has not noticed you lands as an Assassinate hit, and the point goes through some of the target's armor."
-lore1 = "Armor ignored"
+description = "While you hold Death Mark, sneak and hit a mob with a pickaxe before it targets you for an ambush strike that deals extra damage, more at each level."
+lore1 = "Pierce bonus, in armor points"
 
 [mutated.signature.pickaxe.stealth.third]
 name = "Rock Skin Ghost"
-description = "Your Stone Skin stacks add to Ghost's Armor's buffer, so the next hit after a long dig is soaked up by the rock you carry."
-lore1 = "Damage soaked per stack"
+description = "Passive: while you hold Umbral Form, mining stone or deepslate with Eternal Pick's mining Resistance on you (every few blocks you mine raise it a level) stores a stone buffer, bigger for each level of that Resistance. The next damage you take is reduced by the buffer, and blocked if it is smaller."
+lore1 = "Damage soaked per Resistance level"
 
 [mutated.signature.pickaxe.swords.first]
 name = "Whetstone Vein"
-description = "Ore broken by Veinminer slowly hones your edge by Whetstone Ritual steps while a sword rides your hotbar, up to a cap, at no level cost."
-lore1 = "Ores per step"
-lore2 = "Most steps"
+description = "Passive: while a sword is on your hotbar, every so many ores Motherlode breaks along a vein add a honing step of extra attack damage, up to a cap. The bonus fades a while after the last step."
+lore1 = "Vein ores per honing step"
+lore2 = "Most honing steps"
 
 [mutated.signature.pickaxe.swords.second]
 name = "Shared Pact"
-description = "Unbreakable Pact also guards your sword: a hit that would break it can stop at 1 durability."
-lore1 = "Chance to hold"
+description = "Passive: while you hold Eternal Pick, damage that would break one of your swords may leave it at its last point of durability instead, with a better chance at each level."
+lore1 = "Chance to save the sword"
 
 [mutated.signature.pickaxe.swords.third]
 name = "Trophy Notch"
-description = "Breaking a natural skull or head with a pickaxe while an Heirloom Edge sword is on your hotbar adds a kill to the sword."
-lore1 = "Kills per skull"
+description = "Passive: each natural head or skull you mine with a pickaxe, the kind Trophy Polish rewards, counts as kills for the Heirloom Edge sword on your hotbar (a sword named at an anvil that grows stronger every few kills)."
+lore1 = "Kills added per head"
 
 [mutated.signature.pickaxe.blocking.first]
 name = "Miner's Bulwark"
-description = "While you Tunnel Bore with a shield in your off hand, hits from behind are partly caught by the shield. Each face you bore puts durability back on that shield."
-lore1 = "Rear hits caught"
-lore2 = "Durability per face"
+description = "Passive: while Earthshaker bores (mining rock with a pickaxe also breaks the 3 by 3 face around it) with a shield in your off hand, hits from behind you are partly blocked for a few seconds after each bore. Each bored block also puts durability back on the shield."
+lore1 = "Share of rear hits blocked"
+lore2 = "Shield durability per bored block"
 
 [mutated.signature.pickaxe.blocking.second]
 name = "Shield Prop"
-description = "Gravel and sand that fall onto you while you mine land on the shield in your off hand and drop as items instead of burying you."
-lore1 = "Catches per minute"
+description = "Passive: while you hold a pickaxe with a shield in your off hand, sand, gravel and other falling blocks that land where you stand drop as items instead of burying you, up to a few each minute."
+lore1 = "Falling blocks caught per minute"
 
 [mutated.signature.pickaxe.blocking.third]
 name = "Stone Steady"
-description = "While you have 2 or more Stone Skin stacks, an axe hit that disables your shield takes it out for less time."
+description = "Passive: while Eternal Pick's mining Resistance is built up past its first level (every few blocks you mine raise it a level), an axe hit that disables your raised shield takes it out for less time."
 lore1 = "Shield back sooner by"
 
 [mutated.signature.pickaxe.crafting.first]
 name = "Vein to Block"
-description = "Ore a Veinminer run brings in arrives compacted: every 9 ingots, gems or dust become a storage block in your inventory, and each block pays experience."
+description = "Passive: with Motherlode, mining one ore breaks every connected block of it. After it breaks a vein, the loose items of that ore in your inventory are packed into storage blocks, such as diamonds into diamond blocks. Each block made drops experience orbs."
 lore1 = "Items per block"
-lore2 = "Experience per block"
+lore2 = "Experience per block made"
 
 [mutated.signature.pickaxe.crafting.second]
 name = "Maker Mending"
-description = "Repair Rhythm procs also mend the tool or armor piece held in your off hand."
-lore1 = "Durability per repair"
+description = "Passive: each time Eternal Pick repairs your pickaxe as you mine, the damaged tool, armor piece or shield in your off hand is mended a little too."
+lore1 = "Off-hand durability per repair"
 
 [mutated.signature.pickaxe.crafting.third]
 name = "Field Mend"
-description = "When Unbreakable Pact stops your pickaxe at 1 durability, it patches itself with an ingot or gem of its material from your inventory."
-lore1 = "Durability per ingot"
+description = "Passive: when Eternal Pick saves your pickaxe from breaking (it stops at its last point of durability), it uses one piece of its repair material from your inventory, such as an iron ingot for an iron pickaxe, to win back a good chunk of durability."
+lore1 = "Durability per material used"
 
 [mutated.signature.pickaxe.taming.first]
 name = "Ore Hound"
-description = "Breaking an ore sends your nearest wolf to the next block of that ore nearby. It sits beside it and the ore glows for you for 5 seconds."
-lore1 = "Search radius"
+description = "Passive: when you mine an ore with a pickaxe, your nearest tamed wolf runs to the closest other block of that ore nearby and then sits down, and that ore glows for you for a few seconds, even through rock."
+lore1 = "Ore search radius"
 
 [mutated.signature.pickaxe.taming.second]
 name = "Pack Llama"
-description = "Mining drops that do not fit your inventory are carried to your llama nearby and kept at its side for you."
-lore1 = "Llama within"
+description = "Passive: when your inventory has no room, drops from blocks you mine with a pickaxe are moved next to your tamed llama nearby, where they wait for you without despawning and only you can pick them up."
+lore1 = "Llama range"
 
 [mutated.signature.pickaxe.taming.third]
 name = "Rhythm Mend"
-description = "Each Repair Rhythm proc also heals your nearest pet."
-lore1 = "Health per repair"
+description = "Passive: each time Eternal Pick repairs your pickaxe as you mine, your nearest hurt pet is healed a little."
+lore1 = "Health healed per repair"

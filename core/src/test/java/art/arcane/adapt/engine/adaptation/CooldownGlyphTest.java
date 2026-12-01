@@ -112,6 +112,24 @@ class CooldownGlyphTest {
   }
 
   @Test
+  void shorteningAMarkedGateMovesItsGlyphAndShorteningItAwayClearsIt() {
+    link.grant(PLAYER_ID, ClientProtocol.HUD);
+    Cooldowns cooldowns = new PlayerCooldowns(new HashMap<>(), foundation);
+    cooldowns.mark(PLAYER_ID, 5000L);
+    long marked = ((ServerFrame.HudStatus) link.frames().get(0)).startedAtMillis();
+
+    cooldowns.shorten(PLAYER_ID, 5000L, 2000L);
+    cooldowns.shorten(PLAYER_ID, 5000L, 3000L);
+
+    assertThat(link.frames()).hasSize(3);
+    ServerFrame.HudStatus moved = (ServerFrame.HudStatus) link.frames().get(1);
+    assertThat(moved.startedAtMillis()).isEqualTo(marked - 2000L);
+    assertThat(moved.durationMillis()).isEqualTo(5000L);
+    assertThat(link.frames().get(2)).isEqualTo(new ServerFrame.HudClear(COOLDOWN_PURPOSE));
+    assertThat(cooldowns.isReady(PLAYER_ID, 5000L)).isTrue();
+  }
+
+  @Test
   void playersWithoutTheClientGetNoFramesAndNoHudOutput() {
     Cooldowns cooldowns = new PlayerCooldowns(new HashMap<>(), foundation);
 

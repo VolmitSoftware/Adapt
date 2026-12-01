@@ -37,7 +37,12 @@ public final class SignatureBench {
   public final SkillRegistry registry;
 
   public SignatureBench(Path data, List<Class<? extends SimpleSkill<?>>> skills) {
-    platform = TestPlatform.builder(data).build();
+    this(TestPlatform.builder(data).build(), skills);
+  }
+
+  /** A bench on {@code platform}, for tests that need fakes the default platform lacks, such as menus. */
+  public SignatureBench(TestPlatform platform, List<Class<? extends SimpleSkill<?>>> skills) {
+    this.platform = platform;
     world = platform.world();
     player = platform.player("Builder", 0.5D, Y, 0.5D);
     adapt = TestAdapt.start(platform, skills);

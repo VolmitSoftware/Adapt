@@ -138,9 +138,9 @@ class GolemGathererCoreExecutionTest extends AdaptTestBase {
     assertThat(lore(1)).containsExactly("+ 4 Block Pickup Radius");
     assertThat(lore(2)).containsExactly("+ 6 Block Pickup Radius", "+ 500 Experience Points of Essence Storage");
     assertThat(lore(3)).containsExactly("+ 8 Block Pickup Radius", "+ 1500 Experience Points of Essence Storage");
-    assertThat(lore(4)).containsExactly("+ 10 Block Pickup Radius", "+ 1500 Experience Points of Essence Storage", "+ 3 Block Item Magnet");
-    assertThat(lore(5)).containsExactly("+ 12 Block Pickup Radius", "+ 1500 Experience Points of Essence Storage", "+ 3 Block Item Magnet",
-        "+ 1.5 Block Instant Pickup", "+ 50% Carry Capacity");
+    assertThat(lore(4)).containsExactly("+ 10 Block Pickup Radius", "+ 1500 Experience Points of Essence Storage", "+ 3 Block Item Magnet Radius");
+    assertThat(lore(5)).containsExactly("+ 12 Block Pickup Radius", "+ 1500 Experience Points of Essence Storage", "+ 3 Block Item Magnet Radius",
+        "+ 1.5 Block Instant Pickup Radius", "+ 50% Extra Carry Capacity");
   }
 
   @Test

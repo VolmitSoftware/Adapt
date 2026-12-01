@@ -54,6 +54,32 @@ class MiningArrowTest {
   }
 
   @Test
+  void theTopLevelCarriesOnIntoTheStoneBehind() {
+    bench.ability("ranged", "pickaxe", AbilitySlot.FIRST, 3);
+    BlockPos behind = WALL.relative(BlockFace.SOUTH);
+    bench.world.set(WALL, FakeBlockState.of("stone"));
+    bench.world.set(behind, FakeBlockState.of("deepslate"));
+
+    archery.hitBlock(archery.loose(), WALL, BlockFace.NORTH);
+
+    assertThat(bench.world.blockAt(WALL).isAir()).isTrue();
+    assertThat(bench.world.blockAt(behind).isAir()).isTrue();
+  }
+
+  @Test
+  void belowTheTopLevelTheBlockBehindStays() {
+    bench.ability("ranged", "pickaxe", AbilitySlot.FIRST, 2);
+    BlockPos behind = WALL.relative(BlockFace.SOUTH);
+    bench.world.set(WALL, FakeBlockState.of("stone"));
+    bench.world.set(behind, FakeBlockState.of("stone"));
+
+    archery.hitBlock(archery.loose(), WALL, BlockFace.NORTH);
+
+    assertThat(bench.world.blockAt(WALL).isAir()).isTrue();
+    assertThat(bench.world.blockAt(behind).type()).isEqualTo(Id.minecraft("stone"));
+  }
+
+  @Test
   void softGroundIsLeftAlone() {
     bench.ability("ranged", "pickaxe", AbilitySlot.FIRST, 3);
     bench.world.set(WALL, FakeBlockState.of("dirt"));

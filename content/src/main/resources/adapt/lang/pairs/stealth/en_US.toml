@@ -2,352 +2,352 @@
 
 [mutated.signature.stealth.nether.third]
 name = "Crouched Ember"
-description = "A kill made while crouched also gives you Fire Resistance, as the Nether looks after its own."
+description = "Passive: each mob or player you kill while sneaking gives you Fire Resistance for a few seconds. Kills made by your golems do not count."
 lore1 = "Fire Resistance per kill"
 
 [mutated.signature.stealth.seaborne.second]
 name = "Held Breath"
-description = "A kill you make while crouched underwater gives back air as well as hunger."
+description = "Passive: each kill you make while sneaking in water gives you back some air bubbles, so you can stay under longer."
 lore1 = "Air bubbles per kill"
 
 [mutated.signature.stealth.taming.third]
 name = "Den Meal"
-description = "A kill you make while crouched feeds your pets too: the pets near you heal."
-lore1 = "Pet reach"
-lore2 = "Health per pet"
+description = "Passive: each kill you make while sneaking heals every hurt pet near you by a little health."
+lore1 = "Pet reach (blocks)"
+lore2 = "Half hearts healed per pet"
 
 [mutated.signature.stealth.tragoul.second]
 name = "Umbral Blood"
-description = "A crouched kill also puts blood into your Crimson Tide reservoir."
+description = "Passive: with Crimson Tide, each kill you make while sneaking stores some blood in its reservoir (spare health that Trag'oul abilities costing health spend first), up to the reservoir's size."
 lore1 = "Hearts of blood per kill"
 
 [mutated.signature.stealth.brewing.third]
 name = "Umbral Refill"
-description = "A crouched kill tops up the good potion effects you have active, up to the time each potion started with."
+description = "Passive: each kill you make while sneaking adds a few seconds to each beneficial effect a potion gave you, whether you drank it, were splashed or stood in its cloud. An effect never runs longer than the potion first gave it."
 lore1 = "Time added per kill"
 
 [mutated.signature.stealth.unarmed.third]
 name = "Quiet Recovery"
-description = "A crouched bare hand kill gives both Umbral Recovery and Second Wind, and stretches any Invisibility you have."
+description = "Passive: each melee kill you make while sneaking with an empty main hand restores some hunger and saturation and gives you a short Regeneration, as Second Wind does. It also adds a few seconds to any Invisibility you have, up to a cap."
 lore1 = "Invisibility added"
 
 [mutated.signature.stealth.herbalism.third]
 name = "Hidden Forage"
-description = "A kill made while crouched among plants feeds you more, as Herbalist's Hippo does for a meal."
-lore1 = "Extra food and saturation"
+description = "Passive: each kill you make while sneaking in tall grass, crops or flowers fills your food bar by a few hunger points and some saturation."
+lore1 = "Hunger and saturation per kill"
 
 [mutated.signature.stealth.pickaxe.second]
 name = "Sneak Rations"
-description = "Each ore you mine while crouched gives back a little hunger, as a crouched kill would."
-lore1 = "Hunger per ore"
+description = "Passive: each ore block you break while sneaking gives you back part of a hunger point (half a drumstick), and the parts add up across ores."
+lore1 = "Hunger points per ore"
 
 [mutated.signature.stealth.agility.first]
 name = "Clinging Shadow"
-description = "While you cling to a wall sneaking, mobs past close range cannot target you, whichever way they face. Letting go leaves a Shadow Decoy clinging to the wall."
-lore1 = "Hidden from mobs beyond"
+description = "Passive: while you sneak in midair beside a wall, as when clinging with Skyrunner, you turn invisible and mobs cannot target you unless one watches you from close range. Letting go leaves a decoy (a copy of you that nearby mobs attack instead) on the wall for a few seconds."
+lore1 = "Seen only by mobs within (blocks)"
 
 [mutated.signature.stealth.herbalism.first]
 name = "Hedge Hide"
-description = "While you sneak in tall grass, crops or flowers, creatures that are not close cannot target you, even when they watch. From level 2 the cover also pulls crop drops to you and sows their seeds on empty farmland."
-lore1 = "Concealed beyond"
+description = "Passive: while you sneak in tall grass, crops or flowers, you turn invisible and mobs cannot target you unless one watches you from close range. From level 2, crop drops near you fly into your inventory, and seeds, carrots and potatoes among them are planted on empty farmland beside you."
+lore1 = "Seen only by mobs within (blocks)"
 
 [mutated.signature.stealth.seaborne.first]
 name = "Below the Surface"
-description = "Sneaking in water hides you even from mobs looking at you. At level 3 guardians and drowned cannot target you at all while you stay down."
-lore1 = "Hidden from mobs within"
+description = "Passive: while you sneak in water, you turn invisible and mobs near you cannot see or target you, even when they look at you. A mob watching from farther out still breaks the cover. From level 3, guardians and drowned never target you while you sneak in water."
+lore1 = "Hidden from mobs within (blocks)"
 
 [mutated.signature.stealth.taming.first]
 name = "Silent Pack"
-description = "While you are invisible or sneaking unseen, your pets near you cannot be targeted either, and a pet's first bite on a mob that was not after it deals Assassinate damage."
+description = "Passive: while you are invisible, or sneaking with no mob seeing you, mobs cannot target your pets near you. Each pet's first bite on a mob that is not targeting that pet deals bonus damage."
 lore1 = "Pet reach"
-lore2 = "Share of Assassinate on the first bite"
+lore2 = "Bonus damage on a pet's first bite"
 
 [mutated.signature.stealth.kinetics.first]
 name = "Low Glide"
-description = "Dropping into a crouch out of a Surface Skate sprint keeps you sliding instead of braking. From level 2 mobs cannot target you while you slide crouched."
-lore1 = "Skate speed kept"
+description = "Sneak right out of a sprint to keep sliding at a share of your sprint speed, instead of Surface Skate braking you to a halt. From level 2 you also turn invisible for a moment while you stay crouched in the slide, so mobs cannot target you."
+lore1 = "Sprint speed kept"
 
 [mutated.signature.stealth.excavation.second]
 name = "Mound Decoy"
-description = "Leave a Shadow Decoy with dirt, sand, gravel or other soft ground in your main hand and the decoy is packed from it, standing longer. The block is used up."
+description = "Passive: when you leave a decoy with Phantom Decoy (a copy of you that nearby mobs attack instead of you) while holding dirt, sand, gravel or another soft ground block in your main hand, one block is used up and the decoy stands longer."
 lore1 = "Decoy lifetime"
 
 [mutated.signature.stealth.hunter.second]
 name = "Decoy Instinct"
-description = "When a mob attacks your Shadow Decoy, you get Hunter's Strength as if the hit were yours, once per decoy."
-lore1 = "Share of the Strength"
+description = "Passive: each decoy you leave with Phantom Decoy is a copy of you that mobs attack instead of you. With Blood Frenzy, the first time a mob strikes each one, you get a share of Blood Frenzy's attack damage bonus for a moment, as if the hit had landed on you."
+lore1 = "Share of the damage bonus"
 
 [mutated.signature.stealth.axes.second]
 name = "Armed Decoy"
-description = "While you hold an axe, hunters that strike your Shadow Decoy take a Cleave hit back and Sunder stacks."
-lore1 = "Sunder stacks"
+description = "Passive: while you hold an axe, each mob that strikes your decoy (the copy of you Phantom Decoy leaves) takes a hit back for a share of your attack damage and gets shred stacks, which lower its armor and armor toughness for a few seconds."
+lore1 = "Shred stacks per hit"
 
 [mutated.signature.stealth.golemancy.first]
 name = "Golem Double"
-description = "Your Shadow Decoy wraps your nearest golem instead of leaving a copy: hunters go for the golem, which takes less damage for a few seconds. The swap hands key trades places with it."
+description = "Passive: when you leave a decoy with Phantom Decoy while one of your golems is nearby, the golem takes the decoy's place: mobs hunting you turn on it, and it takes less damage for a few seconds. While it stands in for you, press swap hands to trade places with it."
 lore1 = "Less damage to the golem"
-lore2 = "Wrap time"
+lore2 = "Golem stand-in time"
 
 [mutated.signature.stealth.herbalism.second]
 name = "Scarecrow Decoy"
-description = "A Shadow Decoy left on farmland stands longer and pulses growth on the crops around it."
+description = "Passive: a decoy you leave with Phantom Decoy while standing on farmland stands longer, and while it stands, crops on farmland around it grow a stage now and then."
 lore1 = "Decoy lifetime"
-lore2 = "Growth radius"
+lore2 = "Growth radius (blocks)"
 
 [mutated.signature.stealth.swords.second]
 name = "Decoy Blade"
-description = "While you hold a sword, mobs that swing at your Shadow Decoy are cut back with a Bloody Blade bleed."
+description = "Passive: while you hold a sword, each mob that strikes your decoy (the copy of you Phantom Decoy leaves) starts to bleed, taking damage over a few seconds."
 lore1 = "Bleed strength"
 
 [mutated.signature.stealth.blocking.first]
 name = "Shielded Decoy"
-description = "Your Shadow Decoy raises your shield. Arrows that hit it fly back at their shooters, and melee hits it takes build counter stacks that your next melee hit spends as extra damage."
+description = "Passive: when a mob shoots your decoy (the copy of you Phantom Decoy leaves), the arrow is stopped and the shooter takes its damage, a few arrows per decoy. Melee hits on the decoy build counter stacks, and your next melee hit within a few seconds spends them all for extra damage."
 lore1 = "Arrows reflected per decoy"
 lore2 = "Hits per counter stack"
 lore3 = "Most counter stacks"
 
 [mutated.signature.stealth.seaborne.third]
 name = "Bait Decoy"
-description = "A Shadow Decoy you leave in water draws guardian beams and drowned throws to itself, so you can swim past a monument wall."
-lore1 = "Holds aquatic mobs for"
+description = "Passive: a decoy you leave with Phantom Decoy in water draws every guardian and drowned near it for a few seconds. They target the decoy instead of you, so their beams and tridents go at it while you swim past."
+lore1 = "Time guardians and drowned stay on it"
 
 [mutated.signature.stealth.taming.second]
 name = "Pack Swap"
-description = "With no decoy standing, press the swap hands key while sneaking to trade places with your nearest pet, as Decoy Swap does with a decoy."
-lore1 = "Pet reach"
+description = "Sneak and press swap hands while you have no decoy standing to trade places with your nearest pet. The pet appears where you stood."
+lore1 = "Pet reach (blocks)"
 
 [mutated.signature.stealth.chronos.second]
 name = "Retracing Decoy"
-description = "Your Shadow Decoy walks back along the path you took in the last few seconds, as Rewind would replay it, so the hunters follow it away from you."
+description = "Passive: each decoy you leave with Phantom Decoy (a copy of you that nearby mobs attack instead of you) walks back along the path you took over the last few seconds, leading the mobs chasing it away from you."
 lore1 = "Path replayed"
 
 [mutated.signature.stealth.enchanting.second]
 name = "Thorny Double"
-description = "Mobs that strike your Shadow Decoy take the Thorns on your armor, and from level 2 Fire Aspect on your weapon sets them burning."
+description = "Passive: each mob that strikes your decoy (the copy of you Phantom Decoy leaves) takes damage for the Thorns levels on your armor. From level 2, Fire Aspect on the weapon in your main hand also sets it on fire."
 lore1 = "Thorns damage"
 
 [mutated.signature.stealth.ranged.first]
 name = "Decoy Archer"
-description = "Your Shadow Decoy shoots arrows from your inventory at the mobs it draws, as your own shots. Arrows it misses come back to you."
+description = "Passive: while you carry arrows, a decoy you leave with Phantom Decoy shoots one of your arrows now and then at a mob attacking it, counted as your own shot. Arrows that hit no mob come back to your inventory."
 lore1 = "Time between shots"
 lore2 = "Arrows per decoy"
 
 [mutated.signature.stealth.rift.second]
 name = "Pearl Decoy"
-description = "Throw a plain pearl while your Shadow Decoy stands and the decoy goes where the pearl lands instead of you, as Ender Taglock sends a tagged mob. The hunters follow it. Once per decoy."
-lore1 = "Pearl reach"
+description = "Throw an ender pearl while your decoy (the copy of you Phantom Decoy leaves) stands, and the decoy teleports to where the pearl lands instead of you, taking the mobs chasing it along. It works once per decoy, and a pearl that lands too far from the decoy teleports you as normal."
+lore1 = "Pearl reach from the decoy (blocks)"
 
 [mutated.signature.stealth.unarmed.second]
 name = "Swinging Decoy"
-description = "While your hands are free, hunters that strike your Shadow Decoy take a share of your fist damage."
-lore1 = "Share of fist damage"
+description = "Passive: while your main hand holds no tool, each mob that strikes your decoy (the copy of you Phantom Decoy leaves) takes a hit back for a share of your attack damage."
+lore1 = "Share of your attack damage"
 
 [mutated.signature.stealth.excavation.first]
 name = "Dust Cloud"
-description = "Sneak with dirt, sand, gravel or other soft ground in hand and no gunpowder to throw it as a Smoke Pellet. The cloud is smaller but blinds longer."
-lore1 = "Cloud size"
-lore2 = "Extra blindness"
+description = "Press sneak holding dirt, sand, gravel or another soft ground block, and no gunpowder, to throw one block as a dust cloud where you look. Like a smoke cloud it hides players inside from mobs, and it is smaller but blinds everything inside for longer."
+lore1 = "Cloud size against a gunpowder cloud"
+lore2 = "Extra Blindness time"
 
 [mutated.signature.stealth.nether.first]
 name = "Ember Pellet"
-description = "Smoke Pellet clouds in the Nether or near fire burn: mobs inside catch fire and go blind, and you get Fire Resistance while inside."
+description = "Press sneak with gunpowder in either hand to throw a smoke cloud where you look, using one gunpowder: it blinds everything inside and hides players in it from mobs. In the Nether, or near fire or lava, the cloud also sets mobs inside on fire and gives you Fire Resistance while you stand in it."
 lore1 = "Burn time"
 lore2 = "Fire Resistance"
 
 [mutated.signature.stealth.blocking.second]
 name = "Smoke Wall"
-description = "A Smoke Pellet cloud you throw works as a Shield Wall for anyone behind it. Arrows that pass through the smoke lose most of their bite."
+description = "Press sneak with gunpowder in either hand to throw a smoke cloud where you look, using one gunpowder: it blinds everything inside and hides players in it from mobs. While the cloud lasts, any projectile that passes through it deals much less damage to what it hits, your own included."
 lore1 = "Projectile damage cut"
 
 [mutated.signature.stealth.architect.first]
 name = "Smoke Blind"
-description = "A Smoke Pellet cloud also raises a ring of tinted glass where it lands. Mobs outside cannot see in, and the glass drops nothing."
-lore1 = "Ring height"
-lore2 = "Ring lasts"
+description = "Press sneak with gunpowder in either hand to throw a smoke cloud where you look, using one gunpowder: it blinds everything inside and hides players in it from mobs. A ring of tinted glass also rises around the cloud for a few seconds, blocking sight into it, and drops nothing if broken."
+lore1 = "Ring height (blocks)"
+lore2 = "Ring stands for"
 
 [mutated.signature.stealth.brewing.second]
 name = "Laced Smoke"
-description = "A Smoke Pellet thrown with a lingering potion in your other hand mixes the potion into the cloud. Mobs blinded inside also get its effect. One potion per throw."
+description = "Press sneak with gunpowder in one hand and a lingering potion in the other to throw a smoke cloud where you look: it blinds everything inside and hides players in it from mobs. The potion is used up, and every mob in the cloud gets its effects for a share of their time. Players never do."
 lore1 = "Share of the potion's time"
 
 [mutated.signature.stealth.ranged.second]
 name = "Smoke Arrow"
-description = "With gunpowder in your off hand, a fully drawn arrow bursts into a Smoke Pellet cloud where it lands, using one gunpowder."
-lore1 = "Cloud size"
+description = "Shoot a fully drawn bow with gunpowder in your off hand, and the arrow bursts into a smoke cloud where it lands, using one gunpowder. The cloud blinds everything inside and hides players in it from mobs."
+lore1 = "Cloud size against a thrown cloud"
 
 [mutated.signature.stealth.tragoul.third]
 name = "Plague Smoke"
-description = "Poison or Wither spreads through a Smoke Pellet cloud: one mob inside carrying it passes it to every other mob in the cloud, once per pellet."
-lore1 = "Spread effect time"
+description = "Press sneak with gunpowder in either hand to throw a smoke cloud where you look, using one gunpowder: it blinds everything inside and hides players in it from mobs. The first time a mob inside has Poison or Wither, every other mob in the cloud gets the same effect for a few seconds."
+lore1 = "Spread effect duration"
 
 [mutated.signature.stealth.agility.third]
 name = "Pounce Strike"
-description = "A hit landed while you are unseen, within 1 s of an air dash or of letting go of a wall, kills outright like Death Mark on mobs bigger than its health cap."
-lore1 = "Raised health cap"
+description = "Passive: with Death Mark, a melee hit on a mob that cannot see you, landed right after an air dash or a wall release, kills it outright. This works even if its max health is above Death Mark's cap (the most health a mob can have for Death Mark to kill it), up to a raised cap. Players and bosses never die this way."
+lore1 = "Death Mark health cap raised to"
 
 [mutated.signature.stealth.hunter.first]
 name = "Stalker's Ramp"
-description = "An unseen hit starts a Predator Focus ramp on the target part way up and opens a Blood Trail on it, so the chase after an ambush hits hard from the first swing."
-lore1 = "Ramp start"
+description = "Passive: a melee hit on a target that cannot see you (you sneak while it looks away, or you are invisible) starts a damage ramp on it already part way up and makes it glow for a few seconds. Each further hit on it adds damage up to a cap, until you stop hitting it for a few seconds."
+lore1 = "Ramp start, share of the full ramp"
 
 [mutated.signature.stealth.hunter.third]
 name = "Snare Ambush"
-description = "A mob held in your Hunter's Snare cannot see you, so your first hit on it lands as an Assassinate."
-lore1 = "Share of Assassinate's multiplier"
+description = "Passive: your first melee hit on a mob rooted by a Stalker's Trail snare (a trap that stops a mob in place) deals bonus damage."
+lore1 = "Bonus damage on the first hit"
 
 [mutated.signature.stealth.axes.first]
 name = "Ambush Cleave"
-description = "An unseen axe hit spreads its Assassinate damage to the creatures in the Cleave cone in front of you, not only the one you struck."
-lore1 = "Damage spread"
-lore2 = "Most creatures hit"
+description = "Passive: a melee hit with an axe on a target that cannot see you (you sneak while it looks away, or you are invisible) also strikes up to a few other mobs in front of you for a share of its damage."
+lore1 = "Share of the hit to each other mob"
+lore2 = "Most other mobs hit"
 
 [mutated.signature.stealth.golemancy.third]
 name = "Flanking Assassin"
-description = "A creature busy fighting your golem stops watching you. After a moment it counts as unaware for Death Mark."
-lore1 = "Unaware after"
+description = "Passive: with Death Mark, once a mob has been fighting one of your golems for a moment, your melee hits on it count as unseen for Death Mark (an unseen hit kills a mob under a health cap outright, or robs it), even while it faces you."
+lore1 = "Fighting your golem for at least"
 
 [mutated.signature.stealth.crafting.first]
 name = "Quiet Disassembly"
-description = "An unseen hit can take apart the mob's held crossbow, axe or sword: part of its materials falls into your inventory, and the mob fights barehanded."
-lore1 = "Chance"
-lore2 = "Materials kept"
+description = "Passive: a melee hit on a mob that cannot see you (you sneak while it looks away, or you are invisible) has a chance to take apart the sword, axe or crossbow it holds. The mob loses the weapon, and part of the materials it is made from go into your inventory."
+lore1 = "Chance per unseen hit"
+lore2 = "Share of the materials you get"
 
 [mutated.signature.stealth.crafting.third]
 name = "Stolen Pattern"
-description = "An unseen hit on a pillager, vindicator or piglin can lift the pattern of its weapon. Your next craft of that weapon gives back part of its ingredients."
-lore1 = "Chance"
-lore2 = "Ingredients given back"
+description = "Passive: a melee hit on a pillager, vindicator or piglin that cannot see you (you sneak while it looks away, or you are invisible) may copy the pattern of the sword, axe or crossbow it holds. The next time you craft that weapon, part of its materials come back to you. Patterns are lost when you log out."
+lore1 = "Chance per unseen hit"
+lore2 = "Share of the materials given back"
 
 [mutated.signature.stealth.discovery.second]
 name = "Relic Pilfer"
-description = "An unseen hit can lift a relic from the mob: a head, a pottery sherd or a trim template, worth Discovery XP through Relic Appraiser when you look it over. Once per mob."
-lore1 = "Relic chance"
+description = "Passive: your first melee hit on each mob that cannot see you (you sneak while it looks away, or you are invisible) has a small chance to steal a relic: a pottery sherd, an armor trim template or a mob head. With Explorer's Luck you can appraise relics for skill XP."
+lore1 = "Relic chance per mob"
 
 [mutated.signature.stealth.brewing.first]
 name = "Coated Ambush"
-description = "An unseen hit uses one harmful potion from your off hand on the target, at a longer duration. Poison, Weakness, Slowness and the Bottled brews all work."
-lore1 = "Potion duration"
+description = "Passive: with a potion that has a harmful effect in your off hand, a melee hit on a target that cannot see you (you sneak while it looks away, or you are invisible) uses up the potion. The target gets its harmful effects for longer than the potion would."
+lore1 = "Potion duration multiplier"
 
 [mutated.signature.stealth.enchanting.first]
 name = "Lifted Enchant"
-description = "An unseen hit on a mob wearing or holding enchanted gear lifts its highest enchantment onto a book in your inventory, and the mob's item loses it. Once per mob."
-lore1 = "Levels lost"
+description = "Passive: a melee hit on a mob that cannot see you (you sneak while it looks away, or you are invisible) takes the highest enchantment off its gear and gives it to you on an enchanted book. Each mob loses one enchantment at most, and at level 1 the book is one level lower."
+lore1 = "Enchantment levels lost on the book"
 
 [mutated.signature.stealth.kinetics.second]
 name = "Pinned Pockets"
-description = "A mob held by your Impale Pin can have its pockets picked as Cutpurse does, even if it has seen you. Once per mob."
-lore1 = "Share of Cutpurse's roll"
+description = "Passive: a melee hit on a mob pinned by Lancer (slowed by your spear hit) has a chance to steal items from its loot into your inventory, even if it can see you. Each mob can be robbed once."
+lore1 = "Share of the full steal chance"
 
 [mutated.signature.stealth.rift.third]
 name = "Quiet Spoils"
-description = "A kill landed by an unseen hit sends some of its drops straight into your ender chest."
-lore1 = "Drops per kill"
+description = "Passive: when a melee hit on a mob that cannot see you (you sneak while it looks away, or you are invisible) kills it, or it dies right after, a few of its drops go straight into your ender chest."
+lore1 = "Drop stacks sent per kill"
 
 [mutated.signature.stealth.tragoul.first]
 name = "Silent Harvest"
-description = "A mob you kill with an unseen hit rises as a Skeletal Servant for a short time, no bones needed."
-lore1 = "Servant time"
-lore2 = "Most at once"
+description = "Passive: when a melee hit on a mob that cannot see you (you sneak while it looks away, or you are invisible) kills it, or it dies right after, a Skeletal Servant (a skeleton that fights for you) rises where it fell for a while, with no bones needed. Only a few of these stand at once."
+lore1 = "Servant lifetime"
+lore2 = "Most servants at once"
 
 [mutated.signature.stealth.unarmed.first]
 name = "Silent Chokehold"
-description = "An unseen bare hand hit is a chokehold: it strikes with Assassinate's multiplier on your Unarmed fist damage, and makes no sound, so Shadowmeld holds."
-lore1 = "Share of fist damage"
+description = "Passive: a punch with an empty main hand on a target that cannot see you (you sneak while it looks away, or you are invisible) deals bonus damage based on your attack damage. If you were invisible and still sneak, your invisibility returns right after the hit."
+lore1 = "Share of your attack damage, doubled"
 
 [mutated.signature.stealth.agility.second]
 name = "Running Snatch"
-description = "Item Snatch works while you sprint at full Wind Up, pulling drops along your path into your inventory without stopping to sneak."
-lore1 = "Reach"
-lore2 = "Most items a pulse"
+description = "Passive: once you have sprinted for a few seconds without stopping, drops near you fly into your inventory as you run, the way Item Snatch pulls them while you sneak."
+lore1 = "Reach (blocks)"
+lore2 = "Most drops per pull"
 
 [mutated.signature.stealth.golemancy.second]
 name = "Overflow Snatch"
-description = "When your inventory is full, Item Snatch sends what it grabs to your nearest Gatherer golem, which takes it home."
-lore1 = "Golem reach"
+description = "Passive: while you sneak with your inventory and hotbar full, drops near you are sent to your nearest Gatherer golem (a golem with a Gatherer Core, which collects items and carries them home) instead of staying on the ground."
+lore1 = "Gatherer golem reach (blocks)"
 
 [mutated.signature.stealth.nether.second]
 name = "Lava Snatch"
-description = "While you sneak, Item Snatch pulls drops out of lava and fire before they burn."
-lore1 = "Reach over lava"
+description = "Passive: while you sneak, drops near you that sit in lava or fire, or are already burning, fly into your inventory before they burn up."
+lore1 = "Reach over lava and fire (blocks)"
 
 [mutated.signature.stealth.enchanting.third]
 name = "Enchanted Snatch"
-description = "While you sneak, Item Snatch pulls enchanted books and enchanted gear first, and from farther away than other drops."
-lore1 = "Extra reach for enchanted items"
+description = "Passive: while you sneak, enchanted gear and enchanted books near you fly into your inventory, from farther away than Item Snatch reaches for other drops."
+lore1 = "Extra reach for enchanted items (blocks)"
 
 [mutated.signature.stealth.crafting.second]
 name = "Snatch and Pack"
-description = "Item Snatch packs what it pulls in: when it brings your count of a compactable item to nine, it is turned into a block on the spot. Ingots and gems first, crops from level 2, everything Compactor knows at level 3."
+description = "Passive: while you sneak, whenever your count of an ingot or gem rises to nine or more, as Item Snatch pulls drops in, each nine are packed into their block. From level 2 wheat, dried kelp and melon slices are packed too, and at level 3 also coal, redstone, raw ores, nuggets, slime balls and bone meal."
 lore1 = "Item kinds packed"
 
 [mutated.signature.stealth.excavation.third]
 name = "Sounding Steps"
-description = "While you sneak, Trap Sense also outlines the ore around you that Seismic Ping would find."
-lore1 = "Ore reach"
+description = "Passive: while you sneak, ore blocks around you get an outline only you can see, through walls, renewed every few seconds while you stay crouched."
+lore1 = "Ore reach (blocks)"
 
 [mutated.signature.stealth.axes.third]
 name = "Quiet Woodcutter"
-description = "While Shadowmeld hides you, logs you chop with an axe do not break your veil, and the falling wood alerts no one."
-lore1 = "Logs per meld"
+description = "Passive: while Umbral Form keeps you invisible (it turns you invisible while you sneak unseen), chopping logs with an axe does not reveal you, and mobs near you that were hunting you lose track of you. Only a few logs count until you stand up and sneak again."
+lore1 = "Logs per crouch"
 
 [mutated.signature.stealth.discovery.first]
 name = "Shadow Survey"
-description = "While Shadowmeld hides you, chests and spawners around you glow for you through walls, and from level 2 creatures do too."
-lore1 = "Survey reach"
+description = "Passive: while Umbral Form keeps you invisible (it turns you invisible while you sneak unseen), chests, barrels and spawners around you get an outline only you can see, through walls. From level 2, mobs around you glow for you too."
+lore1 = "Survey reach (blocks)"
 
 [mutated.signature.stealth.discovery.third]
 name = "Stone Ghost"
-description = "Ghost's Armor refills faster underground, as World Armor reads the stone around you."
-lore1 = "Faster refill"
+description = "Passive: while Umbral Form keeps you invisible (it turns you invisible while you sneak unseen) and you stand on stone underground, a second layer of bonus armor builds beside Umbral Form's, at a share of its rate and size. The next hit you take breaks both layers."
+lore1 = "Faster armor build underground"
 
 [mutated.signature.stealth.swords.third]
 name = "Silent Lunge"
-description = "A Lunge Strike started out of a sneak keeps Silent Step's cover through the lunge and reaches a little farther."
-lore1 = "Extra reach"
+description = "Passive: a sword hit while sprinting, soon after you stop sneaking, pushes you a little farther forward, gives you extra reach for a moment and turns you invisible briefly."
+lore1 = "Extra reach (blocks)"
 
 [mutated.signature.stealth.blocking.third]
 name = "Vanish Guard"
-description = "The first hit you take while Shadowmeld hides you is turned aside as a Perfect Guard parry, with or without a shield. You are revealed after it."
-lore1 = "Hit parried"
+description = "Passive: while Umbral Form keeps you invisible (it turns you invisible while you sneak unseen), the next hit a mob or player lands on you is blocked completely, with or without a shield. The block ends your invisibility."
+lore1 = "Share of the hit blocked"
 
 [mutated.signature.stealth.pickaxe.first]
 name = "Burglar's Pick"
-description = "Mine a trap that Trap Sense shows you, sneaking with a pickaxe, and it drops as an item without going off: tripwires and pressure plates, then empty trapped chests, then sculk sensors and shriekers."
-lore1 = "Trap kinds lifted"
+description = "Sneak and break a tripwire, tripwire hook or pressure plate with a pickaxe to take it as an item without triggering it. From level 2 empty trapped chests work too, and at level 3 sculk sensors and sculk shriekers."
+lore1 = "Trap groups you can take"
 
 [mutated.signature.stealth.pickaxe.third]
 name = "Hidey Hole"
-description = "Crouch in a one by two gap you mined yourself in the last half minute and Shadowmeld takes you at once, with no wait."
+description = "Sneak inside a one by two hole you mined yourself a short time ago, walled in on at least three sides, to turn invisible at once, so mobs cannot target you, for as long as you stay crouched in it."
 lore1 = "Hole stays fresh for"
 
 [mutated.signature.stealth.architect.second]
 name = "Lifted Traps"
-description = "Traps Trap Sense outlines can be taken apart while you sneak, as Mason's Eraser takes back what you placed: the item comes back to you, with no sound."
-lore1 = "Traps per sneak"
+description = "Passive: while you sneak, breaking a tripwire, pressure plate, sculk sensor, sculk shrieker or empty trapped chest takes it as an item without triggering it. Only a few traps count until you stand up and sneak again."
+lore1 = "Traps per crouch"
 
 [mutated.signature.stealth.architect.third]
 name = "Safe House"
-description = "Ghost's Armor refills faster while you stand under a roof you built."
-lore1 = "Refill rate"
-lore2 = "Roof within blocks"
+description = "Passive: while Umbral Form keeps you invisible (it turns you invisible while you sneak unseen) under a roof a player built, a second layer of bonus armor builds beside Umbral Form's, at a share of its rate and size. The next hit you take breaks both layers."
+lore1 = "Armor build rate under a roof"
+lore2 = "Roof within (blocks)"
 
 [mutated.signature.stealth.chronos.first]
 name = "Still Shadows"
-description = "While Shadowmeld hides you, mobs near you move slower. At level 3 projectiles near you hang in the air until you break it."
-lore1 = "Aura reach"
-lore2 = "Slower by"
+description = "Passive: while Umbral Form keeps you invisible (it turns you invisible while you sneak unseen), mobs near you get Slowness. At level 3, projectiles that come near you also stop and hang in the air until you stand up or are revealed."
+lore1 = "Aura reach (blocks)"
+lore2 = "Mobs slowed by"
 
 [mutated.signature.stealth.chronos.third]
 name = "Felt Before"
-description = "When a hit breaks your Ghost's Armor, Deja Vu takes that damage as already felt, so the next hits of that kind are reduced."
-lore1 = "Hits covered"
+description = "Passive: when a hit breaks Umbral Form's armor layer (bonus armor it builds while you sneak unseen), your next few hits of that same damage type, such as arrows or falling, deal less damage to you."
+lore1 = "Hits of that kind reduced"
 
 [mutated.signature.stealth.kinetics.third]
 name = "Grounded Ghost"
-description = "While your Ghost's Armor layer is full, you also hold knockback resistance, as Quake Guard braces you after a smash."
-lore1 = "Knockback resistance"
+description = "Passive: while Umbral Form's armor layer (bonus armor it builds while you sneak unseen) is full, you resist knockback. The resistance goes as soon as the layer is no longer full."
+lore1 = "Knockback resistance (out of 1)"
 
 [mutated.signature.stealth.ranged.third]
 name = "Hunter's Sight Line"
-description = "While you sneak with a bow drawn, Stealth Vision outlines the mobs in front of you."
-lore1 = "Outline reach"
+description = "Passive: while you sneak and draw a bow or crossbow, mobs in the direction you aim get an outline only you can see, through walls."
+lore1 = "Outline reach (blocks)"

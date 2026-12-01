@@ -47,7 +47,7 @@ public final class FertileDeath extends PairAbility<FertileDeath.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
     statLore(v, byLevel(getConfig().stagesByLevel, level), 2);
-    statLore(v, level >= getConfig().podzolLevel ? "on" : "off", 3);
+    statLore(v, onOff(level >= getConfig().podzolLevel), 3);
   }
 
   @Handle(priority = EventPriority.MONITOR)

@@ -8,8 +8,8 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.crafting.Forging;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -61,7 +61,7 @@ public final class RivetedGuard extends PairAbility<RivetedGuard.Config> {
       return Outcome.MISSED;
     }
     e.setDamage(0);
-    if (CraftingMasterwork.bonus(e.item()) != null) {
+    if (Forging.isMasterwork(e.item())) {
       int restore = byLevel(getConfig().masterworkRestoreByLevel, use.level());
       AdaptApi.scheduler().runEntity(p, () -> ShieldWear.mend(this, p, restore), 1);
     }

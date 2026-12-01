@@ -190,18 +190,18 @@ class GolemRunicAugmentsTest extends AdaptTestBase {
 
   @Test
   void everyLevelShowsItsExtraSlotsTierAndThePlinth() {
-    assertThat(lore(1)).containsExactly("+ 1 Highest Usable Rune Tier", "+ Animus Plinth and Blank Rune Recipe");
-    assertThat(lore(2)).containsExactly("+ 1 Extra Rune Slots per Golem", "+ 1 Highest Usable Rune Tier", "+ Animus Plinth and Blank Rune Recipe");
-    assertThat(lore(3)).containsExactly("+ 1 Extra Rune Slots per Golem", "+ 2 Highest Usable Rune Tier", "+ Animus Plinth and Blank Rune Recipe");
-    assertThat(lore(4)).containsExactly("+ 2 Extra Rune Slots per Golem", "+ 2 Highest Usable Rune Tier", "+ Animus Plinth and Blank Rune Recipe");
-    assertThat(lore(5)).containsExactly("+ 2 Extra Rune Slots per Golem", "+ 3 Highest Usable Rune Tier", "+ Animus Plinth and Blank Rune Recipe");
+    assertThat(lore(1)).containsExactly("+ 1 Highest Usable Rune Tier", "+ Animus Plinth and Blank Runes Unlocked");
+    assertThat(lore(2)).containsExactly("+ 1 Extra Rune Slots per Golem", "+ 1 Highest Usable Rune Tier", "+ Animus Plinth and Blank Runes Unlocked");
+    assertThat(lore(3)).containsExactly("+ 1 Extra Rune Slots per Golem", "+ 2 Highest Usable Rune Tier", "+ Animus Plinth and Blank Runes Unlocked");
+    assertThat(lore(4)).containsExactly("+ 2 Extra Rune Slots per Golem", "+ 2 Highest Usable Rune Tier", "+ Animus Plinth and Blank Runes Unlocked");
+    assertThat(lore(5)).containsExactly("+ 2 Extra Rune Slots per Golem", "+ 3 Highest Usable Rune Tier", "+ Animus Plinth and Blank Runes Unlocked");
   }
 
   @Test
   void everyLevelListsTheLevelsToInfuseEachTierItUnlocks() {
     PlinthSettings defaults = InfusionCostFixtures.defaults();
     runtime.when(GolemancyRuntime::plinthSettings).thenReturn(defaults);
-    String slots = "+ Animus Plinth and Blank Rune Recipe";
+    String slots = "+ Animus Plinth and Blank Runes Unlocked";
     String one = "- 2 Levels to Infuse a Tier 1 Rune";
     String two = "- 5 Levels to Infuse a Tier 2 Rune";
     String three = "- 10 Levels to Infuse a Tier 3 Rune";

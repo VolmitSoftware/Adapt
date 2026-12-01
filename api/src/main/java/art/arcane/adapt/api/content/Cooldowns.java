@@ -29,6 +29,12 @@ public interface Cooldowns {
   /** Ends the player's cooldown early and removes a glyph {@link #mark(UUID, long)} showed. */
   void clear(UUID player);
 
+  /**
+   * Brings the end of the player's {@code cooldownMillis} cooldown {@code millis} sooner; a shown glyph moves with it.
+   * Does nothing when the player has no mark.
+   */
+  void shorten(UUID player, long cooldownMillis, long millis);
+
   /** Drops every mark at least {@code cooldownMillis} old. */
   void clearExpired(long cooldownMillis);
 }

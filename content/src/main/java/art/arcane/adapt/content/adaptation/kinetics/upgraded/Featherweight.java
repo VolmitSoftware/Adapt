@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.kinetics.upgraded;
 
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
@@ -38,6 +39,7 @@ public class Featherweight extends SkillUpgrade<Featherweight.Config> {
 
   public Featherweight() {
     super(ID);
+    needs(PlatformNeed.partialAttribute(Attributes.BOUNCINESS, "no springier landings"));
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("white_wool"));
     setInterval(1000);

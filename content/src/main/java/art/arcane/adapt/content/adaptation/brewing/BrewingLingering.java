@@ -82,7 +82,7 @@ public class BrewingLingering extends SimpleAdaptation<BrewingLingering.Config> 
 
   @Override
   public void addStats(int level, StatLines v) {
-    statLore(v, Format.duration((long) getDurationBoost(getLevelPercent(level)), 0), 1);
+    statLore(v, Format.duration((long) (getDurationBoost(getLevelPercent(level)) * 50D), 0), 1);
     statLore(v, Format.pc(getPercentBoost(getLevelPercent(level)), 0), 2);
   }
 

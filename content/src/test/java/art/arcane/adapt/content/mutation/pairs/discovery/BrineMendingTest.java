@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryBetterMending;
+import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.content.skill.SkillSeaborne;
@@ -57,6 +58,17 @@ class BrineMendingTest {
     int wet = mend(true);
 
     assertThat(wet).isBetween(dry * 2 - 1, dry * 2 + 1);
+  }
+
+  @Test
+  void withUnityPrimeAWetMendStillRepairsMoreThanADryOne() {
+    bench.ability("discovery", "seaborne", AbilitySlot.THIRD, 1);
+    bench.upgrade("discovery", UnityPrime.class, 1);
+    int dry = mend(false);
+
+    int wet = mend(true);
+
+    assertThat(wet).isGreaterThan(dry);
   }
 
   @Test

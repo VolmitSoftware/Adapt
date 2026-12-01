@@ -10,10 +10,13 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -21,10 +24,13 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Crafting leading Trag'oul, first ability: a kept globe in your off hand is spent by the next tool or armor craft. A
- * blood globe makes the craft roll Masterwork from the top of its range; a bone globe hands back one of each input.
+ * Crafting leading Trag'oul, first ability: sneaking over a Bone Harvest blood globe keeps it as an item, and a kept
+ * globe in your off hand is spent by the next tool or armor craft. A blood globe makes the craft roll Masterwork from
+ * the top of its range; a bone globe hands back one of each input.
  */
 public final class BloodSetCraft extends PairAbility<BloodSetCraft.Config> {
+  private static final Id BLOOD_GLOBE = Id.minecraft("magma_cream");
+
   public BloodSetCraft(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("magma_cream"));
   }
@@ -37,6 +43,24 @@ public final class BloodSetCraft extends PairAbility<BloodSetCraft.Config> {
   @Override
   public boolean paysOut() {
     return true;
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityPickupItemEvent e) {
+    ItemEntityRef globe = e.item();
+    if (!(e.entity() instanceof PlayerRef player) || !player.isSneaking()
+        || !globe.data().has(TragoulBoneHarvest.GLOBE_KEY) || !BLOOD_GLOBE.equals(globe.item().type())
+        || getActiveLevel(player) <= 0) {
+      return;
+    }
+    ItemRef kept = Globes.create(true);
+    if (player.inventory().offHand().isEmpty()) {
+      player.inventory().setOffHand(kept);
+    } else if (!player.inventory().addItem(kept).isEmpty()) {
+      return;
+    }
+    e.setCancelled(true);
+    globe.remove();
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -83,7 +107,7 @@ public final class BloodSetCraft extends PairAbility<BloodSetCraft.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("A kept blood globe in the off hand makes a tool or armor craft roll Masterwork high; a bone globe hands back one of each input.")
+  @ConfigDescription("Sneaking over a blood globe keeps it. A kept blood globe in the off hand makes a tool or armor craft roll Masterwork high; a bone globe hands back one of each input.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Top share of the Masterwork bonus range a blood globe rolls from at levels 1, 2 and 3.", impact = "Lower values roll closer to the best bonus.")
     double[] topShareByLevel = {0.5D, 1D / 3D, 0.25D};

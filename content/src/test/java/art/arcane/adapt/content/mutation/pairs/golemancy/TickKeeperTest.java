@@ -4,6 +4,7 @@ import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
+import art.arcane.adapt.content.golem.GolemMode;
 import art.arcane.adapt.content.golem.GolemWorkStatus;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -76,10 +77,22 @@ class TickKeeperTest extends GolemAbilityTest {
   }
 
   @Test
-  void aWaitingGolemSpeedsNothing() {
+  void aHarvesterWaitingForItsCropsStillCarriesTheAura() {
     learn(3);
-    GolemRig.Golem golem = rig.golem(GolemBody.COPPER, GolemCoreType.GATHERER, 3.5D, 0.5D);
+    GolemRig.Golem golem = rig.golem(GolemBody.COPPER, GolemCoreType.HARVESTER, 3.5D, 0.5D);
     when(golem.handle().workStatus()).thenReturn(GolemWorkStatus.WAITING);
+    FakeFurnace furnace = furnace("furnace", new BlockPos(4, SignatureBench.Y, 1));
+
+    handler(TickKeeper.class).pulse(bench.player);
+    bench.advance(2);
+
+    assertThat(furnace.cookTime()).isPositive();
+  }
+
+  @Test
+  void aGolemOutOfWorkModeSpeedsNothing() {
+    learn(3);
+    rig.golem(GolemBody.COPPER, GolemCoreType.HARVESTER, 3.5D, 0.5D).mode(GolemMode.FOLLOW);
     FakeFurnace furnace = furnace("furnace", new BlockPos(4, SignatureBench.Y, 1));
 
     handler(TickKeeper.class).pulse(bench.player);

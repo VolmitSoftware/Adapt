@@ -141,7 +141,6 @@ final class PackLabels {
     return words.toString();
   }
 
-  /** A stat line led by "+ ", unless the line already leads with its own sign. */
   /** How wide a tooltip's description lines may run, in GUI pixels, before they wrap. */
   static final int TOOLTIP_WIDTH = 180;
 
@@ -154,9 +153,10 @@ final class PackLabels {
     return lines;
   }
 
+  /** A stat line led by "+ ", unless the line already leads with its own sign or a note mark ("* "). */
   static String stat(String line) {
     String plain = LegacyText.plain(MarkupPort.current().legacy(line)).stripLeading();
-    return plain.startsWith("+") || plain.startsWith("-") ? line : "+ " + line;
+    return plain.startsWith("+") || plain.startsWith("-") || plain.startsWith("*") ? line : "+ " + line;
   }
 
   /** Lore and title text use the design palette as legacy hex codes. {@code text} in the 0xRRGGBB colour. */

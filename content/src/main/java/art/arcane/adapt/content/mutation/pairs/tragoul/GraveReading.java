@@ -40,7 +40,7 @@ public final class GraveReading extends PairAbility<GraveReading.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().bountyByLevel, level), 2), 1);
-    statLore(v, level >= getConfig().globeLevel ? "on" : "off", 2);
+    statLore(v, onOff(level >= getConfig().globeLevel), 2);
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -69,7 +69,7 @@ public final class GraveReading extends PairAbility<GraveReading.Config> {
     AdaptApi.scheduler().runEntity(player, () -> SpeciesNotes.record(profile, species, extra, Double.MAX_VALUE), 1);
     TragoulBoneHarvest harvest = PairAbility.owned(TragoulBoneHarvest.ID, TragoulBoneHarvest.class);
     if (use.level() >= getConfig().globeLevel && harvest != null && harvest.isEnabled()) {
-      harvest.dropGlobe(player, death, ThreadLocalRandom.current().nextBoolean(),
+      harvest.dropGlobe(player, death.entity().location(), ThreadLocalRandom.current().nextBoolean(),
           Math.max(1, LanceShots.level(player, TragoulBoneHarvest.ID)));
     }
     return Outcome.INSTANT;

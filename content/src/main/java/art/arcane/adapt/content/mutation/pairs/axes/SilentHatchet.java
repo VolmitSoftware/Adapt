@@ -44,7 +44,7 @@ public final class SilentHatchet extends PairAbility<SilentHatchet.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().assassinateByLevel, level), 0), 1);
-    statLore(v, level >= getConfig().returnLevel ? "on" : "off", 2);
+    statLore(v, onOff(level >= getConfig().returnLevel), 2);
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -88,7 +88,7 @@ public final class SilentHatchet extends PairAbility<SilentHatchet.Config> {
     PlayerRef player = AdaptApi.platform().host().player(strike.thrower());
     if (player != null && player.isOnline()) {
       AxesKit.recall(player, strike.projectile());
-      player.setCooldown(strike.axe(), 0);
+      AxesKit.cutThrowCooldown(player, strike.axe(), 1D);
     }
   }
 

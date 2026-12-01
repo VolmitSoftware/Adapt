@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedComboChain;
 import art.arcane.adapt.content.skill.SkillUnarmed;
+import art.arcane.adapt.platform.item.ItemRef;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,11 +32,21 @@ class StitchedComboTest {
   }
 
   @Test
-  void everyFiftyPointsIsAStackUpToTheLevelCap() {
+  void everyTwentyFivePointsIsAStackUpToTheLevelCap() {
     StitchedCombo combo = craft.ability(AbilitySlot.SECOND, 1, StitchedCombo.class);
 
-    assertThat(combo.stacks(Forging.mark(Wraps.create(96), 120), 1)).isEqualTo(1);
-    assertThat(combo.stacks(Forging.mark(Wraps.create(96), 120), 3)).isEqualTo(2);
+    assertThat(combo.stacks(Forging.mark(Wraps.create(96), 60), 1)).isEqualTo(1);
+    assertThat(combo.stacks(Forging.mark(Wraps.create(96), 60), 3)).isEqualTo(2);
+  }
+
+  @Test
+  void theBestGrandArtisanWrapsFillTheTopLevelCap() {
+    StitchedCombo combo = craft.ability(AbilitySlot.SECOND, 3, StitchedCombo.class);
+    craft.learn("crafting", "crafting/masterwork", 3, CraftingMasterwork.class);
+
+    ItemRef best = Forging.force(craft.bench.player, Wraps.create(96), 1D);
+
+    assertThat(combo.stacks(best, 3)).isEqualTo(3);
   }
 
   @Test

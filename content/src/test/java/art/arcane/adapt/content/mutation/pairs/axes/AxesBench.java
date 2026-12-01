@@ -10,15 +10,18 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
-import art.arcane.adapt.testkit.FakeEntity;
 import art.arcane.adapt.testkit.FakeItem;
 
 import java.nio.file.Path;
@@ -53,8 +56,19 @@ final class AxesBench {
       ball.setItem(FakeItem.tool(axe, 250));
       ball.setShooter(bench.player);
       ball.setVelocity(new Vec3(0D, 0D, 1D));
-      ((FakeEntity) ball).setTicksLived(0);
     });
+  }
+
+  /** Left-clicks the air so Worldsplitter throws the held axe; the axe in flight, or null when nothing was thrown. */
+  ProjectileRef worldsplitterThrow() {
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, FakeItem.empty(),
+        null, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+    for (EntityRef entity : bench.world.entities()) {
+      if (entity instanceof ProjectileRef ball && ball.isValid() && bench.player.uuid().equals(ball.shooterId())) {
+        return ball;
+      }
+    }
+    return null;
   }
 
   /** A thrown axe already in flight {@code ahead} blocks in front of the player, with its recovery stamp kept. */

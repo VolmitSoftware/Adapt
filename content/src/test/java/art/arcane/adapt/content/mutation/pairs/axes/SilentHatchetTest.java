@@ -1,9 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillStealth;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
@@ -37,6 +41,19 @@ class SilentHatchetTest {
   }
 
   @Test
+  void theReturnLineSaysOnOrOffInTheServerLanguage() {
+    SilentHatchet hatchet = (SilentHatchet) axes.bench.ability("axes", "stealth", AbilitySlot.FIRST, 1).getSignature();
+    StatLines first = new StatLines();
+    StatLines second = new StatLines();
+
+    hatchet.addSignatureStats(1, first);
+    hatchet.addSignatureStats(2, second);
+
+    assertThat(first.lines().get(1)).contains("+ Off§7");
+    assertThat(second.lines().get(1)).contains("+ On§7");
+  }
+
+  @Test
   void aThrowIntoAMobFacingAwayLandsPartOfAnAssassination() {
     axes.bench.ability("axes", "stealth", AbilitySlot.FIRST, 1);
 
@@ -64,6 +81,33 @@ class SilentHatchetTest {
     axes.land(axes.thrown("iron_axe"), zombie);
 
     assertThat(zombie.damageTaken()).isZero();
+  }
+
+  @Test
+  void aKillFromTheSecondLevelLetsWorldsplitterThrowAgainAtOnce() {
+    axes.bench.ability("axes", "stealth", AbilitySlot.FIRST, 2);
+    axes.bench.upgrade("axes", Worldsplitter.class, 1);
+    axes.bench.player.holding(FakeItem.tool("iron_axe", 250));
+
+    axes.land(axes.worldsplitterThrow(), zombie);
+    axes.kill(zombie);
+    axes.bench.advance(2);
+
+    assertThat(axes.bench.player.inventory().mainHand().type()).isEqualTo(Id.minecraft("iron_axe"));
+    assertThat(axes.worldsplitterThrow()).isNotNull();
+  }
+
+  @Test
+  void aKillAtTheFirstLevelLeavesWorldsplitterCoolingDown() {
+    axes.bench.ability("axes", "stealth", AbilitySlot.FIRST, 1);
+    axes.bench.upgrade("axes", Worldsplitter.class, 1);
+    axes.bench.player.holding(FakeItem.tool("iron_axe", 250));
+
+    axes.land(axes.worldsplitterThrow(), zombie);
+    axes.kill(zombie);
+    axes.bench.advance(2);
+
+    assertThat(axes.worldsplitterThrow()).isNull();
   }
 
   private void faceThePlayer() {

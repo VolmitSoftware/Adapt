@@ -22,7 +22,6 @@ import art.arcane.adapt.platform.value.Id;
 
 /** Axes leading Hunter, second ability: a Ground Smash landed under Hunter's Heights reaches wider and hits harder. */
 public final class ReboundSlam extends PairAbility<ReboundSlam.Config> {
-  private static final Id JUMP_BOOST = Id.minecraft("jump_boost");
   private final SmashLanding landing = new SmashLanding(this);
 
   public ReboundSlam(MutationSlot slot) {
@@ -47,8 +46,9 @@ public final class ReboundSlam extends PairAbility<ReboundSlam.Config> {
     if (smash == null) {
       return;
     }
-    boolean heights = player.hasEffect(JUMP_BOOST) && AxesKit.level(player, HunterJumpBoost.ID) > 0;
-    if (!heights || !fire(player, null, player.location(), false, smash)) {
+    HunterJumpBoost heights = owned(HunterJumpBoost.ID, HunterJumpBoost.class);
+    if (heights == null || !heights.isEnabled() || !heights.boosted(player)
+        || !fire(player, null, player.location(), false, smash)) {
       landing.smash(player, player.location(), smash);
     }
   }

@@ -55,6 +55,7 @@ import art.arcane.adapt.platform.event.inventory.InventoryPickupItemEvent;
 import art.arcane.adapt.platform.fx.ParticleData;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
@@ -209,13 +210,13 @@ public class TragoulBoneHarvest extends SimpleAdaptation<TragoulBoneHarvest.Conf
   }
 
   private void spawnGlobe(PlayerRef owner, EntityDeathEvent e, boolean blood, int level) {
-    dropGlobe(owner, e, blood, level);
+    dropGlobe(owner, e.entity().location(), blood, level);
     xp(owner, getConfig().xpPerGlobeSpawned);
   }
 
-  /** Drops a blood or bone globe from the corpse for {@code owner}, at Bone Harvest {@code level}, paying no XP. */
-  public void dropGlobe(PlayerRef owner, EntityDeathEvent e, boolean blood, int level) {
-    ItemEntityRef dropped = e.entity().world().dropItemNaturally(e.entity().location().add(0, 0.35, 0).position(), globe(blood));
+  /** Drops a blood or bone globe at {@code at} for {@code owner}, at Bone Harvest {@code level}, paying no XP. */
+  public void dropGlobe(PlayerRef owner, Loc at, boolean blood, int level) {
+    ItemEntityRef dropped = at.world().dropItemNaturally(at.add(0, 0.35, 0).position(), globe(blood));
     dropped.setPickupDelay(10);
     dropped.setOwner(owner.uuid());
     dropped.setCanMobPickup(false);

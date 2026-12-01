@@ -4,6 +4,9 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.nether.upgraded.Hellwalker;
 import art.arcane.adapt.content.adaptation.taming.upgraded.OneMind;
 import art.arcane.adapt.content.skill.SkillNether;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -112,6 +115,37 @@ class LavaFetchTest {
     assertThat(item.isValid()).isFalse();
     assertThat(wolf.location().blockY()).isEqualTo(61);
     assertThat(wolf.location().blockX()).isEqualTo(3);
+  }
+
+  @Test
+  void anItemCatchingInLavaInReachIsSparedAndAWolfGoesForItAtOnce() {
+    pets.learn(1);
+    pets.upgrade("taming", OneMind.class, 1);
+    pets.upgrade("nether", Hellwalker.class, 1);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    pets.bench.world.set(new BlockPos(3, 61, 0), FakeBlockState.of("lava"));
+    FakeItemEntity item = pets.bench.world.add(new FakeItemEntity(new Loc(pets.bench.world, 3.5D, 61D, 0.5D), FakeItem.of("diamond")));
+
+    EntityDamageEvent burn = pets.bench.adapt.post(new EntityDamageEvent(item, DamageCause.LAVA, Id.minecraft("lava"), 4D,
+        FinalDamage.IDENTITY));
+
+    assertThat(burn.isCancelled()).isTrue();
+    assertThat(item.isInvulnerable()).isTrue();
+    assertThat(wolf.hasEffect(Id.minecraft("fire_resistance"))).isTrue();
+  }
+
+  @Test
+  void anItemInLavaWithNoWolfToFetchItBurns() {
+    pets.learn(3);
+    pets.upgrade("taming", OneMind.class, 1);
+    pets.upgrade("nether", Hellwalker.class, 1);
+    pets.bench.world.set(new BlockPos(3, 61, 0), FakeBlockState.of("lava"));
+    FakeItemEntity item = pets.bench.world.add(new FakeItemEntity(new Loc(pets.bench.world, 3.5D, 61D, 0.5D), FakeItem.of("diamond")));
+
+    EntityDamageEvent burn = pets.bench.adapt.post(new EntityDamageEvent(item, DamageCause.LAVA, Id.minecraft("lava"), 4D,
+        FinalDamage.IDENTITY));
+
+    assertThat(burn.isCancelled()).isFalse();
   }
 
   @Test

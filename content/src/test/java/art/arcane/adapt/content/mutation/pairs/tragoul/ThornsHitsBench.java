@@ -2,13 +2,18 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulGlobe;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillTragOul;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.AbilityHitLiving;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
 
@@ -43,6 +48,15 @@ final class ThornsHitsBench {
 
   FakeLiving zombie(double z) {
     return MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, z);
+  }
+
+  /** A zombie that posts the damage a player deals it as a server does, so ability damage reaches damage handlers. */
+  AbilityHitLiving postingZombie(double z) {
+    AbilityHitLiving zombie = new AbilityHitLiving(bench.adapt, PairAbility.owned(TragoulGlobe.ID, TragoulGlobe.class),
+        Id.minecraft("zombie"), new Loc(bench.world, 0.5D, SignatureBench.Y, z));
+    zombie.trait(EntityTrait.MONSTER);
+    zombie.trait(EntityTrait.ENEMY);
+    return bench.world.add(zombie);
   }
 
   /** A zombie that keeps the vanilla hurt cooldown between hits. */

@@ -442,6 +442,16 @@ public final class AxeThrow {
     blockBreakSwingGuard.mark(p.uuid(), p.ticksLived());
   }
 
+  /** Ends {@code share} of what is left of the player's cooldown for throwing {@code axe}, its cooldown bar with it. */
+  public void cutCooldown(PlayerRef p, Id axe, double share) {
+    int level = owner.getActiveLevel(p);
+    if (level > 0) {
+      long full = rules.toss(level, axe).cooldownMillis();
+      cooldowns.shorten(p.uuid(), full, Math.round(cooldowns.remaining(p.uuid(), full) * share));
+    }
+    p.setCooldown(axe, (int) Math.round(p.cooldownTicks(axe) * (1D - share)));
+  }
+
   private void throwAxe(PlayerRef p) {
     if (closing.get()) {
       return;

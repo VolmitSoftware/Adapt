@@ -5,6 +5,7 @@ import art.arcane.adapt.platform.event.player.PlayerInput;
 import art.arcane.adapt.platform.event.player.PlayerToggleFlightEvent;
 import art.arcane.adapt.testkit.FakeGameContent;
 import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.FakeWorld;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
 import art.arcane.adapt.util.common.math.PlayerInputPort;
@@ -32,6 +33,7 @@ class DoubleJumpGestureTest {
 
   private boolean jumpKey;
   private boolean reportLate;
+  private boolean countWater;
 
   @AfterEach
   void tearDown() {
@@ -101,6 +103,17 @@ class DoubleJumpGestureTest {
       player.setGliding(true);
       assertThat(jumpAndPress(player, gesture, 3, false)).isEmpty();
       player.setGliding(false);
+      assertThat(jumpAndPress(player, gesture, 3, false)).containsExactly(3);
+    });
+  }
+
+  @Test
+  void inputPacketCompletesWithTheFeetInWaterOnlyWhenTheCallerCountsWater() {
+    withInput(false, (player, gesture) -> {
+      ((FakeWorld) player.world()).set(0, 64, 0, "water");
+      player.setInWater(true);
+      assertThat(jumpAndPress(player, gesture, 3, false)).isEmpty();
+      countWater = true;
       assertThat(jumpAndPress(player, gesture, 3, false)).containsExactly(3);
     });
   }
@@ -232,14 +245,14 @@ class DoubleJumpGestureTest {
     if (ReportedJumps.reporting(player.uuid())) {
       if (!reportLate) {
         ReportedJumps.report(player.uuid(), down);
-        return gesture.update(player);
+        return gesture.update(player, countWater);
       }
-      boolean completed = gesture.update(player);
+      boolean completed = gesture.update(player, countWater);
       ReportedJumps.report(player.uuid(), down);
       return completed;
     }
     jumpKey = down;
-    return gesture.update(player);
+    return gesture.update(player, countWater);
   }
 
   private void withInput(boolean legacy, GestureCheck check) {

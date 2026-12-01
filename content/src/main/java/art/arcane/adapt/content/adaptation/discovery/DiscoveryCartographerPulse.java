@@ -52,6 +52,7 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -62,6 +63,9 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
   public static final PlayerPreference<DiscoveryPreferences.Palette> COLOR = DiscoveryPreferences.palette("color", Text.key("adapt.discovery.preferences.discoverycartographerpulse.color"));
   public static final PlayerPreference<CommonPreferences.Toggle> LINE = CommonPreferences.toggle("direction-line", Text.key("adapt.discovery.preferences.discoverycartographerpulse.direction-line"), CommonPreferences.Toggle.ON);
 
+  /** Every structure type the pulse can lock onto: one per structure choice, Jigsaw for the default. */
+  public static final List<Id> SEARCHED_TYPES = Arrays.stream(DiscoveryPreferences.Structures.values())
+      .map(DiscoveryCartographerPulse::searchedType).distinct().toList();
   private static final int MAX_SEARCH_RADIUS_CHUNKS = 96;
   private static final Id COMPASS = Id.minecraft("compass");
   private static final Id LINE_BLOCK = Id.minecraft("cyan_stained_glass");
@@ -207,10 +211,14 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
   public Loc locateNearestStructure(PlayerRef player, WorldRef world, Loc from, int rangeBlocks) {
     int radiusChunks = Math.max(1, Math.min(MAX_SEARCH_RADIUS_CHUNKS, (int) Math.ceil(rangeBlocks / 16D)));
     try {
-      return world.locateNearestStructure(from, preference(player, STRUCTURES).type() == null ? DiscoveryStructures.JIGSAW : preference(player, STRUCTURES).type(), radiusChunks, false);
+      return world.locateNearestStructure(from, searchedType(preference(player, STRUCTURES)), radiusChunks, false);
     } catch (Throwable t) {
       return null;
     }
+  }
+
+  private static Id searchedType(DiscoveryPreferences.Structures choice) {
+    return choice.type() == null ? DiscoveryStructures.JIGSAW : choice.type();
   }
 
   private static ViewerDisplayPort displays() {

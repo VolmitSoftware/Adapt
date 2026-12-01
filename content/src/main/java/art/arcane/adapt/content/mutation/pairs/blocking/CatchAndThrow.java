@@ -34,13 +34,14 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Blocking leading Unarmed, first ability: a melee parry grabs the attacker with your free hand, as Grapple does.
  * Punch, release sneak or wait out the hold to throw it along your look; a thrown mob that hits a wall takes your
- * counter stacks as damage.
+ * counter stacks as damage, those a counter on the grabbing parry spent included. Blocked hits build the stacks, as
+ * Counter Guard's do.
  */
 public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
   private final Map<UUID, Grab> grabs = new ConcurrentHashMap<>();
 
   public CatchAndThrow(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("lead"), Hook.PARRY);
+    super(slot, Config.class, Id.minecraft("lead"), Hook.PARRY, Hook.BLOCK);
   }
 
   @Override
@@ -59,10 +60,15 @@ public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
   }
 
   @Override
+  protected void onBlocked(PlayerRef defender, @Nullable LivingRef attacker, EntityDamageByEntityEvent hit) {
+    Guard.gain(defender, hit, 1, Guard.MAX_STACKS);
+  }
+
+  @Override
   protected void onParry(PlayerRef defender, @Nullable LivingRef attacker, EntityDamageByEntityEvent hit) {
     if (attacker != null && !(attacker instanceof PlayerRef) && !(hit.damager() instanceof ProjectileRef)
         && !attacker.has(EntityTrait.BOSS) && !grabs.containsKey(defender.uuid())) {
-      fire(defender, attacker, null, false);
+      fire(defender, attacker, null, false, hit);
     }
   }
 
@@ -70,7 +76,8 @@ public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
   public Outcome run(BlockUse use) {
     LivingRef mob = use.target();
     PlayerRef p = use.player();
-    if (mob == null || !mob.isValid() || mob.isDead() || !canDamageTarget(p, mob)) {
+    EntityDamageByEntityEvent parried = context(EntityDamageByEntityEvent.class);
+    if (mob == null || parried == null || !mob.isValid() || mob.isDead() || !canDamageTarget(p, mob)) {
       return Outcome.MISSED;
     }
     int holdTicks = byLevel(getConfig().holdTicksByLevel, use.level());
@@ -86,7 +93,7 @@ public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
       Vec3 spot = eye.position().add(look.multiply(getConfig().holdDistance)).add(new Vec3(0, -mob.height() * 0.5D, 0));
       mob.setVelocity(spot.subtract(mob.location().position()).multiply(0.5D));
     }, 1L, 1L, () -> grabs.remove(p.uuid()));
-    grabs.put(p.uuid(), new Grab(mob, task, stacks));
+    grabs.put(p.uuid(), new Grab(mob, task, stacks, parried));
     return Outcome.lasting(mob, holdTicks);
   }
 
@@ -117,33 +124,36 @@ public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
     Vec3 throwing = p.eyeLocation().direction().multiply(getConfig().throwSpeed).add(0, getConfig().throwLift, 0);
     AdaptApi.scheduler().runEntity(mob, () -> {
       mob.setVelocity(throwing);
-      watchFlight(p, mob, throwing.withY(0).length(), grab.stacks(), 0);
+      watchFlight(p, mob, throwing.withY(0).length(), grab, 0);
     });
     fx(mob.location().add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1F, 0.8F);
   }
 
-  private void watchFlight(PlayerRef p, LivingRef mob, double speed, int stacks, int tick) {
+  private void watchFlight(PlayerRef p, LivingRef mob, double speed, Grab grab, int tick) {
     if (tick >= getConfig().flightTicks || !mob.isValid() || mob.isDead()) {
       return;
     }
     AdaptApi.scheduler().runEntity(mob, () -> {
       double now = mob.velocity().withY(0).length();
       if (now < speed * getConfig().wallStop) {
-        int spent = Guard.spend(p, stacks);
-        if (spent > 0 && canDamageTarget(p, mob)) {
+        // A counter on the grabbing parry already spent the stacks held then; the wall hit counts them again.
+        int countered = Guard.countered(p, grab.parried());
+        int struck = countered > 0 ? Math.min(grab.stacks(), countered) : Guard.spend(p, grab.stacks());
+        if (struck > 0 && canDamageTarget(p, mob)) {
           mob.setNoDamageTicks(0);
-          Guard.strike(this, p, mob, spent);
+          Guard.strike(this, p, mob, struck);
         }
         return;
       }
-      watchFlight(p, mob, speed, stacks, tick + 1);
+      watchFlight(p, mob, speed, grab, tick + 1);
     }, 1L);
   }
 
-  private record Grab(LivingRef mob, TaskHandle task, int stacks) {
+  /** A held mob, the most stacks its wall hit spends, and the parry that grabbed it. */
+  private record Grab(LivingRef mob, TaskHandle task, int stacks, EntityDamageByEntityEvent parried) {
   }
 
-  @ConfigDescription("A melee parry grabs the attacker; a throw that hits a wall spends your counter stacks on it.")
+  @ConfigDescription("A melee parry grabs the attacker; a throw that hits a wall spends your counter stacks on it. Blocked hits build the stacks.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks you can hold the grabbed attacker at levels 1, 2 and 3.", impact = "Higher values hold it longer.")
     int[] holdTicksByLevel = {20, 30, 40};

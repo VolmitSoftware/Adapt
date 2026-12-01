@@ -60,6 +60,20 @@ class HeavyLessonsTest {
   }
 
   @Test
+  void aSmashPostedAfterTheKillStillCharges() {
+    bench.ability("enchanting", "kinetics", AbilitySlot.SECOND, 3);
+    bench.player.inventory().setOffHand(Moves.book("sharpness", 1));
+
+    for (int i = 0; i < 2; i++) {
+      TestMob zombie = TestMob.spawn(bench.platform, "zombie", 1.5D, 0D);
+      Moves.death(bench, zombie, bench.player, 10);
+      bench.adapt.post(new EntityAttemptSmashAttackEvent(bench.player, zombie, FakeItem.tool("mace", 500), true, UseResult.DEFAULT));
+    }
+
+    assertThat(level()).isEqualTo(2);
+  }
+
+  @Test
   void killsWithoutASmashGiveNothing() {
     bench.ability("enchanting", "kinetics", AbilitySlot.SECOND, 3);
     bench.player.inventory().setOffHand(Moves.book("sharpness", 1));

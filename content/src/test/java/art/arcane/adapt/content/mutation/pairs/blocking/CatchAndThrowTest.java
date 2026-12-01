@@ -67,6 +67,42 @@ class CatchAndThrowTest {
   }
 
   @Test
+  void blockedHitsBuildTheStacksAWallHitSpends() {
+    shield.ability(AbilitySlot.FIRST, 3, CatchAndThrow.class);
+    ShieldMob attacker = ShieldMob.zombie(shield.bench.platform, 0.5D, 2.5D);
+    for (int hit = 0; hit < 3; hit++) {
+      shield.blocked(attacker, 3D);
+    }
+    shield.parry(attacker);
+    double parried = attacker.damageTaken();
+    punch();
+
+    attacker.setVelocity(Vec3.ZERO);
+    shield.bench.advance(2);
+
+    assertThat(attacker.damageTaken() - parried).isCloseTo(2D + (3D * 0.5D), within(0.001D));
+    assertThat(ShieldAbility.Guard.stacks(shield.bench.player)).isZero();
+  }
+
+  @Test
+  void aCounterOnTheGrabbingParryLeavesTheWallHitItsStacks() {
+    shield.ability(AbilitySlot.FIRST, 3, CatchAndThrow.class);
+    shield.bench.kit.learn("blocking", "unarmed", AbilitySlot.THIRD, 1);
+    assertThat(shield.bench.handler("blocking", "unarmed", AbilitySlot.THIRD, PressureCounter.class)).isNotNull();
+    ShieldMob attacker = ShieldMob.zombie(shield.bench.platform, 0.5D, 2.5D);
+    shield.stacks(5);
+    shield.parry(attacker);
+    double countered = attacker.damageTaken();
+    punch();
+
+    attacker.setVelocity(Vec3.ZERO);
+    shield.bench.advance(2);
+
+    assertThat(countered).isCloseTo(2D + (5D * 0.5D), within(0.001D));
+    assertThat(attacker.damageTaken() - countered).isCloseTo(2D + (4D * 0.5D), within(0.001D));
+  }
+
+  @Test
   void aPlainBlockGrabsNothing() {
     shield.ability(AbilitySlot.FIRST, 3, CatchAndThrow.class);
     ShieldMob attacker = ShieldMob.zombie(shield.bench.platform, 0.5D, 2.5D);

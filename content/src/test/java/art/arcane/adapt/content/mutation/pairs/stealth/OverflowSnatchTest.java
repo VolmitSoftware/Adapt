@@ -54,6 +54,24 @@ class OverflowSnatchTest {
   }
 
   @Test
+  void fullStorageCountsAsFullWithEmptyArmorAndEquipmentSlots() {
+    bench.ability("stealth", "golemancy", AbilitySlot.SECOND, 1);
+    try (PairGolems golems = new PairGolems(bench)) {
+      GolemHandle gatherer = golems.golem(6D);
+      when(gatherer.core()).thenReturn(GolemCoreType.GATHERER);
+      for (int slot = 0; slot < 36; slot++) {
+        bench.player.inventory().setItem(slot, bench.platform.host().items().create(Id.minecraft("cobblestone")).copyWithAmount(64));
+      }
+      FakeItemEntity drop = PairTests.drop(bench, "emerald", 1, 1D);
+      bench.player.setSneaking(true);
+
+      PairTests.move(bench, 0D);
+
+      assertThat(drop.location().x()).isEqualTo(gatherer.entity().location().x());
+    }
+  }
+
+  @Test
   void withRoomLeftTheDropStays() {
     bench.ability("stealth", "golemancy", AbilitySlot.SECOND, 3);
     try (PairGolems golems = new PairGolems(bench)) {

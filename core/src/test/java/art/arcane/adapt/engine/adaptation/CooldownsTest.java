@@ -37,4 +37,28 @@ class CooldownsTest {
     assertThat(uses).doesNotContainKey(expired);
     assertThat(uses).containsKey(active);
   }
+
+  @Test
+  void shorteningBringsTheEndOfACooldownSooner() {
+    Map<UUID, Long> uses = new ConcurrentHashMap<>();
+    UUID id = UUID.randomUUID();
+    Cooldowns cooldowns = new PlayerCooldowns(uses, null);
+    cooldowns.mark(id);
+
+    cooldowns.shorten(id, 2_000L, 1_500L);
+    assertThat(cooldowns.remaining(id, 2_000L)).isBetween(0L, 500L);
+
+    cooldowns.shorten(id, 2_000L, 500L);
+    assertThat(cooldowns.isReady(id, 2_000L)).isTrue();
+  }
+
+  @Test
+  void shorteningAPlayerWithoutAMarkLeavesThemUnmarked() {
+    Map<UUID, Long> uses = new ConcurrentHashMap<>();
+    UUID id = UUID.randomUUID();
+
+    new PlayerCooldowns(uses, null).shorten(id, 2_000L, 500L);
+
+    assertThat(uses).doesNotContainKey(id);
+  }
 }

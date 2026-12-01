@@ -158,7 +158,7 @@ class GolemMasterworkTest extends AdaptTestBase {
 
   @Test
   void everyLevelShowsItsMasterworksSlotsHealthAndUnlocks() {
-    String cap = " Masterwork Golems";
+    String cap = " Most Masterwork Golems";
     String slots = "+ 1 Extra Rune Slots on a Masterwork";
     String health = "+ 25% Max Health on a Masterwork";
     String dual = "+ Second Core Slot on a Masterwork";

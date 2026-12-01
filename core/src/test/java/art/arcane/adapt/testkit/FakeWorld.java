@@ -24,6 +24,7 @@ import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.ChunkStructures;
 import art.arcane.adapt.platform.world.Environment;
 import art.arcane.adapt.platform.world.GeneratedStructure;
+import art.arcane.adapt.platform.world.LocatedStructure;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
@@ -68,7 +69,7 @@ public final class FakeWorld implements WorldRef {
   private final Map<ChunkPos, List<GeneratedStructure>> structures = new HashMap<>();
   private final Map<ChunkPos, CompletableFuture<ChunkStructures>> generated = new HashMap<>();
   private final List<ChunkPos> generatedRequests = new ArrayList<>();
-  private final Map<Id, Loc> nearestStructures = new HashMap<>();
+  private final Map<Id, LocatedStructure> nearestStructures = new HashMap<>();
   private Environment environment = Environment.NORMAL;
   private boolean storm;
   private boolean thundering;
@@ -105,8 +106,18 @@ public final class FakeWorld implements WorldRef {
     return generatedRequests;
   }
 
+  /** Answer for {@link #locateStructure} of the type, found as a structure of the same name; null clears it. */
   public FakeWorld nearestStructure(Id structureType, Loc found) {
-    nearestStructures.put(structureType, found);
+    return nearestStructure(structureType, found, structureType);
+  }
+
+  /** Answer for {@link #locateStructure} of the type: {@code structure} at {@code found}; a null place clears it. */
+  public FakeWorld nearestStructure(Id structureType, Loc found, Id structure) {
+    if (found == null) {
+      nearestStructures.remove(structureType);
+    } else {
+      nearestStructures.put(structureType, new LocatedStructure(found, structure));
+    }
     return this;
   }
 
@@ -487,6 +498,9 @@ public final class FakeWorld implements WorldRef {
   @Override
   public EntityRef spawn(Id entityType, Loc location, Consumer<EntityRef> prepare) {
     FakeEntity entity = THROWN.contains(entityType) ? new FakeProjectile(entityType, location) : new FakeEntity(entityType, location);
+    if (entity instanceof FakeProjectile) {
+      entity.setTicksLived(0);
+    }
     prepare.accept(entity);
     return add(entity);
   }
@@ -579,7 +593,7 @@ public final class FakeWorld implements WorldRef {
   }
 
   @Override
-  public Loc locateNearestStructure(Loc origin, Id structureType, int radiusChunks, boolean findUnexplored) {
+  public LocatedStructure locateStructure(Loc origin, Id structureType, int radiusChunks, boolean findUnexplored) {
     return nearestStructures.get(structureType);
   }
 

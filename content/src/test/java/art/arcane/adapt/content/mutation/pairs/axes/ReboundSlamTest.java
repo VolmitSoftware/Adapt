@@ -4,6 +4,9 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillHunter;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -40,7 +43,7 @@ class ReboundSlamTest {
   void aSmashUnderHuntersHeightsReachesAMobPastTheNormalRadius() {
     axes.bench.ability("axes", "hunter", AbilitySlot.SECOND, 3);
     FakeLiving outside = beyondRadius(2D);
-    axes.bench.player.addEffect(EffectInstance.of(Id.minecraft("jump_boost"), 100, 0));
+    struck();
 
     axes.smash();
 
@@ -52,7 +55,7 @@ class ReboundSlamTest {
     axes.bench.ability("axes", "hunter", AbilitySlot.SECOND, 1);
     FakeLiving near = beyondRadius(0.5D);
     FakeLiving far = beyondRadius(2.5D);
-    axes.bench.player.addEffect(EffectInstance.of(Id.minecraft("jump_boost"), 100, 0));
+    struck();
 
     axes.smash();
 
@@ -70,6 +73,23 @@ class ReboundSlamTest {
 
     assertThat(inside.damageTaken()).isPositive();
     assertThat(outside.damageTaken()).isZero();
+  }
+
+  @Test
+  void aLeapingPotionIsNotHuntersHeights() {
+    axes.bench.ability("axes", "hunter", AbilitySlot.SECOND, 3);
+    FakeLiving outside = beyondRadius(2D);
+    axes.bench.player.addEffect(EffectInstance.of(Id.minecraft("jump_boost"), 100, 0));
+
+    axes.smash();
+
+    assertThat(outside.damageTaken()).isZero();
+  }
+
+  /** A hit puts Hunter's Heights on the player. */
+  private void struck() {
+    axes.bench.adapt.post(new EntityDamageEvent(axes.bench.player, DamageCause.ENTITY_ATTACK, Id.minecraft("mob_attack"),
+        1D, FinalDamage.IDENTITY));
   }
 
   private FakeLiving beyondRadius(double beyond) {

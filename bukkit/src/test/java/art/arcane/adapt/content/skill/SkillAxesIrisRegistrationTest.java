@@ -28,15 +28,13 @@ class SkillAxesIrisRegistrationTest {
     assertThat(art.arcane.adapt.engine.AdaptPermissionRegistrar.useNode(Id.adapt("axe/iris_feller")))
         .isEqualTo("adapt.use.adapt.axe.iris_feller");
     assertThat(name.template()).isEqualTo("Iris Feller");
-    assertThat(lore4.template()).isEqualTo("hunger points per successfully eroded log");
-    assertThat(lore5.template()).isEqualTo("cooldown after Iris accepts the run");
+    assertThat(lore4.template()).isEqualTo("Hunger Points Per Log");
+    assertThat(lore5.template()).isEqualTo("Cooldown After a Felling Starts");
     assertThat(lore6.template()).isEqualTo("Sneak continuously; releasing sneak halts the run");
     assertThat(lore7.template()).isEqualTo("Keep the original axe held; switching or losing it halts the run");
     assertThat(description.template()).contains(
-        "Each successfully eroded log costs hunger",
-        "the run halts when sneaking stops",
-        "the original axe is no longer held",
-        "hunger cannot fund the next log"
+        "Each log costs hunger points",
+        "the felling stops when you stand up, switch axes or run low on food"
     );
   }
 }

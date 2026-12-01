@@ -20,16 +20,24 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+
+import java.util.Set;
 
 /**
  * Taming leading Nether, second ability: your idle wolves wade into lava for a dropped item and bring it back, safe
- * from the heat while they do, and an item they go for does not burn.
+ * from the heat while they do, and an item they go for does not burn. Lava burns an ordinary item within two ticks, so
+ * a wolf is sent the moment an item in reach starts to burn, besides the once-a-second scan.
  */
 public final class LavaFetch extends PairAbility<LavaFetch.Config> {
   private static final Id FIRE_RESISTANCE = Id.minecraft("fire_resistance");
+  private static final Set<DamageCause> BURNS = Set.of(DamageCause.LAVA, DamageCause.FIRE_TICK);
   private final WolfErrands errands = new WolfErrands();
 
   public LavaFetch(MutationSlot slot) {
@@ -68,6 +76,23 @@ public final class LavaFetch extends PairAbility<LavaFetch.Config> {
     errands.abort(e.player().uuid());
   }
 
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDamageEvent e) {
+    if (e.isCancelled() || !BURNS.contains(e.cause()) || !(e.entity() instanceof ItemEntityRef item) || !item.isValid()
+        || item.isDead() || errands.claimed(item.uuid())) {
+      return;
+    }
+    double reach = maxReach();
+    for (EntityRef nearby : item.nearbyEntities(reach, reach, reach)) {
+      if (nearby instanceof PlayerRef player && getActiveLevel(player) > 0) {
+        fire(player, null, item.location(), false, e);
+        if (e.isCancelled()) {
+          return;
+        }
+      }
+    }
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
@@ -75,28 +100,57 @@ public final class LavaFetch extends PairAbility<LavaFetch.Config> {
       return Outcome.MISSED;
     }
     double reach = byLevel(getConfig().reachByLevel, use.level());
+    EntityDamageEvent burn = context(EntityDamageEvent.class);
+    if (burn != null) {
+      if (!(burn.entity() instanceof ItemEntityRef item) || !inReach(player.location(), item.location(), reach)
+          || !fetch(player, item)) {
+        return Outcome.MISSED;
+      }
+      burn.setCancelled(true);
+      return Outcome.INSTANT;
+    }
     int sent = 0;
     for (EntityRef entity : player.nearbyEntities(reach, reach, reach)) {
       if (sent >= getConfig().maxWolves) {
         break;
       }
-      if (!(entity instanceof ItemEntityRef item) || errands.claimed(item.uuid()) || !inLava(item)
-          || (item.owner() != null && !player.uuid().equals(item.owner()))) {
-        continue;
-      }
-      MobRef wolf = errands.idleWolf(player, getConfig().wolfRadius, item.location(), (MobRef candidate) -> true);
-      if (wolf == null) {
-        continue;
-      }
-      item.setInvulnerable(true);
-      wolf.addEffect(EffectInstance.of(FIRE_RESISTANCE, (int) (getConfig().tripMillis / 50L), 0).withParticles(false));
-      if (errands.send(player, wolf, item.location(), item.uuid(), getConfig().walkSpeed, getConfig().tripMillis,
-          WolfErrands.item(item, WolfErrands.toOwner()), true)) {
-        fx(item.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.LAVA, 4, 0.3D);
+      if (entity instanceof ItemEntityRef item && inLava(item) && fetch(player, item)) {
         sent++;
       }
     }
     return sent > 0 ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  /** Sends an idle wolf of the player for the item, which stops burning; false when none goes. */
+  private boolean fetch(PlayerRef player, ItemEntityRef item) {
+    if (errands.claimed(item.uuid()) || (item.owner() != null && !player.uuid().equals(item.owner()))) {
+      return false;
+    }
+    MobRef wolf = errands.idleWolf(player, getConfig().wolfRadius, item.location(), (MobRef candidate) -> true);
+    if (wolf == null) {
+      return false;
+    }
+    item.setInvulnerable(true);
+    wolf.addEffect(EffectInstance.of(FIRE_RESISTANCE, (int) (getConfig().tripMillis / 50L), 0).withParticles(false));
+    if (!errands.send(player, wolf, item.location(), item.uuid(), getConfig().walkSpeed, getConfig().tripMillis,
+        WolfErrands.item(item, WolfErrands.toOwner()), true)) {
+      return false;
+    }
+    fx(item.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.LAVA, 4, 0.3D);
+    return true;
+  }
+
+  private double maxReach() {
+    double reach = 0D;
+    for (double level : getConfig().reachByLevel) {
+      reach = Math.max(reach, level);
+    }
+    return reach;
+  }
+
+  private static boolean inReach(Loc player, Loc item, double reach) {
+    return player.sameWorld(item) && Math.abs(player.x() - item.x()) <= reach && Math.abs(player.y() - item.y()) <= reach
+        && Math.abs(player.z() - item.z()) <= reach;
   }
 
   private static boolean inLava(ItemEntityRef item) {

@@ -11,10 +11,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.crafting.CraftingBackpacks;
 import art.arcane.adapt.content.adaptation.taming.TamingFetch;
 import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -25,19 +27,22 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.value.Id;
 import java.util.List;
 import java.util.Set;
 
 /**
  * Taming leading Crafting, first ability: click a wolf, llama or horse you own with a Boutilier backpack to strap it on
- * as a saddlebag; an empty backpack only. Drops your bagged wolf fetches go into the bag; sneak-click the pet with an
- * empty hand to take them.
+ * as a saddlebag; an empty backpack only. Sneak-click the pet with an empty hand to open the bag, and drops your bagged
+ * wolf fetches go into it.
  */
 public final class SaddlebagPets extends PairAbility<SaddlebagPets.Config> {
   private static final Set<Id> CARRIERS = Set.of(Id.minecraft("wolf"), Id.minecraft("llama"), Id.minecraft("trader_llama"),
       Id.minecraft("horse"), Id.minecraft("donkey"), Id.minecraft("mule"));
   private static final Id WOLF = Id.minecraft("wolf");
+  private static final int ROW = 9;
+  private static final int MAX_WINDOW = 54;
   private final WolfErrands errands = new WolfErrands();
 
   public SaddlebagPets(MutationSlot slot) {
@@ -86,24 +91,53 @@ public final class SaddlebagPets extends PairAbility<SaddlebagPets.Config> {
     fx(pet.location().add(0, 1, 0), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).burst(Particles.HAPPY_VILLAGER, 6, 0.4D);
   }
 
-  /** Sneak-clicking your pet with an empty hand hands you what its bag holds. */
+  /**
+   * Sneak-clicking your bagged pet with an empty hand opens its bag. The bag is emptied into the window and filled back
+   * from it on close, after anything Fetch put in meanwhile; what no longer fits comes to you.
+   */
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEntityEvent e) {
     PlayerRef player = e.player();
     EntityRef pet = e.clicked();
-    if (e.hand() != Hand.MAIN_HAND || !player.isSneaking() || !player.inventory().mainHand().isEmpty()
+    int slots = PetSaddlebags.slots(pet);
+    if (e.hand() != Hand.MAIN_HAND || !player.isSneaking() || !player.inventory().mainHand().isEmpty() || slots <= 0
         || !PetEvents.ownedBy(pet, player) || getActiveLevel(player) <= 0) {
       return;
     }
-    List<ItemRef> held = PetSaddlebags.empty(pet);
-    if (held.isEmpty()) {
+    e.setCancelled(true);
+    int size = Math.min(MAX_WINDOW, ((slots + ROW - 1) / ROW) * ROW);
+    StorageView view = AdaptApi.platform().menus().openStorage(player,
+        Text.key(PairMessages.signatureKey(getSlot()) + ".title").resolve(player), size,
+        (StorageView closed) -> stow(player, pet, closed));
+    if (view == null) {
       return;
     }
-    e.setCancelled(true);
-    for (ItemRef stack : held) {
-      for (ItemRef left : player.inventory().addItem(stack)) {
-        WolfErrands.drop(player.location(), player.uuid(), left);
+    List<ItemRef> held = PetSaddlebags.empty(pet);
+    for (int slot = 0; slot < held.size(); slot++) {
+      if (slot < view.size()) {
+        view.inventory().setItem(slot, held.get(slot));
+      } else {
+        handBack(player, held.get(slot));
       }
+    }
+  }
+
+  private static void stow(PlayerRef owner, EntityRef pet, StorageView view) {
+    int slots = PetSaddlebags.slots(pet);
+    for (ItemRef stack : view.inventory().contents()) {
+      if (stack == null || stack.isEmpty()) {
+        continue;
+      }
+      ItemRef left = pet.isValid() ? PetSaddlebags.add(pet, stack, slots) : stack;
+      if (left != null) {
+        handBack(owner, left);
+      }
+    }
+  }
+
+  private static void handBack(PlayerRef owner, ItemRef stack) {
+    for (ItemRef left : owner.inventory().addItem(stack)) {
+      WolfErrands.drop(owner.location(), owner.uuid(), left);
     }
   }
 
@@ -152,7 +186,7 @@ public final class SaddlebagPets extends PairAbility<SaddlebagPets.Config> {
     }
   }
 
-  @ConfigDescription("Strap a backpack to a pet as a saddlebag; your bagged wolf fetches into it.")
+  @ConfigDescription("Strap a backpack to a pet as a saddlebag you open by sneak-clicking it; your bagged wolf fetches into it.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Slots in the saddlebag at levels 1, 2 and 3.", impact = "Higher values carry more.")
     int[] slotsByLevel = {9, 18, 27};

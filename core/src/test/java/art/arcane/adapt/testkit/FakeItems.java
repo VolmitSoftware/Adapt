@@ -46,6 +46,12 @@ public final class FakeItems implements ItemOps {
     knownItems = known;
   }
 
+  /** Gives the vanilla item {@code vanillaPath} a base durability of {@code max}. */
+  public FakeItems durability(String vanillaPath, int max) {
+    durability.put(Id.minecraft(vanillaPath), max);
+    return this;
+  }
+
   public FakeItems hardness(String vanillaPath, float value, float blast) {
     return hardness(Id.minecraft(vanillaPath), value, blast);
   }

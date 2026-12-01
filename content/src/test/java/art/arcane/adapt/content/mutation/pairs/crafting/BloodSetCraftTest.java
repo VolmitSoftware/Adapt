@@ -2,10 +2,15 @@ package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillTragOul;
+import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeItemEntity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,12 +61,55 @@ class BloodSetCraftTest {
   }
 
   @Test
+  void sneakingOverABoneHarvestBloodGlobeKeepsItInTheOffHand() {
+    craft.ability(AbilitySlot.FIRST, 1, BloodSetCraft.class);
+    FakeItemEntity globe = harvested(true);
+    craft.bench.player.setSneaking(true);
+
+    EntityPickupItemEvent pickup = craft.bench.adapt.post(new EntityPickupItemEvent(craft.bench.player, globe, 0));
+
+    assertThat(pickup.isCancelled()).isTrue();
+    assertThat(globe.isValid()).isFalse();
+    assertThat(Globes.blood(craft.bench.player.inventory().offHand())).isTrue();
+  }
+
+  @Test
+  void walkingOverABloodGlobeLeavesItToBoneHarvest() {
+    craft.ability(AbilitySlot.FIRST, 3, BloodSetCraft.class);
+    FakeItemEntity globe = harvested(true);
+
+    craft.bench.adapt.post(new EntityPickupItemEvent(craft.bench.player, globe, 0));
+
+    assertThat(globe.isValid()).isTrue();
+    assertThat(craft.bench.player.inventory().offHand().isEmpty()).isTrue();
+  }
+
+  @Test
+  void aBoneGlobeOnTheGroundIsNotKept() {
+    craft.ability(AbilitySlot.FIRST, 3, BloodSetCraft.class);
+    FakeItemEntity globe = harvested(false);
+    craft.bench.player.setSneaking(true);
+
+    craft.bench.adapt.post(new EntityPickupItemEvent(craft.bench.player, globe, 0));
+
+    assertThat(globe.isValid()).isTrue();
+  }
+
+  @Test
   void withoutAGlobeNothingChanges() {
     craft.ability(AbilitySlot.FIRST, 3, BloodSetCraft.class);
 
     pickaxe();
 
     assertThat(craft.bench.count(Id.minecraft("iron_ingot"))).isZero();
+  }
+
+  /** A Bone Harvest globe lying at the player's feet. */
+  private FakeItemEntity harvested(boolean blood) {
+    FakeItemEntity globe = craft.bench.world.add(new FakeItemEntity(new Loc(craft.bench.world, 0.5D, SignatureBench.Y, 0.5D),
+        TragoulBoneHarvest.globe(blood)));
+    globe.data().set(TragoulBoneHarvest.GLOBE_KEY, (byte) 1);
+    return globe;
   }
 
   private ItemRef pickaxe() {

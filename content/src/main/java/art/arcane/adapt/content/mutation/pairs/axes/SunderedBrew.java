@@ -34,7 +34,7 @@ public final class SunderedBrew extends PairAbility<SunderedBrew.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().cutPerStackByLevel, level), 0), 1);
-    statLore(v, level >= getConfig().clearLevel ? "on" : "off", 2);
+    statLore(v, onOff(level >= getConfig().clearLevel), 2);
   }
 
   @Handle(priority = EventPriority.HIGH)

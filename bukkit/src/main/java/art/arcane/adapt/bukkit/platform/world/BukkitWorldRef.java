@@ -30,6 +30,7 @@ import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.ChunkStructures;
 import art.arcane.adapt.platform.world.Environment;
 import art.arcane.adapt.platform.world.GeneratedStructure;
+import art.arcane.adapt.platform.world.LocatedStructure;
 import art.arcane.adapt.platform.world.RayHit;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.util.common.compat.PaperApi;
@@ -497,7 +498,7 @@ public final class BukkitWorldRef implements WorldRef {
   }
 
   @Override
-  public Loc locateNearestStructure(Loc origin, Id structureType, int radiusChunks, boolean findUnexplored) {
+  public LocatedStructure locateStructure(Loc origin, Id structureType, int radiusChunks, boolean findUnexplored) {
     StructureType type = BukkitWorldVersion.structureType(structureType);
     if (type == null) {
       return null;
@@ -506,7 +507,7 @@ public final class BukkitWorldRef implements WorldRef {
     if (result == null || result.getLocation() == null || result.getLocation().getWorld() != world) {
       return null;
     }
-    return BukkitRefs.loc(result.getLocation());
+    return new LocatedStructure(BukkitRefs.loc(result.getLocation()), BukkitWorldVersion.structureId(result.getStructure()));
   }
 
   private static Optional<GeneratedChunkStructures> structureMetadata() {

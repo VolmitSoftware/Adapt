@@ -8,6 +8,7 @@ import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryFieldNotes;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.ExplorersLuck;
+import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.Hand;
@@ -31,6 +32,7 @@ public final class PairFinds {
   private static final Id SUSPICIOUS_GRAVEL = Id.minecraft("suspicious_gravel");
   private static final Id COMPASS = Id.minecraft("compass");
   private static final int MAX_SEARCH_CHUNKS = 160;
+  private static final List<Id> WORLD_ARMOR_OWNERS = List.of(DiscoveryArmor.ID, UnityPrime.ID);
 
   private PairFinds() {
   }
@@ -106,11 +108,17 @@ public final class PairFinds {
     }
   }
 
-  /** The armor World Armor gives the player right now; 0 without it. */
+  /**
+   * The armor World Armor gives the player right now, applied by World Armor or by Unity Prime, which runs it in
+   * World Armor's place while held; 0 without either.
+   */
   public static double worldArmor(PlayerRef player) {
-    Id key = AdaptAttributeService.get().modifierKey(DiscoveryArmor.ID.toString(), "armor");
-    AttributeMod modifier = player.modifier(Attributes.ARMOR, key);
-    return modifier == null ? 0D : Math.max(0D, modifier.amount());
+    double armor = 0D;
+    for (Id owner : WORLD_ARMOR_OWNERS) {
+      AttributeMod modifier = player.modifier(Attributes.ARMOR, AdaptAttributeService.get().modifierKey(owner.toString(), "armor"));
+      armor += modifier == null ? 0D : Math.max(0D, modifier.amount());
+    }
+    return armor;
   }
 
   /**

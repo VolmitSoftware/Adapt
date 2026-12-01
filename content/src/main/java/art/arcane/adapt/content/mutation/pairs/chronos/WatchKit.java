@@ -32,9 +32,17 @@ final class WatchKit {
     if (player.isOnGround()) {
       return false;
     }
-    ChronosPocketWatch watch = pocketWatch();
     EffectInstance slow = player.effect(SLOW_FALLING);
-    return watch != null && slow != null && slow.ambient() && !slow.particles() && watch.getActiveLevel(player) > 0;
+    return slow != null && pulse(player, slow);
+  }
+
+  /**
+   * True when {@code slow} is a Pocket Watch pulse on a player who holds Pocket Watch: hidden, ambient slow falling,
+   * unlike the slow falling of a potion, a tipped arrow or a beacon.
+   */
+  static boolean pulse(PlayerRef player, EffectInstance slow) {
+    ChronosPocketWatch watch = pocketWatch();
+    return watch != null && slow.ambient() && !slow.particles() && watch.getActiveLevel(player) > 0;
   }
 
   /**

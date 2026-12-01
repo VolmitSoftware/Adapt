@@ -47,7 +47,7 @@ public final class HatchetServants extends ServantRaiseAbility<HatchetServants.C
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, byLevel(getConfig().sunderCapByLevel, level), 1);
-    statLore(v, level >= getConfig().shieldLevel ? "on" : "off", 2);
+    statLore(v, onOff(level >= getConfig().shieldLevel), 2);
   }
 
   @Override

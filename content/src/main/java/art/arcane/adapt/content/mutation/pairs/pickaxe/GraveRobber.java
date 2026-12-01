@@ -12,18 +12,19 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Pickaxes leading Trag'oul, third ability: a head or skull Trophy Polish breaks free also drops a bone globe. */
+/**
+ * Pickaxes leading Trag'oul, third ability: a head or skull Trophy Polish breaks free also drops a Bone Harvest bone
+ * globe, picked up as Bone Harvest's own.
+ */
 public final class GraveRobber extends PairAbility<GraveRobber.Config> {
   public GraveRobber(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone_meal"));
@@ -54,17 +55,14 @@ public final class GraveRobber extends PairAbility<GraveRobber.Config> {
   @Override
   public Outcome run(BlockUse use) {
     Loc at = use.at();
-    if (at == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
-      return Outcome.MISSED;
-    }
-    ItemRef globe = TragoulBoneHarvest.globe(false);
-    if (globe.isEmpty()) {
-      return Outcome.MISSED;
-    }
     PlayerRef player = use.player();
-    ItemEntityRef dropped = at.world().dropItemNaturally(at.position(), globe);
-    dropped.setOwner(player.uuid());
-    dropped.setCanMobPickup(false);
+    TragoulBoneHarvest harvest = PairAbility.owned(TragoulBoneHarvest.ID, TragoulBoneHarvest.class);
+    int harvestLevel = PickaxeSignals.level(TragoulBoneHarvest.ID, player);
+    if (at == null || harvest == null || harvestLevel <= 0
+        || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
+      return Outcome.MISSED;
+    }
+    harvest.dropGlobe(player, at, false, harvestLevel);
     fx(at, FxPriority.TRAIL, FxKind.AESTHETIC, player).particle(Particles.SOUL, 4, 0, 0.2D, 0, 0.2D, 0.02D);
     return Outcome.INSTANT;
   }

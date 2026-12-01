@@ -18,6 +18,7 @@ import art.arcane.adapt.platform.recipe.RecipeChoice;
 import art.arcane.adapt.platform.recipe.RecipeView;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
@@ -57,9 +58,10 @@ final class Salvage {
     }
     Id best = null;
     int bestFull = Integer.MAX_VALUE;
-    for (RecipeView recipe : AdaptApi.platform().recipes().recipesFor(lookup(source))) {
+    ItemRef plain = lookup(source);
+    for (RecipeView recipe : AdaptApi.platform().recipes().recipesFor(plain)) {
       Map<Id, Integer> counts = ingredients(recipe);
-      if (counts.containsKey(source.type())) {
+      if (counts.containsKey(source.type()) || takes(recipe, plain)) {
         continue;
       }
       Map.Entry<Id, Integer> main = null;
@@ -80,6 +82,18 @@ final class Salvage {
 
   private static ItemRef lookup(ItemRef source) {
     return Armor.is(source) ? AdaptApi.platform().host().items().create(source.type(), source.amount()) : source;
+  }
+
+  /** Whether any slot of {@code recipe} accepts {@code item}, such as a repair slot that takes any armor piece. */
+  private static boolean takes(RecipeView recipe, ItemRef item) {
+    Collection<RecipeChoice> choices = recipe.kind() == RecipeView.Kind.SHAPED ? recipe.shapedChoices().values()
+        : recipe.choices();
+    for (RecipeChoice choice : choices) {
+      if (choice != null && choice.test(item)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Each ingredient type of a crafting recipe with how many cells it fills. */

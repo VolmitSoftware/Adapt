@@ -42,8 +42,8 @@ public final class RangersHatchet extends PairAbility<RangersHatchet.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(speedBonus(null), 0), 1);
-    statLore(v, level >= getConfig().pierceLevel ? "on" : "off", 2);
-    statLore(v, level >= getConfig().bounceLevel ? "on" : "off", 3);
+    statLore(v, onOff(level >= getConfig().pierceLevel), 2);
+    statLore(v, onOff(level >= getConfig().bounceLevel), 3);
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)

@@ -67,22 +67,38 @@ class TragoulPairsTest {
     assertThat(blastOnZombieAt(3.5D)).isZero();
   }
 
+  @Test
+  void aHighSmashPostedAfterItsKillStillBlastsMobsPastTheNovasEdge() {
+    assertThat(blastOnZombieAt(8.5D, false)).isGreaterThanOrEqualTo(4D);
+  }
+
+  private double blastOnZombieAt(double z) {
+    return blastOnZombieAt(z, true);
+  }
+
   /**
    * Damage a zombie at (1.5, {@code z}) takes when a level 3 high smash kills a zombie at (1.5, 0.5) beside a level 1
-   * Plague Nova, whose nova reaches 5.5 blocks.
+   * Plague Nova, whose nova reaches 5.5 blocks. Paper posts the smash after the hit lands, so after the death.
    */
-  private double blastOnZombieAt(double z) {
+  private double blastOnZombieAt(double z, boolean smashFirst) {
     GraveSmash ability = k.learn(AbilitySlot.FIRST, 3, GraveSmash.class);
     ability.getConfig().globeChanceByLevel = new double[]{0D, 0D, 0D};
     k.bench.upgrade("tragoul", PlagueNova.class, 1);
     k.holdMace();
     FakeLiving victim = k.zombie(1.5D, 0.5D);
     FakeLiving bystander = k.zombie(1.5D, z);
-    k.smash(victim, 9F);
     double before = bystander.damageTaken();
+    if (smashFirst) {
+      k.smash(victim, 9F);
+    }
 
+    victim.setHealth(0D);
+    victim.setDead(true);
     k.bench.adapt.post(new EntityDeathEvent(victim, k.bench.player, k.bench.player, k.bench.player,
         DamageCause.ENTITY_ATTACK, List.of(), 0));
+    if (!smashFirst) {
+      k.smash(victim, 9F);
+    }
 
     return bystander.damageTaken() - before;
   }

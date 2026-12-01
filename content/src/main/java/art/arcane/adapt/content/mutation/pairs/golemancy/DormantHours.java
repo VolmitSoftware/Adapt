@@ -89,7 +89,7 @@ public final class DormantHours extends PairAbility<DormantHours.Config> {
       return Outcome.MISSED;
     }
     ChronoTimeBottle.setStoredSeconds(bottle, Math.min(cap, stored + banked));
-    return Outcome.MISSED;
+    return Outcome.INSTANT;
   }
 
   @ConfigDescription("Dormant Golems you carry bank their sleep into the Time in a Bottle you carry.")

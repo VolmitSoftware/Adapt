@@ -33,7 +33,7 @@ public final class BloodLance extends LanceAbility<BloodLance.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().lengthByLevel, level), 0), 1);
-    statLore(v, level >= getConfig().heirloomLevel ? "on" : "off", 2);
+    statLore(v, onOff(level >= getConfig().heirloomLevel), 2);
   }
 
   @Override

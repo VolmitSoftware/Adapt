@@ -1,35 +1,33 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryKeenEye;
+import art.arcane.adapt.content.adaptation.discovery.KeenEyeScan;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 
-/** Kinetics leading Discovery, first ability: a smash shows you the ores, chests and spawners buried below it. */
+/**
+ * Kinetics leading Discovery, first ability: a smash outlines the ores, chests and spawners buried below it, through
+ * the ground and to you alone.
+ */
 public final class SeismicSurvey extends PairAbility<SeismicSurvey.Config> {
-  private static final Id SPAWNER = Id.minecraft("spawner");
-  private static final int PULSE_TICKS = 10;
+  private static final Rgb ORE = new Rgb(230, 230, 230);
 
   public SeismicSurvey(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sculk_shrieker"));
@@ -52,35 +50,26 @@ public final class SeismicSurvey extends PairAbility<SeismicSurvey.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef p = use.player();
-    List<Loc> finds = survey(KineticsKit.ground(p), byLevel(getConfig().depthByLevel, use.level()));
+    List<BlockRef> finds = survey(KineticsKit.ground(p), byLevel(getConfig().depthByLevel, use.level()));
     if (finds.isEmpty()) {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().showTicksByLevel, use.level());
-    AtomicInteger shown = new AtomicInteger();
-    TaskHandle[] task = new TaskHandle[1];
-    task[0] = AdaptApi.scheduler().repeatEntity(p, () -> {
-      if (!p.isOnline() || shown.addAndGet(PULSE_TICKS) > ticks) {
-        task[0].cancel();
-        return;
-      }
-      for (Loc find : finds) {
-        fx(find, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).only(p).forced()
-            .particle(Particles.END_ROD, 2, 0, 0, 0, 0.25D, 0D);
-      }
-    }, 1L, PULSE_TICKS, null);
+    for (BlockRef find : finds) {
+      KeenEyeScan.glimmer(this, p, find, tint(find), ticks);
+    }
     return Outcome.lasting(p, ticks);
   }
 
-  private List<Loc> survey(BlockRef ground, int depth) {
-    List<Loc> finds = new ArrayList<>();
+  private List<BlockRef> survey(BlockRef ground, int depth) {
+    List<BlockRef> finds = new ArrayList<>();
     int radius = getConfig().radius;
     for (int dy = 0; dy < depth; dy++) {
       for (int dx = -radius; dx <= radius; dx++) {
         for (int dz = -radius; dz <= radius; dz++) {
           BlockRef block = ground.relative(dx, -dy, dz);
           if (finds.size() < getConfig().maxShown && buried(block)) {
-            finds.add(block.center());
+            finds.add(block);
           }
         }
       }
@@ -89,9 +78,14 @@ public final class SeismicSurvey extends PairAbility<SeismicSurvey.Config> {
   }
 
   private static boolean buried(BlockRef block) {
-    Id type = block.type();
-    return SPAWNER.equals(type) || (type.isMinecraft() && "trial_spawner".equals(type.path())) || ItemKinds.isOre(block.state())
-        || ItemKinds.isStorage(block.state());
+    return KeenEyeScan.isSpawner(block.type()) || ItemKinds.isOre(block.state()) || ItemKinds.isStorage(block.state());
+  }
+
+  private static Rgb tint(BlockRef find) {
+    if (KeenEyeScan.isSpawner(find.type())) {
+      return DiscoveryKeenEye.SPAWNER_COLOR;
+    }
+    return ItemKinds.isOre(find.state()) ? ORE : DiscoveryKeenEye.CHEST_COLOR;
   }
 
   @ConfigDescription("A mace smash on the ground shows you the ores, chests and spawners buried below the impact.")

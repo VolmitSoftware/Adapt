@@ -69,6 +69,24 @@ class AdvancementKeysTest {
   }
 
   @Test
+  void anAdaptationAdvancementJoinsItsDescriptionWithoutADoublePeriod() {
+    TestPlatform platform = TestPlatform.builder(dataFolder).build();
+    try (TestAdapt adapt = TestAdapt.start(platform, new BuiltinAddon())) {
+      platform.scheduler().advance(200);
+      List<String> doubled = new ArrayList<>();
+      for (Skill<?> skill : adapt.core().getAdaptServer().getSkillRegistry().getSkills()) {
+        for (Adaptation<?> adaptation : skill.getAdaptations()) {
+          String description = AdaptationHost.of(adaptation).buildAdvancements().getDescription();
+          if (description.contains("..")) {
+            doubled.add(adaptation.getId() + ": " + description);
+          }
+        }
+      }
+      assertThat(doubled).as("advancement descriptions with a doubled period").isEmpty();
+    }
+  }
+
+  @Test
   void everyBuiltInMilestoneStatIsAPlainDottedKey() {
     TestPlatform platform = TestPlatform.builder(dataFolder).build();
     try (TestAdapt adapt = TestAdapt.start(platform, new BuiltinAddon())) {

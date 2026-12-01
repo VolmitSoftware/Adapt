@@ -2,12 +2,18 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
+import art.arcane.adapt.content.adaptation.crafting.upgraded.GrandArtisan;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
+import art.arcane.adapt.platform.event.inventory.InventoryKind;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -19,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -55,6 +62,27 @@ class ArmoredInterceptionTest {
   }
 
   @Test
+  void craftedWolfArmorCanComeOutMasterworkAndPay() {
+    pets.learn(1);
+    pets.upgrade("taming", BloodBond.class, 1);
+    pets.upgrade("crafting", GrandArtisan.class, 1);
+    pets.bench.platform.items().durability("wolf_armor", 64);
+    ItemRef armor = null;
+    for (int i = 0; i < 60 && armor == null; i++) {
+      ItemRef crafted = craft(FakeItem.tool("wolf_armor", 64));
+      armor = CraftingMasterwork.bonus(crafted) == null ? null : crafted;
+    }
+    assertThat(armor).isNotNull();
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    wolf.setHealth(10D);
+    wolf.setEquipment(EquipmentSlot.BODY, armor);
+
+    shot(pets.enemy("skeleton", 8.5D, 0.5D), true);
+
+    assertThat(wolf.health()).isEqualTo(12D);
+  }
+
+  @Test
   void plainArmorDoesNotPay() {
     pets.learn(3);
     pets.upgrade("taming", BloodBond.class, 1);
@@ -65,6 +93,13 @@ class ArmoredInterceptionTest {
     shot(pets.enemy("skeleton", 8.5D, 0.5D), true);
 
     assertThat(wolf.health()).isEqualTo(10D);
+  }
+
+  private ItemRef craft(ItemRef result) {
+    CraftItemEvent event = new CraftItemEvent(pets.player, InventoryKind.WORKBENCH, 0, 0, ClickKind.LEFT,
+        InventoryAction.PICKUP_ALL, -1, result, FakeItem.empty(), Id.minecraft("wolf_armor"), CraftItemEvent.RecipeKind.SHAPED,
+        List.of());
+    return pets.bench.adapt.post(event).currentItem();
   }
 
   private EntityDamageByEntityEvent shot(PetMob shooter, boolean taken) {

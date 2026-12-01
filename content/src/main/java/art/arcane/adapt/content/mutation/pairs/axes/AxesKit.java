@@ -11,6 +11,7 @@ import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
 import art.arcane.adapt.content.adaptation.axe.AxePreferences;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
+import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
@@ -96,10 +97,14 @@ public final class AxesKit {
     if (encoded == null) {
       return null;
     }
-    Id held = Id.adapt(RECOVERY_PREFIX + projectile.toString().replace("-", "") + "_held");
+    Id held = heldKey(projectile);
     data.set(stamp(held), encoded);
     data.remove(from.id());
     return held;
+  }
+
+  private static Id heldKey(UUID projectile) {
+    return Id.adapt(RECOVERY_PREFIX + projectile.toString().replace("-", "") + "_held");
   }
 
   /** Hands the axe stamped under {@code key} to the player; false when it was already handed back. */
@@ -126,6 +131,36 @@ public final class AxesKit {
       }
     }
     return true;
+  }
+
+  /** Whether Throwing Axe still keeps a recovery stamp for the axe riding {@code projectile}. */
+  public static boolean stamped(PlayerRef player, UUID projectile) {
+    return player.data().has(stamp(recoveryKey(projectile)));
+  }
+
+  /**
+   * Stamps {@code axe} under the held key of {@code projectile}, as {@link #hold} would leave it, for an axe Throwing
+   * Axe no longer keeps. Null when that key is already taken.
+   */
+  public static @Nullable Id keep(PlayerRef player, UUID projectile, ItemRef axe) {
+    Id held = heldKey(projectile);
+    DataHolder data = player.data();
+    if (data.has(stamp(held))) {
+      return null;
+    }
+    data.set(stamp(held), AdaptApi.platform().host().items().serialize(axe));
+    return held;
+  }
+
+  /**
+   * Ends {@code share} of what is left of the player's Worldsplitter throw cooldown, which is what lets them throw
+   * again, and of the axe's cooldown bar.
+   */
+  public static void cutThrowCooldown(PlayerRef player, Id axe, double share) {
+    Worldsplitter splitter = PairAbility.owned(Worldsplitter.ID, Worldsplitter.class);
+    if (splitter != null && splitter.isEnabled()) {
+      splitter.throwing.cutCooldown(player, axe, share);
+    }
   }
 
   private static DataKey<byte[]> stamp(Id key) {

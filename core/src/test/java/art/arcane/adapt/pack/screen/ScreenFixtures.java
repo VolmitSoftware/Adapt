@@ -150,7 +150,8 @@ final class ScreenFixtures {
   static MutationSpreadView spread(String partner) {
     MutationWords words = new MutationWords("Mutate", "Lead", "Partner", "Gains", "Loses", "Hold to mutate",
         "This cannot be undone", "Swap lead", "Level {level}");
-    MutationEntry gain = new MutationEntry("adapt:agility/upgrade/blink_jump", JUMP_ICON, "Blink Jump", "Jump through space.\n13 knowledge", 0);
+    MutationEntry gain = new MutationEntry("adapt:agility/upgrade/blink_jump", JUMP_ICON, "Blink Jump",
+        "Sneak and jump to blink forward through space, passing through thin walls. Each blink costs one ender pearl and has a cooldown.\n13 knowledge", 0);
     MutationEntry lost = new MutationEntry("adapt:agility/super_jump", JUMP_ICON, "Super Jump I", "", 1);
     MutationSide lead = new MutationSide("adapt:agility", 5, List.of(gain), List.of(), List.of(), List.of(lost), "");
     MutationSide side = partner.isEmpty() ? MutationSide.NONE : new MutationSide(partner, 4, List.of(), List.of(), List.of(),

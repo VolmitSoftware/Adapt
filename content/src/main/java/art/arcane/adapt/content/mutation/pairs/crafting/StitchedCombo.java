@@ -17,8 +17,8 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 /**
- * Crafting leading Unarmed, second ability: Masterwork hand wraps carry extra Combo Chain stacks, one for every 50
- * Masterwork points, each adding a combo stack's worth of damage to bare handed punches.
+ * Crafting leading Unarmed, second ability: Masterwork hand wraps add damage steps to bare handed punches, one for
+ * every 25 Masterwork points up to a cap per level. The steps are their own bonus; Combo Chain's stack cap stays.
  */
 public final class StitchedCombo extends PairAbility<StitchedCombo.Config> {
   public StitchedCombo(MutationSlot slot) {
@@ -30,7 +30,7 @@ public final class StitchedCombo extends PairAbility<StitchedCombo.Config> {
     statLore(v, Format.f(byLevel(getConfig().stacksByLevel, level)), 1);
   }
 
-  /** The extra stacks wraps carry at {@code level}. */
+  /** The damage steps wraps carry at {@code level}. */
   int stacks(ItemRef wraps, int level) {
     return Math.min(byLevel(getConfig().stacksByLevel, level), Forging.points(wraps) / Math.max(1, getConfig().pointsPerStack));
   }
@@ -59,13 +59,13 @@ public final class StitchedCombo extends PairAbility<StitchedCombo.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Masterwork hand wraps add Combo Chain stacks, one per 50 Masterwork points.")
+  @ConfigDescription("Masterwork hand wraps add damage steps to bare handed punches, one per 25 Masterwork points.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Most extra stacks at levels 1, 2 and 3.", impact = "Higher values let better wraps hit harder.")
+    @ConfigDoc(value = "Most damage steps at levels 1, 2 and 3.", impact = "Higher values let better wraps hit harder.")
     int[] stacksByLevel = {1, 2, 3};
-    @ConfigDoc(value = "Masterwork points per extra stack.", impact = "Lower values give stacks to plainer wraps.")
-    int pointsPerStack = 50;
-    @ConfigDoc(value = "Damage each extra stack adds, as a share of the punch.", impact = "Higher values make each stack count for more.")
+    @ConfigDoc(value = "Masterwork points per damage step.", impact = "Lower values give steps to plainer wraps.")
+    int pointsPerStack = 25;
+    @ConfigDoc(value = "Damage each step adds, as a share of the punch.", impact = "Higher values make each step count for more.")
     double damagePerStack = 0.05D;
   }
 }

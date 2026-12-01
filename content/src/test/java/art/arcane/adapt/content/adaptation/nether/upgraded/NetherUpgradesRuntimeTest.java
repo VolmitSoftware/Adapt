@@ -138,7 +138,8 @@ class NetherUpgradesRuntimeTest {
   void hellwalkerDescribesStridesRatherThanWalkingOnLava() {
     Hellwalker hellwalker = upgrade(Hellwalker.class);
 
-    assertThat(hellwalker.getDescription()).startsWith("Stride over Nether lava").doesNotContain("Walk on lava");
+    assertThat(hellwalker.getDescription()).startsWith("Passive: in the Nether, moving on lava pushes you across it")
+        .contains("each stride").doesNotContain("Walk on lava");
   }
 
   @Test

@@ -204,6 +204,12 @@ public class HunterJumpBoost extends SimpleAdaptation<HunterJumpBoost.Config> {
     return true;
   }
 
+  /** Whether a hit has put Hunter's Heights on the player and it still lasts. */
+  public boolean boosted(PlayerRef p) {
+    Long until = jumpUntil.get(p.uuid());
+    return until != null && until > System.currentTimeMillis() && getActiveLevel(p) > 0;
+  }
+
   private void recordActivation(PlayerRef p) {
     addStat(p, "hunter.jump-boost.activations", 1);
     activateFx(p);

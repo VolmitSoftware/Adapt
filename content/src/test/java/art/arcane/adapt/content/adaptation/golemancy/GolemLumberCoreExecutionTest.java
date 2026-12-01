@@ -175,14 +175,14 @@ class GolemLumberCoreExecutionTest extends AdaptTestBase {
     String mega = "+ Fells 2x2 Mega Trees";
     String nether = "+ Fells Crimson and Warped Fungi and Replants Fungus";
 
-    assertThat(lore(1)).containsExactly("+ 1 Logs Felled per Second", "+ 24 Logs per Tree for Copper Golems", "+ 64 Logs per Tree for Iron Golems");
-    assertThat(lore(2)).containsExactly("+ 1.5 Logs Felled per Second", "+ 32 Logs per Tree for Copper Golems", "+ 96 Logs per Tree for Iron Golems",
+    assertThat(lore(1)).containsExactly("+ 1 Logs Felled per Second", "+ 24 Most Logs per Tree for Copper Golems", "+ 64 Most Logs per Tree for Iron Golems");
+    assertThat(lore(2)).containsExactly("+ 1.5 Logs Felled per Second", "+ 32 Most Logs per Tree for Copper Golems", "+ 96 Most Logs per Tree for Iron Golems",
         replant);
-    assertThat(lore(3)).containsExactly("+ 2 Logs Felled per Second", "+ 48 Logs per Tree for Copper Golems", "+ 128 Logs per Tree for Iron Golems",
+    assertThat(lore(3)).containsExactly("+ 2 Logs Felled per Second", "+ 48 Most Logs per Tree for Copper Golems", "+ 128 Most Logs per Tree for Iron Golems",
         replant, sweep);
-    assertThat(lore(4)).containsExactly("+ 3 Logs Felled per Second", "+ 64 Logs per Tree for Copper Golems", "+ 192 Logs per Tree for Iron Golems",
+    assertThat(lore(4)).containsExactly("+ 3 Logs Felled per Second", "+ 64 Most Logs per Tree for Copper Golems", "+ 192 Most Logs per Tree for Iron Golems",
         replant, sweep, mega);
-    assertThat(lore(5)).containsExactly("+ 4 Logs Felled per Second", "+ 96 Logs per Tree for Copper Golems", "+ 256 Logs per Tree for Iron Golems",
+    assertThat(lore(5)).containsExactly("+ 4 Logs Felled per Second", "+ 96 Most Logs per Tree for Copper Golems", "+ 256 Most Logs per Tree for Iron Golems",
         replant, sweep, mega, nether);
   }
 

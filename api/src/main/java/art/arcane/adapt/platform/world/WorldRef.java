@@ -211,9 +211,17 @@ public interface WorldRef {
 
   /**
    * Nearest structure of the structure type {@code structureType} (for example {@code minecraft:jigsaw}) within
-   * {@code radiusChunks} of {@code origin}, like a cartography map search. Null when none is found.
+   * {@code radiusChunks} of {@code origin}, like a cartography map search, with the structure it is. Null when none is
+   * found.
    */
-  Loc locateNearestStructure(Loc origin, Id structureType, int radiusChunks, boolean findUnexplored);
+  @ApiStatus.Experimental
+  LocatedStructure locateStructure(Loc origin, Id structureType, int radiusChunks, boolean findUnexplored);
+
+  /** Where {@link #locateStructure} finds the nearest structure of the type; null when none is found. */
+  default Loc locateNearestStructure(Loc origin, Id structureType, int radiusChunks, boolean findUnexplored) {
+    LocatedStructure found = locateStructure(origin, structureType, radiusChunks, findUnexplored);
+    return found == null ? null : found.at();
+  }
 
   /** Shows a lightning strike that deals no damage and starts no fire. */
   void strikeLightningEffect(Vec3 position);

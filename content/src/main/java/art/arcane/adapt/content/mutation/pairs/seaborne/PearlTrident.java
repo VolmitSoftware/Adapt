@@ -36,7 +36,7 @@ public final class PearlTrident extends PairAbility<PearlTrident.Config> {
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, level >= getConfig().dryLevel ? "on" : "off", 1);
+    statLore(v, onOff(level >= getConfig().dryLevel), 1);
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)

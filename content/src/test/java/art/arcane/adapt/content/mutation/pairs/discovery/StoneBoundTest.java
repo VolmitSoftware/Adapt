@@ -4,6 +4,7 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
+import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeHardening;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.EternalPick;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -53,6 +54,16 @@ class StoneBoundTest {
     stacks(2);
 
     assertThat(armor(3)).isCloseTo(1.6D, within(1.0E-6D));
+  }
+
+  @Test
+  void stacksRaiseTheArmorUnityPrimeRuns() {
+    bench.player.removeModifier(Attributes.ARMOR, AdaptAttributeService.get().modifierKey(DiscoveryArmor.ID.toString(), "armor"));
+    bench.player.setModifier(Attributes.ARMOR, new AttributeMod(
+        AdaptAttributeService.get().modifierKey(UnityPrime.ID.toString(), "armor"), 4D, AttributeOperation.ADD_VALUE));
+    stacks(2);
+
+    assertThat(armor(1)).isCloseTo(0.8D, within(1.0E-6D));
   }
 
   @Test

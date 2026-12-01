@@ -31,6 +31,7 @@ import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.ChunkStructures;
 import art.arcane.adapt.platform.world.Environment;
 import art.arcane.adapt.platform.world.GeneratedStructure;
+import art.arcane.adapt.platform.world.LocatedStructure;
 import art.arcane.adapt.platform.world.RayHit;
 import art.arcane.adapt.platform.world.WorldRef;
 import net.minecraft.nbt.CompoundTag;
@@ -590,8 +591,8 @@ public final class ModWorldRef implements WorldRef {
     }
 
     @Override
-    public Loc locateNearestStructure(Loc origin, Id structureType, int radiusChunks, boolean findUnexplored) {
-        return ModStructures.locateNearest(this, level, origin, structureType, radiusChunks, findUnexplored);
+    public LocatedStructure locateStructure(Loc origin, Id structureType, int radiusChunks, boolean findUnexplored) {
+        return ModStructures.locate(this, level, origin, structureType, radiusChunks, findUnexplored);
     }
 
     @Override

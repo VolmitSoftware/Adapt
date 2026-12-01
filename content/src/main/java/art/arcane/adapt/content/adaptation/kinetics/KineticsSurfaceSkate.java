@@ -171,6 +171,14 @@ public class KineticsSurfaceSkate extends SimpleAdaptation<KineticsSurfaceSkate.
     glides.remove(e.player().uuid());
   }
 
+  /** Whether the player skates now: with lowered friction where the game has the attribute, else in a glide. */
+  public boolean skating(PlayerRef p) {
+    if (p.hasAttribute(Attributes.FRICTION_MODIFIER)) {
+      return p.modifier(Attributes.FRICTION_MODIFIER, AdaptAttributeService.get().modifierKey(getId().toString(), SLOT_SLIDE)) != null;
+    }
+    return glides.containsKey(p.uuid());
+  }
+
   static double slidePercent(double base, double factor, double levelPercent) {
     double normalizedLevel = finitePercent(levelPercent);
     return finitePercent(base + (normalizedLevel * factor));

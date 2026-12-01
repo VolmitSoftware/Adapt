@@ -52,8 +52,8 @@ public final class DrownedRites extends ServantRaiseAbility<DrownedRites.Config>
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, level >= getConfig().tridentLevel ? "on" : "off", 1);
-    statLore(v, level >= getConfig().lightningLevel ? "on" : "off", 2);
+    statLore(v, onOff(level >= getConfig().tridentLevel), 1);
+    statLore(v, onOff(level >= getConfig().lightningLevel), 2);
   }
 
   @Override

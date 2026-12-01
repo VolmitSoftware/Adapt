@@ -28,12 +28,15 @@ final class BukkitWorldVersion {
     List<GeneratedStructure> structures = new ArrayList<>(found.size());
     for (org.bukkit.generator.structure.GeneratedStructure structure : found) {
       BoundingBox box = structure.getBoundingBox();
-      structures.add(new GeneratedStructure(
-          BukkitConversions.id(BukkitRegistries.keyOrThrow(Structure.class, structure.getStructure())),
+      structures.add(new GeneratedStructure(structureId(structure.getStructure()),
           BukkitConversions.id(structure.getStructure().getStructureType().getKey()),
           new Box(box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ())));
     }
     return structures;
+  }
+
+  static Id structureId(Structure structure) {
+    return BukkitConversions.id(BukkitRegistries.keyOrThrow(Structure.class, structure));
   }
 
   static StructureType structureType(Id type) {

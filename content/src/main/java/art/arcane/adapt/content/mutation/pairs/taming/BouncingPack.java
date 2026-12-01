@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -23,11 +25,13 @@ import art.arcane.adapt.platform.value.Id;
 
 /**
  * Taming leading Kinetics, first ability: your pets bounce like Rubber Soul and take less fall damage, and a pet that
- * pounces from 3 or more blocks up hits like a small mace smash.
+ * pounces from 3 or more blocks up hits like a small mace smash. Both need Rubber Soul learned, so the ability is left
+ * out with it where the bounciness attribute is missing.
  */
 public final class BouncingPack extends PairAbility<BouncingPack.Config> {
   public BouncingPack(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("slime_ball"));
+    needs(PlatformNeed.nativeAttribute(Attributes.BOUNCINESS));
   }
 
   @Override

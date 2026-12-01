@@ -9,6 +9,7 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHunter;
 import art.arcane.adapt.content.skill.SkillTragOul;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
@@ -90,6 +91,37 @@ class TrackingLanceTest {
     LanceTestKit.kill(bench, MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D), 2D);
 
     assertThat(prey.damageTaken()).isPositive();
+    assertThat(near.damageTaken()).isZero();
+  }
+
+  @Test
+  void aSwordHitThatStartsStalkersTrailAimsTheLance() {
+    bench.ability("tragoul", "hunter", AbilitySlot.FIRST, 3);
+    bench.upgrade("hunter", StalkersTrail.class, 3);
+    FakeLiving prey = MutationKit.zombie(bench.world, 7.5D, SignatureBench.Y, 0.5D);
+    prey.setHealth(15D);
+    bench.platform.host().track(prey);
+    EntityDamageByEntityEvent hit = bench.kit.hit(bench.player, prey, 12D, false);
+    prey.setHealth(prey.health() - hit.finalDamage());
+    // Globe, kept by the mutation, shares the sword hit with the near zombie.
+    double nearBefore = near.damageTaken();
+
+    LanceTestKit.kill(bench, MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D), 2D);
+
+    assertThat(prey.damageTaken()).isPositive();
+    assertThat(near.damageTaken()).isEqualTo(nearBefore);
+  }
+
+  @Test
+  void aTrailOutOfTheCorpsesReachDoesNotHideOneInReach() {
+    bench.ability("tragoul", "hunter", AbilitySlot.FIRST, 1);
+    FakeLiving behind = trailed(-14.5D);
+    FakeLiving ahead = trailed(18.5D);
+
+    LanceTestKit.kill(bench, MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D), 2D);
+
+    assertThat(ahead.damageTaken()).isPositive();
+    assertThat(behind.damageTaken()).isZero();
     assertThat(near.damageTaken()).isZero();
   }
 

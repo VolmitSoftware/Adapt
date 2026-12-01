@@ -5,20 +5,29 @@ import art.arcane.adapt.content.adaptation.crafting.upgraded.FieldWorkshop;
 import art.arcane.adapt.content.adaptation.taming.upgraded.OneMind;
 import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.content.skill.SkillCrafting;
+import art.arcane.adapt.api.internal.HostMenus;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.ChestMenu;
+import art.arcane.adapt.platform.menu.MenuSession;
+import art.arcane.adapt.platform.menu.StorageView;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeContainer;
 import art.arcane.adapt.testkit.FakeItemEntity;
+import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -27,11 +36,12 @@ class SaddlebagPetsTest {
   @TempDir
   Path data;
 
+  private final Menus menus = new Menus();
   private PetBench pets;
 
   @BeforeEach
   void start() {
-    pets = new PetBench(data, SkillCrafting.class, "crafting", AbilitySlot.FIRST);
+    pets = new PetBench(TestPlatform.builder(data).menus(menus).build(), SkillCrafting.class, "crafting", AbilitySlot.FIRST);
   }
 
   @AfterEach
@@ -40,7 +50,7 @@ class SaddlebagPetsTest {
   }
 
   @Test
-  void aBackpackStrapsOnAndTheBagHandsBackWhatItHolds() {
+  void aBackpackStrapsOnAndOpensAsTheBag() {
     pets.learn(1);
     pets.upgrade("crafting", FieldWorkshop.class, 1);
     PetMob wolf = pets.wolf(1.5D, 0.5D);
@@ -53,7 +63,38 @@ class SaddlebagPetsTest {
     pets.player.holding(FakeItem.empty());
     pets.player.setSneaking(true);
     click(wolf);
-    assertThat(pets.player.inventory().contains(Id.minecraft("bone"), 1)).isTrue();
+    assertThat(menus.view.size()).isEqualTo(9);
+    assertThat(menus.view.inventory().item(0).type()).isEqualTo(Id.minecraft("bone"));
+  }
+
+  @Test
+  void whatYouPutInABaggedLlamasBagStaysThere() {
+    pets.learn(1);
+    PetMob llama = pets.pet("llama", 1.5D, 0.5D);
+    PetSaddlebags.strap(llama, 9);
+    pets.player.setSneaking(true);
+
+    click(llama);
+    menus.view.inventory().setItem(4, FakeItem.of("cobblestone"));
+    menus.close();
+
+    assertThat(PetSaddlebags.contents(llama)).extracting(ItemRef::type).containsExactly(Id.minecraft("cobblestone"));
+  }
+
+  @Test
+  void whatFetchBringsWhileTheBagIsOpenIsKept() {
+    pets.learn(1);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    PetSaddlebags.strap(wolf, 9);
+    PetSaddlebags.add(wolf, FakeItem.of("bone"), 9);
+    pets.player.setSneaking(true);
+
+    click(wolf);
+    PetSaddlebags.add(wolf, FakeItem.of("cobblestone"), 9);
+    menus.close();
+
+    assertThat(PetSaddlebags.contents(wolf)).extracting(ItemRef::type)
+        .containsExactlyInAnyOrder(Id.minecraft("bone"), Id.minecraft("cobblestone"));
   }
 
   @Test
@@ -100,5 +141,57 @@ class SaddlebagPetsTest {
 
   private void click(PetMob pet) {
     pets.bench.adapt.post(new PlayerInteractEntityEvent(pets.player, pet, Hand.MAIN_HAND, new Vec3(0D, 0D, 0D)));
+  }
+
+  private static final class Menus implements HostMenus {
+    private View view;
+
+    void close() {
+      View closing = view;
+      view = null;
+      closing.onClose().accept(closing);
+    }
+
+    @Override
+    public MenuSession open(PlayerRef viewer, ChestMenu menu) {
+      return null;
+    }
+
+    @Override
+    public MenuSession current(PlayerRef viewer) {
+      return null;
+    }
+
+    @Override
+    public void closeAll() {
+      view = null;
+    }
+
+    @Override
+    public StorageView openStorage(PlayerRef viewer, String title, int size, Consumer<StorageView> onClose) {
+      view = new View(viewer, new FakeContainer(size), onClose);
+      return view;
+    }
+
+    @Override
+    public StorageView currentStorage(PlayerRef viewer) {
+      return view;
+    }
+  }
+
+  private record View(PlayerRef viewer, InventoryRef inventory, Consumer<StorageView> onClose) implements StorageView {
+    @Override
+    public int size() {
+      return inventory.size();
+    }
+
+    @Override
+    public boolean isOpen() {
+      return true;
+    }
+
+    @Override
+    public void close() {
+    }
   }
 }

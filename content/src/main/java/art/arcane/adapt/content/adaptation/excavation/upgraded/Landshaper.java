@@ -104,7 +104,7 @@ public class Landshaper extends SkillUpgrade<Landshaper.Config> {
   public void addStats(int level, StatLines v) {
     statLore(v, getPlaneBlocks(level), 1);
     statLore(v, getShaftDepth(level), 2);
-    statLore(v, TextFormat.GREEN, "+", Format.pc(ExcavationHasteBoost.hasteAmount(level), 0), 3);
+    statLore(v, Format.pc(ExcavationHasteBoost.hasteAmount(level), 0), 3);
     statLore(v, getGradeSide(level) + "x" + getGradeSide(level), 4);
     statLore(v, getGradeHeight(level), 5);
     statLore(v, Format.f(getSlamDamage(level), 1), 6);

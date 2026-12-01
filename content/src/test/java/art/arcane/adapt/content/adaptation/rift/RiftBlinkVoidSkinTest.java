@@ -91,9 +91,9 @@ class RiftBlinkVoidSkinTest {
     assertThat(value.template())
         .containsIgnoringCase("plain")
         .containsIgnoringCase("bounces once")
-        .containsIgnoringCase("crosshair")
-        .containsIgnoringCase("next impact")
-        .containsIgnoringCase("damage");
+        .containsIgnoringCase("where you aim")
+        .containsIgnoringCase("where it lands next")
+        .containsIgnoringCase("hurt you less");
   }
 
   @Test

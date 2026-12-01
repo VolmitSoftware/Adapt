@@ -66,7 +66,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
   public void addStats(int level, StatLines v) {
     statLore(v, Format.f(getRadius(level), 1), 1);
     statLore(v, Format.duration(getDurationMillis(level), 1), 2);
-    statLore(v, TextFormat.AQUA, "* ", Format.duration(getConfig().rootTicks * 50D, 1), 3);
+    statLore(v, Format.duration(getConfig().rootTicks * 50D, 1), 3);
     statLore(v, TextFormat.RED, "* ", Format.duration(getConfig().throwCooldownMillis, 1), 4);
     statLore(v, TextFormat.RED, "* ", Format.duration(getFieldBreakMillis(), 1), 5);
   }

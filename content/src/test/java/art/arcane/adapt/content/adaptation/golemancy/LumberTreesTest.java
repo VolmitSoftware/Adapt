@@ -1,15 +1,17 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
-import art.arcane.adapt.AdaptCore;
-import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeGameContent;
+import art.arcane.adapt.testkit.TestAdapt;
+import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class LumberTreesTest {
   private static final LumberTrees.Reach SMALL = new LumberTrees.Reach(false, false, 64);
@@ -97,17 +99,18 @@ class LumberTreesTest {
   }
 
   @Test
-  void poplarLogsLeavesAndSaplingsAreTreeBlocksWhereTheServerHasThem() {
-    Id log = known("poplar_log");
-    Id wood = known("poplar_wood");
-    Id leaves = known("yellow_poplar_leaves");
-    assumeTrue(log != null && wood != null && leaves != null, "this platform has no poplars");
+  void poplarLogsLeavesAndSaplingsAreTreeBlocksWhereTheServerHasThem(@TempDir Path data) {
+    TestPlatform platform = TestPlatform.builder(data).build();
+    platform.host().runGame(FakeGameContent.v26_3());
+    try (TestAdapt ignored = TestAdapt.start(platform)) {
+      TreeGrid poplar = poplar(Id.minecraft("poplar_log"), Id.minecraft("poplar_wood"), Id.minecraft("yellow_poplar_leaves"));
 
-    LumberTrees.Survey survey = LumberTrees.survey(poplar(log, wood, leaves), 0, 64, 0, SMALL);
+      LumberTrees.Survey survey = LumberTrees.survey(poplar, 0, 64, 0, SMALL);
 
-    assertThat(survey.verdict()).isEqualTo(LumberTrees.Verdict.NATURAL);
-    assertThat(survey.tree().logs()).isEqualTo(17);
-    assertThat(survey.tree().sapling()).isEqualTo(known("poplar_sapling"));
+      assertThat(survey.verdict()).isEqualTo(LumberTrees.Verdict.NATURAL);
+      assertThat(survey.tree().logs()).isEqualTo(17);
+      assertThat(survey.tree().sapling()).isEqualTo(Id.minecraft("poplar_sapling"));
+    }
   }
 
   @Test
@@ -590,11 +593,5 @@ class LumberTreesTest {
 
   private static String position(LumberTrees.Part part) {
     return part.x() + "," + part.y() + "," + part.z();
-  }
-
-  private static Id known(String block) {
-    AdaptCore core = AdaptCore.current();
-    Id id = Id.minecraft(block);
-    return core != null && core.getPlatform().host().registries().exists(RegistryKind.BLOCK, id) ? id : null;
   }
 }

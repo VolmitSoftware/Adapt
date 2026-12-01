@@ -42,7 +42,7 @@ public final class SeekingTrident extends PairAbility<SeekingTrident.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(getConfig().pierceShare, 0), 1);
     statLore(v, level >= getConfig().ricochetLevel ? Format.pc(getConfig().ricochetShare, 0) : "off", 2);
-    statLore(v, level >= getConfig().homingLevel ? "on" : "off", 3);
+    statLore(v, onOff(level >= getConfig().homingLevel), 3);
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)

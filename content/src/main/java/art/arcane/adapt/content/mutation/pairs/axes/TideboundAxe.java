@@ -35,7 +35,7 @@ public final class TideboundAxe extends PairAbility<TideboundAxe.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, "x" + Format.f(byLevel(getConfig().wetSpeedByLevel, level), 2), 1);
-    statLore(v, level >= getConfig().lightningLevel ? "on" : "off", 2);
+    statLore(v, onOff(level >= getConfig().lightningLevel), 2);
   }
 
   @Handle(priority = EventPriority.HIGH)

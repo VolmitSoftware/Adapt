@@ -241,7 +241,7 @@ final class PackMutateScreen {
       lore.add((lost ? PackLabels.RED : PackLabels.GREEN) + AdaptLanguage.text(lost ? GuiMessages.PACK_LOST : GuiMessages.PACK_GAINED));
       for (String line : entry.detail().split("\n")) {
         if (!line.isEmpty()) {
-          lore.add(PackLabels.GREY + line);
+          lore.addAll(PackLabels.described(line));
         }
       }
       page.put(seats.get(seat), PageBuilder.icon(entry.icon(), PackLabels.coloured(ink, entry.name()), lore), null, page.resources().icon(entry.icon(), page.kit(), lost));

@@ -69,6 +69,19 @@ public final class PlayerCooldowns implements Cooldowns {
   }
 
   @Override
+  public void shorten(UUID id, long cooldownMs, long millis) {
+    Long last = lastUse.computeIfPresent(id, (UUID key, Long at) -> at - Math.max(0L, millis));
+    if (last == null || owner == null) {
+      return;
+    }
+    if (M.ms() - last >= cooldownMs) {
+      clear(id);
+    } else {
+      AbilityGlyphs.cooldown(id, owner, last, cooldownMs);
+    }
+  }
+
+  @Override
   public void clearExpired(long cooldownMs) {
     long now = M.ms();
     lastUse.values().removeIf(last -> now - last >= cooldownMs);

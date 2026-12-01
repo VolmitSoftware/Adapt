@@ -3,10 +3,13 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Featherweight;
 import art.arcane.adapt.content.skill.SkillKinetics;
+import art.arcane.adapt.engine.support.PlatformSupport;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeGameContent;
+import art.arcane.adapt.testkit.TestPlatform;
 import static org.assertj.core.api.Assertions.within;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +35,15 @@ class BouncingPackTest {
   @AfterEach
   void stop() {
     pets.close();
+  }
+
+  @Test
+  void itIsLeftOutWhereBouncinessIsMissing() {
+    pets.learn(1);
+    TestPlatform legacy = TestPlatform.builder(data.resolve("legacy")).build();
+    legacy.host().runGame(FakeGameContent.v1_21_1());
+
+    assertThat(PlatformSupport.check(pets.handler(BouncingPack.class).getPlatformNeeds(), legacy.host()).usable()).isFalse();
   }
 
   @Test

@@ -105,6 +105,7 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
   );
 
   private static final Id ATTRIBUTE_KEY = Id.adapt("masterwork_bonus");
+  private static final Id PET_ARMOR = Id.minecraft("wolf_armor");
   public static final DataKey<Byte> MASTERWORK_KEY = DataKey.adapt("masterwork_roll", DataCodecs.BYTE);
   private static final DataKey<Integer> REFORGES_KEY = DataKey.adapt("masterwork_reforges", DataCodecs.INT);
   private static final DataKey<Integer> BONUS_KEY = DataKey.adapt("masterwork_durability", DataCodecs.INT);
@@ -207,12 +208,11 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
       return;
     }
 
-    boolean tool = isTool(result.type());
-    boolean armor = Armor.is(result);
-    if (!tool && !armor) {
+    if (!isGear(result)) {
       return;
     }
 
+    boolean tool = isTool(result.type());
     ShiftBatch batch = null;
     if (e.click() == ClickKind.SHIFT_LEFT || e.click() == ClickKind.SHIFT_RIGHT) {
       Id recipeKey = e.recipeKey();
@@ -345,7 +345,7 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
   public ItemRef reforge(PlayerRef player, ItemRef gear, ReforgeLock lock, DoubleSupplier random) {
     int level = getActiveLevel(player);
     boolean tool = isTool(gear.type());
-    if (level <= 0 || (!tool && !Armor.is(gear)) || items().maxDurability(gear.type()) <= 0
+    if (level <= 0 || !isGear(gear) || items().maxDurability(gear.type()) <= 0
         || (flags(gear) & CONVERTED_FLAG) != 0) {
       return null;
     }
@@ -449,8 +449,7 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
    * gear with durability, or already has a Masterwork bonus.
    */
   public @Nullable ItemRef apply(ItemRef gear, Bonus bonus) {
-    if (gear == null || gear.isEmpty() || bonus(gear) != null || (!isTool(gear.type()) && !Armor.is(gear))
-        || items().maxDurability(gear.type()) <= 0) {
+    if (gear == null || gear.isEmpty() || bonus(gear) != null || !isGear(gear) || items().maxDurability(gear.type()) <= 0) {
       return null;
     }
     ItemRef applied = gear.copy();
@@ -524,7 +523,8 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
   private boolean applyAttribute(ItemRef item, boolean tool) {
     Id attribute = tool ? Attributes.ATTACK_DAMAGE : Attributes.ARMOR;
     double amount = tool ? getConfig().attackDamageBonus : getConfig().armorBonus;
-    EquipmentSlotGroup slot = tool ? EquipmentSlotGroup.MAINHAND : EquipmentSlotGroup.ARMOR;
+    EquipmentSlotGroup slot = tool ? EquipmentSlotGroup.MAINHAND
+        : PET_ARMOR.equals(item.type()) ? EquipmentSlotGroup.BODY : EquipmentSlotGroup.ARMOR;
     item.setAttributeModifier(attribute, new AttributeMod(ATTRIBUTE_KEY, amount, AttributeOperation.ADD_VALUE), slot);
     return true;
   }
@@ -564,6 +564,11 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
         .burst(Particles.CRIT, 8, 0.2D)
         .particle(Particles.ENCHANT, 10, 0, 0.3D, 0, 0.4D, 0.4D)
         .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.3F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, chimePitch);
+  }
+
+  /** A tool, an armor piece, or wolf armor: the one pet body armor that wears down. */
+  private static boolean isGear(ItemRef item) {
+    return isTool(item.type()) || Armor.is(item) || PET_ARMOR.equals(item.type());
   }
 
   public static boolean isTool(Id type) {
