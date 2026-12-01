@@ -17,7 +17,7 @@ import footage_worker
 import ledger
 import studio
 
-ACTOR: str = 'Demo_Actor'
+ACTOR: str = 'Magic_Psycho'
 TEXTURE: str = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
 SIGNATURE: str = 'c2lnbmF0dXJlLW9mLXRoZS1hY3Rvcg=='
 CONNECTED: dict[str, object] = {'connected': True, 'player': studio.OPPONENT, 'hiddenRenderer': True, 'windowVisible': False, 'windowFocused': False,
@@ -62,7 +62,7 @@ class CachedSkinTest(TempCase):
 
     def test_a_missing_actor_file_is_a_clear_error(self) -> None:
         write_skin(studio.skin_cache() / 'Someone.json')
-        with self.assertRaisesRegex(RuntimeError, 'No cached skin for Demo_Actor at .*Demo_Actor.json; run one online footage batch first'):
+        with self.assertRaisesRegex(RuntimeError, 'No cached skin for Magic_Psycho at .*Magic_Psycho.json; run one online footage batch first'):
             studio.cached_skin(ACTOR)
 
     def test_without_an_actor_the_only_cached_skin_is_used(self) -> None:
@@ -79,7 +79,7 @@ class CachedSkinTest(TempCase):
     def test_without_an_actor_several_cached_skins_are_refused(self) -> None:
         write_skin(studio.skin_cache() / 'Someone.json')
         write_skin(studio.skin_cache() / (ACTOR + '.json'))
-        with self.assertRaisesRegex(RuntimeError, r'Several cached skins .*\(Demo_Actor, Someone\)'):
+        with self.assertRaisesRegex(RuntimeError, r'Several cached skins .*\(Magic_Psycho, Someone\)'):
             studio.cached_skin('')
 
     def test_the_cache_lives_in_the_demo_build_folder(self) -> None:
@@ -191,7 +191,7 @@ class VerifySkinTest(TempCase):
     def test_the_staged_skin_on_the_actor_passes(self) -> None:
         bridge: FakeStateBridge = self.verify([{'skinLoaded': True, 'playerSkinUrl': None}, self.worn()])
         self.assertEqual(bridge.requests, 2)
-        self.assertEqual(self.stdout.getvalue(), '[SKIN] Demo_Actor wears the staged skin\n')
+        self.assertEqual(self.stdout.getvalue(), '[SKIN] Magic_Psycho wears the staged skin\n')
 
     def test_another_texture_refuses_the_stage(self) -> None:
         with self.assertRaisesRegex(RuntimeError, 'does not wear the staged skin 30 s after joining; not recording'):
@@ -208,7 +208,7 @@ class VerifySkinTest(TempCase):
 
     def test_a_skin_of_another_account_refuses_the_stage_before_asking_the_client(self) -> None:
         self.demo.actor = 'Somebody_Else'
-        with self.assertRaisesRegex(RuntimeError, 'belongs to Demo_Actor, but the footage client joined as Somebody_Else'):
+        with self.assertRaisesRegex(RuntimeError, 'belongs to Magic_Psycho, but the footage client joined as Somebody_Else'):
             self.verify([self.worn()])
         self.assertEqual(self.demo.bridge.requests, 0)
 
@@ -229,19 +229,19 @@ class ExportSkinTest(TempCase):
     def test_the_online_profile_is_exported_and_cached_under_the_actor(self) -> None:
         self.demo.rcon.command.return_value = studio.SKIN_REPLY + str(self.exported)
         self.demo.export_skin()
-        self.demo.rcon.command.assert_called_once_with('adaptqa demo skin-export Demo_Actor Demo_Actor')
+        self.demo.rcon.command.assert_called_once_with('adaptqa demo skin-export Magic_Psycho Magic_Psycho')
         cached: Path = studio.skin_cache() / (ACTOR + '.json')
         self.assertEqual(cached.read_text(), self.exported.read_text())
         self.assertEqual(sorted(path.name for path in cached.parent.iterdir()), [ACTOR + '.json'])
         self.assertEqual(studio.cached_skin(ACTOR), cached)
         self.assertNotIn(SIGNATURE, self.stdout.getvalue())
-        self.assertIn('[SKIN] cached the signed skin of Demo_Actor at ' + str(cached), self.stdout.getvalue())
+        self.assertIn('[SKIN] cached the signed skin of Magic_Psycho at ' + str(cached), self.stdout.getvalue())
 
     def test_a_refused_export_warns_and_leaves_the_cache_alone(self) -> None:
-        self.demo.rcon.command.side_effect = RuntimeError('adaptqa demo skin-export: Demo_Actor has no textures property')
+        self.demo.rcon.command.side_effect = RuntimeError('adaptqa demo skin-export: Magic_Psycho has no textures property')
         self.demo.export_skin()
         self.assertFalse(studio.skin_cache().exists())
-        self.assertIn('[SKIN] warning: could not cache the skin of Demo_Actor', self.stdout.getvalue())
+        self.assertIn('[SKIN] warning: could not cache the skin of Magic_Psycho', self.stdout.getvalue())
 
     def test_an_unexpected_reply_warns(self) -> None:
         self.demo.rcon.command.return_value = 'Unknown command'
@@ -288,7 +288,7 @@ class OpponentLaunchTest(TempCase):
 
     def test_an_opponent_that_joined_under_another_name_is_refused(self) -> None:
         self.bridge.state.return_value = {**CONNECTED, 'player': ACTOR}
-        with self.assertRaisesRegex(RuntimeError, "joined as 'Demo_Actor'; it must join offline as AQAOpponent"):
+        with self.assertRaisesRegex(RuntimeError, "joined as 'Magic_Psycho'; it must join offline as AQAOpponent"):
             self.demo.launch_opponent([])
         self.assertIsNone(self.demo.opponent_bridge)
         self.assertTrue(self.demo.launched_opponent)

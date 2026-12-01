@@ -29,7 +29,7 @@ PRISM = Path.home() / 'Library/Application Support/PrismLauncher'
 LAUNCHER = Path('/Applications/Prism Launcher.app/Contents/MacOS/prismlauncher')
 MULTIPLEXOR_ENV = 'ADAPT_DEMO_MULTIPLEXOR'
 GRADLE_ARGS_ENV = 'ADAPT_DEMO_GRADLE_ARGS'
-PLAYER = 'AdaptQa'
+PLAYER = 'Magic_Psycho'
 MC_VERSION = '26.2'
 PLATFORMS: dict[str, tuple[str, str]] = {'paper': ('plugin', 'plugins'), 'fabric': ('fabric', 'mods'),
                                         'neoforge': ('neoforge', 'mods'), 'forge': ('forge', 'mods')}

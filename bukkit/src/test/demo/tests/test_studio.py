@@ -1206,14 +1206,14 @@ class StudioStopTest(unittest.TestCase):
 class StudioWarmUpTest(unittest.TestCase):
     def test_warm_up_places_the_actor_on_the_plate_and_waits_client_ticks(self) -> None:
         demo = studio.Studio(Path('/tmp/unused'), skip_build=True)
-        demo.actor = 'Demo_Actor'
+        demo.actor = 'Magic_Psycho'
         demo.rcon = mock.MagicMock()
         demo.bridge = mock.MagicMock()
         ticks: list[int] = [1000, 1100, 1399, 1400]
         demo.bridge.state.side_effect = lambda: {'ticks': ticks.pop(0)}
         with mock.patch.object(studio.time, 'sleep'), mock.patch('sys.stdout', new_callable=io.StringIO):
             demo.warm_up()
-        self.assertEqual([call.args[0] for call in demo.rcon.command.call_args_list], ['adaptqa demo set arena', 'adaptqa demo actor Demo_Actor'])
+        self.assertEqual([call.args[0] for call in demo.rcon.command.call_args_list], ['adaptqa demo set arena', 'adaptqa demo actor Magic_Psycho'])
         self.assertEqual(ticks, [])
 
     def test_warm_up_places_whichever_player_the_client_joined_as(self) -> None:
@@ -1237,11 +1237,11 @@ class StudioActorTest(unittest.TestCase):
         return demo
 
     def test_the_actor_is_the_player_the_client_joined_as_and_the_fixture_agrees(self) -> None:
-        demo: studio.Studio = self.studio_for('Demo_Actor', 'ADAPT_QA DEMO STUDIO_ACTOR Demo_Actor')
+        demo: studio.Studio = self.studio_for('Magic_Psycho', 'ADAPT_QA DEMO STUDIO_ACTOR Magic_Psycho')
         with mock.patch('sys.stdout', new_callable=io.StringIO) as stdout:
-            self.assertEqual(demo.studio_actor(), 'Demo_Actor')
+            self.assertEqual(demo.studio_actor(), 'Magic_Psycho')
         demo.rcon.command.assert_called_once_with('adaptqa demo studio-actor')
-        self.assertIn('[ACTOR] Demo_Actor', stdout.getvalue())
+        self.assertIn('[ACTOR] Magic_Psycho', stdout.getvalue())
 
     def test_a_qa_named_or_missing_player_is_refused_before_asking_the_fixture(self) -> None:
         for player in ('AQAOpponent', '', None):
@@ -1252,12 +1252,12 @@ class StudioActorTest(unittest.TestCase):
                 demo.rcon.command.assert_not_called()
 
     def test_a_fixture_that_claimed_someone_else_fails_the_start(self) -> None:
-        demo: studio.Studio = self.studio_for('Demo_Actor', 'ADAPT_QA DEMO STUDIO_ACTOR Steve')
-        with self.assertRaisesRegex(RuntimeError, "took 'Steve' as the studio actor, but the client joined as 'Demo_Actor'"):
+        demo: studio.Studio = self.studio_for('Magic_Psycho', 'ADAPT_QA DEMO STUDIO_ACTOR Steve')
+        with self.assertRaisesRegex(RuntimeError, "took 'Steve' as the studio actor, but the client joined as 'Magic_Psycho'"):
             demo.studio_actor()
 
     def test_a_fixture_without_a_claim_fails_the_start(self) -> None:
-        demo: studio.Studio = self.studio_for('Demo_Actor', 'ADAPT_QA DEMO STUDIO_ACTOR none')
+        demo: studio.Studio = self.studio_for('Magic_Psycho', 'ADAPT_QA DEMO STUDIO_ACTOR none')
         with self.assertRaisesRegex(RuntimeError, "took 'none' as the studio actor"):
             demo.studio_actor()
 
@@ -1352,7 +1352,7 @@ class StudioStartTest(unittest.TestCase):
 
     def test_an_opponent_stage_checks_the_staged_skin_before_the_opponent_joins(self) -> None:
         demo, steps = self.demo()
-        skin: Path = studio.skin_cache() / 'Demo_Actor.json'
+        skin: Path = studio.skin_cache() / 'Magic_Psycho.json'
         skin.parent.mkdir(parents=True)
         skin.write_text('{}')
         demo.start('agility', opponent=True)

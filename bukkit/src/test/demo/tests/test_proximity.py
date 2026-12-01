@@ -20,7 +20,7 @@ def near(blocks: str) -> str:
 def watch(replies: list[str], allow: tuple[choreography.AllowClose, ...] = (), start_tick: int = 100) -> proximity.Proximity:
     rcon: mock.MagicMock = mock.MagicMock()
     rcon.command.side_effect = replies
-    return proximity.Proximity(rcon, 'Demo_Actor', start_tick, allow)
+    return proximity.Proximity(rcon, 'Magic_Psycho', start_tick, allow)
 
 
 class NearestReplyTest(unittest.TestCase):
@@ -45,7 +45,7 @@ class SamplingTest(unittest.TestCase):
             samples.sample(tick)
         self.assertEqual(samples.samples, [(0.0, 5.0), (0.25, 4.0), (0.5, 3.0)])
         self.assertEqual(samples.rcon.command.call_count, 3)
-        self.assertEqual(samples.rcon.command.call_args_list[0].args[0], 'adaptqa demo near Demo_Actor')
+        self.assertEqual(samples.rcon.command.call_args_list[0].args[0], 'adaptqa demo near Magic_Psycho')
 
     def test_samples_before_the_clip_starts_are_ignored(self) -> None:
         samples: proximity.Proximity = watch([near('1.00'), near('4.00')])
@@ -162,8 +162,8 @@ class ProbeFormatContractTest(unittest.TestCase):
         self.assertIn('case "probe" ->', dispatch)
         rcon: mock.MagicMock = mock.MagicMock()
         rcon.command.return_value = near('none')
-        proximity.Proximity(rcon, 'Demo_Actor', 0).sample(10)
-        self.assertEqual(rcon.command.call_args.args[0], 'adaptqa demo near Demo_Actor')
+        proximity.Proximity(rcon, 'Magic_Psycho', 0).sample(10)
+        self.assertEqual(rcon.command.call_args.args[0], 'adaptqa demo near Magic_Psycho')
 
     def test_the_decimal_format_is_two_places(self) -> None:
         self.assertEqual(java_constant('DISTANCE'), '%.2f')

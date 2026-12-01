@@ -14,7 +14,7 @@ import manifest
 import record_phase
 
 
-CLAIM_OK: str = '\u00a77[\u00a74Adapt\u00a77] \u00a7x\u00a70\u00a70\u00a7f\u00a7f\u00a70\u00a70Set Demo_Actor agility-wall-jump to level 5.'
+CLAIM_OK: str = '\u00a77[\u00a74Adapt\u00a77] \u00a7x\u00a70\u00a70\u00a7f\u00a7f\u00a70\u00a70Set Magic_Psycho agility-wall-jump to level 5.'
 CLAIM_ERROR: str = '\u00a77[\u00a74Adapt\u00a77] \u00a7x\u00a7f\u00a7f\u00a70\u00a70\u00a70\u00a70'
 
 
@@ -30,7 +30,7 @@ class FakeStudio:
         self.bridge = mock.MagicMock()
         self.game = replays.parent.parent
         self.origin = (0.0, 64.0, 0.0)
-        self.actor = 'Demo_Actor'
+        self.actor = 'Magic_Psycho'
         self.opponent = 'AQAOpponent'
         self.opponent_bridge: mock.MagicMock | None = None
         self.tick = 100
@@ -128,8 +128,8 @@ class RecordPhaseTest(unittest.TestCase):
             studio = FakeStudio(replays)
             shoot_all(studio, {'agility-wall-jump': self.entry()}, ['agility-wall-jump'], Path(tmp) / 'manifest.json', 'agility')
         sent = [call.args[0] for call in studio.rcon.command.call_args_list]
-        clear = sent.index('adapt clear adaptations player=Demo_Actor')
-        claim = sent.index('adapt claim-adaptation agility:agility-wall-jump 5 force=true player=Demo_Actor')
+        clear = sent.index('adapt clear adaptations player=Magic_Psycho')
+        claim = sent.index('adapt claim-adaptation agility:agility-wall-jump 5 force=true player=Magic_Psycho')
         self.assertLess(clear, claim)
 
     def test_prerequisites_are_claimed_after_the_clear_and_before_the_entry(self) -> None:
@@ -142,9 +142,9 @@ class RecordPhaseTest(unittest.TestCase):
                                        prerequisites=(choreography.Prerequisite(skill='golemancy', name='golem-animus-binding', level=5),))
             shoot_all(studio, {'golem-frost-frame': entry}, ['golem-frost-frame'], Path(tmp) / 'manifest.json', 'golemancy')
         sent = [call.args[0] for call in studio.rcon.command.call_args_list]
-        clear = sent.index('adapt clear adaptations player=Demo_Actor')
-        prerequisite = sent.index('adapt claim-adaptation golemancy:golem-animus-binding 5 force=true player=Demo_Actor')
-        claim = sent.index('adapt claim-adaptation golemancy:golem-frost-frame 5 force=true player=Demo_Actor')
+        clear = sent.index('adapt clear adaptations player=Magic_Psycho')
+        prerequisite = sent.index('adapt claim-adaptation golemancy:golem-animus-binding 5 force=true player=Magic_Psycho')
+        claim = sent.index('adapt claim-adaptation golemancy:golem-frost-frame 5 force=true player=Magic_Psycho')
         self.assertLess(clear, prerequisite)
         self.assertLess(prerequisite, claim)
         self.assertLess(claim, sent.index('say ready'))
@@ -168,16 +168,16 @@ class RecordPhaseTest(unittest.TestCase):
         self.prepare_with_replies('\u00a77[\u00a74Adapt\u00a77] \u00a7x\u00a70\u00a70\u00a7f\u00a7f\u00a70\u00a70No change: golem-runic-augments is already at level 5.')
 
     def test_a_refused_prerequisite_claim_fails_the_take_preparation(self) -> None:
-        with self.assertRaisesRegex(RuntimeError, r'claim of golem-runic-augments at level 5 was refused: \[Adapt\] Demo_Actor needs Animus Binding Lv 2'):
-            self.prepare_with_replies(CLAIM_ERROR + 'Demo_Actor needs Animus Binding Lv 2 before learning golem-runic-augments.')
+        with self.assertRaisesRegex(RuntimeError, r'claim of golem-runic-augments at level 5 was refused: \[Adapt\] Magic_Psycho needs Animus Binding Lv 2'):
+            self.prepare_with_replies(CLAIM_ERROR + 'Magic_Psycho needs Animus Binding Lv 2 before learning golem-runic-augments.')
 
     def test_any_other_refusal_fails_the_take_preparation_with_the_server_reply(self) -> None:
-        with self.assertRaisesRegex(RuntimeError, r'was refused: \[Adapt\] The golemancy skill line is unavailable for Demo_Actor\.'):
-            self.prepare_with_replies(CLAIM_ERROR + 'The golemancy skill line is unavailable for Demo_Actor.')
+        with self.assertRaisesRegex(RuntimeError, r'was refused: \[Adapt\] The golemancy skill line is unavailable for Magic_Psycho\.'):
+            self.prepare_with_replies(CLAIM_ERROR + 'The golemancy skill line is unavailable for Magic_Psycho.')
 
     def test_a_refusal_in_another_language_still_fails_the_take_preparation(self) -> None:
-        with self.assertRaisesRegex(RuntimeError, r'was refused: \[Adapt\] Demo_Actor braucht Animus Binding Stufe 2'):
-            self.prepare_with_replies(CLAIM_ERROR + 'Demo_Actor braucht Animus Binding Stufe 2, bevor golem-runic-augments gelernt wird.')
+        with self.assertRaisesRegex(RuntimeError, r'was refused: \[Adapt\] Magic_Psycho braucht Animus Binding Stufe 2'):
+            self.prepare_with_replies(CLAIM_ERROR + 'Magic_Psycho braucht Animus Binding Stufe 2, bevor golem-runic-augments gelernt wird.')
 
     def test_a_reply_without_any_color_fails_the_take_preparation(self) -> None:
         with self.assertRaisesRegex(RuntimeError, 'was refused: ADAPT_QA DEMO OK'):
@@ -195,7 +195,7 @@ class RecordPhaseTest(unittest.TestCase):
             takes = shoot_all(studio, {entry.id: entry}, [entry.id], Path(tmp) / 'manifest.json', 'golemancy')
         sent = [call.args[0] for call in studio.rcon.command.call_args_list]
         claims = [text for text in sent if text.startswith('adapt claim-adaptation')]
-        self.assertEqual(claims, ['adapt claim-adaptation golemancy:golem-animus-binding 5 force=true player=Demo_Actor'])
+        self.assertEqual(claims, ['adapt claim-adaptation golemancy:golem-animus-binding 5 force=true player=Magic_Psycho'])
         self.assertEqual(takes[entry.id].status, 'recorded')
 
     def test_keys_are_released_after_beats_before_stop(self) -> None:
@@ -383,7 +383,7 @@ class RecordPhaseTest(unittest.TestCase):
         probes: list[int] = [index for index, line in enumerate(log) if line.startswith('rcon:adaptqa demo probe')]
         self.assertEqual(len(probes), 3)
         self.assertLess(log.index('rcon:adaptqa demo set wall'), probes[0])
-        self.assertLess(probes[-1], log.index('rcon:adaptqa demo actor Demo_Actor'))
+        self.assertLess(probes[-1], log.index('rcon:adaptqa demo actor Magic_Psycho'))
 
     def test_cleared_golem_state_waits_for_loaded_golems_to_leave_the_registry(self) -> None:
         log = self.cleared_take(1, 0, [probe_reply(0, 1), probe_reply(0, 0)])
@@ -403,7 +403,7 @@ class RecordPhaseTest(unittest.TestCase):
         log = self.cleared_take(2, 2, [probe_reply(0, 0)])
         probes: int = sum(line.startswith('rcon:adaptqa demo probe') for line in log)
         self.assertGreaterEqual(probes, int(record_phase.CLEAR_TIMEOUT_SECONDS))
-        self.assertIn('rcon:adaptqa demo actor Demo_Actor', log)
+        self.assertIn('rcon:adaptqa demo actor Magic_Psycho', log)
 
     def closest_golem(self, nearest: str, **entry_values: object) -> tuple[manifest.Take, str]:
         with tempfile.TemporaryDirectory() as tmp:
@@ -472,16 +472,16 @@ class RecordPhaseTest(unittest.TestCase):
     def test_inventory_sync_follows_the_pre_commands_and_precedes_the_settle(self) -> None:
         entry = dataclasses.replace(self.entry(), pre=['give {actor} minecraft:iron_axe', 'gamerule random_tick_speed 0'])
         log = self.ordered_take(entry)
-        sync: int = log.index('rcon:adaptqa demo sync Demo_Actor')
-        self.assertEqual(log.count('rcon:adaptqa demo sync Demo_Actor'), 1)
-        self.assertLess(log.index('rcon:give Demo_Actor minecraft:iron_axe'), sync)
+        sync: int = log.index('rcon:adaptqa demo sync Magic_Psycho')
+        self.assertEqual(log.count('rcon:adaptqa demo sync Magic_Psycho'), 1)
+        self.assertLess(log.index('rcon:give Magic_Psycho minecraft:iron_axe'), sync)
         self.assertLess(log.index('rcon:gamerule random_tick_speed 0'), sync)
         self.assertLess(sync, log.index('wait:60'))
 
     def test_inventory_sync_follows_the_claim_when_there_are_no_pre_commands(self) -> None:
         log = self.ordered_take(self.entry())
-        sync: int = log.index('rcon:adaptqa demo sync Demo_Actor')
-        self.assertLess(log.index('rcon:adapt claim-adaptation agility:agility-wall-jump 5 force=true player=Demo_Actor'), sync)
+        sync: int = log.index('rcon:adaptqa demo sync Magic_Psycho')
+        self.assertLess(log.index('rcon:adapt claim-adaptation agility:agility-wall-jump 5 force=true player=Magic_Psycho'), sync)
         self.assertLess(sync, log.index('wait:60'))
 
     def test_prelude_beats_run_after_settle_and_before_record_start(self) -> None:
@@ -601,7 +601,7 @@ class RecordPhaseTest(unittest.TestCase):
             original = studio.reply
 
             def rejecting(text: str) -> str:
-                if text == 'effect give Demo_Actor minecraft:nope':
+                if text == 'effect give Magic_Psycho minecraft:nope':
                     raise AssertionError(text + ': Unknown or incomplete command, see below for error')
                 return original(text)
 
@@ -796,10 +796,10 @@ class OpponentTakeTest(unittest.TestCase):
     def test_opponent_entry_places_equips_and_syncs_the_opponent(self) -> None:
         take, sent, _ = self.shoot(self.entry(True), opponent_running=True)
         self.assertEqual(take.status, 'recorded')
-        self.assertEqual(sent, ['adaptqa demo set arena', 'adaptqa demo actor Demo_Actor', 'adaptqa demo actor AQAOpponent opponent',
-                                'adaptqa demo sparring', 'adapt clear adaptations player=Demo_Actor',
-                                'adapt claim-adaptation agility:agility-kip-up 4 force=true player=Demo_Actor', 'give AQAOpponent minecraft:stick 1',
-                                'adaptqa demo sync Demo_Actor', 'adaptqa demo sync AQAOpponent'])
+        self.assertEqual(sent, ['adaptqa demo set arena', 'adaptqa demo actor Magic_Psycho', 'adaptqa demo actor AQAOpponent opponent',
+                                'adaptqa demo sparring', 'adapt clear adaptations player=Magic_Psycho',
+                                'adapt claim-adaptation agility:agility-kip-up 4 force=true player=Magic_Psycho', 'give AQAOpponent minecraft:stick 1',
+                                'adaptqa demo sync Magic_Psycho', 'adaptqa demo sync AQAOpponent'])
 
     def test_opponent_beats_reach_the_opponent_and_both_clients_release_before_stop(self) -> None:
         _, _, log = self.shoot(self.entry(True), opponent_running=True)
@@ -815,7 +815,7 @@ class OpponentTakeTest(unittest.TestCase):
     def test_entry_without_opponent_parks_the_running_opponent(self) -> None:
         take, sent, log = self.shoot(self.entry(False), opponent_running=True)
         self.assertEqual(take.status, 'recorded')
-        self.assertEqual(sent[:4], ['adaptqa demo set arena', 'adaptqa demo actor Demo_Actor', 'adaptqa demo park AQAOpponent', 'adaptqa demo sparring'])
+        self.assertEqual(sent[:4], ['adaptqa demo set arena', 'adaptqa demo actor Magic_Psycho', 'adaptqa demo park AQAOpponent', 'adaptqa demo sparring'])
         self.assertNotIn('adaptqa demo sync AQAOpponent', sent)
         self.assertEqual([entry for entry in log if entry.startswith('opponent:')], ['opponent:release'])
 
@@ -857,13 +857,13 @@ class RecordPhaseRedesignTest(unittest.TestCase):
 
     def test_a_namespaced_id_is_claimed_as_it_is(self) -> None:
         rcon: mock.MagicMock = mock.MagicMock(**{'command.return_value': CLAIM_OK})
-        record_phase.claim(rcon, 'Demo_Actor', 'agility', 'adapt:agility/wall_jump', 5)
-        rcon.command.assert_called_once_with('adapt claim-adaptation adapt:agility/wall_jump 5 force=true player=Demo_Actor')
+        record_phase.claim(rcon, 'Magic_Psycho', 'agility', 'adapt:agility/wall_jump', 5)
+        rcon.command.assert_called_once_with('adapt claim-adaptation adapt:agility/wall_jump 5 force=true player=Magic_Psycho')
 
     def test_a_plain_name_is_prefixed_with_its_skill(self) -> None:
         rcon: mock.MagicMock = mock.MagicMock(**{'command.return_value': CLAIM_OK})
-        record_phase.claim(rcon, 'Demo_Actor', 'agility', 'wall-jump', 5)
-        rcon.command.assert_called_once_with('adapt claim-adaptation agility:wall-jump 5 force=true player=Demo_Actor')
+        record_phase.claim(rcon, 'Magic_Psycho', 'agility', 'wall-jump', 5)
+        rcon.command.assert_called_once_with('adapt claim-adaptation agility:wall-jump 5 force=true player=Magic_Psycho')
 
     def test_the_set_reply_without_the_success_colour_is_accepted(self) -> None:
         for reply in ('Set Steve adapt:agility/wall_jump to level 5.', '\u00a77[Adapt] \u00a7aSet Steve adapt:agility/wall_jump to level 12'):
@@ -879,18 +879,18 @@ class RecordPhaseRedesignTest(unittest.TestCase):
                                                prerequisites=(choreography.Prerequisite(skill='agility', name='adapt:agility/kip_up', level=3),))
         _, studio = self.record(entry)
         sent: list[str] = self.sent(studio)
-        clear: int = sent.index('adapt clear adaptations player=Demo_Actor')
-        first: int = sent.index('give Demo_Actor stick 1')
-        second: int = sent.index('xp add Demo_Actor 5 levels')
-        prerequisite: int = sent.index('adapt claim-adaptation adapt:agility/kip_up 3 force=true player=Demo_Actor')
-        claim: int = sent.index('adapt claim-adaptation adapt:agility/wall_jump 5 force=true player=Demo_Actor')
+        clear: int = sent.index('adapt clear adaptations player=Magic_Psycho')
+        first: int = sent.index('give Magic_Psycho stick 1')
+        second: int = sent.index('xp add Magic_Psycho 5 levels')
+        prerequisite: int = sent.index('adapt claim-adaptation adapt:agility/kip_up 3 force=true player=Magic_Psycho')
+        claim: int = sent.index('adapt claim-adaptation adapt:agility/wall_jump 5 force=true player=Magic_Psycho')
         self.assertEqual([clear < first, first < second, second < prerequisite, prerequisite < claim, claim < sent.index('say ready')], [True] * 5)
 
     def test_an_entry_that_does_not_claim_sends_no_claim_for_itself(self) -> None:
         entry: choreography.Entry = self.entry(claim=False, prerequisites=(choreography.Prerequisite(skill='agility', name='adapt:agility/kip_up', level=3),))
         takes, studio = self.record(entry)
         claims: list[str] = [text for text in self.sent(studio) if text.startswith('adapt claim-adaptation')]
-        self.assertEqual(claims, ['adapt claim-adaptation adapt:agility/kip_up 3 force=true player=Demo_Actor'])
+        self.assertEqual(claims, ['adapt claim-adaptation adapt:agility/kip_up 3 force=true player=Magic_Psycho'])
         self.assertEqual(takes[entry.id].status, 'recorded')
 
     def test_replays_and_takes_are_filed_under_the_file_stem_of_a_namespaced_id(self) -> None:
@@ -910,7 +910,7 @@ class RecordPhaseRedesignTest(unittest.TestCase):
         self.assertEqual(takes['adapt:agility/wall_jump'].assertion_lines, ['FAIL the jump fires: 100 -> 100'])
         self.assertEqual(takes['adapt:agility/wall_jump'].evidence_detail, 'FAIL the jump fires: 100 -> 100')
         self.assertEqual([text for text in self.sent(studio) if text.startswith('adaptqa demo fired')],
-                         ['adaptqa demo fired Demo_Actor adapt:agility/wall_jump'] * (2 * takes['adapt:agility/wall_jump'].takes))
+                         ['adaptqa demo fired Magic_Psycho adapt:agility/wall_jump'] * (2 * takes['adapt:agility/wall_jump'].takes))
 
     def test_a_passing_assertion_keeps_the_take_recorded(self) -> None:
         replies: list[str] = ['ADAPT_QA DEMO FIRED adapt:agility/wall_jump 100', 'ADAPT_QA DEMO FIRED adapt:agility/wall_jump 160']

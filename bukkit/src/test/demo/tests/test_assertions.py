@@ -160,9 +160,9 @@ class CaptureTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             snapshot: Path = Path(tmp) / 'snap.json'
             snapshot.write_text(json.dumps({'stats': {'a': 2, 'b': 5}}))
-            rcon: FakeRcon = FakeRcon({'adaptqa demo snapshot Demo_Actor before': 'ADAPT_QA DEMO SNAPSHOT ' + str(snapshot) + '\n'})
+            rcon: FakeRcon = FakeRcon({'adaptqa demo snapshot Magic_Psycho before': 'ADAPT_QA DEMO SNAPSHOT ' + str(snapshot) + '\n'})
             found: list[object] = assertions.capture(({'probe': 'snapshot', 'path': ['stats', 'a']}, {'probe': 'snapshot', 'path': ['stats', 'b']},
-                                                      {'probe': 'snapshot', 'path': ['stats', 'c']}), rcon, mock.MagicMock(), 'Demo_Actor', 'before')
+                                                      {'probe': 'snapshot', 'path': ['stats', 'c']}), rcon, mock.MagicMock(), 'Magic_Psycho', 'before')
         self.assertEqual(found[:2], [2, 5])
         self.assertIs(found[2], assertions.MISSING)
         self.assertEqual(len(rcon.commands), 1)

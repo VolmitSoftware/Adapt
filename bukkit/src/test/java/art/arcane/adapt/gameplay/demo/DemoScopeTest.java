@@ -19,10 +19,10 @@ class DemoScopeTest {
     @Test
     void theFirstPlayerWithoutTheQaPrefixAndTheQaPrefixOwnDemoState() {
         Fixtures.claimStudioActor("AQABot7");
-        Fixtures.claimStudioActor("Demo_Actor");
+        Fixtures.claimStudioActor("Magic_Psycho");
         Fixtures.claimStudioActor("Steve");
-        assertThat(Fixtures.studioActor()).isEqualTo("Demo_Actor");
-        assertThat(DemoScope.ownsDemoState("Demo_Actor")).isTrue();
+        assertThat(Fixtures.studioActor()).isEqualTo("Magic_Psycho");
+        assertThat(DemoScope.ownsDemoState("Magic_Psycho")).isTrue();
         assertThat(DemoScope.ownsDemoState("Steve")).isFalse();
         assertThat(DemoScope.ownsDemoState("AQAOpponent")).isTrue();
         assertThat(DemoScope.ownsDemoState("AQABot7")).isTrue();
@@ -32,8 +32,8 @@ class DemoScopeTest {
     void everyOtherPlayerIsLeftAlone() {
         assertThat(DemoScope.ownsDemoState("Steve")).isFalse();
         assertThat(DemoScope.ownsDemoState("demo_actor")).isFalse();
-        assertThat(DemoScope.ownsDemoState("Demo_Actor2")).isFalse();
-        assertThat(DemoScope.ownsDemoState("Not_Demo_Actor")).isFalse();
+        assertThat(DemoScope.ownsDemoState("Magic_Psycho2")).isFalse();
+        assertThat(DemoScope.ownsDemoState("Not_Magic_Psycho")).isFalse();
         assertThat(DemoScope.ownsDemoState("aqaClient")).isFalse();
         assertThat(DemoScope.ownsDemoState("")).isFalse();
         assertThat(DemoScope.ownsDemoState(null)).isFalse();
