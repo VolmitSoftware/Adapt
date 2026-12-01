@@ -7,7 +7,6 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.ingredients.IIngredientHelper;
-import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IIngredientManager;
@@ -36,18 +35,6 @@ public final class AdaptJeiPlugin implements IModPlugin {
     private static final Set<Item> OWN_INTERPRETERS = Set.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION,
         Items.TIPPED_ARROW, Items.ENCHANTED_BOOK, Items.LIGHT, Items.PAINTING, Items.GOAT_HORN, Items.FIREWORK_ROCKET,
         Items.SUSPICIOUS_STEW);
-    private static final ISubtypeInterpreter<ItemStack> IDENTITY = new ISubtypeInterpreter<>() {
-        @Override
-        public Object getSubtypeData(ItemStack stack, UidContext context) {
-            return ItemIndex.identityKey(stack);
-        }
-
-        @Override
-        public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
-            Object key = ItemIndex.identityKey(stack);
-            return key == null ? "" : Integer.toHexString(key.hashCode());
-        }
-    };
     private static final AtomicBoolean LISTENING = new AtomicBoolean();
     private static volatile IJeiRuntime runtime;
     private static List<ItemStack> shown = List.of();
@@ -61,7 +48,7 @@ public final class AdaptJeiPlugin implements IModPlugin {
     public void registerItemSubtypes(ISubtypeRegistration registration) {
         for (Item base : ItemIndex.instance().knownBases()) {
             if (!OWN_INTERPRETERS.contains(base)) {
-                registration.registerSubtypeInterpreter(base, IDENTITY);
+                JeiSubtypeAccess.register(registration, base);
             }
         }
     }
@@ -95,8 +82,8 @@ public final class AdaptJeiPlugin implements IModPlugin {
         List<ItemStack> distinct = new ArrayList<>();
         Set<Object> uids = new HashSet<>();
         for (ItemStack stack : ItemIndex.instance().stacks()) {
-            Object uid = helper.getUid(stack, UidContext.Ingredient);
-            if (!uid.equals(helper.getUid(new ItemStack(stack.getItem()), UidContext.Ingredient)) && uids.add(uid)) {
+            Object uid = JeiSubtypeAccess.uid(helper, stack, UidContext.Ingredient);
+            if (!uid.equals(JeiSubtypeAccess.uid(helper, new ItemStack(stack.getItem()), UidContext.Ingredient)) && uids.add(uid)) {
                 distinct.add(stack);
             }
         }
