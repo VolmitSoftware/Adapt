@@ -465,7 +465,6 @@ pluginPackaging {
             packed = true
             packedJarAccessors = ['art/arcane/adapt/Adapt#getJarFile']
             packedMaximumBootstrapClasses = 130
-            packedCompactPayload = true
             // Read through the class loader once the runtime is installed, so they ship only inside the XZ payload.
             packedPayloadOnlyPrefixes = ['adapt/lang/', 'assets/', 'art/arcane/adapt/engine/item/look/vanilla-items',
                                          'art/arcane/adapt/pack/art/', 'art/arcane/adapt/pack/design/',
