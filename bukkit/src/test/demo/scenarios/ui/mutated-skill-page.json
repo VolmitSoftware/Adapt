@@ -1,41 +1,149 @@
 {
-  "set": "arena",
-  "level": 0,
-  "grants": ["adapt mutation-reset player={actor}", "adapt clear knowledge player={actor}", "adapt claim-skill axes 0 player={actor}", "adapt claim-skill axes 30 player={actor}", "adapt claim-skill swords 0 player={actor}", "adapt claim-skill swords 30 player={actor}", "adaptqa demo mutate {actor} axes swords"],
-  "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
-  "expect": {"visual": "The Bladed Reaver page: the kept originals under the identity, the Axes and Swords upgrade groups, and the five Bladed Reaver recipes, each hovered in turn."},
-  "maxTicks": 800,
-  "beats": [
-    {"verb": "wait", "ticks": 15},
-    {"verb": "keybind", "name": "key.adapt.open_skills"},
-    {"verb": "waitUi", "screen": "adapt-skills", "timeout": 60},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "point", "widget": "skill:adapt:axes", "ticks": 12},
-    {"verb": "wait", "ticks": 8},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "waitUi", "screen": "adapt-skill", "timeout": 60},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "point", "widget": "kept:adapt:axe/iris_feller", "ticks": 12},
-    {"verb": "wait", "ticks": 30},
-    {"verb": "point", "widget": "kept:adapt:sword/machete", "ticks": 10},
-    {"verb": "wait", "ticks": 30},
-    {"verb": "point", "widget": "adaptation:adapt:axes/upgrade/timberfall", "ticks": 12},
-    {"verb": "wait", "ticks": 30},
-    {"verb": "point", "widget": "adaptation:adapt:swords/upgrade/witherblade", "ticks": 10},
-    {"verb": "wait", "ticks": 30},
-    {"verb": "point", "widget": "adaptation:adapt:mutated/axes/adapt/swords/graft", "ticks": 12},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "point", "widget": "adaptation:adapt:mutated/axes/adapt/swords/echo", "ticks": 8},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "point", "widget": "adaptation:adapt:mutated/axes/adapt/swords/barter", "ticks": 8},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "point", "widget": "adaptation:adapt:mutated/axes/adapt/swords/attunement", "ticks": 8},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "point", "widget": "adaptation:adapt:mutated/axes/adapt/swords/convergence", "ticks": 8},
-    {"verb": "wait", "ticks": 40}
-  ],
-  "assert": [
-    {"probe": "ui", "path": ["state", "skill"], "op": "after==", "value": "adapt:axes+adapt:swords", "text": "the mutated skill page is open"},
-    {"probe": "ui", "path": ["hovered"], "op": "after==", "value": "adaptation:adapt:mutated/axes/adapt/swords/convergence", "text": "the fifth recipe of the mutation is the last card hovered"}
-  ]
+ "set": "arena",
+ "level": 0,
+ "grants": [
+  "adapt mutation-reset player={actor}",
+  "adapt clear knowledge player={actor}",
+  "adapt claim-skill axes 0 player={actor}",
+  "adapt claim-skill axes 30 player={actor}",
+  "adapt claim-skill swords 0 player={actor}",
+  "adapt claim-skill swords 30 player={actor}",
+  "adaptqa demo mutate {actor} axes swords"
+ ],
+ "prelude": [
+  {
+   "verb": "look",
+   "yaw": 180,
+   "pitch": 0
+  }
+ ],
+ "expect": {
+  "visual": "The Bladed Reaver page: the kept originals under the identity, the Axes and Swords upgrade groups, and the three Bladed Reaver abilities, each hovered in turn."
+ },
+ "maxTicks": 800,
+ "beats": [
+  {
+   "verb": "wait",
+   "ticks": 15
+  },
+  {
+   "verb": "keybind",
+   "name": "key.adapt.open_skills"
+  },
+  {
+   "verb": "waitUi",
+   "screen": "adapt-skills",
+   "timeout": 60
+  },
+  {
+   "verb": "wait",
+   "ticks": 20
+  },
+  {
+   "verb": "point",
+   "widget": "skill:adapt:axes",
+   "ticks": 12
+  },
+  {
+   "verb": "wait",
+   "ticks": 8
+  },
+  {
+   "verb": "mouse",
+   "action": "click"
+  },
+  {
+   "verb": "waitUi",
+   "screen": "adapt-skill",
+   "timeout": 60
+  },
+  {
+   "verb": "wait",
+   "ticks": 25
+  },
+  {
+   "verb": "point",
+   "widget": "kept:adapt:axe/iris_feller",
+   "ticks": 12
+  },
+  {
+   "verb": "wait",
+   "ticks": 30
+  },
+  {
+   "verb": "point",
+   "widget": "kept:adapt:sword/machete",
+   "ticks": 10
+  },
+  {
+   "verb": "wait",
+   "ticks": 30
+  },
+  {
+   "verb": "point",
+   "widget": "adaptation:adapt:axes/upgrade/timberfall",
+   "ticks": 12
+  },
+  {
+   "verb": "wait",
+   "ticks": 30
+  },
+  {
+   "verb": "point",
+   "widget": "adaptation:adapt:swords/upgrade/witherblade",
+   "ticks": 10
+  },
+  {
+   "verb": "wait",
+   "ticks": 30
+  },
+  {
+   "verb": "point",
+   "widget": "adaptation:adapt:mutated/axes/adapt/swords/first",
+   "ticks": 12
+  },
+  {
+   "verb": "wait",
+   "ticks": 35
+  },
+  {
+   "verb": "point",
+   "widget": "adaptation:adapt:mutated/axes/adapt/swords/second",
+   "ticks": 10
+  },
+  {
+   "verb": "wait",
+   "ticks": 35
+  },
+  {
+   "verb": "point",
+   "widget": "adaptation:adapt:mutated/axes/adapt/swords/third",
+   "ticks": 10
+  },
+  {
+   "verb": "wait",
+   "ticks": 45
+  }
+ ],
+ "assert": [
+  {
+   "probe": "ui",
+   "path": [
+    "state",
+    "skill"
+   ],
+   "op": "after==",
+   "value": "adapt:axes+adapt:swords",
+   "text": "the mutated skill page is open"
+  },
+  {
+   "probe": "ui",
+   "path": [
+    "hovered"
+   ],
+   "op": "after==",
+   "value": "adaptation:adapt:mutated/axes/adapt/swords/third",
+   "text": "the third Bladed Reaver ability is the last card hovered"
+  }
+ ]
 }

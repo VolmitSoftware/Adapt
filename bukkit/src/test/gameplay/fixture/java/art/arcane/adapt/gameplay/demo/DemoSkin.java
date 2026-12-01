@@ -23,9 +23,9 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 /**
- * The owner's signed skin for an offline opponent stage. An online stage exports the authenticated textures property
+ * The actor's signed skin for an offline opponent stage. An online stage exports the authenticated textures property
  * of the studio actor; the studio copies that file into the offline stage before it boots, and the fixture puts it
- * on the actor's profile at pre-login so every client, the actor's own included, draws the owner's skin.
+ * on the actor's profile at pre-login so every client, the actor's own included, draws that skin.
  */
 public final class DemoSkin implements Listener {
     /** The file the studio copies into the data folder of an offline opponent stage. */

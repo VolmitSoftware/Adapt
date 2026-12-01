@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import choreography
 from studio import ROOT, LaneBusy, Studio, claim, lane_lock
 
 SESSION: str = 'session.json'
@@ -26,6 +27,7 @@ def main() -> int:
     parser.add_argument('--minutes', type=float, default=30.0)
     parser.add_argument('--skip-build', action='store_true')
     parser.add_argument('--skill', default='footage', help='stage skill: discovery keeps the Discovery skill switched on')
+    parser.add_argument('--world', default=choreography.OVERWORLD, choices=choreography.WORLDS, help='world the stage plays on')
     args: argparse.Namespace = parser.parse_args()
     output: Path = folder(args.lane)
     output.mkdir(parents=True, exist_ok=True)
@@ -34,7 +36,7 @@ def main() -> int:
         with claim(lane_lock(args.lane), 'Lane ' + str(args.lane)):
             studio: Studio = Studio(output, args.skip_build, args.lane)
             try:
-                studio.start(args.skill)
+                studio.start(args.skill, world=args.world)
                 session: dict = {'bridgePort': studio.bridge_port, 'token': studio.token, 'server': str(studio.server), 'actor': studio.actor,
                                  'origin': list(studio.origin)}
                 (output / SESSION).write_text(json.dumps(session, indent=1))

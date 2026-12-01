@@ -3,15 +3,15 @@
     python3.14 bukkit/src/test/demo/footage_worker.py --lane 1 --populations base [--groups agility,axes] [--review <dir>] [--opponent]
 
 One client copy and one Prism start serve the whole run; each group gets a fresh burner server (restage). A group is
-the rows of one skill (base, upgrade), one skill pair (mutations) or one flow (ui). Claims live in the ledger
+the rows of one skill (base, upgrade), one ordered skill pair (ability) or one flow (ui). Claims live in the ledger
 (status `recording`, `lane`, `lane_pid`), so a crashed lane's rows return to pending when any worker starts. A row
 that failed once is tried once more in a later group; after the second failure it stays failed for review.
 
 Without --opponent a lane skips the rows that need the opponent client; with it, the lane claims only those rows and
-stages offline with the opponent client and the owner's cached skin.
+stages offline with the opponent client and the actor's cached skin.
 """
 import argparse
-import json
+from collections.abc import Callable
 import os
 import shutil
 import signal
@@ -20,7 +20,6 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import composer
 import finals
 import footage
 import ledger
@@ -31,7 +30,7 @@ LOAD_LIMIT: float = float(os.environ.get('ADAPT_DEMO_LOAD_LIMIT', '34'))
 LOAD_WAIT: float = 60.0
 MAX_ATTEMPTS: int = 2
 CLAIMABLE: frozenset[str] = frozenset({'pending', 'failed'})
-TRIED_FIRST: frozenset[str] = frozenset({'upgrade', 'ui'})
+TRIED_FIRST: frozenset[str] = frozenset({'upgrade', 'ui', 'ability'})
 
 
 def group_key(row: dict) -> str:
@@ -40,8 +39,8 @@ def group_key(row: dict) -> str:
         identifier: str = row['id'].split(':', 1)[1]
         scenario: dict | None = row.get('scenario')
         return population + ':' + (scenario['sheet'] if scenario else (row.get('skills') or [identifier.split(':')[-1].split('/')[0]])[0])
-    if population.startswith('mutation'):
-        return 'mutation:' + ('discovery' if 'discovery' in (row.get('skills') or []) else 'overworld')
+    if population == 'ability':
+        return 'ability:' + '-'.join(row.get('skills') or [])
     return row['id']
 
 
@@ -66,17 +65,6 @@ def release_orphans(book: ledger.Ledger) -> int:
     return len(orphans)
 
 
-PAUSED: Path = ledger.DEFAULT_LEDGER.parent / 'paused-skills.json'
-
-
-def paused_skills() -> set[str]:
-    """Skills whose mutation pairs are on hold after a failed rolling review."""
-    try:
-        return set(json.loads(PAUSED.read_text()))
-    except (OSError, ValueError):
-        return set()
-
-
 def eligible(row: dict, populations: set[str], groups: set[str], opponents: set[str] | None = None) -> bool:
     """Whether a lane may claim the row; `opponents` holds the opponent row ids on an opponent lane and is None on an
     online lane."""
@@ -90,26 +78,14 @@ def eligible(row: dict, populations: set[str], groups: set[str], opponents: set[
         return False
     if row.get('population') in TRIED_FIRST and row.get('trial') != 'passed':
         return False
-    if str(row.get('population')).startswith('mutation') and any(composer.untried(adaptation) for adaptation in row['adaptations']):
-        return False
-    if str(row.get('population')).startswith('mutation') and (set(row.get('skills') or []) | {'recipe:' + str(row.get('recipe'))}) & paused_skills():
-        return False
-    return not groups or group_key(row).split(':', 1)[1] in groups
-
-
-MUTATION_BATCH: int = 8
-
-
-def shared(key: str) -> bool:
-    """Mutation rows are independent takes on the same stage, so several lanes claim batches of one key at once."""
-    return key.startswith('mutation:')
+    return not groups or group_key(row).split(':', 1)[1] in groups or (row.get('population') == 'ability' and (row.get('skills') or [''])[0] in groups)
 
 
 def claim_group(book: ledger.Ledger, lane: int, populations: set[str], groups: set[str], opponent: bool = False) -> list[dict]:
     """Atomically claims every eligible row of the first group no other lane is working on."""
     with book.locked():
         rows: dict[str, dict] = book.rows()
-        busy: set[str] = {group_key(row) for row in rows.values() if row.get('status') == 'recording' and not shared(group_key(row))}
+        busy: set[str] = {group_key(row) for row in rows.values() if row.get('status') == 'recording'}
         opponents: set[str] | None = footage.opponent_rows(list(rows.values())) if opponent else None
         ordered: list[dict] = sorted((row for row in rows.values() if eligible(row, populations, groups, opponents)),
                                      key=lambda row: (group_key(row), row['id']))
@@ -118,9 +94,17 @@ def claim_group(book: ledger.Ledger, lane: int, populations: set[str], groups: s
             return []
         picked: list[dict] = [row for row in ordered if group_key(row) == chosen]
         claimed: list[dict] = [dict(row, status='recording', lane=lane, lane_pid=os.getpid(), updated=ledger.now())
-                               for row in (picked[:MUTATION_BATCH] if shared(chosen) else picked)]
+                               for row in picked]
         book.append(claimed)
     return claimed
+
+
+def split_by_stage(rows: list[dict], stage_of: Callable[[dict], object], current: object) -> tuple[object, list[dict], list[dict]]:
+    """Rows of one claim that need different stages (an ability pair with one Nether row) are split: the lane keeps the
+    rows for its current stage when any fit it, else those of the first row, and hands the rest back."""
+    stages: dict[str, object] = {row['id']: stage_of(row) for row in rows}
+    chosen: object = current if current in stages.values() else stages[rows[0]['id']]
+    return chosen, [row for row in rows if stages[row['id']] == chosen], [row for row in rows if stages[row['id']] != chosen]
 
 
 def under_budget() -> bool:
@@ -150,7 +134,7 @@ def run(args: argparse.Namespace) -> int:
     try:
         while args.max_groups <= 0 or done < args.max_groups:
             if not under_budget():
-                print('[BUDGET] the campaign passed 25 GiB; stopping the lane', flush=True)
+                print('[BUDGET] finals and build/demo passed 25 GiB; stopping the lane', flush=True)
                 return 4
             wait_for_load(args.lane)
             claimed: list[dict] = claim_group(book, args.lane, populations, groups, args.opponent)
@@ -163,7 +147,9 @@ def run(args: argparse.Namespace) -> int:
                 if row not in runnable and book.get(row['id']).get('status') == 'recording':
                     book.update(row['id'], status='pending', lane=None, lane_pid=None)
             if runnable:
-                stage: footage.Stage = footage.stage_for([shot for row in runnable for shot in plan[row['id']]])
+                stage, runnable, other = split_by_stage(runnable, lambda row: footage.stage_for(plan[row['id']]), current)
+                for row in other:
+                    book.update(row['id'], status='pending', lane=None, lane_pid=None)
                 if not started:
                     studio.start(stage.skill, opponent=args.opponent, world=stage.world, plugins=stage.plugins)
                     started = True
@@ -198,12 +184,12 @@ def stop_on_signal(number: int, frame: object) -> None:
 
 
 def main() -> int:
-    parser: argparse.ArgumentParser = argparse.ArgumentParser(description='Run one unattended footage lane over the ledger.')
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--lane', type=int, default=1)
     parser.add_argument('--populations', default='base')
-    parser.add_argument('--groups', default='', help='comma list of skills or skill pairs to limit the lane to')
+    parser.add_argument('--groups', default='', help='comma list of skills, skill pairs or ability leads to limit the lane to')
     parser.add_argument('--max-groups', type=int, default=0)
-    parser.add_argument('--ledger', default=str(footage.LEDGER))
+    parser.add_argument('--ledger', default=str(ledger.default_ledger()))
     parser.add_argument('--review', default='')
     parser.add_argument('--skip-build', action='store_true')
     parser.add_argument('--opponent', action='store_true', help='claim only the rows that need the opponent client and stage them offline')

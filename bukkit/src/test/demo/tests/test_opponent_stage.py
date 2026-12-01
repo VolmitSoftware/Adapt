@@ -1,6 +1,7 @@
 import argparse
 import base64
 import io
+import os
 import json
 import sys
 import tempfile
@@ -16,9 +17,9 @@ import footage_worker
 import ledger
 import studio
 
-ACTOR: str = 'Magic_Psycho'
-TEXTURE: str = '7fd9ba42a7c81eeea22f1524271ae85a8e045ce0af5a6ae16c6406ae917e68b5'
-SIGNATURE: str = 'c2lnbmF0dXJlLW9mLXRoZS1vd25lcg=='
+ACTOR: str = 'Demo_Actor'
+TEXTURE: str = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+SIGNATURE: str = 'c2lnbmF0dXJlLW9mLXRoZS1hY3Rvcg=='
 CONNECTED: dict[str, object] = {'connected': True, 'player': studio.OPPONENT, 'hiddenRenderer': True, 'windowVisible': False, 'windowFocused': False,
                                 'mouseGrabbed': False, 'cursorMode': 212993, 'renderWidth': 1920, 'renderHeight': 1080}
 FIXTURE: Path = ROOT / 'bukkit' / 'src' / 'test' / 'gameplay' / 'fixture' / 'java' / 'art' / 'arcane' / 'adapt' / 'gameplay'
@@ -44,7 +45,8 @@ class TempCase(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root: Path = Path(folder.name)
-        for patcher in (mock.patch.object(studio, 'LOCKS', self.root / 'locks'), mock.patch.object(footage_client, 'INSTANCES', self.root / 'instances')):
+        for patcher in (mock.patch.object(studio, 'LOCKS', self.root / 'locks'), mock.patch.object(footage_client, 'INSTANCES', self.root / 'instances'),
+                        mock.patch.dict(os.environ, {footage_client.SOURCE_ENV: 'Source'})):
             patcher.start()
             self.addCleanup(patcher.stop)
         stdout = mock.patch('sys.stdout', new_callable=io.StringIO)
@@ -60,7 +62,7 @@ class CachedSkinTest(TempCase):
 
     def test_a_missing_actor_file_is_a_clear_error(self) -> None:
         write_skin(studio.skin_cache() / 'Someone.json')
-        with self.assertRaisesRegex(RuntimeError, 'No cached skin for Magic_Psycho at .*Magic_Psycho.json; run one online footage batch first'):
+        with self.assertRaisesRegex(RuntimeError, 'No cached skin for Demo_Actor at .*Demo_Actor.json; run one online footage batch first'):
             studio.cached_skin(ACTOR)
 
     def test_without_an_actor_the_only_cached_skin_is_used(self) -> None:
@@ -77,7 +79,7 @@ class CachedSkinTest(TempCase):
     def test_without_an_actor_several_cached_skins_are_refused(self) -> None:
         write_skin(studio.skin_cache() / 'Someone.json')
         write_skin(studio.skin_cache() / (ACTOR + '.json'))
-        with self.assertRaisesRegex(RuntimeError, r'Several cached skins .*\(Magic_Psycho, Someone\)'):
+        with self.assertRaisesRegex(RuntimeError, r'Several cached skins .*\(Demo_Actor, Someone\)'):
             studio.cached_skin('')
 
     def test_the_cache_lives_in_the_demo_build_folder(self) -> None:
@@ -124,7 +126,7 @@ class OfflineStageTest(TempCase):
     def test_an_offline_stage_has_the_skin_staged_before_its_first_boot(self) -> None:
         server: Path = self.root / 'server'
         (server / 'plugins' / 'Adapt' / 'skills' / 'adapt').mkdir(parents=True)
-        (server / 'plugins' / 'Adapt' / 'adapt.toml').write_text('actionbarNotifyXp = true\nactionbarNotifyLevel = true\nactionbarNotifyMasterLevel = true\n')
+        (server / 'plugins' / 'Adapt' / 'adapt.toml').write_text('rewardSpawnedMobKills = false\nactionbarNotifyXp = true\nactionbarNotifyLevel = true\nactionbarNotifyMasterLevel = true\n\n[xpIntegrity]\nreplaceDenyTtlMillis = 900000\nbonemealTtlMillis = 600000\n')
         (server / 'plugins' / 'Adapt' / 'skills' / 'adapt' / 'discovery.toml').write_text('enabled = true\n')
         (server / 'server.properties').write_text('server-port=52000\n')
         staged: Path = server / 'plugins' / studio.FIXTURE_DATA / studio.SKIN_STAGE
@@ -189,7 +191,7 @@ class VerifySkinTest(TempCase):
     def test_the_staged_skin_on_the_actor_passes(self) -> None:
         bridge: FakeStateBridge = self.verify([{'skinLoaded': True, 'playerSkinUrl': None}, self.worn()])
         self.assertEqual(bridge.requests, 2)
-        self.assertEqual(self.stdout.getvalue(), '[SKIN] Magic_Psycho wears the staged skin\n')
+        self.assertEqual(self.stdout.getvalue(), '[SKIN] Demo_Actor wears the staged skin\n')
 
     def test_another_texture_refuses_the_stage(self) -> None:
         with self.assertRaisesRegex(RuntimeError, 'does not wear the staged skin 30 s after joining; not recording'):
@@ -206,7 +208,7 @@ class VerifySkinTest(TempCase):
 
     def test_a_skin_of_another_account_refuses_the_stage_before_asking_the_client(self) -> None:
         self.demo.actor = 'Somebody_Else'
-        with self.assertRaisesRegex(RuntimeError, 'belongs to Magic_Psycho, but the footage client joined as Somebody_Else'):
+        with self.assertRaisesRegex(RuntimeError, 'belongs to Demo_Actor, but the footage client joined as Somebody_Else'):
             self.verify([self.worn()])
         self.assertEqual(self.demo.bridge.requests, 0)
 
@@ -227,19 +229,19 @@ class ExportSkinTest(TempCase):
     def test_the_online_profile_is_exported_and_cached_under_the_actor(self) -> None:
         self.demo.rcon.command.return_value = studio.SKIN_REPLY + str(self.exported)
         self.demo.export_skin()
-        self.demo.rcon.command.assert_called_once_with('adaptqa demo skin-export Magic_Psycho Magic_Psycho')
+        self.demo.rcon.command.assert_called_once_with('adaptqa demo skin-export Demo_Actor Demo_Actor')
         cached: Path = studio.skin_cache() / (ACTOR + '.json')
         self.assertEqual(cached.read_text(), self.exported.read_text())
         self.assertEqual(sorted(path.name for path in cached.parent.iterdir()), [ACTOR + '.json'])
         self.assertEqual(studio.cached_skin(ACTOR), cached)
         self.assertNotIn(SIGNATURE, self.stdout.getvalue())
-        self.assertIn('[SKIN] cached the signed skin of Magic_Psycho at ' + str(cached), self.stdout.getvalue())
+        self.assertIn('[SKIN] cached the signed skin of Demo_Actor at ' + str(cached), self.stdout.getvalue())
 
     def test_a_refused_export_warns_and_leaves_the_cache_alone(self) -> None:
-        self.demo.rcon.command.side_effect = RuntimeError('adaptqa demo skin-export: Magic_Psycho has no textures property')
+        self.demo.rcon.command.side_effect = RuntimeError('adaptqa demo skin-export: Demo_Actor has no textures property')
         self.demo.export_skin()
         self.assertFalse(studio.skin_cache().exists())
-        self.assertIn('[SKIN] warning: could not cache the skin of Magic_Psycho', self.stdout.getvalue())
+        self.assertIn('[SKIN] warning: could not cache the skin of Demo_Actor', self.stdout.getvalue())
 
     def test_an_unexpected_reply_warns(self) -> None:
         self.demo.rcon.command.return_value = 'Unknown command'
@@ -286,7 +288,7 @@ class OpponentLaunchTest(TempCase):
 
     def test_an_opponent_that_joined_under_another_name_is_refused(self) -> None:
         self.bridge.state.return_value = {**CONNECTED, 'player': ACTOR}
-        with self.assertRaisesRegex(RuntimeError, "joined as 'Magic_Psycho'; it must join offline as AQAOpponent"):
+        with self.assertRaisesRegex(RuntimeError, "joined as 'Demo_Actor'; it must join offline as AQAOpponent"):
             self.demo.launch_opponent([])
         self.assertIsNone(self.demo.opponent_bridge)
         self.assertTrue(self.demo.launched_opponent)
@@ -370,9 +372,9 @@ class OpponentCopyTest(TempCase):
             self.assertFalse(footage_client.owned(footage_client.INSTANCES / name), name)
 
     def test_the_opponent_copy_is_a_titled_copy_of_the_source(self) -> None:
-        source: Path = footage_client.INSTANCES / footage_client.SOURCE
+        source: Path = footage_client.INSTANCES / 'Source'
         (source / 'minecraft' / 'mods').mkdir(parents=True)
-        (source / 'instance.cfg').write_text('[General]\nname=[AUTOMATER]\n')
+        (source / 'instance.cfg').write_text('[General]\nname=Source\n')
         bridge: Path = self.root / 'bridge.jar'
         mod: Path = self.root / 'mod.jar'
         bridge.write_text('bridge')

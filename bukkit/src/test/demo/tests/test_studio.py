@@ -35,6 +35,12 @@ def launched(token: str) -> str:
 LAUNCHED: str = launched(TOKEN)
 
 
+def setUpModule() -> None:
+    patcher = mock.patch.dict(os.environ, {studio.footage_client.SOURCE_ENV: 'Source'})
+    patcher.start()
+    unittest.addModuleCleanup(patcher.stop)
+
+
 class PrismLaunchTest(unittest.TestCase):
     def setUp(self) -> None:
         patcher = mock.patch('sys.stdout', new_callable=io.StringIO)
@@ -420,8 +426,8 @@ class MultiplexorTest(unittest.TestCase):
             self.assertEqual(studio.clientqa.multiplexor(), studio.clientqa.CHECKOUT.parent / 'ServerMultiplexor')
 
     def test_environment_replaces_the_default(self) -> None:
-        with mock.patch.dict(studio.os.environ, {'ADAPT_DEMO_MULTIPLEXOR': '/srv/[Minecraft Server]'}):
-            self.assertEqual(studio.clientqa.multiplexor(), Path('/srv/[Minecraft Server]'))
+        with mock.patch.dict(studio.os.environ, {'ADAPT_DEMO_MULTIPLEXOR': '/srv/multiplexor'}):
+            self.assertEqual(studio.clientqa.multiplexor(), Path('/srv/multiplexor'))
 
     def test_environment_home_shorthand_is_expanded(self) -> None:
         with mock.patch.dict(studio.os.environ, {'ADAPT_DEMO_MULTIPLEXOR': '~/Mux'}):
@@ -429,11 +435,11 @@ class MultiplexorTest(unittest.TestCase):
 
     def test_commands_run_from_the_environment_workspace(self) -> None:
         done = subprocess.CompletedProcess([], 0, stdout='ok\n', stderr='')
-        with mock.patch.dict(studio.os.environ, {'ADAPT_DEMO_MULTIPLEXOR': '/srv/[Minecraft Server]'}), \
+        with mock.patch.dict(studio.os.environ, {'ADAPT_DEMO_MULTIPLEXOR': '/srv/multiplexor'}), \
                 mock.patch.object(studio.clientqa.subprocess, 'run', return_value=done) as run:
             self.assertEqual(studio.clientqa.mux('server', 'list'), 'ok')
-        self.assertEqual(run.call_args.args[0], ['/srv/[Minecraft Server]/start.sh', '--consumer', 'plugin', 'server', 'list'])
-        self.assertEqual(run.call_args.kwargs['cwd'], Path('/srv/[Minecraft Server]'))
+        self.assertEqual(run.call_args.args[0], ['/srv/multiplexor/start.sh', '--consumer', 'plugin', 'server', 'list'])
+        self.assertEqual(run.call_args.kwargs['cwd'], Path('/srv/multiplexor'))
 
 
 class ClientBuildTest(unittest.TestCase):
@@ -561,9 +567,9 @@ class AdaptModTest(unittest.TestCase):
         self.assertEqual((studio.CLIENT_VERSION, studio.SERVER_VERSION), ('26.2', '26.3'))
 
 
-ADAPT_TOML: str = ('# Shows aggregated skill XP gains on the action bar.\nactionbarNotifyXp = true\nactionbarXpDurationMillis = 1500\n'
+ADAPT_TOML: str = ('rewardSpawnedMobKills = false\n# Shows aggregated skill XP gains on the action bar.\nactionbarNotifyXp = true\nactionbarXpDurationMillis = 1500\n'
                    'actionbarNotifyLevel = true\n# Mentions actionbarNotifyMasterLevel in a comment.\nactionbarNotifyMasterLevel=true\n'
-                   '\n[effects]\nsoundsEnabled = true\n')
+                   '\n[effects]\nsoundsEnabled = true\n\n[xpIntegrity]\nreplaceDenyTtlMillis = 900000\nbonemealTtlMillis = 600000\n')
 DISCOVERY_TOML: str = ('# Adapt configuration - skill:discovery\n\n# Enables or disables this feature.\nenabled = true\nskillColor = "&b"\n'
                        'showParticles = true\n\n[playerPreferences]\n\n[playerPreferences.enabled]\nenabled = true\ndefaultValue = "ON"\n')
 
@@ -957,6 +963,36 @@ class StudioRestartWaitTest(unittest.TestCase):
             self.restart([STOPPED_STATUS], start_failures=2)
 
 
+class TableSettingTest(unittest.TestCase):
+    def test_only_the_named_table_changes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / 'adapt.toml'
+            config.write_text('replaceDenyTtlMillis = 5\n\n[xpIntegrity]\nreplaceDenyTtlMillis = 900000\nbonemealTtlMillis = 600000\n\n[gui]\nbonemealTtlMillis = 7\n')
+            studio.set_in_table(config, 'xpIntegrity', studio.PROVENANCE_WINDOWS, '1000')
+            self.assertEqual('replaceDenyTtlMillis = 5\n\n[xpIntegrity]\nreplaceDenyTtlMillis = 1000\nbonemealTtlMillis = 1000\n\n[gui]\nbonemealTtlMillis = 7\n',
+                             config.read_text())
+
+    def test_a_missing_table_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / 'adapt.toml'
+            config.write_text('a = 1\n')
+            with self.assertRaisesRegex(RuntimeError, 'xpIntegrity'):
+                studio.set_in_table(config, 'xpIntegrity', studio.PROVENANCE_WINDOWS, '1000')
+
+
+class IrisLibrariesTest(unittest.TestCase):
+    def test_cached_libraries_are_copied_and_a_missing_cache_is_skipped(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'cache'
+            (source / 'com' / 'dfsek').mkdir(parents=True)
+            (source / 'com' / 'dfsek' / 'p.jar').write_text('jar')
+            target = Path(tmp) / 'server' / 'plugins' / 'Iris' / 'cache' / 'libraries'
+            studio.seed_iris_libraries(target, Path(tmp) / 'absent')
+            self.assertFalse(target.exists())
+            studio.seed_iris_libraries(target, source)
+            self.assertEqual('jar', (target / 'com' / 'dfsek' / 'p.jar').read_text())
+
+
 class SwitchOffTest(unittest.TestCase):
     def test_popup_keys_are_disabled_and_the_rest_is_preserved(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -967,6 +1003,14 @@ class SwitchOffTest(unittest.TestCase):
         self.assertEqual(text, ADAPT_TOML.replace('actionbarNotifyXp = true', 'actionbarNotifyXp = false')
                          .replace('actionbarNotifyLevel = true', 'actionbarNotifyLevel = false')
                          .replace('actionbarNotifyMasterLevel=true', 'actionbarNotifyMasterLevel = false'))
+
+    def test_spawned_mob_kills_are_switched_on(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / 'adapt.toml'
+            config.write_text('rewardSpawnedMobKills = false\n\n[value]\nrewardSpawnedMobKills = false\n')
+            studio.switch_off(config, studio.SPAWNED_MOB_KEYS, 'true')
+            text = config.read_text()
+        self.assertEqual('rewardSpawnedMobKills = true\n\n[value]\nrewardSpawnedMobKills = false\n', text)
 
     def test_missing_key_fails_and_leaves_the_file_untouched(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1162,14 +1206,14 @@ class StudioStopTest(unittest.TestCase):
 class StudioWarmUpTest(unittest.TestCase):
     def test_warm_up_places_the_actor_on_the_plate_and_waits_client_ticks(self) -> None:
         demo = studio.Studio(Path('/tmp/unused'), skip_build=True)
-        demo.actor = 'Magic_Psycho'
+        demo.actor = 'Demo_Actor'
         demo.rcon = mock.MagicMock()
         demo.bridge = mock.MagicMock()
         ticks: list[int] = [1000, 1100, 1399, 1400]
         demo.bridge.state.side_effect = lambda: {'ticks': ticks.pop(0)}
         with mock.patch.object(studio.time, 'sleep'), mock.patch('sys.stdout', new_callable=io.StringIO):
             demo.warm_up()
-        self.assertEqual([call.args[0] for call in demo.rcon.command.call_args_list], ['adaptqa demo set arena', 'adaptqa demo actor Magic_Psycho'])
+        self.assertEqual([call.args[0] for call in demo.rcon.command.call_args_list], ['adaptqa demo set arena', 'adaptqa demo actor Demo_Actor'])
         self.assertEqual(ticks, [])
 
     def test_warm_up_places_whichever_player_the_client_joined_as(self) -> None:
@@ -1193,27 +1237,27 @@ class StudioActorTest(unittest.TestCase):
         return demo
 
     def test_the_actor_is_the_player_the_client_joined_as_and_the_fixture_agrees(self) -> None:
-        demo: studio.Studio = self.studio_for('Magic_Psycho', 'ADAPT_QA DEMO STUDIO_ACTOR Magic_Psycho')
+        demo: studio.Studio = self.studio_for('Demo_Actor', 'ADAPT_QA DEMO STUDIO_ACTOR Demo_Actor')
         with mock.patch('sys.stdout', new_callable=io.StringIO) as stdout:
-            self.assertEqual(demo.studio_actor(), 'Magic_Psycho')
+            self.assertEqual(demo.studio_actor(), 'Demo_Actor')
         demo.rcon.command.assert_called_once_with('adaptqa demo studio-actor')
-        self.assertIn('[ACTOR] Magic_Psycho', stdout.getvalue())
+        self.assertIn('[ACTOR] Demo_Actor', stdout.getvalue())
 
     def test_a_qa_named_or_missing_player_is_refused_before_asking_the_fixture(self) -> None:
         for player in ('AQAOpponent', '', None):
             with self.subTest(player=player):
                 demo: studio.Studio = self.studio_for(player, 'ADAPT_QA DEMO STUDIO_ACTOR none')
-                with self.assertRaisesRegex(RuntimeError, 'must join with the owner account'):
+                with self.assertRaisesRegex(RuntimeError, 'must join with the account of the lane copy'):
                     demo.studio_actor()
                 demo.rcon.command.assert_not_called()
 
     def test_a_fixture_that_claimed_someone_else_fails_the_start(self) -> None:
-        demo: studio.Studio = self.studio_for('Magic_Psycho', 'ADAPT_QA DEMO STUDIO_ACTOR Steve')
-        with self.assertRaisesRegex(RuntimeError, "took 'Steve' as the studio actor, but the client joined as 'Magic_Psycho'"):
+        demo: studio.Studio = self.studio_for('Demo_Actor', 'ADAPT_QA DEMO STUDIO_ACTOR Steve')
+        with self.assertRaisesRegex(RuntimeError, "took 'Steve' as the studio actor, but the client joined as 'Demo_Actor'"):
             demo.studio_actor()
 
     def test_a_fixture_without_a_claim_fails_the_start(self) -> None:
-        demo: studio.Studio = self.studio_for('Magic_Psycho', 'ADAPT_QA DEMO STUDIO_ACTOR none')
+        demo: studio.Studio = self.studio_for('Demo_Actor', 'ADAPT_QA DEMO STUDIO_ACTOR none')
         with self.assertRaisesRegex(RuntimeError, "took 'none' as the studio actor"):
             demo.studio_actor()
 
@@ -1221,7 +1265,7 @@ class StudioActorTest(unittest.TestCase):
 class StudioIdentityTest(unittest.TestCase):
     ROOT: Path = Path(__file__).resolve().parents[5]
 
-    def test_the_footage_clients_are_the_owner_account_so_no_actor_constant_exists(self) -> None:
+    def test_the_footage_clients_use_the_lane_account_so_no_actor_constant_exists(self) -> None:
         self.assertFalse(hasattr(studio, 'ACTOR'))
 
     def test_the_opponent_keeps_the_qa_prefix(self) -> None:
@@ -1308,7 +1352,7 @@ class StudioStartTest(unittest.TestCase):
 
     def test_an_opponent_stage_checks_the_staged_skin_before_the_opponent_joins(self) -> None:
         demo, steps = self.demo()
-        skin: Path = studio.skin_cache() / 'Magic_Psycho.json'
+        skin: Path = studio.skin_cache() / 'Demo_Actor.json'
         skin.parent.mkdir(parents=True)
         skin.write_text('{}')
         demo.start('agility', opponent=True)
@@ -1471,7 +1515,7 @@ class SeedServerTest(unittest.TestCase):
     def test_server_is_seeded_before_its_first_boot(self) -> None:
         server: Path = self.properties.parent / 'server'
         (server / 'plugins' / 'Adapt' / 'skills' / 'adapt').mkdir(parents=True)
-        (server / 'plugins' / 'Adapt' / 'adapt.toml').write_text('actionbarNotifyXp = true\nactionbarNotifyLevel = true\nactionbarNotifyMasterLevel = true\n')
+        (server / 'plugins' / 'Adapt' / 'adapt.toml').write_text('rewardSpawnedMobKills = false\nactionbarNotifyXp = true\nactionbarNotifyLevel = true\nactionbarNotifyMasterLevel = true\n\n[xpIntegrity]\nreplaceDenyTtlMillis = 900000\nbonemealTtlMillis = 600000\n')
         (server / 'plugins' / 'Adapt' / 'skills' / 'adapt' / 'discovery.toml').write_text('enabled = true\n')
         (server / 'server.properties').write_text('level-seed=\nserver-port=52000\n')
         booted: list[str] = []
@@ -1768,53 +1812,12 @@ class SkinWaitTest(unittest.TestCase):
 
 
 class ReplayStartupTest(unittest.TestCase):
-    def test_replay_start_does_not_prepare_server_or_actor(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            demo: studio.Studio = studio.Studio(Path(tmp), skip_build=False)
-            with mock.patch.object(demo, 'prepare_jars', return_value=[]) as prepare, \
-                    mock.patch.object(demo, 'launch_client') as launch, \
-                    mock.patch.object(demo, 'start_server') as server, \
-                    mock.patch.object(demo, 'prepare_world') as world, \
-                    mock.patch.object(demo, 'warm_up') as warm, \
-                    mock.patch.object(demo, 'await_skin') as skin:
-                demo.start_replay()
-            prepare.assert_called_once_with(client_only=True)
-            launch.assert_called_once_with([], replay_only=True)
-            for unused in (server, world, warm, skin):
-                unused.assert_not_called()
-            self.assertFalse(demo.created_server)
-
     def test_main_menu_bridge_is_ready_without_world(self) -> None:
         bridge: mock.Mock = mock.Mock()
         bridge.state.side_effect = [ConnectionRefusedError(), {'connected': False, 'inWorld': False}]
         with mock.patch.object(studio.time, 'sleep'):
             studio.await_bridge(bridge, 'replay', timeout=1)
         self.assertEqual(bridge.state.call_count, 2)
-
-    def test_client_only_preparation_builds_the_mod_and_bridge_but_no_plugins(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            mod: Path = Path(tmp) / 'Adapt v1.jar'
-            demo: studio.Studio = studio.Studio(Path(tmp) / 'out', skip_build=False)
-            with mock.patch.object(studio, 'LOCKS', Path(tmp) / 'locks'), \
-                    mock.patch.object(studio.clientqa, 'ensure_mods', return_value=[]), \
-                    mock.patch.object(studio, 'adapt_mod', return_value=mod), \
-                    mock.patch.object(demo, 'build') as build, \
-                    mock.patch.object(studio.shutil, 'copy2') as copy:
-                demo.prepare_jars(client_only=True)
-        self.assertEqual([call.args[2] for call in build.call_args_list], ['mod-build.log', 'client-build.log'])
-        self.assertEqual([call.args[0].name for call in copy.call_args_list], [studio.BRIDGE_JAR, 'Adapt v1.jar'])
-        self.assertEqual(copy.call_args_list[1].args[1].name, studio.ADAPT_MOD)
-
-    def test_client_only_preparation_without_a_build_still_rebuilds_the_bridge(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            demo: studio.Studio = studio.Studio(Path(tmp) / 'out', skip_build=True)
-            with mock.patch.object(studio, 'LOCKS', Path(tmp) / 'locks'), \
-                    mock.patch.object(studio.clientqa, 'ensure_mods', return_value=[]), \
-                    mock.patch.object(studio, 'adapt_mod', return_value=Path(tmp) / 'Adapt v1.jar'), \
-                    mock.patch.object(demo, 'build') as build, \
-                    mock.patch.object(studio.shutil, 'copy2'):
-                demo.prepare_jars(client_only=True)
-        self.assertEqual([call.args[2] for call in build.call_args_list], ['client-build.log'])
 
 
 if __name__ == '__main__':

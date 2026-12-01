@@ -26,13 +26,7 @@ logs/
 
 .codegraph/
 
-TEST_SUITE_PLAN.md
-
 .qa/
-
-ATTRIBUTE_MODERNIZATION_AUDIT.md
-
-AGENTS.md
 
 # Local build tooling, not part of the project
 build-lt.sh
@@ -41,7 +35,6 @@ BUILDS/
 
 **/__pycache__/
 .local-notes/
-HANDOFF.md
 MIGRATION_RECIPE.txt
 bukkit/src/test/gameplay/platform-results.tsv
 adapters/*/run/
@@ -49,3 +42,7 @@ adapters/*/run/
 .superpowers/
 
 .jqwik-database
+
+*.md
+!README.md
+.worktrees/

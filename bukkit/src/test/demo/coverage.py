@@ -8,7 +8,6 @@ from urllib.parse import quote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ledger
 
-PUBLIC_BASE: str = 'https://media.volmitsoftware.com/'
 HAS_CLIP: frozenset[str] = frozenset({'passed', 'ready', 'uploaded', 'accepted'})
 UNTESTED_ALIASES: frozenset[str] = frozenset({'pending', 'recording', 'recorded', 'untested'})
 LINKED: frozenset[str] = frozenset({'uploaded', 'accepted'})
@@ -39,7 +38,8 @@ def link(row: dict, page: Path) -> str:
         return ''
     first: dict = finals[0]
     if row.get('status') in LINKED:
-        return PUBLIC_BASE + quote(str(first['r2_key']))
+        urls: list[str] = row.get('urls') or []
+        return urls[0] if urls else ''
     if row.get('status') in HAS_CLIP:
         return quote(os.path.relpath(str(first['path']), page.parent))
     return ''
@@ -86,7 +86,7 @@ def write(ledger_path: Path, out: Path) -> Path:
 
 
 def main() -> None:
-    parser: argparse.ArgumentParser = argparse.ArgumentParser()
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description='Write the clip coverage page of a footage ledger.')
     parser.add_argument('--ledger', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
     arguments: argparse.Namespace = parser.parse_args()

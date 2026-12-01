@@ -16,9 +16,10 @@ class CoverageTest(unittest.TestCase):
             folder: Path = Path(scratch)
             book: ledger.Ledger = ledger.Ledger(folder / 'ledger.jsonl')
             book.sync([{'id': 'sword-slash', 'population': 'base', 'adaptation': 'Slash'}, {'id': 'axe-chop', 'population': 'base', 'adaptation': 'Chop'},
-                       {'id': 'sword-chronos', 'population': 'mutation', 'adaptation': 'Pair'}, {'id': 'bow-shot', 'population': 'base', 'adaptation': 'Shot'}])
+                       {'id': 'sword-chronos', 'population': 'ability', 'adaptation': 'Pair'}, {'id': 'bow-shot', 'population': 'base', 'adaptation': 'Shot'}])
             book.update('sword-slash', status='uploaded', assertion_result='ok', build_commit='abc1234', mc_client='26.1', mc_server='26.3',
-                        finals=[{'path': str(folder / 'finals' / 'slash.webm'), 'r2_key': 'adapt-assets/demos/sword/slash.abc1234-pov.webm'}])
+                        finals=[{'path': str(folder / 'finals' / 'slash.webm'), 'r2_key': 'adapt-assets/demos/sword/slash.abc1234-pov.webm'}],
+                        urls=['https://media.example.com/adapt-assets/demos/sword/slash.abc1234-pov.webm'])
             book.update('axe-chop', status='ready', finals=[{'path': str(folder / 'finals' / 'chop.webm'), 'r2_key': 'adapt-assets/demos/axe/chop.abc1234-pov.webm'}])
             book.update('sword-chronos', status='failed')
             out: Path = coverage.write(folder / 'ledger.jsonl', folder / 'site' / 'coverage.html')
@@ -27,7 +28,7 @@ class CoverageTest(unittest.TestCase):
                 self.assertIn(id, page)
             self.assertIn('pending 1', page)
             self.assertIn('ready 1 | failed 1 | uploaded 1'.replace('ready 1 | failed 1', 'failed 1 | ready 1'), page)
-            self.assertIn('https://media.volmitsoftware.com/adapt-assets/demos/sword/slash.abc1234-pov.webm', page)
+            self.assertIn('https://media.example.com/adapt-assets/demos/sword/slash.abc1234-pov.webm', page)
             self.assertIn('href="../finals/chop.webm"', page)
             self.assertIn('<td>untested</td>', page)
             self.assertIn('prefers-color-scheme:dark', page)

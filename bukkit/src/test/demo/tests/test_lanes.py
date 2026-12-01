@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(ROOT / 'bukkit' / 'src' / 'test' / 'demo'))
 import studio
 
-ACTOR_REPLY: str = 'ADAPT_QA DEMO STUDIO_ACTOR Magic_Psycho'
-CONNECTED_STATE: dict[str, object] = {'connected': True, 'player': 'Magic_Psycho', 'hiddenRenderer': True, 'windowVisible': False, 'windowFocused': False,
+ACTOR_REPLY: str = 'ADAPT_QA DEMO STUDIO_ACTOR Demo_Actor'
+CONNECTED_STATE: dict[str, object] = {'connected': True, 'player': 'Demo_Actor', 'hiddenRenderer': True, 'windowVisible': False, 'windowFocused': False,
                                       'mouseGrabbed': False, 'cursorMode': 212993, 'renderWidth': 1920, 'renderHeight': 1080}
 
 
@@ -56,6 +56,7 @@ class LaneLaunchTest(unittest.TestCase):
         self.root: Path = Path(self.tmp.name)
         for patcher in (mock.patch('sys.stdout', new_callable=io.StringIO), mock.patch.object(studio, 'LOCKS', self.root / 'locks'),
                         mock.patch.object(studio.footage_client, 'INSTANCES', self.root / 'instances'),
+                        mock.patch.dict(os.environ, {studio.footage_client.SOURCE_ENV: 'Source'}),
                         mock.patch.object(studio.clientqa, 'client_processes', return_value=[]),
                         mock.patch.object(studio.clientqa, 'free_port', return_value=51234)):
             patcher.start()
@@ -88,20 +89,20 @@ class LaneLaunchTest(unittest.TestCase):
         self.assertEqual(command[command.index('--launch') + 1:], ['AdaptFootage-2', '--server', '127.0.0.1:52000'])
         self.assertNotIn('--offline', command)
         self.assertEqual(self.launch.call_args.args[1:], ('AdaptFootage-2', demo.token, studio.PRISM_LOG))
-        self.assertIn('[PRISM] copied [AUTOMATER] to ' + str(demo.instance), sys.stdout.getvalue())
+        self.assertIn('[PRISM] copied Source to ' + str(demo.instance), sys.stdout.getvalue())
         self.assertTrue(demo.launched_client)
         self.assertEqual(demo.bridge_port, 51234)
 
     def test_the_actor_is_the_player_the_client_reports_and_the_fixture_confirms(self) -> None:
         demo: studio.Studio = self.studio_for(1)
         demo.launch_client([])
-        self.assertEqual(demo.actor, 'Magic_Psycho')
+        self.assertEqual(demo.actor, 'Demo_Actor')
         demo.rcon.command.assert_called_once_with('adaptqa demo studio-actor')
 
     def test_a_client_that_joined_under_a_qa_name_fails_the_launch(self) -> None:
         demo: studio.Studio = self.studio_for(1)
         self.bridge.state.return_value = {**CONNECTED_STATE, 'player': 'AQAClient'}
-        with self.assertRaisesRegex(RuntimeError, 'must join with the owner account'):
+        with self.assertRaisesRegex(RuntimeError, 'must join with the account of the lane copy'):
             demo.launch_client([])
         self.assertTrue(demo.launched_client)
 
@@ -111,14 +112,6 @@ class LaneLaunchTest(unittest.TestCase):
         self.watchdog.assert_called_once_with(demo.instance)
         self.watchdog.return_value.start.assert_called_once_with()
         self.assertIs(demo.watchdog, self.watchdog.return_value)
-
-    def test_a_replay_launch_has_no_server_and_no_actor(self) -> None:
-        demo: studio.Studio = self.studio_for(1)
-        demo.launch_client([], replay_only=True)
-        command: list[str] = self.launch.call_args.args[0]
-        self.assertNotIn('--server', command)
-        self.assertEqual(demo.actor, '')
-        demo.rcon.command.assert_not_called()
 
     def test_actor_window_is_fitted_to_1080p_after_the_client_connects(self) -> None:
         demo: studio.Studio = self.studio_for(1)
@@ -178,7 +171,7 @@ class MuxLockTest(unittest.TestCase):
     def test_every_studio_multiplexor_call_holds_the_lock(self) -> None:
         server = Path(self.tmp.name) / 'server'
         (server / 'plugins' / 'Adapt' / 'skills' / 'adapt').mkdir(parents=True)
-        (server / 'plugins' / 'Adapt' / 'adapt.toml').write_text('actionbarNotifyXp = true\nactionbarNotifyLevel = true\nactionbarNotifyMasterLevel = true\n')
+        (server / 'plugins' / 'Adapt' / 'adapt.toml').write_text('rewardSpawnedMobKills = false\nactionbarNotifyXp = true\nactionbarNotifyLevel = true\nactionbarNotifyMasterLevel = true\n\n[xpIntegrity]\nreplaceDenyTtlMillis = 900000\nbonemealTtlMillis = 600000\n')
         (server / 'plugins' / 'Adapt' / 'skills' / 'adapt' / 'discovery.toml').write_text('enabled = true\n')
         (server / 'server.properties').write_text('server-port=52000\n')
         demo = studio.Studio(Path(self.tmp.name) / 'out', skip_build=True, lane=2)
@@ -318,7 +311,7 @@ class RunJarsTest(unittest.TestCase):
         self.root: Path = Path(self.tmp.name)
         write_tree(self.root, BUILT_JARS)
         write_tree(self.root, {'iris/Iris-4.0.jar': 'iris', 'server/server.properties': 'server-port=52000\n',
-                               'server/plugins/Adapt/adapt.toml': 'actionbarNotifyXp = true\nactionbarNotifyLevel = true\nactionbarNotifyMasterLevel = true\n',
+                               'server/plugins/Adapt/adapt.toml': 'rewardSpawnedMobKills = false\nactionbarNotifyXp = true\nactionbarNotifyLevel = true\nactionbarNotifyMasterLevel = true\n\n[xpIntegrity]\nreplaceDenyTtlMillis = 900000\nbonemealTtlMillis = 600000\n',
                                'server/plugins/Adapt/skills/adapt/discovery.toml': 'enabled = true\n', 'via/ViaVersion.jar': 'via',
                                'via/ViaBackwards.jar': 'backwards'})
         self.bridge: mock.MagicMock = mock.MagicMock()
@@ -327,6 +320,7 @@ class RunJarsTest(unittest.TestCase):
         self.rcon.command.return_value = ACTOR_REPLY
         for patcher in (mock.patch.object(studio, 'ROOT', self.root), mock.patch.object(studio, 'LOCKS', self.root / 'locks'),
                         mock.patch.object(studio.footage_client, 'INSTANCES', self.root / 'instances'),
+                        mock.patch.dict(os.environ, {studio.footage_client.SOURCE_ENV: 'Source'}),
                         mock.patch.object(studio, 'VIA_FOLDER', self.root / 'via'),
                         mock.patch('sys.stdout', new_callable=io.StringIO),
                         mock.patch.object(studio.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)),
@@ -364,7 +358,7 @@ class RunJarsTest(unittest.TestCase):
                                      'adapt-client-qa.jar': (demo.game / 'mods' / 'AdaptClientQa.jar').read_text()}
         self.assertEqual(installed, RUN_JARS)
         self.assertEqual(sorted(path.name for path in plugins.glob('Via*.jar')), ['ViaBackwards.jar', 'ViaVersion.jar'])
-        self.assertEqual(demo.actor, 'Magic_Psycho')
+        self.assertEqual(demo.actor, 'Demo_Actor')
         self.assertEqual((demo.game / 'mods' / 'sodium.jar').read_text(), 'user mod')
 
 

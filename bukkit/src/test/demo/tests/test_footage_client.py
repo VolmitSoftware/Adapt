@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -12,7 +13,7 @@ import footage_client
 
 SOURCE_CONFIG: str = ('[General]\nConfigVersion=1.3\nInstanceType=OneSix\nJvmArgs=-Xss4m\nMaxMemAlloc=2048\nManagedPack=true\nManagedPackID=abc\n'
                       'ManagedPackName=Pack\nManagedPackType=modrinth\nManagedPackVersionID=v1\nManagedPackVersionName=1.0\nlastLaunchTime=5\n'
-                      'lastTimePlayed=6\ntotalTimePlayed=7\nname=[AUTOMATER]\nuuid=570bc923ff9247aa82a1a4f68a731958\n\n[UI]\nmods_Page\\Columns="AAAA"\n')
+                      'lastTimePlayed=6\ntotalTimePlayed=7\nname=Source\nuuid=00000000000040008000000000000001\n\n[UI]\nmods_Page\\Columns="AAAA"\n')
 SOURCE_FILES: dict[str, str] = {
     'instance.cfg': SOURCE_CONFIG,
     'mmc-pack.json': '{"formatVersion": 1}',
@@ -62,7 +63,7 @@ class FootageClientTest(unittest.TestCase):
         patcher = mock.patch.object(footage_client, 'INSTANCES', self.instances)
         patcher.start()
         self.addCleanup(patcher.stop)
-        self.source: Path = self.instances / footage_client.SOURCE
+        self.source: Path = self.instances / 'Source'
         write_tree(self.source, SOURCE_FILES)
         bridge: Path = self.root / 'bridge.jar'
         mod: Path = self.root / 'adapt-mod.jar'
@@ -97,7 +98,7 @@ class CreateTest(FootageClientTest):
         self.assertEqual(tree(self.source), sorted(SOURCE_FILES))
         self.assertEqual((self.source / 'instance.cfg').read_text(), SOURCE_CONFIG)
 
-    def test_the_instance_config_is_retitled_and_loses_the_owners_identity(self) -> None:
+    def test_the_instance_config_is_retitled_and_loses_the_source_identity(self) -> None:
         config: str = (self.create(3) / 'instance.cfg').read_text()
         self.assertIn('name=Adapt Footage 3\n', config)
         for dropped in ('uuid=', 'ManagedPack', 'lastLaunchTime', 'lastTimePlayed', 'totalTimePlayed'):
@@ -214,7 +215,7 @@ class OwnedTest(FootageClientTest):
             self.assertTrue(footage_client.owned(self.instances / name), name)
 
     def test_the_source_and_look_alikes_are_not_owned(self) -> None:
-        for name in ('[AUTOMATER]', 'AdaptFootage-0', 'AdaptFootage-01', 'AdaptFootage-', 'AdaptFootage-1x', 'AdaptFootage', 'XAdaptFootage-1',
+        for name in ('Source', 'AdaptFootage-0', 'AdaptFootage-01', 'AdaptFootage-', 'AdaptFootage-1x', 'AdaptFootage', 'XAdaptFootage-1',
                      'AdaptDemoStudio'):
             self.assertFalse(footage_client.owned(self.instances / name), name)
 
@@ -236,7 +237,7 @@ class DeleteTest(FootageClientTest):
         self.assertFalse(target.exists())
         self.assertEqual(tree(self.source), sorted(SOURCE_FILES))
 
-    def test_the_owners_instance_is_never_deleted(self) -> None:
+    def test_the_source_instance_is_never_deleted(self) -> None:
         with mock.patch.object(footage_client.clientqa, 'client_processes', return_value=[]) as processes:
             with self.assertRaisesRegex(RuntimeError, 'Refusing to delete an instance the footage lanes do not own'):
                 footage_client.delete(self.source)
@@ -313,3 +314,19 @@ class DescribeTest(FootageClientTest):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class KeepCopiesTest(unittest.TestCase):
+    def test_a_kept_copy_is_reconfigured_in_place_not_recreated(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            instances = Path(tmp) / 'instances'
+            target = instances / footage_client.lane_name(7)
+            (target / 'minecraft').mkdir(parents=True)
+            (target / 'marker').write_text('kept')
+            with mock.patch.object(footage_client, 'INSTANCES', instances), \
+                    mock.patch.object(footage_client, 'owned', return_value=True), \
+                    mock.patch.object(footage_client, 'configure') as configure, \
+                    mock.patch.dict(os.environ, {footage_client.KEEP_COPIES_ENV: '1'}):
+                self.assertEqual(target, footage_client.create(7, mock.sentinel.setup))
+            self.assertEqual('kept', (target / 'marker').read_text())
+            configure.assert_called_once_with(target, mock.sentinel.setup)

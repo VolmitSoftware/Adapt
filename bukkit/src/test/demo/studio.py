@@ -46,6 +46,7 @@ OPPONENT: str = 'AQAOpponent'
 LOCKS: Path = ROOT / 'build' / 'demo'
 VIA_FOLDER: Path = LOCKS / 'via'
 VIA_PLUGINS: tuple[str, ...] = ('ViaVersion.jar', 'ViaBackwards.jar')
+IRIS_LIBRARIES: Path = LOCKS / 'iris-libraries'
 STUDIO_ACTOR_REPLY: str = 'ADAPT_QA DEMO STUDIO_ACTOR '
 FOOTAGE_MARKER: str = '.adapt-footage'
 PORT_ATTEMPTS: int = 64
@@ -55,12 +56,16 @@ FIXTURE_JAR: str = 'AdaptGameplayFixture.jar'
 ADAPT_MOD: str = 'AdaptMod.jar'
 GRADLE_LOCK_ENV: str = 'ADAPT_DEMO_GRADLE_LOCK'
 NOTIFY_KEYS: tuple[str, ...] = ('actionbarNotifyXp', 'actionbarNotifyLevel', 'actionbarNotifyMasterLevel')
+SPAWNED_MOB_KEYS: tuple[str, ...] = ('rewardSpawnedMobKills',)
+PROVENANCE_TABLE: str = 'xpIntegrity'
+PROVENANCE_WINDOWS: tuple[str, ...] = ('replaceDenyTtlMillis', 'bonemealTtlMillis')
+PROVENANCE_WINDOW_MILLIS: str = '1000'
 DISCOVERY_SKILL: str = 'discovery'
 SKILL_SWITCH: str = 'enabled'
 TOML_TABLE: re.Pattern[str] = re.compile(r'^\[', re.MULTILINE)
 RCON_TIMEOUT: float = 180.0
 WORLD_TIMEOUT: float = 600.0
-CLIENT_TIMEOUT: float = 180.0
+CLIENT_TIMEOUT: float = 360.0
 SKIN_TIMEOUT: float = 30.0
 SKIN_POLL: float = 0.5
 SKIN_FOLDER: str = 'skin'
@@ -77,7 +82,7 @@ WARM_UP_SET: str = 'arena'
 WARM_UP_TICKS: int = 400
 PRISM_LOG: Path = clientqa.PRISM / 'logs' / 'PrismLauncher-0.log'
 LAUNCH_WATCH: float = 15.0
-RESCAN_WAIT: float = 30.0
+RESCAN_WAIT: float = 180.0
 IRIS_LIBS: Path = clientqa.CHECKOUT.parent / 'Iris' / 'build' / 'libs'
 IRIS_LIBS_ENV: str = 'ADAPT_DEMO_IRIS_LIBS'
 IRIS_DENIALS: tuple[str, ...] = ('denied', 'locked', 'cannot', 'restart', 'could not find', 'already exists', 'exception raised')
@@ -197,16 +202,40 @@ def warm_command(skill: str) -> str | None:
     return 'adaptqa demo warm' if skill in WARM_SKILLS else None
 
 
-def switch_off(config: Path, keys: tuple[str, ...]) -> None:
+def switch_off(config: Path, keys: tuple[str, ...], value: str = 'false') -> None:
     text: str = config.read_text(encoding='utf-8')
     table: re.Match[str] | None = TOML_TABLE.search(text)
     split: int = len(text) if table is None else table.start()
     head: str = text[:split]
     for key in keys:
-        head, count = re.subn(r'^' + re.escape(key) + r'\s*=.*$', key + ' = false', head, count=1, flags=re.MULTILINE)
+        head, count = re.subn(r'^' + re.escape(key) + r'\s*=.*$', key + ' = ' + value, head, count=1, flags=re.MULTILINE)
         if count != 1:
             raise RuntimeError(key + ' missing from ' + str(config))
     config.write_text(head + text[split:], encoding='utf-8')
+
+
+def set_in_table(config: Path, table: str, keys: tuple[str, ...], value: str) -> None:
+    """Sets keys inside one [table] of a TOML file. Stages shorten the replace-deny and bone meal windows so a retake on
+    the same spot is not refused as farmed."""
+    text: str = config.read_text(encoding='utf-8')
+    header: re.Match[str] | None = re.search(r'^\[' + re.escape(table) + r'\]\s*$', text, re.MULTILINE)
+    if header is None:
+        raise RuntimeError('[' + table + '] missing from ' + str(config))
+    following: re.Match[str] | None = TOML_TABLE.search(text, header.end())
+    end: int = len(text) if following is None else following.start()
+    body: str = text[header.end():end]
+    for key in keys:
+        body, count = re.subn(r'^' + re.escape(key) + r'\s*=.*$', key + ' = ' + value, body, count=1, flags=re.MULTILINE)
+        if count != 1:
+            raise RuntimeError(key + ' missing from [' + table + '] in ' + str(config))
+    config.write_text(text[:header.end()] + body + text[end:], encoding='utf-8')
+
+
+def seed_iris_libraries(target: Path, source: Path = IRIS_LIBRARIES) -> None:
+    """Copies a cached Iris library tree into a burner before its first boot, so Iris starts without its download
+    repositories (one of them no longer resolves)."""
+    if source.is_dir():
+        shutil.copytree(source, target, dirs_exist_ok=True)
 
 
 def parse_plate(reply: str) -> tuple[float, float, float]:
@@ -366,8 +395,9 @@ def adapt_mod() -> Path:
     return jars[-1]
 
 
-def via_jars(folder: Path = VIA_FOLDER) -> list[Path]:
+def via_jars(folder: Path | None = None) -> list[Path]:
     """ViaVersion and ViaBackwards, so the 26.2 footage client can join the 26.3 server."""
+    folder = folder or VIA_FOLDER
     jars: list[Path] = [folder / name for name in VIA_PLUGINS]
     missing: list[str] = [jar.name for jar in jars if not jar.is_file()]
     if missing:
@@ -384,7 +414,7 @@ def authenticate(server: Path) -> None:
 
 def go_offline(server: Path) -> None:
     """Offline mode for an opponent stage, so AQAOpponent can join; the fixture accepts an offline loopback stage
-    without the footage marker, and the owner's skin comes from the staged skin file instead of the session."""
+    without the footage marker, and the actor's skin comes from the staged skin file instead of the session."""
     set_property(server / 'server.properties', 'online-mode', 'false')
     (server / FOOTAGE_MARKER).unlink(missing_ok=True)
 
@@ -394,7 +424,7 @@ def skin_cache() -> Path:
 
 
 def cached_skin(actor: str) -> Path:
-    """The owner's signed skin an online stage exported: the actor's file once the actor is known, else the only file."""
+    """The actor's signed skin an online stage exported: the actor's file once the actor is known, else the only file."""
     folder: Path = skin_cache()
     hint: str = '; run one online footage batch first so the studio can export it'
     if actor:
@@ -646,6 +676,7 @@ class Studio:
     def start(self, skill: str, opponent: bool = False, world: str = choreography.OVERWORLD, plugins: tuple[str, ...] = ()) -> None:
         if any(plugin != 'Gloss' for plugin in plugins):
             raise ValueError('The demo studio supports only Gloss as a required plugin')
+        footage_client.source_instance()
         self.required_plugins = plugins
         self.offline = opponent
         self.skin = cached_skin(self.actor) if opponent else None
@@ -664,27 +695,21 @@ class Studio:
         self.await_skin()
         self.export_skin()
 
-    def start_replay(self) -> None:
-        self.output.mkdir(parents=True, exist_ok=True)
-        mods: list[Path] = self.prepare_jars(client_only=True)
-        self.launch_client(mods, replay_only=True)
-
-    def prepare_jars(self, *, client_only: bool = False) -> list[Path]:
+    def prepare_jars(self) -> list[Path]:
         with build_lock():
-            if not self.skip_build and not client_only:
+            if not self.skip_build:
                 self.build(gradle_command('prepareGameplay'), ROOT, 'build.log')
             if not self.skip_build:
-                self.build(gradle_command('-p', '.', '-PminecraftVersion=' + CLIENT_VERSION, 'shadowJar', wrapper='../../gradlew'), ROOT / 'adapters' / 'fabric',
+                self.build(gradle_command('-p', '.', '--project-cache-dir', 'build/gradle-cache/' + CLIENT_VERSION, '-PminecraftVersion=' + CLIENT_VERSION,
+                                          'shadowJar', wrapper='../../gradlew'), ROOT / 'adapters' / 'fabric',
                            'mod-build.log')
             mods: list[Path] = clientqa.ensure_mods(ROOT)
             self.build(['bash', str(ROOT / 'bukkit' / 'src' / 'test' / 'client' / 'build.sh')], ROOT, 'client-build.log')
             self.jars.mkdir(parents=True, exist_ok=True)
-            jars: list[Path] = [ROOT / 'build' / 'client-qa' / BRIDGE_JAR] if client_only else built_jars()
-            for jar in jars:
+            for jar in built_jars():
                 shutil.copy2(jar, self.jars / jar.name)
             shutil.copy2(adapt_mod(), self.jars / ADAPT_MOD)
-            if not client_only:
-                self.stage_gloss()
+            self.stage_gloss()
         return mods
 
     def stage_gloss(self) -> None:
@@ -721,6 +746,7 @@ class Studio:
             shutil.copy2(self.jars / (plugin + '.jar'), plugins / (plugin + '.jar'))
         shutil.copy2(self.jars / FIXTURE_JAR, plugins / FIXTURE_JAR)
         shutil.copy2(iris_jar(), plugins / 'Iris.jar')
+        seed_iris_libraries(plugins / 'Iris' / 'cache' / 'libraries')
         install_pack(iris_pack(), plugins / 'Iris' / 'packs')
         mux('runtime', 'start', self.server_name, '--no-console')
         clientqa.wait_server(self.server)
@@ -746,6 +772,8 @@ class Studio:
         cache: Path | None = models_cache(self.jars / ADAPT_JAR)
         self.models_restored = cache is not None and restore_models(adapt, cache)
         switch_off(adapt / 'adapt.toml', NOTIFY_KEYS)
+        switch_off(adapt / 'adapt.toml', SPAWNED_MOB_KEYS, 'true')
+        set_in_table(adapt / 'adapt.toml', PROVENANCE_TABLE, PROVENANCE_WINDOWS, PROVENANCE_WINDOW_MILLIS)
         if skill != DISCOVERY_SKILL and 'Gloss' not in self.required_plugins:
             switch_off(adapt / 'skills' / 'adapt' / (DISCOVERY_SKILL + '.toml'), (SKILL_SWITCH,))
         self.start_runtime()
@@ -800,23 +828,22 @@ class Studio:
             return ''
         return ' '.join(format(value, 'g') for value in self.origin) + ' in ' + self.biome
 
-    def launch_client(self, mods: list[Path], *, replay_only: bool = False) -> None:
+    def launch_client(self, mods: list[Path]) -> None:
         if clientqa.client_processes(self.instance):
             raise RuntimeError(self.client_name + ' is already running; close it before recording')
         self.bridge_port = self.claim_port()
         self.bridge = DemoBridge(self.bridge_port, self.token)
         footage_client.create(self.lane, footage_client.Setup(self.bridge_port, self.token, self.output, mods, self.jars / BRIDGE_JAR, self.jars / ADAPT_MOD))
-        print('[PRISM] copied ' + footage_client.SOURCE + ' to ' + str(self.instance), flush=True)
+        print('[PRISM] copied ' + footage_client.source_instance().name + ' to ' + str(self.instance), flush=True)
         self.launched_client = True
         self.watchdog = footage_client.Watchdog(self.instance)
         self.watchdog.start()
-        command: list[str] = footage_client.launch_command(self.instance, None if replay_only else '127.0.0.1:' + self.server_port())
+        command: list[str] = footage_client.launch_command(self.instance, '127.0.0.1:' + self.server_port())
         with file_lock('prism-start.lock'):
             launch_prism(command, self.instance.name, self.token, PRISM_LOG)
             await_bridge(self.bridge, self.client_name)
-        if not replay_only:
-            await_connected(self.bridge, self.client_name)
-            self.actor = self.studio_actor()
+        await_connected(self.bridge, self.client_name)
+        self.actor = self.studio_actor()
         self.connected_at = time.monotonic()
         self.fit_window(self.bridge)
 
@@ -828,7 +855,7 @@ class Studio:
         bridge: DemoBridge = DemoBridge(self.opponent_port, self.opponent_token)
         footage_client.create(self.lane, footage_client.Setup(self.opponent_port, self.opponent_token, self.output / 'opponent', mods,
                                                               self.jars / BRIDGE_JAR, self.jars / ADAPT_MOD), opponent=True)
-        print('[PRISM] copied ' + footage_client.SOURCE + ' to ' + str(self.opponent_instance), flush=True)
+        print('[PRISM] copied ' + footage_client.source_instance().name + ' to ' + str(self.opponent_instance), flush=True)
         self.launched_opponent = True
         self.watchdog.watch(self.opponent_instance)
         command: list[str] = footage_client.launch_command(self.opponent_instance, '127.0.0.1:' + self.server_port(), self.opponent)
@@ -880,7 +907,7 @@ class Studio:
         print('[SKIN] cached the signed skin of ' + self.actor + ' at ' + str(target), flush=True)
 
     def check_focus(self) -> None:
-        """Raises when the lane held the owner's front for more than a second; the caller stops the lane."""
+        """Raises when the lane held the desktop focus for more than a second; the caller stops the lane."""
         if self.watchdog is not None and (self.watchdog.violation or self.watchdog.killed):
             raise RuntimeError('Focus: ' + (self.watchdog.violation or 'a client became a foreground app and was killed'))
 
@@ -893,8 +920,8 @@ class Studio:
         self.fit_window(self.bridge)
 
     def close_screens(self) -> None:
-        """Closes any open screen before the client disconnects (replay export, restage, quit): the Adapt client closes
-        a native panel from the network thread on disconnect, which aborts a macOS client (see the handoff's defects)."""
+        """Closes any open screen before the client disconnects (replay export, restage, quit), so no native panel is
+        open when the connection drops."""
         if self.bridge is not None:
             self.bridge.command('dismiss')
 
@@ -927,7 +954,7 @@ class Studio:
     def studio_actor(self) -> str:
         player: str = str(self.bridge.state().get('player') or '')
         if not player or player.startswith('AQA'):
-            raise RuntimeError('The footage client joined as ' + repr(player) + '; it must join with the owner account')
+            raise RuntimeError('The footage client joined as ' + repr(player) + '; it must join with the account of the lane copy')
         claimed: str = self.rcon.command('adaptqa demo studio-actor').split(STUDIO_ACTOR_REPLY, 1)[-1].strip().split('\n', 1)[0].strip()
         if claimed != player:
             raise RuntimeError('The fixture took ' + repr(claimed) + ' as the studio actor, but the client joined as ' + repr(player))
@@ -1026,7 +1053,7 @@ class Studio:
             self.launched_opponent = False
             errors.extend(self.collect_client_log(self.opponent_instance / 'minecraft', 'opponent'))
         for instance, label in ((self.instance, 'Client'), (self.opponent_instance, 'Opponent')):
-            if instance.exists() and not self.keep_client:
+            if instance.exists() and not self.keep_client and not footage_client.keep_copies():
                 try:
                     footage_client.delete(instance)
                 except (OSError, RuntimeError) as failure:

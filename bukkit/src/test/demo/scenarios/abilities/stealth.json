@@ -1,0 +1,7721 @@
+{
+ "agility-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth agility",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/agility/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/agility/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run fill ~1 ~ ~-1 ~1 ~3 ~1 minecraft:stone_bricks",
+   "data modify storage adapt:demo decoy set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "jump"
+    ],
+    "ticks": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:armor_stand,distance=..8] run data modify storage adapt:demo decoy set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/agility/first",
+    "op": "changed",
+    "text": "a landed Clinging Shadow stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo decoy",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "letting go of the wall leaves a decoy figure beside the player"
+   }
+  ],
+  "expect": {
+   "visual": "A sneaking jump beside a wall veils the player in mid-air. Letting go of sneak leaves a Shadow Decoy clinging to the wall."
+  }
+ },
+ "agility-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth agility",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/agility/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/agility/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:item ~ ~0.3 ~-14 {Item:{id:\"minecraft:diamond\",count:2},PickupDelay:200s}",
+   "execute at {actor} run summon minecraft:item ~1 ~0.3 ~-20 {Item:{id:\"minecraft:emerald\",count:3},PickupDelay:200s}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 150
+   },
+   {
+    "verb": "wait",
+    "ticks": 42
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/agility/second",
+    "op": "changed",
+    "text": "a landed Running Snatch stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} container.* minecraft:diamond",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the diamond dropped on the path is pulled into the inventory mid-sprint"
+   }
+  ],
+  "expect": {
+   "visual": "After two seconds of unbroken sprinting the dropped items along the path fly into the inventory without stopping to sneak."
+  }
+ },
+ "agility-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth agility",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/death_mark 2",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/agility/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/agility/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run fill ~1 ~ ~-1 ~1 ~3 ~1 minecraft:stone_bricks",
+   "execute at {actor} run summon minecraft:iron_golem ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -1.5
+    ],
+    "ticks": 5
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "jump"
+    ],
+    "ticks": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/agility/third",
+    "op": "changed",
+    "text": "a landed Pounce Strike stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[type=minecraft:iron_golem,distance=..12]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the iron golem, above Death Mark's own health cap, dies to the single pounce hit"
+   }
+  ],
+  "expect": {
+   "visual": "Letting go of a wall mid-jump and landing an unseen hit kills a golem far above the usual Death Mark health cap."
+  }
+ },
+ "architect-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth architect",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/architect/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/architect/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:gunpowder 8",
+   "data modify storage adapt:demo glass set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 40
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result storage adapt:demo glass int 1 run clone ~-7 ~-1 ~-9 ~7 ~3 ~5 ~-7 ~40 ~-9 filtered minecraft:tinted_glass"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-7 ~39 ~-9 ~7 ~43 ~5 minecraft:air"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/architect/first",
+    "op": "changed",
+    "text": "a landed Smoke Blind stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem.count",
+    "op": "match",
+    "value": "data: 7$",
+    "text": "the throw spends one gunpowder from the hand"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo glass",
+    "op": "match",
+    "value": "contents: ([4-9]|\\d\\d+)$",
+    "text": "a ring of tinted glass stands where the cloud landed"
+   }
+  ],
+  "expect": {
+   "visual": "A Smoke Pellet thrown at the ground raises a ring of tinted glass around the cloud, which melts away again."
+  }
+ },
+ "architect-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth architect",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/architect/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/architect/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone_pressure_plate",
+   "effect give {actor} minecraft:haste 60 50 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.08,
+     -1.5
+    ],
+    "ticks": 5
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "attack"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 230,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/architect/second",
+    "op": "changed",
+    "text": "a landed Lifted Traps stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} container.* minecraft:stone_pressure_plate",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the trap comes back as an item instead of being broken"
+   }
+  ],
+  "expect": {
+   "visual": "Mining a pressure plate while sneaking takes it apart quietly and the plate lands in the inventory."
+  }
+ },
+ "architect-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth architect",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 1",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/architect/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/architect/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "attribute {actor} minecraft:knockback_resistance base set 1",
+   "damage {actor} 1 minecraft:mob_attack",
+   "attribute {actor} minecraft:knockback_resistance base set 0",
+   "execute at {actor} run fill ~1 ~ ~ ~1 ~3 ~ minecraft:stone_bricks",
+   "execute at {actor} run setblock ~ ~3 ~ minecraft:stone_bricks",
+   "item replace entity {actor} weapon.mainhand with minecraft:oak_planks 4"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -90
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   }
+  ],
+  "maxTicks": 250,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/architect/third",
+    "op": "changed",
+    "text": "a landed Safe House stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "attribute {actor} minecraft:armor modifier value get adaptbuff:adapt/mutated/stealth/adapt/architect/signature/third_armor",
+    "op": "match",
+    "value": "is ([1-9]\\d*(\\.\\d+)?)$",
+    "text": "a second armor layer builds on top of Umbral Form's own under the roof the player placed"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking under a roof you placed builds Ghost's Armor faster, a second layer beside the first."
+  }
+ },
+ "axes-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth axes",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/axes/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/axes/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],Tags:[\"adapt_main\"]}",
+   "execute at {actor} run summon minecraft:cow ~-1.2 ~ ~-2.5 {NoAI:1b,Rotation:[180.0f,0.0f],Tags:[\"adapt_side\"]}",
+   "execute at {actor} run summon minecraft:cow ~1.2 ~ ~-2.5 {NoAI:1b,Rotation:[180.0f,0.0f],Tags:[\"adapt_side\"]}",
+   "execute at {actor} as @e[type=minecraft:cow,distance=..6] run attribute @s minecraft:max_health base set 40",
+   "execute at {actor} as @e[type=minecraft:cow,distance=..6] run data merge entity @s {Health:40.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/axes/first",
+    "op": "changed",
+    "text": "a landed Ambush Cleave stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:cow,tag=adapt_side,distance=..8,nbt=!{Health:40.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the cows beside the struck one are hurt by the spread of the hit"
+   }
+  ],
+  "expect": {
+   "visual": "An unseen axe hit on one cow also cuts the cows standing in the cone beside it."
+  }
+ },
+ "axes-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth axes",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/axes/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/axes/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-5 {NoAI:1b,Tags:[\"adapt_z\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data merge entity @e[tag=adapt_z,limit=1,sort=nearest] {NoAI:0b}"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "right"
+    ],
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/axes/second",
+    "op": "changed",
+    "text": "a landed Armed Decoy stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[tag=adapt_z,distance=..40,nbt={Health:20.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the zombie that struck the decoy takes the axe's cleave and is no longer at full health"
+   }
+  ],
+  "expect": {
+   "visual": "A zombie hits the Shadow Decoy and takes a cleave from the axe in the owner's hand."
+  }
+ },
+ "axes-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth axes",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 1",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/axes/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/axes/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "effect give {actor} minecraft:haste 60 50 true",
+   "execute at {actor} run fill ~ ~ ~-2 ~ ~2 ~-2 minecraft:oak_log"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.6,
+     -1.5
+    ],
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "attack"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/axes/third",
+    "op": "changed",
+    "text": "a landed Quiet Woodcutter stamps its cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "While Umbral Form hides the sneaking player, chopping a log with an axe keeps the veil on and mobs drop the hunt."
+  }
+ },
+ "blocking-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth blocking",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/blocking/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/blocking/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-5 {NoAI:1b,Tags:[\"adapt_z\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "item replace entity {actor} weapon.offhand with minecraft:shield"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data merge entity @e[tag=adapt_z,limit=1,sort=nearest] {NoAI:0b}"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "right"
+    ],
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/blocking/first",
+    "op": "changed",
+    "text": "a landed Shielded Decoy stamps its cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "A zombie hits the Shadow Decoy, which counters as if it held the owner's shield."
+  }
+ },
+ "blocking-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth blocking",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/blocking/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/blocking/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:gunpowder 8"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 40
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/blocking/second",
+    "op": "changed",
+    "text": "a landed Smoke Wall stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem.count",
+    "op": "match",
+    "value": "data: 7$",
+    "text": "the throw spends one gunpowder from the hand"
+   }
+  ],
+  "expect": {
+   "visual": "A thrown Smoke Pellet cloud acts as a shield wall that cuts the damage of arrows flying through it."
+  }
+ },
+ "blocking-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth blocking",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 1",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/blocking/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/blocking/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b,Rotation:[180.0f,0.0f]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 45
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/blocking/third",
+    "op": "changed",
+    "text": "a landed Vanish Guard stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Health",
+    "op": "match",
+    "value": "data: 20\\.0f$",
+    "text": "the hit taken while hidden is turned aside and no health is lost"
+   }
+  ],
+  "expect": {
+   "visual": "A hit taken while the player is hidden in shadow is parried and does no damage, and the veil drops."
+  }
+ },
+ "brewing-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth brewing",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/brewing/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/brewing/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f]}",
+   "item replace entity {actor} weapon.offhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:poison\"}]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/brewing/first",
+    "op": "changed",
+    "text": "a landed Coated Ambush stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:cow,distance=..8,nbt={active_effects:[{id:\"minecraft:poison\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the cow carries the poison from the potion in the off hand"
+   }
+  ],
+  "expect": {
+   "visual": "An unseen punch spends the off-hand poison potion on the cow, which is left poisoned."
+  }
+ },
+ "brewing-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth brewing",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/brewing/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/brewing/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:gunpowder 8",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-6 {NoAI:1b}",
+   "item replace entity {actor} weapon.offhand with minecraft:lingering_potion[minecraft:potion_contents={potion:\"minecraft:poison\"}]"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -5.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/brewing/second",
+    "op": "changed",
+    "text": "a landed Laced Smoke stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem.count",
+    "op": "match",
+    "value": "data: 7$",
+    "text": "the throw spends one gunpowder from the hand"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:cow,distance=..12,nbt={active_effects:[{id:\"minecraft:poison\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the cow inside the cloud is poisoned by the mixed-in potion"
+   }
+  ],
+  "expect": {
+   "visual": "A Smoke Pellet thrown at a cow mixes in the lingering potion and the cow inside the cloud is poisoned."
+  }
+ },
+ "brewing-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth brewing",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/brewing/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/brewing/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:potion_contents={custom_effects:[{id:\"minecraft:speed\",duration:400,amplifier:0}]}]",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],Health:1.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 45
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo dur int 1 run data get entity {actor} active_effects[{id:\"minecraft:speed\"}].duration"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/brewing/third",
+    "op": "changed",
+    "text": "a landed Umbral Refill stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo dur",
+    "op": "match",
+    "value": "contents: (3[7-9]\\d|400)$",
+    "text": "the speed potion drunk earlier is topped back up toward its starting 400 ticks by the kill"
+   }
+  ],
+  "expect": {
+   "visual": "A crouched kill tops up the speed effect from a potion drunk earlier, back toward its full length."
+  }
+ },
+ "chronos-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth chronos",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 1",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/chronos/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/chronos/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-4 {NoAI:1b,Rotation:[180.0f,0.0f],Tags:[\"adapt_z\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "data modify storage adapt:demo slow set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[tag=adapt_z,distance=..12,nbt={active_effects:[{id:\"minecraft:slowness\"}]}] run data modify storage adapt:demo slow set value 1b"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[tag=adapt_z,distance=..12,nbt={active_effects:[{id:\"minecraft:slowness\"}]}] run data modify storage adapt:demo slow set value 1b"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[tag=adapt_z,distance=..12,nbt={active_effects:[{id:\"minecraft:slowness\"}]}] run data modify storage adapt:demo slow set value 1b"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[tag=adapt_z,distance=..12,nbt={active_effects:[{id:\"minecraft:slowness\"}]}] run data modify storage adapt:demo slow set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 21
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/chronos/first",
+    "op": "changed",
+    "text": "a landed Still Shadows stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo slow",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the zombie standing near the hidden player is slowed"
+   }
+  ],
+  "expect": {
+   "visual": "While Umbral Form hides the sneaking player, the zombie nearby is slowed down."
+  }
+ },
+ "chronos-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth chronos",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/chronos/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/chronos/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8",
+   "data modify storage adapt:demo far set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 32
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:armor_stand,distance=..40] unless entity @e[type=minecraft:armor_stand,distance=..4] run data modify storage adapt:demo far set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/chronos/second",
+    "op": "changed",
+    "text": "a landed Retracing Decoy stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo far",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the decoy walked back along the sprinted path and no longer stands beside the player"
+   }
+  ],
+  "expect": {
+   "visual": "After a sprint, a double sneak leaves a decoy that walks backward along the path just run."
+  }
+ },
+ "chronos-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth chronos",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 1",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/chronos/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/chronos/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b,Rotation:[180.0f,0.0f]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 45
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 230,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/chronos/third",
+    "op": "changed",
+    "text": "a landed Felt Before stamps its cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "A hit breaks Ghost's Armor, and the next hits of the same kind land softer."
+  }
+ },
+ "crafting-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth crafting",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/crafting/first 3",
+   "adaptqa demo luck {actor} adapt:mutated/stealth/adapt/crafting/first",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/crafting/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],Tags:[\"adapt_z\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "item replace entity @e[tag=adapt_z,limit=1,sort=nearest] weapon.mainhand with minecraft:iron_sword"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/crafting/first",
+    "op": "changed",
+    "text": "a landed Quiet Disassembly stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} container.* minecraft:iron_ingot",
+    "op": "match",
+    "value": "Test passed",
+    "text": "iron from the zombie's sword falls into the inventory"
+   }
+  ],
+  "expect": {
+   "visual": "An unseen punch takes apart the zombie's iron sword and the iron lands in the inventory."
+  }
+ },
+ "crafting-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth crafting",
+   "adaptqa demo learn {actor} adapt:stealth/snatch 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/crafting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/crafting/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.2 with minecraft:iron_ingot 6"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:item ~ ~0.3 ~-2 {Item:{id:\"minecraft:iron_ingot\",count:6},PickupDelay:200s}"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/crafting/second",
+    "op": "changed",
+    "text": "a landed Snatch and Pack stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} container.* minecraft:iron_block",
+    "op": "match",
+    "value": "Test passed",
+    "text": "nine of the iron ingots are pressed into a block"
+   }
+  ],
+  "expect": {
+   "visual": "Snatching six ingots on top of six already carried presses nine of them into an iron block."
+  }
+ },
+ "crafting-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth crafting",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/crafting/third 3",
+   "adaptqa demo luck {actor} adapt:mutated/stealth/adapt/crafting/third",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/crafting/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:vindicator ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],Tags:[\"adapt_z\"]}",
+   "item replace entity @e[tag=adapt_z,limit=1,sort=nearest] weapon.mainhand with minecraft:iron_axe"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/crafting/third",
+    "op": "changed",
+    "text": "a landed Stolen Pattern stamps its cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "An unseen punch on a vindicator lifts the pattern of its iron axe."
+  }
+ },
+ "discovery-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth discovery",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 1",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/discovery/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/discovery/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "data modify storage adapt:demo ssv set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~3 ~ ~-3 minecraft:chest"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~-3 ~ ~-4 minecraft:barrel"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:cow ~ ~ ~-6 {NoAI:1b,Rotation:[180.0f,0.0f]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store success storage adapt:demo ssv byte 1 if entity @e[type=minecraft:block_display,distance=..12]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 9
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/discovery/first",
+    "op": "changed",
+    "text": "a landed Shadow Survey stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo ssv",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "while the veiled actor sneaks, the chest and barrel nearby are marked with glowing block outlines"
+   }
+  ],
+  "expect": {
+   "visual": "While Umbral Form hides the sneaking player, chests, barrels and creatures nearby are outlined through the walls."
+  }
+ },
+ "discovery-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth discovery",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/discovery/second 3",
+   "adaptqa demo luck {actor} adapt:mutated/stealth/adapt/discovery/second",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/discovery/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/discovery/second",
+    "op": "changed",
+    "text": "a landed Relic Pilfer stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory",
+    "op": "match",
+    "value": "(pottery_sherd|smithing_template|_head|skeleton_skull)",
+    "text": "a relic, head, sherd or template ends up in the inventory"
+   }
+  ],
+  "expect": {
+   "visual": "An unseen punch lifts a relic from the cow and it shows up in the inventory."
+  }
+ },
+ "discovery-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth discovery",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 1",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/discovery/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/discovery/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "damage {actor} 1 minecraft:mob_attack",
+   "effect give {actor} minecraft:instant_health 1 0 true"
+  ],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:stone"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-1 ~3 ~-1 ~1 ~3 ~1 minecraft:stone"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 205,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "look",
+    "yaw": 155,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 400,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/discovery/third",
+    "op": "changed",
+    "text": "a landed Stone Ghost stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "attribute {actor} minecraft:armor modifier value get adaptbuff:adapt/mutated/stealth/adapt/discovery/signature/third_armor",
+    "op": "match",
+    "value": " is [1-9]",
+    "text": "the second armor layer of Stone Ghost sits on the actor next to the Umbral Form layer"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking over stone under a stone ceiling builds Ghost's Armor faster, with a second layer beside the first."
+  }
+ },
+ "enchanting-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth enchanting",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/enchanting/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/enchanting/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],Tags:[\"adapt_z\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "item replace entity @e[tag=adapt_z,limit=1,sort=nearest] weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={\"minecraft:sharpness\":3}]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/enchanting/first",
+    "op": "changed",
+    "text": "a landed Lifted Enchant stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} container.* minecraft:enchanted_book",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the sword's enchantment is lifted onto a book in the inventory"
+   }
+  ],
+  "expect": {
+   "visual": "An unseen punch lifts Sharpness off the zombie's sword onto an enchanted book."
+  }
+ },
+ "enchanting-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth enchanting",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/enchanting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/enchanting/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-5 {NoAI:1b,Tags:[\"adapt_z\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={\"minecraft:fire_aspect\":2}]",
+   "item replace entity {actor} armor.chest with minecraft:iron_chestplate[minecraft:enchantments={\"minecraft:thorns\":3}]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data merge entity @e[tag=adapt_z,limit=1,sort=nearest] {NoAI:0b}"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "right"
+    ],
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/enchanting/second",
+    "op": "changed",
+    "text": "a landed Thorny Double stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[tag=adapt_z,distance=..40,nbt={Health:20.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the zombie that struck the decoy takes thorns damage from the owner's armor"
+   }
+  ],
+  "expect": {
+   "visual": "A zombie hits the Shadow Decoy and takes the Thorns of the owner's chestplate and the Fire Aspect of the sword."
+  }
+ },
+ "enchanting-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth enchanting",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/enchanting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/enchanting/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:item ~ ~0.3 ~-6 {Item:{id:\"minecraft:enchanted_book\",count:1,components:{\"minecraft:stored_enchantments\":{\"minecraft:sharpness\":3}}},PickupDelay:200s}",
+   "execute at {actor} run summon minecraft:item ~1 ~0.3 ~-6 {Item:{id:\"minecraft:diamond\",count:1},PickupDelay:200s}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 35
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/enchanting/third",
+    "op": "changed",
+    "text": "a landed Enchanted Snatch stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} container.* minecraft:enchanted_book",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the enchanted book on the ground is pulled in from far away"
+   },
+   {
+    "probe": "command",
+    "command": "execute unless items entity {actor} container.* minecraft:diamond",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the plain diamond at the same distance stays on the ground"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking pulls the enchanted book from six blocks away while the plain diamond beside it stays where it lies."
+  }
+ },
+ "excavation-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth excavation",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/excavation/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/excavation/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:dirt 8",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-6 {NoAI:1b,Tags:[\"adapt_z\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -5.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/excavation/first",
+    "op": "changed",
+    "text": "a landed Dust Cloud stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem.count",
+    "op": "match",
+    "value": "data: 7$",
+    "text": "the throw spends one gunpowder from the hand"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[tag=adapt_z,distance=..16,nbt={active_effects:[{id:\"minecraft:blindness\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the zombie inside the dust cloud is blinded"
+   }
+  ],
+  "expect": {
+   "visual": "With dirt in hand instead of gunpowder, the thrown pellet makes a smaller dust cloud that blinds the zombie."
+  }
+ },
+ "excavation-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth excavation",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/excavation/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/excavation/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8",
+   "item replace entity {actor} weapon.mainhand with minecraft:dirt 8"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 21
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/excavation/second",
+    "op": "changed",
+    "text": "a landed Mound Decoy stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem.count",
+    "op": "match",
+    "value": "data: 7$",
+    "text": "one dirt is packed into the decoy"
+   }
+  ],
+  "expect": {
+   "visual": "A double sneak with dirt in hand packs the Shadow Decoy from the dirt so it stands longer."
+  }
+ },
+ "excavation-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth excavation",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/excavation/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/excavation/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run setblock ~2 ~ ~-3 minecraft:diamond_ore",
+   "execute at {actor} run setblock ~-3 ~ ~-4 minecraft:iron_ore",
+   "execute at {actor} run setblock ~1 ~ ~-5 minecraft:gold_ore"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/excavation/third",
+    "op": "changed",
+    "text": "a landed Sounding Steps stamps its cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking outlines the nearby ore blocks in blue through the ground."
+  }
+ },
+ "golemancy-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth golemancy",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/golemancy/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/golemancy/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8",
+   "execute at {actor} run summon minecraft:snow_golem ~ ~ ~-5 {Tags:[\"adapt-qa-golemancy-golem\",\"gs\"],Rotation:[0.0f,0.0f],NoAI:1b}",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~-5 {Tags:[\"adapt_spot\"]}",
+   "adaptqa demo bind {actor} gs blank"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "swapHands"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 21
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/golemancy/first",
+    "op": "changed",
+    "text": "a landed Golem Double stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at @e[type=minecraft:marker,tag=adapt_spot,limit=1] if entity @a[name={actor},distance=..2.5]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the swap key moves the player to the golem's old spot"
+   }
+  ],
+  "expect": {
+   "visual": "The decoy wraps the golem instead of standing alone, and the swap key trades places with it."
+  }
+ },
+ "golemancy-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth golemancy",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/golemancy/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/golemancy/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.1 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.2 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.3 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.4 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.5 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.6 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.7 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.8 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.0 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.1 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.2 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.3 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.4 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.5 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.6 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.7 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.8 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.9 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.10 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.11 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.12 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.13 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.14 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.15 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.16 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.17 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.18 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.19 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.20 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.21 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.22 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.23 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.24 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.25 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.26 with minecraft:cobblestone 64",
+   "item replace entity {actor} armor.head with minecraft:leather_helmet",
+   "item replace entity {actor} armor.chest with minecraft:leather_chestplate",
+   "item replace entity {actor} armor.legs with minecraft:leather_leggings",
+   "item replace entity {actor} armor.feet with minecraft:leather_boots",
+   "item replace entity {actor} weapon.offhand with minecraft:cobblestone 64"
+  ],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:copper_golem ~ ~ ~-8 {Tags:[\"adapt-qa-golemancy-copper-golem\",\"gs\"],Rotation:[0.0f,0.0f],NoAI:1b}"
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo bind {actor} gs gatherer"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:item ~ ~0.3 ~-2 {Item:{id:\"minecraft:diamond\",count:1},PickupDelay:200s}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 31
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/golemancy/second",
+    "op": "changed",
+    "text": "a landed Overflow Snatch stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute as {actor} at @s unless entity @e[type=minecraft:item,distance=..4,nbt={Item:{id:\"minecraft:diamond\"}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the dropped diamond is no longer within snatching reach of the actor, whose inventory is full and cannot take it"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:diamond 0",
+    "op": "match",
+    "value": "No items were found",
+    "text": "the diamond did not go into the full inventory"
+   }
+  ],
+  "expect": {
+   "visual": "With the inventory full, snatching sends the dropped diamond to the Gatherer golem instead."
+  }
+ },
+ "golemancy-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth golemancy",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/death_mark 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/golemancy/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/golemancy/third"
+  ],
+  "set": "taming-field",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} run summon minecraft:iron_golem ~4.5 ~ ~-2.5 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"fg\"],PlayerCreated:1b,Rotation:[90.0f,0.0f]}",
+   "adaptqa demo bind {actor} fg guardian",
+   "execute at {actor} as @e[type=minecraft:iron_golem,tag=fg,limit=1] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2.5 {Tags:[\"fz\"],PersistenceRequired:1b,Rotation:[270.0f,0.0f],ArmorItems:[{},{},{},{id:\"minecraft:leather_helmet\",count:1}]}",
+   "execute at {actor} as @e[type=minecraft:zombie,tag=fz,limit=1] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} as @e[type=minecraft:zombie,tag=fz,limit=1] run attribute @s minecraft:knockback_resistance base set 1",
+   "effect give @e[type=minecraft:zombie,tag=fz] minecraft:fire_resistance 60 0 true"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,tag=fz,limit=1] run damage @s 1 minecraft:mob_attack by @e[type=minecraft:iron_golem,tag=fg,limit=1]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ],
+    "ticks": 2
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/golemancy/third",
+    "op": "changed",
+    "text": "a landed Flanking Assassin stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[type=minecraft:zombie,tag=fz,distance=..12]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "one plain sword hit from in plain view executes the 20 health zombie that was fighting the golem, as an unseen Death Mark strike"
+   }
+  ],
+  "expect": {
+   "visual": "A zombie busy fighting your iron golem drops dead from a single sword hit, Death Mark striking as if you were unseen."
+  }
+ },
+ "herbalism-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/herbalism/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/herbalism/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run setblock ~ ~ ~ minecraft:short_grass",
+   "data modify storage adapt:demo hid set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:invisibility\"}]}] run data modify storage adapt:demo hid set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:item ~ ~0.3 ~-2 {Item:{id:\"minecraft:wheat\",count:3},PickupDelay:200s}"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 35
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/herbalism/first",
+    "op": "changed",
+    "text": "a landed Hedge Hide stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo hid",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "sneaking in the grass veils the player in invisibility"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} container.* minecraft:wheat",
+    "op": "match",
+    "value": "Test passed",
+    "text": "wheat dropped beside the hidden player after the sneak is pulled in by the hedge pulse"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking in tall grass veils the player and pulls the wheat lying nearby into the inventory."
+  }
+ },
+ "herbalism-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth herbalism",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/herbalism/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/herbalism/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8",
+   "execute at {actor} run fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 minecraft:farmland",
+   "execute at {actor} run fill ~-4 ~ ~-4 ~4 ~ ~4 minecraft:wheat[age=0]",
+   "execute at {actor} run setblock ~ ~ ~ minecraft:air",
+   "data modify storage adapt:demo young set value 80",
+   "execute at {actor} run fill ~-4 ~29 ~-4 ~4 ~29 ~4 minecraft:farmland"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result storage adapt:demo young int 1 run clone ~-4 ~0.5 ~-4 ~4 ~0.5 ~4 ~-4 ~30.5 ~-4 filtered minecraft:wheat[age=0]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-4 ~29.5 ~-4 ~4 ~30.5 ~4 minecraft:air"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 240,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/herbalism/second",
+    "op": "changed",
+    "text": "a landed Scarecrow Decoy stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo young",
+    "op": "match",
+    "value": "contents: ([0-9]|[1-6][0-9]|70)$",
+    "text": "some of the wheat around the decoy has grown past its first stage"
+   }
+  ],
+  "expect": {
+   "visual": "A decoy left on farmland stands longer and pulses growth on the wheat around it."
+  }
+ },
+ "herbalism-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/herbalism/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/herbalism/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run setblock ~ ~ ~ minecraft:short_grass",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],Health:1.0f}",
+   "scoreboard objectives add adq dummy",
+   "data modify storage adapt:demo gain set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   },
+   {
+    "verb": "command",
+    "text": "effect give {actor} minecraft:hunger 4 255 true"
+   },
+   {
+    "verb": "wait",
+    "ticks": 110
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #b adq run data get entity {actor} foodLevel"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #a adq run data get entity {actor} foodLevel"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #a adq > #b adq run data modify storage adapt:demo gain set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/herbalism/third",
+    "op": "changed",
+    "text": "a landed Hidden Forage stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo gain",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the crouched kill in the grass refills hunger"
+   }
+  ],
+  "expect": {
+   "visual": "A crouched kill while standing in tall grass feeds the hungry player."
+  }
+ },
+ "hunter-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth hunter",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/hunter/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/hunter/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/hunter/first",
+    "op": "changed",
+    "text": "a landed Stalker's Ramp stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:cow,distance=..8,nbt={active_effects:[{id:\"minecraft:glowing\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the cow is marked with a glowing Blood Trail"
+   }
+  ],
+  "expect": {
+   "visual": "An unseen punch starts a Predator Focus ramp and leaves the cow glowing as a Blood Trail."
+  }
+ },
+ "hunter-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth hunter",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:hunter/upgrade/blood_frenzy 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/hunter/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/hunter/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-5 {NoAI:1b,Tags:[\"adapt_z\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "data modify storage adapt:demo samples set value []"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data merge entity @e[tag=adapt_z,limit=1,sort=nearest] {NoAI:0b}"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "right"
+    ],
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo cur int 1 run attribute {actor} minecraft:attack_damage get 1"
+   },
+   {
+    "verb": "command",
+    "text": "data modify storage adapt:demo samples append from storage adapt:demo cur"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo cur int 1 run attribute {actor} minecraft:attack_damage get 1"
+   },
+   {
+    "verb": "command",
+    "text": "data modify storage adapt:demo samples append from storage adapt:demo cur"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo cur int 1 run attribute {actor} minecraft:attack_damage get 1"
+   },
+   {
+    "verb": "command",
+    "text": "data modify storage adapt:demo samples append from storage adapt:demo cur"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo cur int 1 run attribute {actor} minecraft:attack_damage get 1"
+   },
+   {
+    "verb": "command",
+    "text": "data modify storage adapt:demo samples append from storage adapt:demo cur"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo cur int 1 run attribute {actor} minecraft:attack_damage get 1"
+   },
+   {
+    "verb": "command",
+    "text": "data modify storage adapt:demo samples append from storage adapt:demo cur"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo cur int 1 run attribute {actor} minecraft:attack_damage get 1"
+   },
+   {
+    "verb": "command",
+    "text": "data modify storage adapt:demo samples append from storage adapt:demo cur"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo cur int 1 run attribute {actor} minecraft:attack_damage get 1"
+   },
+   {
+    "verb": "command",
+    "text": "data modify storage adapt:demo samples append from storage adapt:demo cur"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo cur int 1 run attribute {actor} minecraft:attack_damage get 1"
+   },
+   {
+    "verb": "command",
+    "text": "data modify storage adapt:demo samples append from storage adapt:demo cur"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 230,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/hunter/second",
+    "op": "changed",
+    "text": "a landed Decoy Instinct stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo samples",
+    "op": "match",
+    "value": "\\b(1[0-9]|[2-9]\\d)\\b",
+    "text": "the owner's attack damage jumps well above the base 1 after the decoy is struck"
+   }
+  ],
+  "expect": {
+   "visual": "When the zombie strikes the Shadow Decoy, the owner gains a Hunter's Strength damage bonus as if the hit were theirs."
+  }
+ },
+ "hunter-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth hunter",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/hunter/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/hunter/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Tags:[\"adapt_cow\"]}",
+   "execute at {actor} run attribute @e[tag=adapt_cow,limit=1] minecraft:movement_speed modifier add adaptbuff:adapt/hunter/snare_line_root -1 add_multiplied_total"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/hunter/third",
+    "op": "changed",
+    "text": "a landed Snare Ambush stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=adapt_cow,limit=1] Health",
+    "op": "match",
+    "value": "data: [5-8]\\.\\d+f",
+    "text": "the first hit on the snared cow lands for double a bare-hand punch"
+   }
+  ],
+  "expect": {
+   "visual": "A punch on a cow held in a snare lands as an ambush for double damage."
+  }
+ },
+ "kinetics-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth kinetics",
+   "adaptqa demo learn {actor} adapt:kinetics/surface_skate 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/kinetics/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/kinetics/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "data modify storage adapt:demo hid set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sneak"
+    ],
+    "ticks": 30,
+    "off": [
+     "sprint"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:invisibility\"}]}] run data modify storage adapt:demo hid set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 37
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/kinetics/first",
+    "op": "changed",
+    "text": "a landed Low Glide stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo hid",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the crouched slide veils the player in invisibility"
+   }
+  ],
+  "expect": {
+   "visual": "Dropping into a crouch out of a sprint keeps the speed and veils the player while the slide lasts."
+  }
+ },
+ "kinetics-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth kinetics",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/kinetics/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/kinetics/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:vindicator ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],Tags:[\"adapt_z\"],active_effects:[{id:\"minecraft:slowness\",amplifier:2b,duration:4000,ambient:1b,show_particles:0b}]}",
+   "execute at {actor} run attribute @e[tag=adapt_z,limit=1] minecraft:knockback_resistance base set 1"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 280,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/kinetics/second",
+    "op": "changed",
+    "text": "a landed Pinned Pockets stamps its cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "Punching a vindicator held by an Impale Pin picks its pockets even though it saw the player."
+  }
+ },
+ "kinetics-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth kinetics",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 1",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/kinetics/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/kinetics/third"
+  ],
+  "set": "arena",
+  "pre": [],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   }
+  ],
+  "maxTicks": 230,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/kinetics/third",
+    "op": "changed",
+    "text": "a landed Grounded Ghost stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "attribute {actor} minecraft:knockback_resistance get",
+    "op": "match",
+    "value": "is 0\\.[6-9]",
+    "text": "a full Ghost's Armor layer braces the player with knockback resistance"
+   }
+  ],
+  "expect": {
+   "visual": "While Ghost's Armor is full the sneaking player cannot be knocked around."
+  }
+ },
+ "nether-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth nether",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/nether/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/nether/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:gunpowder 8",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-6 {NoAI:1b,Tags:[\"adapt_z\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "execute at {actor} run setblock ~1 ~ ~-6 minecraft:campfire[lit=true]"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -5.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/nether/first",
+    "op": "changed",
+    "text": "a landed Ember Pellet stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem.count",
+    "op": "match",
+    "value": "data: 7$",
+    "text": "the throw spends one gunpowder from the hand"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=adapt_z,limit=1] Fire",
+    "op": "match",
+    "value": "data: [1-9]\\d*s",
+    "text": "the zombie inside the cloud near the fire is set alight"
+   }
+  ],
+  "expect": {
+   "visual": "A Smoke Pellet thrown by a campfire burns: the zombie in the cloud catches fire."
+  }
+ },
+ "nether-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth nether",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/nether/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/nether/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run setblock ~ ~-1 ~-3 minecraft:netherrack",
+   "execute at {actor} run setblock ~ ~ ~-3 minecraft:fire",
+   "execute at {actor} run summon minecraft:item ~ ~0.3 ~-3 {Item:{id:\"minecraft:diamond\",count:1},PickupDelay:200s,Health:300s}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 51
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/nether/second",
+    "op": "changed",
+    "text": "a landed Lava Snatch stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} container.* minecraft:diamond",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the diamond lying in the fire is pulled out before it burns"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking pulls the diamond out of the fire before it burns up."
+  }
+ },
+ "nether-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth nether",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/nether/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/nether/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],Health:1.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/nether/third",
+    "op": "changed",
+    "text": "a landed Crouched Ember stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:fire_resistance\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the crouched kill gives the player Fire Resistance"
+   }
+  ],
+  "expect": {
+   "visual": "A crouched kill wraps the player in Fire Resistance."
+  }
+ },
+ "pickaxe-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth pickaxe",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/pickaxe/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/pickaxe/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone_pressure_plate",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+   "effect give {actor} minecraft:haste 60 50 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.08,
+     -1.5
+    ],
+    "ticks": 5
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "attack"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 230,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/pickaxe/first",
+    "op": "changed",
+    "text": "a landed Burglar's Pick stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} container.* minecraft:stone_pressure_plate",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the pressure plate is lifted off the floor as an item"
+   }
+  ],
+  "expect": {
+   "visual": "Mining a pressure plate with a pickaxe while sneaking lifts it intact without setting it off."
+  }
+ },
+ "pickaxe-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth pickaxe",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/pickaxe/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/pickaxe/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:iron_ore",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+   "effect give {actor} minecraft:haste 200 50 true",
+   "scoreboard objectives add adq dummy",
+   "data modify storage adapt:demo gain set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   },
+   {
+    "verb": "command",
+    "text": "effect give {actor} minecraft:hunger 4 255 true"
+   },
+   {
+    "verb": "wait",
+    "ticks": 110
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "ticks": 5
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #b adq run data get entity {actor} foodLevel"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "attack"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #a adq run data get entity {actor} foodLevel"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #a adq > #b adq run data modify storage adapt:demo gain set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/pickaxe/second",
+    "op": "changed",
+    "text": "a landed Sneak Rations stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo gain",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "mining the ore while sneaking feeds the hungry player"
+   }
+  ],
+  "expect": {
+   "visual": "Mining an ore block while sneaking restores a little hunger."
+  }
+ },
+ "pickaxe-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth pickaxe",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/pickaxe/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/pickaxe/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run fill ~-2 ~ ~-1 ~2 ~3 ~-4 minecraft:stone",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+   "effect give {actor} minecraft:haste 200 50 true",
+   "data modify storage adapt:demo hid set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -0.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:invisibility\"}]}] run data modify storage adapt:demo hid set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 230,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/pickaxe/third",
+    "op": "changed",
+    "text": "a landed Hidey Hole stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo hid",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "stepping into the hole you just mined veils the player at once"
+   }
+  ],
+  "expect": {
+   "visual": "Crouching in a two-block hole just mined into the stone hides the player at once."
+  }
+ },
+ "ranged-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth ranged",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/ranged/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/ranged/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-5 {NoAI:1b,Tags:[\"adapt_z\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "item replace entity {actor} hotbar.2 with minecraft:arrow 32"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data merge entity @e[tag=adapt_z,limit=1,sort=nearest] {NoAI:0b}"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "right"
+    ],
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/ranged/first",
+    "op": "changed",
+    "text": "a landed Decoy Archer stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[tag=adapt_z,distance=..40,nbt={Health:20.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the decoy shoots the zombie it draws with arrows from the inventory"
+   }
+  ],
+  "expect": {
+   "visual": "The Shadow Decoy shoots arrows from the owner's inventory at the zombie it drew."
+  }
+ },
+ "ranged-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth ranged",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/ranged/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/ranged/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:bow",
+   "item replace entity {actor} hotbar.1 with minecraft:arrow 16",
+   "item replace entity {actor} weapon.offhand with minecraft:gunpowder 8"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -8
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 26
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/ranged/second",
+    "op": "changed",
+    "text": "a landed Smoke Arrow stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} equipment.offhand.count",
+    "op": "match",
+    "value": "data: 7$",
+    "text": "the shot spends one gunpowder from the off hand"
+   }
+  ],
+  "expect": {
+   "visual": "A full draw shot with gunpowder in the off hand bursts into a smoke cloud where the arrow lands."
+  }
+ },
+ "ranged-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth ranged",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/ranged/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/ranged/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..30]",
+   "item replace entity {actor} weapon.mainhand with minecraft:bow",
+   "item replace entity {actor} hotbar.1 with minecraft:arrow 16",
+   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-24 {NoAI:1b,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "execute at {actor} run summon minecraft:zombie ~2 ~ ~-27 {NoAI:1b,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "execute at {actor} run summon minecraft:zombie ~-2 ~ ~-29 {NoAI:1b,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -27.5
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 150
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/ranged/third",
+    "op": "changed",
+    "text": "a landed Hunter's Sight Line stamps its cooldown"
+   },
+   {
+    "probe": "client",
+    "path": [
+     "glowSeen"
+    ],
+    "op": "after>=",
+    "value": 3,
+    "text": "the client sees all three zombies in front outlined with the glow only this viewer is sent"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking with a drawn bow outlines the zombie ahead along the line of aim."
+  }
+ },
+ "rift-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth rift",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/rift/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/rift/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8",
+   "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 4",
+   "data modify storage adapt:demo far set value 0b",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"adapt_start\"]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 15,
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[tag=adapt_start,distance=..2] if entity @e[type=minecraft:armor_stand,distance=4..40] run data modify storage adapt:demo far set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/rift/second",
+    "op": "changed",
+    "text": "a landed Pearl Decoy stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo far",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the decoy travels to where the pearl landed while the player stays where they threw it"
+   }
+  ],
+  "expect": {
+   "visual": "A thrown ender pearl sends the Shadow Decoy where it lands while the player stays put."
+  }
+ },
+ "rift-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth rift",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/rift/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/rift/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} enderchest.0 with minecraft:air",
+   "item replace entity {actor} enderchest.1 with minecraft:air",
+   "item replace entity {actor} enderchest.2 with minecraft:air",
+   "item replace entity {actor} enderchest.3 with minecraft:air",
+   "item replace entity {actor} enderchest.4 with minecraft:air",
+   "item replace entity {actor} enderchest.5 with minecraft:air",
+   "item replace entity {actor} enderchest.6 with minecraft:air",
+   "item replace entity {actor} enderchest.7 with minecraft:air",
+   "item replace entity {actor} enderchest.8 with minecraft:air",
+   "item replace entity {actor} enderchest.9 with minecraft:air",
+   "item replace entity {actor} enderchest.10 with minecraft:air",
+   "item replace entity {actor} enderchest.11 with minecraft:air",
+   "item replace entity {actor} enderchest.12 with minecraft:air",
+   "item replace entity {actor} enderchest.13 with minecraft:air",
+   "item replace entity {actor} enderchest.14 with minecraft:air",
+   "item replace entity {actor} enderchest.15 with minecraft:air",
+   "item replace entity {actor} enderchest.16 with minecraft:air",
+   "item replace entity {actor} enderchest.17 with minecraft:air",
+   "item replace entity {actor} enderchest.18 with minecraft:air",
+   "item replace entity {actor} enderchest.19 with minecraft:air",
+   "item replace entity {actor} enderchest.20 with minecraft:air",
+   "item replace entity {actor} enderchest.21 with minecraft:air",
+   "item replace entity {actor} enderchest.22 with minecraft:air",
+   "item replace entity {actor} enderchest.23 with minecraft:air",
+   "item replace entity {actor} enderchest.24 with minecraft:air",
+   "item replace entity {actor} enderchest.25 with minecraft:air",
+   "item replace entity {actor} enderchest.26 with minecraft:air",
+   "execute at {actor} run gamerule mob_drops true",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],Health:1.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/rift/third",
+    "op": "changed",
+    "text": "a landed Quiet Spoils stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} enderchest.* *",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the cow's drops go straight into the ender chest"
+   }
+  ],
+  "expect": {
+   "visual": "An unseen killing blow sends the cow's drops straight into the ender chest."
+  }
+ },
+ "seaborne-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth seaborne",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/seaborne/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/seaborne/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run fill ~-3 ~ ~-3 ~3 ~1 ~3 minecraft:water",
+   "data modify storage adapt:demo hid set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:invisibility\"}]}] run data modify storage adapt:demo hid set value 1b"
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 210,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 150,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 51
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/seaborne/first",
+    "op": "changed",
+    "text": "a landed Below the Surface stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo hid",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "sneaking in water veils the player in invisibility"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking in the water veils the swimmer so mobs past close range cannot see them."
+  }
+ },
+ "seaborne-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth seaborne",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/seaborne/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/seaborne/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run fill ~-3 ~ ~-3 ~3 ~1 ~3 minecraft:water",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],Health:1.0f}",
+   "scoreboard objectives add adq dummy",
+   "data modify storage adapt:demo gain set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #b adq run data get entity {actor} Air"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #a adq run data get entity {actor} Air"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #a adq > #b adq run data modify storage adapt:demo gain set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 26
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/seaborne/second",
+    "op": "changed",
+    "text": "a landed Held Breath stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo gain",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the crouched kill underwater refills the air bubbles"
+   }
+  ],
+  "expect": {
+   "visual": "A crouched kill underwater refills the air bubbles."
+  }
+ },
+ "seaborne-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth seaborne",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/seaborne/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/seaborne/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run fill ~-3 ~ ~-3 ~3 ~1 ~3 minecraft:water",
+   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/seaborne/third",
+    "op": "changed",
+    "text": "a landed Bait Decoy stamps its cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "A Shadow Decoy left in the water pulls guardians and drowned to itself so the player can swim past."
+  }
+ },
+ "swords-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth swords",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/swords/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/swords/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-5 {NoAI:1b,Tags:[\"adapt_z\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data merge entity @e[tag=adapt_z,limit=1,sort=nearest] {NoAI:0b}"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "right"
+    ],
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/swords/second",
+    "op": "changed",
+    "text": "a landed Decoy Blade stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[tag=adapt_z,distance=..40,nbt={Health:20.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the zombie that struck the decoy is cut back and bleeds"
+   }
+  ],
+  "expect": {
+   "visual": "A zombie that hits the Shadow Decoy is cut back by the sword in the owner's hand and bleeds."
+  }
+ },
+ "swords-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth swords",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/swords/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/swords/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-3 {NoAI:1b}",
+   "data modify storage adapt:demo hid set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -2.5
+    ],
+    "ticks": 5
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 30,
+    "off": [
+     "sneak"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:invisibility\"}]}] run data modify storage adapt:demo hid set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 37
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/swords/third",
+    "op": "changed",
+    "text": "a landed Silent Lunge stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo hid",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the lunge from a sneak carries a short veil of invisibility"
+   }
+  ],
+  "expect": {
+   "visual": "A sprinting sword hit right after letting go of sneak lunges farther and wraps the player in a short veil."
+  }
+ },
+ "taming-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth taming",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/taming/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/taming/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "effect give {actor} minecraft:invisibility 90 0 true",
+   "execute at {actor} run summon minecraft:wolf ~ ~ ~-2 {Tags:[\"adapt_wolf\"]}",
+   "data modify entity @e[tag=adapt_wolf,limit=1] Owner set from entity {actor} UUID",
+   "data remove storage adapt:demo first"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:skeleton ~ ~ ~-6 {NoAI:1b,Tags:[\"adapt_sk\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless data storage adapt:demo first as @e[tag=adapt_sk,limit=1] unless entity @s[nbt={Health:20.0f}] run data modify storage adapt:demo first set from entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 240,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/taming/first",
+    "op": "changed",
+    "text": "a landed Silent Pack stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo first",
+    "op": "match",
+    "value": "contents: ([0-9]|1[0-3])\\.\\d+f$",
+    "text": "the wolf's first bite on the skeleton lands as an Assassinate, about double a plain bite"
+   }
+  ],
+  "expect": {
+   "visual": "While the owner is invisible the wolf is hidden too, and its first bite on the skeleton lands as an ambush."
+  }
+ },
+ "taming-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth taming",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/taming/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/taming/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:wolf ~ ~ ~-6 {NoAI:1b,Tags:[\"adapt_wolf\"]}",
+   "data modify entity @e[tag=adapt_wolf,limit=1] Owner set from entity {actor} UUID",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~-6 {Tags:[\"adapt_spot\"]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "swapHands"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 27
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/taming/second",
+    "op": "changed",
+    "text": "a landed Pack Swap stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at @e[type=minecraft:marker,tag=adapt_spot,limit=1] if entity @a[name={actor},distance=..2.5]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the swap key moves the player to the wolf's old spot"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking and pressing the swap key trades places with the nearest pet."
+  }
+ },
+ "taming-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth taming",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/taming/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/taming/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],Health:1.0f}",
+   "execute at {actor} run summon minecraft:wolf ~ ~ ~-3 {NoAI:1b,Tags:[\"adapt_wolf\"]}",
+   "data modify entity @e[tag=adapt_wolf,limit=1] Owner set from entity {actor} UUID",
+   "execute at {actor} as @e[tag=adapt_wolf,distance=..6] run attribute @s minecraft:max_health base set 40",
+   "execute at {actor} as @e[tag=adapt_wolf,distance=..6] run data merge entity @s {Health:10.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/taming/third",
+    "op": "changed",
+    "text": "a landed Den Meal stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=adapt_wolf,limit=1] Health",
+    "op": "match",
+    "value": "data: (1[3-9]|[2-9]\\d)(\\.\\d+)?f",
+    "text": "the crouched kill heals the wounded wolf beside the player"
+   }
+  ],
+  "expect": {
+   "visual": "A crouched kill feeds the wounded wolf standing nearby and heals it."
+  }
+ },
+ "tragoul-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth tragoul",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/tragoul/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/tragoul/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],Health:1.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/tragoul/first",
+    "op": "changed",
+    "text": "a landed Silent Harvest stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..8]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "a Skeletal Servant rises where the cow fell"
+   }
+  ],
+  "expect": {
+   "visual": "An unseen killing blow raises a Skeletal Servant from the cow."
+  }
+ },
+ "tragoul-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth tragoul",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/tragoul/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/tragoul/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],Health:1.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/tragoul/second",
+    "op": "changed",
+    "text": "a landed Umbral Blood stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "tragoul.crimson-tide.blood-stored"
+    ],
+    "op": "delta>=",
+    "value": 2,
+    "text": "the crouched kill fills the Crimson Tide blood reservoir"
+   }
+  ],
+  "expect": {
+   "visual": "A crouched kill fills the blood reservoir of Crimson Tide."
+  }
+ },
+ "tragoul-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth tragoul",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/tragoul/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/tragoul/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:gunpowder 8",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-6 {NoAI:1b,Tags:[\"adapt_a\"]}",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-7 {NoAI:1b,Tags:[\"adapt_b\"]}",
+   "data merge entity @e[tag=adapt_a,limit=1] {active_effects:[{id:\"minecraft:poison\",amplifier:0b,duration:2000}]}",
+   "data modify storage adapt:demo pois set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -5.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[tag=adapt_b,distance=..16,nbt={active_effects:[{id:\"minecraft:poison\"}]}] run data modify storage adapt:demo pois set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/tragoul/third",
+    "op": "changed",
+    "text": "a landed Plague Smoke stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem.count",
+    "op": "match",
+    "value": "data: 7$",
+    "text": "the throw spends one gunpowder from the hand"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo pois",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the poison spreads to the second cow standing in the cloud"
+   }
+  ],
+  "expect": {
+   "visual": "A Smoke Pellet thrown at a poisoned cow spreads the poison to the cow beside it."
+  }
+ },
+ "unarmed-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth unarmed",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/unarmed/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/unarmed/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/unarmed/first",
+    "op": "changed",
+    "text": "a landed Silent Chokehold stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:cow,distance=..8,limit=1] Health",
+    "op": "match",
+    "value": "data: [0-8](\\.\\d+)?f",
+    "text": "the unseen bare-hand punch strikes far harder than a plain punch's 1 damage"
+   }
+  ],
+  "expect": {
+   "visual": "An unseen bare-hand hit chokes the cow for double damage and makes no sound."
+  }
+ },
+ "unarmed-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth unarmed",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/unarmed/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/unarmed/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-5 {NoAI:1b,Tags:[\"adapt_z\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data merge entity @e[tag=adapt_z,limit=1,sort=nearest] {NoAI:0b}"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "right"
+    ],
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/unarmed/second",
+    "op": "changed",
+    "text": "a landed Swinging Decoy stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[tag=adapt_z,distance=..40,nbt={Health:20.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the zombie that struck the decoy takes a share of the owner's fist damage"
+   }
+  ],
+  "expect": {
+   "visual": "With empty hands, a zombie that hits the Shadow Decoy takes a punch back from the owner."
+  }
+ },
+ "unarmed-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} stealth unarmed",
+   "adaptqa demo learn {actor} adapt:mutated/stealth/adapt/unarmed/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/stealth/adapt/unarmed/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {NoAI:1b,Rotation:[180.0f,0.0f],Health:1.0f}",
+   "scoreboard objectives add adq dummy",
+   "data modify storage adapt:demo gain set value 0b",
+   "data modify storage adapt:demo inv set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   },
+   {
+    "verb": "command",
+    "text": "effect give {actor} minecraft:hunger 4 255 true"
+   },
+   {
+    "verb": "wait",
+    "ticks": 110
+   },
+   {
+    "verb": "command",
+    "text": "effect give {actor} minecraft:invisibility 6 0 true"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #b adq run data get entity {actor} foodLevel"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo inv int 1 run data get entity {actor} active_effects[{id:\"minecraft:invisibility\"}].duration"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #a adq run data get entity {actor} foodLevel"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #a adq > #b adq run data modify storage adapt:demo gain set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/stealth/adapt/unarmed/third",
+    "op": "changed",
+    "text": "a landed Quiet Recovery stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo inv",
+    "op": "match",
+    "value": "contents: (1[6-9]\\d|[2-9]\\d\\d|1[01]\\d\\d|1200)$",
+    "text": "the crouched bare-hand kill stretches the player's fading Invisibility by seconds"
+   }
+  ],
+  "expect": {
+   "visual": "A crouched bare-hand kill of a cow keeps the fading invisibility going for seconds longer."
+  }
+ }
+}

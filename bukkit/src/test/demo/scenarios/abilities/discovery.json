@@ -1,0 +1,7739 @@
+{
+ "agility-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery agility",
+   "adaptqa demo learn {actor} adapt:discovery/cartographer_pulse 4",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/agility/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/agility/first"
+  ],
+  "set": "discovery-structure-approach",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:compass",
+   "adaptqa demo preference {actor} adapt:discovery/cartographer_pulse structures SETTLEMENTS",
+   "attribute {actor} minecraft:fall_damage_multiplier base set 0",
+   "scoreboard objectives add dsp dummy",
+   "scoreboard players reset {actor} dsp"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 200
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 120
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~14 ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score {actor} dsp if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..64]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 211,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/agility/first",
+    "op": "changed",
+    "text": "a Cartographer Pulse sent from 14 blocks up lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dsp",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[dsp\\]",
+    "text": "the pulse draws direction lines in the world"
+   }
+  ],
+  "expect": {
+   "visual": "Teleported 14 blocks above the ground, the actor sends a Cartographer Pulse and direction lines shoot out toward the structures it finds."
+  }
+ },
+ "agility-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery agility",
+   "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/agility/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/agility/second"
+  ],
+  "set": "corridor",
+  "pre": [
+   "execute at {actor} run setblock ~1 ~ ~-3 minecraft:chest",
+   "execute at {actor} run setblock ~1 ~ ~2 minecraft:chest",
+   "scoreboard objectives add dsp dummy",
+   "scoreboard players reset {actor} dsp"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 120,
+    "off": [
+     "jump"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score {actor} dsp if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 218,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/agility/second",
+    "op": "changed",
+    "text": "a latched Perched Eye pulse stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dsp",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[dsp\\]",
+    "text": "the chests in the corridor are outlined while the actor hangs on the wall"
+   }
+  ],
+  "expect": {
+   "visual": "The actor jumps and clings to the corridor wall, and the chests around the corridor light up with outlines."
+  }
+ },
+ "agility-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery agility",
+   "adaptqa demo learn {actor} adapt:agility/upgrade/untouchable 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/agility/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/agility/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "attribute {actor} minecraft:fall_damage_multiplier base set 1",
+   "execute at {actor} run gamerule fall_damage true",
+   "xp add {actor} 5 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~16 ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 194,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/agility/third",
+    "op": "changed",
+    "text": "the fall sets the roll off and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "health"
+    ],
+    "op": "after>=",
+    "value": 11,
+    "text": "the roll takes half the fall off, so the actor stays well above the 7 health a plain fall leaves"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "level"
+    ],
+    "op": "delta<",
+    "value": 0,
+    "text": "the roll is paid in experience levels"
+   }
+  ],
+  "expect": {
+   "visual": "Dropped from 16 blocks up, the actor rolls out of the landing and keeps most of their health."
+  }
+ },
+ "architect-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery architect",
+   "adaptqa demo learn {actor} adapt:discovery/cartographer_pulse 4",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/architect/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/architect/first"
+  ],
+  "set": "discovery-structure-approach",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:compass",
+   "adaptqa demo preference {actor} adapt:discovery/cartographer_pulse structures SETTLEMENTS",
+   "scoreboard objectives add dsp dummy",
+   "scoreboard players reset {actor} dsp"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 200
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score {actor} dsp if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..80]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 185,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/architect/first",
+    "op": "changed",
+    "text": "a Cartographer Pulse draws the chalk guide and stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dsp",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[dsp\\]",
+    "text": "the chalk guide is drawn as lines along the ground"
+   }
+  ],
+  "expect": {
+   "visual": "A Cartographer Pulse leaves a white chalk guide along the ground toward the structure it found."
+  }
+ },
+ "architect-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery architect",
+   "adaptqa demo learn {actor} adapt:discovery/xp_resist 5",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/architect/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/architect/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:cobblestone 64"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/architect/second",
+    "op": "changed",
+    "text": "the save is paid in blocks and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.xp-resist.saves"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the critical hit is cushioned"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:cobblestone 0",
+    "op": "match",
+    "value": "Found ([0-9]|[1-5][0-9]|6[0-3]) matching",
+    "text": "cobblestone left the inventory in place of experience levels"
+   }
+  ],
+  "expect": {
+   "visual": "A heavy hit would drop the actor low, and Experimental Resistance takes cobblestone from the inventory instead of levels."
+  }
+ },
+ "architect-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery architect",
+   "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/architect/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/architect/third"
+  ],
+  "set": "discovery-frontier",
+  "pre": [
+   "adapt clear stats player={actor}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 200
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 55
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 55
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 240,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/architect/third",
+    "op": "changed",
+    "text": "the first visit to a new biome stamps the cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "Walking into a biome the actor has never seen refills the Magic Foundation budget."
+  }
+ },
+ "axes-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery axes",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/axes/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/axes/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "adapt clear stats player={actor}",
+   "execute at {actor} run setblock ~ ~1 ~-2 minecraft:cherry_log"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 205,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/axes/first",
+    "op": "changed",
+    "text": "the first log of a new wood stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "experience"
+    ],
+    "op": "delta>=",
+    "value": 25,
+    "text": "the new wood pays a bounty in experience"
+   }
+  ],
+  "expect": {
+   "visual": "The actor fells a log of a wood they have never cut and an experience bounty pays out."
+  }
+ },
+ "axes-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery axes",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/axes/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/axes/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "execute at {actor} run fill ~ ~ ~-3 ~ ~5 ~-3 minecraft:oak_log"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/axes/second",
+    "op": "changed",
+    "text": "breaking the marked heart log stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if block ~ ~4 ~-3 minecraft:air",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the top of the trunk is gone after only the bottom log was broken"
+   }
+  ],
+  "expect": {
+   "visual": "The actor looks at the base of a tall trunk, the heart log glows, and breaking it brings the whole tree down."
+  }
+ },
+ "axes-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery axes",
+   "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
+   "adaptqa demo learn {actor} adapt:discovery/xp_resist 5",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/axes/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/axes/third"
+  ],
+  "set": "axes-woodpile",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "xp add {actor} 10 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -2.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo dabs int 1 run data get entity {actor} AbsorptionAmount"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 28
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 240,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/axes/third",
+    "op": "changed",
+    "text": "the save is paid in Bark Hide stacks and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.xp-resist.saves"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the critical hit is cushioned"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "level"
+    ],
+    "op": "after>=",
+    "value": 10,
+    "text": "the bark stacks cover the cost, so no levels are spent"
+   }
+  ],
+  "expect": {
+   "visual": "After chopping logs for Bark Hide, a heavy hit is paid out of the bark stacks instead of experience levels."
+  }
+ },
+ "blocking-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery blocking",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/blocking/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/blocking/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run damage {actor} 4 minecraft:mob_attack by @e[type=minecraft:zombie,limit=1,sort=nearest]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/blocking/first",
+    "op": "changed",
+    "text": "the read strike is parried and stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "experience"
+    ],
+    "op": "delta>=",
+    "value": 3,
+    "text": "the parry pays experience"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "health"
+    ],
+    "op": "after>=",
+    "value": 20,
+    "text": "the zombie hit was cancelled"
+   }
+  ],
+  "expect": {
+   "visual": "The actor studies a zombie with a shield up, and its next strike is turned aside with no damage."
+  }
+ },
+ "blocking-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery blocking",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/blocking/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/blocking/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "clear {actor}",
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "effect give {actor} minecraft:resistance 60 4 true",
+   "execute at {actor} run tp @e[type=!minecraft:player,distance=..32] ~ -200 ~",
+   "execute at {actor} run summon minecraft:skeleton ~ ~ ~-6 {Tags:[\"aw\"],PersistenceRequired:1b,Silent:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],Rotation:[0f,0f],active_effects:[{id:\"minecraft:fire_resistance\",duration:-1,show_particles:0b}],equipment:{mainhand:{id:\"minecraft:bow\",count:1}}}",
+   "data modify storage adapt:demo aw set value 190",
+   "execute at {actor} run fill ~-2 ~ ~-4 ~2 ~3 ~-4 minecraft:barrier"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -5.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=aw,limit=1] run damage @s 0.5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -5.5
+    ]
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 170
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-2 ~ ~-4 ~2 ~3 ~-4 minecraft:air replace minecraft:barrier"
+   },
+   {
+    "verb": "wait",
+    "ticks": 150
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo aw int 10 run data get entity @e[tag=aw,limit=1] Health"
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[tag=aw]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 340,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/blocking/second",
+    "op": "changed",
+    "text": "a landed Aimed Warning stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo aw",
+    "op": "match",
+    "value": "contents: (1[0-8]\\d|\\d{1,2})$",
+    "text": "the skeleton's first arrow is turned back into it: its health ends below the 19 the provoking tap leaves, which a plain shield block never does"
+   }
+  ],
+  "expect": {
+   "visual": "A skeleton drawing on the actor glows red; the actor raises the shield right away and the skeleton's first arrow flies back into it."
+  }
+ },
+ "blocking-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery blocking",
+   "adaptqa demo learn {actor} adapt:discovery/xp_resist 5",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/blocking/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/blocking/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "xp add {actor} 10 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/blocking/third",
+    "op": "changed",
+    "text": "the shield pays for the save and stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} weapon.offhand minecraft:shield[minecraft:damage=30]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the shield took 30 durability for the save"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "level"
+    ],
+    "op": "after>=",
+    "value": 10,
+    "text": "no experience levels were spent"
+   }
+  ],
+  "expect": {
+   "visual": "A heavy hit would cost levels, and the shield in the off hand pays with durability instead."
+  }
+ },
+ "brewing-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery brewing",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/brewing/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/brewing/first"
+  ],
+  "set": "discovery-frontier",
+  "pre": [
+   "adapt clear stats player={actor}",
+   "item replace entity {actor} hotbar.1 with minecraft:glass_bottle"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 200
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 55
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 55
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 240,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/brewing/first",
+    "op": "changed",
+    "text": "the first visit to a new biome stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:potion 0",
+    "op": "match",
+    "value": "Found 1 matching",
+    "text": "the empty bottle became a local remedy potion"
+   }
+  ],
+  "expect": {
+   "visual": "Walking into a new biome turns the empty glass bottle in the pack into a remedy potion."
+  }
+ },
+ "brewing-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery brewing",
+   "adaptqa demo learn {actor} adapt:discovery/xp_resist 5",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/brewing/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/brewing/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:healing\"}]",
+   "xp add {actor} 10 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/brewing/second",
+    "op": "changed",
+    "text": "the save drinks the potion and stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:potion 0",
+    "op": "match",
+    "value": "No items were found",
+    "text": "the healing potion was drunk"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.xp-resist.saves"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the critical hit is cushioned"
+   }
+  ],
+  "expect": {
+   "visual": "A heavy hit lands and a healing potion from the pack is drunk for the save at a lower level cost."
+  }
+ },
+ "brewing-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery brewing",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/brewing/third 3",
+   "adaptqa demo luck {actor} adapt:mutated/discovery/adapt/brewing/third",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/brewing/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "adapt clear stats player={actor}",
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
+   "execute at {actor} run summon minecraft:blaze ~ ~ ~-2 {NoAI:1b,Silent:1b,Health:1.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/brewing/third",
+    "op": "changed",
+    "text": "the first kill of a species stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"minecraft:blaze_powder\"}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "blaze powder dropped, which a blaze never drops by itself"
+   }
+  ],
+  "expect": {
+   "visual": "The actor kills a species for the first time and a brewing ingredient from it drops at their feet."
+  }
+ },
+ "chronos-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery chronos",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/chronos/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/chronos/first"
+  ],
+  "set": "discovery-frontier",
+  "pre": [
+   "adapt clear stats player={actor}",
+   "item replace entity {actor} weapon.mainhand with minecraft:clock"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 200
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 80
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~ ~-8"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 225,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/chronos/first",
+    "op": "changed",
+    "text": "the clock click returns the actor to the marked spot"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "z"
+    ],
+    "op": "delta>=",
+    "value": -16,
+    "text": "the actor is back near the biome edge instead of 20 blocks past it"
+   }
+  ],
+  "expect": {
+   "visual": "The actor crosses into a new biome, is thrown back, and a clock click carries them to the spot they first marked."
+  }
+ },
+ "chronos-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery chronos",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/chronos/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/chronos/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:archer_pottery_sherd",
+   "item replace entity {actor} hotbar.1 with minecraft:music_disc_cat",
+   "item replace entity {actor} hotbar.2 with minecraft:coast_armor_trim_smithing_template",
+   "item replace entity {actor} hotbar.8 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":0.0}'}}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 50
+   }
+  ],
+  "beats": [
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 160
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "slot",
+    "index": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/chronos/second",
+    "op": "changed",
+    "text": "a landed Timeworn Relics stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{Slot:8b}].components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:1823321605\"",
+    "op": "match",
+    "value": "storedSeconds\\\\?\":1[0-9]{2}",
+    "text": "the Time in a Bottle in the hotbar went from empty to over 100 stored seconds after three appraisals"
+   }
+  ],
+  "expect": {
+   "visual": "Relic Appraiser also stores time in the Time in a Bottle you carry, more for rarer finds."
+  }
+ },
+ "chronos-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery chronos",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/chronos/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/chronos/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:clock",
+   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..24]",
+   "execute at {actor} run setblock ~ ~ ~-3 minecraft:spawner{Delay:100s,MinSpawnDelay:100s,MaxSpawnDelay:200s,RequiredPlayerRange:16s,SpawnData:{entity:{id:\"minecraft:zombie\",NoAI:1b,Silent:1b}}}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 230,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/chronos/third",
+    "op": "changed",
+    "text": "the clock click on the spawner stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[type=minecraft:zombie,distance=..16]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the stalled spawner spawned nothing"
+   }
+  ],
+  "expect": {
+   "visual": "A clock click at a mob spawner stops it, and no zombie appears when its timer runs out."
+  }
+ },
+ "crafting-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt clear stats player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery crafting",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/crafting/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/crafting/first"
+  ],
+  "set": "crafting-bench",
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:oak_planks 8",
+   "item replace entity {actor} hotbar.1 with minecraft:oak_planks 8"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.35,
+     -0.05
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 37
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 1
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 38
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/crafting/first",
+    "op": "changed",
+    "text": "the first craft of sticks stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "experience"
+    ],
+    "op": "delta>=",
+    "value": 5,
+    "text": "the first craft pays experience for its material"
+   }
+  ],
+  "expect": {
+   "visual": "The first craft of an item at the bench pays experience for each material used."
+  }
+ },
+ "crafting-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery crafting",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/crafting/second 3",
+   "adaptqa demo luck {actor} adapt:mutated/discovery/adapt/crafting/second",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/crafting/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "clear {actor}",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "item replace entity {actor} hotbar.0 with minecraft:feather",
+   "item replace entity {actor} hotbar.1 with minecraft:copper_ingot",
+   "item replace entity {actor} hotbar.2 with minecraft:stick",
+   "execute at {actor} run setblock ~ ~ ~1 minecraft:crafting_table",
+   "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:suspicious_sand",
+   "adaptqa demo preference {actor} adapt:discovery/archaeologist enabled OFF"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 37
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 2
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 38
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 5
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 39
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "slot",
+    "index": 3
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 40
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.0,
+     -0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 70
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo preference {actor} adapt:discovery/archaeologist enabled ON"
+   }
+  ],
+  "maxTicks": 420,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/crafting/second",
+    "op": "changed",
+    "text": "brushing with the brush you just crafted stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} * 0",
+    "op": "match",
+    "value": "Found ([2-9]|[1-9][0-9]+) matching",
+    "text": "a find joined the inventory beside the brush; the suspicious sand holds no item and Archaeologist is switched off, so brushing alone gives nothing"
+   }
+  ],
+  "expect": {
+   "visual": "The player crafts a brush at the table, turns around and brushes a suspicious sand block clean, and an Archaeologist find lands in the inventory."
+  }
+ },
+ "crafting-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery crafting",
+   "adaptqa demo learn {actor} adapt:crafting/upgrade/unmaker 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/crafting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/crafting/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "clear {actor} minecraft:diamond",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:custom_data={PublicBukkitValues:{\"adapt:found_in_structure\":1b}}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 50
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 250,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/crafting/third",
+    "op": "changed",
+    "text": "a landed Appraised Salvage stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} container.* minecraft:diamond",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the appraised pickaxe from a structure chest is broken down into diamonds"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} weapon.mainhand minecraft:diamond_pickaxe",
+    "op": "match",
+    "value": "Test failed",
+    "text": "the pickaxe itself is gone from the hand"
+   }
+  ],
+  "expect": {
+   "visual": "Sneak right clicking a pickaxe found in a structure chest appraises it into diamonds and Discovery experience; the pickaxe is gone."
+  }
+ },
+ "enchanting-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery enchanting",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/enchanting/second 3",
+   "adaptqa demo luck {actor} adapt:mutated/discovery/adapt/enchanting/second",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/enchanting/second"
+  ],
+  "set": "discovery-dig",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:brush"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     -0.1,
+     -1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 70
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 250,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/enchanting/second",
+    "op": "changed",
+    "text": "the finished block stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:enchanted_book 0",
+    "op": "match",
+    "value": "Found 1 matching",
+    "text": "the brushed block gave an enchanted book"
+   }
+  ],
+  "expect": {
+   "visual": "The actor brushes a suspicious block clean and an enchanted book turns up in the pack."
+  }
+ },
+ "enchanting-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery enchanting",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/enchanting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/enchanting/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1,sort=nearest] armor.head with minecraft:iron_helmet[minecraft:enchantments={\"minecraft:protection\":3}]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.5
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   }
+  ],
+  "maxTicks": 180,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/enchanting/third",
+    "op": "changed",
+    "text": "reading the zombie helmet runes stamps the cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "Looking at an armoured zombie lists the enchantments on its gear."
+  }
+ },
+ "excavation-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery excavation",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/excavation/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/excavation/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "scoreboard objectives add dsp dummy",
+   "scoreboard players reset {actor} dsp"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 90
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~3 ~-1 ~-4 minecraft:suspicious_sand"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 230,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/excavation/first",
+    "op": "changed",
+    "text": "the buried lead stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dsp",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[dsp\\]",
+    "text": "a direction line points at the suspicious sand"
+   }
+  ],
+  "expect": {
+   "visual": "A suspicious block lies buried in the floor a few steps away and a line points the actor at it."
+  }
+ },
+ "excavation-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery excavation",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/excavation/second 3",
+   "adaptqa demo luck {actor} adapt:mutated/discovery/adapt/excavation/second",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/excavation/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "clear {actor}",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "item replace entity {actor} weapon.mainhand with minecraft:brush",
+   "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:suspicious_sand",
+   "adaptqa demo preference {actor} adapt:discovery/archaeologist enabled OFF"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 40
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.0,
+     -0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 70
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo preference {actor} adapt:discovery/archaeologist enabled ON"
+   }
+  ],
+  "maxTicks": 250,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/excavation/second",
+    "op": "changed",
+    "text": "the finished block stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} * 0",
+    "op": "match",
+    "value": "Found ([2-9]|[1-9][0-9]+) matching",
+    "text": "a Treasure Hunter find joined the inventory; the suspicious sand holds no item and Archaeologist is switched off, so brushing alone gives nothing"
+   }
+  ],
+  "expect": {
+   "visual": "The player brushes a suspicious sand block clean and a Treasure Hunter find lands in the inventory."
+  }
+ },
+ "excavation-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery excavation",
+   "adaptqa demo learn {actor} adapt:discovery/world_armor 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/excavation/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/excavation/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "scoreboard objectives add armb dummy",
+   "scoreboard objectives add arma dummy",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "execute at {actor} run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 minecraft:dirt hollow"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} armb run attribute {actor} minecraft:armor get 100"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     0.5,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.5,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} arma run attribute {actor} minecraft:armor get 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 306,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "execute if score {actor} arma > {actor} armb",
+    "op": "match",
+    "value": "Test passed",
+    "text": "World Armor is higher once the actor stands in a shaft they dug"
+   }
+  ],
+  "expect": {
+   "visual": "The actor digs four blocks out of a dirt wall and the soft ground around them starts counting as stone for armor."
+  }
+ },
+ "golemancy-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery golemancy",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/golemancy/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/golemancy/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "adapt clear stats player={actor}",
+   "execute at {actor} run tp @e[type=!minecraft:player,distance=..32] ~ -200 ~"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[type=minecraft:iron_golem,tag=sg]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:iron_golem ~3 ~ ~-1.5 {Tags:[\"sg\"],PlayerCreated:1b,Rotation:[180.0f,0.0f]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo bind {actor} sg guardian"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3.5 ~ ~-4.5 {Tags:[\"sz\"],NoAI:1b,Silent:1b,Health:2.0f,active_effects:[{id:\"minecraft:fire_resistance\",duration:-1,show_particles:0b}]}"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[tag=sz]"
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[tag=sg]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/golemancy/first",
+    "op": "changed",
+    "text": "a landed Shared Field Notes stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.field-notes.bonus.ZOMBIE"
+    ],
+    "op": "after>=",
+    "value": 0.1,
+    "text": "the bound golem's kill of a zombie, a species the actor had not studied, is banked in Field Notes as the actor's own first kill"
+   }
+  ],
+  "expect": {
+   "visual": "A bound guardian golem kills a zombie, a species the actor has not studied yet, and the kill pays the actor its Field Notes first-kill bounty."
+  }
+ },
+ "golemancy-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery golemancy",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/golemancy/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/golemancy/second"
+  ],
+  "set": "discovery-structure-approach",
+  "pre": [
+   "execute at {actor} rotated ~ 0 positioned ^ ^ ^195 run spreadplayers ~ ~ 0 1 false {actor}",
+   "adapt clear stats player={actor}",
+   "adapt clear discoveries player={actor}",
+   "effect give {actor} minecraft:night_vision 60 0 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[type=minecraft:iron_golem,tag=eg]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:iron_golem ~2 ~ ~2 {Tags:[\"eg\"],PlayerCreated:1b,NoAI:1b}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo bind {actor} eg blank"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-3 ~-1 ~-3 ~3 ~4 ~3 minecraft:deepslate"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:air"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run kill @e[type=!minecraft:player,distance=..12]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:iron_golem,tag=eg,distance=..16,limit=1] at {actor} positioned ~ -200 ~ run tp @s ~2 ~ ~2"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run data merge entity @e[type=minecraft:iron_golem,tag=eg,distance=..6,limit=1] {NoAI:1b}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run tp {actor} ~ ~ ~"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo eg int 1 run attribute @e[tag=eg,limit=1] minecraft:movement_speed get 1000"
+   },
+   {
+    "verb": "look",
+    "yaw": 135,
+    "pitch": 30,
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[tag=eg]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/golemancy/second",
+    "op": "changed",
+    "text": "a landed Explorer's Escort stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo eg",
+    "op": "match",
+    "value": "contents: (3[3-9]\\d|[4-9]\\d\\d)$",
+    "text": "the following golem's speed rises from 0.25 to about 0.35 once the actor reaches a new biome and structure"
+   }
+  ],
+  "expect": {
+   "visual": "Dropping into a buried ancient city with a following golem, the first visit heals the golem and speeds it up."
+  }
+ },
+ "golemancy-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery golemancy",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/golemancy/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/golemancy/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "data modify storage adapt:demo pgc set value 2000",
+   "data modify storage adapt:demo pgc0 set value 2000",
+   "execute at {actor} run tp @e[type=!minecraft:player,distance=..32] ~ -200 ~",
+   "execute at {actor} run summon minecraft:iron_golem ~-3 ~ ~-1.5 {Tags:[\"pgg\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
+   "adaptqa demo bind {actor} pgg guardian"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-6 {Tags:[\"pgc\"],NoAI:1b,Silent:1b,Health:20.0f,CustomName:\"Marked\",active_effects:[{id:\"minecraft:fire_resistance\",duration:-1,show_particles:0b}]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo pgc0 int 1 run data get entity @e[tag=pgc,limit=1] Health 100"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -5.5
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 120
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo pgc int 1 run data get entity @e[tag=pgc,limit=1] Health 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[tag=pgc]"
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[tag=pgg]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "maxTicks": 320,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/golemancy/third",
+    "op": "changed",
+    "text": "a landed Pointed Gaze stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo pgc",
+    "op": "match",
+    "value": "contents: (1?[0-9]\\d\\d|\\d{1,2})$",
+    "text": "the guardian golem goes for the named zombie the actor stared at and hurts it (guardians leave named mobs alone otherwise)"
+   }
+  ],
+  "expect": {
+   "visual": "Staring for a moment at a named zombie the guardian golem would otherwise leave alone sends the bound golem after it."
+  }
+ },
+ "herbalism-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/herbalism/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/herbalism/first"
+  ],
+  "set": "discovery-frontier",
+  "pre": [
+   "adapt clear stats player={actor}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 200
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 70
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 120
+   }
+  ],
+  "maxTicks": 280,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/herbalism/first",
+    "op": "changed",
+    "text": "the first visit to a new biome stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:cactus 0",
+    "op": "match",
+    "value": "Found 1 matching",
+    "text": "the badlands native plant landed in the pack"
+   }
+  ],
+  "expect": {
+   "visual": "Walking into a badlands biome hands the actor a cactus, the plant that grows there."
+  }
+ },
+ "herbalism-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/herbalism/second 3",
+   "adaptqa demo luck {actor} adapt:mutated/discovery/adapt/herbalism/second",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/herbalism/second"
+  ],
+  "set": "discovery-dig",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:brush"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     -0.1,
+     -1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 70
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 250,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/herbalism/second",
+    "op": "changed",
+    "text": "the finished block stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "inventory"
+    ],
+    "op": "changed",
+    "text": "a seed or a sniffer egg joined the inventory"
+   }
+  ],
+  "expect": {
+   "visual": "Brushing a suspicious block clean turns up an old seed or a sniffer egg."
+  }
+ },
+ "herbalism-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery herbalism",
+   "adaptqa demo learn {actor} adapt:discovery/cartographer_pulse 4",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/herbalism/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/herbalism/third"
+  ],
+  "set": "discovery-frontier",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:compass",
+   "item replace entity {actor} weapon.offhand with minecraft:cactus",
+   "scoreboard objectives add dsp dummy",
+   "scoreboard players reset {actor} dsp"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score {actor} dsp if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..64]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 155,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/herbalism/third",
+    "op": "changed",
+    "text": "the pulse with a cactus in the off hand stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "discovery",
+     "compassZ"
+    ],
+    "op": "changed",
+    "text": "the compass now points at the nearest badlands"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dsp",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[dsp\\]",
+    "text": "a line points toward the badlands"
+   }
+  ],
+  "expect": {
+   "visual": "A Cartographer Pulse with a cactus in the off hand points the compass at the nearest biome where cactus grows wild."
+  }
+ },
+ "hunter-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery hunter",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/hunter/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/hunter/first"
+  ],
+  "set": "discovery-pasture",
+  "pre": [
+   "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run data merge entity @e[type=minecraft:pig,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.0,
+     0.7,
+     -1.8
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 55
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/hunter/first",
+    "op": "changed",
+    "text": "two seconds of study mark the cow and stamp the cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "Holding a look on a cow for two seconds marks it, and it starts leaving a blood trail."
+  }
+ },
+ "hunter-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery hunter",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/unity_prime 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/hunter/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/hunter/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "scoreboard objectives add armb dummy",
+   "scoreboard objectives add arma dummy",
+   "execute at {actor} run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 minecraft:obsidian hollow",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-1 {NoAI:1b,Silent:1b}",
+   "effect give {actor} minecraft:night_vision 60 0 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} armb run attribute {actor} minecraft:armor get 100"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run damage {actor} 4 minecraft:mob_attack by @e[type=minecraft:zombie,limit=1,sort=nearest]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} arma run attribute {actor} minecraft:armor get 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 218,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/hunter/second",
+    "op": "changed",
+    "text": "taking a hit stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score {actor} arma > {actor} armb",
+    "op": "match",
+    "value": "Test passed",
+    "text": "armor is higher right after the hit"
+   }
+  ],
+  "expect": {
+   "visual": "A zombie hits the actor inside a rock room and the armor value jumps for a few seconds."
+  }
+ },
+ "hunter-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery hunter",
+   "adaptqa demo learn {actor} adapt:hunter/luck 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/hunter/third 3",
+   "adaptqa demo luck {actor} adapt:mutated/discovery/adapt/hunter/third",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/hunter/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "clear {actor}",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "effect clear {actor}",
+   "attribute {actor} minecraft:knockback_resistance base set 1",
+   "item replace entity {actor} weapon.mainhand with minecraft:brush",
+   "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:suspicious_sand",
+   "adaptqa demo preference {actor} adapt:discovery/archaeologist enabled OFF"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 40
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.0,
+     -0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "damage {actor} 1 minecraft:mob_attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 70
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base set 0"
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo preference {actor} adapt:discovery/archaeologist enabled ON"
+   }
+  ],
+  "maxTicks": 280,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/hunter/third",
+    "op": "changed",
+    "text": "brushing while Hunter's Luck is on stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} * 0",
+    "op": "match",
+    "value": "Found ([2-9]|[1-9][0-9]+) matching",
+    "text": "a rare Archaeologist find joined the inventory; the suspicious sand holds no item and Archaeologist is switched off, so brushing alone gives nothing"
+   }
+  ],
+  "expect": {
+   "visual": "The player takes a hit, Hunter's Luck comes on, and brushing a suspicious sand block clean puts a rare find in the inventory."
+  }
+ },
+ "kinetics-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery kinetics",
+   "adaptqa demo learn {actor} adapt:discovery/cartographer_pulse 4",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/kinetics/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/kinetics/first"
+  ],
+  "set": "discovery-structure-approach",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:compass",
+   "adaptqa demo preference {actor} adapt:discovery/cartographer_pulse structures SETTLEMENTS",
+   "attribute {actor} minecraft:fall_damage_multiplier base set 0",
+   "scoreboard objectives add dsp dummy",
+   "scoreboard players reset {actor} dsp"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 200
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} dsp run attribute {actor} minecraft:gravity get 1000"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 173,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/kinetics/first",
+    "op": "changed",
+    "text": "the pulse launch stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score {actor} dsp matches 1..60",
+    "op": "match",
+    "value": "Test passed",
+    "text": "gravity is cut well below the normal 80 while the actor is airborne"
+   }
+  ],
+  "expect": {
+   "visual": "A Cartographer Pulse throws the actor toward the structure in a long floating leap."
+  }
+ },
+ "kinetics-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery kinetics",
+   "adaptqa demo learn {actor} adapt:kinetics/upgrade/featherweight 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/kinetics/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/kinetics/second"
+  ],
+  "set": "discovery-structure-approach",
+  "pre": [
+   "scoreboard objectives add dsp dummy",
+   "scoreboard players reset {actor} dsp"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 200
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score {actor} dsp if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..80]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 244,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/kinetics/second",
+    "op": "changed",
+    "text": "the apex of the hop stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dsp",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[dsp\\]",
+    "text": "direction lines to nearby structures show after the hop"
+   }
+  ],
+  "expect": {
+   "visual": "At the top of a feather-light hop, lines point to several structures around the actor."
+  }
+ },
+ "kinetics-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery kinetics",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/kinetics/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/kinetics/third"
+  ],
+  "set": "discovery-frontier",
+  "pre": [
+   "attribute {actor} minecraft:fall_damage_multiplier base set 1",
+   "execute at {actor} run gamerule fall_damage true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~16 ~-20"
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 182,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/kinetics/third",
+    "op": "changed",
+    "text": "the landing in a new biome stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "health"
+    ],
+    "op": "after>=",
+    "value": 19,
+    "text": "the fall damage is cut away, a plain 16 block fall would leave 7"
+   }
+  ],
+  "expect": {
+   "visual": "Dropped into a biome the actor has never visited, they land without a scratch and run off with a burst of speed."
+  }
+ },
+ "nether-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery nether",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/nether/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/nether/first"
+  ],
+  "set": "nether-magma",
+  "world": "minecraft:the_nether",
+  "pre": [
+   "scoreboard objectives add dsp dummy",
+   "scoreboard players reset {actor} dsp",
+   "execute at {actor} run fill ~-4 ~ ~-26 ~4 ~3 ~-1 minecraft:air",
+   "execute at {actor} run fill ~-4 ~-1 ~-26 ~4 ~-1 ~-1 minecraft:netherrack",
+   "execute at {actor} run setblock ~3 ~-1 ~-24 minecraft:ancient_debris",
+   "execute at {actor} run setblock ~-3 ~ ~-24 minecraft:chest"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40] run scoreboard players set {actor} dsp 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 330,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/nether/first",
+    "op": "changed",
+    "text": "the Nether pulse stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dsp",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[dsp\\]",
+    "text": "the debris and the chest are outlined"
+   }
+  ],
+  "expect": {
+   "visual": "Walking across the Nether floor, ancient debris in the rock and a chest ahead are outlined once they come within reach."
+  }
+ },
+ "nether-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery nether",
+   "adaptqa demo learn {actor} adapt:discovery/world_armor 5",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/nether/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/nether/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "clear {actor}",
+   "execute at {actor} run tp @e[type=!minecraft:player,distance=..16] ~ -200 ~",
+   "execute at {actor} run fill ~-3 ~-1 ~-3 ~3 ~3 ~3 minecraft:polished_blackstone_bricks hollow",
+   "execute at {actor} run fill ~-2 ~3 ~-2 ~2 ~3 ~2 minecraft:air"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 90,
+    "pitch": 0,
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 20,
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "attribute {actor} minecraft:armor get",
+    "op": "match",
+    "value": "is ([3-9]|\\d{2})\\.",
+    "text": "standing in a polished blackstone hall the actor's armor reads about 4.5, where World Armor alone gives about 2.4 there"
+   }
+  ],
+  "expect": {
+   "visual": "Standing inside a hall of polished blackstone bricks, World Armor counts the nether rock as hard rock and the actor's armor bar fills further."
+  }
+ },
+ "nether-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery nether",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/nether/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/nether/third"
+  ],
+  "set": "nether-magma",
+  "world": "minecraft:the_nether",
+  "pre": [
+   "scoreboard objectives add dsp dummy",
+   "scoreboard players reset {actor} dsp",
+   "execute at {actor} run fill ~-6 ~-1 ~-12 ~6 ~-1 ~2 minecraft:netherrack",
+   "execute at {actor} run fill ~-2 ~-1 ~-9 ~2 ~-1 ~-5 minecraft:lava"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     -0.3,
+     -6.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score {actor} dsp if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/nether/third",
+    "op": "changed",
+    "text": "reading the lava stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dsp",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[dsp\\]",
+    "text": "the crossing line is drawn over the lava"
+   }
+  ],
+  "expect": {
+   "visual": "Looking at a lava pool for a moment draws the shortest crossing over it with its food cost."
+  }
+ },
+ "pickaxe-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt clear stats player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery pickaxe",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/pickaxe/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/pickaxe/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "clear {actor}",
+   "execute at {actor} run tp @e[type=!minecraft:player,distance=..24] ~ -200 ~",
+   "execute at {actor} run kill @e[type=minecraft:block_display,distance=..24]",
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
+   "effect give {actor} minecraft:haste 60 10 true",
+   "execute at {actor} run fill ~-3 ~ ~-2 ~3 ~4 ~-4 minecraft:coal_ore",
+   "execute at {actor} run fill ~4 ~ ~-6 ~6 ~2 ~-6 minecraft:coal_ore",
+   "execute at {actor} run fill ~-3 ~ ~-5 ~3 ~4 ~-5 minecraft:stone",
+   "scoreboard objectives add pe dummy",
+   "scoreboard players set {actor} pe 0"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -2.5,
+     0.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     0.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     0.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     0.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     3.5,
+     0.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -2.5,
+     1.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     1.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     1.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     3.5,
+     1.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -2.5,
+     2.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     2.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     2.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     2.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     2.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     2.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     3.5,
+     2.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -2.5,
+     3.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     3.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     3.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     3.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     3.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     3.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     3.5,
+     3.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -2.5,
+     4.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     4.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     4.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     4.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     4.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     4.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     3.5,
+     4.5,
+     -1.95
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": -80
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "look",
+    "yaw": 200,
+    "pitch": 10,
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score {actor} pe if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..16]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/pickaxe/first",
+    "op": "changed",
+    "text": "a landed Prospector's Eye stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.pairs.prospectors-eye.mined.coal_ore"
+    ],
+    "op": "after>=",
+    "value": 64,
+    "text": "the actor mined at least 64 coal ore before the take"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} pe",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[pe\\]",
+    "text": "the coal ore ahead is outlined, which nothing else draws without the ability"
+   }
+  ],
+  "expect": {
+   "visual": "After mining 64 coal ore, the actor turns back to the coal seam and Keen Eye's forward view outlines every coal ore ahead."
+  }
+ },
+ "pickaxe-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery pickaxe",
+   "adaptqa demo learn {actor} adapt:discovery/cartographer_pulse 4",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/pickaxe/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/pickaxe/second"
+  ],
+  "set": "discovery-structure-approach",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:compass",
+   "adaptqa demo preference {actor} adapt:discovery/cartographer_pulse structures SETTLEMENTS",
+   "item replace entity {actor} weapon.offhand with minecraft:raw_iron",
+   "execute at {actor} run setblock ~4 ~ ~-6 minecraft:iron_ore",
+   "scoreboard objectives add dsp dummy",
+   "scoreboard players reset {actor} dsp"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 200
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score {actor} dsp if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 175,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/pickaxe/second",
+    "op": "changed",
+    "text": "the pulse with raw iron in the off hand stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dsp",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[dsp\\]",
+    "text": "a line points at the iron ore"
+   }
+  ],
+  "expect": {
+   "visual": "A Cartographer Pulse with raw iron in the off hand draws a line at the nearest iron vein."
+  }
+ },
+ "pickaxe-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery pickaxe",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/unity_prime 3",
+   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/pickaxe/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/pickaxe/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "scoreboard objectives add armb dummy",
+   "scoreboard objectives add arma dummy",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+   "execute at {actor} run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 minecraft:obsidian hollow",
+   "execute at {actor} run fill ~-1 ~ ~-2 ~1 ~1 ~-2 minecraft:stone"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} armb run attribute {actor} minecraft:armor get 100"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     0.5,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.5,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.5,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.5,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} arma run attribute {actor} minecraft:armor get 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 308,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "execute if score {actor} arma > {actor} armb",
+    "op": "match",
+    "value": "Test passed",
+    "text": "armor is higher after the mining stacks build up"
+   }
+  ],
+  "expect": {
+   "visual": "Mining six stone blocks stacks Stone Skin and the armor value climbs."
+  }
+ },
+ "ranged-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery ranged",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/ranged/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/ranged/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:bow",
+   "item replace entity {actor} hotbar.1 with minecraft:arrow 16",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {NoAI:1b,Silent:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -7.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "look",
+    "yaw": 188,
+    "pitch": 0
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 25
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 235,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/ranged/first",
+    "op": "changed",
+    "text": "the arrow shot at a studied target stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "data: \\d{1,2}(\\.\\d+)?f$",
+    "text": "the arrow bent toward the zombie and hurt it"
+   }
+  ],
+  "expect": {
+   "visual": "The actor studies a zombie, turns slightly off it and shoots, and the arrow curves back onto the target."
+  }
+ },
+ "ranged-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery ranged",
+   "adaptqa demo learn {actor} adapt:discovery/cartographer_pulse 4",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/ranged/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/ranged/second"
+  ],
+  "set": "discovery-structure-approach",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:compass",
+   "adaptqa demo preference {actor} adapt:discovery/cartographer_pulse structures SETTLEMENTS",
+   "item replace entity {actor} weapon.offhand with minecraft:bow",
+   "item replace entity {actor} hotbar.1 with minecraft:arrow 16"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 200
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 185,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/ranged/second",
+    "op": "changed",
+    "text": "the flare shot stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:arrow,distance=..300]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "a flare arrow is in the world"
+   }
+  ],
+  "expect": {
+   "visual": "A Cartographer Pulse with a bow in the off hand fires a burning flare arrow toward the structure."
+  }
+ },
+ "ranged-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery ranged",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/ranged/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/ranged/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:bow",
+   "item replace entity {actor} hotbar.1 with minecraft:arrow 16",
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-22 {NoAI:1b,Silent:1b,Health:1.0f,PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.7,
+     -21.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 25
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/ranged/third",
+    "op": "changed",
+    "text": "the far kill stamps the cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "A full bow shot kills a husk more than twenty blocks away and the kill counts twice in the field notes."
+  }
+ },
+ "rift-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery rift",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/rift/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/rift/first"
+  ],
+  "set": "discovery-structure-approach",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:ender_eye 3"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 200
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 191,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/rift/first",
+    "op": "changed",
+    "text": "the thrown eye stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:ender_eye 0",
+    "op": "match",
+    "value": "Found 2 matching",
+    "text": "one of the three eyes was used up"
+   }
+  ],
+  "expect": {
+   "visual": "The actor picks a structure kind with sneaking left clicks and throws an ender eye toward the nearest one."
+  }
+ },
+ "rift-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery rift",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/rift/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/rift/second"
+  ],
+  "set": "discovery-cache",
+  "pre": [
+   "scoreboard objectives add dsp dummy",
+   "scoreboard players reset {actor} dsp",
+   "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 4"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 18
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score {actor} dsp if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 183,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/rift/second",
+    "op": "changed",
+    "text": "the pearl landing stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dsp",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[dsp\\]",
+    "text": "the chests and the spawner near the landing are outlined"
+   }
+  ],
+  "expect": {
+   "visual": "An ender pearl lands near the caches and the chests and spawner around it light up."
+  }
+ },
+ "rift-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery rift",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
+   "adaptqa demo learn {actor} adapt:rift/upgrade/voidborn 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/rift/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/rift/third"
+  ],
+  "set": "discovery-structure-approach",
+  "pre": [
+   "execute at {actor} rotated ~ 0 positioned ^ ^ ^195 run spreadplayers ~ ~ 0 1 false {actor}",
+   "clear {actor}",
+   "item replace entity {actor} hotbar.8 with minecraft:ender_pearl 4",
+   "effect clear {actor}",
+   "effect give {actor} minecraft:night_vision 60 0 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-3 ~-1 ~-3 ~3 ~4 ~3 minecraft:deepslate"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:air"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -150 ~ run fill ~-15 ~-6 ~-15 ~15 ~6 ~15 minecraft:deepslate"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -150 ~ run fill ~ ~ ~ ~ ~1 ~ minecraft:air"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run kill @e[type=!minecraft:player,distance=..12]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run tp {actor} ~ ~ ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -150 ~ run tp {actor} ~ ~ ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo ar int 1 run data get entity {actor} Pos[1]"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "damage {actor} 40 minecraft:magic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 0,
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 320,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/rift/third",
+    "op": "changed",
+    "text": "a landed Atlas Recall stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "z"
+    ],
+    "op": "after<=",
+    "value": -1765,
+    "text": "the lethal hit in a sealed pocket, with no safe spot nearby, sends the actor to the ancient city in their Atlas (z about -1772) instead of world spawn"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "z"
+    ],
+    "op": "after>=",
+    "value": -1780,
+    "text": "and the actor lands right over the city's centre"
+   }
+  ],
+  "expect": {
+   "visual": "After walking into a buried ancient city, the actor takes a lethal hit sealed in solid rock; Void Skin finds no safe spot and, instead of world spawn, blinks the actor up onto the ground over the city."
+  }
+ },
+ "seaborne-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery seaborne",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/seaborne/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/seaborne/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "scoreboard objectives add dsp dummy",
+   "scoreboard players reset {actor} dsp",
+   "execute at {actor} run fill ~-3 ~ ~-8 ~3 ~3 ~-2 minecraft:water",
+   "execute at {actor} run setblock ~2 ~ ~-6 minecraft:chest[waterlogged=true]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score {actor} dsp if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/seaborne/first",
+    "op": "changed",
+    "text": "the underwater pulse stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dsp",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[dsp\\]",
+    "text": "the sunken chest is outlined"
+   }
+  ],
+  "expect": {
+   "visual": "Swimming in a flooded room, the actor sees a sunken chest outlined through the water."
+  }
+ },
+ "seaborne-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery seaborne",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/seaborne/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/seaborne/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:brush",
+   "execute at {actor} run fill ~-2 ~ ~-3 ~2 ~2 ~1 minecraft:water",
+   "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:suspicious_sand{item:{id:\"minecraft:gold_nugget\"}}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 40
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.0,
+     -0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 70
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 250,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/seaborne/second",
+    "op": "changed",
+    "text": "the finished block stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "inventory"
+    ],
+    "op": "changed",
+    "text": "the wet brush gave extra finds"
+   }
+  ],
+  "expect": {
+   "visual": "Brushing a suspicious block while standing in water yields extra finds, with sea items among them."
+  }
+ },
+ "seaborne-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery seaborne",
+   "adaptqa demo learn {actor} adapt:discovery/better_mending 6",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/seaborne/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/seaborne/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:mending\":1},minecraft:damage=1500]",
+   "xp add {actor} 20 levels",
+   "execute at {actor} run fill ~-2 ~ ~-3 ~2 ~2 ~1 minecraft:water"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 55
+   }
+  ],
+  "beats": [
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 120
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 170,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/seaborne/third",
+    "op": "changed",
+    "text": "the wet mending press stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "level"
+    ],
+    "op": "delta<",
+    "value": 0,
+    "text": "the repair spends experience levels"
+   }
+  ],
+  "expect": {
+   "visual": "Standing in water and pressing with a damaged Mending pickaxe repairs it faster for each level spent."
+  }
+ },
+ "stealth-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery stealth",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/stealth/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/stealth/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 120
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 45
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/stealth/first",
+    "op": "changed",
+    "text": "sneaking while studying the zombie stamps the cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking and watching a zombie that can see the actor makes it lose track of them."
+  }
+ },
+ "stealth-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery stealth",
+   "adapt clear stats player={actor}",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/stealth/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/stealth/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "data modify storage adapt:demo bnh set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run tp @s ~ -200 ~"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~1 ~-1 minecraft:smooth_stone_slab[type=top]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-2.5 {Tags:[\"bnz\"],NoAI:1b,Silent:1b,Rotation:[0.0f,0.0f],Health:60.0f,attributes:[{id:\"minecraft:max_health\",base:60.0d}],active_effects:[{id:\"minecraft:fire_resistance\",duration:2000,show_particles:0b}]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 160,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.6,
+     -1.7
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.6,
+     -1.7
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo bnh int 1 run data get entity @e[tag=bnz,limit=1] Health 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[tag=bnz]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~1 ~-1 minecraft:air"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/stealth/second",
+    "op": "changed",
+    "text": "a landed Blindside Notes stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo bnh",
+    "op": "match",
+    "value": "contents: ([0-4]\\d{3}|50[0-3]\\d|\\d{1,3})$",
+    "text": "the zombie that cannot see the actor past the slab drops under 50.4 from one sword hit with zombies banked in Field Notes (Field Notes alone leaves it near 51.6)"
+   }
+  ],
+  "expect": {
+   "visual": "With zombies studied in Field Notes, a sword hit on a zombie that cannot see you past a slab lands harder."
+  }
+ },
+ "stealth-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery stealth",
+   "adaptqa demo learn {actor} adapt:discovery/xp_resist 5",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/stealth/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/stealth/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "xp add {actor} 10 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/stealth/third",
+    "op": "changed",
+    "text": "the save drops a smoke cloud and stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.xp-resist.saves"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the critical hit is cushioned"
+   }
+  ],
+  "expect": {
+   "visual": "A heavy hit is soaked up by Experimental Resistance and the actor vanishes into a smoke cloud."
+  }
+ },
+ "swords-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery swords",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/swords/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/swords/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "scoreboard objectives add adaptdemo dummy",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b,Health:100.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 75
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #z adaptdemo run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 215,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/swords/first",
+    "op": "changed",
+    "text": "the first sword hit on the studied zombie stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #z adaptdemo matches ..92",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the hit took at least eight off the zombie, more than an iron sword deals alone"
+   }
+  ],
+  "expect": {
+   "visual": "The actor studies a zombie for a few seconds and the next sword hit lands as a finishing blow."
+  }
+ },
+ "swords-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery swords",
+   "adaptqa demo learn {actor} adapt:discovery/xp_resist 5",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/swords/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/swords/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "xp add {actor} 10 levels",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b,Health:100.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "hit",
+    "amount": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.5
+    ]
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 180,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/swords/second",
+    "op": "changed",
+    "text": "the sword hit after the save stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.xp-resist.saves"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the critical hit is cushioned"
+   }
+  ],
+  "expect": {
+   "visual": "After a heavy hit is soaked up, the actor swings a sword at a zombie and heals for part of the damage."
+  }
+ },
+ "swords-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery swords",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/unity_prime 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/swords/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/swords/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "scoreboard objectives add armb dummy",
+   "scoreboard objectives add arma dummy",
+   "execute at {actor} run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 minecraft:obsidian hollow",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-1 {NoAI:1b,Silent:1b,Tags:[\"dsa\"]}",
+   "execute at {actor} run summon minecraft:zombie ~1 ~ ~-1 {NoAI:1b,Silent:1b,Tags:[\"dsb\"]}",
+   "effect give {actor} minecraft:night_vision 60 0 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} armb run attribute {actor} minecraft:armor get 100"
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[type=minecraft:zombie,tag=dsb]"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} arma run attribute {actor} minecraft:armor get 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 250,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "execute if score {actor} arma > {actor} armb",
+    "op": "match",
+    "value": "Test passed",
+    "text": "armor is higher once only one foe is left in the room"
+   }
+  ],
+  "expect": {
+   "visual": "With two zombies in the room the armor is plain, and once one is gone the lone fight makes it jump."
+  }
+ },
+ "taming-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery taming",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/taming/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/taming/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "scoreboard objectives add dsp dummy",
+   "scoreboard players reset {actor} dsp",
+   "execute at {actor} run kill @e[type=minecraft:wolf,distance=..128]",
+   "execute at {actor} run setblock ~ ~ ~-3 minecraft:chest"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1.5 {Silent:1b,PersistenceRequired:1b,Tags:[\"adapt_demo_pet\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score {actor} dsp if entity @e[type=minecraft:block_display,tag=adapt_viewer_display,distance=..40]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/taming/first",
+    "op": "changed",
+    "text": "the pet pulse stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dsp",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[dsp\\]",
+    "text": "the chest near the wolf is outlined"
+   }
+  ],
+  "expect": {
+   "visual": "The actor's wolf runs up beside a chest and the chest is outlined, found through the pet instead of the player."
+  }
+ },
+ "taming-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery taming",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
+   "adaptqa demo learn {actor} adapt:tame/wild_empathy 3",
+   "adaptqa demo config {actor} adapt:tame/wild_empathy tamingOddsBase 0",
+   "adaptqa demo config {actor} adapt:tame/wild_empathy tamingOddsFactor 0",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/taming/second 3",
+   "adaptqa demo config {actor} adapt:mutated/discovery/adapt/taming/second bonusByLevel 1",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/taming/second"
+  ],
+  "set": "discovery-pasture",
+  "pre": [
+   "execute at {actor} run tp {actor} ~ ~ ~2.5 180 0",
+   "execute at {actor} run kill @e[type=minecraft:parrot,tag=dw]",
+   "execute at {actor} run summon minecraft:parrot ~ ~ ~-2.2 {NoAI:1b,Silent:1b,Tags:[\"dw\"],PersistenceRequired:1b}",
+   "item replace entity {actor} hotbar.0 with minecraft:wheat_seeds 1"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 5
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.45,
+     0.3
+    ],
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/taming/second",
+    "op": "changed",
+    "text": "a landed Studied Taming stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[type=minecraft:parrot,tag=dw,limit=1] Owner",
+    "op": "match",
+    "value": "entity data: \\[I;",
+    "text": "the parrot you studied took the seed and is tamed, though Wild Empathy's own odds are zero"
+   }
+  ],
+  "expect": {
+   "visual": "You hold your gaze on a wild parrot for a moment, then offer a seed and it joins you at once."
+  }
+ },
+ "taming-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt clear stats player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery taming",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/taming/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/taming/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run kill @e[tag=adapt_demo_pet,distance=..24]",
+   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~1.5 {Silent:1b,Sitting:1b,PersistenceRequired:1b,Tags:[\"adapt_demo_pet\"]}",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
+   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..16]",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-3 {NoAI:1b,Silent:1b,Health:1.0f,active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run damage @e[type=minecraft:zombie,distance=..8,limit=1] 5 minecraft:mob_attack by @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/taming/third",
+    "op": "changed",
+    "text": "the pet kill is credited and stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.field-notes.bonus.ZOMBIE"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "the zombie the wolf killed is banked in the owner's field notes"
+   }
+  ],
+  "expect": {
+   "visual": "The actor's wolf kills a zombie and the kill counts toward the actor's field notes."
+  }
+ },
+ "tragoul-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery tragoul",
+   "adaptqa demo learn {actor} adapt:discovery/xp_resist 5",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/tragoul/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/tragoul/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.1 with minecraft:bone 16"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/tragoul/first",
+    "op": "changed",
+    "text": "the save is paid in bones and stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.xp-resist.saves"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the critical hit is cushioned"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:bone 0",
+    "op": "match",
+    "value": "Found ([0-9]|1[0-5]) matching",
+    "text": "bones left the pack in place of levels"
+   }
+  ],
+  "expect": {
+   "visual": "A heavy hit is paid for with bones from the pack when there is no blood or experience to spend."
+  }
+ },
+ "tragoul-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery tragoul",
+   "adapt clear stats player={actor}",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/tragoul/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/tragoul/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "scoreboard objectives add lbh dummy",
+   "scoreboard players set #d lbh 0",
+   "attribute {actor} minecraft:knockback_resistance base set 1"
+  ],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run tp @s ~ -200 ~"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {Tags:[\"lbz\"],NoAI:1b,Silent:1b,Health:80.0f,attributes:[{id:\"minecraft:max_health\",base:80.0d}],active_effects:[{id:\"minecraft:fire_resistance\",duration:2000,show_particles:0b}]}"
+   },
+   {
+    "verb": "command",
+    "text": "effect give {actor} minecraft:hunger 30 255 true"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "look",
+    "yaw": 160,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "damage {actor} 16 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #a lbh run data get entity {actor} Health 100"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #d lbh run data get entity {actor} Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #d lbh -= #a lbh"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[tag=lbz]"
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base set 0"
+   },
+   {
+    "verb": "command",
+    "text": "effect clear {actor} minecraft:hunger"
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "scoreboard players get #d lbh",
+    "op": "match",
+    "value": "has (12[4-9]\\d|1[3-9]\\d\\d|[2-9]\\d{3}) \\[",
+    "text": "three sword hits on a zombie banked in Field Notes siphon back more than 12.4 health (Crimson Tide alone gives about 11.3)"
+   }
+  ],
+  "expect": {
+   "visual": "With zombies studied in Field Notes, Crimson Tide's siphon heals the hurt actor more on each sword hit."
+  }
+ },
+ "tragoul-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery tragoul",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/tragoul/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/tragoul/third"
+  ],
+  "set": "discovery-structure-approach",
+  "pre": [
+   "execute at {actor} rotated ~ 0 positioned ^ ^ ^195 run spreadplayers ~ ~ 0 1 false {actor}",
+   "adapt clear stats player={actor}",
+   "effect give {actor} minecraft:night_vision 60 0 true",
+   "data modify storage adapt:demo ps set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-3 ~-1 ~-3 ~3 ~4 ~3 minecraft:deepslate"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:air"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run kill @e[type=!minecraft:player,distance=..12]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run tp {actor} ~ ~ ~"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "look",
+    "yaw": 90,
+    "pitch": 20,
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..5] run data modify storage adapt:demo ps set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/tragoul/third",
+    "op": "changed",
+    "text": "a landed Pilgrim's Servant stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo ps",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "stepping into the buried ancient city for the first time raises a Skeletal Servant beside the actor, with no bones spent"
+   }
+  ],
+  "expect": {
+   "visual": "Dropping into a buried ancient city for the first time raises a free Skeletal Servant beside the actor."
+  }
+ },
+ "unarmed-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery unarmed",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/unity_prime 3",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/unarmed/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/unarmed/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 minecraft:obsidian hollow",
+   "item replace entity {actor} weapon.mainhand with minecraft:air",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-1 {NoAI:1b,Silent:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "effect give {actor} minecraft:night_vision 60 0 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 80
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #z adaptdemo run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 205,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/unarmed/first",
+    "op": "changed",
+    "text": "the bare hand hit stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #z adaptdemo matches ..98",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the punch did more than the single point a bare fist deals"
+   }
+  ],
+  "expect": {
+   "visual": "Standing inside a room of hard rock, the actor punches a zombie and the fist hits harder for the armor it gives."
+  }
+ },
+ "unarmed-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt clear stats player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery unarmed",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/unarmed/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/unarmed/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:air",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b,Health:100.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/unarmed/second",
+    "op": "changed",
+    "text": "the first punch stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..8,nbt={active_effects:[{id:\"minecraft:slowness\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the zombie is slowed by the punch"
+   }
+  ],
+  "expect": {
+   "visual": "The first punch on an unknown creature finds its weak point and leaves it slowed and weakened."
+  }
+ },
+ "unarmed-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} discovery unarmed",
+   "adaptqa demo learn {actor} adapt:mutated/discovery/adapt/unarmed/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/discovery/adapt/unarmed/third"
+  ],
+  "set": "discovery-dig",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:air"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     -0.1,
+     -1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 35
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 35
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/discovery/adapt/unarmed/third",
+    "op": "changed",
+    "text": "the last stroke stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "inventory"
+    ],
+    "op": "changed",
+    "text": "the bare hand brushing gave a find"
+   }
+  ],
+  "expect": {
+   "visual": "With empty hands the actor brushes a suspicious block away in a few quick strokes and keeps what it hid."
+  }
+ }
+}

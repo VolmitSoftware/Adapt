@@ -185,13 +185,13 @@ class AdaptServerPersistenceCoordinationTest {
 
   @Test
   void profileReadyMessageIdentifiesTheActiveStorageMode() {
-    UUID playerId = UUID.fromString("85ff4989-a64f-4db6-93f1-00c85bfc4e75");
+    UUID playerId = UUID.fromString("00000000-0000-4000-8000-000000000001");
 
-    assertThat(AdaptServer.profileReadyMessage("Magic_Psycho", playerId, false))
-        .isEqualTo("Player profile ready for Magic_Psycho (" + playerId
+    assertThat(AdaptServer.profileReadyMessage("Demo_Actor", playerId, false))
+        .isEqualTo("Player profile ready for Demo_Actor (" + playerId
             + ") using local JSON storage.");
-    assertThat(AdaptServer.profileReadyMessage("Magic_Psycho", playerId, true))
-        .isEqualTo("Player profile ready for Magic_Psycho (" + playerId
+    assertThat(AdaptServer.profileReadyMessage("Demo_Actor", playerId, true))
+        .isEqualTo("Player profile ready for Demo_Actor (" + playerId
             + ") using SQL storage.");
   }
 }

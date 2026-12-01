@@ -10,7 +10,7 @@
       "adaptqa demo learn {actor} adapt:taming/upgrade/alpha 5"
     ],
     "pre": [
-      "execute at {actor} run summon minecraft:wolf ~ ~ ~-2.5 {Tags:[\"adapt_demo_pet\"],Owner:[I;-2046867063,-1504752202,-1812922168,1543261813],Sitting:1b,Rotation:[0.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:10.0f}",
+      "execute at {actor} run summon minecraft:wolf ~ ~ ~-2.5 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[0.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:10.0f}",
       "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
     ],
     "prelude": [

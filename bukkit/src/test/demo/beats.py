@@ -83,6 +83,8 @@ def run_steps(steps: list[dict], ctx: BeatContext) -> None:
             bridge.command('keybind', name=str(beat['name']))
         elif verb == 'chat':
             bridge.command('chat', command=str(beat['text']))
+        elif verb == 'chatVisibility':
+            bridge.command('chat-visibility', value=str(beat['value']))
         elif verb == 'point':
             point(beat, bridge, ctx.wait_ticks)
         elif verb == 'mouse':

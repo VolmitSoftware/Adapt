@@ -9,20 +9,22 @@ Run everything from the Adapt project root, or from a worktree of it. Scripts ar
 | Command | Purpose |
 |---|---|
 | `python3.14 bukkit/src/test/demo/footage.py --lane 1 --ids base:adapt:agility/air_dash,ui:mutate` | Record the listed ledger rows on lane 1 and file their finals. |
-| `python3.14 bukkit/src/test/demo/footage.py --lane 1 --ids pair:axes-swords:graft-echo --review ~/Desktop/review` | Same, and copy each clip with a contact sheet and three frames into the review folder. |
+| `python3.14 bukkit/src/test/demo/footage.py --lane 1 --ids ability:axes-agility:1 --review build/demo/review` | Record one pair ability and copy the clip with a contact sheet and three frames into the review folder. |
 | `python3.14 bukkit/src/test/demo/footage_hold.py --lane 2 --minutes 30` | Start a stage and hold it open for authoring. |
 | `python3.14 bukkit/src/test/demo/footage_ctl.py --lane 2 rcon 'adaptqa demo set arena'` | Send a console command to a held stage. |
 | `python3.14 bukkit/src/test/demo/footage_ctl.py --lane 2 op chat '{"command": "adapt"}'` | Send a bridge operation to a held stage. |
 | `python3.14 bukkit/src/test/demo/footage_ctl.py --lane 2 ui` | Print the Adapt UI probe of a held stage. |
 | `python3.14 bukkit/src/test/demo/footage_ctl.py --lane 2 stop` | Release a held stage. |
-| `./gradlew :core:exportDemoMutations` | Write the mutation slot list that `footage_manifest.py` reads. |
-| `python3.14 bukkit/src/test/demo/footage_manifest.py --slots <mutation-slots.jsonl> --out build/demo-manifest` | Generate the clip manifest and the slot index. |
-| `python3.14 bukkit/src/test/demo/ledger.py sync --manifest build/demo-manifest/manifest.jsonl` | Merge a generated manifest into the ledger. |
+| `python3.14 bukkit/src/test/demo/footage_try.py --lane 2 --ids ability:axes-agility:1 --mark` | Run a row's scenario on a held stage without recording and store the verdict as `trial`. |
+| `python3.14 bukkit/src/test/demo/footage_worker.py --lane 1 --populations ability --groups axes` | Claim and record ledger rows until none is left. |
+| `python3.14 bukkit/src/test/demo/footage_upload.py --once` | Upload `ready` finals (needs `ADAPT_DEMO_BUCKET` and `ADAPT_DEMO_PUBLIC_BASE`). |
+| `python3.14 bukkit/src/test/demo/footage_manifest.py --out build/demo/manifest` | Generate the clip manifest from the checkout. |
+| `python3.14 bukkit/src/test/demo/ledger.py sync --manifest build/demo/manifest/manifest.jsonl` | Merge a generated manifest into the ledger. |
 | `python3.14 bukkit/src/test/demo/ledger.py summary` | Print the status counts per population. |
 | `python3.14 bukkit/src/test/demo/coverage.py --ledger <manifest.jsonl> --out <coverage.html>` | Write the coverage page. |
-| `python3.14 -m unittest discover -s bukkit/src/test/demo/tests -p 'test_*.py' -v` | Unit tests. |
+| `uv run --no-project --python 3.14 --with pillow python -m unittest discover -s bukkit/src/test/demo/tests -p 'test_*.py'` | Unit tests. Without Pillow the Golemancy media tests are skipped. |
 
-`footage.py` options: `--lane N` (default 1), `--ids` (required, comma separated ledger ids), `--ledger <path>`, `--review <folder>`, `--skip-build`, `--opponent` (record only the rows that need the opponent client, on an opponent stage; see Opponent). `footage_worker.py` takes the same `--opponent` switch: with it the lane claims only opponent rows and stages them offline, without it the lane skips them. `footage_hold.py` options: `--lane N` (default 2), `--minutes` (default 30), `--skip-build`. `footage_ctl.py` takes `--lane N` (default 2) and one of `rcon`, `op`, `ui`, `state`, `stop`. `ledger.py` takes `sync`, `compact` or `summary`, plus `--manifest` (for `sync`) and `--ledger`.
+`footage.py` options: `--lane N` (default 1), `--ids` (required, comma separated ledger ids), `--ledger <path>`, `--review <folder>`, `--skip-build`, `--opponent` (record only the rows that need the opponent client, on an opponent stage; see Opponent). `footage_worker.py` takes the same `--opponent` switch: with it the lane claims only opponent rows and stages them offline, without it the lane skips them. `footage_hold.py` options: `--lane N` (default 2), `--minutes` (default 30), `--skip-build`. `footage_ctl.py` takes `--lane N` (default 2) and one of `rcon`, `op`, `ui`, `state`, `stop`. `ledger.py` takes `sync`, `compact`, `summary` or `requeue`, plus `--manifest` (for `sync`) and `--ledger`. Every script prints its options with `--help`.
 
 ### Exit codes
 
@@ -45,9 +47,14 @@ Paths the studio resolves from the checkout are resolved from the main checkout,
 | `ADAPT_DEMO_GRADLE_ARGS` | Extra arguments appended to every Gradle command, split like a shell command line, for example `-PlocalIrisDirectory=/work/iris -PlocalVolmLibDirectory=/work/volmlib`. Empty by default. |
 | `ADAPT_DEMO_IRIS_LIBS` | Folder that holds the packed Iris jar (`Iris*-packed.jar`, newest wins). Default `Iris/build/libs` beside the main checkout. |
 | `ADAPT_DEMO_IRIS_PACK` | Folder of the Iris `overworld` pack. Default `IrisDimensions/overworld` two levels above the main checkout. |
-| `ADAPT_DEMO_FINALS` | Root folder of the finals. Default `/Users/creepshow/Movies/AdaptDemoVideos`. |
+| `ADAPT_DEMO_PRISM_INSTANCE` | Folder name of the Prism instance the lane clients are copied from. Required; there is no default, and a stage refuses to start without it. |
+| `ADAPT_DEMO_LEDGER` | Ledger file. Default `build/demo/ledger/manifest.jsonl`. The `--ledger` option overrides it. |
+| `ADAPT_DEMO_FINALS` | Root folder of the finals. Default `build/demo/finals`. |
+| `ADAPT_DEMO_BUCKET` | rclone destination of the uploads, `<remote>:<bucket>/`. No default; nothing is uploaded without it. |
+| `ADAPT_DEMO_PUBLIC_BASE` | Public URL that serves the bucket, `https://<host>/`. No default; nothing is uploaded without it. |
+| `ADAPT_DEMO_KEEP_COPIES` | When set, lane client copies stay after a run and are reconfigured in place on the next one. |
 
-The ledger path is the `--ledger` option (default `~/Desktop/Adapt/demo-videos/ledger/manifest.jsonl`). Recording needs a packed Iris jar, the Iris `overworld` pack, Prism Launcher with the `[AUTOMATER]` instance, the Multiplexor workspace, and ViaVersion and ViaBackwards jars in `build/demo/via/` named `ViaVersion.jar` and `ViaBackwards.jar`. A missing Via jar stops the start with the names it lacks.
+Recording needs a packed Iris jar, the Iris `overworld` pack, Prism Launcher with the instance named by `ADAPT_DEMO_PRISM_INSTANCE` (a Fabric 26.2 instance signed in to the account that should appear in the clips), the Multiplexor workspace, ffmpeg, and ViaVersion and ViaBackwards jars in `build/demo/via/` named `ViaVersion.jar` and `ViaBackwards.jar`. A missing Via jar stops the start with the names it lacks.
 
 Insight's sheet requires Gloss. Build its packed jar in `Gloss` beside the main checkout before recording. The studio copies the newest nonempty `Gloss v*.jar` into the run's `jars/Gloss.jar` and installs it before the server boots. `footage.py` starts a stage without extra plugins, so an entry that lists Gloss cannot be recorded for now. No other plugin name is accepted.
 
@@ -60,7 +67,7 @@ Insight's sheet requires Gloss. Build its packed jar in `Gloss` beside the main 
 3. The remaining rows are set to `recording` with the build commit and the client and server versions. One stage starts for all of them (see Stage). A run plays on one world; rows that need different sheet worlds cannot share a run.
 4. Every take is shot with up to 3 attempts (`RETAKES`). Each prints `[TAKE]`, `[FAIL]` or `[SKIP]`, the evidence detail and `(takes=<n>)`.
 5. Base rows then get an observer export from the replay. An export error fails the take with `observer export: <error>`.
-6. The stage is stopped, the client copy is deleted, and each row is finished: encode, verify, compose, store, review frames. The row ends as `ready` with its finals, or `failed` with the reason. The ledger row also records `attempts`, per-step `timings`, `dirty_tree` (uncommitted tracked changes at the start) and the `assertion_result` lines.
+6. The stage is stopped, the client copy is deleted, and each row is finished: encode, verify, store, review frames. The row ends as `ready` with its finals, or `failed` with the reason. The ledger row also records `attempts`, per-step `timings`, `dirty_tree` (uncommitted tracked changes at the start) and the `assertion_result` lines.
 7. Sources of a `ready` row (live capture, observer MP4, replay) are removed. A failed row keeps them.
 
 Output of a run lives in `build/demo/footage/lane-<N>/`: `jars/`, `replays/`, `intermediate/` (the live pov capture `<id>-pov-live.mp4` with its encoder log, and `<id>-observer.mp4`), `logs/`, `final-work/` (removed at the end), and the Gradle logs `build.log`, `mod-build.log` and `client-build.log`. The logs are `<stamp>-server-install.log` (first boot), `<stamp>-server.log` and `<stamp>-client.log`, where `<stamp>` is the part of the server name after `adapt-footage-<lane>-`.
@@ -70,11 +77,11 @@ Output of a run lives in `build/demo/footage/lane-<N>/`: `jars/`, `replays/`, `i
 | Population | Takes | Scenario source | Finals |
 |---|---|---|---|
 | `base` | One take, pov live capture plus observer export from the replay. | The row's `scenario` (`sheet`, `entry`): an entry of `sheets/<skill>.json`, forced to `povCapture`. | `<pov>` and `<observer>` WebM. |
-| `mutation-pair` | Two takes, `a-b` and `b-a`, pov live capture each. | `scenarios/mutations/<a>-<b>/<family>.json`. | One side-by-side `-pair.webm`. |
+| `upgrade` | One take, pov live capture plus observer export. | The key `<upgrade id>` of `scenarios/upgrades/<skill>.json`. | `<pov>` and `<observer>` WebM. |
+| `ability` | One take, pov live capture. | The key `<partner>-<slot>` of `scenarios/abilities/<lead>.json`. | One pov WebM. |
 | `ui` | One take, pov live capture, no adaptation claim. | `scenarios/ui/<flow>.json`. | One pov WebM. |
-| `upgrade`, `mutation-single` | None yet; the row becomes `untested`. | none | none |
 
-A pair file is a shared entry body plus `variants` with the keys `a-b` and `b-a`. Each variant is laid over the shared body key by key, so a variant list (`grants`, `pre`, `beats`, `assert`) replaces the shared one. The take ids are the row's two adaptation ids. A UI take has the id `ui-<flow>` and `claim` forced to false.
+Upgrade, ability and UI takes have `claim` forced to false; their `grants` set up the skills, the mutation and the learned levels. An ability entry needs a `mark` beat named `trigger` and may set `world` (for example `minecraft:the_nether`) and `opponent`. An entry with `draft` is never recorded; `footage_try.py` runs it when `ADAPT_DEMO_TRY_DRAFTS` is set. A UI take has the id `ui-<flow>`.
 
 ## Stage
 
@@ -99,19 +106,19 @@ Gradle calls run through `lockf -k <ADAPT_DEMO_GRADLE_LOCK> ./gradlew --no-daemo
 
 ### Client
 
-Each lane client is a copy of the owner's Prism instance `[AUTOMATER]`, named `AdaptFootage-<lane>` (title `Adapt Footage <lane>`). `[AUTOMATER]` itself is only read.
+Each lane client is a copy of the Prism instance named by `ADAPT_DEMO_PRISM_INSTANCE`, named `AdaptFootage-<lane>` (title `Adapt Footage <lane>`). The source instance itself is only read, and a lane copy is never accepted as the source.
 
 - The copy leaves out `minecraft/saves`, `logs`, `screenshots`, `crash-reports`, `flashback`, `downloads`, `command_history.txt`, `debug-profile.json` and `realms_persistence.json`. It removes the mods whose file names start with `dynamic-fps`, `ixeris`, `crashassistant` or `controlify`. It drops the keys `uuid`, `ManagedPack*`, `lastLaunchTime`, `lastTimePlayed` and `totalTimePlayed` from `instance.cfg`, and sets console off with a 1024 to 4096 MB heap. The game folder is `minecraft`. An existing lane copy is reused as it is.
 - Every run refreshes what the studio owns: the bridge settings in `OverrideJavaArgs` and `JvmArgs` (`-Dadapt.qa.hidden=true`, bridge port, a fresh token, output folder), the window keys (`OverrideWindow`, `MinecraftWinWidth` 1920, `MinecraftWinHeight` 1080), the mods pinned in `bukkit/src/test/client/mods.json` (a different Flashback version stops the run, because the bridge is built against Flashback 0.43.6), `adapt-client-qa.jar`, the Fabric mod as `Adapt.jar`, `config/flashback/flashback.json`, and `options.txt`.
 - `options.txt` gets vsync off (`enableVsync:false`), `maxFps:60`, `fullscreen:false`, `pauseOnLostFocus:false`, `autoJump:false`, the tutorial and onboarding prompts off, and every sound category (`master`, `music`, `record`, `weather`, `block`, `hostile`, `neutral`, `player`, `ambient`, `voice`, `ui`) at `0.0`.
-- The client launches on Prism's default account, the owner's, never an offline name: `open -g -j -n -a "Prism Launcher" --args --launch AdaptFootage-<lane> --server 127.0.0.1:<port>`. `open -g -j` starts Prism hidden and in the background. A running Prism reloads the copy's settings first by briefly moving the instance folder out of its instance folder and back; a running client blocks this. A newly copied folder is unknown to Prism until it rescans, and the studio waits for the rescan and launches once more.
+- The client launches on Prism's default account, never an offline name: `open -g -j -n -a "Prism Launcher" --args --launch AdaptFootage-<lane> --server 127.0.0.1:<port>`. `open -g -j` starts Prism hidden and in the background. A running Prism reloads the copy's settings first by briefly moving the instance folder out of its instance folder and back; a running client blocks this. A newly copied folder is unknown to Prism until it rescans, and the studio waits for the rescan and launches once more.
 - A watchdog polls every 0.1 s. Whenever Prism is the frontmost app it activates the app that was in front before, because Prism activates itself on start even under `open -g`. Every third poll it kills with `kill -9` any lane client that macOS lists as a foreground app. The console prints `[FOCUS] gave the front back <n> times; killed <n> foreground clients` at the end.
 - The client window is hidden: the bridge reports `hiddenRenderer` true, `windowVisible`, `windowFocused` and `mouseGrabbed` false and `cursorMode` GLFW normal (212993), and an unsafe state stops startup. The studio sends `fit-window` with 1920x1080 and waits up to `WINDOW_FIT_TIMEOUT` (5 s) for `renderWidth` and `renderHeight` to match. On a HiDPI screen GLFW creates a hidden window with a framebuffer of twice its size and never reports the change, so in hidden mode `fit-window` sets the game's render target itself (`Hidden render target of 3840x2160 set to 1920x1080` in the client log). Live capture still reads the real render target and rejects a size mismatch.
 - A run stops with an error when the lane's game is already running. At the end the studio quits the client, copies its `latest.log` to `logs/<stamp>-client.log` and deletes the `AdaptFootage-<lane>` copy. An opponent stage does the same for `AdaptFootage-<lane>-opponent`, with `logs/<stamp>-opponent.log`.
 
 ### Actor
 
-The studio actor is the first player without the `AQA` prefix to join the server, which is the owner's account. After connecting, the studio sends `adaptqa demo studio-actor` and requires the reply to name the player the client reports. A client that joined with an `AQA` name stops the start. The fixture commands and the gameplay fixtures' guards accept the actor and any `AQA`-prefixed player, and no other. The actor wears the owner's account skin from the online session. After the warm-up the studio polls the bridge's `skinLoaded` every `SKIN_POLL` (0.5 s) until it is true or `SKIN_TIMEOUT` (30 s) have passed since the connection, and prints `[SKIN] loaded <seconds>` or `[SKIN] default <seconds>`. Visual confirmation of the skin remains required.
+The studio actor is the first player without the `AQA` prefix to join the server, which is the account the lane client launched with. After connecting, the studio sends `adaptqa demo studio-actor` and requires the reply to name the player the client reports. A client that joined with an `AQA` name stops the start. The fixture commands and the gameplay fixtures' guards accept the actor and any `AQA`-prefixed player, and no other. The actor wears that account's skin from the online session. After the warm-up the studio polls the bridge's `skinLoaded` every `SKIN_POLL` (0.5 s) until it is true or `SKIN_TIMEOUT` (30 s) have passed since the connection, and prints `[SKIN] loaded <seconds>` or `[SKIN] default <seconds>`. Visual confirmation of the skin remains required.
 
 An online start then sends `adaptqa demo skin-export <actor> <actor>`. The fixture writes the actor's signed `textures` profile property (value and signature, as the server received it from the session) with the player's name and uuid to `plugins/AdaptGameplayFixture/skins/<actor>.json` and replies `ADAPT_QA DEMO SKIN <path>`. The studio copies the file to `build/demo/skin/<actor>.json` and prints `[SKIN] cached the signed skin of <actor>`. The file is public signed profile data, not a credential, and its contents are never printed. A refused export prints a warning and the online run goes on.
 
@@ -130,39 +137,37 @@ The start ends with a warm-up that places the actor on the `arena` set and waits
 
 The ledger is a JSON Lines file with one row per clip id. An update appends the whole merged row, and the last line for an id wins. Writers hold a `flock` on `<ledger>.lock`. `ledger.py compact` rewrites the file with one line per id, and `ledger.py sync` merges a generated manifest: new ids take the status of the manifest row (`pending` or `untested`), existing rows keep their state fields (`status`, `reason`, `attempts`, `build_commit`, `mc_client`, `mc_server`, `takes`, `finals`, `assertion_result`, `timings`, `updated`) and take everything else from the manifest. `sync` compacts afterwards.
 
-Statuses: `pending`, `recording`, `recorded`, `passed`, `failed`, `untested`, `unsupported`, `ready`, `uploaded`, `accepted`.
+Statuses: `pending`, `recording`, `recorded`, `passed`, `failed`, `blocked`, `untested`, `unsupported`, `ready`, `uploaded`, `accepted`, `retired`.
 
-`footage_manifest.py` generates the rows from code-derived inputs: the slot list written by `:core:exportDemoMutations`, `gameplay/adaptation-matrix.json`, `sheets/*.json`, the upgrade files in `bukkit/src/test/gameplay/upgrades/`, and the gameplay case files `adaptation-*actions.mjs` (for the assertion text of each base row). It writes `manifest.jsonl` and `slots.jsonl` (the index from each mutation slot to its clip and half). The row ids are `base:<adaptation id>`, `upgrade:<adaptation id>`, `pair:<a>-<b>:<family>`, `single:<a>-<b>:<recipe>` and `ui:<flow>`. A base row is `pending` when its sheet entry is not a skip or a gameplay case exists, otherwise `untested`. The plan counts are `ui` 15, `base` 333, `upgrade` 72, `mutation-pair` 1075 and `mutation-single` 30; a different count prints a warning.
+`footage_manifest.py` generates the rows from the checkout: `gameplay/adaptation-matrix.json`, `sheets/*.json`, the upgrade files in `bukkit/src/test/gameplay/upgrades/`, the gameplay case files `adaptation-*actions.mjs` (for the assertion text of each base row), and the pair ability names in `content/src/main/resources/adapt/lang/pairs/<lead>/en_US.toml`. It writes `manifest.jsonl` and prints the count per population. The row ids are `ui:<flow>`, `base:<adaptation id>`, `upgrade:<adaptation id>` and `ability:<lead>-<partner>:<slot>`. A base row is `pending` when its sheet entry is not a skip or a gameplay case exists; upgrade and ability rows start `untested` until a scenario is tried.
 
-Each row carries `r2_keys`, the storage keys of its finals, as templates with a `{commit}` placeholder, for example `adapt-assets/demos/<skill>/<slug>.{commit}-pov.webm`. Pair rows also carry `labels`.
+Each row carries `r2_keys`, the storage keys of its finals, as templates with a `{commit}` placeholder, for example `adapt-assets/demos/<skill>/<slug>.{commit}-pov.webm` or `adapt-assets/demos/mutations/<lead>-<partner>/<slot>-<name>.{commit}-pov.webm`.
 
 ## Finals
 
 A final is stored under `ADAPT_DEMO_FINALS/<r2 key>` with the build commit in the name. Storing computes the SHA-256, copies through a `.part` file, and refuses to replace a different file at the same key. Before a row is finished, the finals of its keys at the current commit are removed unless the row is `uploaded` or `accepted`. The ledger keeps `path`, `r2_key`, `sha256` and `bytes` per final.
 
-`finals.upload` copies `ready` rows to the bucket `r2:volmit-docs-media/` with `rclone copyto` (`Content-Type: video/webm`, `Cache-Control: public, max-age=86400`) and checks size and MD5 with `rclone lsjson --hash`. It needs an rclone remote named `r2` and reports `blocked: no r2 remote` without one. `finals.prune_uploaded` deletes local finals only for rows that are `uploaded` with `upload_verified`. Neither has a command line.
+`finals.upload` copies `ready` rows to `ADAPT_DEMO_BUCKET` with `rclone copy --immutable` (`Content-Type: video/webm`, `Cache-Control: public, max-age=86400`), checks size and MD5 with `rclone lsjson --hash`, and fetches one uploaded key from `ADAPT_DEMO_PUBLIC_BASE`. Without both settings, or without the rclone remote the bucket names, it reports `blocked: ...` and runs nothing. Verified rows become `uploaded` with their public `urls`. `finals.prune_uploaded` deletes local finals only for rows that are `uploaded` with `upload_verified`. `footage_upload.py` runs both in a loop.
 
-## Verify, compose, review
+## Verify and review
 
 Every clip is checked by `media_verify.verify` before it is stored:
 
 | Check | Rule |
 |---|---|
-| Duration | Between 0.5 and 1.8 times the row's `expected_seconds` (12 when unset). The manifest sets it from the entry's `maxTicks`, clamped to 8 to 20 s for a base row, 10 s for a pair, 20 s for a UI flow. |
+| Duration | Between 0.5 and 1.8 times the row's `expected_seconds` (12 when unset). The manifest sets it from the entry's `maxTicks`, clamped to 8 to 20 s for a base row, 10 s for an ability, 20 s for a UI flow. |
 | Black | 8 sampled frames, each mean luma at least 16. |
 | Frozen | Mean absolute difference of 160x90 gray frames at 4 per second over the middle 80 percent of the clip at least 0.05. |
-| Capture rate | A pov clip, or a pair, whose live capture ran under 27 fps (`MIN_CAPTURE_FPS`) fails. The slower half decides for a pair. |
+| Capture rate | A pov clip whose live capture ran under 25 fps (`MIN_CAPTURE_FPS`) fails. |
 | Green corruption | The same scan as Take and clip checks. |
 
 A failed check fails the row with the reasons; a failed angle removes the finals stored for earlier angles of that row.
 
-**Pair composition.** `compose.compose_pair` aligns the two takes on their `trigger` mark. Each take's mark (recording ticks divided by 20) is placed at 2 s: footage before it is trimmed, or the first frame is held when the mark comes earlier. Each half is scaled to 960x540 at 30 fps and the halves are stacked side by side into 1920x1080. The shorter half holds its last frame. A label PNG rendered by `LabelPng.java` (`java LabelPng.java <text> <out>`, cached by text hash) is overlaid 16 px from the top left of each half; the labels are `<A> + <B>` and `<B> + <A>`. The clip is VP9 with no audio at CRF 32, raised in steps of 3 up to 63 until it is at most 25,000,000 bytes. A variant without a `trigger` mark fails the row with `no trigger mark in <ids>`.
-
 **Single clips.** The pov live capture is cut by the first 0.5 s (`LIVE_TRIM_SECONDS`), the observer clip is not, both are encoded to VP9 without audio at CRF 27, 30, 33, 36 or 39, whichever first fits 25,000,000 bytes.
 
-**Review.** With `--review <folder>`, each stored clip is copied there with `<name>-sheet.png`, a contact sheet of 6 frames in 3 columns of 640 px (for a pair: 0 s, the 2 s marker, 3 s, the middle, 1 s before the end, the end; otherwise evenly spaced), and `<name>-frame1.png` to `-frame3.png`, full-size frames from the middle of each third. `contact_sheet.py` has no command line.
+**Review.** With `--review <folder>`, each stored clip is copied there with `<name>-sheet.png`, a contact sheet of 6 evenly spaced frames in 3 columns of 640 px, and `<name>-frame1.png` to `-frame3.png`, full-size frames from the middle of each third. `contact_sheet.py` has no command line.
 
-**Coverage.** `coverage.py` renders one table per population with the status, assertion result, build commit, versions and a clip link. The link is `https://media.volmitsoftware.com/<r2 key>` for `uploaded` and `accepted` rows with an `r2_key` and a relative path to the local final for `passed` and `ready` rows with a `final_path`. `pending`, `recording`, `recorded` and `untested` rows are shown as `untested`.
+**Coverage.** `coverage.py` renders one table per population with the status, assertion result, build commit, versions and a clip link. The link is the first public URL an upload recorded for `uploaded` and `accepted` rows, and a relative path to the local final for `passed` and `ready` rows. `pending`, `recording`, `recorded` and `untested` rows are shown as `untested`.
 
 ## Authoring a scenario
 
@@ -188,23 +193,21 @@ A failed check fails the row with the reasons; a failed angle removes the finals
 
 3. Write the beats in a scenario file (see Scenario files) from what the dump shows: `waitUi` before each step that needs a screen, `point` then `mouse` to click, `mark` at the moment the effect should start.
 
-4. Add at least one `assert`. Probe the effect with the hold still open, for example `rcon 'adaptqa demo fired {actor} adapt:mutated/axes/adapt/swords/graft'` or `rcon 'adaptqa demo snapshot {actor} probe'`, and compare it before and after the action.
+4. Add at least one `assert`. Probe the effect with the hold still open, for example `rcon 'adaptqa demo fired {actor} adapt:mutated/axes/adapt/swords/first'` or `rcon 'adaptqa demo snapshot {actor} probe'`, and compare it before and after the action.
 
-5. Release the stage with `footage_ctl.py --lane 2 stop`, add the id to the ledger with `footage_manifest.py` and `ledger.py sync` if it is new, and run `footage.py --lane 1 --ids <id> --review <folder>`.
+5. Try the row on the held stage with `footage_try.py --lane 2 --ids <id> --mark`, release the stage with `footage_ctl.py --lane 2 stop`, add the id to the ledger with `footage_manifest.py` and `ledger.py sync` if it is new, and run `footage.py --lane 1 --ids <id> --review <folder>`.
 
 ## Scenario files
 
-A scenario file holds one entry, the same object as an entry of a sheet (see Sheets), with these differences. `scenarios/ui/<flow>.json` is read as one entry. `scenarios/mutations/<a>-<b>/<family>.json` is a shared body plus `variants` (see Rows and scenarios). Every variant marks its trigger moment with a `mark` beat named `trigger`, which pair composition aligns on.
+A scenario entry is the same object as an entry of a sheet (see Sheets), with these differences. `scenarios/ui/<flow>.json` is read as one entry; `scenarios/upgrades/<skill>.json` and `scenarios/abilities/<lead>.json` hold one entry per key (see Rows and scenarios).
 
 | Field | Meaning |
 |---|---|
 | `assert` | List of assertions (see Assertions). Required by `footage.py`: a take without one cannot pass. |
-| `grants` | RCON commands run after the adaptations are cleared and before the prerequisite claims, for state the claim command cannot set, such as `adapt mutation-reset player={actor}`, `adapt claim-skill axes 30 player={actor}`, `adaptqa demo mutate {actor} axes swords` and `adaptqa demo learn-mutated {actor} axes swords graft 3`. `{actor}` is replaced. |
-| `claim` | `false` skips the claim of the entry's own adaptation at `level`. UI scenarios and mutation variants set it. Default `true`. |
+| `grants` | RCON commands run after the adaptations are cleared and before the prerequisite claims, for state the claim command cannot set, such as `adapt mutation-reset player={actor}`, `adapt claim-skill axes 30 player={actor}`, `adaptqa demo mutate {actor} axes swords` and `adaptqa demo learn {actor} adapt:mutated/axes/adapt/swords/first 3`. `{actor}` is replaced. |
+| `claim` | `false` skips the claim of the entry's own adaptation at `level`. Upgrade, ability and UI takes force it. Default `true`. |
 
-Existing files: `scenarios/ui/mutate.json` (the mutate flow of Axes and Swords on the native screens) and `scenarios/mutations/axes-swords/graft-echo.json` (the Graft slot of the pair, both variants).
-
-The `demo` console commands used by scenarios, besides the ones under Sets: `adaptqa demo mutate <player> <lead> <partner>` mutates two skills through the same rules as the mutate screen. `adaptqa demo learn-mutated <player> <lead> <partner> <recipe> <level>` learns one adaptation of that mutation at a level without costs, which console claims cannot do, and fails with the refusal when it is not learned. `adaptqa demo snapshot <player> <label>` writes the actor's gameplay snapshot to `demo-probes/<label>.json` in the fixture's data folder and replies with the path. `adaptqa demo fired <player> <adaptation>` replies with the time the mutated adaptation is next ready, in epoch milliseconds, or 0 when it never fired. `adaptqa demo studio-actor` replies with the studio actor's name.
+The `demo` console commands used by scenarios, besides the ones under Sets: `adaptqa demo mutate <player> <lead> <partner>` mutates two skills through the same rules as the mutate screen. `adaptqa demo learn <player> <adaptation> <level>` learns a pair ability or upgrade at a level without costs, which console claims cannot do, and fails with the refusal when it is not learned. `adaptqa demo trace <player> <ability>` gives a pair ability without a cooldown a 1 ms one so `fired` sees every run. `adaptqa demo luck <player> <adaptation>` makes its chance rolls succeed, `config <player> <adaptation> <field> <values>` sets one numeric config field for the stage, and `tick <player> <ability> <times>` runs an interval ability's tick that many times. `target <player> <tag>` names the attack target of the nearest tagged mob, `flags <player> <tag> [objective]` its invisible and glowing flags, and `offers <player>` the last enchanting table offers. `barter <item> [amount]` fixes piglin barter outcomes and `bite <ticks>` makes a cast hook bite quickly, both for two minutes. `brew-stamp <player>` marks the potion in the player's hand as brewed by that player. `adaptqa demo snapshot <player> <label>` writes the actor's gameplay snapshot to `demo-probes/<label>.json` in the fixture's data folder and replies with the path. `adaptqa demo fired <player> <adaptation>` replies with the time the mutated adaptation is next ready, in epoch milliseconds, or 0 when it never fired. `adaptqa demo studio-actor` replies with the studio actor's name.
 
 ## Assertions
 
@@ -416,12 +419,12 @@ The beats `mark`, `keybind`, `chat`, `point`, `mouse`, `hold`, `screenKey`, `scr
 
 An entry with `"opponent": true` (and its beats with `"actor": "opponent"` or `{opponent}` in a command) records only on an opponent stage, which `footage.py --opponent` and `footage_worker.py --opponent` start. Without the switch such a row stays `pending` with `needs the opponent stage`; with it, a row without the opponent stays `pending` with `needs the online stage`. Sparring mobs remain the default for effects that need a second target.
 
-The filmed account is always the owner's account in the `[AUTOMATER]` copy. Only the opponent is an offline account, so the stage runs offline (`online-mode=false`, no `.adapt-footage` marker, which the fixture always accepts on an isolated loopback server) and the owner's skin comes from the cache an online stage exported (see Actor):
+The filmed account is always the account of the lane client copy. Only the opponent is an offline account, so the stage runs offline (`online-mode=false`, no `.adapt-footage` marker, which the fixture always accepts on an isolated loopback server) and the actor's skin comes from the cache an online stage exported (see Actor):
 
 1. Before anything is built, `Studio.start(..., opponent=True)` takes `build/demo/skin/<actor>.json`, or the only file there when the actor is not known yet. No file, or several, stops the start with `No cached skin ...` or `Several cached skins ...`, and the rows stay queued. A row is never recorded with a default skin.
-2. The skin file is copied to `plugins/AdaptGameplayFixture/studio-skin.json` before the first boot. The fixture then sets that `textures` property on the profile at `AsyncPlayerPreLoginEvent`, only for the player the file names, only when that player has no `AQA` prefix, and only while no other studio actor has been claimed, so every client draws the owner's skin on the actor.
+2. The skin file is copied to `plugins/AdaptGameplayFixture/studio-skin.json` before the first boot. The fixture then sets that `textures` property on the profile at `AsyncPlayerPreLoginEvent`, only for the player the file names, only when that player has no `AQA` prefix, and only while no other studio actor has been claimed, so every client draws the actor's own skin.
 3. After the actor joins, the studio requires the actor to be the player the skin file names, then polls the bridge every `SKIN_POLL` until `skinLoaded` is true and `playerSkinUrl` (the texture URL of the client's own player skin) ends in the texture hash of the cached skin, for up to `SKIN_TIMEOUT` after the connection. Otherwise the start stops with `does not wear the staged skin ...; not recording with another skin`. A restage checks again.
-4. The opponent client is a second copy of `[AUTOMATER]`, `AdaptFootage-<lane>-opponent` (title `Adapt Footage <lane> Opponent`), made the same way with its own bridge port, token and output folder `opponent/`, hidden and muted, and watched by the lane's watchdog. It is the only copy launched offline: `open -g -j -n -a "Prism Launcher" --args --launch AdaptFootage-<lane>-opponent --server 127.0.0.1:<port> --offline AQAOpponent`. `launch_command` refuses `--offline` for any other copy or a name without the `AQA` prefix. After it joins as `AQAOpponent` the studio fits its window, parks it, and sets `opponent_bridge`.
+4. The opponent client is a second copy of the source instance, `AdaptFootage-<lane>-opponent` (title `Adapt Footage <lane> Opponent`), made the same way with its own bridge port, token and output folder `opponent/`, hidden and muted, and watched by the lane's watchdog. It is the only copy launched offline: `open -g -j -n -a "Prism Launcher" --args --launch AdaptFootage-<lane>-opponent --server 127.0.0.1:<port> --offline AQAOpponent`. `launch_command` refuses `--offline` for any other copy or a name without the `AQA` prefix. After it joins as `AQAOpponent` the studio fits its window, parks it, and sets `opponent_bridge`.
 5. Each take sends `demo actor AQAOpponent opponent` when the entry needs the opponent and `demo park AQAOpponent` otherwise. A restage rejoins both clients; a lane never switches between an online and an opponent stage.
 
 `agility-kip-up` is the reference entry: the opponent aims at the actor in the prelude, walks up with `press forward`, hits with `click attack`, and the actor jumps right after the hit.
@@ -496,7 +499,7 @@ A skip entry needs no `set`, `beats`, or `expect`, and cannot carry beats. The m
 
 ## Take and clip checks
 
-Three checks keep a golem from filling the owner's view and keep a broken or oversized clip from reaching the finals.
+Three checks keep a golem from filling the camera's view and keep a broken or oversized clip from reaching the finals.
 
 **Golem proximity.** While a take records, the runner sends `adaptqa demo near <actor>` every 5 ticks (`SAMPLE_TICKS`), from the recording start through the closing settle, so the first half second of the clip is sampled too. The fixture answers `ADAPT_QA DEMO NEAR nearest=<blocks>` with the distance from the actor to the nearest bound golem of the actor (two decimals, `none` when no golem is loaded); `demo probe` carries the same `nearest=` field in its header. `ProbeFormat.java` is the one source of both formats, and `test_proximity.py` reads it to prove the studio's patterns match. Samples are dated in clip seconds (`(tick - start tick - START_TICK) / 20`), and samples before the clip starts are ignored.
 
@@ -504,7 +507,7 @@ Three checks keep a golem from filling the owner's view and keep a broken or ove
 - A sample under 2.5 blocks (`LIMIT_BLOCKS`, compared after rounding to two decimals) fails the take with `golem 1.40 blocks from the camera at 12.5 s, closer than 2.5`, and the take is shot again like any other failed take.
 - An entry may excuse a stretch of clip seconds with `"allowClose": [{"from": 1.0, "to": 4.5, "reason": "bind-ritual"}]`. The only reasons are `bind-ritual` (the Animus ritual needs the golem within 3 blocks) `frozen-gui` (a Golem GUI beat with the golem frozen or on Stay at 2.5 to 3 blocks) and `golem-errand` (a working golem walks past the actor, such as the angler to its home chest). A window never excuses a golem closer than its floor: 2.0 blocks for `bind-ritual` and `golem-errand`, 2.4 for `frozen-gui` (`ALLOW_FLOORS`). `from` is 0 or more and `to` is later than `from`; any other reason or range is a validation problem.
 
-**Corrupt frames.** The verify step (see Verify, compose, review) decodes each clip at 8 frames per second (`SCAN_FPS`) at 192x108 and a frame fails when saturated green (green 180 or more with red and blue at most 100) covers more than 3% of it. The row then fails with the first hit. Two things produce this colour: VP9 corruption bars, and the green health bar of an owner-only golem label scaled up when a golem stands at the camera; the second is a choreography defect the proximity check also catches.
+**Corrupt frames.** The verify step (see Verify and review) decodes each clip at 8 frames per second (`SCAN_FPS`) at 192x108 and a frame fails when saturated green (green 180 or more with red and blue at most 100) covers more than 3% of it. The row then fails with the first hit. Two things produce this colour: VP9 corruption bars, and the green health bar of an owner-only golem label scaled up when a golem stands at the camera; the second is a choreography defect the proximity check also catches.
 
 **Size cap.** A clip over 25,000,000 bytes (`MAX_CLIP_BYTES`) is encoded again from its source at the next CRF of 27, 30, 33, 36 and 39 until it fits; a clip that fits at none of them fails.
 

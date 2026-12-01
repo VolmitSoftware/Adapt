@@ -1,0 +1,6654 @@
+{
+ "agility-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul agility",
+   "adaptqa demo learn {actor} adapt:tragoul/blood_pact 3",
+   "adaptqa demo learn {actor} adapt:agility/upgrade/slipstream 3",
+   "adaptqa demo learn {actor} adapt:agility/armor_up 3",
+   "adaptqa demo learn {actor} adapt:agility/upgrade/untouchable 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/agility/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/agility/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "data modify storage adapt:demo x set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo flight_armor int 1 run attribute {actor} minecraft:armor get 10"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 31
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/agility/first",
+    "op": "changed",
+    "text": "a landed Flight Response stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo flight_armor",
+    "op": "match",
+    "value": "contents: (7[5-9]|[89]\\d)",
+    "text": "the heavy hit fills Armor-Up armor to its 7.5 top, which sprinting alone never gives at a standstill"
+   }
+  ],
+  "expect": {
+   "visual": "A heavy hit fills Wind Up speed and Armor-Up armor for a few seconds, and Kip-Up works on every jump after it."
+  }
+ },
+ "agility-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul agility",
+   "adaptqa demo learn {actor} adapt:agility/upgrade/slipstream 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/agility/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/agility/second"
+  ],
+  "set": "runway",
+  "pre": [
+   "execute at {actor} run kill @e[type=minecraft:zombie,tag=tz]",
+   "scoreboard objectives add tzh dummy",
+   "execute at {actor} run summon minecraft:zombie ~4 ~ ~1 {NoAI:1b,Silent:1b,Tags:[\"tz\",\"tz1\"],PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:zombie ~4 ~ ~2 {NoAI:1b,Silent:1b,Tags:[\"tz\",\"tz2\"],PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:zombie ~4 ~ ~3 {NoAI:1b,Silent:1b,Tags:[\"tz\",\"tz3\"],PersistenceRequired:1b}",
+   "execute at {actor} run effect give @e[type=minecraft:zombie,distance=..20] minecraft:fire_resistance 120 0 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:zombie,tag=tz1,distance=..64,limit=1] ~ ~ ~1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:zombie,tag=tz2,distance=..64,limit=1] ~ ~ ~2"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:zombie,tag=tz3,distance=..64,limit=1] ~ ~ ~3"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,tag=tz,distance=..40] store result score @s tzh run data get entity @s Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 330,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/agility/second",
+    "op": "changed",
+    "text": "a landed Bleeding Path stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:zombie,tag=tz,distance=..40,scores={tzh=..19}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "a zombie standing on the sprint trail behind the actor has lost health"
+   }
+  ],
+  "expect": {
+   "visual": "Sprinting hard leaves a trail of blood dust, and the zombie left standing on it bleeds."
+  }
+ },
+ "agility-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul agility",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:agility/armor_up 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/agility/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/agility/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo plating int 1 run attribute {actor} minecraft:armor get 10"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 31
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/agility/third",
+    "op": "changed",
+    "text": "a landed Pain Plating stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo plating",
+    "op": "match",
+    "value": "contents: (7[5-9]|[89]\\d)",
+    "text": "the Thorns reflection plates the player with 7.5 armor while standing still"
+   }
+  ],
+  "expect": {
+   "visual": "The zombie takes a Thorns reflection and the player gains armor plating without running."
+  }
+ },
+ "architect-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul architect",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/architect/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/architect/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run tp @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] ~ ~ ~-6",
+   "item replace entity {actor} hotbar.1 with minecraft:bone 16",
+   "data modify storage adapt:demo wall set value 0b",
+   "attribute {actor} minecraft:knockback_resistance base set 1"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~ ~-3 minecraft:bone_block run data modify storage adapt:demo wall set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base set 0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 37
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/architect/first",
+    "op": "changed",
+    "text": "a landed Bone Bulwark stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo wall",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "a bone block wall rises between the player and the attacker after a bone absorbs the hit"
+   }
+  ],
+  "expect": {
+   "visual": "A bone soaks a heavy hit and a two-high wall of bone blocks rises between the player and the zombie."
+  }
+ },
+ "architect-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul architect",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/architect/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/architect/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "scoreboard objectives add spa dummy",
+   "scoreboard objectives add spb dummy",
+   "scoreboard players set {actor} spb 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run tp @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] ~ ~ ~-4",
+   "attribute {actor} minecraft:knockback_resistance base set 1",
+   "item replace entity {actor} hotbar.2 with minecraft:cobblestone 8",
+   "execute at {actor} run fill ~1 ~ ~-2 ~3 ~2 ~ minecraft:air"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~4 ~ ~-3 {Tags:[\"sp2\"],Silent:1b,PersistenceRequired:1b,Health:20.0f,DeathLootTable:\"minecraft:empty\",attributes:[{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],active_effects:[{id:\"minecraft:fire_resistance\",duration:100000,show_particles:0b}]}"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     4.5,
+     1.5,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     0.0,
+     -0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     1.0,
+     -0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -3.5
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} spa run data get entity @e[tag=sp2,limit=1] Health 100"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} spb run data get entity @e[tag=sp2,limit=1] Health 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} spa -= {actor} spb"
+   },
+   {
+    "verb": "wait",
+    "ticks": 19
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base set 0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/architect/second",
+    "op": "changed",
+    "text": "a hit while a mob hunts the player from behind a placed wall stamps the Seeping Pain cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} spa",
+    "op": "match",
+    "value": "has (?:1[5-9]\\d|[2-9]\\d\\d|\\d{4,}) \\[",
+    "text": "a second hit inside the reflect cooldown still drains the walled-off zombie by at least 1.5 health, which Crimson Tide alone does not do"
+   }
+  ],
+  "expect": {
+   "visual": "A zombie stalks the player from the side, the player stacks two cobblestone between them, and when the sparring zombie lands a hit Will of Pain drains the walled-off zombie too."
+  }
+ },
+ "architect-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul architect",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 2",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/architect/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/architect/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:bone 16",
+   "item replace entity {actor} hotbar.1 with minecraft:cobblestone 8"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 90
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 90
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -10
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"anc\"]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/architect/third",
+    "op": "changed",
+    "text": "a servant raised on a block the player placed stamps the Bone Sentinel cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at @e[type=minecraft:marker,tag=anc,limit=1] if entity @e[type=minecraft:skeleton,distance=..3]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the servant stays on guard at the pillar after the player runs off"
+   }
+  ],
+  "expect": {
+   "visual": "The player jumps and sets a cobblestone under their feet, raises a Skeletal Servant on it, and runs off while the servant stays behind guarding the block."
+  }
+ },
+ "axes-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul axes",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/axes/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/axes/first"
+  ],
+  "set": "tragoul-nova",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..12] run data merge entity @s {NoAI:1b,Health:1.0f}",
+   "data modify storage adapt:demo sunder set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.0
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard objectives add adaptqa_a dummy"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..14] store result score @s adaptqa_a run attribute @s minecraft:armor get 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..14,scores={adaptqa_a=0}] run data modify storage adapt:demo sunder set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 35
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/axes/first",
+    "op": "changed",
+    "text": "a landed Splintered Bones stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo sunder",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "a zombie hit by the Corpse Explosion loses its 2 armor to the sunder marks"
+   }
+  ],
+  "expect": {
+   "visual": "The husk dies, the Corpse Explosion hits the zombies, and each one is left with its armor split away."
+  }
+ },
+ "axes-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul axes",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/axes/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/axes/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "item replace entity {actor} weapon.mainhand with minecraft:bone 16",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 43
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/axes/second",
+    "op": "changed",
+    "text": "a landed Hatchet Servants stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..12,nbt={equipment:{mainhand:{id:\"minecraft:iron_axe\"}}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the raised servant carries an iron axe"
+   }
+  ],
+  "expect": {
+   "visual": "Raising a skeletal servant with a bone hands it an iron axe."
+  }
+ },
+ "axes-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul axes",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/axes/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/axes/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "kill @e[type=minecraft:zombie,tag=dsw]",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run gamerule immediate_respawn true",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run summon minecraft:zombie ~2 ~ ~-0.5 {NoAI:1b,Silent:1b,Tags:[\"dsw\"],PersistenceRequired:1b}",
+   "attribute {actor} minecraft:knockback_resistance base set 1",
+   "execute at {actor} run effect give @e[type=minecraft:zombie,distance=..20] minecraft:fire_resistance 120 0 true",
+   "data modify storage adapt:demo dsw set value 99"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "hit",
+    "amount": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result storage adapt:demo dsw int 1 run data get entity @e[type=minecraft:zombie,tag=dsw,distance=..6,limit=1,sort=nearest] Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base set 0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 36
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/axes/third",
+    "op": "changed",
+    "text": "a landed Death Swing stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo dsw",
+    "op": "match",
+    "value": "contents: (1[0-9]|[0-9])$",
+    "text": "the swing after Last Rites also hits the zombie standing beside the player"
+   }
+  ],
+  "expect": {
+   "visual": "Last Rites saves the player from a killing blow, and the next axe swing cleaves every mob around them."
+  }
+ },
+ "blocking-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul blocking",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/blocking/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/blocking/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "item replace entity {actor} weapon.mainhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:movement_speed base set 0",
+   "data modify storage adapt:demo weak set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 45
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..8,nbt={active_effects:[{id:\"minecraft:weakness\"}]}] run data modify storage adapt:demo weak set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "wait",
+    "ticks": 61
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/blocking/first",
+    "op": "changed",
+    "text": "a landed Spiked Rim stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo weak",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the attacker whose hit the shield stopped is left weakened"
+   }
+  ],
+  "expect": {
+   "visual": "The shield stops a hit, Thorns still strikes the zombie harder, and the zombie is left weakened."
+  }
+ },
+ "blocking-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul blocking",
+   "adaptqa demo learn {actor} adapt:blocking/upgrade/mirror_guard 3",
+   "adaptqa demo learn {actor} adapt:tragoul/globe 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/blocking/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/blocking/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run summon minecraft:zombie ~3 ~ ~-2.5 {NoAI:1b,Silent:1b,Tags:[\"zb\"],PersistenceRequired:1b,Health:40.0f,attributes:[{id:\"minecraft:max_health\",base:40.0d}],active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0,show_particles:0b}]}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/blocking/second",
+    "op": "changed",
+    "text": "a landed Spread Counter stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,tag=zb,limit=1] Health",
+    "op": "match",
+    "value": "data: (3[0-9]|[12]?[0-9])\\.",
+    "text": "the zombie beside the attacker takes a share of the counter"
+   }
+  ],
+  "expect": {
+   "visual": "A shield raised just in time negates the zombie hit and the counter also lashes the zombie next to it."
+  }
+ },
+ "blocking-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul blocking",
+   "adaptqa demo learn {actor} adapt:tragoul/blood_pact 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/blocking/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/blocking/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "item replace entity {actor} weapon.mainhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:movement_speed base set 0",
+   "data modify storage adapt:demo buff set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 45
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute if entity @a[name={actor},nbt={active_effects:[{}]}] run data modify storage adapt:demo buff set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "wait",
+    "ticks": 49
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/blocking/third",
+    "op": "changed",
+    "text": "a landed Pact Under Shield stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo buff",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "a hit the shield stopped still grants a Blood Pact buff"
+   }
+  ],
+  "expect": {
+   "visual": "A heavy hit the shield stops still rolls a Blood Pact buff on the player."
+  }
+ },
+ "brewing-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul brewing",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/brewing/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/brewing/first"
+  ],
+  "set": "adapt:tragoul/lance",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,type=!minecraft:husk,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {Health:200.0f}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..12] run data merge entity @s {NoAI:1b,Health:1.0f}",
+   "execute at {actor} run effect give @e[type=minecraft:husk,distance=..12] minecraft:weakness 30 0",
+   "data modify storage adapt:demo spread set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.0
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..14,nbt={active_effects:[{id:\"minecraft:weakness\"}]}] run data modify storage adapt:demo spread set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 32
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/brewing/first",
+    "op": "changed",
+    "text": "a landed Plague Vintner stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo spread",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the weakness the dying husk carried passes to a nearby zombie"
+   }
+  ],
+  "expect": {
+   "visual": "The weakened husk dies and its sickness jumps to the zombie across the plate."
+  }
+ },
+ "brewing-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul brewing",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/brewing/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/brewing/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "effect give {actor} minecraft:weakness 40 0 true",
+   "data modify storage adapt:demo sick set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..8,nbt={active_effects:[{id:\"minecraft:weakness\"}]}] run data modify storage adapt:demo sick set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 49
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/brewing/second",
+    "op": "changed",
+    "text": "a landed Shared Sickness stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo sick",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the attacker catches the weakness the player carries"
+   }
+  ],
+  "expect": {
+   "visual": "A weakened player is struck and the zombie comes down with the same weakness."
+  }
+ },
+ "brewing-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul brewing",
+   "adaptqa demo learn {actor} adapt:tragoul/bone_harvest 5",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/brewing/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/brewing/third"
+  ],
+  "set": "tragoul-harvest",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_axe",
+   "item replace entity {actor} hotbar.1 with minecraft:glass_bottle 4",
+   "execute at {actor} as @e[type=minecraft:cow,distance=..16] run data merge entity @s {NoAI:1b,Health:1.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -5.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -8.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -11.5
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/brewing/third",
+    "op": "changed",
+    "text": "a landed Globe Bottling stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if items entity {actor} container.* minecraft:potion",
+    "op": "match",
+    "value": "Test passed",
+    "text": "walking into a globe with a glass bottle in the pack fills a potion"
+   }
+  ],
+  "expect": {
+   "visual": "The dropped globe is caught in a glass bottle and becomes a potion in the pack."
+  }
+ },
+ "chronos-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul chronos",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/chronos/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/chronos/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {NoAI:1b,Health:1.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "effect give {actor} minecraft:speed 10 0 true"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo dur int 1 run data get entity {actor} active_effects[0].duration"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 58
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/chronos/first",
+    "op": "changed",
+    "text": "a landed Stolen Seconds stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo dur",
+    "op": "match",
+    "value": "contents: (2[1-9]\\d|[3-9]\\d\\d)",
+    "text": "the kill adds 2 seconds to the speed effect, so it reads above the 200 ticks it was given"
+   }
+  ],
+  "expect": {
+   "visual": "The kill stretches the Speed buff the player already carries by a couple of seconds."
+  }
+ },
+ "chronos-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul chronos",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/chronos/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/chronos/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "item replace entity {actor} weapon.mainhand with minecraft:bone 16",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "data modify storage adapt:demo risen set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:skeleton,distance=..14] run damage @s 1 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run kill @e[type=minecraft:skeleton,distance=..14]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..14] run data modify storage adapt:demo risen set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/chronos/second",
+    "op": "changed",
+    "text": "a landed Unending Servant stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo risen",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the servant that was killed rises again at the spot where it fell"
+   }
+  ],
+  "expect": {
+   "visual": "A servant falls and, three seconds later, rises again where it died."
+  }
+ },
+ "chronos-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul chronos",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/chronos/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/chronos/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
+   "scoreboard objectives add drag dummy",
+   "scoreboard players set {actor} drag 0",
+   "execute at {actor} run gamerule natural_health_regeneration false",
+   "attribute {actor} minecraft:knockback_resistance base set 1"
+  ],
+  "prelude": [],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run damage {actor} 2 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run damage {actor} 2 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run damage {actor} 2 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run damage {actor} 2 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run damage {actor} 2 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} drag run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run gamerule natural_health_regeneration true"
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base set 0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/chronos/third",
+    "op": "changed",
+    "text": "a landed Dragging Curse stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} drag",
+    "op": "match",
+    "value": "has (?:13[5-9]|1[4-9]\\d|200) \\[",
+    "text": "after five zombie hits spaced past the hurt cooldown, regeneration off, the actor keeps 13.5 or more health: the dragged zombie's fourth follow-up swing never lands (without the ability all five land, about 12.5 left)"
+   }
+  ],
+  "expect": {
+   "visual": "A zombie strikes the actor five times; after Curse of Frailty drags it, one of its swings never lands."
+  }
+ },
+ "crafting-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul crafting",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 3",
+   "adaptqa demo learn {actor} adapt:crafting/upgrade/unmaker 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/crafting/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/crafting/first"
+  ],
+  "set": "adapt:tragoul/lance",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,type=!minecraft:husk,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..12] run data merge entity @s {NoAI:1b,Health:1.0f}",
+   "execute at {actor} run item replace entity @e[type=minecraft:husk,distance=..12,limit=1,sort=nearest] weapon.mainhand with minecraft:iron_sword"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.0
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 18
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/crafting/first",
+    "op": "changed",
+    "text": "a landed Scrap Lance stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..24]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the lance made of the husk's iron sword breaks into salvage where it lands"
+   }
+  ],
+  "expect": {
+   "visual": "The husk's own iron sword flies out as the lance and breaks into salvage on the zombie across the plate."
+  }
+ },
+ "crafting-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul crafting",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/crafting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/crafting/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "item replace entity {actor} hotbar.1 with minecraft:bone_block 1"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 58
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/crafting/second",
+    "op": "changed",
+    "text": "a landed Bone Block Marrow stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless items entity {actor} container.* minecraft:bone_block",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the bone block is used up as nine bones of Marrow Armor"
+   }
+  ],
+  "expect": {
+   "visual": "With no loose bones, the bone block in the pack soaks the hit and is used up."
+  }
+ },
+ "crafting-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul crafting",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/crafting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/crafting/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "item replace entity {actor} weapon.mainhand with minecraft:bone 16",
+   "item replace entity {actor} weapon.offhand with minecraft:wither_skeleton_skull 2",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 43
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/crafting/third",
+    "op": "changed",
+    "text": "a landed Skull Raised stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..12,nbt={equipment:{head:{id:\"minecraft:wither_skeleton_skull\"}}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the servant wears the wither skeleton skull from the off hand"
+   }
+  ],
+  "expect": {
+   "visual": "A wither skeleton skull from the off hand crowns the newly raised servant."
+  }
+ },
+ "discovery-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul discovery",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/discovery/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/discovery/first"
+  ],
+  "set": "tragoul-harvest",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_axe",
+   "execute at {actor} as @e[type=minecraft:cow,distance=..16] run data merge entity @s {NoAI:1b,Health:1.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 48
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/discovery/first",
+    "op": "changed",
+    "text": "a landed Grave Reading stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..20]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the first kill of a species drops a real globe"
+   }
+  ],
+  "expect": {
+   "visual": "The first cow killed drops a globe that glows on the ground."
+  }
+ },
+ "discovery-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul discovery",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 3",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/discovery/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/discovery/second"
+  ],
+  "set": "adapt:tragoul/lance",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,type=!minecraft:husk,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..12] run data merge entity @s {NoAI:1b,Health:1.0f}",
+   "execute at {actor} run tag @e[type=minecraft:zombie,distance=6..12,limit=1,sort=nearest] add za",
+   "execute at {actor} run tp @e[type=minecraft:husk,distance=..8,limit=1,sort=nearest] ~-3 ~ ~-2",
+   "execute at {actor} run summon minecraft:zombie ~-4 ~ ~-4 {NoAI:1b,Silent:1b,Tags:[\"zc\"],PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     3.5,
+     1.2,
+     -7.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     3.5,
+     1.2,
+     -7.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     3.6,
+     1.4,
+     -7.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run damage @e[type=minecraft:husk,distance=..10,limit=1,sort=nearest] 6 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 26
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/discovery/second",
+    "op": "changed",
+    "text": "a landed Studied Lance stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,tag=za,limit=1] Health",
+    "op": "match",
+    "value": "data: (1[0-9]|[0-9])\\.|No entity",
+    "text": "the lance reaches the far zombie the player studied instead of the nearer one"
+   }
+  ],
+  "expect": {
+   "visual": "After studying the far zombie, the husk's killing blow flies past the nearer zombie straight at it."
+  }
+ },
+ "discovery-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul discovery",
+   "adaptqa demo learn {actor} adapt:tragoul/bone_harvest 5",
+   "adaptqa demo luck {actor} adapt:tragoul/bone_harvest",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/discovery/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/discovery/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "clear {actor}",
+   "execute at {actor} run gamerule mob_drops false",
+   "execute at {actor} run tp @e[type=!minecraft:player,distance=..24] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_axe",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-0.8 {NoAI:1b,Silent:1b,Tags:[\"fm\"]}",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-0.8 {NoAI:1b,Silent:1b,Tags:[\"fm\"]}",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-0.8 {NoAI:1b,Silent:1b,Tags:[\"fm\"]}",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-0.8 {NoAI:1b,Silent:1b,Tags:[\"fm\"]}",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-0.8 {NoAI:1b,Silent:1b,Tags:[\"fm\"]}",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-0.8 {NoAI:1b,Silent:1b,Tags:[\"fm\"]}",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-0.8 {NoAI:1b,Silent:1b,Tags:[\"fm\"]}",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-0.8 {NoAI:1b,Silent:1b,Tags:[\"fm\"]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fm,limit=1,sort=random] run damage @s 20 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fm,limit=1,sort=random] run damage @s 20 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fm,limit=1,sort=random] run damage @s 20 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fm,limit=1,sort=random] run damage @s 20 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fm,limit=1,sort=random] run damage @s 20 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fm,limit=1,sort=random] run damage @s 20 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fm,limit=1,sort=random] run damage @s 20 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fm,limit=1,sort=random] run damage @s 20 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run gamerule mob_drops true"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/discovery/third",
+    "op": "changed",
+    "text": "a landed Fossil Marrow stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:bone 0",
+    "op": "match",
+    "value": "Found ([4-9]|[1-9]\\d) matching",
+    "text": "a picked up bone globe is paid out as four bones for Marrow Armor; the cows drop no bones of their own"
+   }
+  ],
+  "expect": {
+   "visual": "Cows cut down with Bone Harvest drop globes; each bone globe the actor walks over turns into four bones in the pack."
+  }
+ },
+ "enchanting-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul enchanting",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/enchanting/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/enchanting/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 40",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:40.0f}",
+   "item replace entity {actor} armor.head with minecraft:leather_helmet[minecraft:enchantments={\"minecraft:binding_curse\":1,\"minecraft:vanishing_curse\":1}]",
+   "item replace entity {actor} armor.chest with minecraft:leather_chestplate[minecraft:enchantments={\"minecraft:binding_curse\":1,\"minecraft:vanishing_curse\":1}]",
+   "item replace entity {actor} armor.legs with minecraft:leather_leggings[minecraft:enchantments={\"minecraft:binding_curse\":1,\"minecraft:vanishing_curse\":1}]",
+   "item replace entity {actor} armor.feet with minecraft:leather_boots[minecraft:enchantments={\"minecraft:binding_curse\":1,\"minecraft:vanishing_curse\":1}]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 58
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/enchanting/first",
+    "op": "changed",
+    "text": "a landed Cursed Communion stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "data: (\\d|[12]\\d|3[0-3])\\.\\d+f|No entity",
+    "text": "the cursed armor adds drain and thorns on top of the reflection, taking the zombie below 34 of its 40 health where plain Crimson Tide thorns leave 34.1"
+   }
+  ],
+  "expect": {
+   "visual": "Four cursed armor pieces make the zombie that hits the player pay far more than the plain reflection."
+  }
+ },
+ "enchanting-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul enchanting",
+   "adaptqa demo learn {actor} adapt:tragoul/bone_harvest 5",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/enchanting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/enchanting/second"
+  ],
+  "set": "enchanting-table",
+  "pre": [
+   "clear {actor} minecraft:iron_sword",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "clear {actor} minecraft:lapis_lazuli",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.2 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 3",
+   "xp add {actor} 30 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~1.5 ~ ~0.5 {Tags:[\"mz\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1.0f,DeathLootTable:\"minecraft:empty\",active_effects:[{id:\"minecraft:fire_resistance\",duration:100000,show_particles:0b}]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~-0.5 ~ ~0.5 {Tags:[\"mz\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1.0f,DeathLootTable:\"minecraft:empty\",active_effects:[{id:\"minecraft:fire_resistance\",duration:100000,show_particles:0b}]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~0.5 ~ ~1.7 {Tags:[\"mz\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1.0f,DeathLootTable:\"minecraft:empty\",active_effects:[{id:\"minecraft:fire_resistance\",duration:100000,show_particles:0b}]}"
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.0,
+     0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.0,
+     0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     1.7
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "back"
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 31
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 480,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/enchanting/second",
+    "op": "changed",
+    "text": "an enchant with marrow banked from globes stamps the Marrow Lapis cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:lapis_lazuli 0",
+    "op": "match",
+    "value": "Found [3-9] matching",
+    "text": "two enchants in a row cost no lapis: the globe marrow paid both back (Lapis Return alone refunds at most one, it has a 20 s cooldown)"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:iron_sword[minecraft:enchantments~[{enchantments:\"#minecraft:in_enchanting_table\"}]] 0",
+    "op": "match",
+    "value": "Found 2 matching",
+    "text": "both swords were enchanted"
+   }
+  ],
+  "expect": {
+   "visual": "The player cuts down three zombies, scoops up the Bone Harvest globes they drop, then enchants two swords and the lapis each one cost lands back in the inventory."
+  }
+ },
+ "enchanting-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul enchanting",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/enchanting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/enchanting/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "item replace entity {actor} weapon.mainhand with minecraft:bone 16",
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={\"minecraft:sharpness\":5}]",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 43
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/enchanting/third",
+    "op": "changed",
+    "text": "a landed Inscribed Servant stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..12,nbt={equipment:{mainhand:{components:{\"minecraft:enchantments\":{\"minecraft:sharpness\":5}}}}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the servant's weapon carries the Sharpness V from the book in the off hand"
+   }
+  ],
+  "expect": {
+   "visual": "An enchanted book in the off hand inscribes its enchantment onto the new servant's weapon."
+  }
+ },
+ "excavation-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul excavation",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/excavation/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/excavation/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run fill ~-1 ~-1 ~-4 ~2 ~-1 ~-1 minecraft:coarse_dirt",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {Health:1.0f}",
+   "execute at {actor} run gamerule mob_drops false",
+   "item replace entity {actor} hotbar.0 with minecraft:wooden_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:iron_shovel",
+   "data modify storage adapt:demo boon set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     -0.3,
+     -2.5
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute if entity @a[name={actor},nbt={active_effects:[{}]}] run data modify storage adapt:demo boon set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 18
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/excavation/first",
+    "op": "changed",
+    "text": "a landed Shallow Grave stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo boon",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "digging up the grave grants a Bone Harvest buff"
+   }
+  ],
+  "expect": {
+   "visual": "The player kills a zombie on bare dirt, then digs the grave with a shovel and a boon wraps them."
+  }
+ },
+ "excavation-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul excavation",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/excavation/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/excavation/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run fill ~-1 ~-3 ~-1 ~1 ~-1 ~1 minecraft:dirt",
+   "execute at {actor} run gamerule immediate_respawn true",
+   "data modify storage adapt:demo buried set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~2 ~ minecraft:dirt run data modify storage adapt:demo buried set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/excavation/second",
+    "op": "changed",
+    "text": "a landed Buried Alive stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo buried",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the saved player sits two blocks down with the dirt closed above them"
+   }
+  ],
+  "expect": {
+   "visual": "A killing blow is cheated and the player drops into a sealed pocket under the dirt, then climbs back out."
+  }
+ },
+ "excavation-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul excavation",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/excavation/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/excavation/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:soul_soil",
+   "effect give {actor} minecraft:hunger 4 255 true",
+   "item replace entity {actor} weapon.mainhand with minecraft:netherite_sword[minecraft:enchantments={\"minecraft:sharpness\":5}]",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:knockback_resistance base set 1"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "damage {actor} 14 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.4,
+     -2.5
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.4,
+     -2.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 29
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/excavation/third",
+    "op": "changed",
+    "text": "a landed Soul Soil Siphon stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "health"
+    ],
+    "op": "after>=",
+    "value": 16.5,
+    "text": "fighting on soul soil heals the wounded player past what Soul Siphon alone gives (about 15)"
+   }
+  ],
+  "expect": {
+   "visual": "Standing on soul soil, the wounded player lands two sword hits and heals faster than the plain siphon."
+  }
+ },
+ "golemancy-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul golemancy",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/golemancy/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/golemancy/first"
+  ],
+  "set": "taming-field",
+  "pre": [
+   "execute at {actor} run summon minecraft:iron_golem ~4 ~0 ~-3 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gc\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
+   "adaptqa demo bind {actor} gc blank",
+   "execute at {actor} run data merge entity @e[type=minecraft:iron_golem,tag=gc,limit=1] {Health:30.0f}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-3 {NoAI:1b,Silent:1b,Tags:[\"gz\"],PersistenceRequired:1b}",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 31
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/golemancy/first",
+    "op": "changed",
+    "text": "a landed Blood Mortar stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:iron_golem,tag=gc,limit=1] Health",
+    "op": "match",
+    "value": "data: (3[1-9]|[4-9]\\d|1\\d\\d)\\.",
+    "text": "the siphon healing the player could not use mends the hurt golem past its 30 health"
+   }
+  ],
+  "expect": {
+   "visual": "At full health, the siphon from each sword hit spills over and mends the wounded iron golem."
+  }
+ },
+ "golemancy-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul golemancy",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/golemancy/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/golemancy/second"
+  ],
+  "set": "taming-field",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "execute at {actor} run summon minecraft:iron_golem ~0 ~0 ~-3 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gk\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
+   "adaptqa demo bind {actor} gk guardian",
+   "execute at {actor} run summon minecraft:husk ~0 ~0 ~-5 {Tags:[\"ha\"],NoAI:1b,Health:1.0f,drop_chances:{head:0.0f}}",
+   "execute at {actor} run summon minecraft:creeper ~2 ~0 ~-6 {Tags:[\"cb\"],NoAI:1b,Silent:1b,PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -3.0
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data merge entity @e[type=minecraft:iron_golem,tag=gk,limit=1] {NoAI:0b}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 90
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 250,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/golemancy/second",
+    "op": "changed",
+    "text": "a landed Golem Nova stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:creeper,tag=cb,limit=1] Health",
+    "op": "match",
+    "value": "data: (1[0-9]|[0-9])\\.",
+    "text": "the golem's kill sets off a nova that hurts the creeper the golem never touches"
+   }
+  ],
+  "expect": {
+   "visual": "The golem kills the husk and the corpse bursts into a nova that hurts the mob beside it."
+  }
+ },
+ "golemancy-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul golemancy",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/golemancy/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/golemancy/third"
+  ],
+  "set": "taming-field",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:bone 16",
+   "adaptqa demo give {actor} 1 crook 1",
+   "item replace entity {actor} weapon.offhand from entity {actor} hotbar.1",
+   "execute at {actor} run summon minecraft:iron_golem ~0 ~0 ~-8 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gr\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
+   "adaptqa demo bind {actor} gr blank"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -8.0
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 63
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/golemancy/third",
+    "op": "changed",
+    "text": "a landed Raised by Iron stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} at @e[type=minecraft:iron_golem,tag=gr,limit=1] if entity @e[type=minecraft:skeleton,distance=..3.5]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the servant is moved to stand beside the golem the player looks at"
+   }
+  ],
+  "expect": {
+   "visual": "With the Crook in the off hand, a servant raised while looking at a golem appears right next to it."
+  }
+ },
+ "herbalism-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/herbalism/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/herbalism/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run setblock ~1 ~-1 ~-4 minecraft:farmland[moisture=7]",
+   "execute at {actor} run setblock ~1 ~ ~-4 minecraft:wheat[age=0]",
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {Health:1.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 68
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/herbalism/first",
+    "op": "changed",
+    "text": "a landed Fertile Death stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if block ~1 ~ ~-4 minecraft:wheat[age=3]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the kill grows the nearby seedling three stages"
+   }
+  ],
+  "expect": {
+   "visual": "The zombie dies and the wheat seedling beside the corpse shoots up."
+  }
+ },
+ "herbalism-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul herbalism",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/herbalism/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/herbalism/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:bone 16",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..16]",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run fill ~-2 ~-1 ~-4 ~3 ~-1 ~1 minecraft:farmland[moisture=7]",
+   "execute at {actor} run setblock ~ ~-1 ~ minecraft:farmland[moisture=7]",
+   "execute at {actor} run setblock ~2 ~-1 ~-1 minecraft:farmland[moisture=7]",
+   "execute at {actor} run setblock ~2 ~ ~-1 minecraft:wheat[age=7]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:skeleton,distance=..8] run tp @s ~0.5 ~ ~-2.5"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "maxTicks": 240,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/herbalism/second",
+    "op": "changed",
+    "text": "a landed Field Hands stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if block ~2 ~1 ~-1 minecraft:wheat[age=0]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the idle servant harvested and replanted the ripe wheat"
+   }
+  ],
+  "expect": {
+   "visual": "A servant standing idle on farmland cuts the ripe wheat beside it and replants it."
+  }
+ },
+ "herbalism-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul herbalism",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/herbalism/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/herbalism/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 40",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:40.0f}",
+   "execute at {actor} run setblock ~ ~-1 ~ minecraft:grass_block",
+   "execute at {actor} run setblock ~ ~ ~ minecraft:sweet_berry_bush[age=1]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 58
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/herbalism/third",
+    "op": "changed",
+    "text": "a landed Briar Blood stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "data: (\\d|[12]\\d|3[0-3])\\.\\d+f|No entity",
+    "text": "standing in a berry bush makes the reflection hit harder, taking the zombie below 34 of its 40 health where plain Crimson Tide thorns leave 34.1"
+   }
+  ],
+  "expect": {
+   "visual": "Standing in the wheat, the zombie that hits the player takes a much larger Thorns reflection."
+  }
+ },
+ "hunter-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul hunter",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 3",
+   "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/hunter/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/hunter/first"
+  ],
+  "set": "adapt:tragoul/lance",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run kill @e[type=#minecraft:undead,distance=..40]",
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_sword",
+   "execute at {actor} run summon minecraft:zombie ~2.2 ~ ~-1.0 {NoAI:1b,Silent:1b,Tags:[\"ta\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:200.0d}],Health:104.0f,active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0,show_particles:0b}]}",
+   "scoreboard objectives add dbg1 dummy",
+   "scoreboard objectives add dbg2 dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.7,
+     1.0,
+     -0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,tag=ta,limit=1] run tp @s ~ ~ ~-10"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~-1 ~ ~-2 {NoAI:1b,Silent:1b,Tags:[\"tw\"],PersistenceRequired:1b,Health:1.0f,active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0,show_particles:0b}]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~-1 ~ ~-5 {NoAI:1b,Silent:1b,Tags:[\"td\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:200.0d}],Health:200.0f,active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0,show_particles:0b}]}"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.0,
+     -1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score {actor} dbg1 run data get entity @e[type=minecraft:zombie,tag=ta,limit=1] Health 1"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score {actor} dbg2 run data get entity @e[type=minecraft:zombie,tag=ta,limit=1] Health 1"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} dbg1 -= {actor} dbg2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/hunter/first",
+    "op": "changed",
+    "text": "a landed Tracking Lance stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dbg1",
+    "op": "match",
+    "value": "has (2[0-9]|[3-9][0-9]) \\[",
+    "text": "the wounded zombie, 10 blocks out where only a lance reaches and farther from the corpse than the untouched decoy, loses 20 or more health in the 14 ticks after the kill, where the Plague Nova lance alone leaves it near 12"
+   }
+  ],
+  "expect": {
+   "visual": "The zombie wounded first is the one a Tracking Lance flies to, though an untouched zombie stands nearer the corpse."
+  }
+ },
+ "hunter-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul hunter",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/hunter/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/hunter/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:bone 16",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..16]",
+   "execute at {actor} run summon minecraft:zombie ~6 ~ ~-10 {NoAI:1b,Silent:1b,Health:12.0f,Tags:[\"hq\"],PersistenceRequired:1b}",
+   "execute at {actor} run effect give @e[type=minecraft:zombie,distance=..20] minecraft:fire_resistance 120 0 true",
+   "execute at {actor} run summon minecraft:bat ~ ~3 ~6 {NoAI:1b,Silent:1b,Tags:[\"bhs\"]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run damage @e[type=minecraft:zombie,tag=hq,limit=1] 4 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run kill @e[type=minecraft:bat,tag=bhs,distance=..24]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tag @e[type=minecraft:skeleton,distance=..24] add bhs"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   }
+  ],
+  "maxTicks": 135,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/hunter/second",
+    "op": "changed",
+    "text": "a landed Bone Hounds stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo target {actor} bhs",
+    "op": "match",
+    "value": "TARGET bhs Zombie",
+    "text": "the servant is sent after the far wounded zombie"
+   }
+  ],
+  "expect": {
+   "visual": "The zombie is wounded and the skeletal servants break off and run it down."
+  }
+ },
+ "hunter-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul hunter",
+   "adaptqa demo learn {actor} adapt:tragoul/curse_of_frailty 3",
+   "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/hunter/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/hunter/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/hunter/third",
+    "op": "changed",
+    "text": "a landed Marked Attacker stamps its cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "A mob that Curse of Frailty weakens for hitting you is marked with your Blood Trail at once, no matter how much health it has left."
+  },
+  "proof": "the Blood Trail line is a viewer-only display sent to the hunter alone; the cooldown stamp is the proof, and neither Curse of Frailty nor Stalker's Trail stamps it"
+ },
+ "kinetics-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul kinetics",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/kinetics/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/kinetics/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b,Tags:[\"pb\"],attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "item replace entity {actor} hotbar.0 with minecraft:mace",
+   "item replace entity {actor} hotbar.1 with minecraft:bone 16",
+   "attribute {actor} minecraft:knockback_resistance base set 1",
+   "scoreboard objectives add pbh dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:zombie,tag=pb,limit=1] ~ ~ ~-2"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~ ~ ~ ~ ~4 ~ minecraft:stone"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~5 ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 40
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 65
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base set 0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/kinetics/first",
+    "op": "changed",
+    "text": "a falling mace smash after Marrow absorbed hits stamps the Pain Ballast cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[type=minecraft:zombie,tag=pb,limit=1] Health",
+    "op": "match",
+    "value": "data: (?:\\d|[1-7]\\d|8[0-7])(?:\\.\\d+)?f$",
+    "text": "the smash took the zombie below 88 of 100 health; the same fall without stored pain leaves it near 90"
+   }
+  ],
+  "expect": {
+   "visual": "Bones soak three hits on a pillar, then the player steps off and the mace smash on the zombie below lands as if from a much higher fall."
+  }
+ },
+ "kinetics-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul kinetics",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/kinetics/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/kinetics/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..16]",
+   "execute at {actor} run summon minecraft:husk ~0.5 ~ ~-6 {NoAI:1b,Silent:1b,Health:1.0f,Tags:[\"kh\"],drop_chances:{head:0.0f}}",
+   "execute at {actor} run summon minecraft:zombie ~0.5 ~ ~-3.5 {Silent:1b,Tags:[\"cv\"],PersistenceRequired:1b,Health:60.0f,attributes:[{id:\"minecraft:movement_speed\",base:0},{id:\"minecraft:max_health\",base:60.0d}]}",
+   "data modify storage adapt:demo shoved set value 0b",
+   "execute at {actor} run effect give @e[type=minecraft:zombie,distance=..20] minecraft:fire_resistance 120 0 true"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -6.0
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run damage @e[type=minecraft:husk,tag=kh,limit=1] 6 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~-5 ~-2 ~-1.5 if entity @e[type=minecraft:zombie,tag=cv,dx=10,dy=6,dz=12] run data modify storage adapt:demo shoved set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 43
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/kinetics/second",
+    "op": "changed",
+    "text": "a landed Corpse Shove stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo shoved",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the nova hit throws the zombie at least 2 blocks from where it stood, toward and past the player, away from the husk corpse"
+   }
+  ],
+  "expect": {
+   "visual": "The husk dies far ahead and the nova hit throws the zombie back across the plate toward and past the player."
+  }
+ },
+ "kinetics-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul kinetics",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/kinetics/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/kinetics/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:bone 16",
+   "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+   "scoreboard objectives add fsb dummy",
+   "scoreboard players set {actor} fsb 100000"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {Tags:[\"fsa\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,DeathLootTable:\"minecraft:empty\",active_effects:[{id:\"minecraft:fire_resistance\",duration:100000,show_particles:0b}]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-6 {Tags:[\"fsb\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,DeathLootTable:\"minecraft:empty\",active_effects:[{id:\"minecraft:fire_resistance\",duration:100000,show_particles:0b}]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~ ~ ~ ~ ~11 ~ minecraft:stone"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~12 ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 65
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 65
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} fsb run data get entity @e[tag=fsb,limit=1] Health 1000"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/kinetics/third",
+    "op": "changed",
+    "text": "a servant raised mid-fall stamps the Falling Servant cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} fsb",
+    "op": "match",
+    "value": "has (?:\\d{1,4}|[1-8]\\d{4}|9[0-6]\\d{3}|97[0-4]\\d\\d) \\[",
+    "text": "the far zombie beside the dropped servant lost more than 2.5 health from the landing burst (without the servant drop it loses about 2)"
+   }
+  ],
+  "expect": {
+   "visual": "The player steps off a tall pillar, raises a Skeletal Servant mid-fall that drops ahead onto the ground, and the sword strike on landing also bursts around the servant, hurting the zombie beside it."
+  }
+ },
+ "nether-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul nether",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/nether/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/nether/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "item replace entity {actor} weapon.mainhand with minecraft:bone 16",
+   "item replace entity {actor} weapon.offhand with minecraft:wither_skeleton_skull 2",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 43
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/nether/second",
+    "op": "changed",
+    "text": "a landed Wither Servants stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..12,nbt={equipment:{head:{id:\"minecraft:wither_skeleton_skull\"}}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the servant wears the wither skeleton skull from the off hand"
+   }
+  ],
+  "expect": {
+   "visual": "A wither skeleton skull from the off hand is worn by the new servant."
+  }
+ },
+ "nether-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul nether",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/nether/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/nether/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {Fire:60s}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {Fire:60s}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result storage adapt:demo burn int 1 run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Fire 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 54
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/nether/third",
+    "op": "changed",
+    "text": "a landed Fed Flames stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo burn",
+    "op": "match",
+    "value": "contents: 1\\d\\d",
+    "text": "the burning attacker's flames are fed 80 more ticks, reading above the 60 it started with"
+   }
+  ],
+  "expect": {
+   "visual": "The burning zombie hits the player and its flames burn on longer while it is drained."
+  }
+ },
+ "pickaxe-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul pickaxe",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/pickaxe/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/pickaxe/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:bone 16",
+   "item replace entity {actor} hotbar.1 with minecraft:stone_pickaxe",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..16]",
+   "execute at {actor} run setblock ~ ~1 ~-2 minecraft:stone",
+   "execute at {actor} run setblock ~ ~2 ~-2 minecraft:coal_ore"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:skeleton,distance=..8] run tp @s ~1.5 ~ ~1.5"
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -1.5
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/pickaxe/first",
+    "op": "changed",
+    "text": "a landed Bone Diggers stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if items entity {actor} container.* minecraft:coal",
+    "op": "match",
+    "value": "Test passed",
+    "text": "a servant mined the coal ore above the stone the player struck and the coal went to the pack"
+   }
+  ],
+  "expect": {
+   "visual": "The player strikes the stone and a servant digs the coal ore above it, which lands straight in the pack."
+  }
+ },
+ "pickaxe-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul pickaxe",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/pickaxe/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/pickaxe/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 40",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:40.0f}",
+   "effect give {actor} minecraft:resistance 30 3"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 58
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/pickaxe/second",
+    "op": "changed",
+    "text": "a landed Stone Thorns stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "data: ([0-9]|[12][0-9]|30)\\.|No entity",
+    "text": "the Stone Skin stacks add thorns damage, taking the zombie under 31 of its 40 health"
+   }
+  ],
+  "expect": {
+   "visual": "With a thick Stone Skin on, the zombie that hits the player takes an extra stone-hard reflection."
+  }
+ },
+ "pickaxe-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul pickaxe",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/pickaxe/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/pickaxe/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run fill ~-2 ~4 ~-2 ~2 ~4 ~2 minecraft:stone",
+   "execute at {actor} run gamerule immediate_respawn true",
+   "data modify storage adapt:demo shell set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~1 ~ ~ minecraft:stone run data modify storage adapt:demo shell set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/pickaxe/third",
+    "op": "changed",
+    "text": "a landed Cave In stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo shell",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "a shell of stone closes around the saved player under the stone roof"
+   }
+  ],
+  "expect": {
+   "visual": "A killing blow is cheated under a stone ceiling and the cave seals the player in stone for a moment."
+  }
+ },
+ "ranged-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul ranged",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/ranged/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/ranged/first"
+  ],
+  "set": "adapt:tragoul/lance",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,type=!minecraft:husk,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
+   "item replace entity {actor} hotbar.2 with minecraft:arrow 1",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..12] run data merge entity @s {NoAI:1b,Health:1.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.0
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 18
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/ranged/first",
+    "op": "changed",
+    "text": "a landed Corpse Archer stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless items entity {actor} hotbar.2 minecraft:arrow",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the corpse fires the arrow from the player's quiver"
+   }
+  ],
+  "expect": {
+   "visual": "The husk dies and fires one of the player's arrows at the zombie across the plate."
+  }
+ },
+ "ranged-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul ranged",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/ranged/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/ranged/second"
+  ],
+  "set": "ranged-lane",
+  "pre": [
+   "data modify storage adapt:demo tq set value 0b",
+   "execute at {actor} run kill @e[type=minecraft:skeleton,distance=..40]",
+   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..40]",
+   "execute at {actor} as @e[type=minecraft:chicken,distance=..64] run tp @s ~ -200 ~",
+   "adaptqa demo preference {actor} adapt:tragoul/skeletal_servant servant-slot-1 BOWMAN",
+   "clear {actor} minecraft:arrow",
+   "item replace entity {actor} hotbar.0 with minecraft:bone 32",
+   "item replace entity {actor} hotbar.8 with minecraft:arrow 16",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-9 {NoAI:1b,Silent:1b,Tags:[\"tq_z\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}],Health:200.0f,active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0,show_particles:0b}]}"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=tq_z] if data entity @s active_effects[{id:\"minecraft:levitation\"}] run data modify storage adapt:demo tq set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "adaptqa demo preference {actor} adapt:tragoul/skeletal_servant servant-slot-1 GUARD"
+   }
+  ],
+  "maxTicks": 320,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/ranged/second",
+    "op": "changed",
+    "text": "a landed Servant Quiver stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo tq",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "a servant arrow left the target zombie floating, the level 3 Ranged effect it carries"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:arrow 0",
+    "op": "match",
+    "value": "Found 1[0-5] ",
+    "text": "the servant drew arrows from your inventory"
+   }
+  ],
+  "expect": {
+   "visual": "You raise a Skeletal Servant bowman with a bone; it shoots arrows taken from your pack, and the hit zombie is pinned and floats."
+  }
+ },
+ "ranged-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul ranged",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/ranged/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/ranged/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "attribute {actor} minecraft:knockback_resistance base set 1",
+   "scoreboard objectives add brh dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:skeleton ~ ~ ~-12 {UUID:[I;7340,-2210,4411,-9901],Tags:[\"brs\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,DeathLootTable:\"minecraft:empty\",HandItems:[{id:\"minecraft:bow\",count:1}],active_effects:[{id:\"minecraft:fire_resistance\",duration:100000,show_particles:0b}]}"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.4 ~-3 {Owner:[I;7340,-2210,4411,-9901],Motion:[0.0d,0.05d,2.0d],damage:2.0d}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} brh run data get entity @e[tag=brs,limit=1] Health 1000"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base set 0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/ranged/third",
+    "op": "changed",
+    "text": "an arrow hitting the player stamps the Barbed Return cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} brh",
+    "op": "match",
+    "value": "has (?:\\d{1,4}|[1-8]\\d{4}|9[0-3]\\d{3}) \\[",
+    "text": "the skeleton lost more than the 6 health Crimson Tide's own reflection deals"
+   }
+  ],
+  "expect": {
+   "visual": "An arrow from a skeleton 12 blocks away strikes the player, and the skeleton flinches as Thorns damage reaches it across the field."
+  }
+ },
+ "rift-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul rift",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/rift/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/rift/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"vr\"]}",
+   "execute at {actor} run gamerule immediate_respawn true",
+   "data modify storage adapt:demo blinked set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=vr,limit=1] if entity @a[name={actor},distance=4..] run data modify storage adapt:demo blinked set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 45
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/rift/first",
+    "op": "changed",
+    "text": "a landed Void Rites stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo blinked",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the saved player is thrown at least 4 blocks from where the killing blow landed"
+   }
+  ],
+  "expect": {
+   "visual": "A killing blow is cheated and the player blinks several blocks away from where they stood."
+  }
+ },
+ "rift-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul rift",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/rift/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/rift/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:ender_pearl 4",
+   "item replace entity {actor} hotbar.1 with minecraft:bone 16",
+   "data modify storage adapt:demo pgrave set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -25
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"pgs\"]}"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -25
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:marker,tag=pgs,distance=12..] if entity @e[type=minecraft:skeleton,distance=..3] run data modify storage adapt:demo pgrave set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/rift/second",
+    "op": "changed",
+    "text": "a servant raised while the pearl flies stamps the Pearl Grave cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo pgrave",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "right after the pearl lands far from the start, the servant is already beside the player"
+   }
+  ],
+  "expect": {
+   "visual": "The player throws an ender pearl, raises a Skeletal Servant while it flies, and the servant rises at the landing spot alongside the player."
+  }
+ },
+ "rift-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul rift",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:rift/ender_taglock 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/rift/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/rift/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "attribute {actor} minecraft:knockback_resistance base set 1",
+   "scoreboard objectives add rdh dummy",
+   "item replace entity {actor} hotbar.0 with minecraft:ender_pearl 1"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:husk ~1.5 ~ ~-1 {Tags:[\"rdt\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:20.0f,DeathLootTable:\"minecraft:empty\"}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.0,
+     1.0,
+     -0.5
+    ]
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[tag=rdt,limit=1] ~4 ~ ~-20"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} rdh run data get entity @e[tag=rdt,limit=1] Health 1000"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base set 0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/rift/third",
+    "op": "changed",
+    "text": "a hit while carrying a Taglock pearl stamps the Rift Drained cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} rdh",
+    "op": "match",
+    "value": "has (?:\\d{1,4}|1\\d{4}) \\[",
+    "text": "the tagged husk 20 blocks away lost health to Will of Pain"
+   }
+  ],
+  "expect": {
+   "visual": "The player sneak-strikes a husk with an ender pearl to tag it, the husk is sent 20 blocks off, and when the sparring zombie hits the player, Will of Pain drains the tagged husk from afar."
+  }
+ },
+ "seaborne-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul seaborne",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/seaborne/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/seaborne/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "item replace entity {actor} weapon.mainhand with minecraft:bone 16",
+   "execute at {actor} run setblock ~1 ~ ~ minecraft:water",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 43
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/seaborne/first",
+    "op": "changed",
+    "text": "a landed Drowned Rites stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..12,nbt={equipment:{mainhand:{id:\"minecraft:trident\"}}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the servant raised by the water carries a trident"
+   }
+  ],
+  "expect": {
+   "visual": "A servant raised beside water is blessed with a trident and water breathing."
+  }
+ },
+ "seaborne-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul seaborne",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/seaborne/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/seaborne/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run setblock ~ ~ ~ minecraft:water",
+   "item replace entity {actor} hotbar.1 with minecraft:cod 1"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 58
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/seaborne/second",
+    "op": "changed",
+    "text": "a landed Fish Bones stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless items entity {actor} container.* minecraft:cod",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the wet player's cod is spent as a bone of Marrow Armor"
+   }
+  ],
+  "expect": {
+   "visual": "Standing in water with no bones, the player lets a fish take the hit instead."
+  }
+ },
+ "seaborne-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul seaborne",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/seaborne/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/seaborne/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run setblock ~ ~ ~ minecraft:water"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 58
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/seaborne/third",
+    "op": "changed",
+    "text": "a landed Tidal Pain stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "absorption"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "the drained life that would overflow the full health bar becomes an absorption ward"
+   }
+  ],
+  "expect": {
+   "visual": "At full health in the water, the life drained from the zombie spills over into a golden ward."
+  }
+ },
+ "stealth-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul stealth",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/stealth/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/stealth/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run gamerule immediate_respawn true",
+   "data modify storage adapt:demo hidden set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "command",
+    "text": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:invisibility\"}]}] run data modify storage adapt:demo hidden set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 42
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/stealth/first",
+    "op": "changed",
+    "text": "a landed False Corpse stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo hidden",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the saved player turns invisible behind a decoy"
+   }
+  ],
+  "expect": {
+   "visual": "A killing blow is cheated, a decoy takes the zombie's attention and the player vanishes."
+  }
+ },
+ "stealth-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul stealth",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/stealth/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/stealth/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "item replace entity {actor} weapon.mainhand with minecraft:bone 16",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 43
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/stealth/second",
+    "op": "changed",
+    "text": "a landed Quiet Servants stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..12,nbt={Silent:1b}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the raised servant is silent"
+   }
+  ],
+  "expect": {
+   "visual": "The servant rises without a rattle and sneaks up on its target."
+  }
+ },
+ "stealth-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul stealth",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/stealth/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/stealth/third"
+  ],
+  "set": "tragoul-nova",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..12] run data merge entity @s {NoAI:1b,Health:1.0f}",
+   "data modify storage adapt:demo veiled set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.0
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:invisibility\"}]}] run data modify storage adapt:demo veiled set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 37
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/stealth/third",
+    "op": "changed",
+    "text": "a landed Grave Shroud stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo veiled",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "standing in the smoke cloud of the corpse turns the player invisible"
+   }
+  ],
+  "expect": {
+   "visual": "The husk dies in a cloud of smoke and the player standing in it vanishes."
+  }
+ },
+ "swords-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul swords",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 3",
+   "adaptqa demo learn {actor} adapt:swords/upgrade/witherblade 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/swords/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/swords/first"
+  ],
+  "set": "adapt:tragoul/lance",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,type=!minecraft:husk,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..12] run data merge entity @s {NoAI:1b,Health:1.0f}",
+   "data modify storage adapt:demo poisoned set value 0b",
+   "execute at {actor} run tp @e[type=minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run summon minecraft:vindicator ~3 ~ ~-8 {NoAI:1b,Silent:1b,Tags:[\"bp\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:200.0d}],Health:200.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.0
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:vindicator,tag=bp,distance=..14,nbt={active_effects:[{id:\"minecraft:poison\"}]}] run data modify storage adapt:demo poisoned set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:vindicator,tag=bp,distance=..14,nbt={active_effects:[{id:\"minecraft:poison\"}]}] run data modify storage adapt:demo poisoned set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:vindicator,tag=bp,distance=..14,nbt={active_effects:[{id:\"minecraft:poison\"}]}] run data modify storage adapt:demo poisoned set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:vindicator,tag=bp,distance=..14,nbt={active_effects:[{id:\"minecraft:poison\"}]}] run data modify storage adapt:demo poisoned set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:vindicator,tag=bp,distance=..14,nbt={active_effects:[{id:\"minecraft:poison\"}]}] run data modify storage adapt:demo poisoned set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:vindicator,tag=bp,distance=..14,nbt={active_effects:[{id:\"minecraft:poison\"}]}] run data modify storage adapt:demo poisoned set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 32
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/swords/first",
+    "op": "changed",
+    "text": "a landed Blood Lance stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo poisoned",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the sword lance poisons the vindicator it strikes"
+   }
+  ],
+  "expect": {
+   "visual": "The sword kill sends the lance at the zombie across the plate and it is left poisoned."
+  }
+ },
+ "swords-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul swords",
+   "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/swords/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/swords/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "item replace entity {actor} weapon.mainhand with minecraft:bone 16",
+   "item replace entity {actor} weapon.offhand with minecraft:iron_sword",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 43
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/swords/second",
+    "op": "changed",
+    "text": "a landed Armed Servant stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..12,nbt={equipment:{mainhand:{id:\"minecraft:iron_sword\"}}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the servant wields a copy of the sword from the off hand"
+   }
+  ],
+  "expect": {
+   "visual": "A sword in the off hand is copied into the new servant's hand."
+  }
+ },
+ "swords-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul swords",
+   "adaptqa demo learn {actor} adapt:tragoul/globe 3",
+   "adaptqa demo learn {actor} adapt:swords/upgrade/witherblade 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/swords/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/swords/third"
+  ],
+  "set": "adapt:tragoul/globe",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,distance=12..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run attribute @s minecraft:knockback_resistance base set 1",
+   "data modify storage adapt:demo bleeding set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.4,
+     -2.0
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.4,
+     -2.0
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard objectives add adaptqa_t1 dummy"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard objectives add adaptqa_t2 dummy"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=3..14] store result score @s adaptqa_t1 run data get entity @s Health 10"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=3..14] store result score @s adaptqa_t2 run data get entity @s Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=3..14] if score @s adaptqa_t2 < @s adaptqa_t1 run data modify storage adapt:demo bleeding set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 230,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/swords/third",
+    "op": "changed",
+    "text": "a landed Shared Wound stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo bleeding",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "a zombie that only shared the hit keeps losing health afterwards, which the Witherblade bleed does"
+   }
+  ],
+  "expect": {
+   "visual": "The sword hit is shared out by Globe of Pain and the zombies that took a share keep bleeding."
+  }
+ },
+ "taming-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul taming",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/taming/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/taming/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run summon minecraft:wolf ~-3 ~ ~-1 {NoAI:1b,Silent:1b,Health:2.0f,Tags:[\"tw\"],PersistenceRequired:1b}",
+   "execute at {actor} run data modify entity @e[type=minecraft:wolf,tag=tw,limit=1] Owner set from entity {actor} UUID",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 31
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/taming/first",
+    "op": "changed",
+    "text": "a landed Shared Siphon stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:wolf,tag=tw,limit=1] Health",
+    "op": "match",
+    "value": "data: ([3-9]|\\d\\d)\\.",
+    "text": "the siphon healing the player could not use mends the hurt wolf past its 2 health"
+   }
+  ],
+  "expect": {
+   "visual": "At full health, the siphon from each sword hit spills over and mends the hurt tamed wolf."
+  }
+ },
+ "taming-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul taming",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/taming/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/taming/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run summon minecraft:wolf ~-3 ~ ~-1 {NoAI:1b,Silent:1b,Health:2.0f,Tags:[\"tw\"],PersistenceRequired:1b}",
+   "execute at {actor} run data modify entity @e[type=minecraft:wolf,tag=tw,limit=1] Owner set from entity {actor} UUID",
+   "item replace entity {actor} hotbar.1 with minecraft:bone 8"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 58
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/taming/second",
+    "op": "changed",
+    "text": "a landed Bone Treats stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:wolf,tag=tw,limit=1] Health",
+    "op": "match",
+    "value": "data: ([5-9]|\\d\\d)\\.",
+    "text": "the wolf is healed by the bone Marrow Armor spent"
+   }
+  ],
+  "expect": {
+   "visual": "A bone is spent to soften the hit and the hurt wolf nearby is healed with it."
+  }
+ },
+ "taming-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul taming",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/taming/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/taming/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f}",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "scoreboard objectives add psb dummy",
+   "scoreboard objectives add psa dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~4 ~ ~-15 {Tags:[\"psb\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,DeathLootTable:\"minecraft:empty\",active_effects:[{id:\"minecraft:fire_resistance\",duration:100000,show_particles:0b}]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:wolf ~3 ~ ~-14 {Tags:[\"tw\"],NoAI:1b,PersistenceRequired:1b,Rotation:[-135.0f,0.0f]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data modify entity @e[type=minecraft:wolf,tag=tw,limit=1] Owner set from entity {actor} UUID"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "damage @e[tag=psb,limit=1] 2 minecraft:mob_attack by @e[type=minecraft:wolf,tag=tw,limit=1]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} psb run data get entity @e[tag=psb,limit=1] Health 1000"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} psa run data get entity @e[tag=psb,limit=1] Health 1000"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} psb -= {actor} psa"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/taming/third",
+    "op": "changed",
+    "text": "a melee hit while the wolf has a bitten mob stamps the Pain Shared Out cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} psb",
+    "op": "match",
+    "value": "has (?:[3-9]\\d{3}|\\d{5,}) \\[",
+    "text": "the bitten zombie 15 blocks away lost at least 3 health when the player struck the sparring zombie"
+   }
+  ],
+  "expect": {
+   "visual": "The wolf bites a zombie 15 blocks off, and when the player strikes the sparring zombie, the far zombie flinches as the hit is split onto it."
+  }
+ },
+ "unarmed-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul unarmed",
+   "adaptqa demo learn {actor} adapt:unarmed/upgrade/unbroken_combo 3",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/unarmed/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/unarmed/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..40]",
+   "item replace entity {actor} weapon.mainhand with minecraft:air",
+   "execute at {actor} rotated 180 0 positioned ^ ^ ^1.8 run summon minecraft:zombie ~ ~ ~ {NoAI:1b,Silent:1b,Tags:[\"fl_a\"],PersistenceRequired:1b,Health:6.0f,active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0,show_particles:0b}]}",
+   "execute at {actor} rotated 180 0 positioned ^ ^ ^6 run summon minecraft:zombie ~ ~ ~ {NoAI:1b,Silent:1b,Tags:[\"fl_b\"],PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0,show_particles:0b}]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 25
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/unarmed/second",
+    "op": "changed",
+    "text": "a landed Fist Lances stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,tag=fl_b,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "data: (1[0-4][0-9]|[0-9]{1,2})\\.",
+    "text": "the lance from the first zombie's corpse hits the 200 health zombie behind it for the Plague Nova lance plus the combo stacks, leaving it under 150, where the Plague Nova lance alone leaves it near 157"
+   }
+  ],
+  "expect": {
+   "visual": "You punch a zombie down with a bare-hand combo, and its corpse launches a lance into the zombie behind it."
+  }
+ },
+ "unarmed-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} tragoul unarmed",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 3",
+   "adaptqa demo learn {actor} adapt:mutated/tragoul/adapt/unarmed/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/tragoul/adapt/unarmed/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "item replace entity {actor} hotbar.1 with minecraft:bone 8",
+   "item replace entity {actor} weapon.mainhand with minecraft:air",
+   "attribute {actor} minecraft:knockback_resistance base set 1"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:knockback_resistance base set 0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 56
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/tragoul/adapt/unarmed/third",
+    "op": "changed",
+    "text": "a landed Marrow Jab stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "data: (1[0-6]|[0-9])\\.|No entity",
+    "text": "the bare-hand punch hits for 5 instead of 1, taking the zombie under 17 health"
+   }
+  ],
+  "expect": {
+   "visual": "A bone soaks a hit and the next bare-hand punch lands with the bone's weight behind it."
+  }
+ }
+}

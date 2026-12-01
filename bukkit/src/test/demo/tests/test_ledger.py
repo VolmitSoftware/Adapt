@@ -66,13 +66,6 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual(sorted(json.loads(line)['id'] for line in lines), ['a', 'b'])
         self.assertEqual(self.book.get('a')['reason'], 'black')
 
-    def test_next_pending_filters_by_population_and_lane_group(self) -> None:
-        self.assertEqual(self.book.next_pending(None, None)['id'], 'a')
-        self.assertEqual(self.book.next_pending('upgrade', None)['id'], 'b')
-        self.assertIsNone(self.book.next_pending('upgrade', 'x'))
-        self.book.update('a', status='passed')
-        self.assertEqual(self.book.next_pending(None, None)['id'], 'b')
-
     def test_summary_counts_per_population_and_status(self) -> None:
         self.book.update('a', status='ready')
         self.assertEqual(self.book.summary(), {'base': {'ready': 1}, 'upgrade': {'pending': 1}})

@@ -9,7 +9,7 @@ from typing import Callable
 import assertions
 
 VERBS: frozenset[str] = frozenset({'look', 'lookAt', 'keys', 'press', 'tap', 'click', 'wait', 'waitFor', 'command', 'hit', 'slot', 'window',
-                                   'anvilName', 'mark', 'keybind', 'chat', 'point', 'mouse', 'hold', 'drag', 'screenKey', 'scroll', 'waitUi'})
+                                   'anvilName', 'mark', 'keybind', 'chat', 'point', 'mouse', 'hold', 'drag', 'screenKey', 'scroll', 'waitUi', 'chatVisibility'})
 KEYS: frozenset[str] = frozenset({'forward', 'back', 'left', 'right', 'jump', 'sneak', 'sprint', 'attack', 'use', 'swapHands', 'drop', 'inventory'})
 CLICK_KEYS: tuple[str, ...] = ('attack', 'use', 'swapHands', 'drop', 'inventory')
 MIN_LEASE_TICKS: int = 1
@@ -32,7 +32,7 @@ WORLDS: tuple[str, ...] = (OVERWORLD, NETHER)
 SHOWCASE_FIELD: str = 'showcase'
 ANGLES: tuple[str, ...] = ('pov', 'observer')
 STILL_NAME: re.Pattern[str] = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
-ALLOW_REASONS: tuple[str, ...] = ('bind-ritual', 'frozen-gui', 'golem-errand')
+ALLOW_REASONS: tuple[str, ...] = ('bind-ritual', 'frozen-gui', 'golem-errand', 'golem-contact')
 ADAPTATION_HEADING_END: re.Pattern[str] = re.compile(r'\(`([^`]+)`\)$')
 
 
@@ -93,11 +93,6 @@ class Entry:
 class Sheet:
     world: str
     entries: dict[str, Entry]
-
-
-def adaptation_ids(root: Path, skill: str) -> set[str]:
-    data: dict = json.loads((root / 'bukkit' / 'src' / 'test' / 'gameplay' / 'adaptation-matrix.json').read_text())
-    return {entry['name'] for entry in data['adaptations'] if entry['skill'] == skill}
 
 
 def adaptation_skills(root: Path) -> dict[str, str]:
@@ -358,6 +353,8 @@ def ui_beat_problems(verb: str, beat: dict) -> list[str]:
     problems: list[str] = []
     if verb in ('mark', 'keybind') and not non_empty(beat.get('name')):
         problems.append(verb + ' needs a name')
+    if verb == 'chatVisibility' and beat.get('value') not in ('full', 'system', 'hidden'):
+        problems.append('chatVisibility needs value full, system or hidden')
     if verb == 'chat' and not non_empty(beat.get('text')):
         problems.append('chat needs text')
     if verb == 'point':

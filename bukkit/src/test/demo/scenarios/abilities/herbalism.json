@@ -1,0 +1,6224 @@
+{
+ "agility-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/agility/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Second Breakfast stamps its cooldown"
+   },
+   {
+    "command": "data get entity {actor} active_effects",
+    "op": "match",
+    "probe": "command",
+    "text": "the meal gives running speed at once, which Herbalist's Hippo alone never does",
+    "value": "minecraft:speed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 40,
+    "verb": "keys"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 50,
+    "verb": "keys"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Food eaten with Herbalist's Hippo fills Wind Up toward its top speed at once, and your sprinting and sprint jumps cost no hunger for a while after."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism agility",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/agility/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/agility/first"
+  ],
+  "level": 3,
+  "maxTicks": 248,
+  "pre": [
+   "effect give {actor} minecraft:hunger 5 255 true",
+   "item replace entity {actor} weapon.mainhand with minecraft:apple 4"
+  ],
+  "prelude": [
+   {
+    "pitch": 60,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "set": "arena"
+ },
+ "agility-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/agility/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Hungry Sidestep stamps its cooldown"
+   },
+   {
+    "op": "changed",
+    "path": [
+     "location",
+     "x"
+    ],
+    "probe": "snapshot",
+    "text": "the absorbed hit shoves the player sideways off the line to the attacker"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..20,limit=1,sort=nearest] {NoAI:0b}",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 4,
+    "verb": "hit"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "When Hungry Shield moves a melee hit into your food, the blow also knocks you a step to the side as Cat Reflexes does, out of the attacker's reach."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism agility",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/agility/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/agility/second"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "sparring"
+ },
+ "agility-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/agility/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Grown Footholds stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} run fill ~-2 ~-1 ~-2 ~2 ~9 ~2 minecraft:vine replace minecraft:vine",
+    "op": "match",
+    "probe": "command",
+    "text": "vines were grown on the wall face under the climber",
+    "value": "Successfully filled"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "forward"
+    ],
+    "ticks": 5,
+    "verb": "keys"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "sneak",
+     "back"
+    ],
+    "ticks": 70,
+    "verb": "press"
+   },
+   {
+    "ticks": 90,
+    "verb": "wait"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "While you hang on a Wall Jump latch, Growth Aura grows vines down the wall below you. Ladder Slide works on them, so you can slide back down the face you climbed."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism agility",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/agility/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/agility/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run gamerule fall_damage false",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "herbalism-ledge"
+ },
+ "architect-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/architect/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Overgrowth Pass stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~1 ~ ~-3 minecraft:mossy_cobblestone",
+    "op": "match",
+    "probe": "command",
+    "text": "the cobblestone the player placed beside the bloom turned mossy",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     2.5,
+     0.25,
+     -2.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     1.5,
+     0.25,
+     -3.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.25,
+     -2.5
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 70,
+    "verb": "wait"
+   },
+   {
+    "ticks": 26,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Spore Bloom also weathers blocks you placed nearby: cobblestone, stone bricks and the like turn mossy, and vines hang from their undersides. Only your own placements change, so the land around stays as it was."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism architect",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/architect/first 3",
+   "adaptqa demo learn {actor} adapt:herbalism/spore_bloom 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/architect/first"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:cobblestone 16",
+   "item replace entity {actor} hotbar.1 with minecraft:red_mushroom 16"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     1.5,
+     0.25,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-mycelium"
+ },
+ "architect-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/architect/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Row Sowing stamps its cooldown"
+   },
+   {
+    "command": "execute at @e[type=minecraft:marker,tag=rs,limit=1] if block ~15 ~ ~-2 minecraft:wheat",
+    "op": "match",
+    "probe": "command",
+    "text": "seeds stand at the far end of the chalk guide, past what Seed Sower reaches alone",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "pitch": 10,
+    "ticks": 6,
+    "verb": "look",
+    "yaw": -90
+   },
+   {
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 64,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     18.5,
+     -0.02,
+     -1.5
+    ],
+    "ticks": 10,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "pitch": 10,
+    "ticks": 6,
+    "verb": "look",
+    "yaw": 90
+   },
+   {
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 64,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0.25,
+     -1.5
+    ],
+    "ticks": 8,
+    "verb": "lookAt"
+   },
+   {
+    "text": "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 64",
+    "verb": "command"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 40,
+    "verb": "press"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Seed Sower plants along your last Chalk Line instead of around you, so a long straight row or a curved bed gets planted in one go."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism architect",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/architect/second 3",
+   "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/architect/second"
+  ],
+  "level": 3,
+  "maxTicks": 480,
+  "pre": [
+   "execute at {actor} run fill ~-5 ~ ~-5 ~20 ~2 ~1 minecraft:air",
+   "item replace entity {actor} hotbar.0 with minecraft:stick[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect_chalk_tool\":\"straightedge\"}},minecraft:custom_name={text:\"Chalk Straightedge\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1]",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~-3 ~-1 ~-2 ~19 ~-1 ~-2 minecraft:farmland[moisture=7]",
+   "execute at {actor} run kill @e[type=minecraft:marker,tag=rs]",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"rs\"]}"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     -1.5,
+     -0.02,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "architect-lawn"
+ },
+ "architect-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/architect/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Planter Boxes pulse stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~3 ~1 ~-2 minecraft:wheat unless block ~3 ~1 ~-2 minecraft:wheat[age=0]",
+    "op": "match",
+    "probe": "command",
+    "text": "the wheat the player sowed on soil they placed has grown past seed",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     3.5,
+     0.98,
+     -1.5
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "index": 2,
+    "verb": "slot"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 170,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Crops growing on dirt or farmland you placed yourself above the ground get an extra stage from Growth Aura's pulse. Raised beds and rooftop gardens grow faster than a field."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism architect",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/architect/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/architect/third",
+   "adaptqa demo luck {actor} adapt:mutated/herbalism/adapt/architect/third"
+  ],
+  "level": 3,
+  "maxTicks": 294,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:dirt 4",
+   "item replace entity {actor} hotbar.1 with minecraft:diamond_hoe",
+   "item replace entity {actor} hotbar.2 with minecraft:wheat_seeds 1",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~-2 ~-1 ~-5 ~2 ~-1 ~-1 minecraft:stone"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     3.5,
+     0.0,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-farmland"
+ },
+ "axes-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/axes/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Orchard Shake stamps its cooldown"
+   },
+   {
+    "command": "execute if score #o od matches 1..",
+    "op": "match",
+    "probe": "command",
+    "text": "the shaken orchard drops saplings, sticks or apples into the inventory (64 leaf rolls over 8 trees)",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #o od if items entity {actor} container.* minecraft:oak_sapling",
+    "verb": "command"
+   },
+   {
+    "text": "execute store result score #s od if items entity {actor} container.* minecraft:stick",
+    "verb": "command"
+   },
+   {
+    "text": "execute store result score #a od if items entity {actor} container.* minecraft:apple",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #o od += #s od",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #o od += #a od",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Harvest Moon's sweep also shakes the trees in its reach: their leaves drop apples, saplings and sticks into your inventory as Timberfall's leaf drops do, and the leaves stay up."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism axes",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/axes/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/axes/first"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "clear {actor} minecraft:oak_sapling",
+   "clear {actor} minecraft:stick",
+   "clear {actor} minecraft:apple",
+   "execute at {actor} run fill ~3 ~2 ~-8 ~9 ~4 ~0 minecraft:oak_leaves[persistent=true]",
+   "execute at {actor} run fill ~4 ~ ~-7 ~4 ~3 ~-7 minecraft:oak_log",
+   "execute at {actor} run fill ~4 ~ ~-4 ~4 ~3 ~-4 minecraft:oak_log",
+   "execute at {actor} run fill ~4 ~ ~-1 ~4 ~3 ~-1 minecraft:oak_log",
+   "execute at {actor} run fill ~6 ~ ~-7 ~6 ~3 ~-7 minecraft:oak_log",
+   "execute at {actor} run fill ~6 ~ ~-4 ~6 ~3 ~-4 minecraft:oak_log",
+   "execute at {actor} run fill ~6 ~ ~-1 ~6 ~3 ~-1 minecraft:oak_log",
+   "execute at {actor} run fill ~8 ~ ~-7 ~8 ~3 ~-7 minecraft:oak_log",
+   "execute at {actor} run fill ~8 ~ ~-4 ~8 ~3 ~-4 minecraft:oak_log",
+   "execute at {actor} run fill ~8 ~ ~-1 ~8 ~3 ~-1 minecraft:oak_log",
+   "scoreboard objectives add od dummy",
+   "scoreboard players set #o od 0"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-wheat"
+ },
+ "axes-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/axes/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Grove Aura pulse stamps its cooldown"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 240,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Saplings around you grow one stage at a time as the growth pulse passes, and a second pulse bone-meals them on."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism axes",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/axes/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/axes/second"
+  ],
+  "level": 3,
+  "maxTicks": 360,
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run setblock ~2 ~ ~-3 minecraft:oak_sapling",
+   "execute at {actor} run setblock ~-2 ~ ~-3 minecraft:birch_sapling",
+   "execute at {actor} run setblock ~ ~ ~-5 minecraft:spruce_sapling"
+  ],
+  "prelude": [
+   {
+    "pitch": 25,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "axes-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/axes/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Melon Sweep stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo melons",
+    "op": "match",
+    "probe": "command",
+    "text": "at most three of the six melons are left after one swing, where a plain axe swing leaves five",
+    "value": "contents: [0-3]$"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14,
+    "verb": "keys"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   },
+   {
+    "ticks": 26,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result storage adapt:demo melons int 1 run fill ~1 ~ ~-3 ~5 ~ ~0 minecraft:air replace minecraft:melon",
+    "verb": "command"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Breaking a melon or pumpkin with an axe harvests every ripe one connected to that patch into your inventory and leaves the stems."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism axes",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/axes/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/axes/third"
+  ],
+  "level": 3,
+  "maxTicks": 226,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_axe",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~2 ~ ~-2 ~4 ~ ~-1 minecraft:melon",
+   "data modify storage adapt:demo melons set value 9"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     3.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "blocking-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/blocking/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Well-Fed Guard stamps its cooldown"
+   },
+   {
+    "op": "delta>=",
+    "path": [
+     "absorption"
+    ],
+    "probe": "snapshot",
+    "text": "a hit the shield blocks after the meal feeds absorption",
+    "value": 1
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 40,
+    "verb": "keys"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 110,
+    "verb": "press"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..20,limit=1,sort=nearest] {NoAI:0b}",
+    "verb": "command"
+   },
+   {
+    "ticks": 45,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run kill @e[type=minecraft:zombie,distance=..20]",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "For a few seconds after you eat, blocked hits cost your shield no durability and return the food's saturation as absorption."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism blocking",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/blocking/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/blocking/first"
+  ],
+  "level": 3,
+  "maxTicks": 238,
+  "pre": [
+   "damage {actor} 8 minecraft:magic",
+   "effect give {actor} minecraft:instant_health 1 1 true",
+   "effect give {actor} minecraft:hunger 5 255 true",
+   "item replace entity {actor} weapon.mainhand with minecraft:apple 4",
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run tp @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] ~ ~ ~-2"
+  ],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "set": "sparring"
+ },
+ "blocking-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/blocking/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Mushroom Wall stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~ ~ ~-2 minecraft:red_mushroom_block if block ~2 ~1 ~-2 minecraft:red_mushroom_block",
+    "op": "match",
+    "probe": "command",
+    "text": "a two-high mushroom wall stands in front of the player",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 70,
+    "verb": "wait"
+   },
+   {
+    "ticks": 62,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Sneak-placing a mushroom with Spore Bloom while your shield is raised grows a mushroom wall in front of you instead of a carpet underfoot."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism blocking",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/blocking/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/blocking/second"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:red_mushroom 16",
+   "item replace entity {actor} weapon.offhand with minecraft:shield"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.25,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-mycelium"
+ },
+ "blocking-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/blocking/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Rooted Shield stamps its cooldown"
+   },
+   {
+    "op": "after>=",
+    "path": [
+     "health"
+    ],
+    "probe": "snapshot",
+    "text": "a zombie hitting from outside the vanilla shield arc does no damage",
+    "value": 20
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 170,
+    "verb": "press"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run damage {actor} 6 minecraft:mob_attack by @e[type=minecraft:zombie,distance=..20,limit=1,sort=nearest]",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 110,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Standing on grass with the shield raised, a zombie that strikes from the side and behind you, outside the shield's normal arc, cannot hurt or push you."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism blocking",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/blocking/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/blocking/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run setblock ~ ~-1 ~ minecraft:grass_block",
+   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..8]",
+   "execute at {actor} run summon minecraft:zombie ~2.5 ~ ~1.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "sparring"
+ },
+ "brewing-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/brewing/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Steeped Meal stamps its cooldown"
+   },
+   {
+    "command": "data get entity {actor} active_effects[{id:\"minecraft:speed\"}].duration",
+    "op": "match",
+    "probe": "command",
+    "text": "the meal wound the running speed potion back up toward its starting length",
+    "value": "data: ([7-9][0-9]{2}|[0-9]{4,})"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 100,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 40,
+    "verb": "keys"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Food eaten with Herbalist's Hippo adds time to each beneficial potion you have for every food point it restores, never past the potion's starting length."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism brewing",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/brewing/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/brewing/first"
+  ],
+  "level": 3,
+  "maxTicks": 280,
+  "pre": [
+   "effect give {actor} minecraft:hunger 5 255 true",
+   "effect give {actor} minecraft:speed 40 0 true",
+   "item replace entity {actor} weapon.mainhand with minecraft:apple 4"
+  ],
+  "prelude": [
+   {
+    "pitch": 60,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "set": "arena"
+ },
+ "brewing-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/brewing/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Wild Pantry stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo pantry",
+    "op": "match",
+    "probe": "command",
+    "text": "a spider eye came out of the grass, which Herbalist's Luck alone never drops",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "attack"
+    ],
+    "ticks": 200,
+    "verb": "press"
+   },
+   {
+    "offset": [
+     3.5,
+     0.2,
+     -0.5
+    ],
+    "ticks": 30,
+    "verb": "lookAt"
+   },
+   {
+    "offset": [
+     3.5,
+     0.2,
+     -1.5
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "offset": [
+     -2.5,
+     0.2,
+     -1.5
+    ],
+    "ticks": 30,
+    "verb": "lookAt"
+   },
+   {
+    "offset": [
+     -2.5,
+     0.2,
+     -2.5
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "offset": [
+     3.5,
+     0.2,
+     -2.5
+    ],
+    "ticks": 30,
+    "verb": "lookAt"
+   },
+   {
+    "offset": [
+     3.5,
+     0.2,
+     -3.5
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "offset": [
+     -2.5,
+     0.2,
+     -3.5
+    ],
+    "ticks": 30,
+    "verb": "lookAt"
+   },
+   {
+    "offset": [
+     -2.5,
+     0.2,
+     -4.5
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "offset": [
+     3.5,
+     0.2,
+     -4.5
+    ],
+    "ticks": 30,
+    "verb": "lookAt"
+   },
+   {
+    "offset": [
+     3.5,
+     0.2,
+     -5.5
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "offset": [
+     -2.5,
+     0.2,
+     -5.5
+    ],
+    "ticks": 30,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..10,nbt={Item:{id:\"minecraft:spider_eye\"}}] run data modify storage adapt:demo pantry set value 1b",
+    "verb": "command"
+   },
+   {
+    "text": "execute if items entity {actor} container.* minecraft:spider_eye run data modify storage adapt:demo pantry set value 1b",
+    "verb": "command"
+   },
+   {
+    "text": "attribute {actor} minecraft:block_interaction_range base set 4.5",
+    "verb": "command"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Sweeping a patch of short grass by hand turns up a spider eye among the drops."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism brewing",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/brewing/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/brewing/second"
+  ],
+  "level": 3,
+  "maxTicks": 320,
+  "pre": [
+   "clear {actor} minecraft:spider_eye",
+   "data modify storage adapt:demo pantry set value 0b",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..30]",
+   "execute at {actor} run fill ~-3 ~-1 ~-6 ~3 ~-1 ~-1 minecraft:grass_block",
+   "execute at {actor} run fill ~-3 ~ ~-6 ~3 ~ ~-1 minecraft:short_grass",
+   "attribute {actor} minecraft:block_interaction_range base set 7",
+   "item replace entity {actor} weapon.mainhand with minecraft:air"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     -2.5,
+     0.2,
+     -0.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-meadow"
+ },
+ "brewing-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/brewing/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Spore Cloud stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} run data get entity @e[type=minecraft:pig,distance=..12,limit=1,sort=nearest] active_effects",
+    "op": "match",
+    "probe": "command",
+    "text": "the animal standing in the bloom took the lingering potion's effect",
+    "value": "minecraft:speed"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   },
+   {
+    "ticks": 72,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Spore Bloom with a lingering potion in your off hand leaves that potion's cloud hanging over the bloomed ground. The bottle is used up."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism brewing",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/brewing/third 3",
+   "adaptqa demo learn {actor} adapt:herbalism/spore_bloom 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/brewing/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:red_mushroom 16",
+   "item replace entity {actor} weapon.offhand with minecraft:lingering_potion[potion_contents={potion:\"minecraft:long_swiftness\"}]",
+   "execute at {actor} run summon minecraft:pig ~1 ~ ~-3 {NoAI:1b,PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.25,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-mycelium"
+ },
+ "chronos-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/chronos/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Head Start stamps its cooldown"
+   },
+   {
+    "command": "execute as @a[name={actor},tag=adapt_done] at @s run fill ~2 ~ ~-6 ~6 ~ ~-2 minecraft:air replace minecraft:wheat[age=3]",
+    "op": "match",
+    "probe": "command",
+    "text": "replanted wheat stands three stages grown instead of at seed",
+    "value": "Successfully filled"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   },
+   {
+    "text": "tag {actor} add adapt_done",
+    "verb": "command"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Crops you replant with Harvest & Replant come back a few stages grown. Compost Cascade replants the same way, so a field you work keeps cropping faster."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism chronos",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/chronos/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/chronos/first"
+  ],
+  "level": 3,
+  "maxTicks": 226,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~2 ~-1 ~-6 ~6 ~-1 ~-2 minecraft:farmland[moisture=7]",
+   "execute at {actor} run fill ~2 ~ ~-6 ~6 ~ ~-2 minecraft:wheat[age=7]",
+   "tag {actor} remove adapt_done"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     3.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "chronos-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/chronos/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Echo Harvest stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~ ~ ~-16 minecraft:wheat[age=0] if block ~ ~ ~-27 minecraft:wheat[age=7]",
+    "op": "match",
+    "probe": "command",
+    "text": "the row was harvested past the sweep's reach while its far end stands untouched",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 160,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Harvest & Replant on a crop repeats a moment later on the next ripe crop down the row, as Temporal Echo replays a shot, and keeps going while it finds them."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism chronos",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/chronos/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/chronos/second"
+  ],
+  "level": 3,
+  "maxTicks": 280,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~ ~-1 ~-2 ~ ~-1 ~-27 minecraft:farmland[moisture=7]",
+   "execute at {actor} run fill ~ ~ ~-2 ~ ~ ~-27 minecraft:wheat[age=7]"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "chronos-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/chronos/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Dandelion Drift stamps its cooldown"
+   },
+   {
+    "command": "execute if entity @a[name={actor},tag=adapt_drift]",
+    "op": "match",
+    "probe": "command",
+    "text": "the player was under slow falling in mid-air with no potion in play",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "forward"
+    ],
+    "ticks": 6,
+    "verb": "keys"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 150,
+    "verb": "press"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 36,
+    "verb": "wait"
+   },
+   {
+    "text": "execute as {actor} if data entity @s active_effects[{id:\"minecraft:slow_falling\"}] run tag @s add adapt_drift",
+    "verb": "command"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Sneak while falling with a flower in your hand and you drift down slowly, as Pocket Watch slows you, paid in food instead of a budget."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism chronos",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/chronos/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/chronos/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:dandelion",
+   "tag {actor} remove adapt_drift"
+  ],
+  "prelude": [
+   {
+    "pitch": 20,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "kinetics-spire"
+ },
+ "crafting-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/crafting/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Field Baker stamps its cooldown"
+   },
+   {
+    "command": "execute if entity @a[name={actor},tag=adapt_bread]",
+    "op": "match",
+    "probe": "command",
+    "text": "bread came out of the sweep in place of the raw wheat",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:bread\"}}] run tag {actor} add adapt_bread",
+    "verb": "command"
+   },
+   {
+    "text": "execute if items entity {actor} container.* minecraft:bread run tag {actor} add adapt_bread",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Harvest & Replant with a crafting table in your off hand crafts the drops on the spot into their best food, wheat into bread and so on, with Provisioner's extra portions from level 2."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism crafting",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/crafting/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/crafting/first"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe",
+   "item replace entity {actor} weapon.offhand with minecraft:crafting_table",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "tag {actor} remove adapt_bread"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-wheat"
+ },
+ "crafting-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/crafting/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Hand-Baked Meals stamps its cooldown"
+   },
+   {
+    "op": "after>=",
+    "path": [
+     "food"
+    ],
+    "probe": "snapshot",
+    "text": "a crafted loaf fills more than the five points a loaf gives on its own",
+    "value": 7
+   }
+  ],
+  "beats": [
+   {
+    "text": "effect give {actor} minecraft:hunger 30 255 true",
+    "verb": "command"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "action": "list",
+    "verb": "window"
+   },
+   {
+    "action": "click",
+    "slot": 37,
+    "verb": "window"
+   },
+   {
+    "action": "click",
+    "button": 1,
+    "slot": 1,
+    "verb": "window"
+   },
+   {
+    "action": "click",
+    "button": 1,
+    "slot": 2,
+    "verb": "window"
+   },
+   {
+    "action": "click",
+    "button": 1,
+    "slot": 3,
+    "verb": "window"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "action": "hover",
+    "slot": 0,
+    "verb": "window"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "action": "shift",
+    "slot": 0,
+    "verb": "window"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "action": "close",
+    "verb": "window"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   },
+   {
+    "text": "effect clear {actor} minecraft:hunger",
+    "verb": "command"
+   },
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 0
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "index": 8,
+    "verb": "slot"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 40,
+    "verb": "keys"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Bread the player crafts at the table feeds more when eaten than bread from anywhere else."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism crafting",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/crafting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/crafting/second"
+  ],
+  "level": 3,
+  "maxTicks": 420,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:wheat 3"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.35,
+     -0.05
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-workbench"
+ },
+ "crafting-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/crafting/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Baling Composter stamps its cooldown"
+   },
+   {
+    "command": "execute if entity @a[name={actor},tag=adapt_hay]",
+    "op": "match",
+    "probe": "command",
+    "text": "the loose wheat came out as hay blocks",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..10,nbt={Item:{id:\"minecraft:hay_block\"}}] run tag {actor} add adapt_hay",
+    "verb": "command"
+   },
+   {
+    "text": "execute if items entity {actor} container.* minecraft:hay_block run tag {actor} add adapt_hay",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "ticks": 64,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Compost Cascade runs a Compactor pass on what it pulls in, so a field of wheat comes out as hay bales and melons as melon blocks."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism crafting",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/crafting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/crafting/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "tag {actor} remove adapt_hay",
+   "execute at {actor} run summon minecraft:item ~-1 ~0.2 ~-3 {Item:{id:\"minecraft:wheat\",count:12}}",
+   "execute at {actor} run summon minecraft:item ~1 ~0.2 ~-3 {Item:{id:\"minecraft:wheat\",count:12}}"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.85,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-compost"
+ },
+ "discovery-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/discovery/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Heirloom Crops stamps its cooldown"
+   },
+   {
+    "command": "scoreboard players get {actor} hc",
+    "op": "match",
+    "probe": "command",
+    "text": "the sweep yields more than the 143 wheat the field's 143 ripe plants drop without the ability, since wheat past the 64th banks extra yield",
+    "value": "has (14[4-9]|1[5-9]\\d|[2-9]\\d\\d) \\[hc\\]"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 80,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score {actor} hc run clear {actor} minecraft:wheat 0",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:item,distance=..32] if items entity @s contents minecraft:wheat store result score @s hc run data get entity @s Item.count",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run scoreboard players operation {actor} hc += @e[type=minecraft:item,distance=..32,scores={hc=1..}] hc",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A Harvest Moon sweep over a big wheat field banks every crop; past the 64th wheat each bank adds yield, so the sweep drops extra wheat."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism discovery",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/discovery/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/discovery/first"
+  ],
+  "level": 3,
+  "maxTicks": 250,
+  "pre": [
+   "clear {actor}",
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~-7 ~-1 ~-2 ~7 ~-1 ~-16 minecraft:farmland[moisture=7]",
+   "execute at {actor} run fill ~-7 ~ ~-2 ~7 ~ ~-16 minecraft:wheat[age=7]",
+   "scoreboard objectives add hc dummy",
+   "scoreboard players set {actor} hc 0"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "discovery-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/discovery/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Field Survey pulse stamps its cooldown"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 200,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Ripe crops around you light up with a gold outline every few seconds, as Keen Eye outlines ore."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism discovery",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/discovery/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/discovery/second"
+  ],
+  "level": 3,
+  "maxTicks": 320,
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"
+  ],
+  "prelude": [
+   {
+    "pitch": 25,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "herbalism-seedlings"
+ },
+ "discovery-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/discovery/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Tasting Notes stamps its cooldown"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 36,
+    "verb": "keys"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 36,
+    "verb": "keys"
+   },
+   {
+    "index": 2,
+    "verb": "slot"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 36,
+    "verb": "keys"
+   },
+   {
+    "index": 3,
+    "verb": "slot"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 36,
+    "verb": "keys"
+   },
+   {
+    "index": 4,
+    "verb": "slot"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 36,
+    "verb": "keys"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Tasting a food for the first time is noted, and the fifth new food adds a food point to every meal after it."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism discovery",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/discovery/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/discovery/third"
+  ],
+  "level": 3,
+  "maxTicks": 304,
+  "pre": [
+   "effect give {actor} minecraft:hunger 3 255 true",
+   "item replace entity {actor} hotbar.0 with minecraft:apple[minecraft:food={nutrition:4,saturation:2.4,can_always_eat:true}] 2",
+   "item replace entity {actor} hotbar.1 with minecraft:bread[minecraft:food={nutrition:5,saturation:6.0,can_always_eat:true}] 2",
+   "item replace entity {actor} hotbar.2 with minecraft:carrot[minecraft:food={nutrition:3,saturation:3.6,can_always_eat:true}] 2",
+   "item replace entity {actor} hotbar.3 with minecraft:baked_potato[minecraft:food={nutrition:5,saturation:6.0,can_always_eat:true}] 2",
+   "item replace entity {actor} hotbar.4 with minecraft:cooked_beef[minecraft:food={nutrition:8,saturation:12.8,can_always_eat:true}] 2"
+  ],
+  "prelude": [
+   {
+    "pitch": 60,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "set": "arena"
+ },
+ "enchanting-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/enchanting/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Harvest Lore stamps its cooldown"
+   },
+   {
+    "command": "data get entity {actor} XpTotal",
+    "op": "match",
+    "probe": "command",
+    "text": "the sweep paid experience orbs the player collected",
+    "value": "data: [1-9]"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Crops picked with Harvest & Replant drop a little experience. Picked up with an enchanted book in hand, it charges Echo of Knowledge faster."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism enchanting",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/enchanting/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/enchanting/first"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-wheat"
+ },
+ "enchanting-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/enchanting/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Lore Compost stamps its cooldown"
+   },
+   {
+    "command": "execute unless items entity {actor} weapon.offhand minecraft:diamond_sword",
+    "op": "match",
+    "probe": "command",
+    "text": "the enchanted sword in the off hand was taken by the composter",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   },
+   {
+    "ticks": 74,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Compost Cascade can take enchanted gear you no longer want. Each piece gives its enchantments back as experience, as Grindstone Recovery pays."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism enchanting",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/enchanting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/enchanting/second"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "item replace entity {actor} weapon.offhand with minecraft:diamond_sword[enchantments={sharpness:5,unbreaking:3,looting:3}]"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.85,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-compost"
+ },
+ "enchanting-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/enchanting/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Blue Petals stamps its cooldown"
+   },
+   {
+    "command": "scoreboard players get {actor} hbp",
+    "op": "match",
+    "probe": "command",
+    "text": "the broken flowers leave lapis lazuli that plain flower drops never include",
+    "value": "has [1-9]\\d* \\[hbp\\]"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     0.3,
+     -1.5
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0.3,
+     -1.5
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "scoreboard players set {actor} hbp 0",
+    "verb": "command"
+   },
+   {
+    "text": "execute store result score {actor} hbpt run clear {actor} minecraft:lapis_lazuli 0",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation {actor} hbp += {actor} hbpt",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"minecraft:lapis_lazuli\"}}] run scoreboard players add {actor} hbp 1",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Herbalist's Luck on flowers can drop lapis lazuli. Cornflowers are twice as likely."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism enchanting",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/enchanting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/enchanting/third",
+   "adaptqa demo luck {actor} adapt:mutated/herbalism/adapt/enchanting/third"
+  ],
+  "level": 3,
+  "maxTicks": 186,
+  "pre": [
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "scoreboard objectives add hbp dummy",
+   "scoreboard objectives add hbpt dummy",
+   "scoreboard players reset {actor} hbp"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     -1.5,
+     0.3,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-meadow"
+ },
+ "excavation-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/excavation/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Root Hunter stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..12,nbt=!{Item:{id:\"minecraft:potato\"}},nbt=!{Item:{id:\"minecraft:poisonous_potato\"}},nbt=!{Item:{id:\"minecraft:carrot\"}},nbt=!{Item:{id:\"minecraft:beetroot\"}},nbt=!{Item:{id:\"minecraft:apple\"}},nbt=!{Item:{id:\"minecraft:wheat\"}},nbt=!{Item:{id:\"minecraft:wheat_seeds\"}},nbt=!{Item:{id:\"minecraft:beetroot_seeds\"}},nbt=!{Item:{id:\"minecraft:melon_seeds\"}},nbt=!{Item:{id:\"minecraft:pumpkin_seeds\"}},nbt=!{Item:{id:\"minecraft:cocoa_beans\"}},nbt=!{Item:{id:\"minecraft:dandelion\"}},nbt=!{Item:{id:\"minecraft:poppy\"}},nbt=!{Item:{id:\"minecraft:blue_orchid\"}},nbt=!{Item:{id:\"minecraft:allium\"}},nbt=!{Item:{id:\"minecraft:azure_bluet\"}},nbt=!{Item:{id:\"minecraft:red_tulip\"}},nbt=!{Item:{id:\"minecraft:orange_tulip\"}},nbt=!{Item:{id:\"minecraft:white_tulip\"}},nbt=!{Item:{id:\"minecraft:pink_tulip\"}},nbt=!{Item:{id:\"minecraft:oxeye_daisy\"}},nbt=!{Item:{id:\"minecraft:cornflower\"}},nbt=!{Item:{id:\"minecraft:lily_of_the_valley\"}},nbt=!{Item:{id:\"minecraft:lilac\"}},nbt=!{Item:{id:\"minecraft:rose_bush\"}},nbt=!{Item:{id:\"minecraft:peony\"}},nbt=!{Item:{id:\"minecraft:wither_rose\"}},nbt=!{Item:{id:\"minecraft:emerald\"}}]",
+    "op": "match",
+    "probe": "command",
+    "text": "a bone, flint, clay ball or pottery sherd lies among the harvested potatoes, which neither the harvest nor Harvest Moon luck drops",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A Harvest Moon sweep over ripe potatoes turns up treasure from the soil under them."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism excavation",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:excavation/upgrade/gravekeeper 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/excavation/first 3",
+   "adaptqa demo luck {actor} adapt:excavation/treasure_hunter",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/excavation/first"
+  ],
+  "level": 3,
+  "maxTicks": 300,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe",
+   "execute at {actor} run fill ~-3 ~ ~-6 ~3 ~ ~-2 minecraft:potatoes[age=7] replace minecraft:wheat",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..30]"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-wheat"
+ },
+ "excavation-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/excavation/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Shovel Sowing stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~ ~-1 ~-4 minecraft:farmland if block ~ ~ ~-4 minecraft:wheat",
+    "op": "match",
+    "probe": "command",
+    "text": "the grass was tilled into farmland and sown in the same click",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 80,
+    "verb": "wait"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Seed Sower also plants on dirt and grass, tilling it first with the shovel on your hotbar, which pays the durability."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism excavation",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/excavation/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/excavation/second"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~-4 ~-1 ~-7 ~4 ~-1 ~-2 minecraft:grass_block",
+   "item replace entity {actor} hotbar.0 with minecraft:wheat_seeds 64",
+   "item replace entity {actor} hotbar.1 with minecraft:diamond_shovel"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     -0.02,
+     -3.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "excavation-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/excavation/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Soft Ground Footing stamps its cooldown"
+   },
+   {
+    "op": "delta<",
+    "path": [
+     "food"
+    ],
+    "probe": "snapshot",
+    "text": "the fall onto sand is paid for with food",
+    "value": 0
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "forward"
+    ],
+    "ticks": 8,
+    "verb": "keys"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   },
+   {
+    "ticks": 42,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Rooted Footing covers sand, gravel, clay and mud as well, and fall damage it pays from food costs less."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism excavation",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/excavation/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/excavation/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run gamerule fall_damage true",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~-2 ~-9 ~-4 ~2 ~-9 ~-1 minecraft:sand"
+  ],
+  "prelude": [
+   {
+    "pitch": 40,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "herbalism-ledge"
+ },
+ "golemancy-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/golemancy/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a Harvest Moon sweep near a Harvester golem stamps the Harvest Crew cooldown"
+   },
+   {
+    "command": "execute at @e[type=minecraft:marker,tag=dchest,limit=1] if items block ~ ~ ~ container.* minecraft:wheat",
+    "op": "match",
+    "probe": "command",
+    "text": "the swept wheat landed in the Deposit Node chest",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -3.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 80,
+    "verb": "wait"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player sweeps a ripe wheat patch with Harvest Moon, the Harvester golem walks over to the field, and the harvest goes into the Deposit Node chest."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism golemancy",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/golemancy/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/golemancy/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_hoe",
+   "execute at {actor} run summon minecraft:snow_golem ~0 ~0 ~-2.5 {Tags:[\"adapt-qa-golemancy-golem\",\"gh\"],Rotation:[0.0f,0.0f],NoAI:1b}",
+   "adaptqa demo bind {actor} gh harvester",
+   "adaptqa demo give {actor} 4 node/deposit 2",
+   "adaptqa demo give {actor} 1 crook 1",
+   "execute at {actor} run setblock ~-3 ~ ~-2 minecraft:chest",
+   "execute at {actor} run summon minecraft:marker ~-3 ~ ~-2 {Tags:[\"dchest\"]}"
+  ],
+  "prelude": [
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.45,
+     -2.0
+    ],
+    "ticks": 10,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "action": "click",
+    "slot": 8,
+    "verb": "window"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "pitch": 13.5,
+    "ticks": 8,
+    "verb": "look",
+    "yaw": 128.7
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "index": 4,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     -2.5,
+     0.8,
+     -1.5
+    ],
+    "ticks": 8,
+    "verb": "lookAt"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 14,
+    "verb": "press"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run tp @e[type=minecraft:snow_golem,tag=gh,limit=1] ~3 ~ ~-4",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run fill ~-1 ~-1 ~-5 ~1 ~-1 ~-3 minecraft:farmland",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run fill ~-1 ~ ~-5 ~1 ~ ~-3 minecraft:wheat[age=7]",
+    "verb": "command"
+   },
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -3.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   }
+  ],
+  "set": "taming-field"
+ },
+ "golemancy-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/golemancy/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Shared Compost stamps its cooldown"
+   },
+   {
+    "command": "execute at @e[type=minecraft:marker,tag=scchest,limit=1] if items block ~ ~ ~ container.* minecraft:bone_meal",
+    "op": "match",
+    "probe": "command",
+    "text": "bone meal for the Harvester came back into the Deposit Node chest",
+    "value": "Test passed"
+   },
+   {
+    "command": "execute at @e[type=minecraft:marker,tag=scchest,limit=1] unless items block ~ ~ ~ container.* minecraft:beetroot_seeds",
+    "op": "match",
+    "probe": "command",
+    "text": "the delivered seeds were taken out of the Deposit Node chest into the composter",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 30,
+    "verb": "press"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A sneaking right click on the composter beside the Deposit Node composts the delivered seeds and puts bone meal back in the chest for the Harvester."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism golemancy",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/golemancy/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/golemancy/second"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..30]",
+   "item replace entity {actor} hotbar.0 with minecraft:air",
+   "adaptqa demo give {actor} 4 node/deposit 2",
+   "execute at {actor} run summon minecraft:snow_golem ~-3 ~ ~0.5 {Tags:[\"adapt-qa-golemancy-golem\",\"sc_h\"],Rotation:[0.0f,0.0f],NoAI:1b}",
+   "adaptqa demo bind {actor} sc_h harvester",
+   "execute at {actor} run setblock ~1 ~ ~-3 minecraft:chest{Items:[{Slot:0b,id:\"minecraft:wheat_seeds\",count:48},{Slot:1b,id:\"minecraft:beetroot_seeds\",count:16}]}",
+   "execute at {actor} run summon minecraft:marker ~1 ~ ~-3 {Tags:[\"scchest\"]}"
+  ],
+  "prelude": [
+   {
+    "index": 4,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     1.5,
+     0.8,
+     -2.5
+    ],
+    "ticks": 8,
+    "verb": "lookAt"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 14,
+    "verb": "press"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.85,
+     -2.5
+    ],
+    "ticks": 6,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   }
+  ],
+  "set": "herbalism-compost"
+ },
+ "golemancy-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/golemancy/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Homegrown Heads stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} run attribute @e[type=minecraft:snow_golem,distance=..12,limit=1,sort=nearest] minecraft:max_health get",
+    "op": "match",
+    "probe": "command",
+    "text": "the snow golem built under the grown pumpkin has half again the usual health",
+    "value": "is 6\\.0"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "attack"
+    ],
+    "ticks": 16,
+    "verb": "keys"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     2.0,
+     -2.5
+    ],
+    "ticks": 6,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Pumpkins you grew and harvested yourself make stronger snow golems: a frost golem built with one starts with more health."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism golemancy",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/golemancy/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/golemancy/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_axe",
+   "item replace entity {actor} hotbar.1 with minecraft:carved_pumpkin 1",
+   "execute at {actor} run setblock ~-2 ~ ~-3 minecraft:pumpkin",
+   "execute at {actor} run setblock ~ ~ ~-3 minecraft:snow_block",
+   "execute at {actor} run setblock ~ ~1 ~-3 minecraft:snow_block",
+   "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~1 ~1 minecraft:stone",
+   "execute at {actor} run tp {actor} ~ ~2 ~"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     -1.5,
+     0.5,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "hunter-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/hunter/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Forager's Edge stamps its cooldown"
+   },
+   {
+    "command": "data get entity {actor} active_effects",
+    "op": "match",
+    "probe": "command",
+    "text": "eating a carrot the player grew gives Strength",
+    "value": "minecraft:strength"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "text": "effect give {actor} minecraft:hunger 8 255 true",
+    "verb": "command"
+   },
+   {
+    "ticks": 90,
+    "verb": "wait"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 46,
+    "verb": "keys"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Food you grew and harvested yourself also grants Hunter's Strength and Speed for a short time when you eat it."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism hunter",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/hunter/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/hunter/first"
+  ],
+  "level": 3,
+  "maxTicks": 280,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe",
+   "item replace entity {actor} hotbar.1 with minecraft:carrot 4",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~-3 ~ ~-6 ~3 ~ ~-2 minecraft:carrots[age=7] replace minecraft:wheat"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-wheat"
+ },
+ "hunter-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/hunter/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Thorn Hedge stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..14,limit=1,sort=nearest] active_effects",
+    "op": "match",
+    "probe": "command",
+    "text": "a zombie standing in the planted bush is slowed",
+    "value": "minecraft:slowness"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "text": "execute at {actor} run tp @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] ~2 ~ ~-3",
+    "verb": "command"
+   },
+   {
+    "ticks": 70,
+    "verb": "wait"
+   },
+   {
+    "ticks": 36,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Sweet berry bushes you planted hurt and slow mobs twice as much, and a mob that pushes through one starts a Blood Trail."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism hunter",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/hunter/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/hunter/second"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run fill ~-6 ~-1 ~-8 ~6 ~-1 ~4 minecraft:grass_block",
+   "item replace entity {actor} weapon.mainhand with minecraft:sweet_berries 8"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     2.5,
+     -0.02,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "sparring"
+ },
+ "hunter-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/hunter/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Blood Meal stamps its cooldown"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A kill near your fields counts as a Growth Aura pulse on the crops around the body."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism hunter",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/hunter/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/hunter/third"
+  ],
+  "level": 3,
+  "maxTicks": 234,
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_sword",
+   "execute at {actor} run summon minecraft:chicken ~ ~ ~-2 {NoAI:1b,PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "pitch": 30,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "text": "execute at {actor} run fill ~-7 ~ ~-11 ~6 ~ ~-1 minecraft:wheat[age=0] replace minecraft:wheat",
+    "verb": "command"
+   },
+   {
+    "offset": [
+     0.5,
+     0.4,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-seedlings"
+ },
+ "kinetics-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/kinetics/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Stomp Harvest stamps its cooldown"
+   },
+   {
+    "command": "execute as @a[name={actor},tag=adapt_done] at @s run fill ~-3 ~1 ~-3 ~3 ~1 ~3 minecraft:air replace minecraft:wheat[age=0]",
+    "op": "match",
+    "probe": "command",
+    "text": "the ripe crops around the landing were harvested and replanted at seed",
+    "value": "Successfully filled ([3-9]|[1-9][0-9]+) block"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "forward"
+    ],
+    "ticks": 8,
+    "verb": "keys"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   },
+   {
+    "ticks": 42,
+    "verb": "wait"
+   },
+   {
+    "text": "tag {actor} add adapt_done",
+    "verb": "command"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Landing on farmland from a height harvests and replants the mature crops around you. Rooted Footing still keeps the soil."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism kinetics",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/kinetics/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/kinetics/first"
+  ],
+  "level": 3,
+  "maxTicks": 226,
+  "pre": [
+   "execute at {actor} run gamerule fall_damage true",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~-2 ~-8 ~-4 ~2 ~-8 ~-1 minecraft:wheat[age=7]",
+   "tag {actor} remove adapt_done"
+  ],
+  "prelude": [
+   {
+    "pitch": 40,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "herbalism-ledge"
+ },
+ "kinetics-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/kinetics/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Fed Spring stamps its cooldown"
+   },
+   {
+    "command": "data get entity {actor} active_effects",
+    "op": "match",
+    "probe": "command",
+    "text": "the meal gives a jump boost",
+    "value": "minecraft:jump_boost"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 40,
+    "verb": "keys"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "jump"
+    ],
+    "ticks": 6,
+    "verb": "keys"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "jump"
+    ],
+    "ticks": 6,
+    "verb": "keys"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "jump"
+    ],
+    "ticks": 6,
+    "verb": "keys"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A meal through Herbalist's Hippo puts spring in your legs: Moon Jump goes higher for a while after you eat."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism kinetics",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/kinetics/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/kinetics/second"
+  ],
+  "level": 3,
+  "maxTicks": 224,
+  "pre": [
+   "effect give {actor} minecraft:hunger 5 255 true",
+   "item replace entity {actor} weapon.mainhand with minecraft:apple 4"
+  ],
+  "prelude": [
+   {
+    "pitch": 60,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "set": "arena"
+ },
+ "kinetics-3": {
+  "assert": [
+   {
+    "command": "execute at {actor} unless block ~ ~ ~ minecraft:wheat[age=0]",
+    "op": "match",
+    "probe": "command",
+    "text": "the crop where the skater came to rest has grown past seed",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 60,
+    "verb": "keys"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Growth Aura pulses where you skate. Crops you glide past with Surface Skate gain a growth step."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism kinetics",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/kinetics/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/kinetics/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~-7 ~ ~-11 ~6 ~ ~-1 minecraft:wheat[age=0] replace minecraft:wheat"
+  ],
+  "prelude": [
+   {
+    "pitch": 5,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "herbalism-seedlings"
+ },
+ "nether-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/nether/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Hellgarden stamps its cooldown"
+   },
+   {
+    "command": "execute as @a[name={actor},tag=adapt_done] at @s run fill ~-8 ~ ~-10 ~8 ~14 ~2 minecraft:air replace minecraft:crimson_stem",
+    "op": "match",
+    "probe": "command",
+    "text": "a fungus on crimson nylium grew into a huge fungus",
+    "value": "Successfully filled"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 220,
+    "verb": "wait"
+   },
+   {
+    "text": "tag {actor} add adapt_done",
+    "verb": "command"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Fungus planted on matching nylium grows into a huge fungus while the growth pulse passes."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism nether",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/nether/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/nether/first"
+  ],
+  "level": 3,
+  "maxTicks": 346,
+  "pre": [
+   "execute at {actor} run fill ~-6 ~ ~-8 ~6 ~16 ~-1 minecraft:air",
+   "execute at {actor} run fill ~-5 ~-1 ~-7 ~5 ~-1 ~-1 minecraft:crimson_nylium",
+   "tag {actor} remove adapt_done",
+   "execute at {actor} run fill ~-5 ~ ~-7 ~5 ~ ~-2 minecraft:crimson_fungus"
+  ],
+  "prelude": [
+   {
+    "pitch": 15,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena",
+  "world": "minecraft:the_nether"
+ },
+ "nether-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/nether/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Nylium Bloom stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~ ~-1 ~-3 minecraft:crimson_nylium if block ~3 ~-1 ~-3 minecraft:crimson_nylium",
+    "op": "match",
+    "probe": "command",
+    "text": "nylium spread outward from the netherrack the fungus was used on",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 80,
+    "verb": "wait"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Spore Bloom with a crimson or warped fungus placed on netherrack spreads nylium outward the way it spreads mycelium on dirt."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism nether",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/nether/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/nether/second"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run fill ~-8 ~-1 ~-12 ~8 ~-1 ~2 minecraft:netherrack",
+   "item replace entity {actor} weapon.mainhand with minecraft:crimson_fungus 4"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     -0.02,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena",
+  "world": "minecraft:the_nether"
+ },
+ "nether-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/nether/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Rooted in Ash stamps its cooldown"
+   },
+   {
+    "op": "delta<",
+    "path": [
+     "food"
+    ],
+    "probe": "snapshot",
+    "text": "the fall onto soul soil is paid for with food",
+    "value": 0
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "forward"
+    ],
+    "ticks": 8,
+    "verb": "keys"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   },
+   {
+    "ticks": 42,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Rooted Footing works on nylium, soul soil and soul sand, and falls there cost you less food to soften."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism nether",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/nether/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/nether/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run gamerule fall_damage true",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~-2 ~-9 ~-4 ~2 ~-9 ~-1 minecraft:soul_soil"
+  ],
+  "prelude": [
+   {
+    "pitch": 40,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "herbalism-ledge",
+  "world": "minecraft:the_nether"
+ },
+ "pickaxe-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/pickaxe/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Cave Garden pulse stamps its cooldown"
+   },
+   {
+    "command": "execute as @a[name={actor},tag=adapt_done] at @s run fill ~-8 ~-1 ~-8 ~8 ~-1 ~8 minecraft:air replace minecraft:moss_block",
+    "op": "match",
+    "probe": "command",
+    "text": "moss spread from the planted lines onto the stone floor between them",
+    "value": "Successfully filled (8[8-9]|9[0-9]|[1-9][0-9]{2}) block"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 200,
+    "verb": "wait"
+   },
+   {
+    "text": "tag {actor} add adapt_done",
+    "verb": "command"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Growth Aura also grows pointed dripstone, glow berries and moss around you, and from level 3 amethyst buds, so a cave you camp in fills with them."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism pickaxe",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/pickaxe/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/pickaxe/first"
+  ],
+  "level": 3,
+  "maxTicks": 336,
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~-8 ~4 ~-8 ~8 ~4 ~8 minecraft:stone",
+   "execute at {actor} run fill ~-8 ~-1 ~-8 ~8 ~-1 ~8 minecraft:stone",
+   "execute at {actor} run fill ~-8 ~-1 ~-6 ~8 ~-1 ~-6 minecraft:moss_block",
+   "execute at {actor} run fill ~-8 ~-1 ~-3 ~8 ~-1 ~-3 minecraft:moss_block",
+   "execute at {actor} run fill ~-8 ~-1 ~0 ~8 ~-1 ~0 minecraft:moss_block",
+   "execute at {actor} run fill ~-8 ~-1 ~3 ~8 ~-1 ~3 minecraft:moss_block",
+   "execute at {actor} run fill ~-8 ~-1 ~6 ~8 ~-1 ~6 minecraft:moss_block",
+   "tag {actor} remove adapt_done"
+  ],
+  "prelude": [
+   {
+    "pitch": 30,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "pickaxe-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/pickaxe/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Moss Bloom stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~2 ~-1 ~-4 minecraft:moss_block if block ~-2 ~-1 ~-4 minecraft:moss_block",
+    "op": "match",
+    "probe": "command",
+    "text": "the stone around the placed moss turned to moss",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 70,
+    "verb": "wait"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Sneak-place moss on stone or deepslate and it blooms out like Spore Bloom's mushrooms, turning the stone around it to moss and cobble to mossy cobble."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism pickaxe",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/pickaxe/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/pickaxe/second"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~-6 ~-1 ~-9 ~6 ~-1 ~-1 minecraft:stone",
+   "item replace entity {actor} weapon.mainhand with minecraft:moss_block 8"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     -0.02,
+     -3.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "pickaxe-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/pickaxe/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Miner's Lunch stamps its cooldown"
+   },
+   {
+    "command": "data get entity {actor} active_effects",
+    "op": "match",
+    "probe": "command",
+    "text": "glow berries eaten below sea level give Haste",
+    "value": "minecraft:haste"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 40,
+    "verb": "keys"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 80,
+    "verb": "wait"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Glow berries eaten underground fill you like Herbalist's Hippo food and give you Haste for a while, so a cave crop keeps you mining."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism pickaxe",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/pickaxe/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/pickaxe/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fill ~-3 36 ~-3 ~3 43 ~3 minecraft:air",
+   "execute at {actor} run fill ~-3 35 ~-3 ~3 35 ~3 minecraft:stone",
+   "execute at {actor} run setblock ~ 43 ~ minecraft:sea_lantern",
+   "execute at {actor} run setblock ~2 43 ~2 minecraft:sea_lantern",
+   "execute at {actor} run tp {actor} ~ 36 ~",
+   "effect give {actor} minecraft:hunger 5 255 true",
+   "item replace entity {actor} weapon.mainhand with minecraft:glow_berries 8"
+  ],
+  "prelude": [
+   {
+    "pitch": 45,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "set": "arena"
+ },
+ "ranged-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/ranged/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Hive Mark stamps its cooldown"
+   },
+   {
+    "command": "execute if entity @a[name={actor},tag=adapt_bees]",
+    "op": "match",
+    "probe": "command",
+    "text": "the bees came to the shot mob",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 24,
+    "verb": "press"
+   },
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..24] at @s if entity @e[type=minecraft:bee,distance=..3] run tag {actor} add adapt_bees",
+    "verb": "command"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..24] at @s if entity @e[type=minecraft:bee,distance=..3] run tag {actor} add adapt_bees",
+    "verb": "command"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..24] at @s if entity @e[type=minecraft:bee,distance=..3] run tag {actor} add adapt_bees",
+    "verb": "command"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..24] at @s if entity @e[type=minecraft:bee,distance=..3] run tag {actor} add adapt_bees",
+    "verb": "command"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..24] at @s if entity @e[type=minecraft:bee,distance=..3] run tag {actor} add adapt_bees",
+    "verb": "command"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..24] at @s if entity @e[type=minecraft:bee,distance=..3] run tag {actor} add adapt_bees",
+    "verb": "command"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "While you hold a flower, the bees Bee Shepherd pulls in attack the last mob you shot, and come back to you after."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism ranged",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/ranged/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/ranged/first"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:bow",
+   "item replace entity {actor} hotbar.8 with minecraft:arrow 32",
+   "item replace entity {actor} weapon.offhand with minecraft:dandelion",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-6 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:bee ~2 ~1.5 ~-1 {PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:bee ~-2 ~1.5 ~-1 {PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:bee ~1 ~2 ~1 {PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:bee ~-1 ~2 ~2 {PersistenceRequired:1b}",
+   "execute run tag {actor} remove adapt_bees"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     1.0,
+     -5.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "ranged-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/ranged/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Seeded Arrows stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if entity @e[type=minecraft:arrow,distance=..14]",
+    "op": "match",
+    "probe": "command",
+    "text": "the arrow stands in the farmland",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 24,
+    "verb": "press"
+   },
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 150,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Arrows of yours stuck in farmland pulse Growth Aura around them for a while, paid from your food as the aura is."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism ranged",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/ranged/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/ranged/second"
+  ],
+  "level": 3,
+  "maxTicks": 270,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:bow",
+   "item replace entity {actor} hotbar.8 with minecraft:arrow 32",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"
+  ],
+  "prelude": [
+   {
+    "pitch": 30,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "text": "execute at {actor} run fill ~-7 ~ ~-11 ~6 ~ ~-1 minecraft:wheat[age=0] replace minecraft:wheat",
+    "verb": "command"
+   },
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     -0.3,
+     -4.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-seedlings"
+ },
+ "ranged-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/ranged/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "an arrow Hungry Shield soaks into food stamps the Fed Quiver cooldown"
+   },
+   {
+    "command": "clear {actor} minecraft:arrow 0",
+    "op": "match",
+    "probe": "command",
+    "text": "the arrow that hit the player is caught into the inventory",
+    "value": "Found [1-9]"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.4 ~-6 {Tags:[\"fq1\"],NoGravity:1b,Motion:[0.0d,0.0d,0.0d],damage:2.0d}",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run data modify entity @e[tag=fq1,limit=1] Owner set from entity @e[type=minecraft:skeleton,distance=..30,limit=1,sort=nearest] UUID",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "text": "data merge entity @e[tag=fq1,limit=1] {Motion:[0.0d,0.0d,1.5d]}",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "attribute {actor} minecraft:knockback_resistance base set 0",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A skeleton's arrow strikes the player, Hungry Shield takes the hit into food, and the arrow drops straight into the player's inventory."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism ranged",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/ranged/third 3",
+   "adaptqa demo luck {actor} adapt:mutated/herbalism/adapt/ranged/third",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/ranged/third"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "execute at {actor} run data merge entity @e[type=minecraft:skeleton,distance=..24,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run effect give @e[type=#minecraft:undead,distance=..20] minecraft:fire_resistance infinite 0 true",
+   "clear {actor} minecraft:arrow",
+   "attribute {actor} minecraft:knockback_resistance base set 1"
+  ],
+  "prelude": [
+   {
+    "pitch": 8,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   }
+  ],
+  "set": "archery"
+ },
+ "rift-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/rift/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Void Compost stamps its cooldown"
+   },
+   {
+    "command": "execute unless items entity {actor} enderchest.* minecraft:wheat_seeds",
+    "op": "match",
+    "probe": "command",
+    "text": "the seeds in the ender chest were drawn into the composter",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 70,
+    "verb": "wait"
+   },
+   {
+    "ticks": 64,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Compost Cascade also draws compostable items from your ender chest."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism rift",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/rift/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/rift/second"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "item replace entity {actor} enderchest.0 with minecraft:wheat_seeds 64"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.85,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-compost"
+ },
+ "rift-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/rift/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Chorus Luck stamps its cooldown"
+   },
+   {
+    "command": "scoreboard players get {actor} hcl",
+    "op": "match",
+    "probe": "command",
+    "text": "the broken chorus flower leaves an ender pearl",
+    "value": "has [1-9]\\d* \\[hcl\\]"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "scoreboard players set {actor} hcl 0",
+    "verb": "command"
+   },
+   {
+    "text": "execute store result score {actor} hclt run clear {actor} minecraft:ender_pearl 0",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation {actor} hcl += {actor} hclt",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"minecraft:ender_pearl\"}}] run scoreboard players add {actor} hcl 1",
+    "verb": "command"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Herbalist's Luck works on chorus plants: breaking one can drop an ender pearl."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism rift",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/rift/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/rift/third",
+   "adaptqa demo luck {actor} adapt:mutated/herbalism/adapt/rift/third"
+  ],
+  "level": 3,
+  "maxTicks": 176,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_axe",
+   "enchant {actor} minecraft:efficiency 5",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "execute at {actor} run setblock ~2 ~-1 ~-3 minecraft:end_stone",
+   "execute at {actor} run setblock ~2 ~ ~-3 minecraft:chorus_flower[age=5]",
+   "scoreboard objectives add hcl dummy",
+   "scoreboard objectives add hclt dummy",
+   "scoreboard players reset {actor} hcl"
+  ],
+  "prelude": [
+   {
+    "pitch": 8,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "offset": [
+     2.5,
+     0.5,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "seaborne-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/seaborne/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Monsoon Fields stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~ ~ ~-2 minecraft:wheat[age=1]",
+    "op": "match",
+    "probe": "command",
+    "text": "wheat replanted while wet comes back one stage up instead of from seed",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run weather clear",
+    "verb": "command"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "In the rain, wheat taken with Harvest and Replant comes back one stage up instead of from seed."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism seaborne",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/seaborne/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/seaborne/first"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run fillbiome ~-16 ~-6 ~-16 ~16 ~10 ~16 minecraft:plains",
+   "execute at {actor} run weather rain 3000"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-wheat"
+ },
+ "seaborne-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/seaborne/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Fish Fertilizer stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~ ~ ~-3 minecraft:composter[level=8]",
+    "op": "match",
+    "probe": "command",
+    "text": "raw fish filled the composter to the top",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 70,
+    "verb": "wait"
+   },
+   {
+    "ticks": 64,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Compost Cascade takes in raw fish, kelp and seagrass, and each fish counts as several layers of compost."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism seaborne",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/seaborne/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/seaborne/second"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "item replace entity {actor} hotbar.1 with minecraft:cod 8"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.85,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-compost"
+ },
+ "seaborne-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/seaborne/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Rain Shield stamps its cooldown"
+   },
+   {
+    "op": "after>=",
+    "path": [
+     "health"
+    ],
+    "probe": "snapshot",
+    "text": "standing in water the hit is soaked down to almost nothing",
+    "value": 19
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..20,limit=1,sort=nearest] {NoAI:0b}",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 4,
+    "verb": "hit"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "In rain or water, Hungry Shield draws from Rain-Fed's food allowance first, so a hit in the rain costs no food and soaks more."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism seaborne",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/seaborne/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/seaborne/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run setblock ~ ~ ~ minecraft:water"
+  ],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "sparring"
+ },
+ "stealth-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/stealth/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Swarm Cover stamps its cooldown"
+   },
+   {
+    "command": "execute if entity @e[type=minecraft:zombie,tag=adapt_blind]",
+    "op": "match",
+    "probe": "command",
+    "text": "the zombie that locked on was struck blind",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..20,limit=1,sort=nearest] {NoAI:0b}",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..30] if data entity @s active_effects[{id:\"minecraft:blindness\"}] run tag @s add adapt_blind",
+    "verb": "command"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..30] if data entity @s active_effects[{id:\"minecraft:blindness\"}] run tag @s add adapt_blind",
+    "verb": "command"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..30] if data entity @s active_effects[{id:\"minecraft:blindness\"}] run tag @s add adapt_blind",
+    "verb": "command"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..30] if data entity @s active_effects[{id:\"minecraft:blindness\"}] run tag @s add adapt_blind",
+    "verb": "command"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..30] if data entity @s active_effects[{id:\"minecraft:blindness\"}] run tag @s add adapt_blind",
+    "verb": "command"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..30] if data entity @s active_effects[{id:\"minecraft:blindness\"}] run tag @s add adapt_blind",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Bees you have gathered with Bee Shepherd swarm a mob that targets you, blinding it so it loses you."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism stealth",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/stealth/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/stealth/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:dandelion",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:bee ~2 ~1.5 ~-1 {PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:bee ~-2 ~1.5 ~-1 {PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:bee ~1 ~2 ~1 {PersistenceRequired:1b}",
+   "execute as @e[type=minecraft:zombie] run tag @s remove adapt_blind"
+  ],
+  "prelude": [
+   {
+    "pitch": 5,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "stealth-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/stealth/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Quiet Harvest stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~ ~ ~-2 minecraft:wheat[age=0] if block ~1 ~ ~-2 minecraft:wheat[age=7]",
+    "op": "match",
+    "probe": "command",
+    "text": "one crop was picked and replanted while its neighbour still stands ripe, so no sweep ran",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     0.5,
+     -1.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -1.5,
+     0.5,
+     -1.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Harvest & Replant while sneaking makes no sound and does not break Shadowmeld."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism stealth",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/stealth/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/stealth/second"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe",
+   "effect give {actor} minecraft:invisibility 60 0 true",
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200,
+    "verb": "press"
+   }
+  ],
+  "set": "herbalism-wheat"
+ },
+ "stealth-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/stealth/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Night Snack stamps its cooldown"
+   },
+   {
+    "command": "execute if entity @a[name={actor},tag=adapt_invis]",
+    "op": "match",
+    "probe": "command",
+    "text": "the player turned invisible from the snack",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 70,
+    "verb": "press"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 40,
+    "verb": "keys"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "execute as {actor} if data entity @s active_effects[{id:\"minecraft:invisibility\"}] run tag @s add adapt_invis",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "ticks": 42,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Eating a golden carrot or glow berries while sneaking turns you invisible as Shadowmeld does, without the wait."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism stealth",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/stealth/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/stealth/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "effect give {actor} minecraft:hunger 5 255 true",
+   "item replace entity {actor} weapon.mainhand with minecraft:golden_carrot 4",
+   "tag {actor} remove adapt_invis"
+  ],
+  "prelude": [
+   {
+    "pitch": 60,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "set": "arena"
+ },
+ "swords-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/swords/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Swarm Blade stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} as @e[type=minecraft:zombie,distance=..14,limit=1,sort=nearest] at @s if entity @e[type=minecraft:bee,distance=..3]",
+    "op": "match",
+    "probe": "command",
+    "text": "the bees swarmed the zombie the sword struck",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 80,
+    "verb": "wait"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "With a flower in your off hand, the bees Bee Shepherd gathers follow your sword's target and sting it, and the stings carry your Poisoned Blade poison."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism swords",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/swords/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/swords/first"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_sword",
+   "item replace entity {actor} weapon.offhand with minecraft:dandelion",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run tp @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] ~ ~ ~-2",
+   "execute at {actor} run summon minecraft:bee ~2 ~1.5 ~-1 {PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:bee ~-2 ~1.5 ~-1 {PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:bee ~1 ~2 ~1 {PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "sparring"
+ },
+ "swords-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/swords/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Tangling Pulse stamps its cooldown"
+   },
+   {
+    "command": "execute if entity @e[type=minecraft:zombie,tag=adapt_slow]",
+    "op": "match",
+    "probe": "command",
+    "text": "the zombie standing on grass was rooted and slowed",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..20] if data entity @s active_effects[{id:\"minecraft:slowness\"}] run tag @s add adapt_slow",
+    "verb": "command"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..20] if data entity @s active_effects[{id:\"minecraft:slowness\"}] run tag @s add adapt_slow",
+    "verb": "command"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..20] if data entity @s active_effects[{id:\"minecraft:slowness\"}] run tag @s add adapt_slow",
+    "verb": "command"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..20] if data entity @s active_effects[{id:\"minecraft:slowness\"}] run tag @s add adapt_slow",
+    "verb": "command"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..20] if data entity @s active_effects[{id:\"minecraft:slowness\"}] run tag @s add adapt_slow",
+    "verb": "command"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..20] if data entity @s active_effects[{id:\"minecraft:slowness\"}] run tag @s add adapt_slow",
+    "verb": "command"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..20] if data entity @s active_effects[{id:\"minecraft:slowness\"}] run tag @s add adapt_slow",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "When Growth Aura pulses while you hold a sword, hostile mobs standing on grass or crops near you are caught by roots and slowed as Hamstring slows."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism swords",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/swords/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/swords/second"
+  ],
+  "level": 3,
+  "maxTicks": 234,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_sword",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run fill ~-3 ~-1 ~-5 ~4 ~-1 ~1 minecraft:grass_block",
+   "execute as @e[type=minecraft:zombie] run tag @s remove adapt_slow"
+  ],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "sparring"
+ },
+ "swords-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/swords/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Rooted Stance stamps its cooldown"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..20,limit=1,sort=nearest] {NoAI:0b}",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 4,
+    "verb": "hit"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Rooted Footing steadies you on grass, moss and farmland: with a sword in hand you resist knockback there."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism swords",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/swords/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/swords/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_sword",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run setblock ~ ~-1 ~ minecraft:grass_block"
+  ],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "sparring"
+ },
+ "taming-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/taming/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Shared Supper stamps its cooldown"
+   },
+   {
+    "command": "data get entity @e[type=minecraft:wolf,limit=1,sort=nearest] Health",
+    "op": "match",
+    "probe": "command",
+    "text": "the tamed wolf healed from the player's meal",
+    "value": "data: ([3-9]|[1-9][0-9])\\."
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 40,
+    "verb": "keys"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   },
+   {
+    "ticks": 32,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "When you eat, your pets nearby eat with you and heal for part of what the food gave you."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism taming",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/taming/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/taming/second"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "effect give {actor} minecraft:hunger 5 255 true",
+   "item replace entity {actor} weapon.mainhand with minecraft:apple 4",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run summon minecraft:wolf ~2 ~ ~-2 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+   "data modify entity @e[type=minecraft:wolf,limit=1,sort=nearest] Owner set from entity {actor} UUID",
+   "data merge entity @e[type=minecraft:wolf,limit=1,sort=nearest] {Health:2f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 60,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "set": "arena"
+ },
+ "taming-3": {
+  "assert": [
+   {
+    "command": "execute at {actor} if entity @e[type=minecraft:cow,distance=..4]",
+    "op": "match",
+    "probe": "command",
+    "text": "a wild cow walked up to the player holding the flower",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 200,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Holding a flower, as for Bee Shepherd, wild animals nearby follow you and Wild Empathy's instant tame comes easier."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism taming",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/taming/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/taming/third"
+  ],
+  "level": 3,
+  "maxTicks": 320,
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:dandelion",
+   "execute at {actor} run summon minecraft:cow ~4 ~ ~-6 {PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:cow ~-4 ~ ~-6 {PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "pitch": 5,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "tragoul-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/tragoul/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Grave Compost stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~ ~ ~-3 minecraft:composter[level=8]",
+    "op": "match",
+    "probe": "command",
+    "text": "rotten flesh and bones, which the composter never takes alone, filled it",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 70,
+    "verb": "wait"
+   },
+   {
+    "ticks": 64,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Compost Cascade takes rotten flesh, bones and Bone Harvest globes. Each globe it takes grows the crops in its reach."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism tragoul",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/tragoul/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/tragoul/first"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run summon minecraft:item ~-1 ~0.2 ~-3 {Item:{id:\"minecraft:rotten_flesh\",count:12}}",
+   "execute at {actor} run summon minecraft:item ~1 ~0.2 ~-3 {Item:{id:\"minecraft:bone\",count:12}}"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.85,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "herbalism-compost"
+ },
+ "tragoul-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/tragoul/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "Growth Aura pulsing on an empty stomach with blood in the reservoir stamps the Blood Fertilizer cooldown"
+   },
+   {
+    "op": "after<=",
+    "path": [
+     "food"
+    ],
+    "probe": "snapshot",
+    "text": "the player is at or under Wildgrowth's food floor",
+    "value": 10
+   },
+   {
+    "command": "execute at {actor} unless blocks ~-7 ~-1 ~-11 ~6 ~ ~-1 ~-7 ~-9 ~-11 all",
+    "op": "match",
+    "probe": "command",
+    "text": "the wheat field kept growing after the player went hungry (compared with a copy taken once food was gone)",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "text": "effect give {actor} minecraft:hunger 6 255 true",
+    "verb": "command"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     2.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 125,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "pitch": 30,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "text": "execute at {actor} run clone ~-7 ~-1 ~-11 ~6 ~ ~-1 ~-7 ~-9 ~-11",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player cuts at a husk to fill the blood reservoir, goes hungry, and the wheat field still grows around them, paid for in blood."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism tragoul",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/tragoul/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/tragoul/second"
+  ],
+  "level": 3,
+  "maxTicks": 360,
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword"
+  ],
+  "prelude": [
+   {
+    "text": "execute at {actor} run fill ~-7 ~ ~-11 ~6 ~ ~-1 minecraft:wheat[age=0] replace minecraft:wheat",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run summon minecraft:husk ~ ~ ~2 {Tags:[\"bfh\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:200.0d}],Health:200.0f,DeathLootTable:\"minecraft:empty\"}",
+    "verb": "command"
+   },
+   {
+    "text": "effect clear {actor}",
+    "verb": "command"
+   },
+   {
+    "pitch": 20,
+    "verb": "look",
+    "yaw": 0
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   }
+  ],
+  "proof": "the cooldown stamp proves the ability landed; its effect overlaps the base adaptation",
+  "set": "herbalism-seedlings"
+ },
+ "tragoul-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/tragoul/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a hit taken past the last food stamps the Hungry Reservoir cooldown"
+   },
+   {
+    "command": "scoreboard players get {actor} hrh",
+    "op": "match",
+    "probe": "command",
+    "text": "right after the 8 damage blow the starved player still had at least 15 health; without the reservoir it leaves 12",
+    "value": "has (?:1[5-9]\\d\\d|20\\d\\d) \\["
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "text": "effect give {actor} minecraft:hunger 6 255 true",
+    "verb": "command"
+   },
+   {
+    "ticks": 125,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 8,
+    "verb": "hit"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score {actor} hrh run data get entity {actor} Health 100",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "text": "attribute {actor} minecraft:knockback_resistance base set 0",
+    "verb": "command"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Starved down to nothing, the player cuts at the zombie to bank blood, then takes its blow and the red ring shows blood soaking much of the damage the empty stomach no longer can."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism tragoul",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/tragoul/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/tragoul/third"
+  ],
+  "level": 3,
+  "maxTicks": 360,
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:200.0d}],Health:200.0f}",
+   "attribute {actor} minecraft:knockback_resistance base set 1",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "scoreboard objectives add hrh dummy"
+  ],
+  "prelude": [
+   {
+    "text": "effect clear {actor}",
+    "verb": "command"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   }
+  ],
+  "set": "sparring"
+ },
+ "unarmed-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/unarmed/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Well Fed Fists stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] Health",
+    "op": "match",
+    "probe": "command",
+    "text": "bare hands hit harder than a plain punch after eating past full",
+    "value": "data: ([0-9]|1[0-7])\\."
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 40,
+    "verb": "keys"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ],
+    "ticks": 6,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Food you eat past full with Herbalist's Hippo turns into strength in your hands: each extra point adds bare hand damage for a short time."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism unarmed",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/unarmed/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/unarmed/first"
+  ],
+  "level": 3,
+  "maxTicks": 228,
+  "pre": [
+   "effect give {actor} minecraft:saturation 2 5 true",
+   "item replace entity {actor} weapon.mainhand with minecraft:golden_apple 2",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} run tp @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] ~ ~ ~-2"
+  ],
+  "prelude": [
+   {
+    "pitch": 60,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "set": "sparring"
+ },
+ "unarmed-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/unarmed/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Grounded Breath stamps its cooldown"
+   },
+   {
+    "op": "delta>=",
+    "path": [
+     "food"
+    ],
+    "probe": "snapshot",
+    "text": "meditating on empty hands puts food back",
+    "value": 3
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 190,
+    "verb": "press"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 150,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "While you Meditate, Hungry Shield refills: the absorption pulses also put food back."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism unarmed",
+   "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/unarmed/second 3",
+   "adaptqa demo learn {actor} adapt:unarmed/meditation 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/unarmed/second"
+  ],
+  "level": 3,
+  "maxTicks": 270,
+  "pre": [
+   "effect give {actor} minecraft:hunger 5 255 true",
+   "item replace entity {actor} weapon.mainhand with minecraft:air"
+  ],
+  "prelude": [
+   {
+    "pitch": 20,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 80,
+    "verb": "wait"
+   }
+  ],
+  "set": "arena"
+ },
+ "unarmed-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/herbalism/adapt/unarmed/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a landed Planted Feet stamps its cooldown"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..20,limit=1,sort=nearest] {NoAI:0b}",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 4,
+    "verb": "hit"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Standing on farmland, grass or moss roots you: knockback barely moves you, and Disarm can not take your off hand."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} herbalism unarmed",
+   "adaptqa demo learn {actor} adapt:mutated/herbalism/adapt/unarmed/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/herbalism/adapt/unarmed/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} run setblock ~ ~-1 ~ minecraft:grass_block",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "sparring"
+ }
+}

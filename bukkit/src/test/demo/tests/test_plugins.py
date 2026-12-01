@@ -20,6 +20,12 @@ def entry(identifier: str, plugins: tuple[str, ...] = (), skip: str = '') -> cho
                               max_ticks=100, camera=None, plugins=plugins, skip=skip)
 
 
+def setUpModule() -> None:
+    patcher = mock.patch.dict(os.environ, {studio.footage_client.SOURCE_ENV: 'Source'})
+    patcher.start()
+    unittest.addModuleCleanup(patcher.stop)
+
+
 class SheetPluginsTest(unittest.TestCase):
     def test_sheet_loads_plugin_list_and_defaults_to_none(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

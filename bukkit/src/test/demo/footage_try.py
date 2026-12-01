@@ -14,7 +14,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import assertions
 import beats
-import composer
 import footage
 import footage_hold
 import ledger
@@ -57,16 +56,14 @@ def try_shot(studio: HeldStudio, shot: footage.Shot) -> assertions.Verdict:
     finally:
         record_phase.release_keys(studio)
     wait_ticks(record_phase.SETTLE_TICKS)
-    if 'trigger' not in context.marks and shot.half in ('a-b', 'b-a'):
-        return assertions.Verdict(ok=False, lines=('FAIL no trigger mark in the beats',))
     return assertions.judge(entry.assertions, before, assertions.capture(entry.assertions, studio.rcon, studio.bridge, studio.actor, 'after'))
 
 
 def main() -> int:
-    parser: argparse.ArgumentParser = argparse.ArgumentParser(description='Try ledger rows on a held stage without recording.')
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--lane', type=int, default=5)
     parser.add_argument('--ids', required=True)
-    parser.add_argument('--ledger', default=str(footage.LEDGER))
+    parser.add_argument('--ledger', default=str(ledger.default_ledger()))
     parser.add_argument('--mark', action='store_true')
     args: argparse.Namespace = parser.parse_args()
     book: ledger.Ledger = ledger.Ledger(Path(args.ledger))
@@ -95,8 +92,6 @@ def main() -> int:
             failed += 0 if ok else 1
             if args.mark:
                 book.update(identifier, trial='passed' if ok else 'failed: ' + next((line for line in lines if ' FAIL ' in ' ' + line), '')[:200])
-                if ok and row['population'].startswith('mutation'):
-                    composer.mark_tried(list(row['adaptations']))
     finally:
         studio.rcon.close()
     return 1 if failed else 0

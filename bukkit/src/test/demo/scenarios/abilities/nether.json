@@ -1,0 +1,6901 @@
+{
+ "agility-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} nether agility",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/hellwalker 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/agility/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/agility/first"
+  ],
+  "set": "nether-magma",
+  "pre": [
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #n5a adaptdemo 0"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 65
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #n5a adaptdemo run attribute {actor} minecraft:armor get 10"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 280,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/agility/first",
+    "op": "changed",
+    "text": "a landed Blaze Stride stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #n5a adaptdemo",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[",
+    "text": "burns Hellwalker turns away plate the actor with armor"
+   }
+  ],
+  "expect": {
+   "visual": "Standing on magma the actor sprints at full Wind Up speed, and every magma burn the Hellwalker cancels adds a point of armor."
+  }
+ },
+ "agility-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} nether agility",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/agility/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/agility/second"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "give {actor} minecraft:wither_skeleton_skull 3",
+   "execute at {actor} run gamerule mob_griefing false"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 60
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "kill @e[type=minecraft:marker,tag=nether_demo]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"nether_demo\"]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 260,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/agility/second",
+    "op": "changed",
+    "text": "a landed Skull Launch stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:marker,tag=nether_demo,distance=6..]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the skull burst throws the actor at least six blocks from where it jumped"
+   }
+  ],
+  "expect": {
+   "visual": "A Wither Skull Throw aimed at the ground while you are in the air bursts under you and throws you along your look like an Air Dash. It refills one dash charge."
+  }
+ },
+ "agility-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} nether agility",
+   "adaptqa demo learn {actor} adapt:nether/crimson_feast 4",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/agility/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/agility/third"
+  ],
+  "set": "nether-feast",
+  "pre": [
+   "give {actor} minecraft:crimson_fungus 3",
+   "effect give {actor} minecraft:hunger 4 255 true",
+   "scoreboard objectives add nfr dummy",
+   "execute at {actor} run fill ~-1 ~-1 ~-14 ~1 ~-1 ~0 minecraft:netherrack"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 120
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 44
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} nfr run attribute {actor} minecraft:movement_speed get 1000"
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 220,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/agility/third",
+    "op": "changed",
+    "text": "a landed Fungus Runner stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} nfr",
+    "op": "match",
+    "value": "has (1[4-9][0-9]|[2-9][0-9]{2}) ",
+    "text": "sprinting on netherrack after the meal runs faster than a plain sprint"
+   }
+  ],
+  "expect": {
+   "visual": "A meal from Crimson Feast fills your legs. For a while after, sprinting in the Nether costs no hunger and Soul Strider's speed works on netherrack and basalt too."
+  }
+ },
+ "architect-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} nether architect",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/architect/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/architect/first"
+  ],
+  "set": "nether-quarry",
+  "pre": [
+   "give {actor} minecraft:stone_pickaxe"
+  ],
+  "prelude": [],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 240,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/architect/first",
+    "op": "changed",
+    "text": "a landed Brickfired Quarry stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:polished_blackstone_bricks 0",
+    "op": "match",
+    "value": "Found [1-9]",
+    "text": "mined blackstone comes out as polished blackstone bricks"
+   }
+  ],
+  "expect": {
+   "visual": "Stone you mine with Netherrack Mason can drop already dressed: netherrack as nether bricks, basalt as polished basalt, blackstone as polished blackstone bricks, one for one."
+  }
+ },
+ "architect-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} nether architect",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/architect/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/architect/second"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "give {actor} minecraft:soul_soil 8",
+   "scoreboard objectives add sr dummy"
+  ],
+  "prelude": [],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.0,
+     -1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint",
+     "jump"
+    ],
+    "ticks": 26
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} sr run attribute {actor} minecraft:movement_speed get 1000"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 220,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/architect/second",
+    "op": "changed",
+    "text": "a landed Soul Road stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} sr",
+    "op": "match",
+    "value": "has (1[6-9][0-9]|[2-9][0-9]{2}) ",
+    "text": "sprinting over soul soil the actor placed is faster than a plain sprint"
+   }
+  ],
+  "expect": {
+   "visual": "Soul Strider runs faster on soul sand and soul soil you placed yourself, so a laid road through the Nether becomes a fast lane."
+  }
+ },
+ "architect-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} nether architect",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/architect/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/architect/third"
+  ],
+  "set": "nether-strider",
+  "pre": [
+   "execute at {actor} run item replace entity @e[type=minecraft:strider,distance=..8] saddle with minecraft:saddle",
+   "item replace entity {actor} weapon.mainhand with minecraft:warped_fungus_on_a_stick",
+   "effect give {actor} minecraft:fire_resistance 30 0 true",
+   "data modify storage adapt:demo n5low set value 0b",
+   "execute at {actor} run fill ~-2 ~-2 ~-16 ~2 ~-2 ~-1 minecraft:lava"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run ride {actor} mount @e[type=minecraft:strider,distance=..6,limit=1,sort=nearest]"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:strider,distance=..4,limit=1,sort=nearest] at @s if block ~ ~-1 ~-2 minecraft:basalt run data modify storage adapt:demo n5low set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:strider,distance=..4,limit=1,sort=nearest] at @s if block ~ ~-1 ~-2 minecraft:basalt run data modify storage adapt:demo n5low set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:strider,distance=..4,limit=1,sort=nearest] at @s if block ~ ~-1 ~-2 minecraft:basalt run data modify storage adapt:demo n5low set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:strider,distance=..4,limit=1,sort=nearest] at @s if block ~ ~-1 ~-2 minecraft:basalt run data modify storage adapt:demo n5low set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:strider,distance=..4,limit=1,sort=nearest] at @s if block ~ ~-1 ~-2 minecraft:basalt run data modify storage adapt:demo n5low set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:strider,distance=..4,limit=1,sort=nearest] at @s if block ~ ~-1 ~-2 minecraft:basalt run data modify storage adapt:demo n5low set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:strider,distance=..4,limit=1,sort=nearest] at @s if block ~ ~-1 ~-2 minecraft:basalt run data modify storage adapt:demo n5low set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:strider,distance=..4,limit=1,sort=nearest] at @s if block ~ ~-1 ~-2 minecraft:basalt run data modify storage adapt:demo n5low set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:strider,distance=..4,limit=1,sort=nearest] at @s if block ~ ~-1 ~-2 minecraft:basalt run data modify storage adapt:demo n5low set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:strider,distance=..4,limit=1,sort=nearest] at @s if block ~ ~-1 ~-2 minecraft:basalt run data modify storage adapt:demo n5low set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "ride {actor} dismount"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/architect/third",
+    "op": "changed",
+    "text": "a landed Strider Paver stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo n5low",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "basalt replaces the lava the ridden strider walks on, two blocks ahead of it"
+   }
+  ],
+  "expect": {
+   "visual": "Riding a strider across the lava pool, a basalt path forms on the lava just ahead of it."
+  },
+  "world": "minecraft:the_nether"
+ },
+ "axes-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} nether axes",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/axes/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/axes/first"
+  ],
+  "set": "nether-brawl",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run summon minecraft:zombie ~2.5 ~ ~-3.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"cleave_b\"]}",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b,Health:200f}",
+   "scoreboard objectives add cb dummy",
+   "effect give {actor} minecraft:fire_resistance 60 0 true",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:air"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     1.2,
+     -2.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} cb run data get entity @e[tag=cleave_b,limit=1] Fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 250,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/axes/first",
+    "op": "changed",
+    "text": "a landed Burning Cleave stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} cb",
+    "op": "match",
+    "value": "has [1-9]",
+    "text": "the cleave carries fire to a second mob beside the one struck"
+   }
+  ],
+  "expect": {
+   "visual": "Fight on fire and Magma Skin's ignite spreads to mobs in your axe's Cleave cone. Sunder strips more armor from burning targets."
+  }
+ },
+ "axes-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} nether axes",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/axes/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/axes/second"
+  ],
+  "set": "axes-woodpile",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.5,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:air"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.5,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/axes/second",
+    "op": "changed",
+    "text": "a landed Ember Lumber stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:charcoal 0",
+    "op": "match",
+    "value": "Found [1-9]",
+    "text": "logs broken while burning drop as charcoal"
+   }
+  ],
+  "expect": {
+   "visual": "While you are on fire, logs your axe breaks drop as charcoal, cooked by the flames on you. Bark Hide still counts each log."
+  }
+ },
+ "axes-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} nether axes",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/axes/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/axes/third"
+  ],
+  "set": "nether-fire",
+  "pre": [
+   "execute at {actor} run fill ~-6 ~-2 ~-14 ~6 ~4 ~6 minecraft:air replace #minecraft:fire",
+   "kill @e[tag=n5g]",
+   "kill @e[tag=n5f]",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "effect give {actor} minecraft:resistance 30 4 true",
+   "data modify storage adapt:demo n5split set value 0b",
+   "execute at {actor} run summon minecraft:ghast ~ ~12 ~-28 {NoAI:1b,Silent:1b,PersistenceRequired:1b,UUID:[I;5,5,5,8],Tags:[\"n5g\"],Rotation:[0.0f,0.0f]}"
+  ],
+  "prelude": [],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     4.0,
+     -20.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:fireball ~ ~1.1 ~-5 {Owner:[I;5,5,5,8],Tags:[\"n5f\"],ExplosionPower:1b,Motion:[0.0,0.0,0.08],acceleration_power:0.0d}"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.6,
+     -3.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.0,
+     -1.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless entity @e[type=minecraft:fireball,tag=n5f] run data modify storage adapt:demo n5split set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 220,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/axes/third",
+    "op": "changed",
+    "text": "a landed Ghast Splitter stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo n5split",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the ghast fireball is gone right after the axe swing, split in the air instead of knocked back"
+   }
+  ],
+  "expect": {
+   "visual": "A ghast fireball drifts at you and one swing of your axe splits it apart in the air with a puff of flame and smoke."
+  }
+ },
+ "blocking-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} nether blocking",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/hellwalker 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/blocking/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/blocking/first"
+  ],
+  "set": "nether-lava",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run fill ~-1 ~-1 ~-6 ~1 ~-1 ~-4 minecraft:blackstone",
+   "execute at {actor} run summon minecraft:piglin ~ ~ ~-5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"plow_b\"]}",
+   "scoreboard objectives add lp dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 8
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "use"
+    ],
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} lp run data get entity @e[tag=plow_b,limit=1] Fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 220,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/blocking/first",
+    "op": "changed",
+    "text": "a landed Lava Plow stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} lp",
+    "op": "match",
+    "value": "has [1-9]",
+    "text": "the wave sets the mob on the island ahead burning"
+   }
+  ],
+  "expect": {
+   "visual": "Walk lava with Lava Walker while your shield is raised and it pushes a wave ahead of you that sets mobs burning and throws them back."
+  }
+ },
+ "blocking-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} nether blocking",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/brimstone 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/blocking/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/blocking/second"
+  ],
+  "set": "nether-blast",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "effect give {actor} minecraft:resistance 40 4 true",
+   "effect give {opponent} minecraft:hunger 4 255 true",
+   "execute at {actor} run fill ~-6 ~-2 ~-8 ~6 ~3 ~2 minecraft:air replace minecraft:tnt",
+   "attribute {actor} minecraft:explosion_knockback_resistance base set 1",
+   "attribute {opponent} minecraft:explosion_knockback_resistance base set 1",
+   "execute at {actor} run tp {opponent} ~ ~ ~3.5 180 0",
+   "scoreboard objectives add aqa_shelter dummy",
+   "scoreboard players set #h0 aqa_shelter 0",
+   "scoreboard players set #h1 aqa_shelter 0",
+   "scoreboard players set #h2 aqa_shelter 0",
+   "scoreboard players set #h3 aqa_shelter 0",
+   "scoreboard players set #loss1 aqa_shelter 0",
+   "scoreboard players set #loss2 aqa_shelter 0"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 15
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h0 aqa_shelter run data get entity {opponent} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:tnt ~ ~ ~-3 {fuse:30}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h1 aqa_shelter run data get entity {opponent} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "effect give {opponent} minecraft:instant_health 1 2 true"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {opponent} ~ ~ ~3.5 180 0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h2 aqa_shelter run data get entity {opponent} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:tnt ~ ~ ~-3 {fuse:30}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 29
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #h3 aqa_shelter run data get entity {opponent} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #loss1 aqa_shelter = #h0 aqa_shelter"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #loss1 aqa_shelter -= #h1 aqa_shelter"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #loss2 aqa_shelter = #h2 aqa_shelter"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #loss2 aqa_shelter -= #h3 aqa_shelter"
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:explosion_knockback_resistance base set 0"
+   },
+   {
+    "verb": "command",
+    "text": "attribute {opponent} minecraft:explosion_knockback_resistance base set 0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 220,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/blocking/second",
+    "op": "changed",
+    "text": "a landed Ghast Shelter stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #loss2 aqa_shelter matches 1..",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the second blast still hurts the player behind the blocker"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #loss2 aqa_shelter < #loss1 aqa_shelter",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the player behind takes less from the same blast while the actor blocks than while the actor stands open"
+   }
+  ],
+  "expect": {
+   "visual": "Two identical TNT blasts: the player standing behind takes less from the second, while the actor blocks."
+  },
+  "opponent": true
+ },
+ "blocking-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} nether blocking",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/blocking/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/blocking/third"
+  ],
+  "set": "nether-brawl",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:damage=100]",
+   "execute at {actor} run summon minecraft:piglin ~ ~ ~-2 {NoAI:1b,PersistenceRequired:1b,Fire:600s,Tags:[\"heat_b\"]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 80
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "damage {actor} 2 minecraft:mob_attack by @e[tag=heat_b,limit=1]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 220,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/blocking/third",
+    "op": "changed",
+    "text": "a landed Heat Tempered stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} weapon.offhand minecraft:shield[minecraft:damage=100]",
+    "op": "match",
+    "value": "Test failed",
+    "text": "blocking a burning hit mends the shield below its starting wear"
+   }
+  ],
+  "expect": {
+   "visual": "Blocking a fire hit or a blaze shot sets off Blaze Leech and repairs your shield a little."
+  }
+ },
+ "brewing-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} nether brewing",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/brewing/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/brewing/second"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "give {actor} minecraft:wither_skeleton_skull 3",
+   "execute at {actor} run gamerule mob_griefing false",
+   "item replace entity {actor} weapon.offhand with minecraft:lingering_potion[minecraft:potion_contents={potion:\"minecraft:slowness\"}]",
+   "execute at {actor} run summon minecraft:piglin ~0.5 ~ ~-8 {NoAI:1b,PersistenceRequired:1b,Tags:[\"flask_b\"]}",
+   "scoreboard objectives add sf dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute store success score {actor} sf if entity @e[tag=flask_b,nbt={active_effects:[{id:\"minecraft:slowness\"}]}]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 240,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/brewing/second",
+    "op": "changed",
+    "text": "a landed Skull Flask stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} sf",
+    "op": "match",
+    "value": "has 1 ",
+    "text": "the cloud the skull bursts into slows the mob it landed on"
+   }
+  ],
+  "expect": {
+   "visual": "A wither skull thrown with a lingering potion in your off hand bursts into a cloud of that potion where it hits, spending the potion."
+  }
+ },
+ "brewing-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} nether brewing",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/brewing/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/brewing/third",
+   "adaptqa demo luck {actor} adapt:mutated/nether/adapt/brewing/third"
+  ],
+  "set": "nether-barter",
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run attribute @s minecraft:movement_speed base set 0",
+   "item replace entity {actor} armor.head with minecraft:golden_helmet",
+   "give {actor} minecraft:gold_ingot 6",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "scoreboard objectives add npa dummy",
+   "scoreboard objectives add npat dummy",
+   "scoreboard players reset {actor} npa"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.0,
+     1.0,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.0,
+     1.0,
+     -1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 150
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players set {actor} npa 0"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} npat run clear {actor} minecraft:ghast_tear 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} npa += {actor} npat"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"minecraft:ghast_tear\"}}] run scoreboard players add {actor} npa 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} npat run clear {actor} minecraft:magma_cream 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} npa += {actor} npat"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"minecraft:magma_cream\"}}] run scoreboard players add {actor} npa 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} npat run clear {actor} minecraft:blaze_powder 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} npa += {actor} npat"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"minecraft:blaze_powder\"}}] run scoreboard players add {actor} npa 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 302,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/brewing/third",
+    "op": "changed",
+    "text": "a landed Piglin Apothecary stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} npa",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[npa\\]",
+    "text": "a credited barter leaves a brewing ingredient that no piglin barter pays by itself"
+   }
+  ],
+  "expect": {
+   "visual": "Piglin barters credited to you can add a brewing ingredient: a ghast tear, magma cream or blaze powder."
+  }
+ },
+ "chronos-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} nether chronos",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/chronos/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/chronos/first"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "give {actor} minecraft:wither_skeleton_skull 3",
+   "execute at {actor} run gamerule mob_griefing false",
+   "execute at {actor} run summon minecraft:piglin ~0.5 ~ ~-8 {NoAI:1b,PersistenceRequired:1b,Tags:[\"hour_b\"]}",
+   "scoreboard objectives add wh dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 26
+   },
+   {
+    "verb": "command",
+    "text": "execute store success score {actor} wh if entity @e[tag=hour_b,nbt={active_effects:[{id:\"minecraft:slowness\"}]}]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 240,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/chronos/first",
+    "op": "changed",
+    "text": "a landed Withering Hour stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} wh",
+    "op": "match",
+    "value": "has 1 ",
+    "text": "mobs inside the field are slowed"
+   }
+  ],
+  "expect": {
+   "visual": "Your thrown wither skull bursts into a Time Bomb field where it hits. Mobs inside are slowed and withered, and arrows flying in stop dead."
+  }
+ },
+ "chronos-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} nether chronos",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/chronos/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/chronos/second"
+  ],
+  "set": "nether-fire",
+  "pre": [
+   "execute at {actor} run fill ~-6 ~-2 ~-14 ~6 ~4 ~6 minecraft:air replace #minecraft:fire",
+   "kill @e[tag=n5g]",
+   "kill @e[tag=n5f]",
+   "effect give {actor} minecraft:resistance 30 4 true",
+   "data modify storage adapt:demo n5caught set value 0b",
+   "execute at {actor} run summon minecraft:ghast ~ ~10 ~-26 {NoAI:1b,Silent:1b,PersistenceRequired:1b,UUID:[I;5,5,5,5],Tags:[\"n5g\"],Rotation:[0.0f,0.0f]}"
+  ],
+  "prelude": [],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     4.0,
+     -20.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.9,
+     -3.0
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:fireball ~ ~1.5 ~-7 {Owner:[I;5,5,5,5],Tags:[\"n5f\"],ExplosionPower:1b,Motion:[0.0,0.0,0.4],acceleration_power:0.1d}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "command",
+    "text": "execute if entity @e[type=minecraft:fireball,tag=n5f,nbt={Motion:[0.0d,0.0d,0.0d]}] run data modify storage adapt:demo n5caught set value 1b"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.9,
+     -0.6
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/chronos/second",
+    "op": "changed",
+    "text": "a landed Caught Fireball stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo n5caught",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the ghast fireball hangs still in the air in front of the player instead of hitting"
+   }
+  ],
+  "expect": {
+   "visual": "A ghast fireball flying at you stops dead in the air in front of your face, and you punch it back toward the ghast."
+  }
+ },
+ "chronos-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} nether chronos",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/chronos/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/chronos/third"
+  ],
+  "set": "nether-magma",
+  "pre": [
+   "execute at {actor} run gamerule natural_health_regeneration false"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 65
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 110
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 280,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/chronos/third",
+    "op": "changed",
+    "text": "a landed Slow Burn stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "health"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "text": "the deferred magma burn leaves the actor standing after seconds on magma"
+   }
+  ],
+  "expect": {
+   "visual": "Part of the fire and lava damage you take is deferred as Borrowed Time debt. Each Blaze Leech proc pays off one heart of it."
+  }
+ },
+ "crafting-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} nether crafting",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/crafting/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/crafting/first"
+  ],
+  "set": "nether-quarry",
+  "pre": [
+   "give {actor} minecraft:stone_pickaxe"
+  ],
+  "prelude": [],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 240,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/crafting/first",
+    "op": "changed",
+    "text": "a landed Brick Mason stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:polished_blackstone 0",
+    "op": "match",
+    "value": "Found [1-9]",
+    "text": "mined blackstone drops as polished blackstone"
+   }
+  ],
+  "expect": {
+   "visual": "Nether stone you mine comes out already worked, at the recipe's yield. Netherrack becomes nether bricks at level 1, basalt becomes polished basalt from level 2, and blackstone becomes polished blackstone at level 3."
+  }
+ },
+ "crafting-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} nether crafting",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/crafting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/crafting/second",
+   "adaptqa demo luck {actor} adapt:mutated/nether/adapt/crafting/second"
+  ],
+  "set": "nether-barter",
+  "pre": [
+   "execute at {actor} positioned ~ ~ ~-2.5 run tp @e[type=minecraft:piglin,distance=1..10] ~ -200 ~",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "item replace entity {actor} armor.head with minecraft:golden_helmet",
+   "item replace entity {actor} weapon.mainhand with minecraft:gold_ingot 1",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard objectives add adaptdemo dummy",
+   "adaptqa demo barter iron_nugget 1",
+   "scoreboard objectives add adaptdemo dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "back"
+    ],
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 170
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard objectives add adaptdemo dummy"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players set #tot adaptdemo 0"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #t adaptdemo run clear {actor} minecraft:iron_nugget 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #tot adaptdemo += #t adaptdemo"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:item,distance=..16,nbt={Item:{id:\"minecraft:iron_nugget\"}}] store result score @s adaptdemo run data get entity @s Item.count"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:item,distance=..16,nbt={Item:{id:\"minecraft:iron_nugget\"}}] run scoreboard players operation #tot adaptdemo += @s adaptdemo"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   }
+  ],
+  "maxTicks": 340,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/crafting/second",
+    "op": "changed",
+    "text": "a landed Double Barter stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #tot adaptdemo",
+    "op": "match",
+    "value": "has [2-9] ",
+    "text": "the barter paid at least 2 of the forced 1 item, inventory and floor together"
+   }
+  ],
+  "expect": {
+   "visual": "The player hands one gold ingot to a piglin; after admiring it the piglin throws its payout twice."
+  }
+ },
+ "crafting-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} nether crafting",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/crafting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/crafting/third"
+  ],
+  "set": "nether-magma",
+  "pre": [
+   "give {actor} minecraft:raw_iron 6",
+   "effect give {actor} minecraft:resistance 60 3 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 65
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 160
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 340,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/crafting/third",
+    "op": "changed",
+    "text": "a landed Smelted Wounds stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:iron_ingot 0",
+    "op": "match",
+    "value": "Found [1-9]",
+    "text": "a Blaze Leech moment smelts raw iron from the pack"
+   }
+  ],
+  "expect": {
+   "visual": "When Blaze Leech fires, the heat smelts a few raw ores in your inventory into ingots."
+  }
+ },
+ "discovery-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} nether discovery",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/discovery/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/discovery/first",
+   "adaptqa demo luck {actor} adapt:mutated/nether/adapt/discovery/first"
+  ],
+  "set": "nether-barter",
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {CanPickUpLoot:0b}",
+   "item replace entity {actor} armor.head with minecraft:golden_helmet",
+   "item replace entity {actor} weapon.mainhand with minecraft:gold_ingot 3",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "data modify storage adapt:demo bb set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.0,
+     1.0,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.0,
+     1.0,
+     -1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.0,
+     1.0,
+     -1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 150
+   },
+   {
+    "verb": "command",
+    "text": "execute if items entity {actor} container.* minecraft:gold_block run data modify storage adapt:demo bb set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:gold_block\"}}] run data modify storage adapt:demo bb set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute if items entity {actor} container.* minecraft:iron_ingot run data modify storage adapt:demo bb set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:iron_ingot\"}}] run data modify storage adapt:demo bb set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute if items entity {actor} container.* minecraft:diamond run data modify storage adapt:demo bb set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:diamond\"}}] run data modify storage adapt:demo bb set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute if items entity {actor} container.* minecraft:ancient_debris run data modify storage adapt:demo bb set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:ancient_debris\"}}] run data modify storage adapt:demo bb set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute if items entity {actor} container.* minecraft:netherite_scrap run data modify storage adapt:demo bb set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:netherite_scrap\"}}] run data modify storage adapt:demo bb set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute if items entity {actor} container.* minecraft:golden_carrot run data modify storage adapt:demo bb set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:golden_carrot\"}}] run data modify storage adapt:demo bb set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute if items entity {actor} container.* minecraft:gilded_blackstone run data modify storage adapt:demo bb set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..14,nbt={Item:{id:\"minecraft:gilded_blackstone\"}}] run data modify storage adapt:demo bb set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 320,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/discovery/first",
+    "op": "changed",
+    "text": "a landed Bastion Barter stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo bb",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "a barter paid bastion treasure no vanilla barter gives: a gold block, iron ingots, diamonds, ancient debris, netherite scrap, golden carrots or gilded blackstone"
+   }
+  ],
+  "expect": {
+   "visual": "The player hands gold to three piglins and one of them pays out bastion treasure instead of a normal barter."
+  }
+ },
+ "discovery-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} nether discovery",
+   "adaptqa demo learn {actor} adapt:nether/netherrack_mason 3",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/discovery/second 3",
+   "adaptqa demo config {actor} adapt:mutated/nether/adapt/discovery/second blocksPerFindByLevel 1",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/discovery/second"
+  ],
+  "set": "nether-quarry",
+  "pre": [
+   "give {actor} minecraft:stone_pickaxe"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     1.5,
+     -0.05
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     0.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     0.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     0.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard objectives add adaptdemo dummy"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players set #tot adaptdemo 0"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #t adaptdemo run clear {actor} minecraft:gold_nugget 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #tot adaptdemo += #t adaptdemo"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #t adaptdemo run clear {actor} minecraft:quartz 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #tot adaptdemo += #t adaptdemo"
+   }
+  ],
+  "maxTicks": 340,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/discovery/second",
+    "op": "changed",
+    "text": "a landed Rubble Finds stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #tot adaptdemo",
+    "op": "match",
+    "value": "has [1-9]",
+    "text": "broken Nether stone turned up gold nuggets or quartz that netherrack never drops"
+   }
+  ],
+  "expect": {
+   "visual": "Netherrack Mason breaks can turn up Archaeologist's rewards: mostly gold nuggets and quartz, now and then a sherd or a gold ingot."
+  }
+ },
+ "discovery-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} nether discovery",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/discovery/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/discovery/third"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "give {actor} minecraft:wither_skeleton_skull 3",
+   "execute at {actor} run gamerule mob_griefing false",
+   "execute at {actor} run summon minecraft:piglin ~-0.75 ~ ~-8 {NoAI:1b,PersistenceRequired:1b,Tags:[\"seek_b\"]}",
+   "execute at {actor} as @e[tag=seek_b] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[tag=seek_b] run data merge entity @s {Health:200f}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.25,
+     1.0,
+     -7.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 280,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/discovery/third",
+    "op": "changed",
+    "text": "a landed Skull Seek stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=seek_b,limit=1] Health",
+    "op": "match",
+    "value": "data: (1[0-9]{2}|[0-9]{1,2})(\\.[0-9]*)?f$",
+    "text": "the skull curved onto a mob it would have flown past"
+   }
+  ],
+  "expect": {
+   "visual": "A wither skull you throw curves toward a creature you have studied with Insight in the last few seconds."
+  }
+ },
+ "enchanting-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} nether enchanting",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/enchanting/first 3",
+   "adaptqa demo luck {actor} adapt:mutated/nether/adapt/enchanting/first",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/enchanting/first"
+  ],
+  "set": "nether-brawl",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:air",
+   "execute at {actor} run summon minecraft:zombie ~0 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,Health:5f,Tags:[\"ash_a\"]}",
+   "execute at {actor} run summon minecraft:zombie ~-1.5 ~ ~-2.2 {NoAI:1b,PersistenceRequired:1b,Health:5f,Tags:[\"ash_b\"]}",
+   "effect give {actor} minecraft:fire_resistance 60 0 true",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b}",
+   "item replace entity @e[tag=ash_a,limit=1] armor.head with minecraft:iron_helmet[minecraft:enchantments={\"minecraft:protection\":4}]",
+   "item replace entity @e[tag=ash_b,limit=1] armor.head with minecraft:iron_helmet[minecraft:enchantments={\"minecraft:protection\":4}]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:air"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=ash_a] run data merge entity @s {Fire:100s}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=ash_b] run data merge entity @s {Fire:100s}"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.0,
+     1.0,
+     -1.7
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 230,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/enchanting/first",
+    "op": "changed",
+    "text": "a landed Ash Lettering stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"minecraft:enchanted_book\"}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "a burning kill drops the best enchantment of its gear as a book"
+   }
+  ],
+  "expect": {
+   "visual": "A mob that dies while you have it burning with Magma Skin or Fire Aspect can leave the best enchantment on its gear as a book."
+  }
+ },
+ "enchanting-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} nether enchanting",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/enchanting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/enchanting/second"
+  ],
+  "set": "nether-brawl",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={\"minecraft:fire_aspect\":1}]",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b,Health:200f}",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:air",
+   "execute as {actor} at @s run tp @s ~1 ~ ~-1",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #n5h adaptdemo 0"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     1.2,
+     -2.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #n5h adaptdemo run data get entity @e[type=minecraft:piglin,limit=1,sort=nearest] Health 10"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 220,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/enchanting/second",
+    "op": "changed",
+    "text": "a landed Kindled Blade stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #n5h adaptdemo",
+    "op": "match",
+    "value": "has (1[0-8]\\d\\d|19[0-2]\\d|193[0-4]) \\[",
+    "text": "the first Fire Aspect hit takes more than the 6 health a plain iron sword hit takes from the piglin"
+   }
+  ],
+  "expect": {
+   "visual": "A Fire Aspect sword hit on a piglin flares with flame and lands harder, as if you were burning for Magma Skin."
+  }
+ },
+ "enchanting-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} nether enchanting",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/enchanting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/enchanting/third",
+   "adaptqa demo luck {actor} adapt:mutated/nether/adapt/enchanting/third"
+  ],
+  "set": "nether-barter",
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run attribute @s minecraft:movement_speed base set 0",
+   "item replace entity {actor} armor.head with minecraft:golden_helmet",
+   "give {actor} minecraft:gold_ingot 6",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "scoreboard objectives add nbl dummy",
+   "scoreboard objectives add nblt dummy",
+   "scoreboard players reset {actor} nbl"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.0,
+     1.0,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.0,
+     1.0,
+     -1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 150
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players set {actor} nbl 0"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} nblt run clear {actor} minecraft:enchanted_book 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} nbl += {actor} nblt"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"minecraft:enchanted_book\"}}] run scoreboard players add {actor} nbl 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 296,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/enchanting/third",
+    "op": "changed",
+    "text": "a landed Bartered Lore stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} nbl",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[nbl\\]",
+    "text": "a credited barter adds an enchanted book"
+   }
+  ],
+  "expect": {
+   "visual": "Piglin barters credited to you can add an enchanted book of Soul Speed or Fire Protection."
+  }
+ },
+ "excavation-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} nether excavation",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/excavation/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/excavation/first"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "give {actor} minecraft:wither_skeleton_skull 3",
+   "execute at {actor} run gamerule mob_griefing false",
+   "execute at {actor} run fill ~-3 ~0 ~-16 ~3 ~4 ~-14 minecraft:netherrack"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 260,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/excavation/first",
+    "op": "changed",
+    "text": "a landed Blasting Skull stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if block ~ ~1 ~-15 minecraft:air",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the skull blast opened a pocket two blocks deep into the netherrack"
+   }
+  ],
+  "expect": {
+   "visual": "A Wither Skull Throw that hits the ground blasts out a pocket of soft ground and netherrack, and the drops go to your inventory."
+  }
+ },
+ "excavation-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} nether excavation",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/excavation/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/excavation/second",
+   "adaptqa demo luck {actor} adapt:mutated/nether/adapt/excavation/second"
+  ],
+  "set": "nether-quarry",
+  "pre": [
+   "give {actor} minecraft:stone_pickaxe",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "scoreboard objectives add nat dummy",
+   "scoreboard objectives add natt dummy",
+   "scoreboard players reset {actor} nat"
+  ],
+  "prelude": [],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players set {actor} nat 0"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} natt run clear {actor} minecraft:gold_nugget 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} nat += {actor} natt"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"minecraft:gold_nugget\"}}] run scoreboard players add {actor} nat 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} natt run clear {actor} minecraft:quartz 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} nat += {actor} natt"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"minecraft:quartz\"}}] run scoreboard players add {actor} nat 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} natt run clear {actor} minecraft:blaze_powder 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} nat += {actor} natt"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"minecraft:blaze_powder\"}}] run scoreboard players add {actor} nat 1"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} natt run clear {actor} minecraft:ancient_debris 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} nat += {actor} natt"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"minecraft:ancient_debris\"}}] run scoreboard players add {actor} nat 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 192,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/excavation/second",
+    "op": "changed",
+    "text": "a landed Ash Treasure stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} nat",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[nat\\]",
+    "text": "the mined Nether stone turns up gold nuggets, quartz, blaze powder or debris it never drops itself"
+   }
+  ],
+  "expect": {
+   "visual": "Netherrack Mason breaks can roll the Treasure Hunter table, filled with Nether finds: gold nuggets, quartz, blaze powder and the odd ancient debris."
+  }
+ },
+ "excavation-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} nether excavation",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/excavation/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/excavation/third"
+  ],
+  "set": "nether-fire",
+  "pre": [
+   "execute at {actor} run fill ~-6 ~-2 ~-14 ~6 ~4 ~6 minecraft:air replace #minecraft:fire",
+   "kill @e[tag=n5g]",
+   "kill @e[tag=n5f]",
+   "effect give {actor} minecraft:resistance 30 4 true",
+   "clear {actor} minecraft:netherrack",
+   "execute at {actor} run fill ~-2 ~ ~-6 ~2 ~3 ~-5 minecraft:netherrack",
+   "execute at {actor} run summon minecraft:ghast ~ ~10 ~-26 {NoAI:1b,Silent:1b,PersistenceRequired:1b,UUID:[I;5,5,5,6],Tags:[\"n5g\"],Rotation:[0.0f,0.0f]}"
+  ],
+  "prelude": [],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -4.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:fireball ~ ~1 ~-2 {Owner:[I;5,5,5,6],Tags:[\"n5f\"],ExplosionPower:1b,Motion:[0.0,0.0,-0.4],acceleration_power:0.1d}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -1.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/excavation/third",
+    "op": "changed",
+    "text": "a landed Crater Salvage stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:netherrack 0",
+    "op": "match",
+    "value": "Found [1-9]",
+    "text": "netherrack blown out of the wall by the ghast fireball lands in the player inventory"
+   }
+  ],
+  "expect": {
+   "visual": "A ghast fireball bursts against a netherrack wall in front of you, and the blocks it knocks loose come to your inventory instead of being lost."
+  }
+ },
+ "golemancy-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} nether golemancy",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/brimstone 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/golemancy/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/golemancy/first"
+  ],
+  "set": "nether-fire",
+  "pre": [
+   "effect clear {actor}",
+   "effect give {actor} minecraft:fire_resistance 60 0 true",
+   "execute at {actor} run kill @e[type=minecraft:iron_golem,distance=..20]",
+   "execute at {actor} run summon minecraft:iron_golem ~3.5 ~ ~-2.5 {NoAI:1b,Silent:1b,PlayerCreated:1b,Tags:[\"hf_g\"]}",
+   "adaptqa demo bind {actor} hf_g guardian"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 9
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "data merge entity @e[type=minecraft:iron_golem,tag=hf_g,limit=1] {Fire:120s}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "back"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   }
+  ],
+  "maxTicks": 300,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/golemancy/first",
+    "op": "changed",
+    "text": "a landed Hellforge stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[type=minecraft:iron_golem,tag=hf_g,limit=1] Health",
+    "op": "match",
+    "value": "data: 100\\.0f",
+    "text": "the bound golem burned for seconds beside its burning owner and lost no health"
+   }
+  ],
+  "expect": {
+   "visual": "The player steps into the fire, the bound iron golem beside them catches fire too and burns without losing health."
+  }
+ },
+ "golemancy-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} nether golemancy",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/golemancy/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/golemancy/second",
+   "adaptqa demo luck {actor} adapt:mutated/nether/adapt/golemancy/second"
+  ],
+  "set": "nether-fire",
+  "pre": [
+   "execute at {actor} run kill @e[type=minecraft:iron_golem,distance=..20]",
+   "execute at {actor} run summon minecraft:iron_golem ~3.5 ~ ~-2.5 {NoAI:1b,Silent:1b,PlayerCreated:1b,Health:50.0f,Tags:[\"em_g\"]}",
+   "adaptqa demo bind {actor} em_g guardian"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 9
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "back"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 260,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/golemancy/second",
+    "op": "changed",
+    "text": "a landed Ember Mending stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[type=minecraft:iron_golem,tag=em_g,limit=1] Health",
+    "op": "match",
+    "value": "data: (5[1-9]|[6-9]\\d|100)\\.\\d+f",
+    "text": "the wounded bound golem, left at 50 health, regained health while its owner burned"
+   }
+  ],
+  "expect": {
+   "visual": "The player steps into the fire and, each time the flames feed them, the wounded iron golem beside them flares and regains health."
+  }
+ },
+ "golemancy-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} nether golemancy",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/golemancy/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/golemancy/third",
+   "adaptqa demo luck {actor} adapt:mutated/nether/adapt/golemancy/third"
+  ],
+  "set": "nether-harvest",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_sword",
+   "execute at {actor} as @e[type=minecraft:wither_skeleton,distance=..16] run data merge entity @s {NoAI:1b,Health:1.0f}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.4,
+     -2.0
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 202,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/golemancy/third",
+    "op": "changed",
+    "text": "a landed Wither Recruit stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:wither_skeleton,distance=..16]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "a wither skeleton stands where the killed one fell: the recruit"
+   }
+  ],
+  "expect": {
+   "visual": "A wither skeleton you kill can rise again as one of your Bone Frame servants for a minute, sword and all."
+  }
+ },
+ "herbalism-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} nether herbalism",
+   "adaptqa demo learn {actor} adapt:nether/crimson_feast 4",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/herbalism/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/herbalism/first"
+  ],
+  "set": "nether-feast",
+  "pre": [
+   "give {actor} minecraft:crimson_fungus 3",
+   "effect give {actor} minecraft:hunger 4 255 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 120
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 240,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/herbalism/first",
+    "op": "changed",
+    "text": "a landed Fungal Diet stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:fire_resistance\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the plant meal grants Fire Resistance"
+   }
+  ],
+  "expect": {
+   "visual": "Nether plants you eat with Crimson Feast count as food for Herbalist's Hippo, and each gives a short Fire Resistance in any world."
+  }
+ },
+ "herbalism-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} nether herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/herbalism/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/herbalism/second"
+  ],
+  "set": "nether-strider",
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:strider,distance=..16] run data merge entity @s {NoAI:1b}",
+   "give {actor} minecraft:warped_fungus 3",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #n5s adaptdemo 0"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.8,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "ride {actor} mount @e[type=minecraft:strider,limit=1,sort=nearest]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #n5s adaptdemo run attribute @e[type=minecraft:strider,limit=1,sort=nearest] minecraft:movement_speed get 1000"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "command",
+    "text": "ride {actor} dismount"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "maxTicks": 200,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/herbalism/second",
+    "op": "changed",
+    "text": "a landed Fungus Rein stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #n5s adaptdemo",
+    "op": "match",
+    "value": "has (2[2-9]\\d|[3-9]\\d\\d) \\[",
+    "text": "the ridden strider runs well above its plain speed of 175 after eating the fungus"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:warped_fungus 0",
+    "op": "match",
+    "value": "Found 2 ",
+    "text": "the strider ate one warped fungus from the inventory"
+   }
+  ],
+  "expect": {
+   "visual": "You climb onto a strider and it eats a warped fungus from your pack, flaring green as it speeds up."
+  }
+ },
+ "herbalism-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} nether herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/herbalism/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/herbalism/third"
+  ],
+  "set": "nether-magma",
+  "pre": [
+   "effect give {actor} minecraft:hunger 4 255 true",
+   "effect give {actor} minecraft:resistance 60 3 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 65
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 160
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 340,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/herbalism/third",
+    "op": "changed",
+    "text": "a landed Leech Feast stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "food"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "a Blaze Leech moment refills hunger as Hungry Hippo would"
+   }
+  ],
+  "expect": {
+   "visual": "Food that Blaze Leech gives you gets Herbalist's Hippo's bonus too, so a fight in the fire keeps you fed."
+  }
+ },
+ "hunter-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} nether hunter",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/hunter/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/hunter/first"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "give {actor} minecraft:wither_skeleton_skull 3",
+   "execute at {actor} run gamerule mob_griefing false",
+   "execute at {actor} run summon minecraft:zombie ~0.5 ~ ~-8 {NoAI:1b,PersistenceRequired:1b,Health:7f,Tags:[\"trophy_b\"]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "command",
+    "text": "damage @e[tag=trophy_b,limit=1] 1 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 260,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/hunter/first",
+    "op": "changed",
+    "text": "a landed Trailing Skull stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:zombie_head 0",
+    "op": "match",
+    "value": "Found [1-9]",
+    "text": "the skull kill on the wounded mob drops its head, which Hunter sends to the inventory"
+   }
+  ],
+  "expect": {
+   "visual": "Wither Skull Throw seeks the creature your Blood Trail follows, and a kill with it rolls Trophy Skinner materials and a head."
+  }
+ },
+ "hunter-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} nether hunter",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/hunter/second 3",
+   "adaptqa demo luck {actor} adapt:mutated/nether/adapt/hunter/second",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/hunter/second"
+  ],
+  "set": "nether-barter",
+  "pre": [
+   "execute at {actor} positioned ~ ~ ~-2.5 run tp @e[type=minecraft:piglin,distance=1..10] ~ -200 ~",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "item replace entity {actor} armor.head with minecraft:golden_helmet",
+   "item replace entity {actor} weapon.mainhand with minecraft:gold_ingot 1",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard objectives add adaptdemo dummy",
+   "adaptqa demo barter iron_nugget 1",
+   "scoreboard objectives add adaptdemo dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "back"
+    ],
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 170
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard objectives add adaptdemo dummy"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players set #tot adaptdemo 0"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #t adaptdemo run clear {actor} minecraft:iron_nugget 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #tot adaptdemo += #t adaptdemo"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:item,distance=..16,nbt={Item:{id:\"minecraft:iron_nugget\"}}] store result score @s adaptdemo run data get entity @s Item.count"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:item,distance=..16,nbt={Item:{id:\"minecraft:iron_nugget\"}}] run scoreboard players operation #tot adaptdemo += @s adaptdemo"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   }
+  ],
+  "maxTicks": 340,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/hunter/second",
+    "op": "changed",
+    "text": "a landed Lucky Barter stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #tot adaptdemo",
+    "op": "match",
+    "value": "has [2-9] ",
+    "text": "the barter paid at least 2 of the forced 1 item, inventory and floor together"
+   }
+  ],
+  "expect": {
+   "visual": "Piglin barters credited to you roll Hunter's Luck for an extra item."
+  },
+  "world": "minecraft:the_nether"
+ },
+ "hunter-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} nether hunter",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/hunter/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/hunter/third"
+  ],
+  "set": "nether-brawl",
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b,Health:200f}",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "kill @e[tag=n5g]",
+   "kill @e[tag=n5f]",
+   "effect give {actor} minecraft:resistance 20 1 true",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:air",
+   "execute as {actor} at @s run tp @s ~1 ~ ~-1",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #n5h adaptdemo 0",
+   "execute at {actor} run summon minecraft:ghast ~ ~12 ~-28 {NoAI:1b,Silent:1b,PersistenceRequired:1b,UUID:[I;5,5,5,9],Tags:[\\\"n5g\\\"],Rotation:[0.0f,0.0f]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:fireball ~-1 ~0.4 ~1 {Owner:[I;5,5,5,9],Tags:[\"n5f\"],ExplosionPower:1b,Motion:[0.0,-0.6,0.0],acceleration_power:0.1d}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     1.2,
+     -2.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #n5h adaptdemo run data get entity @e[type=minecraft:piglin,limit=1,sort=nearest] Health 10"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 220,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/hunter/third",
+    "op": "changed",
+    "text": "a landed Blast Adrenaline stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #n5h adaptdemo",
+    "op": "match",
+    "value": "has (1[0-8]\\d\\d|19[0-2]\\d|193[0-6]) \\[",
+    "text": "after the blast the first sword hit takes more than the 6 health a plain iron sword hit takes from the piglin"
+   }
+  ],
+  "expect": {
+   "visual": "A ghast fireball bursts beside you, and the rush it leaves makes your next sword hits on the piglin land harder."
+  }
+ },
+ "kinetics-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} nether kinetics",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/hellwalker 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/kinetics/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/kinetics/first"
+  ],
+  "set": "nether-lava",
+  "pre": [
+   "scoreboard objectives add ky dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[type=minecraft:marker,tag=nether_demo]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"nether_demo\"]}"
+   },
+   {
+    "verb": "tap",
+    "key": "jump",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store success score {actor} ky if entity @e[type=minecraft:marker,tag=nether_demo,distance=2.5..]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 240,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/kinetics/first",
+    "op": "changed",
+    "text": "a landed Lava Skater stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} ky",
+    "op": "match",
+    "value": "has 1 ",
+    "text": "jumping off lava bounces the actor several blocks up"
+   }
+  ],
+  "expect": {
+   "visual": "Lava Walker carries your sprint: across lava you skate at sprint speed with Surface Skate's slide, and jumping off lava bounces you up as Rubber Soul does."
+  }
+ },
+ "kinetics-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} nether kinetics",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/kinetics/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/kinetics/second"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "kill @e[tag=n5g]",
+   "kill @e[tag=n5f]",
+   "effect give {actor} minecraft:resistance 20 4 true",
+   "execute at {actor} run summon minecraft:ghast ~ ~12 ~-28 {NoAI:1b,Silent:1b,PersistenceRequired:1b,UUID:[I;5,5,5,9],Tags:[\\\"n5g\\\"],Rotation:[0.0f,0.0f]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "kill @e[type=minecraft:marker,tag=nether_demo]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"nether_demo\"]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:fireball ~ ~0.4 ~-1.5 {Owner:[I;5,5,5,9],Tags:[\"n5f\"],ExplosionPower:1b,Motion:[0.0,-0.6,0.0],acceleration_power:0.1d}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 260,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/kinetics/second",
+    "op": "changed",
+    "text": "a landed Ghast Launch stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:marker,tag=nether_demo,distance=5..]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the blast throws the actor several blocks along its look"
+   }
+  ],
+  "expect": {
+   "visual": "A ghast fireball bursts at your feet and launches you far along your look, and you land without fall damage."
+  }
+ },
+ "kinetics-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} nether kinetics",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/kinetics/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/kinetics/third"
+  ],
+  "set": "nether-strider",
+  "pre": [
+   "kill @e[tag=n5z]",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
+   "execute at {actor} as @e[type=minecraft:strider,distance=..16] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} run setblock ~ ~-1 ~-6 minecraft:blackstone",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-5.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"n5z\"],Rotation:[0.0f,0.0f]}",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #n5k adaptdemo 0",
+   "ride {actor} mount @e[type=minecraft:strider,limit=1,sort=nearest]"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -5.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -5.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #n5k adaptdemo run data get entity @e[type=minecraft:zombie,tag=n5z,limit=1] Fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "command",
+    "text": "ride {actor} dismount"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/kinetics/third",
+    "op": "changed",
+    "text": "a landed Strider Charge stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #n5k adaptdemo",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[",
+    "text": "the zombie the mounted spear jab hits is set burning, which a plain iron spear never does"
+   }
+  ],
+  "expect": {
+   "visual": "Riding a strider, you jab a zombie with a spear and the hit lands with a burst of flame that sets it burning."
+  },
+  "world": "minecraft:the_nether"
+ },
+ "pickaxe-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} nether pickaxe",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/pickaxe/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/pickaxe/first"
+  ],
+  "set": "nether-quarry",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:stone_pickaxe",
+   "attribute {actor} minecraft:block_break_speed base set 4",
+   "execute at {actor} run fill ~-2 ~0 ~-1 ~2 ~1 ~-1 minecraft:iron_ore",
+   "effect give {actor} minecraft:fire_resistance 60 0 true",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:air"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:block_break_speed base set 1"
+   }
+  ],
+  "maxTicks": 270,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/pickaxe/first",
+    "op": "changed",
+    "text": "a landed Forge Hands stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:iron_ingot 0",
+    "op": "match",
+    "value": "Found [1-9]",
+    "text": "ore mined while burning drops as ingots"
+   }
+  ],
+  "expect": {
+   "visual": "While you are on fire, ore you mine comes out smelted: iron, gold and copper as ingots, and at level 3 ancient debris as netherite scrap."
+  }
+ },
+ "pickaxe-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} nether pickaxe",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/pickaxe/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/pickaxe/second"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "give {actor} minecraft:wither_skeleton_skull 3",
+   "execute at {actor} run gamerule mob_griefing false"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 260,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/pickaxe/second",
+    "op": "changed",
+    "text": "a landed Skull Blast stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:polished_blackstone_bricks 0",
+    "op": "match",
+    "value": "Found [1-9]",
+    "text": "the skull blast breaks the wall into the inventory"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if block ~ ~1 ~-14 minecraft:air",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the wall is open where the skull hit"
+   }
+  ],
+  "expect": {
+   "visual": "A wither skull you throw breaks the stone and netherrack it hits into your inventory, ore smelted by Autosmelt, instead of leaving a crater of nothing."
+  }
+ },
+ "pickaxe-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} nether pickaxe",
+   "adaptqa demo learn {actor} adapt:nether/netherrack_mason 4",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/pickaxe/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/pickaxe/third"
+  ],
+  "set": "nether-quarry",
+  "pre": [
+   "give {actor} minecraft:stone_pickaxe"
+  ],
+  "prelude": [],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.5,
+     -0.05
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 240,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/pickaxe/third",
+    "op": "changed",
+    "text": "a landed Brimstone Skin stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:resistance\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "mining Nether stone builds stacking Resistance"
+   }
+  ],
+  "expect": {
+   "visual": "Breaking nether stone with Netherrack Mason's speed adds Stone Skin stacks, so a long dig through the Nether hardens you as Tunnel Bore does."
+  }
+ },
+ "ranged-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} nether ranged",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/ranged/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/ranged/first"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:bow",
+   "give {actor} minecraft:arrow 32",
+   "execute at {actor} run summon minecraft:piglin ~0.5 ~ ~-8 {NoAI:1b,PersistenceRequired:1b}",
+   "effect give {actor} minecraft:hunger 4 255 true",
+   "effect give {actor} minecraft:fire_resistance 60 0 true",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 110
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:air"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.0,
+     1.4,
+     -7.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 270,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/ranged/first",
+    "op": "changed",
+    "text": "a landed Burning Quiver stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "food"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "a fire arrow landing from a burning shooter feeds the actor"
+   }
+  ],
+  "expect": {
+   "visual": "While you are on fire, your arrows leave burning and set what they hit alight. From level 2, Blaze Leech heals you when a burning arrow lands."
+  }
+ },
+ "ranged-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} nether ranged",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/ranged/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/ranged/second"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "give {actor} minecraft:wither_skeleton_skull 3",
+   "execute at {actor} run gamerule mob_griefing false",
+   "scoreboard objectives add ss dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} ss run data get entity @e[type=minecraft:wither_skull,limit=1] Motion[2] 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 240,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/ranged/second",
+    "op": "changed",
+    "text": "a landed Sighted Skull stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} ss",
+    "op": "match",
+    "value": "has -(1[6-9][0-9]|[2-9][0-9]{2}) ",
+    "text": "the thrown skull flies faster than a plain throw"
+   }
+  ],
+  "expect": {
+   "visual": "Trajectory Sight shows the path of a wither skull you hold, and Force Shot speeds the skull when you throw it."
+  }
+ },
+ "ranged-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} nether ranged",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/ranged/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/ranged/third"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:bow",
+   "give {actor} minecraft:arrow 32",
+   "execute at {actor} run summon minecraft:piglin ~0.5 ~ ~-8 {NoAI:1b,PersistenceRequired:1b,Tags:[\"shrug_b\"]}",
+   "scoreboard objectives add sw dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "effect give {actor} minecraft:wither 6 0 true"
+   },
+   {
+    "verb": "wait",
+    "ticks": 55
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.0,
+     1.4,
+     -7.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute store success score {actor} sw if entity @e[tag=shrug_b,nbt={active_effects:[{id:\"minecraft:wither\"}]}]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 260,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/ranged/third",
+    "op": "changed",
+    "text": "a landed Shrugged Wither stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} sw",
+    "op": "match",
+    "value": "has 1 ",
+    "text": "the next arrow carries Wither to the mob it hits"
+   }
+  ],
+  "expect": {
+   "visual": "When Wither Resistance stops Wither on you, your next arrows carry Wither I."
+  }
+ },
+ "rift-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} nether rift",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/rift/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/rift/first"
+  ],
+  "set": "nether-lava",
+  "pre": [
+   "give {actor} minecraft:ender_pearl 2"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "kill @e[type=minecraft:marker,tag=nether_demo]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"nether_demo\"]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "right"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "damage {actor} 14 minecraft:generic"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 220,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/rift/first",
+    "op": "changed",
+    "text": "a landed Ashen Return stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:ender_pearl 0",
+    "op": "match",
+    "value": "Found 1 ",
+    "text": "the blink back from the lava costs one pearl"
+   }
+  ],
+  "expect": {
+   "visual": "Lava never keeps you: fall into it, or burn low in it, and you blink out to the last solid block you stood on, spending one plain ender pearl."
+  }
+ },
+ "rift-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} nether rift",
+   "adaptqa demo learn {actor} adapt:nether/crimson_feast 4",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/rift/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/rift/second"
+  ],
+  "set": "nether-feast",
+  "pre": [
+   "give {actor} minecraft:warped_fungus 3",
+   "effect give {actor} minecraft:hunger 4 255 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 120
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "kill @e[type=minecraft:marker,tag=nether_demo]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"nether_demo\"]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 220,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/rift/second",
+    "op": "changed",
+    "text": "a landed Warped Step stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:marker,tag=nether_demo,distance=8..]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the meal blinks the actor at least eight blocks ahead"
+   }
+  ],
+  "expect": {
+   "visual": "Warped fungus you eat with Crimson Feast sends you along your look, like a short blink."
+  }
+ },
+ "rift-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} nether rift",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/rift/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/rift/third"
+  ],
+  "set": "adapt:rift/gate",
+  "pre": [
+   "clear {actor}",
+   "execute at {actor} run kill @e[type=minecraft:strider,distance=..30]",
+   "item replace entity {actor} hotbar.0 with minecraft:ender_pearl 1",
+   "item replace entity {actor} hotbar.1 with minecraft:amethyst_shard 1",
+   "item replace entity {actor} hotbar.2 with minecraft:emerald 1",
+   "data modify storage adapt:demo rode set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     0.5,
+     0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 37
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 1
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 38
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 2
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 39
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "slot",
+    "index": 8
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 60,
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0,
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 40
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 20,
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} rotated ~ 0 run summon minecraft:strider ^ ^ ^1.6 {NoAI:1b,Silent:1b,Tags:[\"sgs\"],equipment:{saddle:{id:\"minecraft:saddle\",count:1}}}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 5,
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 110
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} on vehicle if entity @s[type=minecraft:strider,tag=sgs] run data modify storage adapt:demo rode set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "maxTicks": 480,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/rift/third",
+    "op": "changed",
+    "text": "a landed Strider Gate stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo rode",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "after the gate jump the actor is back in the saddle of the same strider"
+   }
+  ],
+  "expect": {
+   "visual": "The actor sets a Rift Gate anchor, walks off, mounts a saddled strider and channels the gate; the strider jumps back along with the actor, who lands in the saddle."
+  },
+  "world": "minecraft:the_nether"
+ },
+ "seaborne-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} nether seaborne",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/seaborne/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/seaborne/second"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} run summon minecraft:piglin ~1 ~ ~-1.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"scald_b\"]}",
+   "scoreboard objectives add sc dummy",
+   "execute at {actor} as @e[tag=scald_b] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[tag=scald_b] run data merge entity @s {Health:200f}",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.0,
+     -1.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~ ~ ~ ~ ~1 ~ minecraft:light[level=0,waterlogged=true]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} sc run data get entity @e[tag=scald_b,limit=1] Fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 200,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/seaborne/second",
+    "op": "changed",
+    "text": "a landed Scalding Skin stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} sc",
+    "op": "match",
+    "value": "has [1-9]",
+    "text": "a wet melee hit scalds the target"
+   }
+  ],
+  "expect": {
+   "visual": "Soaked through, you count as burning for Magma Skin: your melee hits deal its bonus and scald the target without fire touching you."
+  }
+ },
+ "seaborne-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} nether seaborne",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/seaborne/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/seaborne/third"
+  ],
+  "set": "nether-magma",
+  "pre": [
+   "execute at {actor} run gamerule natural_health_regeneration false",
+   "effect give {actor} minecraft:resistance 60 3 true",
+   "effect give {actor} minecraft:hunger 4 255 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-1 ~0 ~-3 ~1 ~0 ~-1 minecraft:water"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "back"
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "back"
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "maxTicks": 280,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/seaborne/third",
+    "op": "changed",
+    "text": "a landed Hot Spring stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "food"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "swimming in water over magma feeds the actor"
+   }
+  ],
+  "expect": {
+   "visual": "Swimming in water above magma or near lava feeds you as Blaze Leech does, with Regeneration while you stay in it."
+  }
+ },
+ "stealth-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} nether stealth",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/stealth/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/stealth/first"
+  ],
+  "set": "nether-fire",
+  "pre": [
+   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..24]",
+   "execute at {actor} run summon minecraft:zombie ~2 ~ ~-2 {Silent:1b,PersistenceRequired:1b,Tags:[\"sv_m\"],attributes:[{id:\"minecraft:movement_speed\",base:0.0d},{id:\"minecraft:attack_damage\",base:0.0d}]}",
+   "effect give @e[type=minecraft:zombie,tag=sv_m] minecraft:fire_resistance infinite 0 true",
+   "data modify storage adapt:demo svb set value 0b",
+   "data modify storage adapt:demo svt set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[type=minecraft:zombie,tag=sv_m,limit=1] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo svb set value 1b"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 9
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[type=minecraft:zombie,tag=sv_m,limit=1] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo svt set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[type=minecraft:zombie,tag=sv_m,limit=1] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo svt set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[type=minecraft:zombie,tag=sv_m,limit=1] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo svt set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[type=minecraft:zombie,tag=sv_m,limit=1] on target if entity @s[type=minecraft:player] run data modify storage adapt:demo svt set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "back"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   }
+  ],
+  "maxTicks": 260,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/stealth/first",
+    "op": "changed",
+    "text": "a landed Smoldering Veil stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo svb",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the zombie had the player as its target before the player stepped into the fire"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo svt",
+    "op": "match",
+    "value": "contents: 0b",
+    "text": "once the burning player raised the smoke cloud, the zombie inside it held no target for the next two seconds"
+   }
+  ],
+  "expect": {
+   "visual": "The player steps into the fire, a smoke dome rises around them and the zombie beside them loses track of them."
+  }
+ },
+ "stealth-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} nether stealth",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/stealth/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/stealth/second"
+  ],
+  "set": "nether-brawl",
+  "pre": [],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 160
+   },
+   {
+    "verb": "wait",
+    "ticks": 140
+   }
+  ],
+  "maxTicks": 300,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/stealth/second",
+    "op": "changed",
+    "text": "a landed Gilded Shadow stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Health",
+    "op": "match",
+    "value": "data: 20(\\.0)?f$",
+    "text": "a sneaking actor beside a hostile piglin takes no hit"
+   }
+  ],
+  "expect": {
+   "visual": "Piglins leave you alone without gold armor while you sneak, and at the top level always, as Enderveil does with endermen."
+  }
+ },
+ "stealth-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} nether stealth",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/stealth/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/stealth/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run kill @e[type=minecraft:blaze,distance=..40]",
+   "execute at {actor} run kill @e[type=minecraft:ghast,distance=..60]",
+   "effect clear {actor}",
+   "effect give {actor} minecraft:instant_health 1 3 true",
+   "execute at {actor} run summon minecraft:ghast ~ ~12 ~-20 {NoAI:1b,Silent:1b,Tags:[\"ac_gh\"],PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:blaze ~ ~ ~-9 {Tags:[\"ac_bz\"],PersistenceRequired:1b,Silent:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:fireball ~ ~1 ~-3 {Tags:[\"ac_fb\"],ExplosionPower:1b,Motion:[0.0d,0.0d,0.6d],acceleration_power:0.1d}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run data modify entity @e[type=minecraft:fireball,tag=ac_fb,limit=1] Owner set from entity @e[tag=ac_gh,limit=1] UUID"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 120,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/stealth/third",
+    "op": "changed",
+    "text": "a landed Ash Cover stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo target {actor} ac_bz",
+    "op": "match",
+    "value": "TARGET ac_bz none",
+    "text": "right after the ghast fireball, the blaze that was hunting you has lost you"
+   }
+  ],
+  "expect": {
+   "visual": "A ghast fireball bursts against you, ash rises, and the blaze that was shooting at you loses track of you."
+  }
+ },
+ "swords-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} nether swords",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/swords/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/swords/first"
+  ],
+  "set": "nether-brawl",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b,Health:200f}",
+   "scoreboard objectives add eb dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:air"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:air"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     1.2,
+     -2.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} eb run data get entity @e[type=minecraft:piglin,limit=1,sort=nearest] Fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 240,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/swords/first",
+    "op": "changed",
+    "text": "a landed Ember Bleed stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} eb",
+    "op": "match",
+    "value": "has [1-9]",
+    "text": "bleed pulses from a burning swing keep the mob alight"
+   }
+  ],
+  "expect": {
+   "visual": "Bloody Blade pulses from a burning wielder set the target alight too, and the pulses can feed you through Blaze Leech."
+  }
+ },
+ "swords-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} nether swords",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/swords/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/swords/second"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "execute at {actor} run gamerule mob_griefing false",
+   "execute at {actor} run summon minecraft:zombie ~0.5 ~ ~-4 {NoAI:1b,PersistenceRequired:1b,Tags:[\"opener_b\"]}",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[tag=opener_b] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[tag=opener_b] run data merge entity @s {Health:200f}",
+   "item replace entity {actor} hotbar.1 with minecraft:wither_skeleton_skull 3"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.0,
+     1.0,
+     -3.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 220,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/swords/second",
+    "op": "changed",
+    "text": "a landed Skull Opener stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=opener_b,limit=1] Health",
+    "op": "match",
+    "value": "data: (1[0-7][0-9]|[0-9]{1,2})(\\.[0-9]*)?f$",
+    "text": "the opened mob takes the skull and the heavier sword hit"
+   }
+  ],
+  "expect": {
+   "visual": "A wither skull you throw that hits a mob stops it healing, as Witherblade does, and your next sword hit on it within a few seconds bleeds harder."
+  }
+ },
+ "swords-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} nether swords",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/swords/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/swords/third"
+  ],
+  "set": "nether-brawl",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b,Health:200f}",
+   "scoreboard objectives add hf dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:air"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:air"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     1.2,
+     -2.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} hf run attribute {actor} minecraft:attack_speed get 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 220,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/swords/third",
+    "op": "changed",
+    "text": "a landed Hot Flow stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} hf",
+    "op": "match",
+    "value": "has (1[7-9][0-9]|[2-9][0-9]{2}) ",
+    "text": "burning sword hits raise attack speed per flow stack"
+   }
+  ],
+  "expect": {
+   "visual": "Fire ticks no longer clear your Blade Flow stacks, and while you burn each stack is worth a little more attack speed."
+  }
+ },
+ "taming-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} nether taming",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/taming/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/taming/first"
+  ],
+  "set": "nether-brawl",
+  "pre": [
+   "kill @e[tag=hound_b]",
+   "execute at {actor} run summon minecraft:wolf ~1.5 ~ ~-1 {NoAI:1b,PersistenceRequired:1b,Health:6f,Tags:[\"hound_b\"]}",
+   "execute as @e[tag=hound_b,limit=1] run data modify entity @s Owner set from entity {actor} UUID",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "data merge entity @e[tag=hound_b,limit=1] {Fire:300s}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 120
+   }
+  ],
+  "maxTicks": 280,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/taming/first",
+    "op": "changed",
+    "text": "a landed Hounds of Hell stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=hound_b,limit=1] Health",
+    "op": "match",
+    "value": "data: 6(\\.0)?f$",
+    "text": "the burning pet takes no fire damage in the Nether"
+   }
+  ],
+  "expect": {
+   "visual": "While you are in the Nether or on fire, pets near you take no fire, lava or magma damage, and their bites can set targets alight as Magma Skin does."
+  }
+ },
+ "taming-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} nether taming",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/hellwalker 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/taming/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/taming/second"
+  ],
+  "set": "nether-lava",
+  "pre": [
+   "kill @e[tag=leash_b]",
+   "execute at {actor} run summon minecraft:wolf ~-3 ~ ~-1 {NoAI:1b,PersistenceRequired:1b,Health:20f,Tags:[\"leash_b\"]}",
+   "execute as @e[tag=leash_b,limit=1] run data modify entity @s Owner set from entity {actor} UUID",
+   "execute as @e[tag=leash_b,limit=1] run attribute @s minecraft:max_health base set 20",
+   "data merge entity @e[tag=leash_b,limit=1] {Health:20f}",
+   "effect give {actor} minecraft:fire_resistance 30 0 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "data merge entity @e[tag=leash_b,limit=1] {Fire:300s}"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "maxTicks": 240,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/taming/second",
+    "op": "changed",
+    "text": "a landed Lava Leash stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=leash_b,limit=1] Health",
+    "op": "match",
+    "value": "data: (1[89]|20)(\\.\\d+)?f$",
+    "text": "the pet set alight beside its striding owner is put out and keeps at least 18 of its 20 health"
+   }
+  ],
+  "expect": {
+   "visual": "Lava Walker carries your pets with you. Pets close behind follow you across lava without sinking or burning."
+  }
+ },
+ "taming-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} nether taming",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/brimstone 5",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/taming/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/taming/third"
+  ],
+  "set": "nether-brawl",
+  "pre": [
+   "execute at {actor} run summon minecraft:wolf ~1.5 ~ ~-1 {NoAI:1b,PersistenceRequired:1b,Tags:[\"cover_b\"]}",
+   "execute as @e[tag=cover_b,limit=1] run data modify entity @s Owner set from entity {actor} UUID",
+   "execute as @e[tag=cover_b] run attribute @s minecraft:max_health base set 40",
+   "execute as @e[tag=cover_b] run data merge entity @s {Health:20f}",
+   "kill @e[tag=n5g]",
+   "kill @e[tag=n5f]",
+   "effect give {actor} minecraft:resistance 20 4 true",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #n5w adaptdemo 0",
+   "execute at {actor} run summon minecraft:ghast ~ ~12 ~-28 {NoAI:1b,Silent:1b,PersistenceRequired:1b,UUID:[I;5,5,5,9],Tags:[\\\"n5g\\\"],Rotation:[0.0f,0.0f]}",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:fireball ~1.5 ~0.4 ~-1 {Owner:[I;5,5,5,9],Tags:[\"n5f\"],ExplosionPower:1b,Motion:[0.0,-0.6,0.0],acceleration_power:0.1d}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #n5w adaptdemo run data get entity @e[tag=cover_b,limit=1] Health 10"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 220,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/taming/third",
+    "op": "changed",
+    "text": "a landed Blast Cover stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #n5w adaptdemo",
+    "op": "match",
+    "value": "has ([6-9]\\d|[1-9]\\d\\d) \\[",
+    "text": "the wolf keeps more than 6 of its 20 health after the fireball, where an unwarded wolf drops to 5"
+   }
+  ],
+  "expect": {
+   "visual": "A ghast fireball bursts next to your wolf and a soul dome shields it, so it keeps more of its health."
+  }
+ },
+ "tragoul-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} nether tragoul",
+   "adaptqa demo learn {actor} adapt:nether/upgrade/wither_king 5",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/tragoul/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/tragoul/first"
+  ],
+  "set": "nether-skull",
+  "pre": [
+   "give {actor} minecraft:wither_skeleton_skull 3",
+   "execute at {actor} run gamerule mob_griefing false",
+   "execute at {actor} run summon minecraft:piglin ~0.5 ~ ~-8 {NoAI:1b,PersistenceRequired:1b,Health:3f}",
+   "execute at {actor} run summon minecraft:zombie ~3.5 ~ ~-8 {NoAI:1b,PersistenceRequired:1b,Tags:[\"nova_b\"]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 260,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/tragoul/first",
+    "op": "changed",
+    "text": "a landed Skull Siphon stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=nova_b,limit=1] Health",
+    "op": "match",
+    "value": "data: (1?[0-9])(\\.[0-9]*)?f$",
+    "text": "the kill bursts in a plague nova that hurts the zombie beside it"
+   }
+  ],
+  "expect": {
+   "visual": "A wither skull you throw drinks from what it hits: part of its damage heals you, and what you cannot use goes to your blood reservoir. At level 3, a mob the skull kills bursts in your Plague Nova."
+  }
+ },
+ "tragoul-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} nether tragoul",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/tragoul/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/tragoul/second"
+  ],
+  "set": "nether-brawl",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b,Health:200f}",
+   "execute at {actor} run gamerule natural_health_regeneration false",
+   "damage {actor} 10 minecraft:generic",
+   "effect give {actor} minecraft:resistance 60 4 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:air"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:air"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     1.2,
+     -2.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 240,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/tragoul/second",
+    "op": "changed",
+    "text": "a landed Burning Siphon stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "health"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "burning hits heal the actor"
+   }
+  ],
+  "expect": {
+   "visual": "While you are on fire, Soul Siphon heals you more."
+  }
+ },
+ "tragoul-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} nether tragoul",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/tragoul/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/tragoul/third"
+  ],
+  "set": "nether-lava",
+  "pre": [
+   "kill @e[tag=burial_b]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~-4 {PersistenceRequired:1b,Health:2f,Tags:[\"burial_b\"]}"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "maxTicks": 260,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/tragoul/third",
+    "op": "changed",
+    "text": "a landed Hellfire Burial stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "tragoul.crimson-tide.blood-stored"
+    ],
+    "op": "delta>=",
+    "value": 1,
+    "text": "the zombie that burns to death in the lava fills the Crimson Tide blood reservoir"
+   }
+  ],
+  "expect": {
+   "visual": "Mobs that die in lava or fire near you fill your blood reservoir."
+  }
+ },
+ "unarmed-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} nether unarmed",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/unarmed/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/unarmed/first"
+  ],
+  "set": "nether-magma",
+  "pre": [
+   "effect give {actor} minecraft:resistance 60 3 true",
+   "execute at {actor} run summon minecraft:piglin ~ ~ ~-4.5 {NoAI:1b,PersistenceRequired:1b,Health:9f,Tags:[\"bank_b\"]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 65
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 150
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -4.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 340,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/unarmed/first",
+    "op": "changed",
+    "text": "a landed Banked Embers stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if entity @e[tag=bank_b]",
+    "op": "match",
+    "value": "Test failed",
+    "text": "the banked charges turn one bare-hand punch into a kill"
+   }
+  ],
+  "expect": {
+   "visual": "Each moment you stand on magma or in fire banks a charge. Your next bare hand hits spend them for fire damage each and set the target alight."
+  }
+ },
+ "unarmed-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} nether unarmed",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/unarmed/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/unarmed/second"
+  ],
+  "set": "nether-brawl",
+  "pre": [
+   "execute at {actor} run summon minecraft:piglin ~1 ~ ~-1.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"grip_b\"]}",
+   "execute at {actor} as @e[tag=grip_b] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[tag=grip_b] run data merge entity @s {Health:200f}",
+   "effect give {actor} minecraft:fire_resistance 60 0 true",
+   "execute at {actor} as @e[type=minecraft:piglin,distance=..16] run data merge entity @s {NoAI:1b,PersistenceRequired:1b}",
+   "item replace entity {actor} weapon.mainhand with minecraft:air"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run setblock ~ ~ ~ minecraft:air"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 140
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.0,
+     -1.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   }
+  ],
+  "maxTicks": 270,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/unarmed/second",
+    "op": "changed",
+    "text": "a landed Burning Grip stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=grip_b,limit=1] Health",
+    "op": "match",
+    "value": "data: (1[0-8][0-9]|[0-9]{1,2})(\\.[0-9]*)?f$",
+    "text": "the grip keeps burning the held mob each second"
+   }
+  ],
+  "expect": {
+   "visual": "A creature you Grapple while you are on fire catches fire and burns for as long as you hold it."
+  }
+ },
+ "unarmed-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} nether unarmed",
+   "adaptqa demo learn {actor} adapt:mutated/nether/adapt/unarmed/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/nether/adapt/unarmed/third"
+  ],
+  "set": "nether-fire",
+  "pre": [
+   "execute at {actor} run fill ~-6 ~-2 ~-14 ~6 ~4 ~6 minecraft:air replace #minecraft:fire",
+   "kill @e[tag=n5g]",
+   "kill @e[tag=n5f]",
+   "item replace entity {actor} weapon.mainhand with minecraft:air",
+   "effect give {actor} minecraft:resistance 30 4 true",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #n5v adaptdemo 0",
+   "data modify storage adapt:demo n5fast set value 0b",
+   "execute at {actor} run summon minecraft:ghast ~ ~14 ~-30 {NoAI:1b,Silent:1b,PersistenceRequired:1b,UUID:[I;5,5,5,7],Tags:[\"n5g\"],Rotation:[0.0f,0.0f]}"
+  ],
+  "prelude": [],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     3.0,
+     -20.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:fireball ~ ~1.1 ~-4.5 {Owner:[I;5,5,5,7],Tags:[\"n5f\"],ExplosionPower:1b,Motion:[0.0,0.0,0.06],acceleration_power:0.0d}"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.6,
+     -3.2
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #n5v adaptdemo run data get entity @e[type=minecraft:fireball,tag=n5f,limit=1] Motion[2] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #n5v adaptdemo matches ..-1800 run data modify storage adapt:demo n5fast set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #n5v adaptdemo run data get entity @e[type=minecraft:fireball,tag=n5f,limit=1] Motion[2] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #n5v adaptdemo matches ..-1800 run data modify storage adapt:demo n5fast set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #n5v adaptdemo run data get entity @e[type=minecraft:fireball,tag=n5f,limit=1] Motion[2] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #n5v adaptdemo matches ..-1800 run data modify storage adapt:demo n5fast set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #n5v adaptdemo run data get entity @e[type=minecraft:fireball,tag=n5f,limit=1] Motion[2] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #n5v adaptdemo matches ..-1800 run data modify storage adapt:demo n5fast set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #n5v adaptdemo run data get entity @e[type=minecraft:fireball,tag=n5f,limit=1] Motion[2] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #n5v adaptdemo matches ..-1800 run data modify storage adapt:demo n5fast set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/nether/adapt/unarmed/third",
+    "op": "changed",
+    "text": "a landed Hellfire Volley stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo n5fast",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the punched ghast fireball flies off at well over the speed a plain punch gives it"
+   }
+  ],
+  "expect": {
+   "visual": "A slow ghast fireball drifts at you, you punch it with a bare fist, and it rockets away much faster than a normal punch sends it."
+  }
+ }
+}

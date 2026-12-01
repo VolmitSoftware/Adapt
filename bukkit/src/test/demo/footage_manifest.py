@@ -1,15 +1,21 @@
-"""Builds the demo footage clip manifest and the mutation slot index from the code-derived inputs."""
+"""Builds the demo footage clip manifest from the sheets, the gameplay cases, the upgrade lists and the pair ability
+names in the language files.
+
+    python3.14 bukkit/src/test/demo/footage_manifest.py --out build/demo/manifest
+    python3.14 bukkit/src/test/demo/ledger.py sync --manifest build/demo/manifest/manifest.jsonl
+"""
 import argparse
 import json
 import re
 import sys
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-POPULATIONS: tuple[str, ...] = ('ui', 'base', 'upgrade', 'mutation-pair', 'mutation-single')
-RECIPES: tuple[str, ...] = ('graft', 'echo', 'barter', 'attunement', 'convergence')
-PLAN_TOTALS: dict[str, int] = {'ui': 15, 'base': 333, 'upgrade': 72, 'mutation-pair': 1075, 'mutation-single': 30}
-PLAN_PAIR_FAMILIES: dict[str, int] = {'graft-echo': 276, 'barter': 276, 'attunement': 276, 'convergence': 247}
+POPULATIONS: tuple[str, ...] = ('ui', 'base', 'upgrade', 'ability')
+SLOT_KEYS: tuple[str, ...] = ('first', 'second', 'third')
+SLUG_DROP: re.Pattern[str] = re.compile(r"[^a-z0-9]+")
+PAIR_LANG: str = 'en_US.toml'
 UI_FLOWS: tuple[tuple[str, str], ...] = (
     ('skills-tour', 'Skills page tour: groups, tiles, XP guide popover'),
     ('skill-page', 'Skill page: grid, level track, pagination'),
@@ -42,17 +48,6 @@ class InputError(Exception):
 
 
 @dataclass(frozen=True)
-class Slot:
-    lead: str
-    partner: str
-    recipe: str
-    adaptation: str
-    function: str
-    lead_name: str
-    partner_name: str
-
-
-@dataclass(frozen=True)
 class Case:
     assertion: str
     source: str
@@ -65,89 +60,6 @@ def read_json(path: Path) -> object:
         raise InputError('missing input: ' + str(path)) from error
     except json.JSONDecodeError as error:
         raise InputError('malformed JSON in ' + str(path) + ': ' + str(error)) from error
-
-
-def load_slots(path: Path) -> list[Slot]:
-    if not path.is_file():
-        raise InputError('missing input: ' + str(path))
-    slots: list[Slot] = []
-    for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), start=1):
-        if not line.strip():
-            continue
-        try:
-            data: dict[str, object] = json.loads(line)
-            lead: str = str(data['lead'])
-            partner: str = str(data['partner'])
-            slots.append(Slot(lead, partner, str(data['recipe']), str(data['adaptation']), str(data['function']),
-                              str(data.get('leadName') or lead.title()), str(data.get('partnerName') or partner.title())))
-        except (json.JSONDecodeError, KeyError) as error:
-            raise InputError('malformed slot row ' + str(number) + ' in ' + str(path) + ': ' + repr(error)) from error
-    return slots
-
-
-def family_of(recipe: str, functions: tuple[str, ...]) -> str:
-    if recipe in ('graft', 'echo'):
-        return 'signature' if any(function.startswith('sig:') for function in functions) else 'graft-echo'
-    return recipe
-
-
-def build_mutation_rows(slots: list[Slot]) -> tuple[list[Row], list[Row]]:
-    by_key: dict[tuple[str, str, str], Slot] = {(slot.lead, slot.partner, slot.recipe): slot for slot in slots}
-    skills: list[str] = sorted({slot.lead for slot in slots})
-    names: dict[str, str] = {}
-    for slot in slots:
-        names[slot.lead] = slot.lead_name
-        names[slot.partner] = slot.partner_name
-    rows: dict[str, Row] = {}
-    seen: set[frozenset[str]] = set()
-    for index, a in enumerate(skills):
-        for b in skills[index + 1:]:
-            for recipe in RECIPES:
-                forward: Slot = by_key[(a, b, recipe)]
-                backward: Slot = by_key[(b, a, recipe)]
-                adaptations: list[str] = [forward.adaptation, backward.adaptation]
-                if forward.function == backward.function:
-                    row: Row = mutation_row('single:' + a + '-' + b + ':' + recipe, 'mutation-single', [a, b], adaptations,
-                                            recipe, [forward.function], 'single',
-                                            'adapt-assets/demos/mutations/' + a + '-' + b + '/' + recipe + '.{commit}-pov.webm')
-                    rows[str(row['id'])] = row
-                    continue
-                pair_functions: frozenset[str] = frozenset((forward.function, backward.function))
-                if pair_functions in seen:
-                    continue
-                seen.add(pair_functions)
-                family: str = family_of(recipe, (forward.function, backward.function))
-                identifier: str = 'pair:' + a + '-' + b + ':' + family
-                if identifier in rows:
-                    raise InputError('duplicate clip id ' + identifier)
-                row = mutation_row(identifier, 'mutation-pair', [a, b], adaptations, family,
-                                   [forward.function, backward.function], 'pair',
-                                   'adapt-assets/demos/mutations/' + a + '-' + b + '/' + family + '.{commit}-pair.webm')
-                row['labels'] = [names[a] + ' + ' + names[b], names[b] + ' + ' + names[a]]
-                rows[identifier] = row
-    ordered: list[Row] = sorted(rows.values(), key=row_order)
-    clip_of: dict[str, tuple[str, str]] = {}
-    for row in ordered:
-        keys: list[str] = list(row['function_keys'])  # type: ignore[call-overload]
-        for position, function in enumerate(keys):
-            half: str = 'single' if row['variant'] == 'single' else ('a-b' if position == 0 else 'b-a')
-            clip_of.setdefault(function, (str(row['id']), half))
-    index_rows: list[Row] = []
-    for slot in sorted(slots, key=lambda held: (held.lead, held.partner, RECIPES.index(held.recipe))):
-        if slot.function not in clip_of:
-            raise InputError('slot without a clip: ' + slot.adaptation)
-        clip_id: str
-        half: str
-        clip_id, half = clip_of[slot.function]
-        index_rows.append({'lead': slot.lead, 'partner': slot.partner, 'recipe': slot.recipe,
-                           'adaptation': slot.adaptation, 'clip_id': clip_id, 'half': half})
-    return ordered, index_rows
-
-
-def mutation_row(identifier: str, population: str, skills: list[str], adaptations: list[str], recipe: str,
-                 functions: list[str], variant: str, r2_key: str) -> Row:
-    return make_row(identifier, population, skills, adaptations, recipe, functions, variant, None, None, 'pov', 10.0,
-                    None, None, 'pending', None, [r2_key])
 
 
 def make_row(identifier: str, population: str, skills: list[str], adaptations: list[str], recipe: str | None,
@@ -259,6 +171,44 @@ def build_upgrade_rows(upgrades: Path) -> list[Row]:
     return rows
 
 
+def ability_id(lead: str, partner: str, slot: int) -> str:
+    return 'adapt:mutated/' + lead + '/adapt/' + partner + '/' + SLOT_KEYS[slot - 1]
+
+
+def name_slug(name: str) -> str:
+    return SLUG_DROP.sub('-', name.lower().replace("'", '')).strip('-')
+
+
+def build_ability_rows(pairs: Path) -> list[Row]:
+    """One first-person row per pair ability, read from the pair language files (`<lead>/en_US.toml`, section
+    `mutated.signature.<lead>.<partner>.<slot>`). The scenario is `scenarios/abilities/<lead>.json`, key `<partner>-<n>`."""
+    if not pairs.is_dir():
+        raise InputError('missing input: ' + str(pairs))
+    rows: list[Row] = []
+    for file in sorted(pairs.glob('*/' + PAIR_LANG)):
+        try:
+            data: dict = tomllib.loads(file.read_text(encoding='utf-8'))
+        except tomllib.TOMLDecodeError as error:
+            raise InputError('malformed TOML in ' + str(file) + ': ' + str(error)) from error
+        for lead, partners in data.get('mutated', {}).get('signature', {}).items():
+            for partner, slots in partners.items():
+                for key, body in slots.items():
+                    if key not in SLOT_KEYS or not isinstance(body, dict) or 'name' not in body:
+                        continue
+                    slot: int = SLOT_KEYS.index(key) + 1
+                    name: str = str(body['name'])
+                    row: Row = make_row('ability:' + lead + '-' + partner + ':' + str(slot), 'ability', [lead, partner],
+                                        [ability_id(lead, partner, slot)], None, [], 'single',
+                                        {'file': lead, 'entry': partner + '-' + str(slot)}, None, 'pov', 10.0,
+                                        str(body.get('description') or ''), file.parent.name + '/' + PAIR_LANG, 'untested',
+                                        'no scenario written yet',
+                                        ['adapt-assets/demos/mutations/' + lead + '-' + partner + '/' + str(slot) + '-' + name_slug(name)
+                                         + '.{commit}-pov.webm'])
+                    row['name'] = name
+                    rows.append(row)
+    return rows
+
+
 def build_ui_rows() -> list[Row]:
     return [make_row('ui:' + flow, 'ui', [], [], None, [], 'single', None, None, 'pov', 20.0,
                      'needs-scenario: ' + description, None, 'pending', 'needs-scenario',
@@ -272,54 +222,36 @@ def dump(rows: list[Row]) -> bytes:
 
 def parse_arguments(argv: list[str]) -> argparse.Namespace:
     here: Path = Path(__file__).resolve().parent
-    parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--slots', type=Path, required=True)
-    parser.add_argument('--out', type=Path, required=True)
-    parser.add_argument('--root', type=Path, default=here.parents[3])
+    root: Path = here.parents[3]
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--out', type=Path, required=True, help='folder for manifest.jsonl')
+    parser.add_argument('--root', type=Path, default=root)
     parser.add_argument('--matrix', type=Path, default=here.parent / 'gameplay' / 'adaptation-matrix.json')
     parser.add_argument('--sheets', type=Path, default=here / 'sheets')
     parser.add_argument('--upgrades', type=Path, default=here.parent / 'gameplay' / 'upgrades')
     parser.add_argument('--gameplay', type=Path, default=here.parent / 'gameplay')
+    parser.add_argument('--pairs', type=Path, default=root / 'content' / 'src' / 'main' / 'resources' / 'adapt' / 'lang' / 'pairs',
+                        help='pair ability language files')
     return parser.parse_args(argv)
 
 
 def main(argv: list[str]) -> int:
     arguments: argparse.Namespace = parse_arguments(argv)
     try:
-        slots: list[Slot] = load_slots(arguments.slots)
         sheets: dict[str, tuple[str, dict[str, object]]] = load_sheets(arguments.sheets)
         cases: dict[str, Case] = load_cases(arguments.gameplay, arguments.root)
         base: list[Row] = build_base_rows(arguments.matrix, sheets, cases)
-        mutation_rows: list[Row]
-        slot_rows: list[Row]
-        mutation_rows, slot_rows = build_mutation_rows(slots)
-        rows: list[Row] = sorted(build_ui_rows() + base + build_upgrade_rows(arguments.upgrades) + mutation_rows,
+        rows: list[Row] = sorted(build_ui_rows() + base + build_upgrade_rows(arguments.upgrades) + build_ability_rows(arguments.pairs),
                                  key=row_order)
     except InputError as error:
         print('footage_manifest: ' + str(error), file=sys.stderr)
         return 2
     arguments.out.mkdir(parents=True, exist_ok=True)
     (arguments.out / 'manifest.jsonl').write_bytes(dump(rows))
-    (arguments.out / 'slots.jsonl').write_bytes(dump(slot_rows))
-    report(rows, slot_rows, [row['id'] for row in base if row['assertion'] is None])
-    return 0
-
-
-def report(rows: list[Row], slot_rows: list[Row], uncased: list[object]) -> None:
-    counts: dict[str, int] = {population: sum(1 for row in rows if row['population'] == population)
-                              for population in POPULATIONS}
     for population in POPULATIONS:
-        print(population + ': ' + str(counts[population]) + ' (plan ' + str(PLAN_TOTALS[population]) + ')')
-        if counts[population] != PLAN_TOTALS[population]:
-            print('warning: ' + population + ' differs from the plan snapshot', file=sys.stderr)
-    families: dict[str, int] = {}
-    for row in rows:
-        if row['population'] == 'mutation-pair':
-            families[str(row['recipe'])] = families.get(str(row['recipe']), 0) + 1
-    print('pair families: ' + ', '.join(family + '=' + str(families[family]) for family in sorted(families))
-          + ' (plan ' + str(PLAN_PAIR_FAMILIES) + ')')
-    print('total clips: ' + str(len(rows)) + ', slots: ' + str(len(slot_rows)))
-    print('base without a gameplay assertion: ' + str(len(uncased)))
+        print(population + ': ' + str(sum(1 for row in rows if row['population'] == population)))
+    print('base without a gameplay assertion: ' + str(sum(1 for row in base if row['assertion'] is None)))
+    return 0
 
 
 if __name__ == '__main__':

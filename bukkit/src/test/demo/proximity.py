@@ -7,7 +7,7 @@ import manifest
 
 LIMIT_BLOCKS: float = 2.5
 SAMPLE_TICKS: int = 5
-ALLOW_FLOORS: dict[str, float] = {'bind-ritual': 2.0, 'frozen-gui': 2.4, 'golem-errand': 2.0}
+ALLOW_FLOORS: dict[str, float] = {'bind-ritual': 2.0, 'frozen-gui': 2.4, 'golem-errand': 2.0, 'golem-contact': 0.0}
 NEAREST: re.Pattern[str] = re.compile(r'nearest=(none|\d+(?:\.\d+)?)')
 
 

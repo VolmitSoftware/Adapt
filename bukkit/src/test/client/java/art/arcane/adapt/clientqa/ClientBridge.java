@@ -61,7 +61,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -143,6 +145,11 @@ public final class ClientBridge {
     private static long particleLayers;
     private static long droppedEvents;
     private static long keyDeadline;
+    private static final ArrayDeque<String> CHAT_SEEN = new ArrayDeque<>();
+    private static final int CHAT_SEEN_LIMIT = 32;
+    private static final double GLOW_RANGE_SQUARED = 64.0 * 64.0;
+    private static int glowSeen;
+    private static ChatVisiblity restoreChat;
     private static volatile long recordStartTick = -1;
     private static volatile long recordStopTick = -1;
     private static volatile boolean exportStarted;
@@ -161,6 +168,7 @@ public final class ClientBridge {
             start(client);
         }
         ticks++;
+        sampleGlow(client);
         if (ticks >= keyDeadline && !HELD_KEYS.isEmpty()) {
             release(client);
         }
@@ -183,6 +191,57 @@ public final class ClientBridge {
                 request.result().completeExceptionally(failure);
             }
         }
+    }
+
+    /** Glowing entities around the player, kept as the most seen at once since the take began (clear-events); per-viewer glows count. */
+    private static void sampleGlow(Minecraft client) {
+        if (client.level == null || client.player == null) {
+            return;
+        }
+        int glowing = 0;
+        for (Entity entity : client.level.entitiesForRendering()) {
+            if (entity != client.player && entity.isCurrentlyGlowing() && entity.distanceToSqr(client.player) <= GLOW_RANGE_SQUARED) {
+                glowing++;
+            }
+        }
+        glowSeen = Math.max(glowSeen, glowing);
+    }
+
+    /** A chat or system line the client received; the take keeps the latest ones. */
+    public static void chat(Component message) {
+        CHAT_SEEN.addLast(message.getString());
+        while (CHAT_SEEN.size() > CHAT_SEEN_LIMIT) {
+            CHAT_SEEN.removeFirst();
+        }
+    }
+
+    private static void startTake() {
+        glowSeen = 0;
+        CHAT_SEEN.clear();
+    }
+
+    private static void chatVisibility(Minecraft client, String value) {
+        ChatVisiblity wanted = switch (value) {
+            case "full" -> ChatVisiblity.FULL;
+            case "system" -> ChatVisiblity.SYSTEM;
+            case "hidden" -> ChatVisiblity.HIDDEN;
+            default -> throw new IllegalArgumentException("chat visibility must be full, system or hidden");
+        };
+        if (restoreChat == null) {
+            restoreChat = client.options.chatVisibility().get();
+        }
+        client.options.chatVisibility().set(wanted);
+        client.options.broadcastOptions();
+    }
+
+    /** Puts back the chat visibility a take changed, so the next take records without chat. */
+    private static void restoreChatVisibility(Minecraft client) {
+        if (restoreChat == null) {
+            return;
+        }
+        client.options.chatVisibility().set(restoreChat);
+        client.options.broadcastOptions();
+        restoreChat = null;
     }
 
     public static synchronized void frame() {
@@ -428,6 +487,7 @@ public final class ClientBridge {
                 client.player.connection.sendCommand(command.startsWith("/") ? command.substring(1) : command);
             }
             case "look" -> look(client, input);
+            case "chat-visibility" -> chatVisibility(client, input.get("value").getAsString());
             case "slot" -> selectSlot(client, requiredInt(input, "index"));
             case "window" -> window(client, input);
             case "anvil-name" -> anvilName(client, input.get("text").getAsString());
@@ -460,7 +520,11 @@ public final class ClientBridge {
                     }
                 });
             }
-            case "clear-events" -> clearEvents();
+            case "clear-events" -> {
+                clearEvents();
+                restoreChatVisibility(client);
+                startTake();
+            }
             case "record" -> record(client, input.get("action").getAsString());
             case "capture" -> capture(client, input);
             case "fit-window" -> LiveCapture.fitWindow(client, requiredInt(input, "width"), requiredInt(input, "height"));
@@ -553,6 +617,7 @@ public final class ClientBridge {
                 }
                 recordStopTick = ticks;
                 Flashback.finishRecordingReplay();
+                restoreChatVisibility(client);
             }
             default -> throw new IllegalArgumentException("record action must be start or stop");
         }
@@ -579,6 +644,7 @@ public final class ClientBridge {
                 }
                 LiveCapture finished = capture;
                 capture = null;
+                restoreChatVisibility(client);
                 try {
                     finished.stop(client);
                 } finally {
@@ -1171,6 +1237,12 @@ public final class ClientBridge {
         result.addProperty("captureFrames", capture != null ? capture.frames() : captureFrames);
         result.addProperty("captureSeconds", capture != null ? capture.seconds() : captureSeconds);
         result.addProperty("captureSource", captureSource);
+        result.addProperty("glowSeen", glowSeen);
+        JsonArray chatSeen = new JsonArray();
+        for (String line : CHAT_SEEN) {
+            chatSeen.add(line);
+        }
+        result.add("chatSeen", chatSeen);
         ReplayServer replayServer = Flashback.getReplayServer();
         result.addProperty("replayOpen", replayServer != null);
         result.addProperty("replayReady", replayServer != null && replayServer.isReady());

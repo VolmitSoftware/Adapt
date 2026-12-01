@@ -1,0 +1,7356 @@
+{
+ "agility-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/agility/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a Pocket Watch pulse that rearms a spent charge stamps its cooldown"
+   },
+   {
+    "op": "delta>=",
+    "path": [
+     "stats",
+     "agility.skyrunner.dashes"
+    ],
+    "probe": "snapshot",
+    "text": "a fourth dash in one airtime, past the three charges, only exists because the slow fall rearmed them",
+    "value": 4
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "forward"
+    ],
+    "ticks": 9,
+    "verb": "keys"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 150,
+    "verb": "press"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 70,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Falling slowly under Pocket Watch, the player dashes through the air with every charge, the slow fall rearms them, and a fourth dash goes out."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos agility",
+   "adaptqa demo learn {actor} adapt:chronos/pocket_watch 5",
+   "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/agility/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/agility/first"
+  ],
+  "level": 3,
+  "maxTicks": 300,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:clock"
+  ],
+  "prelude": [
+   {
+    "pitch": 20,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "kinetics-spire"
+ },
+ "agility-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/agility/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a Second Chance rewind that puts the run-up back stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo rsst",
+    "op": "match",
+    "probe": "command",
+    "text": "the sprint right after the rewind starts well above a plain sprint speed of 0.13, the run-up came back",
+    "value": "contents: (14[5-9]|1[5-9]\\d|[2-9]\\d\\d)\\.0d"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 190,
+    "verb": "press"
+   },
+   {
+    "ticks": 95,
+    "verb": "wait"
+   },
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 0
+   },
+   {
+    "ticks": 97,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 30,
+    "verb": "press"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result storage adapt:demo rsst double 1 run attribute {actor} minecraft:movement_speed get 1000",
+    "verb": "command"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "After a long run the player rewinds to the mark, sprints again at once, and the speed is already built up instead of starting from nothing."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos agility",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:agility/upgrade/slipstream 3",
+   "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/agility/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/agility/second"
+  ],
+  "level": 3,
+  "maxTicks": 340,
+  "pre": [],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "runway"
+ },
+ "agility-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/agility/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a Second Chance save that grants the escape boost stamps its cooldown"
+   },
+   {
+    "command": "scoreboard players get {actor} demo_deaths",
+    "op": "match",
+    "probe": "command",
+    "text": "the 40-damage blow never kills the player, the hourglass save holds it off",
+    "value": "has 0 \\["
+   },
+   {
+    "command": "data get storage adapt:demo ehar",
+    "op": "match",
+    "probe": "command",
+    "text": "the save gives six points of armor with nothing worn, from Armor-Up",
+    "value": "contents: [4-9](\\.\\d+)?d$"
+   },
+   {
+    "command": "data get storage adapt:demo ehsp",
+    "op": "match",
+    "probe": "command",
+    "text": "the save lifts walking speed above the plain 0.10, standing in for a filled Wind Up",
+    "value": "contents: (1[4-9]\\d|[2-9]\\d\\d)\\.0d"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 40,
+    "verb": "hit"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result storage adapt:demo ehar double 1 run attribute {actor} minecraft:armor get",
+    "verb": "command"
+   },
+   {
+    "text": "execute store result storage adapt:demo ehsp double 1 run attribute {actor} minecraft:movement_speed get 1000",
+    "verb": "command"
+   },
+   {
+    "ticks": 70,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A lethal blow is held off by the hourglass save, and the player comes out of it faster and wearing extra armor for a few seconds."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos agility",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/agility/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/agility/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "scoreboard objectives add demo_deaths deathCount",
+   "scoreboard players set {actor} demo_deaths 0"
+  ],
+  "prelude": [
+   {
+    "pitch": 15,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "sparring"
+ },
+ "architect-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/architect/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a Second Chance save that pulls the blocks back stamps its cooldown"
+   },
+   {
+    "command": "scoreboard players get {actor} demo_deaths",
+    "op": "match",
+    "probe": "command",
+    "text": "the 40-damage blow never kills the player, the hourglass save holds it off",
+    "value": "has 0 \\["
+   },
+   {
+    "command": "data get storage adapt:demo hsring",
+    "op": "match",
+    "probe": "command",
+    "text": "a placed cobblestone block now stands two blocks to the side of the player, in the shelter ring",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 40,
+    "verb": "hit"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store success storage adapt:demo hsring byte 1 if block ~2 ~ ~ minecraft:cobblestone",
+    "verb": "command"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player places a few blocks, a lethal blow is held off, and the blocks fly into a ring around the player for a few seconds before returning."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos architect",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/architect/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/architect/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:cobblestone 16",
+   "scoreboard objectives add demo_deaths deathCount",
+   "scoreboard players set {actor} demo_deaths 0"
+  ],
+  "prelude": [
+   {
+    "pitch": 60,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "architect-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/architect/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a bottle used on copper stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~ ~ ~-2 minecraft:exposed_copper",
+    "op": "match",
+    "probe": "command",
+    "text": "the copper block in front aged one stage, which a bottle alone never does",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player uses a chrono bottle on a copper block and it ages one stage at once."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos architect",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/architect/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/architect/third"
+  ],
+  "level": 3,
+  "maxTicks": 160,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:copper_block"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "axes-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/axes/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a clock click that rewinds the throw stamps its cooldown"
+   },
+   {
+    "op": "delta>=",
+    "path": [
+     "stats",
+     "axes.worldsplitter.thrown"
+    ],
+    "probe": "snapshot",
+    "text": "a second throw goes out inside the two second throw cooldown, so the first throw was rewound",
+    "value": 2
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 10,
+    "verb": "press"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   },
+   {
+    "ticks": 7,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player throws an axe, sneak clicks a clock, and can throw again at once with no cooldown."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos axes",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/axes/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/axes/first"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "item replace entity {actor} weapon.offhand with minecraft:clock",
+   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     2.0,
+     -12.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "archery"
+ },
+ "axes-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/axes/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "an echoed throw stamps its cooldown"
+   },
+   {
+    "command": "execute if score #h2 adaptdemo < #h1 adaptdemo",
+    "op": "match",
+    "probe": "command",
+    "text": "the husk loses health again a second after the axe has already come home, the echo hit",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #h1 adaptdemo run data get entity @e[type=minecraft:husk,limit=1,sort=nearest] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #h2 adaptdemo run data get entity @e[type=minecraft:husk,limit=1,sort=nearest] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A thrown axe hits a husk, comes home, and a second after the first hit an after image of the axe strikes the husk again."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos axes",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
+   "adaptqa demo learn {actor} adapt:chronos/temporal_echo 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/axes/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/axes/second"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-8 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     1.3,
+     -7.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "axes-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/axes/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a Second Chance save that hardens the bark stamps its cooldown"
+   },
+   {
+    "command": "scoreboard players get {actor} demo_deaths",
+    "op": "match",
+    "probe": "command",
+    "text": "the 40-damage blow never kills the player, the hourglass save holds it off",
+    "value": "has 0 \\["
+   },
+   {
+    "op": "after>=",
+    "path": [
+     "absorption"
+    ],
+    "probe": "snapshot",
+    "text": "the save wraps the player in absorption hearts that last the take",
+    "value": 8
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 40,
+    "verb": "hit"
+   },
+   {
+    "ticks": 80,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A lethal blow is held off by the hourglass save, and a shell of absorption hearts forms around the player as the nearby mobs are sundered."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos axes",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/axes/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/axes/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "scoreboard objectives add demo_deaths deathCount",
+   "scoreboard players set {actor} demo_deaths 0"
+  ],
+  "prelude": [
+   {
+    "pitch": 15,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "sparring"
+ },
+ "blocking-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/blocking/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a shield block that erases debt stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo gdhp",
+    "op": "match",
+    "probe": "command",
+    "text": "once the debt is paid out the player stands at 6.5 health or more, two points of it were erased, plain Borrowed Time leaves about 5",
+    "value": "contents: (6[5-9]|[7-9]\\d|1\\d\\d)$"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "damage {actor} 15 minecraft:generic",
+    "verb": "command"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 4,
+    "verb": "hit"
+   },
+   {
+    "ticks": 180,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result storage adapt:demo gdhp int 1 run data get entity {actor} Health 10",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run gamerule natural_health_regeneration true",
+    "verb": "command"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player takes a hit that goes on the debt, raises a shield and blocks a mob, and the blocked hit wipes part of the debt."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos blocking",
+   "adaptqa demo learn {actor} adapt:chronos/borrowed_time 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/blocking/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/blocking/first"
+  ],
+  "level": 3,
+  "maxTicks": 340,
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run gamerule natural_health_regeneration false",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "sparring"
+ },
+ "blocking-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/blocking/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a Second Chance rewind that mends the shield stamps its cooldown"
+   },
+   {
+    "command": "execute if items entity {actor} weapon.offhand *[minecraft:damage=0]",
+    "op": "match",
+    "probe": "command",
+    "text": "the shield worn down by two blocked hits is whole again after the rewind",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "back"
+    ],
+    "ticks": 10,
+    "verb": "keys"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 70,
+    "verb": "press"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "amount": 6,
+    "verb": "hit"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "amount": 6,
+    "verb": "hit"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 10,
+    "verb": "press"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "ticks": 27,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player blocks two hits with a shield, then rewinds, and the wear the shield took is wound back off it."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos blocking",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/blocking/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/blocking/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "sparring"
+ },
+ "blocking-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/blocking/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a field thrown with a shield in the off hand stamps its cooldown"
+   },
+   {
+    "command": "execute if score #sb adaptdemo matches ..100",
+    "op": "match",
+    "probe": "command",
+    "text": "the zombie right in front of the shield has its jump locked by the shield bubble while the thrown field sits ten blocks away",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 14,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 26,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #sb adaptdemo run attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:jump_strength get 1000",
+    "verb": "command"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "ticks": 34,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player throws a stasis shard far ahead with a shield in the off hand, and a small bubble on the shield slows the mob standing in front of it."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos blocking",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/blocking/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/blocking/third"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "scoreboard players set #sb adaptdemo 999"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "pitch": -10,
+    "verb": "look",
+    "yaw": 90
+   }
+  ],
+  "set": "sparring"
+ },
+ "brewing-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/brewing/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a field steeped with the off-hand potion stamps its cooldown"
+   },
+   {
+    "command": "execute if score #wk adaptdemo matches 1",
+    "op": "match",
+    "probe": "command",
+    "text": "the zombie held in the field carries Weakness from the potion, which the field alone never gives",
+    "value": "Test passed"
+   },
+   {
+    "command": "clear {actor} minecraft:potion 0",
+    "op": "match",
+    "probe": "command",
+    "text": "the steeped potion is used up from the off hand",
+    "value": "Found 0|No items were found"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store success score #wk adaptdemo if entity @e[type=minecraft:zombie,distance=..10,nbt={active_effects:[{id:\"minecraft:weakness\"}]}]",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "ticks": 36,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A thrown stasis shard opens a field around the mobs, and the potion from the off hand is steeped into it, weakening everything held inside."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos brewing",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/brewing/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/brewing/second"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
+   "item replace entity {actor} weapon.offhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:weakness\"}]",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     -1.5,
+     0.0,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "sparring"
+ },
+ "brewing-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/brewing/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a harmful effect that came back stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo ladur",
+    "op": "match",
+    "probe": "command",
+    "text": "a Slowness minute reads about half its length ten ticks later, shortened because it hit twice in a minute",
+    "value": "contents: ([1-9]\\d?|[1-5]\\d\\d|6[0-4]\\d)$"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "text": "effect give {actor} minecraft:slowness 3 0 true",
+    "verb": "command"
+   },
+   {
+    "ticks": 75,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "text": "effect give {actor} minecraft:slowness 60 0 true",
+    "verb": "command"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result storage adapt:demo ladur int 1 run data get entity {actor} active_effects[0].duration",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player is slowed twice within a minute, and the second slowness runs far shorter than the minute it was given."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos brewing",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/brewing/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/brewing/third"
+  ],
+  "level": 3,
+  "maxTicks": 180,
+  "pre": [
+   "scoreboard objectives add adaptdemo dummy"
+  ],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "crafting-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/crafting/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a bottle that rewinds the worn tool stamps its cooldown"
+   },
+   {
+    "command": "execute if items entity {actor} weapon.offhand *[minecraft:damage=0]",
+    "op": "match",
+    "probe": "command",
+    "text": "the pickaxe in the off hand has no wear left, a bottle alone never repairs anything",
+    "value": "Test passed"
+   },
+   {
+    "op": "delta<",
+    "path": [
+     "chronos",
+     "storedSeconds"
+    ],
+    "probe": "snapshot",
+    "text": "the bottle spent stored seconds on the repair",
+    "value": 0
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player uses a chrono bottle while holding a worn pickaxe in the off hand, and the pickaxe is wound back to new."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos crafting",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/crafting/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/crafting/first"
+  ],
+  "level": 3,
+  "maxTicks": 160,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
+   "item replace entity {actor} weapon.offhand with minecraft:diamond_pickaxe[minecraft:damage=1000]"
+  ],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "crafting-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/crafting/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a furnace opened lately cooks faster out of the aura and stamps its cooldown"
+   },
+   {
+    "command": "execute at @e[type=minecraft:marker,tag=ph,limit=1] if items block ~ ~ ~-2 container.2 minecraft:iron_ingot",
+    "op": "match",
+    "probe": "command",
+    "text": "the raw iron is already smelted though the player stood well outside the aura and a plain furnace needs ten seconds",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "action": "close",
+    "verb": "window"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at @e[type=minecraft:marker,tag=ph,limit=1] run item replace block ~ ~ ~-2 container.0 with minecraft:raw_iron",
+    "verb": "command"
+   },
+   {
+    "text": "execute at @e[type=minecraft:marker,tag=ph,limit=1] run item replace block ~ ~ ~-2 container.1 with minecraft:coal",
+    "verb": "command"
+   },
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 0
+   },
+   {
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 75,
+    "verb": "press"
+   },
+   {
+    "ticks": 75,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player opens a furnace, starts it smelting, and walks far away, and it still finishes the iron far ahead of its time."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos crafting",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/crafting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/crafting/second"
+  ],
+  "level": 3,
+  "maxTicks": 300,
+  "pre": [
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"ph\"]}",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:furnace",
+   "execute at {actor} run gamerule random_tick_speed 0"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "crafting-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/crafting/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a Second Chance save that rewinds armor wear stamps its cooldown"
+   },
+   {
+    "command": "scoreboard players get {actor} demo_deaths",
+    "op": "match",
+    "probe": "command",
+    "text": "the 40-damage blow never kills the player, the hourglass save holds it off",
+    "value": "has 0 \\["
+   },
+   {
+    "command": "data get storage adapt:demo mmpre",
+    "op": "match",
+    "probe": "command",
+    "text": "the two earlier hits wore the chestplate past its starting damage",
+    "value": "contents: 0b"
+   },
+   {
+    "command": "data get storage adapt:demo mmpost",
+    "op": "match",
+    "probe": "command",
+    "text": "the save rewinds that wear, the chestplate is back at its starting damage",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "amount": 8,
+    "verb": "hit"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "amount": 8,
+    "verb": "hit"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store success storage adapt:demo mmpre byte 1 if items entity {actor} armor.chest *[minecraft:damage=100]",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 40,
+    "verb": "hit"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store success storage adapt:demo mmpost byte 1 if items entity {actor} armor.chest *[minecraft:damage=100]",
+    "verb": "command"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Two hits wear the armor down, then a lethal blow is held off and the armor is wound back to what it was before the fight."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos crafting",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/crafting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/crafting/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "scoreboard objectives add demo_deaths deathCount",
+   "scoreboard players set {actor} demo_deaths 0",
+   "item replace entity {actor} armor.chest with minecraft:iron_chestplate[minecraft:damage=100]"
+  ],
+  "prelude": [
+   {
+    "pitch": 15,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "sparring"
+ },
+ "discovery-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/discovery/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a first hit from a studied species stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo rfhp",
+    "op": "match",
+    "probe": "command",
+    "text": "the first zombie hit is dulled harder than Deja Vu alone, so the player keeps more than 15 health",
+    "value": "contents: (1[5-9]\\d)$"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 10,
+    "verb": "hit"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result storage adapt:demo rfhp int 1 run data get entity {actor} Health 10",
+    "verb": "command"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The first hit from a studied mob lands and is dulled as if the player had felt it before."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt clear stats player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos discovery",
+   "adaptqa demo learn {actor} adapt:chronos/deja_vu 5",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/discovery/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/discovery/first"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:zombie ~5 ~ ~5 {NoAI:1b,Silent:1b,Health:1.0f,Tags:[\"rfnote\"]}",
+   "damage @e[tag=rfnote,limit=1] 5 minecraft:player_attack by {actor}"
+  ],
+  "prelude": [
+   {
+    "pitch": 15,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "sparring"
+ },
+ "discovery-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/discovery/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a second find from a finished brush stamps its cooldown"
+   },
+   {
+    "command": "clear {actor} minecraft:gold_nugget 0",
+    "op": "match",
+    "probe": "command",
+    "text": "the block held one gold nugget, and the player picked up two",
+    "value": "Found ([2-9]|[1-9][0-9]+) matching"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 70,
+    "verb": "keys"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 50,
+    "verb": "keys"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player brushes a suspicious sand block clean inside the time aura and two gold nuggets pop out where one was buried."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos discovery",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/discovery/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/discovery/second"
+  ],
+  "level": 3,
+  "maxTicks": 250,
+  "pre": [
+   "clear {actor}",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "item replace entity {actor} weapon.mainhand with minecraft:brush",
+   "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:suspicious_sand{item:{id:\"minecraft:gold_nugget\",count:1}}"
+  ],
+  "prelude": [
+   {
+    "pitch": 40,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "offset": [
+     0.5,
+     0.0,
+     -0.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   }
+  ],
+  "set": "arena"
+ },
+ "discovery-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/discovery/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a Second Chance save that lights up the mobs stamps its cooldown"
+   },
+   {
+    "command": "scoreboard players get {actor} demo_deaths",
+    "op": "match",
+    "probe": "command",
+    "text": "the 40-damage blow never kills the player, the hourglass save holds it off",
+    "value": "has 0 \\["
+   },
+   {
+    "command": "execute if score #gl adaptdemo matches 1",
+    "op": "match",
+    "probe": "command",
+    "text": "the nearby zombies glow through walls after the save",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 40,
+    "verb": "hit"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store success score #gl adaptdemo if entity @e[type=minecraft:zombie,distance=..10,nbt={active_effects:[{id:\"minecraft:glowing\"}]}]",
+    "verb": "command"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A lethal blow is held off by the hourglass save, and every mob around lights up with a glow."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos discovery",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/discovery/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/discovery/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "scoreboard objectives add demo_deaths deathCount",
+   "scoreboard players set {actor} demo_deaths 0",
+   "scoreboard objectives add adaptdemo dummy"
+  ],
+  "prelude": [
+   {
+    "pitch": 15,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "sparring"
+ },
+ "enchanting-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/enchanting/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a Second Chance rewind that mends enchanted gear stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo ugpre",
+    "op": "match",
+    "probe": "command",
+    "text": "the five sword swings left the enchanted sword worn",
+    "value": "contents: 0b"
+   },
+   {
+    "command": "data get storage adapt:demo ugpost",
+    "op": "match",
+    "probe": "command",
+    "text": "after the rewind the sword has all its durability again",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "forward"
+    ],
+    "ticks": 5,
+    "verb": "keys"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store success storage adapt:demo ugpre byte 1 if items entity {actor} weapon.mainhand *[minecraft:damage=0]",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 10,
+    "verb": "press"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store success storage adapt:demo ugpost byte 1 if items entity {actor} weapon.mainhand *[minecraft:damage=0]",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player wears an enchanted sword down on a mob, rewinds, and the durability it lost comes back."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos enchanting",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/enchanting/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/enchanting/first"
+  ],
+  "level": 3,
+  "maxTicks": 260,
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={'minecraft:sharpness':1}]",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:knockback_resistance base set 1",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run effect give @s minecraft:fire_resistance 60 0 true"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "sparring"
+ },
+ "enchanting-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/enchanting/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a bottle used on an anvil stamps its cooldown"
+   },
+   {
+    "op": "delta<=",
+    "path": [
+     "chronos",
+     "storedSeconds"
+    ],
+    "probe": "snapshot",
+    "text": "the bottle pays thirty seconds of stored time into the anvil, more than the bottle gathers back while held",
+    "value": -20
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player uses a chrono bottle on an anvil, and the anvil work there costs as if the item had never been worked."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos enchanting",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/enchanting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/enchanting/second"
+  ],
+  "level": 3,
+  "maxTicks": 160,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.95,
+     -0.4
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "enchanting-anvil"
+ },
+ "enchanting-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/enchanting/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a Second Chance rewind soon after enchanting stamps its cooldown"
+   },
+   {
+    "command": "execute if items entity {actor} hotbar.0 minecraft:iron_sword unless items entity {actor} hotbar.0 *[minecraft:enchantments~[{levels:{min:1}}]]",
+    "op": "match",
+    "probe": "command",
+    "text": "the sword is plain again after the rewind",
+    "value": "Test passed"
+   },
+   {
+    "command": "clear {actor} minecraft:lapis_lazuli 0",
+    "op": "match",
+    "probe": "command",
+    "text": "the lapis paid at the table is handed back, a plain rewind keeps it spent",
+    "value": "Found 16 matching"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "right"
+    ],
+    "ticks": 6,
+    "verb": "keys"
+   },
+   {
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "action": "list",
+    "verb": "window"
+   },
+   {
+    "action": "shift",
+    "slot": 29,
+    "verb": "window"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "action": "shift",
+    "slot": 30,
+    "verb": "window"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "action": "button",
+    "index": 0,
+    "verb": "window"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "action": "close",
+    "verb": "window"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 10,
+    "verb": "press"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player enchants a sword, rewinds soon after, and the sword comes back plain with its levels and lapis returned."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos enchanting",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/enchanting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/enchanting/third"
+  ],
+  "level": 3,
+  "maxTicks": 300,
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp add {actor} 30 levels"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "enchanting-table"
+ },
+ "excavation-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/excavation/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "an echoed clod stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} as @e[type=minecraft:zombie,distance=..20] if score @s exh2 < @s exh1",
+    "op": "match",
+    "probe": "command",
+    "text": "a zombie loses health again a second after the clod landed, the echo hit",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 18,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..20] store result score @s exh1 run data get entity @s Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..20] store result score @s exh2 run data get entity @s Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A clod flung from a dug block hits a zombie, and a second later the same clod strikes it again."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos excavation",
+   "adaptqa demo learn {actor} adapt:excavation/clod_hurler 5",
+   "adaptqa demo learn {actor} adapt:chronos/temporal_echo 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/excavation/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/excavation/first"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
+   "enchant {actor} minecraft:efficiency 5",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..24] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:max_health base set 400",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {Health:400.0f}",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:dirt",
+   "scoreboard objectives add exh1 dummy",
+   "scoreboard objectives add exh2 dummy"
+  ],
+  "prelude": [
+   {
+    "pitch": 8,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "excavation-horde"
+ },
+ "excavation-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/excavation/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a Second Chance rewind that puts the soil back stamps its cooldown"
+   },
+   {
+    "command": "execute at @e[type=minecraft:marker,tag=rw,limit=1] if block ~ ~ ~-2 minecraft:dirt",
+    "op": "match",
+    "probe": "command",
+    "text": "the dirt block dug a moment ago stands again",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "left"
+    ],
+    "ticks": 6,
+    "verb": "keys"
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "hold": [
+     "attack"
+    ],
+    "ticks": 14,
+    "verb": "keys"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 10,
+    "verb": "press"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "ticks": 37,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player digs a block of dirt, rewinds, and the hole fills back in with the dirt leaving the inventory."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos excavation",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/excavation/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/excavation/second"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
+   "enchant {actor} minecraft:efficiency 5",
+   "give {actor} minecraft:dirt 8",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"rw\"]}",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:dirt"
+  ],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "excavation-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/excavation/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a grave that rises held in time stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo grave",
+    "op": "match",
+    "probe": "command",
+    "text": "a zombie or skeleton rose from the dug soil and stood held in time, its AI stopped",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..8,nbt={NoAI:1b}] run data modify storage adapt:demo grave set value 1b",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..8,nbt={NoAI:1b}] run data modify storage adapt:demo grave set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 45,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Digging grave soil raises a mob that stands frozen in place for a few seconds before it can move."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos excavation",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/excavation/third 3",
+   "adaptqa demo luck {actor} adapt:mutated/chronos/adapt/excavation/third",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/excavation/third"
+  ],
+  "level": 3,
+  "maxTicks": 160,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
+   "enchant {actor} minecraft:efficiency 5",
+   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..16]",
+   "execute at {actor} run kill @e[type=minecraft:skeleton,distance=..16]",
+   "data modify storage adapt:demo grave set value 0b"
+  ],
+  "prelude": [
+   {
+    "pitch": -17,
+    "verb": "look",
+    "yaw": 135
+   }
+  ],
+  "set": "excavation-mound"
+ },
+ "golemancy-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/golemancy/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a Second Chance rewind that takes the golem along stamps its cooldown"
+   },
+   {
+    "command": "execute at @e[type=minecraft:marker,tag=rr,limit=1] if entity @e[type=minecraft:iron_golem,tag=gc,distance=..5.6]",
+    "op": "match",
+    "probe": "command",
+    "text": "the golem moved away during the walk is back beside its starting spot after the rewind",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "back"
+    ],
+    "ticks": 10,
+    "verb": "keys"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run tp @e[type=minecraft:iron_golem,tag=gc,limit=1] ~-6 ~ ~-3",
+    "verb": "command"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 10,
+    "verb": "press"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "ticks": 33,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player walks off and the golem is moved away, then the rewind brings the player and the golem back to where they stood."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos golemancy",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/golemancy/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/golemancy/second"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "execute at {actor} run summon minecraft:iron_golem ~4 ~0 ~-3 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gc\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
+   "adaptqa demo bind {actor} gc blank",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"rr\"]}"
+  ],
+  "prelude": [
+   {
+    "pitch": 5,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "taming-field"
+ },
+ "golemancy-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/golemancy/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a killing blow on the golem that leaves it standing stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo ghhp",
+    "op": "match",
+    "probe": "command",
+    "text": "the golem hit for 200 is left on a few health points, not dead",
+    "value": "contents: [3-9]\\d$"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "text": "damage @e[type=minecraft:iron_golem,tag=gc,limit=1] 200 minecraft:generic",
+    "verb": "command"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result storage adapt:demo ghhp int 1 run data get entity @e[type=minecraft:iron_golem,tag=gc,limit=1] Health 10",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "ticks": 24,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A blow that would shatter the golem leaves it alive at a sliver of health."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos golemancy",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/golemancy/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/golemancy/third"
+  ],
+  "level": 3,
+  "maxTicks": 160,
+  "pre": [
+   "execute at {actor} run summon minecraft:iron_golem ~4 ~0 ~-3 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gc\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
+   "adaptqa demo bind {actor} gc blank",
+   "execute at {actor} run data merge entity @e[type=minecraft:iron_golem,tag=gc,limit=1] {Health:50.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 5,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "taming-field"
+ },
+ "herbalism-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/herbalism/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a bottle used on a composter stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~ ~ ~-2 minecraft:composter[level=8]",
+    "op": "match",
+    "probe": "command",
+    "text": "the composter is full after a single bottle use",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player uses a chrono bottle on an empty composter and it fills to the brim at once."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos herbalism",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/herbalism/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/herbalism/second"
+  ],
+  "level": 3,
+  "maxTicks": 160,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:composter[level=0]"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "herbalism-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/herbalism/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a payback pulse paid from the food bar stamps its cooldown"
+   },
+   {
+    "op": "delta<=",
+    "path": [
+     "saturation"
+    ],
+    "probe": "snapshot",
+    "text": "the debt payments come out of the hunger bar, a plain Borrowed Time never touches it",
+    "value": -2
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "damage {actor} 15 minecraft:generic",
+    "verb": "command"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 150,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run gamerule natural_health_regeneration true",
+    "verb": "command"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player takes a big hit that goes on the debt, and the payback pulses are paid from the food bar before the health."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos herbalism",
+   "adaptqa demo learn {actor} adapt:chronos/borrowed_time 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/herbalism/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/herbalism/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "execute at {actor} run gamerule natural_health_regeneration false"
+  ],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "hunter-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/hunter/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a clock click on a live blood trail stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if entity @e[type=minecraft:cow,distance=..3.6]",
+    "op": "match",
+    "probe": "command",
+    "text": "the wounded cow that ran off stands back where it was first hit, two and a half blocks in front of the player",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:0b}",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 45,
+    "verb": "wait"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "ticks": 21,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player wounds a cow, it runs off, and a clock click pulls it back to the spot of the first hit."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos hunter",
+   "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/hunter/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/hunter/first"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:clock",
+   "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.7,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "hunter-wound"
+ },
+ "hunter-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/hunter/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the third hit on a wounded mob roots it and stamps the cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo rpr",
+    "op": "match",
+    "probe": "command",
+    "text": "the wounded zombie is rooted at Slowness XI after three hits, one fewer than a full touch needs",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store success storage adapt:demo rpr byte 1 if entity @e[type=minecraft:zombie,distance=..8,nbt={active_effects:[{id:\"minecraft:slowness\",amplifier:10b}]}]",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "ticks": 18,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Three sword hits on a wounded zombie root it in place with fewer hits than Aberrant Touch needs."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos hunter",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/hunter/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/hunter/second"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:knockback_resistance base set 1",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:40.0f}"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "sparring"
+ },
+ "hunter-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/hunter/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a hit that stretches the hunter buffs stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo oidur",
+    "op": "match",
+    "probe": "command",
+    "text": "the Regeneration from the hit lasts well past what Blood Frenzy gives and past Time Lord on its own",
+    "value": "contents: (3[3-9]\\d|[4-9]\\d\\d|\\d{4,})$"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 6,
+    "verb": "hit"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result storage adapt:demo oidur int 1 run data get entity {actor} active_effects[{id:\"minecraft:regeneration\"}].duration",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A hit gives the hunter its Strength, Speed and Regeneration, and each of them runs far longer than usual."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos hunter",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
+   "adaptqa demo learn {actor} adapt:hunter/upgrade/blood_frenzy 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/hunter/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/hunter/third"
+  ],
+  "level": 3,
+  "maxTicks": 180,
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
+  ],
+  "prelude": [
+   {
+    "pitch": 15,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "sparring"
+ },
+ "kinetics-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/kinetics/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a mace smash kept through the slow fall stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} unless entity @e[type=minecraft:zombie,tag=sm,distance=..80]",
+    "op": "match",
+    "probe": "command",
+    "text": "one mace hit on a 20 health zombie kills it, a plain hit would leave it standing",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "forward"
+    ],
+    "ticks": 9,
+    "verb": "keys"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 150,
+    "verb": "press"
+   },
+   {
+    "ticks": 48,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     16.3,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     16.3,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     16.3,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     16.3,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     16.3,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "offset": [
+     0.5,
+     16.3,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     16.3,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     16.3,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     16.3,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player drifts down under Pocket Watch with a mace, and the height kept through the hover turns one hit into a killing smash."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos kinetics",
+   "adaptqa demo learn {actor} adapt:chronos/pocket_watch 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/kinetics/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/kinetics/first"
+  ],
+  "level": 3,
+  "maxTicks": 300,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:mace",
+   "item replace entity {actor} hotbar.1 with minecraft:clock",
+   "execute at {actor} run summon minecraft:zombie ~ ~-35 ~-2 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"sm\"]}"
+  ],
+  "prelude": [
+   {
+    "pitch": 20,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "kinetics-spire"
+ },
+ "kinetics-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/kinetics/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the second spear jab roots the cow and stamps the cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo ltr",
+    "op": "match",
+    "probe": "command",
+    "text": "two spear jabs root the cow at Slowness XI, plain Aberrant Touch needs five hits",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0.8,
+     -3.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store success storage adapt:demo ltr byte 1 if entity @e[type=minecraft:cow,distance=..8,nbt={active_effects:[{id:\"minecraft:slowness\",amplifier:10b}]}]",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Two jabs with a spear root a cow in place before it can reach the player."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos kinetics",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/kinetics/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/kinetics/second"
+  ],
+  "level": 3,
+  "maxTicks": 180,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_spear",
+   "execute at {actor} as @e[type=minecraft:cow,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} as @e[type=minecraft:cow,distance=..8] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[type=minecraft:cow,distance=..8] run data merge entity @s {Health:200.0f}",
+   "execute at {actor} as @e[type=minecraft:cow,distance=..8] run attribute @s minecraft:knockback_resistance base set 1"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.8,
+     -3.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "kinetics-spear"
+ },
+ "kinetics-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/kinetics/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a mace smash inside the field stamps its cooldown"
+   },
+   {
+    "command": "execute if score #hurt adaptdemo matches 3..",
+    "op": "match",
+    "probe": "command",
+    "text": "at least three of the four pinned cows are hurt, the smash lands on one and the shattering field passes part of it to the others",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 28,
+    "verb": "wait"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "pitch": 50,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14,limit=1,sort=nearest] at @s run tp {actor} ~ ~6 ~",
+    "verb": "command"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0.7,
+     -1.8
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0.7,
+     -1.8
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 1,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14] store result score @s ssh run data get entity @s Health",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} store result score #hurt adaptdemo if entity @e[type=minecraft:cow,distance=..14,scores={ssh=..190}]",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A mace smash inside the stasis field breaks it, and the cows it was holding all take a share of the blow."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos kinetics",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/kinetics/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/kinetics/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
+   "item replace entity {actor} hotbar.1 with minecraft:mace",
+   "execute at {actor} as @e[type=minecraft:cow,distance=..12] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[type=minecraft:cow,distance=..12] run data merge entity @s {Health:200.0f}",
+   "execute at {actor} as @e[type=minecraft:cow,distance=..12] run attribute @s minecraft:movement_speed base set 0",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard objectives add ssh dummy"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.0,
+     -3.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "kinetics-smash"
+ },
+ "nether-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/nether/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a fireball caught in the field stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo hfback",
+    "op": "match",
+    "probe": "command",
+    "text": "when the field ends the fireball flies back toward the zombie that fired it, plain Frozen Moment sends it on toward the player",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 18,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run summon minecraft:fireball ~ ~1.2 ~-3 {Motion:[0.0d,0.0d,0.3d],Tags:[\"hf\"],power:[0.0d,0.0d,0.0d]}",
+    "verb": "command"
+   },
+   {
+    "text": "data modify entity @e[type=minecraft:fireball,tag=hf,limit=1] Owner set from entity @e[type=minecraft:zombie,tag=hs,limit=1] UUID",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 90,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} positioned ~-2 ~-1 ~-12 if entity @e[type=minecraft:fireball,tag=hf,dx=4,dy=5,dz=9] run data modify storage adapt:demo hfback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A fireball is held in the stasis field for its whole length, and when the field ends it is thrown back at whoever fired it."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos nether",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/nether/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/nether/first"
+  ],
+  "level": 3,
+  "maxTicks": 420,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
+   "execute at {actor} run gamerule mob_griefing false",
+   "scoreboard objectives add adaptdemo dummy",
+   "data modify storage adapt:demo hfback set value 0b",
+   "scoreboard players set #mz adaptdemo 0",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-9 {NoAI:1b,Silent:1b,Tags:[\"hs\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:200.0d}],Health:200.0f}"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.0,
+     -4.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "nether-skull",
+  "world": "minecraft:the_nether"
+ },
+ "nether-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/nether/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the first Pocket Watch pulse over lava stamps its cooldown"
+   },
+   {
+    "command": "execute if score #y1 adaptdemo matches ..9",
+    "op": "match",
+    "probe": "command",
+    "text": "the player sinks less than a block in sixteen ticks over the lava, a plain slow fall drops about seven",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run tp {actor} ~ ~6.5 ~-2.5",
+    "verb": "command"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 120,
+    "verb": "press"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #y1 adaptdemo run data get entity {actor} Pos[1] 10",
+    "verb": "command"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #y2 adaptdemo run data get entity {actor} Pos[1] 10",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #y1 adaptdemo -= #y2 adaptdemo",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "ticks": 26,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Falling over a lava pool under Pocket Watch, the player stops and hangs in the air above the lava."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos nether",
+   "adaptqa demo learn {actor} adapt:chronos/pocket_watch 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/nether/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/nether/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:clock",
+   "scoreboard objectives add adaptdemo dummy"
+  ],
+  "prelude": [
+   {
+    "pitch": 20,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "nether-lava",
+  "world": "minecraft:the_nether"
+ },
+ "nether-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/nether/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "Fire Resistance in the Nether that gets stretched stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo lefr",
+    "op": "match",
+    "probe": "command",
+    "text": "thirty seconds of Fire Resistance read well over eighty seconds, past what Time Lord stretches it to on its own",
+    "value": "contents: (1[7-9]\\d\\d|[2-9]\\d{3}|\\d{5,})$"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "text": "effect give {actor} minecraft:fire_resistance 30 0 true",
+    "verb": "command"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result storage adapt:demo lefr int 1 run data get entity {actor} active_effects[{id:\"minecraft:fire_resistance\"}].duration",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "ticks": 18,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A drink of Fire Resistance in the Nether runs more than twice as long as Time Lord alone would stretch it."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos nether",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/nether/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/nether/third"
+  ],
+  "level": 3,
+  "maxTicks": 160,
+  "pre": [],
+  "prelude": [
+   {
+    "pitch": 20,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "nether-magma",
+  "world": "minecraft:the_nether"
+ },
+ "pickaxe-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/pickaxe/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "mining inside the field stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo fhamp",
+    "op": "match",
+    "probe": "command",
+    "text": "the player has Haste III while mining inside the field",
+    "value": "contents: 2$"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 26,
+    "verb": "wait"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "attack"
+    ],
+    "ticks": 10,
+    "verb": "keys"
+   },
+   {
+    "text": "execute store result storage adapt:demo fhamp int 1 run data get entity {actor} active_effects[{id:\"minecraft:haste\"}].amplifier",
+    "verb": "command"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "ticks": 36,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Standing in their own stasis field, the player mines a stone block and Haste kicks in."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos pickaxe",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/pickaxe/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/pickaxe/first"
+  ],
+  "level": 3,
+  "maxTicks": 160,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
+   "item replace entity {actor} hotbar.1 with minecraft:diamond_pickaxe",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.0,
+     -1.0
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "pickaxe-2": {
+  "assert": [
+   {
+    "command": "execute at {actor} if block ~ ~ ~-3 minecraft:lava if block ~1 ~ ~-3 minecraft:air if block ~-1 ~ ~-3 minecraft:air if block ~ ~ ~-4 minecraft:air if block ~ ~ ~-2 minecraft:air",
+    "op": "match",
+    "probe": "command",
+    "text": "four seconds on, the lava source has spread to none of its neighbors",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 26,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "text": "execute at {actor} run setblock ~ ~ ~-3 minecraft:lava",
+    "verb": "command"
+   },
+   {
+    "ticks": 90,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A stasis field opens and a lava source dropped inside it sits still instead of spreading across the floor."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos pickaxe",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/pickaxe/second 3"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
+   "effect give {actor} minecraft:fire_resistance 30 0 true"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.0,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "pickaxe-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/pickaxe/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a pulse that speeds an ore furnace stamps its cooldown"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run fill ~-11 ~-1 ~-11 ~11 ~-1 ~11 minecraft:furnace[facing=north]{Items:[{Slot:0b,id:\"minecraft:raw_iron\",count:64},{Slot:1b,id:\"minecraft:coal\",count:64}]}",
+    "verb": "command"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 130,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Standing on a floor of furnaces smelting raw iron, the time aura makes some of them cook in bursts."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos pickaxe",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/pickaxe/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/pickaxe/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [],
+  "prelude": [
+   {
+    "pitch": 40,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "proof": "the extra cook progress lands on the same furnaces Time Lord already speeds, so the cooldown stamp is the proof; Time Lord alone never stamps it",
+  "set": "arena"
+ },
+ "ranged-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/ranged/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a sneak click with a clock that freezes the arrow stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo ashold",
+    "op": "match",
+    "probe": "command",
+    "text": "the arrow sent at the player hangs in the air, motionless, after the click",
+    "value": "contents: 1b"
+   },
+   {
+    "command": "data get storage adapt:demo asback",
+    "op": "match",
+    "probe": "command",
+    "text": "when the hold ends the arrow flies back toward the skeleton that shot it",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 16,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-6 {Motion:[0.0d,0.0d,0.6d],Tags:[\"ar\"]}",
+    "verb": "command"
+   },
+   {
+    "text": "data modify entity @e[type=minecraft:arrow,tag=ar,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1] UUID",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store success storage adapt:demo ashold byte 1 if entity @e[type=minecraft:arrow,tag=ar,nbt={Motion:[0.0d,0.0d,0.0d]}]",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #az adaptdemo run data get entity @e[type=minecraft:arrow,tag=ar,limit=1] Motion[2] 1000",
+    "verb": "command"
+   },
+   {
+    "text": "execute if score #az adaptdemo matches ..-300 run data modify storage adapt:demo asback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #az adaptdemo run data get entity @e[type=minecraft:arrow,tag=ar,limit=1] Motion[2] 1000",
+    "verb": "command"
+   },
+   {
+    "text": "execute if score #az adaptdemo matches ..-300 run data modify storage adapt:demo asback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #az adaptdemo run data get entity @e[type=minecraft:arrow,tag=ar,limit=1] Motion[2] 1000",
+    "verb": "command"
+   },
+   {
+    "text": "execute if score #az adaptdemo matches ..-300 run data modify storage adapt:demo asback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #az adaptdemo run data get entity @e[type=minecraft:arrow,tag=ar,limit=1] Motion[2] 1000",
+    "verb": "command"
+   },
+   {
+    "text": "execute if score #az adaptdemo matches ..-300 run data modify storage adapt:demo asback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #az adaptdemo run data get entity @e[type=minecraft:arrow,tag=ar,limit=1] Motion[2] 1000",
+    "verb": "command"
+   },
+   {
+    "text": "execute if score #az adaptdemo matches ..-300 run data modify storage adapt:demo asback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #az adaptdemo run data get entity @e[type=minecraft:arrow,tag=ar,limit=1] Motion[2] 1000",
+    "verb": "command"
+   },
+   {
+    "text": "execute if score #az adaptdemo matches ..-300 run data modify storage adapt:demo asback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #az adaptdemo run data get entity @e[type=minecraft:arrow,tag=ar,limit=1] Motion[2] 1000",
+    "verb": "command"
+   },
+   {
+    "text": "execute if score #az adaptdemo matches ..-300 run data modify storage adapt:demo asback set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player sneak clicks a clock, an arrow coming in hangs in the air, and then it flies back at the shooter."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos ranged",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/ranged/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/ranged/first"
+  ],
+  "level": 3,
+  "maxTicks": 340,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:clock",
+   "scoreboard objectives add adaptdemo dummy",
+   "data modify storage adapt:demo asback set value 0b",
+   "scoreboard players set #az adaptdemo 0",
+   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b,Silent:1b}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "archery"
+ },
+ "ranged-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/ranged/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a short draw released during the slow fall stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo hdz",
+    "op": "match",
+    "probe": "command",
+    "text": "a draw this short leaves at under one block a tick, and with the faster draw the arrow flies at more than 1.2",
+    "value": "contents: -(1[2-9]\\d\\d|[2-9]\\d{3})$"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "forward"
+    ],
+    "ticks": 9,
+    "verb": "keys"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 150,
+    "verb": "press"
+   },
+   {
+    "ticks": 28,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 8,
+    "verb": "keys"
+   },
+   {
+    "text": "execute at {actor} store result storage adapt:demo hdz int 1 run data get entity @e[type=minecraft:arrow,distance=..12,limit=1,sort=nearest] Motion[2] 1000",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Drifting down under Pocket Watch, the player lets a short draw go and the arrow flies as if the bow had been drawn further."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos ranged",
+   "adaptqa demo learn {actor} adapt:chronos/pocket_watch 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/ranged/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/ranged/second"
+  ],
+  "level": 3,
+  "maxTicks": 260,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:bow",
+   "item replace entity {actor} hotbar.1 with minecraft:clock",
+   "give {actor} minecraft:arrow 16"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "kinetics-spire"
+ },
+ "ranged-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/ranged/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a shot from a shooter that hit twice crawls and stamps the cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo slow",
+    "op": "match",
+    "probe": "command",
+    "text": "a learned shot is caught crawling within six blocks of the actor, well under a skeleton arrow's normal speed",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:0b}",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=1..6.5,nbt={inGround:0b}] store result score @s vz run data get entity @s Motion[2] 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=1..6.5,scores={vz=1..105}] run data modify storage adapt:demo slow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b}",
+    "verb": "command"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A skeleton keeps shooting the actor; after two arrows land, its next shots crawl as they near the actor and drop short into the ground."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos ranged",
+   "adaptqa demo learn {actor} adapt:chronos/deja_vu 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/ranged/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/ranged/third"
+  ],
+  "level": 3,
+  "maxTicks": 420,
+  "pre": [
+   "execute at {actor} run kill @e[type=minecraft:arrow,distance=..30]",
+   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b,Silent:1b}",
+   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run tp @s ~ ~ ~-7 0 0",
+   "execute at {actor} run effect give @e[type=minecraft:skeleton,distance=..24] minecraft:fire_resistance 60 0 true",
+   "effect give {actor} minecraft:instant_health 1 3 true",
+   "effect give {actor} minecraft:resistance 30 2 true",
+   "effect give {actor} minecraft:regeneration 30 1 true",
+   "scoreboard objectives add vz dummy",
+   "data modify storage adapt:demo slow set value 0b"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "archery"
+ },
+ "rift-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/rift/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a pearl caught in the field stamps its cooldown"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 26,
+    "verb": "wait"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "pitch": -5,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A pearl thrown into the stasis field is caught the moment it enters and hangs there until the field ends."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos rift",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/rift/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/rift/second"
+  ],
+  "level": 3,
+  "maxTicks": 180,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
+   "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 4"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.0,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "proof": "the cooldown stamp proves the ability landed; its effect overlaps the base adaptation",
+  "set": "arena"
+ },
+ "rift-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/rift/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the blink back from the void stamps its cooldown"
+   },
+   {
+    "op": "delta>=",
+    "path": [
+     "location",
+     "y"
+    ],
+    "probe": "snapshot",
+    "text": "the player ends within three blocks of the height they started at, not a hundred blocks down",
+    "value": -3
+   },
+   {
+    "op": "delta<=",
+    "path": [
+     "location",
+     "y"
+    ],
+    "probe": "snapshot",
+    "text": "the player ends back on the ground they left, not still falling",
+    "value": 3
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "forward"
+    ],
+    "ticks": 6,
+    "verb": "keys"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 80,
+    "verb": "press"
+   },
+   {
+    "text": "execute at {actor} run tp {actor} ~ -262 ~",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "ticks": 34,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Dropped below the floor of the world while sneaking under Pocket Watch, the player blinks back to the last ground they stood on."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos rift",
+   "adaptqa demo learn {actor} adapt:chronos/pocket_watch 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/rift/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/rift/third"
+  ],
+  "level": 3,
+  "maxTicks": 160,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:clock"
+  ],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "seaborne-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/seaborne/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a field opened in water stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo tide",
+    "op": "match",
+    "probe": "command",
+    "text": "a water source set on the pool inside the field does not spread to the cells beside it",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run setblock ~ ~ ~-3 minecraft:water",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} if block ~1 ~ ~-3 minecraft:air if block ~-1 ~ ~-3 minecraft:air run data modify storage adapt:demo tide set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "An amethyst shard thrown into the pool opens a stasis field, and a fresh water source inside it stays put instead of spreading."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos seaborne",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/seaborne/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/seaborne/first"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "data modify storage adapt:demo tide set value 0b",
+   "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.0,
+     -4.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "seaborne-pool"
+ },
+ "seaborne-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/seaborne/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a sea plant grown by the aura stamps its cooldown"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 5,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run fill ~-11 ~-1 ~-11 ~11 ~-1 ~11 minecraft:kelp[age=0]",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run fill ~-11 ~ ~-11 ~11 ~ ~11 minecraft:water",
+    "verb": "command"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 130,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Standing in a shallow kelp bed, the time aura makes kelp shoot up around you."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos seaborne",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/seaborne/second 3",
+   "adaptqa demo luck {actor} adapt:mutated/chronos/adapt/seaborne/second",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/seaborne/second"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "effect give {actor} minecraft:water_breathing 30 0 true"
+  ],
+  "prelude": [
+   {
+    "pitch": 40,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "proof": "bone meal growth on the kelp is what the base aura does to crops, so the cooldown stamp is the proof; the aura alone never stamps it",
+  "set": "arena"
+ },
+ "seaborne-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/seaborne/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "drowning damage deferred by Borrowed Time stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo bbhp",
+    "op": "match",
+    "probe": "command",
+    "text": "once every payment is made the player stands above 10.5 health, the deferred drowning was forgiven when the air was full, plain Borrowed Time leaves 8",
+    "value": "contents: (10[5-9]|1[1-9]\\d)$"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "text": "damage {actor} 12 minecraft:drown",
+    "verb": "command"
+   },
+   {
+    "ticks": 235,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result storage adapt:demo bbhp int 1 run data get entity {actor} Health 10",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run gamerule natural_health_regeneration true",
+    "verb": "command"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A drowning blow is partly deferred and the deferred part is forgiven once the player is breathing, so far less health is lost."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos seaborne",
+   "adaptqa demo learn {actor} adapt:chronos/borrowed_time 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/seaborne/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/seaborne/third"
+  ],
+  "level": 3,
+  "maxTicks": 340,
+  "pre": [
+   "execute at {actor} run gamerule natural_health_regeneration false"
+  ],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "stealth-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/stealth/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a rewind that leaves a decoy stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo rdinv",
+    "op": "match",
+    "probe": "command",
+    "text": "the player is invisible after the rewind, a plain Second Chance rewind never does that",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "back"
+    ],
+    "ticks": 10,
+    "verb": "keys"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 10,
+    "verb": "press"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store success storage adapt:demo rdinv byte 1 if data entity {actor} active_effects[{id:\"minecraft:invisibility\"}]",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "ticks": 9,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player rewinds to an earlier spot while a shadow decoy stands where they were and they slip back unseen."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos stealth",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/stealth/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/stealth/first"
+  ],
+  "level": 3,
+  "maxTicks": 180,
+  "pre": [],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "stealth-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/stealth/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the debt that shrinks while hidden stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo hdhp",
+    "op": "match",
+    "probe": "command",
+    "text": "five seconds after the hit the player still has 9.5 health or more, the payments were held back while hidden, plain Borrowed Time leaves about 8",
+    "value": "contents: (9[5-9]|1\\d\\d)$"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200,
+    "verb": "press"
+   },
+   {
+    "ticks": 110,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200,
+    "verb": "press"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "damage {actor} 15 minecraft:generic",
+    "verb": "command"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result storage adapt:demo hdhp int 1 run data get entity {actor} Health 10",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run gamerule natural_health_regeneration true",
+    "verb": "command"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Hidden in the shadows, the player takes a heavy hit and the payback stays frozen while the debt melts away."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos stealth",
+   "adaptqa demo learn {actor} adapt:chronos/borrowed_time 5",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/stealth/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/stealth/second"
+  ],
+  "level": 3,
+  "maxTicks": 320,
+  "pre": [
+   "execute at {actor} run gamerule natural_health_regeneration false"
+  ],
+  "prelude": [
+   {
+    "pitch": 10,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "stealth-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/stealth/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a hit on a pinned mob stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo fphp",
+    "op": "match",
+    "probe": "command",
+    "text": "one sword hit takes the pinned zombie from 400 to under 400 minus 12, a plain iron sword hit takes 6",
+    "value": "contents: ([1-2]\\d\\d|3[0-7]\\d|38[0-8])$"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 28,
+    "verb": "wait"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result storage adapt:demo fphp int 1 run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "ticks": 26,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player pins a zombie in a stasis field and a single sword hit lands as if the mob had never seen it coming."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos stealth",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/death_mark 4",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/stealth/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/stealth/third"
+  ],
+  "level": 3,
+  "maxTicks": 180,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
+   "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 400",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:400.0f}"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     -1.5,
+     0.0,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "sparring"
+ },
+ "swords-2": {
+  "assert": [
+   {
+    "command": "execute if score #b adaptdemo = #a adaptdemo",
+    "op": "match",
+    "probe": "command",
+    "text": "forty ticks apart inside the field the zombie health is exactly the same, the bleed pulses are held back (the Witherblade wither is cleared so only the bleed is watched)",
+    "value": "Test passed"
+   },
+   {
+    "command": "execute if score #c adaptdemo < #b adaptdemo",
+    "op": "match",
+    "probe": "command",
+    "text": "once the field lets go the held bleed lands and the health drops",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run effect clear @e[type=minecraft:zombie,distance=..8] minecraft:wither",
+    "verb": "command"
+   },
+   {
+    "ticks": 27,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #a adaptdemo run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #b adaptdemo run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 185,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #c adaptdemo run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The sword hit makes the pinned zombie bleed, but nothing lands while the field holds it, and then the whole bleed lands at once."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos swords",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
+   "adaptqa demo learn {actor} adapt:swords/upgrade/witherblade 7",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/swords/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/swords/second"
+  ],
+  "level": 3,
+  "maxTicks": 450,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
+   "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 400",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:400.0f}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run effect give @s minecraft:fire_resistance 60 0 true"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     -1.5,
+     0.0,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "sparring"
+ },
+ "swords-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/swords/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a Second Chance save that arms the riposte stamps its cooldown"
+   },
+   {
+    "command": "scoreboard players get {actor} demo_deaths",
+    "op": "match",
+    "probe": "command",
+    "text": "the 40-damage blow never kills the player, the hourglass save holds it off",
+    "value": "has 0 \\["
+   },
+   {
+    "command": "execute if score #lb adaptdemo matches 9..",
+    "op": "match",
+    "probe": "command",
+    "text": "the first sword hit after the save takes nine or more health off the zombie, a plain iron sword hit takes six",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 40,
+    "verb": "hit"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "text": "execute at {actor} store result score #lb adaptdemo run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Health",
+    "verb": "command"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #la adaptdemo run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Health",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #lb adaptdemo -= #la adaptdemo",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "ticks": 18,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A lethal blow is held off by the hourglass save, and the player answers with a sword hit that lands far harder than usual."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos swords",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/swords/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/swords/third"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "scoreboard objectives add demo_deaths deathCount",
+   "scoreboard players set {actor} demo_deaths 0",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 400",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:400.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 15,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "sparring"
+ },
+ "taming-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/taming/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a pet bite on a pinned mob stamps its cooldown"
+   },
+   {
+    "command": "execute if score #pb adaptdemo matches 7..",
+    "op": "match",
+    "probe": "command",
+    "text": "the wolf bite of four takes seven or more off the pinned zombie, the field adds the rest",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 28,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #pb adaptdemo run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Health",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "text": "execute at {actor} run damage @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] 4 minecraft:mob_attack by @e[tag=adapt_demo_pet,limit=1]",
+    "verb": "command"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #pa adaptdemo run data get entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] Health",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #pb adaptdemo -= #pa adaptdemo",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "ticks": 34,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A stasis field pins a zombie and the wolf at the player side bites it much harder than it normally would."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos taming",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/taming/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/taming/second"
+  ],
+  "level": 3,
+  "maxTicks": 180,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 400",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:400.0f}",
+   "execute at {actor} run summon minecraft:wolf ~-2 ~ ~1 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[180.0f,0.0f]}",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     -1.5,
+     0.0,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "sparring"
+ },
+ "taming-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/taming/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a bottle used on the wolf stamps its cooldown"
+   },
+   {
+    "command": "data get entity @e[tag=adapt_demo_pet,limit=1] Health",
+    "op": "match",
+    "probe": "command",
+    "text": "the wolf, left on four health, is back at nearly full health",
+    "value": "data: (39|40)(\\.\\d+)?f"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player uses a chrono bottle on their wounded wolf and it heals to full health."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos taming",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/taming/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/taming/third"
+  ],
+  "level": 3,
+  "maxTicks": 160,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
+   "execute at {actor} run summon minecraft:wolf ~ ~ ~-2 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[0.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:4.0f}",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data modify entity @s Owner set from entity {actor} UUID",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run attribute @s minecraft:max_health base set 40",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..32] run data merge entity @s {Health:4.0f}"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     0.6,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "taming-yard"
+ },
+ "tragoul-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/tragoul/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a rewind that sets the corpse explosion off again stamps its cooldown"
+   },
+   {
+    "command": "execute if score #ea adaptdemo < #eb adaptdemo",
+    "op": "match",
+    "probe": "command",
+    "text": "the zombie loses health again right after the rewind, the husk corpse blows a second time",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "right"
+    ],
+    "ticks": 6,
+    "verb": "keys"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.0
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #eb adaptdemo run data get entity @e[type=minecraft:zombie,tag=edz,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 10,
+    "verb": "press"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #ea adaptdemo run data get entity @e[type=minecraft:zombie,tag=edz,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "ticks": 23,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player kills a mob, rewinds, and the corpse of the kill explodes a second time where it fell."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos tragoul",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/plague_nova 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/tragoul/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/tragoul/first"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "execute at {actor} run gamerule mob_drops false",
+   "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run attribute @s minecraft:max_health base set 400",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {NoAI:1b,Health:400.0f}",
+   "execute at {actor} as @e[type=minecraft:husk,distance=..12] run data merge entity @s {NoAI:1b,Health:1.0f}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run effect give @s minecraft:fire_resistance 60 0 true",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] run tag @s add edz"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.0
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "tragoul-nova"
+ },
+ "tragoul-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/tragoul/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a tithe drained from the pinned mob stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo fthp",
+    "op": "match",
+    "probe": "command",
+    "text": "the player started at 10 health with regeneration off and ends above 15, the pinned zombie was drained into their health",
+    "value": "contents: (1[5-9]\\d|200)$"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "damage {actor} 10 minecraft:generic",
+    "verb": "command"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 12,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 28,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result storage adapt:demo fthp int 1 run data get entity {actor} Health 10",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run gamerule natural_health_regeneration true",
+    "verb": "command"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A zombie held in the stasis field is drained every second and the player heals from it."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos tragoul",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/tragoul/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/tragoul/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
+   "execute at {actor} run gamerule natural_health_regeneration false",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 400",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:400.0f}"
+  ],
+  "prelude": [
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     -1.5,
+     0.0,
+     -2.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "sparring"
+ },
+ "tragoul-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/tragoul/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the save that remembers the blow stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo rdhp",
+    "op": "match",
+    "probe": "command",
+    "text": "the second hit of the same kind would have killed the player from one health, it is cut by more than half and the player lives",
+    "value": "contents: [4-9]$"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "amount": 30,
+    "verb": "hit"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   },
+   {
+    "amount": 1,
+    "verb": "hit"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result storage adapt:demo rdhp int 1 run data get entity {actor} Health 10",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run gamerule natural_health_regeneration true",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A killing blow is survived, and the same kind of blow a moment later barely scratches the player."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos tragoul",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/deathless 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/tragoul/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/tragoul/third"
+  ],
+  "level": 3,
+  "maxTicks": 200,
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:200.0f}",
+   "execute at {actor} run gamerule natural_health_regeneration false",
+   "execute at {actor} run gamerule immediate_respawn true"
+  ],
+  "prelude": [
+   {
+    "pitch": 20,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "sparring"
+ },
+ "unarmed-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/unarmed/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a sneak click on a clock that holds the combo stamps its cooldown"
+   },
+   {
+    "command": "execute if score #hb adaptdemo matches 30..",
+    "op": "match",
+    "probe": "command",
+    "text": "five seconds past the combo window the next punch still carries the combo, three or more points where a lone punch does about two",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 10,
+    "verb": "press"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #hb adaptdemo run data get entity @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] Health 10",
+    "verb": "command"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} store result score #ha adaptdemo run data get entity @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] Health 10",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #hb adaptdemo -= #ha adaptdemo",
+    "verb": "command"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player builds a combo, stops its clock with a sneak click on a clock, and the combo is still there for the next punch seconds later."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos unarmed",
+   "adaptqa demo learn {actor} adapt:unarmed/upgrade/unbroken_combo 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/unarmed/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/unarmed/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:clock",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run attribute @s minecraft:max_health base set 500",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {NoAI:1b,Health:500.0f}"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.0
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "unarmed-dummy"
+ },
+ "unarmed-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/unarmed/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a rewind that carries the grabbed mob along stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo rgz",
+    "op": "match",
+    "probe": "command",
+    "text": "the grabbed zombie left the spot where it was grabbed, the rewind took it along",
+    "value": "contents: 1b"
+   },
+   {
+    "command": "data get storage adapt:demo rgn",
+    "op": "match",
+    "probe": "command",
+    "text": "after the rewind the zombie stands right in front of the player at the earlier spot",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "forward"
+    ],
+    "ticks": 20,
+    "verb": "keys"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 150,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -6.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "swapHands",
+    "verb": "click"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at @e[type=minecraft:marker,tag=rg0,limit=1] store success storage adapt:demo rgz byte 1 unless entity @e[type=minecraft:zombie,distance=..3]",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} store success storage adapt:demo rgn byte 1 if entity @e[type=minecraft:zombie,distance=..2.5]",
+    "verb": "command"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player walks up to a zombie, grabs it while sneaking, rewinds through Second Chance and arrives back at the start with the zombie in front of them."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos unarmed",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3",
+   "adaptqa demo learn {actor} adapt:unarmed/upgrade/seismic_throw 3",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/unarmed/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/unarmed/second"
+  ],
+  "level": 3,
+  "maxTicks": 320,
+  "pre": [
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..14] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..14] run attribute @s minecraft:knockback_resistance base set 1",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..14] run attribute @s minecraft:max_health base set 200",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..14] run data merge entity @s {Health:200.0f}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..14] run effect give @s minecraft:fire_resistance 60 0 true",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..14,limit=1,sort=nearest] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"rg0\"]}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "unarmed-lane"
+ },
+ "unarmed-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/chronos/adapt/unarmed/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "a bare hand punch that pays off the debt stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo pihp",
+    "op": "match",
+    "probe": "command",
+    "text": "five seconds after the hit the player is at 10 health or more, six punches wiped the debt, plain Borrowed Time leaves about 8",
+    "value": "contents: (8[5-9]|9\\d|1\\d\\d)$"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "text": "damage {actor} 15 minecraft:generic",
+    "verb": "command"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result storage adapt:demo pihp int 1 run data get entity {actor} Health 10",
+    "verb": "command"
+   },
+   {
+    "text": "execute at {actor} run gamerule natural_health_regeneration true",
+    "verb": "command"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The player takes a hit that goes on the debt and punches a zombie, and every punch pays some of the debt off."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} chronos unarmed",
+   "adaptqa demo learn {actor} adapt:chronos/borrowed_time 5",
+   "adaptqa demo learn {actor} adapt:mutated/chronos/adapt/unarmed/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/chronos/adapt/unarmed/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "execute at {actor} run gamerule natural_health_regeneration false",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -2.0
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "unarmed-dummy"
+ }
+}

@@ -1,0 +1,8069 @@
+{
+ "agility-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne agility",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/agility/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/agility/first"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -50
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint",
+     "sneak"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/agility/first",
+    "op": "changed",
+    "text": "a jet that breaks the surface stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "z"
+    ],
+    "op": "delta<",
+    "value": -14,
+    "text": "the two air dashes carry the actor far past what the jet alone covers"
+   }
+  ],
+  "expect": {
+   "visual": "A Hydro Jet aimed upward bursts out of the water, and two left clicks in the air dash the swimmer farther across the pool."
+  }
+ },
+ "agility-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne agility",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/agility/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/agility/second"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "scoreboard objectives add cwspeed dummy",
+   "scoreboard players set {actor} cwspeed 0",
+   "attribute {actor} minecraft:movement_speed base set 0.1",
+   "execute at {actor} run tp {actor} ~ ~ ~-8 0 0"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 45
+   },
+   {
+    "verb": "wait",
+    "ticks": 45
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint",
+     "jump"
+    ],
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 30,
+    "off": [
+     "jump"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} cwspeed run attribute {actor} minecraft:movement_speed get 1000"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/agility/second",
+    "op": "changed",
+    "text": "running out of the water spends the stored wind and stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} cwspeed",
+    "op": "match",
+    "value": "has (?:1[5-9]\\d|[2-9]\\d\\d|\\d{4,}) \\[",
+    "text": "just after climbing out, movement speed reads 0.15 or more, above the 0.13 plain sprinting gives"
+   }
+  ],
+  "expect": {
+   "visual": "After sprint swimming, the actor climbs onto the deck and keeps sprinting at a boosted pace."
+  }
+ },
+ "agility-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne agility",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:agility/upgrade/skyrunner 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/agility/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/agility/third"
+  ],
+  "set": "runway",
+  "pre": [
+   "execute at {actor} run fillbiome ~-16 ~-6 ~-16 ~16 ~10 ~16 minecraft:plains",
+   "execute at {actor} run weather rain 600",
+   "execute at {actor} run summon minecraft:husk ~1.2 ~ ~-15 {Tags:[\"td\"],NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:husk ~1.2 ~ ~-19 {Tags:[\"td\"],NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:husk ~1.2 ~ ~-23 {Tags:[\"td\"],NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:husk ~1.2 ~ ~-27 {Tags:[\"td\"],NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 26
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint",
+     "jump"
+    ],
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 20,
+    "off": [
+     "jump"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run weather clear"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/agility/third",
+    "op": "changed",
+    "text": "the dash ending beside a mob calls the lightning and stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:husk,tag=td,distance=..60,nbt=!{Health:200.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "a husk beside the dash path took lightning damage"
+   }
+  ],
+  "expect": {
+   "visual": "In the rain, a sprint-jump air dash ends beside a husk and a lightning bolt strikes it."
+  }
+ },
+ "architect-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne architect",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/architect/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/architect/first"
+  ],
+  "set": "seaborne-pool",
+  "pre": [
+   "execute at {actor} run weather rain 600",
+   "item replace entity {actor} weapon.mainhand with minecraft:stone_brick_slab 8"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 60
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run weather clear"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/architect/first",
+    "op": "changed",
+    "text": "a slab placed while wet stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if block ~ ~ ~1 minecraft:stone_brick_slab[waterlogged=true]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the slab placed in the rain is waterlogged"
+   }
+  ],
+  "expect": {
+   "visual": "Standing in the rain, the actor places a stone brick slab on the deck and it comes out waterlogged."
+  }
+ },
+ "architect-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne architect",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/architect/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/architect/second"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "data modify storage adapt:demo lantern set value 0",
+   "execute at {actor} run setblock ~ ~1 ~-2 minecraft:sea_lantern",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 45
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result storage adapt:demo lantern int 1 if entity @e[type=minecraft:item,distance=..12,nbt={Item:{id:\"minecraft:sea_lantern\"}}]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 230,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/architect/second",
+    "op": "changed",
+    "text": "breaking a monument block underwater stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo lantern",
+    "op": "match",
+    "value": "contents: 1$",
+    "text": "the broken sea lantern comes back as a sea lantern, not as prismarine crystals"
+   }
+  ],
+  "expect": {
+   "visual": "Mining a sea lantern underwater, the block breaks quickly and drops whole."
+  }
+ },
+ "architect-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne architect",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/architect/third 3",
+   "adaptqa demo luck {actor} adapt:mutated/seaborne/adapt/architect/third",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/architect/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "clear {actor}",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..16]",
+   "execute at {actor} run clone ~-2 ~-3 ~3 ~2 ~-1 ~7 ~-2 ~-3 ~-5",
+   "execute at {actor} run fill ~-2 ~ ~-5 ~2 ~4 ~-1 minecraft:air",
+   "attribute {actor} minecraft:block_interaction_range base set 7",
+   "item replace entity {actor} hotbar.0 with minecraft:stone_bricks 21",
+   "item replace entity {actor} hotbar.1 with minecraft:fishing_rod[minecraft:enchantments={\"minecraft:lure\":3}]",
+   "scoreboard objectives add bpc dummy",
+   "scoreboard players set #a bpc 0"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 40
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     0.02,
+     -3.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.02,
+     -3.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.02,
+     -3.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     0.02,
+     -2.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.02,
+     -2.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.02,
+     -2.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     0.02,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.02,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.02,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-2 ~ ~-4 ~-2 ~ ~-2 minecraft:stone_bricks"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~2 ~ ~-4 ~2 ~ ~-2 minecraft:stone_bricks"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-1 ~ ~-5 ~1 ~ ~-5 minecraft:stone_bricks"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-1 ~ ~-1 ~1 ~ ~-1 minecraft:stone_bricks"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.02,
+     -4.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.02,
+     -4.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.02,
+     -4.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     1.02,
+     -3.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     1.02,
+     -2.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.5,
+     1.02,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     1.02,
+     -3.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     1.02,
+     -2.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     1.02,
+     -1.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.02,
+     -0.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.02,
+     -0.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.02,
+     -0.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-2 ~2 ~-5 ~2 ~4 ~-5 minecraft:glass"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-1 ~1 ~-4 ~1 ~1 ~-2 minecraft:water"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0,
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "back"
+    ],
+    "ticks": 9
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -15,
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "waitFor",
+    "sound": "minecraft:entity.fishing_bobber.splash",
+    "timeout": 400
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard objectives add bpc dummy"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #a bpc if items entity {actor} container.* *"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #b bpc if entity @e[type=minecraft:item,distance=..10]"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #a bpc += #b bpc"
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:block_interaction_range base set 4.5"
+   }
+  ],
+  "maxTicks": 1400,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/architect/third",
+    "op": "changed",
+    "text": "a catch from the built pond lands a Built Pond bonus and stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #a bpc",
+    "op": "match",
+    "value": "has ([3-9]|\\d\\d) ",
+    "text": "besides the rod, the catch and a bonus catch item turn up, in the inventory or on the ground nearby"
+   }
+  ],
+  "expect": {
+   "visual": "The actor lays a stone brick floor and walls on a low base, the basin fills with water, and the first catch from the built pond brings a bonus item and experience along."
+  }
+ },
+ "axes-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne axes",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/axes/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/axes/first"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "scoreboard objectives add bta dummy",
+   "give {actor} minecraft:trident 1",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\",equipment:{chest:{id:\"minecraft:iron_chestplate\",count:1}},drop_chances:{chest:0.0f}}",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} bta run attribute @e[tag=dt,limit=1] minecraft:armor get 10"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/axes/first",
+    "op": "changed",
+    "text": "a landed thrown trident stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} bta",
+    "op": "match",
+    "value": "has (?:\\d|[1-6]\\d|7[0-8]|79) \\[",
+    "text": "the struck drowned lost armor points (an iron chestplate drowned starts at 8)"
+   }
+  ],
+  "expect": {
+   "visual": "A thrown trident hits an armored drowned and strips part of its armor."
+  }
+ },
+ "axes-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne axes",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/axes/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/axes/second"
+  ],
+  "set": "axes-smash",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "effect give {actor} minecraft:jump_boost 15 3 true",
+   "execute at {actor} as @e[type=minecraft:cow,distance=..16] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} run tp {actor} ~ ~ ~-1.5",
+   "execute at {actor} run kill @e[type=minecraft:marker,tag=ssm,distance=..30]",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"ssm\"]}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 22
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} at @e[type=minecraft:marker,tag=ssm,distance=..12,limit=1] run setblock ~ ~ ~ minecraft:water"
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 40,
+    "off": [
+     "jump"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} at @e[type=minecraft:marker,tag=ssm,distance=..12,limit=1] run fill ~-8 ~ ~-8 ~8 ~ ~8 minecraft:air replace minecraft:water"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/axes/second",
+    "op": "changed",
+    "text": "the ground smash into the puddle stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:cow,distance=..16,nbt=!{Health:10.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "cows around the smash took lightning damage, where the smash alone leaves every cow at full health"
+   }
+  ],
+  "expect": {
+   "visual": "The actor leaps with an axe, a puddle forms where they will land, and the sneaking ground smash into the water calls lightning down on the cows around it."
+  }
+ },
+ "axes-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne axes",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/axes/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/axes/third"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run setblock ~ ~1 ~-2 minecraft:mangrove_log",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 45
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/axes/third",
+    "op": "changed",
+    "text": "cutting wood underwater stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:mangrove_log 0",
+    "op": "match",
+    "value": "Found 1 ",
+    "text": "the log floats straight into the inventory"
+   }
+  ],
+  "expect": {
+   "visual": "An axe chops a mangrove log underwater and the log lands in the inventory."
+  }
+ },
+ "blocking-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne blocking",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/blocking/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/blocking/first"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp @e[tag=dt,limit=1] ~ ~ ~-8",
+   "execute at {actor} run tp {actor} ~ ~3 ~2",
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "data modify storage adapt:demo ramslow set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint",
+     "sneak"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 10,
+    "off": [
+     "sneak"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute if entity @e[tag=dt,nbt={active_effects:[{id:\"minecraft:slowness\"}]}] run data modify storage adapt:demo ramslow set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/blocking/first",
+    "op": "changed",
+    "text": "the ram stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo ramslow",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the rammed drowned is slowed"
+   }
+  ],
+  "expect": {
+   "visual": "A Hydro Jet with a shield in the off hand rams a drowned, knocking it back and slowing it."
+  }
+ },
+ "blocking-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne blocking",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/leviathan 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/blocking/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/blocking/second"
+  ],
+  "set": "seaborne-pool",
+  "pre": [
+   "execute at {actor} run fillbiome ~-16 ~-6 ~-16 ~16 ~10 ~16 minecraft:plains",
+   "execute at {actor} run weather rain 3000",
+   "damage {actor} 8 minecraft:magic",
+   "effect give {actor} minecraft:instant_health 1 3 true",
+   "item replace entity {actor} weapon.offhand with minecraft:air"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 80
+   },
+   {
+    "verb": "command",
+    "text": "item replace entity {actor} weapon.offhand with minecraft:shield"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 180
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "snapshot",
+    "path": [
+     "absorption"
+    ],
+    "op": "after>=",
+    "value": 15,
+    "text": "the shield layer in the rain pushes absorption to 15 or more, past the 12 the Tidal Ward holds without it"
+   }
+  ],
+  "expect": {
+   "visual": "Standing in the rain, the player raises a shield to the off hand and the Tidal Ward absorption climbs past its usual 12."
+  }
+ },
+ "blocking-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne blocking",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/blocking/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/blocking/third"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 130
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ^ ^0.3 ^2 {Motion:[0.0,0.0,0.9]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/blocking/third",
+    "op": "changed",
+    "text": "the blocked arrow stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "health"
+    ],
+    "op": "after>=",
+    "value": 20,
+    "text": "the arrow from ahead did no damage"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} weapon.offhand minecraft:shield[minecraft:damage=2]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the block cost the shield two durability"
+   }
+  ],
+  "expect": {
+   "visual": "Swimming forward with a shield in the off hand, an incoming arrow is blocked and the shield takes the wear."
+  }
+ },
+ "brewing-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne brewing",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/brewing/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/brewing/first"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "effect give {actor} minecraft:weakness 90 0 true",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 120
+   }
+  ],
+  "maxTicks": 240,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "data get entity {actor} active_effects[0].duration",
+    "op": "match",
+    "value": "data: (?:\\d|[1-9]\\d|[1-9]\\d\\d|1[0-3]\\d\\d|14[0-3]\\d|144[0-8]|1449)$",
+    "text": "the harmful effect has burned down about three times faster than it would on dry land"
+   }
+  ],
+  "expect": {
+   "visual": "Swimming in the pool, a harmful potion effect wears off much faster than usual."
+  }
+ },
+ "brewing-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne brewing",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/brewing/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/brewing/second"
+  ],
+  "set": "brewing-stand",
+  "pre": [
+   "execute at {actor} run gamerule show_advancement_messages false",
+   "item replace entity {actor} weapon.offhand with minecraft:air",
+   "item replace entity {actor} hotbar.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1",
+   "item replace entity {actor} hotbar.1 with minecraft:blaze_powder 2",
+   "item replace entity {actor} hotbar.2 with minecraft:sugar 1",
+   "item replace entity {actor} hotbar.4 with minecraft:trident 1"
+  ],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 32
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 33
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 34
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 3
+   },
+   {
+    "verb": "waitFor",
+    "sound": "minecraft:block.brewing_stand.brew",
+    "timeout": 450
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "slot",
+    "index": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "tap",
+    "key": "swapHands"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "slot",
+    "index": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~ ~ ~5 {Tags:[\"tz\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\",active_effects:[{id:\"minecraft:fire_resistance\",duration:100000,show_particles:0b}]}"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     5.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     5.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/brewing/second",
+    "op": "changed",
+    "text": "a trident thrown with a brewed potion in the off hand stamps the Tipped Trident cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if entity @e[tag=tz,limit=1,nbt={active_effects:[{id:\"minecraft:speed\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the zombie the trident hit carries Speed from the brewed Swiftness potion"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} weapon.offhand minecraft:potion",
+    "op": "match",
+    "value": "Test failed",
+    "text": "the potion in the off hand was used up"
+   }
+  ],
+  "expect": {
+   "visual": "A freshly brewed Swiftness potion goes into the off hand, the trident is thrown at a zombie, and the zombie is struck with a dose of Speed while the bottle is used up."
+  }
+ },
+ "brewing-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne brewing",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/brewing/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/brewing/third"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:long_swiftness\"}] 1",
+   "adaptqa demo brew-stamp {actor}",
+   "execute at {actor} run tp @e[type=minecraft:drowned,distance=..16] ~ -200 ~",
+   "effect give {opponent} minecraft:water_breathing 60 0 true",
+   "execute at {actor} run tp {opponent} ~ ~ ~-7 0 0",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint",
+     "sneak"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 10,
+    "off": [
+     "sneak"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 26
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/brewing/third",
+    "op": "changed",
+    "text": "a landed Jet Wake stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute as @a[name=!{actor}] if entity @s[nbt={active_effects:[{id:\"minecraft:speed\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the player the jet passes gets a copy of the drunk Swiftness"
+   }
+  ],
+  "expect": {
+   "visual": "After drinking a Swiftness brew, a Hydro Jet past another swimmer gives them a copy of the Swiftness."
+  },
+  "opponent": true
+ },
+ "chronos-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne chronos",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/chronos/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/chronos/first"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "give {actor} minecraft:trident 1",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/chronos/first",
+    "op": "changed",
+    "text": "a landed thrown trident stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=dt,limit=1] Health",
+    "op": "match",
+    "value": "data: (?:\\d|[1-9]\\d|1[0-8]\\d|190)(?:\\.\\d+)?f$",
+    "text": "the drowned lost more than one trident hit: the echo landed a moment later"
+   }
+  ],
+  "expect": {
+   "visual": "A thrown trident hits a drowned and a moment later the hit repeats as a smaller echo."
+  }
+ },
+ "chronos-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne chronos",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/chronos/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/chronos/second"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "effect give {actor} minecraft:water_breathing 300 0 true",
+   "give {actor} minecraft:trident 1",
+   "execute at {actor} as @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] run attribute @s minecraft:max_health base set 80",
+   "execute at {actor} as @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] run data merge entity @s {Health:80.0f}",
+   "data modify storage adapt:demo frozen set value 0b",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:drowned,distance=..10,nbt={NoAI:1b}] run data modify storage adapt:demo frozen set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/chronos/second",
+    "op": "changed",
+    "text": "the strike freezes its target and stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo frozen",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the struck drowned has its AI switched off while held"
+   }
+  ],
+  "expect": {
+   "visual": "Storm Strike's lightning hits a drowned and it hangs motionless in the water for a moment."
+  }
+ },
+ "chronos-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne chronos",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/leviathan 3",
+   "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/chronos/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/chronos/third"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "item replace entity {actor} hotbar.5 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":\"{\\\"storedSeconds\\\":0.0}\"}}] 1",
+   "effect give {actor} minecraft:water_breathing 60 0 true",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "command",
+    "text": "item replace entity {actor} hotbar.5 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":\"{\\\"storedSeconds\\\":0.0}\"}}] 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 90
+   },
+   {
+    "verb": "wait",
+    "ticks": 90
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 90
+   },
+   {
+    "verb": "wait",
+    "ticks": 90
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "maxTicks": 340,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{Slot:5b}].components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:1823321605\"",
+    "op": "match",
+    "value": "storedSeconds.:(?:[6-9]|\\d\\d)",
+    "text": "swimming at full air banked at least 6 seconds into a bottle emptied at the start of the take (Time in a Bottle alone charges about 4)"
+   }
+  ],
+  "expect": {
+   "visual": "The player sprint-swims two lengths of the pool with full air, and the spare breath fills the Time in a Bottle in the hotbar."
+  }
+ },
+ "crafting-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne crafting",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/crafting/first 3",
+   "adaptqa demo luck {actor} adapt:mutated/seaborne/adapt/crafting/first",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/crafting/first"
+  ],
+  "set": "seaborne-pool",
+  "pre": [
+   "give {actor} minecraft:fishing_rod 1",
+   "enchant {actor} minecraft:lure 3"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 35
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 27
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 60
+   },
+   {
+    "verb": "waitFor",
+    "sound": "minecraft:entity.fishing_bobber.splash",
+    "timeout": 450
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 610,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/crafting/first",
+    "op": "changed",
+    "text": "a caught fish or junk item stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} #minecraft:fishes 0",
+    "op": "match",
+    "value": "Found (?:[2-9]|\\d\\d+) ",
+    "text": "a caught fish comes with an extra portion"
+   }
+  ],
+  "expect": {
+   "visual": "Reeling in a fish, an extra portion of it lands in the inventory alongside the catch."
+  }
+ },
+ "crafting-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne crafting",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/crafting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/crafting/second"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:trident[minecraft:damage=100]",
+   "give {actor} minecraft:prismarine_shard 4",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/crafting/second",
+    "op": "changed",
+    "text": "a hit that mends the trident stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[type=minecraft:trident,limit=1] item",
+    "op": "match",
+    "value": "minecraft:damage\": ?(?:\\d|[1-8]\\d|9[0-8]|99)[,}\\s]",
+    "text": "the thrown trident lies with less damage than the 100 it was thrown with"
+   }
+  ],
+  "expect": {
+   "visual": "A damaged trident hits a drowned and a prismarine shard is spent to mend it."
+  }
+ },
+ "crafting-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne crafting",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/crafting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/crafting/third"
+  ],
+  "set": "seaborne-wreck",
+  "pre": [
+   "execute at {actor} run item replace block ~ ~ ~-3 container.0 with minecraft:iron_pickaxe[minecraft:damage=200]",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -4.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/crafting/third",
+    "op": "changed",
+    "text": "opening the sunken chest stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get block ~ ~ ~-3 Items[0].components.\"minecraft:damage\"",
+    "op": "match",
+    "value": "data: (?:\\d|[1-9]\\d|1[0-8]\\d|19[0-8]|199)$",
+    "text": "the damaged pickaxe inside came out partly repaired"
+   }
+  ],
+  "expect": {
+   "visual": "Opening a sunken chest, the damaged pickaxe inside comes out partly repaired."
+  }
+ },
+ "discovery-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne discovery",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/discovery/first 3",
+   "adaptqa demo luck {actor} adapt:mutated/seaborne/adapt/discovery/first",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/discovery/first"
+  ],
+  "set": "taming-field",
+  "pre": [
+   "clear {actor}",
+   "give {actor} minecraft:fishing_rod 1",
+   "enchant {actor} minecraft:lure 3",
+   "adaptqa demo bite 40",
+   "data modify storage adapt:demo chart set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~40 ~ ~-110"
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run kill @e[type=minecraft:item,distance=..40]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-6 ~-5 ~-6 ~6 ~-1 ~14 minecraft:stone_bricks"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-6 ~ ~-6 ~6 ~5 ~14 minecraft:air"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run fill ~-4 ~-4 ~4 ~4 ~-1 ~12 minecraft:water"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~ ~ 0 12"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 12
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 14
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "waitFor",
+    "sound": "minecraft:entity.fishing_bobber.splash",
+    "timeout": 400
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} at @s run data modify storage adapt:demo chart set from entity @e[type=minecraft:item,distance=..10,limit=1,nbt={Item:{id:\"minecraft:paper\"}}] Item.components.\"minecraft:lore\""
+   },
+   {
+    "verb": "command",
+    "text": "data modify storage adapt:demo chart set from entity {actor} Inventory[{id:\"minecraft:paper\"}].components.\"minecraft:lore\""
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} at @s run data modify storage adapt:demo chart set from entity @e[type=minecraft:item,distance=..10,limit=1,nbt={Item:{id:\"minecraft:paper\"}}] Item.components.\"minecraft:lore\""
+   },
+   {
+    "verb": "command",
+    "text": "data modify storage adapt:demo chart set from entity {actor} Inventory[{id:\"minecraft:paper\"}].components.\"minecraft:lore\""
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 700,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/discovery/first",
+    "op": "changed",
+    "text": "a landed Charted Catch stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo chart",
+    "op": "match",
+    "value": "Ancient City: -?[0-9]+, -?[0-9]+",
+    "text": "the chart names the ancient city and its coordinates"
+   }
+  ],
+  "expect": {
+   "visual": "Fishing from a pool built on a stone platform within reach of the buried ancient city, a catch brings up a glinting sea chart that names the city and its coordinates."
+  }
+ },
+ "discovery-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne discovery",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/discovery/second 3",
+   "adaptqa demo luck {actor} adapt:mutated/seaborne/adapt/discovery/second",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/discovery/second"
+  ],
+  "set": "seaborne-wreck",
+  "pre": [
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -4.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/discovery/second",
+    "op": "changed",
+    "text": "the first open of a sunken chest stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if items block ~ ~ ~-3 container.* *",
+    "op": "match",
+    "value": "Test passed",
+    "text": "a pottery sherd or trim template appeared in the empty sunken chest"
+   }
+  ],
+  "expect": {
+   "visual": "Opening a sunken chest turns up a pottery sherd or an armor trim template."
+  }
+ },
+ "discovery-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne discovery",
+   "adapt clear stats player={actor}",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/discovery/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/discovery/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:trident",
+   "data modify storage adapt:demo swh set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:drowned ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:drowned ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:drowned ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:drowned ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:drowned ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:drowned ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:drowned ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:drowned ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:drowned ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:drowned ~3 ~ ~3 {Tags:[\"fnk\"],NoAI:1b,Silent:1b,Health:1.0f}"
+   },
+   {
+    "verb": "command",
+    "text": "execute as @e[tag=fnk] run damage @s 5 minecraft:player_attack by {actor}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:drowned ~ ~ ~-5 {Tags:[\"swd\"],NoAI:1b,Silent:1b,Health:60.0f,attributes:[{id:\"minecraft:max_health\",base:60.0d}],active_effects:[{id:\"minecraft:fire_resistance\",duration:2000,show_particles:0b}]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 160,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -4.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -4.5
+    ]
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 22
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo swh int 1 run data get entity @e[tag=swd,limit=1] Health 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "kill @e[tag=swd]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run kill @e[type=minecraft:trident,distance=..16]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/discovery/third",
+    "op": "changed",
+    "text": "a landed Studied Waters stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo swh",
+    "op": "match",
+    "value": "contents: ([0-3]\\d{3}|4[0-7]\\d\\d|\\d{1,3})$",
+    "text": "the trident leaves the 60 health drowned under 48 with ten drowned banked in Field Notes (Field Notes alone leaves it near 49.7)"
+   }
+  ],
+  "expect": {
+   "visual": "With drowned studied in Field Notes, a thrown trident hits a drowned noticeably harder."
+  }
+ },
+ "enchanting-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne enchanting",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/enchanting/first 3",
+   "adaptqa demo luck {actor} adapt:mutated/seaborne/adapt/enchanting/first",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/enchanting/first"
+  ],
+  "set": "seaborne-pool",
+  "pre": [
+   "give {actor} minecraft:fishing_rod 1",
+   "enchant {actor} minecraft:lure 3"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 35
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 27
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 60
+   },
+   {
+    "verb": "waitFor",
+    "sound": "minecraft:entity.fishing_bobber.splash",
+    "timeout": 450
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 610,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/enchanting/first",
+    "op": "changed",
+    "text": "a catch that turns into a book stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:enchanted_book 0",
+    "op": "match",
+    "value": "Found 1 ",
+    "text": "an enchanted book came up on the line"
+   }
+  ],
+  "expect": {
+   "visual": "Reeling in a catch from a lure-enchanted rod brings up an enchanted book."
+  }
+ },
+ "enchanting-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne enchanting",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/enchanting/second 3",
+   "adaptqa demo luck {actor} adapt:mutated/seaborne/adapt/enchanting/second",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/enchanting/second"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:1.0f,equipment:{mainhand:{id:\"minecraft:trident\",count:1}},drop_chances:{mainhand:0.0f}}",
+   "item replace entity {actor} weapon.mainhand with minecraft:trident",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/enchanting/second",
+    "op": "changed",
+    "text": "the trident kill stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..12,nbt={Item:{id:\"minecraft:trident\"}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the drowned dropped its own trident although its drop chance was zero"
+   }
+  ],
+  "expect": {
+   "visual": "A thrown trident kills a drowned that carries a trident, and it drops the trident."
+  }
+ },
+ "enchanting-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne enchanting",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/leviathan 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/enchanting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/enchanting/third"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "item replace entity {actor} armor.head with minecraft:iron_helmet[minecraft:damage=100,enchantments={\"minecraft:mending\":1}]",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "hit",
+    "amount": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 150
+   }
+  ],
+  "maxTicks": 310,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/enchanting/third",
+    "op": "changed",
+    "text": "healing in water stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} equipment.head.components.\"minecraft:damage\"",
+    "op": "match",
+    "value": "data: (?:\\d|[1-8]\\d|9[0-8]|99)$",
+    "text": "the Mending helmet lost damage while the actor healed in the pool"
+   }
+  ],
+  "expect": {
+   "visual": "After taking a hit, the actor regenerates in the pool and a worn Mending helmet slowly repairs."
+  }
+ },
+ "excavation-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne excavation",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/excavation/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/excavation/first"
+  ],
+  "set": "seaborne-dig",
+  "pre": [],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint",
+     "sneak"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 6,
+    "off": [
+     "sneak"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 26
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/excavation/first",
+    "op": "changed",
+    "text": "a jet into the clay stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:clay_ball 0",
+    "op": "match",
+    "value": "Found ",
+    "text": "the bored clay blocks dropped straight into the inventory"
+   }
+  ],
+  "expect": {
+   "visual": "A Hydro Jet aimed at a clay bank bores through it and the clay lands in the inventory."
+  }
+ },
+ "excavation-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne excavation",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/excavation/second 3",
+   "adaptqa demo luck {actor} adapt:mutated/seaborne/adapt/excavation/second",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/excavation/second"
+  ],
+  "set": "seaborne-pool",
+  "pre": [
+   "give {actor} minecraft:fishing_rod 1",
+   "enchant {actor} minecraft:lure 3"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 35
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 27
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 60
+   },
+   {
+    "verb": "waitFor",
+    "sound": "minecraft:entity.fishing_bobber.splash",
+    "timeout": 450
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 610,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/excavation/second",
+    "op": "changed",
+    "text": "the treasure roll stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} #minecraft:fishes 0",
+    "op": "match",
+    "value": "No items were found",
+    "text": "the sandy-bottom catch is treasure, not a fish"
+   }
+  ],
+  "expect": {
+   "visual": "Fishing over the sand bottom, the line brings up a treasure item instead of a fish."
+  }
+ },
+ "excavation-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne excavation",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/excavation/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/excavation/third"
+  ],
+  "set": "seaborne-dig",
+  "pre": [
+   "give {actor} minecraft:trident 1"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -4.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/excavation/third",
+    "op": "changed",
+    "text": "a trident hit on soft ground stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:clay_ball 0",
+    "op": "match",
+    "value": "Found ",
+    "text": "the dug clay returned to the inventory after the hit"
+   }
+  ],
+  "expect": {
+   "visual": "A thrown trident hits the clay bank, digs a short hole and the clay returns to the inventory."
+  }
+ },
+ "golemancy-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne golemancy",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/golemancy/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/golemancy/first"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp @e[tag=dt,limit=1] ~ ~ ~-2.5",
+   "execute at {actor} run summon minecraft:copper_golem ~3 ~ ~-1 {Tags:[\"adapt-qa-golemancy-copper-golem\",\"sc\"],Rotation:[90.0f,0.0f],NoAI:1b}",
+   "adaptqa demo bind {actor} sc gatherer"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.5
+    ],
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.5
+    ],
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.5
+    ],
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -2.5
+    ],
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/golemancy/first",
+    "op": "changed",
+    "text": "a landed Storm Charge stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if entity @e[type=minecraft:copper_golem,tag=sc,nbt={active_effects:[{id:\"minecraft:speed\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the Storm Strike bolt arcs to the bound copper golem and gives it Static Overdrive speed"
+   }
+  ],
+  "expect": {
+   "visual": "Sword hits in the water call Storm Strike on the drowned, and the bolt arcs to your copper golem, which crackles with speed."
+  }
+ },
+ "golemancy-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne golemancy",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/golemancy/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/golemancy/second"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "execute at {actor} run summon minecraft:iron_golem ~2.6 ~ ~ {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gi\"],NoAI:1b,PlayerCreated:1b}",
+   "adaptqa demo bind {actor} gi guardian"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 100
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo air int 1 run data get entity {actor} Air"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 240,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo air",
+    "op": "match",
+    "value": "contents: (2[5-9]\\d|300)",
+    "text": "the owner underwater beside the iron golem still has nearly a full air bar after 6 seconds, where unaided air would have fallen to about 170"
+   }
+  ],
+  "expect": {
+   "visual": "Standing within 3 blocks of your iron golem underwater refills your air."
+  },
+  "allowClose": [
+   {
+    "from": 0,
+    "to": 14.0,
+    "reason": "golem-errand"
+   }
+  ]
+ },
+ "golemancy-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne golemancy",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/leviathan 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/golemancy/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/golemancy/third"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "scoreboard objectives add wa2 dummy",
+   "scoreboard objectives add wa1 dummy",
+   "execute at {actor} run summon minecraft:iron_golem ~2.6 ~ ~ {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gi\"],NoAI:1b,PlayerCreated:1b}",
+   "adaptqa demo bind {actor} gi guardian",
+   "execute at {actor} run summon minecraft:husk ~2.2 ~ ~-2.8 {Tags:[\"hs\"],NoAI:1b,drop_chances:{head:0.0f}}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "damage {actor} 12 minecraft:mob_attack by @e[type=minecraft:husk,tag=hs,limit=1]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} wa1 run data get entity {actor} AbsorptionAmount 10"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "damage @e[type=minecraft:iron_golem,tag=gi,limit=1] 6 minecraft:mob_attack by @e[type=minecraft:husk,tag=hs,limit=1]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} wa2 run data get entity {actor} AbsorptionAmount 10"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/golemancy/third",
+    "op": "changed",
+    "text": "a landed Ward Wall stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score {actor} wa2 > {actor} wa1",
+    "op": "match",
+    "value": "Test passed",
+    "text": "after a hit broke her Tidal Ward, the owner regains absorption the moment the golem beside her takes a hit"
+   }
+  ],
+  "expect": {
+   "visual": "A hit on your golem beside you in the water feeds your Tidal Ward with extra absorption."
+  },
+  "allowClose": [
+   {
+    "from": 0,
+    "to": 12.0,
+    "reason": "golem-errand"
+   }
+  ]
+ },
+ "herbalism-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/herbalism/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/herbalism/second"
+  ],
+  "set": "seaborne-pool",
+  "pre": [
+   "give {actor} minecraft:fishing_rod 1",
+   "enchant {actor} minecraft:lure 3",
+   "item replace entity {actor} weapon.offhand with minecraft:wheat_seeds 3"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 35
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 27
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 60
+   },
+   {
+    "verb": "waitFor",
+    "sound": "minecraft:entity.fishing_bobber.splash",
+    "timeout": 450
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 610,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/herbalism/second",
+    "op": "changed",
+    "text": "a catch with bait in the off hand stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} equipment.offhand.count",
+    "op": "match",
+    "value": "data: 2$",
+    "text": "one seed was spent on the catch"
+   }
+  ],
+  "expect": {
+   "visual": "Reeling in a catch spends one seed from the off hand as bait."
+  }
+ },
+ "herbalism-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/herbalism/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/herbalism/third"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "scoreboard objectives add air1 dummy",
+   "scoreboard objectives add air2 dummy",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:seagrass",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} air1 run data get entity {actor} Air"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} air2 run data get entity {actor} Air"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} air2 -= {actor} air1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/herbalism/third",
+    "op": "changed",
+    "text": "cutting the seagrass stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} air2",
+    "op": "match",
+    "value": "has [1-9]\\d* \\[",
+    "text": "the actor's air went up after cutting the seagrass instead of down"
+   }
+  ],
+  "expect": {
+   "visual": "Cutting seagrass underwater gives the swimmer a breath of air back."
+  }
+ },
+ "hunter-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne hunter",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/hunter/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/hunter/first"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "give {actor} minecraft:trident 1",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/hunter/first",
+    "op": "changed",
+    "text": "a landed thrown trident stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if entity @e[tag=dt,nbt={active_effects:[{id:\"minecraft:glowing\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the hooked drowned glows as a blood trail in the water"
+   }
+  ],
+  "expect": {
+   "visual": "A thrown trident hooks a drowned, which glows as a blood trail and is dragged toward the thrower."
+  }
+ },
+ "hunter-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne hunter",
+   "adaptqa demo learn {actor} adapt:seaborne/ink_veil 5",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/hunter/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/hunter/second"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "scoreboard objectives add ink dummy",
+   "scoreboard players set {actor} ink 0",
+   "execute at {actor} run gamerule natural_health_regeneration false",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:20.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d}],DeathLootTable:\"minecraft:empty\",equipment:{mainhand:{id:\"minecraft:air\",count:1}}}",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "data merge entity @e[tag=dt,limit=1] {NoAI:0b}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 66
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} ink run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run gamerule natural_health_regeneration true"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/hunter/second",
+    "op": "changed",
+    "text": "a landed Ink Escape stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} ink",
+    "op": "match",
+    "value": "has (?:1[6-9]\\d|200) \\[",
+    "text": "with regeneration off the actor still has 16 or more health 3.5 s after the first hit: the inked drowned never strikes again, where without the ability it does"
+   }
+  ],
+  "expect": {
+   "visual": "A drowned hits the actor under water, the Ink Veil cloud bursts, and the blinded drowned drifts without attacking again."
+  },
+  "proof": "the cooldown stamp proves the ability landed; its effect overlaps the base adaptation"
+ },
+ "hunter-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne hunter",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/hunter/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/hunter/third"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "scoreboard objectives add lk dummy",
+   "attribute {actor} minecraft:luck base set 2",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:20.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} lk run attribute {actor} minecraft:luck get 10"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/hunter/third",
+    "op": "changed",
+    "text": "being hit stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} lk",
+    "op": "match",
+    "value": "has (?:[6-9]\\d|\\d{3,}) \\[",
+    "text": "right after the hit the actor's Luck reads 6 or more, double the 4 it reaches without the ability"
+   }
+  ],
+  "expect": {
+   "visual": "A hit from the drowned doubles the actor's Luck for a while."
+  }
+ },
+ "kinetics-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne kinetics",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/kinetics/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/kinetics/first"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "give {actor} minecraft:trident 1",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp @e[tag=dt,limit=1] ~ ~ ~-8",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint",
+     "sneak"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 10,
+    "off": [
+     "sneak"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 26
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/kinetics/first",
+    "op": "changed",
+    "text": "a jet that reaches the mob stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=dt,limit=1] Health",
+    "op": "match",
+    "value": "data: (?:\\d|[1-9]\\d|1[0-8]\\d|19[0-4]|195)(?:\\.\\d+)?f$",
+    "text": "the drowned took the lance hit from the jet alone (no trident swing was made)"
+   }
+  ],
+  "expect": {
+   "visual": "A Hydro Jet into a drowned with a trident in hand lands a charged lance hit and knocks it back."
+  }
+ },
+ "kinetics-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne kinetics",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/leviathan 3",
+   "adaptqa demo learn {actor} adapt:kinetics/upgrade/featherweight 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/kinetics/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/kinetics/second"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "scoreboard objectives add lp dummy",
+   "scoreboard players set #max lp 0",
+   "scoreboard players set #yy lp 0"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 15
+   }
+  ],
+  "beats": [
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -35,
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #yy lp run data get entity {actor} Pos[1] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #max lp > #yy lp"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "maxTicks": 289,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/kinetics/second",
+    "op": "changed",
+    "text": "a landed Breach Leap stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #max lp matches 6350..",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the swimmer clears the surface by more than three blocks, which a plain swim exit never does"
+   }
+  ],
+  "expect": {
+   "visual": "Swimming fast up to the surface throws you out of the water with Moon Jump's height, so you can clear a dock or a boat."
+  }
+ },
+ "kinetics-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne kinetics",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/kinetics/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/kinetics/third"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "scoreboard objectives add nbx0 dummy",
+   "scoreboard objectives add nbx1 dummy",
+   "give {actor} minecraft:trident 1",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:drowned ~2 ~ ~-2 {Tags:[\"nb\"],Silent:1b,DeathLootTable:\"minecraft:empty\"}",
+   "effect give @e[tag=nb,limit=1] minecraft:slowness 999 255 true",
+   "execute store result score {actor} nbx0 run data get entity @e[tag=nb,limit=1] Pos[0] 1000",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} nbx1 run data get entity @e[tag=nb,limit=1] Pos[0] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} nbx1 -= {actor} nbx0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/kinetics/third",
+    "op": "changed",
+    "text": "the trident hit stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} nbx1",
+    "op": "match",
+    "value": "has (?:[5-9]\\d\\d|\\d{4,}) \\[",
+    "text": "the second drowned was pushed east, away from the one the trident hit"
+   }
+  ],
+  "expect": {
+   "visual": "A thrown trident hits one drowned and a gust throws the drowned beside it sideways."
+  }
+ },
+ "nether-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne nether",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/nether/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/nether/first"
+  ],
+  "set": "nether-brawl",
+  "pre": [
+   "scoreboard objectives add qf dummy",
+   "give {actor} minecraft:trident 1",
+   "execute at {actor} run tag @e[type=minecraft:piglin,distance=..16,limit=1] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:100.0f,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Fire:600s}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     1.2,
+     -2.0
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} qf run data get entity @e[tag=dt,limit=1] Fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 31
+   }
+  ],
+  "maxTicks": 190,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/nether/first",
+    "op": "changed",
+    "text": "the quenching hit stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} qf",
+    "op": "match",
+    "value": "has (?:-1|0) \\[",
+    "text": "the burning piglin was put out by the hit (it was set alight for 600 ticks)"
+   }
+  ],
+  "expect": {
+   "visual": "A thrown trident hits a burning piglin and the fire goes out in a burst of steam."
+  }
+ },
+ "nether-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne nether",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/nether/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/nether/second"
+  ],
+  "set": "nether-lava",
+  "pre": [
+   "scoreboard objectives add lj0 dummy",
+   "scoreboard objectives add lj1 dummy",
+   "effect give {actor} minecraft:fire_resistance 600 0 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "keys",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} lj0 run data get entity {actor} Pos[2] 1000"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} lj1 run data get entity {actor} Pos[2] 1000"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} lj1 -= {actor} lj0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   }
+  ],
+  "maxTicks": 190,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/nether/second",
+    "op": "changed",
+    "text": "the sneak in lava stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} lj1",
+    "op": "match",
+    "value": "has -(?:[6-9]\\d\\d|\\d{4,}) \\[",
+    "text": "the actor was thrown more than half a block north through the lava with no key held"
+   }
+  ],
+  "expect": {
+   "visual": "Wading into a lava pool with Fire Resistance, a sneak jets the actor forward through the lava."
+  }
+ },
+ "nether-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne nether",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/nether/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/nether/third"
+  ],
+  "set": "nether-lava",
+  "pre": [
+   "give {actor} minecraft:fishing_rod 1",
+   "effect give {actor} minecraft:fire_resistance 600 0 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 35
+   }
+  ],
+  "beats": [
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 130
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 250,
+  "world": "minecraft:the_nether",
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/nether/third",
+    "op": "changed",
+    "text": "reeling in from lava stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} * 0",
+    "op": "match",
+    "value": "Found (?:[2-9]|\\d\\d+) ",
+    "text": "a Nether item joined the fishing rod in the inventory"
+   }
+  ],
+  "expect": {
+   "visual": "A bobber left in a lava pool is reeled in and brings up Nether loot."
+  }
+ },
+ "pickaxe-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne pickaxe",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/pickaxe/first 3",
+   "adaptqa demo config {actor} adapt:mutated/seaborne/adapt/pickaxe/first bonusChance 1",
+   "adaptqa demo config {actor} adapt:mutated/seaborne/adapt/pickaxe/first oreShareByLevel 1",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/pickaxe/first"
+  ],
+  "set": "seaborne-pool",
+  "pre": [
+   "execute at {actor} run fill ~-4 -14 ~-9 ~4 -4 ~3 minecraft:stone",
+   "execute at {actor} run fill ~-3 -12 ~-8 ~3 -6 ~2 minecraft:air",
+   "execute at {actor} run fill ~-3 -13 ~-8 ~3 -12 ~-2 minecraft:water",
+   "execute at {actor} run fill ~-3 -12 ~-1 ~3 -12 ~2 minecraft:stone",
+   "execute at {actor} run fill ~-3 -7 ~-8 ~3 -7 ~-8 minecraft:sea_lantern",
+   "execute at {actor} run tp {actor} ~ -11 ~",
+   "clear {actor}",
+   "give {actor} minecraft:fishing_rod 1",
+   "enchant {actor} minecraft:lure 3",
+   "adaptqa demo bite 40",
+   "scoreboard objectives add adaptdemo dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 35
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 27
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 60
+   },
+   {
+    "verb": "waitFor",
+    "sound": "minecraft:entity.fishing_bobber.splash",
+    "timeout": 450
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard objectives add adaptdemo dummy"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players set #tot adaptdemo 0"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #t adaptdemo run clear {actor} minecraft:raw_iron 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #tot adaptdemo += #t adaptdemo"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #t adaptdemo run clear {actor} minecraft:raw_copper 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #tot adaptdemo += #t adaptdemo"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #t adaptdemo run clear {actor} minecraft:raw_gold 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #tot adaptdemo += #t adaptdemo"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #t adaptdemo run clear {actor} minecraft:lapis_lazuli 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #tot adaptdemo += #t adaptdemo"
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #t adaptdemo run clear {actor} minecraft:diamond 0"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #tot adaptdemo += #t adaptdemo"
+   }
+  ],
+  "maxTicks": 600,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/pickaxe/first",
+    "op": "changed",
+    "text": "a landed Deep Line stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get #tot adaptdemo",
+    "op": "match",
+    "value": "has [1-9]",
+    "text": "a catch below Y 0 brought up raw ore or lapis or a diamond"
+   }
+  ],
+  "expect": {
+   "visual": "Fishing below Y 0, Fisher's Fantasy bonus rolls can give raw iron, gold or copper, lapis, or rarely a diamond, and Autosmelt turns the raw ores into ingots."
+  }
+ },
+ "pickaxe-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne pickaxe",
+   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/pickaxe/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/pickaxe/second"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "scoreboard objectives add dwc dummy",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+   "execute at {actor} run setblock ~ ~1 ~-2 minecraft:deepslate",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} dwc run attribute {actor} minecraft:block_break_speed get 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} dwc",
+    "op": "match",
+    "value": "has (?:10[1-9]|1[1-9]\\d|[2-9]\\d\\d|\\d{4,}) \\[",
+    "text": "block break speed rose above 1.0 while mining deepslate underwater"
+   }
+  ],
+  "expect": {
+   "visual": "Mining deepslate underwater with an iron pickaxe goes about as fast as on dry land."
+  }
+ },
+ "pickaxe-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne pickaxe",
+   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/pickaxe/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/pickaxe/third"
+  ],
+  "set": "seaborne-pool",
+  "pre": [
+   "give {actor} minecraft:trident 1",
+   "item replace entity {actor} hotbar.1 with minecraft:iron_pickaxe",
+   "execute at {actor} run setblock ~ ~-3 ~-5 minecraft:iron_ore"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -4.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/pickaxe/third",
+    "op": "changed",
+    "text": "a trident hit on ore stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:iron_ingot 0",
+    "op": "match",
+    "value": "Found ",
+    "text": "the ore was mined and smelted into an ingot that came back to the inventory"
+   }
+  ],
+  "expect": {
+   "visual": "A thrown trident hits an iron ore block on the pool floor and an iron ingot flies back to the thrower."
+  }
+ },
+ "ranged-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne ranged",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/ranged/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/ranged/first"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "give {actor} minecraft:trident 1",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run summon minecraft:drowned ~ ~ ~-4 {Tags:[\"b2\"],NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/ranged/first",
+    "op": "changed",
+    "text": "a landed thrown trident stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=b2,limit=1] Health",
+    "op": "match",
+    "value": "data: (?:\\d|[1-9]\\d|1[0-8]\\d|19[0-7]|198)(?:\\.\\d+)?f$",
+    "text": "the drowned behind the target was hurt although the trident was aimed at the first one"
+   }
+  ],
+  "expect": {
+   "visual": "A thrown trident hits one drowned and pierces on to hurt the drowned behind it."
+  }
+ },
+ "ranged-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne ranged",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/ranged/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/ranged/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:fishing_rod",
+   "execute at {actor} run summon minecraft:drowned ~ ~ ~-4 {NoAI:1b,Silent:1b,Tags:[\"dt\"],PersistenceRequired:1b,Health:20.0f,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},DeathLootTable:\"minecraft:empty\"}"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.4,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.4,
+     -3.5
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/ranged/second",
+    "op": "changed",
+    "text": "a hook that lands on a mob stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if entity @e[tag=dt,nbt={active_effects:[{id:\"minecraft:slowness\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the hooked drowned is slowed while the line holds"
+   }
+  ],
+  "expect": {
+   "visual": "A fishing rod cast hooks a drowned and the mob is slowed while the line holds."
+  }
+ },
+ "ranged-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne ranged",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/ranged/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/ranged/third"
+  ],
+  "set": "seaborne-pool",
+  "pre": [
+   "clear {actor} minecraft:arrow",
+   "item replace entity {actor} hotbar.0 with minecraft:bow[minecraft:enchantments={\"minecraft:infinity\":1}] 1",
+   "item replace entity {actor} hotbar.8 with minecraft:arrow 1",
+   "execute at {actor} run fill ~-1 ~-1 ~-7 ~1 ~-1 ~-5 minecraft:prismarine_bricks",
+   "execute at {actor} run setblock ~ ~ ~ minecraft:water",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-6 {Tags:[\"rq\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\",active_effects:[{id:\"minecraft:fire_resistance\",duration:100000,show_particles:0b}]}"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     4.4,
+     -5.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     4.4,
+     -5.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     4.4,
+     -5.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 22
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     4.4,
+     -5.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 22
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     4.4,
+     -5.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 22
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     4.4,
+     -5.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 22
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     4.4,
+     -5.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 22
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     4.4,
+     -5.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 22
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     4.4,
+     -5.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 22
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     4.4,
+     -5.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 22
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 340,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/ranged/third",
+    "op": "changed",
+    "text": "an arrow hit while standing in water stamps the Rain Quiver cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:arrow 0",
+    "op": "match",
+    "value": "Found (?:[2-9]|\\d\\d) matching",
+    "text": "arrows came back to an Infinity bow, which Arrow Recovery itself never refunds"
+   }
+  ],
+  "expect": {
+   "visual": "Standing in water at the pool edge, the player shoots a zombie again and again and arrows wash back into the quiver."
+  }
+ },
+ "rift-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne rift",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/rift/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/rift/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:fishing_rod",
+   "execute at {actor} run summon minecraft:drowned ~ ~ ~-4 {NoAI:1b,Silent:1b,Tags:[\"dt\"],PersistenceRequired:1b,Health:20.0f,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},DeathLootTable:\"minecraft:empty\"}"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.4,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.4,
+     -3.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 35
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/rift/first",
+    "op": "changed",
+    "text": "reeling in a hooked mob stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[tag=dt,distance=..2.5]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the NoAI drowned hooked 4 blocks out now stands within 2.5 blocks of the actor, where a plain reel leaves it in place"
+   }
+  ],
+  "expect": {
+   "visual": "A cast hooks a drowned and reeling in pulls it through a rift to the angler's side."
+  }
+ },
+ "rift-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne rift",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/rift/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/rift/second"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "give {actor} minecraft:trident 1",
+   "item replace entity {actor} weapon.offhand with minecraft:ender_pearl 4",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/rift/second",
+    "op": "changed",
+    "text": "throwing with a pearl in the off hand stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "z"
+    ],
+    "op": "delta<",
+    "value": -2,
+    "text": "the actor arrived at the trident's landing in the pool, several blocks from the deck"
+   }
+  ],
+  "expect": {
+   "visual": "A trident thrown with an ender pearl in the off hand carries the thrower to where it lands."
+  }
+ },
+ "rift-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne rift",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/rift/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/rift/third"
+  ],
+  "set": "seaborne-pool",
+  "pre": [
+   "give {actor} minecraft:fishing_rod 1",
+   "enchant {actor} minecraft:lure 3",
+   "item replace entity {actor} inventory.0 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.1 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.2 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.3 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.4 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.5 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.6 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.7 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.8 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.9 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.10 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.11 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.12 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.13 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.14 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.15 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.16 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.17 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.18 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.19 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.20 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.21 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.22 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.23 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.24 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.25 with minecraft:cobblestone 64",
+   "item replace entity {actor} inventory.26 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.1 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.2 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.3 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.4 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.5 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.6 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.7 with minecraft:cobblestone 64",
+   "item replace entity {actor} hotbar.8 with minecraft:cobblestone 64"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 35
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 27
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 60
+   },
+   {
+    "verb": "waitFor",
+    "sound": "minecraft:entity.fishing_bobber.splash",
+    "timeout": 450
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 610,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/rift/third",
+    "op": "changed",
+    "text": "a catch routed to the ender chest stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if items entity {actor} enderchest.* *",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the catch is in the ender chest because the inventory had no room"
+   }
+  ],
+  "expect": {
+   "visual": "With a full inventory, a reeled-in catch lands in the ender chest instead."
+  }
+ },
+ "stealth-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne stealth",
+   "adaptqa demo learn {actor} adapt:seaborne/ink_veil 5",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/stealth/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/stealth/first"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:20.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "data modify storage adapt:demo inv set value 0b",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} if entity @s[nbt={active_effects:[{id:\"minecraft:invisibility\"}]}] run data modify storage adapt:demo inv set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 28
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/stealth/first",
+    "op": "changed",
+    "text": "the ink burst stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo inv",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the actor turned invisible inside the ink cloud"
+   }
+  ],
+  "expect": {
+   "visual": "A hit in the water bursts an ink cloud and the actor fades out of sight inside it."
+  }
+ },
+ "stealth-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne stealth",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/stealth/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/stealth/second"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "data modify storage adapt:demo decoy set value 0",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint",
+     "sneak"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 10,
+    "off": [
+     "sneak"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result storage adapt:demo decoy int 1 if entity @e[type=minecraft:armor_stand,distance=..40]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 36
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/stealth/second",
+    "op": "changed",
+    "text": "the jet stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo decoy",
+    "op": "match",
+    "value": "contents: 1$",
+    "text": "a decoy figure stood where the jet began while the jet carried the actor away"
+   }
+  ],
+  "expect": {
+   "visual": "A Hydro Jet leaves a shadow decoy behind at the point where the swimmer started it."
+  }
+ },
+ "stealth-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne stealth",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/stealth/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/stealth/third"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "give {actor} minecraft:trident 1",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 45
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/stealth/third",
+    "op": "changed",
+    "text": "a silent throw that lands stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=dt,limit=1] Health",
+    "op": "match",
+    "value": "data: (?:\\d|[1-9]\\d|1[0-7]\\d|18[0-8]|189)(?:\\.\\d+)?f$",
+    "text": "the sneak throw hit for double a plain trident hit (a plain hit leaves about 192)"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking, the actor throws a trident that lands as a heavy assassination hit on an unaware drowned."
+  }
+ },
+ "swords-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne swords",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/swords/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/swords/first"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp @e[tag=dt,limit=1] ~ ~ ~-8",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint",
+     "sneak"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 10,
+    "off": [
+     "sneak"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 26
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/swords/first",
+    "op": "changed",
+    "text": "a jet that cuts a mob stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=dt,limit=1] Health",
+    "op": "match",
+    "value": "data: (?:\\d|[1-9]\\d|1[0-8]\\d|19[0-4]|195)(?:\\.\\d+)?f$",
+    "text": "the drowned took a sword cut from the jet alone"
+   }
+  ],
+  "expect": {
+   "visual": "A Hydro Jet with a sword in hand cuts the drowned it passes and starts a bleed."
+  }
+ },
+ "swords-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne swords",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/leviathan 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/swords/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/swords/second"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "scoreboard objectives add wa1 dummy",
+   "scoreboard objectives add wa2 dummy",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:1.0f,DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} wa1 run data get entity {actor} AbsorptionAmount 10"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} wa2 run data get entity {actor} AbsorptionAmount 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} wa2 -= {actor} wa1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/swords/second",
+    "op": "changed",
+    "text": "the sword kill stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} wa2",
+    "op": "match",
+    "value": "has (?:[3-9]\\d|\\d{3,}) \\[",
+    "text": "the kill put at least three absorption points back in one step"
+   }
+  ],
+  "expect": {
+   "visual": "A sword kill in the water tops up the absorption bar right away."
+  }
+ },
+ "swords-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne swords",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/swords/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/swords/third"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "give {actor} minecraft:trident 1",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/swords/third",
+    "op": "changed",
+    "text": "the thrown hit stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=dt,limit=1] Health",
+    "op": "match",
+    "value": "data: (?:\\d|[1-9]\\d|1[0-8]\\d|190)(?:\\.\\d+)?f$",
+    "text": "bleed pulses took the drowned below what one trident hit leaves (about 192)"
+   }
+  ],
+  "expect": {
+   "visual": "A thrown trident hits a drowned and it keeps losing health as it bleeds."
+  }
+ },
+ "taming-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne taming",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/taming/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/taming/first"
+  ],
+  "set": "seaborne-pool",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:cod 4",
+   "execute at {actor} run summon minecraft:dolphin ~ ~-1 ~-1.5 {Tags:[\"dp\"],NoAI:1b,Silent:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     2.4,
+     -1.0
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "data merge entity @e[tag=dp,limit=1] {NoAI:0b}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[tag=dp,limit=1] ~ ~-2 ~-14"
+   },
+   {
+    "verb": "wait",
+    "ticks": 130
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/taming/first",
+    "op": "changed",
+    "text": "feeding the dolphin stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=dp,limit=1] BukkitValues.\"adapt:seaborne_pod_leader\"",
+    "op": "match",
+    "value": "-[0-9a-f]{12}@\\d+",
+    "text": "the fed dolphin carries the Pod Leader bond naming the actor and its end time"
+   }
+  ],
+  "expect": {
+   "visual": "Feeding raw cod to a dolphin makes it follow the actor, swimming back after being sent away."
+  }
+ },
+ "taming-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne taming",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/taming/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/taming/second"
+  ],
+  "set": "seaborne-pool",
+  "pre": [
+   "execute at {actor} run fillbiome ~-16 ~-6 ~-16 ~16 ~10 ~16 minecraft:plains",
+   "execute at {actor} run weather rain 600",
+   "execute at {actor} run summon minecraft:wolf ~2 ~ ~ {Tags:[\"wf\"],NoAI:1b,Silent:1b}",
+   "data modify entity @e[tag=wf,limit=1] Owner set from entity {actor} UUID",
+   "execute at {actor} run summon minecraft:husk ~-2 ~ ~1 {Tags:[\"td\"],NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "damage @e[tag=td,limit=1] 1 minecraft:mob_attack by @e[tag=wf,limit=1]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "damage @e[tag=td,limit=1] 1 minecraft:mob_attack by @e[tag=wf,limit=1]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "damage @e[tag=td,limit=1] 1 minecraft:mob_attack by @e[tag=wf,limit=1]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run weather clear"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/taming/second",
+    "op": "changed",
+    "text": "the pet's bite that calls lightning stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=td,limit=1] Health",
+    "op": "match",
+    "value": "data: (?:\\d|[1-9]\\d|1[0-8]\\d|19[0-5]|196)(?:\\.\\d+)?f$",
+    "text": "three one-point bites alone leave about 197; the lightning took the husk lower"
+   }
+  ],
+  "expect": {
+   "visual": "In the rain the actor's wolf bites a husk and every few bites lightning strikes it."
+  }
+ },
+ "taming-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne taming",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/taming/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/taming/third"
+  ],
+  "set": "seaborne-pool",
+  "pre": [
+   "give {actor} minecraft:fishing_rod 1",
+   "enchant {actor} minecraft:lure 3",
+   "execute at {actor} run summon minecraft:cat ~3 ~ ~ {Tags:[\"ct\"],NoAI:1b,Silent:1b}",
+   "data modify entity @e[tag=ct,limit=1] Owner set from entity {actor} UUID"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 35
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 27
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 60
+   },
+   {
+    "verb": "waitFor",
+    "sound": "minecraft:entity.fishing_bobber.splash",
+    "timeout": 450
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 610,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/taming/third",
+    "op": "changed",
+    "text": "a catch with the cat nearby stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..10]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the cat's own fish lies on the deck after the actor's catch was picked up"
+   }
+  ],
+  "expect": {
+   "visual": "While the actor fishes, the tamed cat beside the pool brings up a fish of its own."
+  }
+ },
+ "tragoul-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne tragoul",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/tragoul/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/tragoul/first"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "scoreboard objectives add h1 dummy",
+   "scoreboard objectives add h2 dummy",
+   "execute at {actor} run gamerule natural_health_regeneration false",
+   "give {actor} minecraft:trident 1",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} h1 run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "use"
+    ],
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} h2 run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation {actor} h2 -= {actor} h1"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run gamerule natural_health_regeneration true"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 26
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/tragoul/first",
+    "op": "changed",
+    "text": "a hit that heals the thrower stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} h2",
+    "op": "match",
+    "value": "has (?:1[5-9]|[2-9]\\d|\\d{3,}) \\[",
+    "text": "the thrower gained at least 1.5 health between the throw and the hit with natural regeneration off"
+   }
+  ],
+  "expect": {
+   "visual": "After taking a hit, a thrown trident that lands heals the thrower for part of its damage."
+  }
+ },
+ "tragoul-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne tragoul",
+   "adaptqa demo learn {actor} adapt:seaborne/ink_veil 5",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/tragoul/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/tragoul/second"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:20.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "data modify storage adapt:demo ci set value 0b",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "command",
+    "text": "execute if entity @e[tag=dt,nbt={active_effects:[{id:\"minecraft:weakness\"}]}] run data modify storage adapt:demo ci set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 26
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/tragoul/second",
+    "op": "changed",
+    "text": "the cursed ink burst stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo ci",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the blinded drowned also carries weakness from the curse"
+   }
+  ],
+  "expect": {
+   "visual": "A hit in the water bursts an ink cloud and the blinded drowned is also cursed weak and slow."
+  }
+ },
+ "tragoul-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne tragoul",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/tragoul/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/tragoul/third"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "effect give {actor} minecraft:water_breathing 300 0 true",
+   "item replace entity {actor} weapon.mainhand with minecraft:trident",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:1.0f,DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run kill @e[type=minecraft:drowned,tag=nb,distance=..40]",
+   "execute at {actor} run summon minecraft:drowned ~0 ~ ~-7.9 {Tags:[\"nb\"],NoAI:1b,Silent:1b,Health:20.0f,attributes:[{id:\"minecraft:max_health\",base:20.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-1.5"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/tragoul/third",
+    "op": "changed",
+    "text": "the lightning kill stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:drowned,tag=nb,limit=1,sort=nearest,distance=..14] Health",
+    "op": "match",
+    "value": "data: ([0-9]|1[0-4])(?:\\.[0-9]+)?f$",
+    "text": "the drowned five blocks past the corpse, outside Globe of Pain's reach, lost at least 6 of its 20 health to the corpse explosion (20 without the ability)"
+   }
+  ],
+  "expect": {
+   "visual": "A trident strike calls lightning that kills a drowned, and the corpse bursts and hurts the one beside it."
+  }
+ },
+ "unarmed-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne unarmed",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/unarmed/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/unarmed/first"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:air",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp @e[tag=dt,limit=1] ~ ~ ~-8",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint",
+     "sneak"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 10,
+    "off": [
+     "sneak"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 26
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/unarmed/first",
+    "op": "changed",
+    "text": "a jet that ends at a mob stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=dt,limit=1] Health",
+    "op": "match",
+    "value": "data: (?:\\d|[1-9]\\d|1[0-8]\\d|19[0-4]|195)(?:\\.\\d+)?f$",
+    "text": "the empty-handed jet punched the drowned"
+   }
+  ],
+  "expect": {
+   "visual": "A bare-handed Hydro Jet ends at a drowned in a hard punch that knocks it back."
+  }
+ },
+ "unarmed-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne unarmed",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/unarmed/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/unarmed/second"
+  ],
+  "set": "seaborne-duel",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:air",
+   "execute at {actor} run tag @e[type=minecraft:drowned,distance=..8,limit=1,sort=nearest] add dt",
+   "execute at {actor} run data merge entity @e[tag=dt,limit=1] {NoAI:1b,Silent:1b,Health:200.0f,attributes:[{id:\"minecraft:max_health\",base:200.0d}],DeathLootTable:\"minecraft:empty\"}",
+   "execute at {actor} run tp {actor} ~ ~3 ~2"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.9,
+     -3.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 190,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/seaborne/adapt/unarmed/second",
+    "op": "changed",
+    "text": "the fourth punch stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[tag=dt,limit=1] Health",
+    "op": "match",
+    "value": "data: (?:\\d|[1-9]\\d|1[0-8]\\d|19[0-4]|195)(?:\\.\\d+)?f$",
+    "text": "four fists alone leave about 196; the lightning took the drowned lower"
+   }
+  ],
+  "expect": {
+   "visual": "Four bare-handed punches in a row in the water end with a lightning strike on the drowned."
+  }
+ },
+ "unarmed-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} seaborne unarmed",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/leviathan 3",
+   "adaptqa demo learn {actor} adapt:unarmed/meditation 5",
+   "adaptqa demo learn {actor} adapt:mutated/seaborne/adapt/unarmed/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/seaborne/adapt/unarmed/third"
+  ],
+  "set": "seaborne-swim",
+  "pre": [
+   "execute at {actor} run tp {actor} ~ ~3 ~2",
+   "item replace entity {actor} weapon.mainhand with minecraft:air"
+  ],
+  "prelude": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~-3 ~-2"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 150
+   }
+  ],
+  "maxTicks": 270,
+  "assert": [
+   {
+    "probe": "snapshot",
+    "path": [
+     "absorption"
+    ],
+    "op": "after>=",
+    "value": 9,
+    "text": "meditating fills the ward past its plain cap of 8"
+   }
+  ],
+  "expect": {
+   "visual": "Crouching still in the pool with empty hands, the absorption bar fills beyond the usual ward."
+  }
+ }
+}

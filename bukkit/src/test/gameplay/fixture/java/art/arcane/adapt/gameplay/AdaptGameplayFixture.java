@@ -1,6 +1,7 @@
 package art.arcane.adapt.gameplay;
 
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
+import art.arcane.adapt.gameplay.demo.DemoHooks;
 import art.arcane.adapt.gameplay.demo.DemoScope;
 import art.arcane.adapt.gameplay.demo.DemoProbes;
 import art.arcane.adapt.gameplay.demo.DemoSkin;
@@ -23,6 +24,7 @@ import java.util.logging.Level;
 public final class AdaptGameplayFixture extends JavaPlugin {
     private final DemoStudio demoStudio = new DemoStudio(this);
     private final DemoProbes demoProbes = new DemoProbes(this);
+    private final DemoHooks demoHooks = new DemoHooks();
     private GameplayFixture fixture;
 
     @Override
@@ -31,6 +33,7 @@ public final class AdaptGameplayFixture extends JavaPlugin {
             fixture = GameplayFixture.start(new BukkitFixturePlatform());
             SenseAuditFixtures.install(this);
             DemoSkin.install(this);
+            Bukkit.getPluginManager().registerEvents(demoHooks, this);
         } catch (IllegalStateException failure) {
             getLogger().log(Level.SEVERE, "Adapt gameplay fixture refused this server", failure);
             Bukkit.getPluginManager().disablePlugin(this);
@@ -124,6 +127,17 @@ public final class AdaptGameplayFixture extends JavaPlugin {
             case "snapshot" -> demoProbes.snapshot(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
             case "fired" -> demoProbes.fired(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
             case "cooldown-reset" -> demoProbes.cooldownReset(ordinaryPlayer(demoArgument(args, 2)));
+            case "trace" -> demoProbes.trace(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
+            case "luck" -> demoProbes.luck(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
+            case "tick" -> demoProbes.tick(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3), Integer.parseInt(demoArgument(args, 4)));
+            case "config" -> demoProbes.config(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3), demoArgument(args, 4),
+                    demoArgument(args, 5));
+            case "target" -> demoProbes.target(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
+            case "offers" -> demoHooks.offers(ordinaryPlayer(demoArgument(args, 2)));
+            case "flags" -> demoHooks.flags(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3), args.length > 4 ? args[4] : null);
+            case "barter" -> demoHooks.barter(demoArgument(args, 2), args.length > 3 ? Integer.parseInt(args[3]) : 1);
+            case "bite" -> demoHooks.bite(Integer.parseInt(demoArgument(args, 2)));
+            case "brew-stamp" -> demoHooks.brewStamp(ordinaryPlayer(demoArgument(args, 2)));
             case "learn" -> demoProbes.learn(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3), Integer.parseInt(demoArgument(args, 4)));
             case "mutate" -> demoProbes.mutate(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3), demoArgument(args, 4));
             case "skin-export" -> DemoSkin.export(this, ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));

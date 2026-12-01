@@ -417,6 +417,12 @@ class ChoreographyTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertTrue(any('press needs a non-empty hold' in p for p in beat_problems(tmp, {'verb': 'press', 'hold': [], 'ticks': 5})))
 
+    def test_chat_visibility_needs_a_known_value(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertTrue(any('chatVisibility needs value' in p for p in beat_problems(tmp, {'verb': 'chatVisibility', 'value': 'loud'})))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertFalse(any('chatVisibility' in p for p in beat_problems(tmp, {'verb': 'chatVisibility', 'value': 'full'})))
+
     def test_lease_ticks_must_be_integers_in_range(self) -> None:
         rejected: list[dict] = [{'verb': 'keys', 'hold': ['forward'], 'ticks': 0}, {'verb': 'keys', 'hold': ['forward'], 'ticks': 201},
                                 {'verb': 'keys', 'hold': ['forward'], 'ticks': 2.5}, {'verb': 'keys', 'hold': ['forward'], 'ticks': '10'},
@@ -796,7 +802,7 @@ class AllowCloseSheetTest(unittest.TestCase):
             entries: dict[str, choreography.Entry] = self.entries(tmp, [{'from': 1, 'to': 2, 'reason': 'the golem looks nicer close'},
                                                                          {'from': 5, 'to': 5, 'reason': 'bind-ritual'}, {'from': -1, 'to': 2, 'reason': 'frozen-gui'}])
         self.assertEqual(choreography.validate(entries, {'x-one'}), [
-            'x-one: allowClose reason the golem looks nicer close must be bind-ritual or frozen-gui or golem-errand',
+            'x-one: allowClose reason the golem looks nicer close must be bind-ritual or frozen-gui or golem-errand or golem-contact',
             'x-one: allowClose window 5 to 5 must run forward from 0 or more seconds',
             'x-one: allowClose window -1 to 2 must run forward from 0 or more seconds'])
 

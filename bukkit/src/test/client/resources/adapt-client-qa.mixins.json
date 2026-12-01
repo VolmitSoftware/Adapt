@@ -25,7 +25,8 @@
     "FlashbackShowWindowMixin",
     "FlashbackWindowFocusMixin",
     "FlashbackReplayUiMixin",
-    "FlashbackExportMixin"
+    "FlashbackExportMixin",
+    "ChatComponentMixin"
   ],
   "injectors": {
     "defaultRequire": 1

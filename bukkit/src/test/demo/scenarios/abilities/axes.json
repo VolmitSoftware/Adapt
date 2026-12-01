@@ -1,0 +1,7125 @@
+{
+ "agility-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/agility/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} positioned ~-30 ~-8 ~-40 if entity @e[type=minecraft:cow,dx=60,dy=16,dz=32]",
+    "op": "match",
+    "probe": "command",
+    "text": "a smash landed out of a long fall throws a cow at least five blocks forward along the look direction",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run tp {actor} ~ ~9 ~",
+    "verb": "command"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "ticks": 91,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A Ground Smash landed out of a long fall takes in the speed behind it. It deals more damage and throws the cows well forward instead of straight up."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} axes agility",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/agility/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/agility/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:fall_damage_multiplier base set 0",
+   "execute at {actor} run kill @e[type=minecraft:cow,distance=..24]",
+   "execute at {actor} run summon minecraft:cow ~-2 ~ ~-2.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
+   "execute at {actor} run summon minecraft:cow ~2 ~ ~-2.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
+   "execute at {actor} run summon minecraft:cow ~-1 ~ ~-3.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
+   "execute at {actor} run summon minecraft:cow ~1 ~ ~-3.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "agility-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/agility/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute at @e[type=minecraft:armor_stand,tag=axstart,limit=1] if entity @a[name={actor},distance=3..]",
+    "op": "match",
+    "probe": "command",
+    "text": "the thrown axe sticks in the wall and pulls the actor at least three blocks toward it",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.8,
+     -8.0
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 110,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A thrown axe that sticks in a wall far ahead pulls you across the gap to it, and the axe comes back to your hand."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} axes agility",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/agility/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/agility/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run kill @e[type=minecraft:armor_stand,tag=axstart]",
+   "execute at {actor} run summon minecraft:armor_stand ~ ~ ~ {Marker:1b,Invisible:1b,Tags:[\"axstart\"]}",
+   "execute at {actor} run fill ~-4 ~ ~-9 ~5 ~5 ~-9 minecraft:stone"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "agility-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/agility/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo axspeed",
+    "op": "match",
+    "probe": "command",
+    "text": "the fourth hit on a target carrying three Sunder stacks gives the actor Speed",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:speed\"}]}] run data modify storage adapt:demo axspeed set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Three axe hits stack Sunder on the zombie. The fourth hit sets you running at top speed for a few seconds."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} axes agility",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/agility/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/agility/third"
+  ],
+  "level": 3,
+  "maxTicks": 246,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "data modify storage adapt:demo axspeed set value 0b",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "architect-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/architect/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} unless block ~ ~ ~-3 minecraft:stone unless block ~1 ~ ~-3 minecraft:stone unless block ~-1 ~ ~-3 minecraft:stone",
+    "op": "match",
+    "probe": "command",
+    "text": "the thrown axe breaks all three stone blocks the actor placed",
+    "value": "Test passed"
+   },
+   {
+    "command": "clear {actor} minecraft:stone 0",
+    "op": "match",
+    "probe": "command",
+    "text": "the broken blocks come back to the inventory, all sixteen stone again",
+    "value": "Found 16 "
+   }
+  ],
+  "beats": [
+   {
+    "index": 1,
+    "verb": "slot"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     1.5,
+     0,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     0,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "back"
+    ],
+    "ticks": 14,
+    "verb": "press"
+   },
+   {
+    "ticks": 18,
+    "verb": "wait"
+   },
+   {
+    "index": 0,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -2.0
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 75,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "You set three stone blocks on the floor, step back and throw the axe at one. The whole cluster breaks and the stone returns to your inventory."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} axes architect",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/architect/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/architect/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:iron_axe",
+   "item replace entity {actor} hotbar.1 with minecraft:stone 16"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "architect-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/architect/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~ ~-1 ~-5 minecraft:oak_log if block ~ ~-1 ~-14 minecraft:oak_log",
+    "op": "match",
+    "probe": "command",
+    "text": "a line of logs now fills the trench past the stump",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 80,
+    "verb": "press"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "ticks": 122,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Felling the tree with a sneaking axe swing lays a bridge of logs across the trench ahead of the stump."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} axes architect",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/architect/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/architect/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "item replace entity {actor} hotbar.1 with minecraft:oak_log 16",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
+   "execute at {actor} run fill ~-1 ~-1 ~-5 ~1 ~-1 ~-17 minecraft:air"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -3.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "axes-tree"
+ },
+ "blocking-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/blocking/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #cow adaptdemo matches ..293",
+    "op": "match",
+    "probe": "command",
+    "text": "three axe hits with a shield up stack Guard, and the next smash spends them for extra damage on the cow",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run tp {actor} ~ ~9 ~",
+    "verb": "command"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 51,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Three axe hits with a shield in the off hand build Guard stacks. The next Ground Smash spends them and lands noticeably harder."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} axes blocking",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/blocking/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/blocking/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "attribute {actor} minecraft:fall_damage_multiplier base set 0",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
+   "execute at {actor} run summon minecraft:cow ~2 ~ ~-2.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
+   "scoreboard objectives add adaptdemo dummy"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "blocking-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/blocking/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if items entity {actor} weapon.offhand minecraft:shield[minecraft:damage=0]",
+    "op": "match",
+    "probe": "command",
+    "text": "two blocked hits leave the shield undamaged because the ability puts its durability back",
+    "value": "Test passed"
+   },
+   {
+    "op": "after<=",
+    "path": [
+     "absorption"
+    ],
+    "probe": "snapshot",
+    "text": "each blocked hit spends one Bark Hide stack, so most of the absorption is gone",
+    "value": 8
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     1.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -1.0
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 70,
+    "verb": "press"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "text": "execute at {actor} run damage {actor} 3 minecraft:mob_attack by @e[type=minecraft:zombie,limit=1,sort=nearest]",
+    "verb": "command"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run damage {actor} 3 minecraft:mob_attack by @e[type=minecraft:zombie,limit=1,sort=nearest]",
+    "verb": "command"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "With Bark Hide stacked, blocking hits on the shield spends a stack each and the shield loses no durability."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} axes blocking",
+   "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/blocking/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/blocking/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-1.5 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "axes-woodpile"
+ },
+ "blocking-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/blocking/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #early adaptdemo matches 0",
+    "op": "match",
+    "value": "Test passed",
+    "text": "three ticks after the throw the axe is still away in its bounce"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #late adaptdemo matches 1",
+    "op": "match",
+    "value": "Test passed",
+    "text": "fifteen ticks after the throw the axe is back in the hand"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #second adaptdemo matches 1",
+    "op": "match",
+    "value": "Test passed",
+    "text": "thirty ticks after the first throw the catch has cut Worldsplitter's 40 tick cooldown, so a second throw leaves the hand"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -5.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute if items entity {actor} weapon.mainhand minecraft:iron_axe run scoreboard players set #early adaptdemo 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "command",
+    "text": "execute if items entity {actor} weapon.mainhand minecraft:iron_axe run scoreboard players set #late adaptdemo 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless items entity {actor} weapon.mainhand minecraft:iron_axe run scoreboard players set #second adaptdemo 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "You throw an axe at a husk, raise the shield, the axe bounces back into your hand, and the catch cuts the cooldown so a second throw goes out right away."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} axes blocking",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/blocking/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/blocking/third"
+  ],
+  "level": 3,
+  "maxTicks": 220,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-6 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #early adaptdemo 0",
+   "scoreboard players set #late adaptdemo 0",
+   "scoreboard players set #second adaptdemo 0"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "brewing-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/brewing/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "data get entity @e[type=minecraft:husk,limit=1] active_effects",
+    "op": "match",
+    "probe": "command",
+    "text": "the flask in the off hand shatters on the husk and slows it",
+    "value": "minecraft:slowness"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.3,
+     -7.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 25,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 115,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Throwing the axe with a splash potion in the off hand sends the flask along with it. The potion bursts where the axe lands."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} axes brewing",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/brewing/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/brewing/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "item replace entity {actor} weapon.offhand with minecraft:splash_potion[minecraft:potion_contents={custom_effects:[{id:\"minecraft:slowness\",duration:400,amplifier:2}]}]",
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-8 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "brewing-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/brewing/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "clear {actor} minecraft:potion 0",
+    "op": "match",
+    "probe": "command",
+    "text": "eight chopped logs fill the bottle in the off hand into one potion",
+    "value": "Found 1 "
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     2.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     2.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     1.5,
+     2.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     1.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     0.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Chopping logs with an empty bottle in your off hand fills it with sap. After eight logs it becomes a Bottled Absorption potion."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} axes brewing",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/brewing/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/brewing/second"
+  ],
+  "level": 3,
+  "maxTicks": 264,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "item replace entity {actor} weapon.offhand with minecraft:glass_bottle",
+   "execute at {actor} run fill ~-1 ~ ~-3 ~1 ~2 ~-3 minecraft:oak_log"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "axes-woodpile"
+ },
+ "brewing-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/brewing/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #dur adaptdemo matches 1..2000",
+    "op": "match",
+    "probe": "command",
+    "text": "hits on a Sundered target cut its good potion effects far below their 3000 ticks",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #dur adaptdemo run data get entity @e[type=minecraft:zombie,limit=1] active_effects[0].duration",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Axe hits on a zombie that carries Sunder stacks shorten the good potion effects it is running on."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} axes brewing",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/brewing/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/brewing/third"
+  ],
+  "level": 3,
+  "maxTicks": 244,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,active_effects:[{id:\"minecraft:speed\",duration:3000,amplifier:0},{id:\"minecraft:strength\",duration:3000,amplifier:0}]}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "chronos-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/chronos/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo axhang",
+    "op": "match",
+    "probe": "command",
+    "text": "a cow thrown up by the smash hangs with gravity off at the top of its arc",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run tp {actor} ~ ~9 ~",
+    "verb": "command"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "text": "execute if entity @e[type=minecraft:cow,nbt={NoGravity:1b}] run data modify storage adapt:demo axhang set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 89,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A Ground Smash throws the cows up and each one hangs frozen in the air at the top of its arc before dropping."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} axes chronos",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/chronos/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/chronos/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:fall_damage_multiplier base set 0",
+   "data modify storage adapt:demo axhang set value 0b",
+   "execute at {actor} run summon minecraft:cow ~-2 ~ ~-2.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
+   "execute at {actor} run summon minecraft:cow ~2 ~ ~-2.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
+   "execute at {actor} run summon minecraft:cow ~-1 ~ ~-3.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
+   "execute at {actor} run summon minecraft:cow ~1 ~ ~-3.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "chronos-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/chronos/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #amp adaptdemo matches 6..",
+    "op": "match",
+    "probe": "command",
+    "text": "one throw stacks enough slowness to root the husk at the top slowness level",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.3,
+     -7.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 25,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #amp adaptdemo run data get entity @e[type=minecraft:husk,limit=1] active_effects[0].amplifier",
+    "verb": "command"
+   },
+   {
+    "ticks": 107,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "One thrown axe lands several slowness stacks at once and roots the husk where it stands."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} axes chronos",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/chronos/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/chronos/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-8 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "chronos-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/chronos/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #hp adaptdemo matches 13..",
+    "op": "match",
+    "probe": "command",
+    "text": "a hit that breaks the last Bark Hide stack is partly deferred as debt, so far less health is lost than the full ten",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "text": "damage {actor} 14 minecraft:generic",
+    "verb": "command"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #hp adaptdemo run data get entity {actor} Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A hit that breaks your last Bark Hide stack is partly pushed off as Borrowed Time debt and paid back in small pulses."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} axes chronos",
+   "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
+   "adaptqa demo learn {actor} adapt:chronos/borrowed_time 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/chronos/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/chronos/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "scoreboard objectives add adaptdemo dummy"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "axes-woodpile"
+ },
+ "crafting-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/crafting/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..8]",
+    "op": "match",
+    "probe": "command",
+    "text": "a capped Sunder hit knocks a piece of armor off the zombie and it breaks into parts on the ground",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "After five Sunder stacks, further axe hits knock pieces of armor off the zombie. They break apart into materials on the ground."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} axes crafting",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/crafting/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/crafting/first"
+  ],
+  "level": 3,
+  "maxTicks": 336,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.head with minecraft:iron_helmet",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.chest with minecraft:iron_chestplate",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.legs with minecraft:iron_leggings",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.feet with minecraft:iron_boots"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "crafting-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/crafting/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "clear {actor} minecraft:oak_planks 0",
+    "op": "match",
+    "probe": "command",
+    "text": "the felled logs reach the inventory already milled into planks",
+    "value": "Found ([2-9][0-9]|[1-9][0-9]{2,}) "
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 80,
+    "verb": "press"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 130,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A sneaking axe swing fells the tree and the logs land in your inventory as planks, with a few sticks among them."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} axes crafting",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/crafting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/crafting/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
+   "clear {actor} minecraft:oak_planks"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -3.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "axes-tree"
+ },
+ "crafting-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/crafting/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #arm adaptdemo matches ..100",
+    "op": "match",
+    "probe": "command",
+    "text": "the axe made from two axes adds an extra armor shred layer on a capped target, taking the netherite armor to nearly zero",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "key": "inventory",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "action": "list",
+    "verb": "window"
+   },
+   {
+    "action": "click",
+    "slot": 36,
+    "verb": "window"
+   },
+   {
+    "action": "click",
+    "slot": 1,
+    "verb": "window"
+   },
+   {
+    "action": "click",
+    "slot": 37,
+    "verb": "window"
+   },
+   {
+    "action": "click",
+    "slot": 2,
+    "verb": "window"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "action": "shift",
+    "slot": 0,
+    "verb": "window"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "action": "close",
+    "verb": "window"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "index": 8,
+    "verb": "slot"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #arm adaptdemo run attribute @e[type=minecraft:zombie,limit=1] minecraft:armor get 100",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Two axes combined at the crafting grid make a tinkered axe. Once Sunder is capped its hits strip even more armor off the zombie."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} axes crafting",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/crafting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/crafting/third"
+  ],
+  "level": 3,
+  "maxTicks": 450,
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:iron_axe",
+   "item replace entity {actor} hotbar.1 with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.head with minecraft:netherite_helmet",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.chest with minecraft:netherite_chestplate",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.legs with minecraft:netherite_leggings",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.feet with minecraft:netherite_boots"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "discovery-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/discovery/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} unless block ~ ~ ~-4 minecraft:oak_log",
+    "op": "match",
+    "probe": "command",
+    "text": "the trunk is felled",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 80,
+    "verb": "press"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 130,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Felling a tree lights up the chests and spawners in range around the stump, so they show through the ground and trees."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} axes discovery",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/discovery/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/discovery/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
+   "execute at {actor} run setblock ~5 ~ ~-6 minecraft:chest",
+   "execute at {actor} run setblock ~-6 ~ ~-8 minecraft:spawner"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -3.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "axes-tree"
+ },
+ "discovery-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/discovery/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "data get entity @e[type=minecraft:husk,limit=1] Health",
+    "op": "match",
+    "probe": "command",
+    "text": "the thrown axe struck the husk that the readout reads out",
+    "value": "data: ([0-3][0-9]{2}|[0-9]{1,2})\\."
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.3,
+     -7.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 25,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 115,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A thrown axe that strikes a creature puts a readout of it on your action bar for several seconds: its name, health, armor and which way it lies."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} axes discovery",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/discovery/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/discovery/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-8 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "discovery-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/discovery/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "scoreboard players get {actor} dfa",
+    "op": "match",
+    "probe": "command",
+    "text": "standing among the trunk and leaves of the tree lifts the actor to at least 1.5 armor points, well above the World Armor an open plate gives",
+    "value": "has (1[5-9]\\d|[2-9]\\d\\d|\\d{4,}) \\[dfa\\]"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} dfa run attribute {actor} minecraft:armor get 100"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "back"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} dfa run attribute {actor} minecraft:armor get 100"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score {actor} dfa run attribute {actor} minecraft:armor get 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Walking under a tree builds up armor from the logs and leaves around you. You carry more armor the denser the wood is."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} axes discovery",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/discovery/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/discovery/third"
+  ],
+  "level": 3,
+  "maxTicks": 230,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run tp {actor} ~ ~ ~7",
+   "scoreboard objectives add dfa dummy",
+   "scoreboard players set {actor} dfa 0"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "back"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "set": "axes-tree"
+ },
+ "enchanting-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/enchanting/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #fire adaptdemo matches 1..",
+    "op": "match",
+    "probe": "command",
+    "text": "the Fire Aspect carried from the book sets the husk alight",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.3,
+     -7.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 25,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #fire adaptdemo run data get entity @e[type=minecraft:husk,limit=1] Fire",
+    "verb": "command"
+   },
+   {
+    "ticks": 103,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Throwing the axe with an enchanted book in your off hand lends it the book's weapon enchantments. The husk it hits catches fire and takes extra damage."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} axes enchanting",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/enchanting/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/enchanting/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={\"minecraft:fire_aspect\":2,\"minecraft:sharpness\":3,\"minecraft:knockback\":2}]",
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-8 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "enchanting-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/enchanting/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #da adaptdemo > #db adaptdemo",
+    "op": "match",
+    "probe": "command",
+    "text": "the fourth hit does more than 42 percent of the plain damage to the Protection IV zombie, where Protection IV alone would hold it near 36 percent",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #prea adaptdemo run data get entity @e[type=minecraft:zombie,tag=axa,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #posta adaptdemo run data get entity @e[type=minecraft:zombie,tag=axa,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     3.0
+    ],
+    "ticks": 6,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #preb adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #postb adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "scoreboard players operation #da adaptdemo = #prea adaptdemo",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #da adaptdemo -= #posta adaptdemo",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #da adaptdemo *= #c100 adaptdemo",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #db adaptdemo = #preb adaptdemo",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #db adaptdemo -= #postb adaptdemo",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #db adaptdemo *= #c42 adaptdemo",
+    "verb": "command"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Axe hits on a target with Protection armor shave off part of the enchantment for every Sunder stack on it, so the armored zombie takes visibly more than Protection alone allows."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} axes enchanting",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/enchanting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/enchanting/second"
+  ],
+  "level": 3,
+  "maxTicks": 302,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "scoreboard players set #c100 adaptdemo 100",
+   "scoreboard players set #c42 adaptdemo 42",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axa\"]}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~2.5 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axb\"]}",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axa,limit=1] armor.head with minecraft:iron_helmet[minecraft:enchantments={\"minecraft:protection\":4}]",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axa,limit=1] armor.chest with minecraft:iron_chestplate[minecraft:enchantments={\"minecraft:protection\":4}]",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axa,limit=1] armor.legs with minecraft:iron_leggings[minecraft:enchantments={\"minecraft:protection\":4}]",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axa,limit=1] armor.feet with minecraft:iron_boots[minecraft:enchantments={\"minecraft:protection\":4}]",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axb,limit=1] armor.head with minecraft:iron_helmet",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axb,limit=1] armor.chest with minecraft:iron_chestplate",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axb,limit=1] armor.legs with minecraft:iron_leggings",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,tag=axb,limit=1] armor.feet with minecraft:iron_boots"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "enchanting-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/enchanting/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #axback adaptdemo matches 0",
+    "op": "match",
+    "probe": "command",
+    "text": "sixteen ticks after the throw the axe is still away, held for the linked return",
+    "value": "Test passed"
+   },
+   {
+    "command": "clear {actor} minecraft:iron_axe 0",
+    "op": "match",
+    "probe": "command",
+    "text": "the axe does come back to the inventory afterwards",
+    "value": "Found 1 "
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{id:\"minecraft:iron_axe\"}].components.\"minecraft:damage\"",
+    "op": "match",
+    "value": "entity data: 249$",
+    "text": "the returned axe has 1 durability left: the throw would have broken it at 248 damage"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 24,
+    "verb": "press"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     1.8,
+     -8.0
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 18,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #axback adaptdemo run clear {actor} minecraft:iron_axe 0",
+    "verb": "command"
+   },
+   {
+    "ticks": 78,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A soul-linked axe with two durability left would break on the throw; it leaves the hand, lands in the stone, and flies back two seconds later with one durability."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} axes enchanting",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:enchanting/upgrade/soulforged 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/enchanting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/enchanting/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe[minecraft:damage=248,minecraft:enchantments={\"minecraft:sharpness\":1}]",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:anvil",
+   "execute at {actor} run fill ~-4 ~ ~-9 ~5 ~5 ~-9 minecraft:stone"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "excavation-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/excavation/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "clear {actor} minecraft:dirt 0",
+    "op": "match",
+    "probe": "command",
+    "text": "the soil under the stump is lifted into the inventory",
+    "value": "Found [1-9]"
+   },
+   {
+    "command": "execute at {actor} unless block ~ ~1 ~-4 minecraft:dirt",
+    "op": "match",
+    "probe": "command",
+    "text": "the dirt under the stump is gone",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 80,
+    "verb": "press"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 130,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Felling a tree also pulls up the soil beneath the stump and puts it in your inventory."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} axes excavation",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/excavation/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/excavation/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
+   "clear {actor} minecraft:dirt",
+   "execute at {actor} run fill ~ ~ ~-4 ~ ~1 ~-4 minecraft:dirt",
+   "execute at {actor} run fill ~ ~2 ~-4 ~ ~6 ~-4 minecraft:oak_log"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "offset": [
+     0.5,
+     2.5,
+     -3.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "excavation-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/excavation/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo axroot",
+    "op": "match",
+    "probe": "command",
+    "text": "a smash on soft ground leaves the cows stuck in heavy slowness",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run tp {actor} ~ ~9 ~",
+    "verb": "command"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "text": "execute if entity @e[type=minecraft:cow,nbt={active_effects:[{id:\"minecraft:slowness\"}]}] run data modify storage adapt:demo axroot set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 95,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A Ground Smash that lands on soft ground sinks everything it hits into the earth, leaving it stuck for a moment."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} axes excavation",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/excavation/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/excavation/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:fall_damage_multiplier base set 0",
+   "data modify storage adapt:demo axroot set value 0b",
+   "execute at {actor} run kill @e[type=minecraft:cow,distance=..24]",
+   "execute at {actor} run fill ~-6 ~-1 ~-6 ~6 ~-1 ~3 minecraft:dirt",
+   "execute at {actor} run summon minecraft:cow ~-2 ~ ~-2.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
+   "execute at {actor} run summon minecraft:cow ~2 ~ ~-2.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
+   "execute at {actor} run summon minecraft:cow ~-1 ~ ~-3.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
+   "execute at {actor} run summon minecraft:cow ~1 ~ ~-3.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "excavation-3": {
+  "assert": [
+   {
+    "command": "data get storage adapt:demo axhaste",
+    "op": "match",
+    "probe": "command",
+    "text": "digging dirt with the axe gives the actor Haste",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "hold": [
+     "attack"
+    ],
+    "ticks": 24,
+    "verb": "press"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "text": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:haste\"}]}] run data modify storage adapt:demo axhaste set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 114,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Digging dirt with an axe speeds you up like a shovel would: the dirt comes apart almost as soon as you start."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} axes excavation",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/excavation/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/excavation/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "data modify storage adapt:demo axhaste set value 0b",
+   "execute at {actor} run setblock ~-1 ~ ~ minecraft:dirt"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "offset": [
+     -0.5,
+     0.5,
+     0.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "golemancy-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/golemancy/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #cow adaptdemo matches ..298",
+    "op": "match",
+    "probe": "command",
+    "text": "the smash echoes out of the golem and hurts the cow beside it, six blocks from the actor",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run tp {actor} ~ ~9 ~",
+    "verb": "command"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 93,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Your Ground Smash is echoed by your iron golem, which slams the ground at its own feet and hits what stands near it."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} axes golemancy",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/golemancy/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/golemancy/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:fall_damage_multiplier base set 0",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:iron_golem ~6 ~ ~-1 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,PlayerCreated:1b,Tags:[\"axgolem\"]}",
+   "execute at {actor} run summon minecraft:cow ~6 ~ ~-3 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "golemancy-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/golemancy/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo cart",
+    "op": "match",
+    "probe": "command",
+    "text": "the log that does not fit in the full inventory lands at the gatherer golem instead of on the ground",
+    "value": "contents: 1"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "verb": "command",
+    "text": "execute store success storage adapt:demo cart int 1 at @e[type=minecraft:snow_golem,tag=axgolem,limit=1] if entity @e[type=minecraft:item,distance=..2]"
+   },
+   {
+    "ticks": 120,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "With your inventory full, the log you chop is carried over to your gatherer golem instead of dropping at the stump."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} axes golemancy",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/golemancy/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/golemancy/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "scoreboard objectives add adaptdemo dummy",
+   "give {actor} minecraft:cobblestone 2304",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
+   "execute at {actor} run summon minecraft:snow_golem ~4 ~ ~-3 {NoAI:1b,Tags:[\"axgolem\"]}",
+   "adaptqa demo bind {actor} axgolem gatherer"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -3.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "axes-tree"
+ },
+ "golemancy-3": {
+  "assert": [
+   {
+    "command": "data get entity @e[type=minecraft:iron_golem,limit=1] AbsorptionAmount",
+    "op": "match",
+    "probe": "command",
+    "text": "chopped logs put bark absorption on the nearby golem",
+    "value": "data: [1-9]"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     1.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "ticks": 70,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Every log you chop wraps your iron golem in a little more bark: it carries its own absorption hearts after the work."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} axes golemancy",
+   "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/golemancy/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/golemancy/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "execute at {actor} run summon minecraft:iron_golem ~3 ~ ~-1 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:100.0f,PlayerCreated:1b,Tags:[\"axgolem\"]}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "axes-woodpile"
+ },
+ "herbalism-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/herbalism/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "clear {actor} minecraft:bone_meal 0",
+    "op": "match",
+    "probe": "command",
+    "text": "eight cut leaves compost into one bone meal in the inventory",
+    "value": "Found 1 "
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     3.5,
+     -1.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     3.5,
+     -1.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     1.5,
+     3.5,
+     -1.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     3.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     3.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     1.5,
+     3.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -1.5,
+     3.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     2.5,
+     3.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Cutting leaves with the axe composts them. Every eighth leaf turns into a bone meal that lands in your inventory."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} axes herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/herbalism/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/herbalism/second"
+  ],
+  "level": 3,
+  "maxTicks": 248,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
+   "clear {actor} minecraft:bone_meal"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "axes-tree"
+ },
+ "herbalism-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/herbalism/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "clear {actor} minecraft:sweet_berries 0",
+    "op": "match",
+    "probe": "command",
+    "text": "one swing in the air picks all four berry bushes in front of the actor",
+    "value": "Found ([4-9]|[1-9][0-9]) "
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 25,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "ticks": 103,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A single axe swing sweeps the berry bushes in front of you. They are picked in one pass and grow back from the first stage."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} axes herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/herbalism/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/herbalism/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "clear {actor} minecraft:sweet_berries",
+   "execute at {actor} run fill ~-2 ~-1 ~-4 ~2 ~-1 ~-1 minecraft:grass_block",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:sweet_berry_bush[age=3]",
+   "execute at {actor} run setblock ~1 ~ ~-2 minecraft:sweet_berry_bush[age=3]",
+   "execute at {actor} run setblock ~-1 ~ ~-2 minecraft:sweet_berry_bush[age=3]",
+   "execute at {actor} run setblock ~ ~ ~-3 minecraft:sweet_berry_bush[age=3]"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "hunter-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/hunter/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #da adaptdemo > #db adaptdemo",
+    "op": "match",
+    "probe": "command",
+    "text": "the follow-up hit on the tracked zombie lands harder than the same hit on the untracked one",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.0,
+     -4.0
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 25,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "forward"
+    ],
+    "ticks": 14,
+    "verb": "press"
+   },
+   {
+    "ticks": 32,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     1.0,
+     -4.0
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "text": "execute store result score #prea adaptdemo run data get entity @e[type=minecraft:zombie,tag=axa,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #posta adaptdemo run data get entity @e[type=minecraft:zombie,tag=axa,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -1.0,
+     1.0,
+     -4.0
+    ],
+    "ticks": 5,
+    "verb": "lookAt"
+   },
+   {
+    "text": "execute store result score #preb adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #postb adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #da adaptdemo = #prea adaptdemo",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #da adaptdemo -= #posta adaptdemo",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #db adaptdemo = #preb adaptdemo",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #db adaptdemo -= #postb adaptdemo",
+    "verb": "command"
+   },
+   {
+    "ticks": 31,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A thrown axe marks the creature it strikes. Your next axe hit on that creature is stronger than the same hit on one you did not mark."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} axes hunter",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/hunter/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/hunter/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-4.5 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axa\"]}",
+   "execute at {actor} run summon minecraft:zombie ~-1.5 ~ ~-4.5 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axb\"]}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "hunter-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/hunter/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #cow adaptdemo matches ..299",
+    "op": "match",
+    "probe": "command",
+    "text": "the smash after a high jump reaches the cow six and a half blocks away, past its normal radius",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "hit",
+    "amount": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "hold": [
+     "jump"
+    ],
+    "ticks": 4,
+    "verb": "press"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "off": [
+     "jump"
+    ],
+    "ticks": 80,
+    "verb": "press"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 86,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A hit on the player puts Hunter's Heights on them; the Ground Smash landed from the leap that follows is wider and harder and reaches a cow well outside the normal smash."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} axes hunter",
+   "adaptqa demo learn {actor} adapt:hunter/jumpboost 3",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/hunter/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/hunter/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:fall_damage_multiplier base set 0",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-6.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "hunter-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/hunter/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #da adaptdemo > #db adaptdemo",
+    "op": "match",
+    "probe": "command",
+    "text": "the second hit does more to the wounded zombie the first hit marked than to the healthy one beside it",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #prel adaptdemo run data get entity @e[type=minecraft:zombie,tag=axl,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute store result score #prer adaptdemo run data get entity @e[type=minecraft:zombie,tag=axr,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #postl adaptdemo run data get entity @e[type=minecraft:zombie,tag=axl,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "text": "execute store result score #postr adaptdemo run data get entity @e[type=minecraft:zombie,tag=axr,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #da adaptdemo = #prel adaptdemo",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #da adaptdemo -= #postl adaptdemo",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #db adaptdemo = #prer adaptdemo",
+    "verb": "command"
+   },
+   {
+    "text": "scoreboard players operation #db adaptdemo -= #postr adaptdemo",
+    "verb": "command"
+   },
+   {
+    "ticks": 103,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The first axe hit marks the badly hurt zombie in the sweep. Your second hit wounds the marked one further than the healthy zombie beside it."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} axes hunter",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
+   "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/hunter/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/hunter/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axp\"]}",
+   "execute at {actor} run summon minecraft:zombie ~-1.7 ~ ~-2.7 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:40.0f,Tags:[\"axl\"]}",
+   "execute at {actor} run summon minecraft:zombie ~1.7 ~ ~-2.7 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}],Health:90.0f,Tags:[\"axr\"]}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "kinetics-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/kinetics/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #hp adaptdemo matches ..37",
+    "op": "match",
+    "probe": "command",
+    "text": "a throw that sticks in the wall bounces to the husk beside it, six blocks from the impact, and hurts it",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.8,
+     -8.0
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:husk,limit=1] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 94,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A thrown axe that sticks in the wall rebounds into the nearest creature around it and knocks it back."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} axes kinetics",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/kinetics/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/kinetics/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run fill ~-4 ~ ~-9 ~5 ~5 ~-9 minecraft:stone",
+   "execute at {actor} run summon minecraft:husk ~4.5 ~ ~-3.5 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "kinetics-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/kinetics/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #cow adaptdemo matches ..293",
+    "op": "match",
+    "probe": "command",
+    "text": "a dive from fourteen blocks adds damage for the fall to the smash",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run tp {actor} ~ ~14 ~",
+    "verb": "command"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 93,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Crouching on the way down speeds the fall up. The longer the dive, the wider and harder the smash that lands."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} axes kinetics",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/kinetics/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/kinetics/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:fall_damage_multiplier base set 0",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:cow ~2 ~ ~-2.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "kinetics-3": {
+  "assert": [
+   {
+    "command": "execute if score #kb adaptdemo matches 10..",
+    "op": "match",
+    "probe": "command",
+    "text": "bark stacks give the actor knockback resistance",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     1.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #kb adaptdemo run attribute {actor} minecraft:knockback_resistance get 100",
+    "verb": "command"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Each log you chop builds bark. While the bark lasts you are harder to shove: knockback resistance rises with the stacks."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} axes kinetics",
+   "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/kinetics/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/kinetics/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "scoreboard objectives add adaptdemo dummy"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "axes-woodpile"
+ },
+ "nether-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/nether/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "data get entity {actor} active_effects",
+    "op": "match",
+    "probe": "command",
+    "text": "the felled stems give the actor Fire Resistance",
+    "value": "minecraft:fire_resistance"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 80,
+    "verb": "press"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 130,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A sneaking axe swing fells a whole crimson fungus, stems and cap. Each stem you take leaves you with a little Fire Resistance."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} axes nether",
+   "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/nether/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/nether/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
+   "execute at {actor} run fill ~ ~ ~-4 ~ ~4 ~-4 minecraft:crimson_stem",
+   "execute at {actor} run fill ~-2 ~5 ~-6 ~2 ~6 ~-2 minecraft:nether_wart_block"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -3.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "nether-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/nether/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #fire adaptdemo matches 1..",
+    "op": "match",
+    "probe": "command",
+    "text": "a smash on nether ground sets the cows alight",
+    "value": "Test passed"
+   },
+   {
+    "command": "data get storage adapt:demo axslow",
+    "op": "match",
+    "probe": "command",
+    "text": "a smash on soul sand also slows them",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run tp {actor} ~ ~9 ~",
+    "verb": "command"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #fire adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Fire",
+    "verb": "command"
+   },
+   {
+    "text": "execute if entity @e[type=minecraft:cow,nbt={active_effects:[{id:\"minecraft:slowness\"}]}] run data modify storage adapt:demo axslow set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 93,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A Ground Smash landed on nether ground sets everything it hits on fire. On soul sand it slows them too."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} axes nether",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/nether/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/nether/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:fall_damage_multiplier base set 0",
+   "scoreboard objectives add adaptdemo dummy",
+   "data modify storage adapt:demo axslow set value 0b",
+   "execute at {actor} run kill @e[type=minecraft:cow,distance=..24]",
+   "execute at {actor} run fill ~-6 ~-1 ~-6 ~6 ~-1 ~3 minecraft:soul_sand",
+   "execute at {actor} run summon minecraft:cow ~-2 ~ ~-2.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
+   "execute at {actor} run summon minecraft:cow ~2 ~ ~-2.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
+   "execute at {actor} run summon minecraft:cow ~-1 ~ ~-3.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
+   "execute at {actor} run summon minecraft:cow ~1 ~ ~-3.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "nether-3": {
+  "assert": [
+   {
+    "command": "execute if score #hp adaptdemo matches 13..",
+    "op": "match",
+    "probe": "command",
+    "text": "an explosion with a bark stack up is cut sharply, so the actor keeps most of its health",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "text": "damage {actor} 14 minecraft:explosion",
+    "verb": "command"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #hp adaptdemo run data get entity {actor} Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "With bark stacked, blasts and fireballs hit you much softer. The bark takes the force and you walk away with most of your health."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} axes nether",
+   "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/nether/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/nether/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "scoreboard objectives add adaptdemo dummy"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "axes-woodpile"
+ },
+ "pickaxe-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/pickaxe/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if block ~ ~-1 ~ minecraft:stone unless block ~2 ~-1 ~ minecraft:stone",
+    "op": "match",
+    "probe": "command",
+    "text": "the smash quarries the stone floor around the landing spot and leaves the block underfoot",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "jump"
+    ],
+    "ticks": 4,
+    "verb": "press"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "off": [
+     "jump"
+    ],
+    "ticks": 40,
+    "verb": "press"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 104,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A Ground Smash landed on stone cracks the floor around you and quarries it away. The harder the floor breaks, the harder the smash hits."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} axes pickaxe",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/pickaxe/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/pickaxe/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run fill ~-3 ~-1 ~-3 ~3 ~-1 ~3 minecraft:stone"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "pickaxe-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/pickaxe/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "clear {actor} minecraft:iron_ingot 0",
+    "op": "match",
+    "probe": "command",
+    "text": "the thrown axe splits the iron ore and the pieces arrive in the inventory already smelted",
+    "value": "Found ([4-9]|[1-9][0-9]) "
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.0,
+     -8.0
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 110,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A thrown axe that lands in ore splits the vein and brings the smelted metal back to you."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} axes pickaxe",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/pickaxe/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/pickaxe/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "clear {actor} minecraft:iron_ingot",
+   "execute at {actor} run fill ~-1 ~ ~-9 ~1 ~1 ~-9 minecraft:iron_ore"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "pickaxe-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/pickaxe/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo axres",
+    "op": "match",
+    "probe": "command",
+    "text": "two cleaves that each strike two or more creatures make two stacks, which harden the actor with Resistance",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "text": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:resistance\"}]}] run data modify storage adapt:demo axres set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 114,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A swing that cuts through a group hardens you like stone. Resistance builds as the axe bites into several creatures at once."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} axes pickaxe",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/pickaxe/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/pickaxe/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "data modify storage adapt:demo axres set value 0b",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axp\"]}",
+   "execute at {actor} run summon minecraft:zombie ~-1.7 ~ ~-2.7 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axl\"]}",
+   "execute at {actor} run summon minecraft:zombie ~1.7 ~ ~-2.7 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axr\"]}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "ranged-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/ranged/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #hp adaptdemo matches ..37",
+    "op": "match",
+    "probe": "command",
+    "text": "the throw carries through the first zombie and strikes the one five blocks behind it",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -6.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 25,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 99,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The thrown axe flies faster. When it hits, it carries on through the creature and strikes the next one behind it."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} axes ranged",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/ranged/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/ranged/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-7 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axa\"]}",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-12 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f,Tags:[\"axb\"]}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "ranged-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/ranged/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute at @e[type=minecraft:armor_stand,tag=axstart,limit=1] if entity @a[name={actor},distance=0.8..]",
+    "op": "match",
+    "probe": "command",
+    "text": "a throw made in the air kicks the actor back, since a plain jump and throw never moves it sideways",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 25,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "jump"
+    ],
+    "ticks": 4,
+    "verb": "press"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 109,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Throwing the axe while you are in the air kicks you backward, the way a lunging shot does."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} axes ranged",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/ranged/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/ranged/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run kill @e[type=minecraft:armor_stand,tag=axstart]",
+   "execute at {actor} run summon minecraft:armor_stand ~ ~ ~ {Marker:1b,Invisible:1b,Tags:[\"axstart\"]}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "ranged-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/ranged/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #cow adaptdemo matches ..288",
+    "op": "match",
+    "probe": "command",
+    "text": "the hit on the levitating cow drives it into the ground for extra damage",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f,active_effects:[{id:\"minecraft:levitation\",amplifier:0b,duration:200}]}",
+    "verb": "command"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 40,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 76,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Hitting a floating creature with the axe slams it into the ground: the levitation ends at once and the fall damages it."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} axes ranged",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/ranged/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/ranged/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "rift-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/rift/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if entity @e[type=minecraft:cow,distance=..6.5]",
+    "op": "match",
+    "probe": "command",
+    "text": "the cow is dragged toward the actor from seven blocks out",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.0,
+     -7.0
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 25,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 115,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A thrown axe that strikes a creature comes straight back to your hand and drags the creature in after it."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} axes rift",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/rift/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/rift/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-7.5 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "rift-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/rift/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} unless block ~ ~6 ~-9 minecraft:oak_log if block ~ ~5 ~-9 minecraft:oak_log",
+    "op": "match",
+    "probe": "command",
+    "text": "the top log of the far trunk is taken and the rest stands",
+    "value": "Test passed"
+   },
+   {
+    "command": "clear {actor} minecraft:oak_log 0",
+    "op": "match",
+    "probe": "command",
+    "text": "the log arrives in the inventory",
+    "value": "Found 1 "
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.5,
+     -8.0
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 25,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "use",
+    "verb": "click"
+   },
+   {
+    "ticks": 115,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A right click in the air at a distant tree takes its top log from where you stand, and the log lands in your inventory."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} axes rift",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/rift/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/rift/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
+   "execute at {actor} run fill ~ ~ ~-9 ~ ~6 ~-9 minecraft:oak_log"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "rift-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/rift/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if entity @a[name=!{actor},distance=5.5..9]",
+    "op": "match",
+    "probe": "command",
+    "text": "the axe hit on the raised shield blinks the opponent several blocks away from the actor",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "actor": "opponent",
+    "hold": [
+     "use"
+    ],
+    "ticks": 90,
+    "verb": "press"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "forward"
+    ],
+    "ticks": 4,
+    "verb": "keys"
+   },
+   {
+    "offset": [
+     0.5,
+     1.2,
+     3.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 112,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Hitting a creature that holds its shield up splits the guard and blinks it a few blocks away from you."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} axes rift",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/rift/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/rift/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "opponent": true,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "item replace entity {opponent} weapon.offhand with minecraft:shield"
+  ],
+  "prelude": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     3.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "actor": "opponent",
+    "offset": [
+     0.5,
+     1.4,
+     0.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "arena"
+ },
+ "seaborne-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/seaborne/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo bolt",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the thrown axe calls a lightning bolt where it lands in the storm"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.3,
+     -7.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:lightning_bolt,distance=..20] run data modify storage adapt:demo bolt set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:lightning_bolt,distance=..20] run data modify storage adapt:demo bolt set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:lightning_bolt,distance=..20] run data modify storage adapt:demo bolt set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:lightning_bolt,distance=..20] run data modify storage adapt:demo bolt set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:lightning_bolt,distance=..20] run data modify storage adapt:demo bolt set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:lightning_bolt,distance=..20] run data modify storage adapt:demo bolt set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:lightning_bolt,distance=..20] run data modify storage adapt:demo bolt set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:lightning_bolt,distance=..20] run data modify storage adapt:demo bolt set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 90
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "In a thunderstorm the actor throws an axe at a husk and lightning strikes where it hits."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} axes seaborne",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/seaborne/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/seaborne/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run weather thunder 10000",
+   "data modify storage adapt:demo bolt set value 0b",
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-8 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "seaborne-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/seaborne/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,tag=jc_b,distance=..24,limit=1] Health",
+    "op": "match",
+    "value": "data: 3\\d\\d\\.",
+    "text": "the cleave after the jet also cuts the zombie off to the side, out of the swing"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 16
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint",
+     "sneak"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:attack_speed base set 4"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The actor swims down a flooded trench, Hydro Jets into a zombie with an axe, and the swing cleaves all the way around, cutting the zombie beside the lane too."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} axes seaborne",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/maelstrom 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/seaborne/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/seaborne/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "kill @e[type=minecraft:marker,tag=jcm]",
+   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"jcm\"]}",
+   "effect give {actor} minecraft:water_breathing 120 0 true",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run kill @e[type=minecraft:zombie,distance=..40]",
+   "execute at {actor} run fill ~-3 ~-6 ~-30 ~3 ~-1 ~3 minecraft:prismarine_bricks",
+   "execute at {actor} run fill ~-2 ~-5 ~-29 ~2 ~-1 ~2 minecraft:water",
+   "execute at {actor} run summon minecraft:zombie ~ ~-5 ~-12 {Silent:1b,PersistenceRequired:1b,NoAI:1b,Tags:[\"jc_a\"],attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "execute at {actor} run summon minecraft:zombie ~2 ~-5 ~-10.5 {Silent:1b,PersistenceRequired:1b,NoAI:1b,Tags:[\"jc_b\"],attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}",
+   "attribute {actor} minecraft:attack_speed base set 100"
+  ],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at @e[type=minecraft:marker,tag=jcm,limit=1] run tp {actor} ~ ~-3 ~ 180 0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "set": "arena"
+ },
+ "seaborne-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/seaborne/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo ward",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "a log chopped while the ward is paused by a hit still adds a heart of ward"
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "command",
+    "text": "damage {actor} 8 minecraft:magic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #wa adq run data get entity {actor} AbsorptionAmount 100"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #wb adq run data get entity {actor} AbsorptionAmount 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #wb adq -= #wa adq"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #wb adq matches 150.. run data modify storage adapt:demo ward set value 1b"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Standing in water, the actor takes a hit that pauses Tidal Ward, chops logs anyway, and each log adds a heart of ward."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} axes seaborne",
+   "adaptqa demo learn {actor} adapt:seaborne/upgrade/leviathan 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/seaborne/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/seaborne/third"
+  ],
+  "level": 3,
+  "maxTicks": 260,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "execute at {actor} run setblock ~ ~ ~ minecraft:water",
+   "scoreboard objectives add adq dummy",
+   "data modify storage adapt:demo ward set value 0b"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "axes-woodpile"
+ },
+ "stealth-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/stealth/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #hp adaptdemo matches ..30",
+    "op": "match",
+    "probe": "command",
+    "text": "the throw at a husk that faces away hits far harder than the throw alone",
+    "value": "Test passed"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #second adaptdemo matches 1",
+    "op": "match",
+    "value": "Test passed",
+    "text": "a second throw leaves the hand 19 ticks after the first, inside Worldsplitter's 40 tick cooldown, because the kill cut it to nothing"
+   },
+   {
+    "probe": "command",
+    "command": "execute unless entity @e[type=minecraft:husk]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the unseen throw kills the husk (8 health; the unseen throw deals at least 10)"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.3,
+     -7.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 25,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:husk,limit=1] Health",
+    "verb": "command"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute unless items entity {actor} weapon.mainhand minecraft:iron_axe run scoreboard players set #second adaptdemo 1"
+   },
+   {
+    "ticks": 90,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A thrown axe at a creature that has its back to you hits for more than twice the usual damage, comes straight back when it kills, and can be thrown again at once."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} axes stealth",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/stealth/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/stealth/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-8 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:8.0d}],Health:8.0f,Rotation:[180f,0f]}",
+   "scoreboard players set #second adaptdemo 0"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "stealth-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/stealth/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo axhide",
+    "op": "match",
+    "probe": "command",
+    "text": "cutting a leaf while sneaking turns the actor invisible",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "text": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:invisibility\"}]}] run data modify storage adapt:demo axhide set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 119,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Cutting a leaf while sneaking drops a curtain of leaves around you. You turn invisible and nearby creatures lose track of you."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} axes stealth",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/stealth/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/stealth/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "data modify storage adapt:demo axhide set value 0b"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "offset": [
+     0.5,
+     3.5,
+     -1.5
+    ],
+    "verb": "lookAt"
+   }
+  ],
+  "set": "axes-tree"
+ },
+ "stealth-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/stealth/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo axblind",
+    "op": "match",
+    "probe": "command",
+    "text": "the thrown axe blinds the husk that had just noticed the actor",
+    "value": "contents: 1b"
+   },
+   {
+    "command": "data get storage adapt:demo axmeld",
+    "op": "match",
+    "probe": "command",
+    "text": "the actor fades from sight for a moment",
+    "value": "contents: 1b"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.3,
+     -8.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run summon minecraft:husk ~ ~ ~-9 {attributes:[{id:\"minecraft:max_health\",base:400.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:400.0f}",
+    "verb": "command"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute if entity @e[type=minecraft:husk,nbt={active_effects:[{id:\"minecraft:blindness\"}]}] run data modify storage adapt:demo axblind set value 1b",
+    "verb": "command"
+   },
+   {
+    "text": "execute if entity @a[name={actor},nbt={active_effects:[{id:\"minecraft:invisibility\"}]}] run data modify storage adapt:demo axmeld set value 1b",
+    "verb": "command"
+   },
+   {
+    "ticks": 102,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A creature that has just spotted you takes a thrown axe, goes blind and you fade out of its sight for a few seconds."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} axes stealth",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/stealth/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/stealth/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "data modify storage adapt:demo axblind set value 0b",
+   "data modify storage adapt:demo axmeld set value 0b"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "swords-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/swords/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #t2 adaptdemo < #t1 adaptdemo",
+    "op": "match",
+    "probe": "command",
+    "text": "the zombie beside the target keeps losing health after the hit lands, because the swing leaves it bleeding",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #t1 adaptdemo run data get entity @e[type=minecraft:zombie,tag=axl,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "ticks": 60,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #t2 adaptdemo run data get entity @e[type=minecraft:zombie,tag=axl,limit=1] Health 100",
+    "verb": "command"
+   },
+   {
+    "ticks": 62,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "One axe swing leaves the creatures beside the target bleeding. They keep losing health for a few seconds after the blade has passed."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} axes swords",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/swords/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/swords/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axp\"]}",
+   "execute at {actor} run summon minecraft:zombie ~-1.7 ~ ~-2.7 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f,Tags:[\"axl\"]}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "swords-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/swords/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #arm adaptdemo matches ..300",
+    "op": "match",
+    "probe": "command",
+    "text": "the counter hit after a block strips the zombie's armor with several Sunder stacks at once",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "use"
+    ],
+    "ticks": 40,
+    "verb": "press"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run damage {actor} 3 minecraft:mob_attack by @e[type=minecraft:zombie,limit=1,sort=nearest]",
+    "verb": "command"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "hold": [
+     "left"
+    ],
+    "off": [
+     "use"
+    ],
+    "ticks": 1,
+    "verb": "press"
+   },
+   {
+    "ticks": 2,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #arm adaptdemo run attribute @e[type=minecraft:zombie,limit=1] minecraft:armor get 100",
+    "verb": "command"
+   },
+   {
+    "ticks": 114,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Block a hit, then strike back at once: the counter lands harder and shreds the zombie's armor in a single blow."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} axes swords",
+   "adaptqa demo learn {actor} adapt:sword/riposte_window 5",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/swords/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/swords/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.chest with minecraft:iron_chestplate",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.legs with minecraft:iron_leggings"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "swords-3": {
+  "assert": [
+   {
+    "command": "execute if score #spd adaptdemo matches 100..",
+    "op": "match",
+    "probe": "command",
+    "text": "chained axe hits raise the actor's attack speed above the axe's own 0.9",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 22,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 6,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #spd adaptdemo run attribute {actor} minecraft:attack_speed get 100",
+    "verb": "command"
+   },
+   {
+    "ticks": 58,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Each axe hit in a chain makes the next swing come faster. The attack speed climbs with every hit that lands."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} axes swords",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/swords/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/swords/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "taming-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/taming/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "data get storage adapt:demo axwolf",
+    "op": "match",
+    "probe": "command",
+    "text": "the wolf runs out to the axe",
+    "value": "contents: 1b"
+   },
+   {
+    "command": "execute if score #axback adaptdemo matches 0",
+    "op": "match",
+    "probe": "command",
+    "text": "the axe is still away with the wolf a second after the throw",
+    "value": "Test passed"
+   },
+   {
+    "command": "clear {actor} minecraft:iron_axe 0",
+    "op": "match",
+    "probe": "command",
+    "text": "the wolf brings the axe back",
+    "value": "Found 1 "
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.8,
+     -8.0
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 30,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} if entity @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=5..] run data modify storage adapt:demo axwolf set value 1b",
+    "verb": "command"
+   },
+   {
+    "text": "execute store result score #axback adaptdemo run clear {actor} minecraft:iron_axe 0",
+    "verb": "command"
+   },
+   {
+    "ticks": 86,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A thrown axe that lands far off is fetched by your wolf. It races out to the axe and carries it back to you."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} axes taming",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/taming/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/taming/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run fill ~-4 ~ ~-9 ~5 ~5 ~-9 minecraft:stone",
+   "data modify storage adapt:demo axwolf set value 0b",
+   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~1.5 {Tags:[\"adapt_demo_pet\"]}",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "taming-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/taming/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #cow adaptdemo matches ..280",
+    "op": "match",
+    "probe": "command",
+    "text": "the wolf leaps in and bites the cow the smash threw up",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 24,
+    "verb": "wait"
+   },
+   {
+    "text": "execute at {actor} run tp {actor} ~ ~9 ~",
+    "verb": "command"
+   },
+   {
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60,
+    "verb": "press"
+   },
+   {
+    "ticks": 15,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 87,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Your Ground Smash sends your wolf lunging at what it threw up. The wolf bites the creature as it lands."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} axes taming",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/taming/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/taming/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:fall_damage_multiplier base set 0",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:cow ~2 ~ ~-2 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}",
+   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~1.5 {Tags:[\"adapt_demo_pet\"],attributes:[{id:\"minecraft:attack_damage\",base:20.0d}]}",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "taming-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/taming/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "data get entity @e[type=minecraft:wolf,tag=adapt_demo_pet,limit=1] AbsorptionAmount",
+    "op": "match",
+    "probe": "command",
+    "text": "four chopped logs wrap the wolf in bark absorption",
+    "value": "data: [1-9]"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     1.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "ticks": 70,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Chopping wood puts bark on your wolf. After a few logs the pet carries its own absorption hearts."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} axes taming",
+   "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/taming/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/taming/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~1.5 {Tags:[\"adapt_demo_pet\"]}",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "axes-woodpile"
+ },
+ "tragoul-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/tragoul/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #hp adaptdemo matches ..38",
+    "op": "match",
+    "probe": "command",
+    "text": "a creature the swing killed sends a lance of blood into the hostile zombie nearest to it",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:zombie,tag=axe,limit=1] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 104,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A swing that cuts down a creature beside the target feeds on it: blood lances out to the nearest hostile and the cut heals you."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} axes tragoul",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/tragoul/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/tragoul/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {attributes:[{id:\"minecraft:max_health\",base:400.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:400.0f}",
+   "execute at {actor} run summon minecraft:cow ~-1.7 ~ ~-2.7 {attributes:[{id:\"minecraft:max_health\",base:12.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:12.0f,Tags:[\"axs\"]}",
+   "execute at {actor} run summon minecraft:zombie ~4.5 ~ ~-5.5 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f,Tags:[\"axe\"]}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "tragoul-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/tragoul/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #hp adaptdemo matches ..37",
+    "op": "match",
+    "probe": "command",
+    "text": "the axe that kills the first zombie bounces on and hits the second one",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.2,
+     -7.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 25,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 16,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #hp adaptdemo run data get entity @e[type=minecraft:zombie,tag=axb,limit=1] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 99,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A thrown axe that kills its target bounces on to the nearest hostile creature and cuts it too."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} axes tragoul",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/tragoul/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/tragoul/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~-8 {NoAI:1b,Health:4.0f,Tags:[\"axa\"]}",
+   "execute at {actor} run summon minecraft:zombie ~5 ~ ~-10.5 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f,Tags:[\"axb\"]}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run effect give @s minecraft:fire_resistance 60 0 true"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "tragoul-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/tragoul/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #hp adaptdemo matches 12..",
+    "op": "match",
+    "probe": "command",
+    "text": "a heavy hit with a bark stack up is cut in half, so the actor keeps most of its health",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 14,
+    "verb": "wait"
+   },
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "text": "damage {actor} 14 minecraft:generic",
+    "verb": "command"
+   },
+   {
+    "ticks": 3,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #hp adaptdemo run data get entity {actor} Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 100,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "A heavy hit cracks one bark stack and passes on only half of its force. You take far less than the blow would normally cost."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} axes tragoul",
+   "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/tragoul/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/tragoul/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "scoreboard objectives add adaptdemo dummy"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "axes-woodpile"
+ },
+ "unarmed-1": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/unarmed/first",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute at {actor} if entity @e[type=minecraft:cow,tag=axl,distance=5.5..]",
+    "op": "match",
+    "probe": "command",
+    "text": "the cow beside the target is shoved more than five blocks away",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ],
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 20,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 120,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "The axe hit shoves the creatures beside the target out of the way, so the whole sweep scatters."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} axes unarmed",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/unarmed/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/unarmed/first"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-2 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f,Tags:[\"axp\"]}",
+   "execute at {actor} run summon minecraft:cow ~-1.7 ~ ~-2.7 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f,Tags:[\"axl\"]}",
+   "execute at {actor} run summon minecraft:cow ~1.7 ~ ~-2.7 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f,Tags:[\"axr\"]}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "unarmed-2": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/unarmed/second",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #arm adaptdemo matches ..450",
+    "op": "match",
+    "probe": "command",
+    "text": "the bare-handed punch right after a throw shreds the zombie's armor with a Sunder stack",
+    "value": "Test passed"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem",
+    "op": "match",
+    "value": "Found no elements",
+    "text": "the returning axe went into the inventory and the hand stays bare"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:iron_axe 0",
+    "op": "match",
+    "value": "Found 1 ",
+    "text": "the axe is in the inventory, not lost"
+   }
+  ],
+  "beats": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   },
+   {
+    "ticks": 25,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "offset": [
+     -1.0,
+     1.2,
+     -1.5
+    ],
+    "ticks": 2,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #arm adaptdemo run attribute @e[type=minecraft:zombie,limit=1] minecraft:armor get 100",
+    "verb": "command"
+   },
+   {
+    "ticks": 109,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "Throw the axe, then punch with your empty hand: the fist carries the axe's Sunder and strips armor, while the returning axe goes into another slot and the hand stays bare."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} axes unarmed",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/worldsplitter 1",
+   "adaptqa demo learn {actor} adapt:axes/upgrade/sundering_cleave 3",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/unarmed/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/unarmed/second"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:zombie ~-1.5 ~ ~-2 {NoAI:1b,attributes:[{id:\"minecraft:max_health\",base:400.0d}],Health:400.0f}",
+   "execute at {actor} run item replace entity @e[type=minecraft:zombie,limit=1] armor.chest with minecraft:iron_chestplate"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "arena"
+ },
+ "unarmed-3": {
+  "assert": [
+   {
+    "adaptation": "adapt:mutated/axes/adapt/unarmed/third",
+    "op": "changed",
+    "probe": "fired",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "command": "execute if score #cow adaptdemo matches ..297",
+    "op": "match",
+    "probe": "command",
+    "text": "the bare-handed punch deals extra damage for every bark stack",
+    "value": "Test passed"
+   }
+  ],
+  "beats": [
+   {
+    "ticks": 10,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     -0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     1.5,
+     1.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0.5,
+     -2.5
+    ],
+    "ticks": 3,
+    "verb": "lookAt"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 12,
+    "verb": "wait"
+   },
+   {
+    "text": "item replace entity {actor} weapon.mainhand with minecraft:air",
+    "verb": "command"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "offset": [
+     0.5,
+     0.8,
+     -1.3
+    ],
+    "ticks": 4,
+    "verb": "lookAt"
+   },
+   {
+    "ticks": 8,
+    "verb": "wait"
+   },
+   {
+    "name": "trigger",
+    "verb": "mark"
+   },
+   {
+    "key": "attack",
+    "verb": "click"
+   },
+   {
+    "ticks": 4,
+    "verb": "wait"
+   },
+   {
+    "text": "execute store result score #cow adaptdemo run data get entity @e[type=minecraft:cow,limit=1] Health",
+    "verb": "command"
+   },
+   {
+    "ticks": 50,
+    "verb": "wait"
+   }
+  ],
+  "claim": false,
+  "expect": {
+   "visual": "With bark stacked and nothing in your hand, each punch carries extra weight for every stack."
+  },
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} axes unarmed",
+   "adaptqa demo learn {actor} adapt:axe/bark_hide 5",
+   "adaptqa demo learn {actor} adapt:mutated/axes/adapt/unarmed/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/axes/adapt/unarmed/third"
+  ],
+  "level": 3,
+  "maxTicks": 240,
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "attribute {actor} minecraft:block_break_speed base set 64",
+   "scoreboard objectives add adaptdemo dummy",
+   "execute at {actor} run summon minecraft:cow ~ ~ ~-1.8 {attributes:[{id:\"minecraft:max_health\",base:300.0d},{id:\"minecraft:movement_speed\",base:0.0d}],Health:300.0f}"
+  ],
+  "prelude": [
+   {
+    "pitch": 0,
+    "verb": "look",
+    "yaw": 180
+   }
+  ],
+  "set": "axes-woodpile"
+ }
+}

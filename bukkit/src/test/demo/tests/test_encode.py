@@ -26,11 +26,6 @@ class EncodeTest(unittest.TestCase):
         self.assertIn('-an', command)
         self.assertNotIn('libopus', ' '.join(command))
 
-    def test_thumbnail_seeks_to_given_second(self) -> None:
-        command = encode.thumbnail_command(Path('/f'), Path('/in.webm'), Path('/t.png'), 4.5)
-        self.assertIn('4.5', command)
-        self.assertIn('-frames:v', command)
-
     def test_normalize_takes_the_crf_it_is_given(self) -> None:
         command = encode.normalize_command(Path('/f'), Path('/in.mp4'), Path('/out.webm'), has_audio=False, crf=33)
         self.assertIn('-crf 33', ' '.join(command))

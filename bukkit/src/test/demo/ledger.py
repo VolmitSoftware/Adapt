@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-STATUSES: tuple[str, ...] = ('pending', 'recording', 'recorded', 'passed', 'failed', 'blocked', 'untested', 'unsupported', 'ready', 'uploaded', 'accepted')
+STATUSES: tuple[str, ...] = ('pending', 'recording', 'recorded', 'passed', 'failed', 'blocked', 'untested', 'unsupported', 'ready', 'uploaded', 'accepted', 'retired')
 STATE_FIELDS: tuple[str, ...] = ('status', 'reason', 'attempts', 'build_commit', 'mc_client', 'mc_server', 'takes', 'finals', 'assertion_result', 'timings', 'updated')
 
 
@@ -85,17 +85,6 @@ class Ledger:
                 os.fsync(handle.fileno())
             partial.replace(self.path)
 
-    def next_pending(self, population: str | None, lane_group: str | None) -> dict | None:
-        for row in self.rows().values():
-            if row.get('status') != 'pending':
-                continue
-            if population is not None and row.get('population') != population:
-                continue
-            if lane_group is not None and row.get('lane_group') != lane_group:
-                continue
-            return row
-        return None
-
     def summary(self) -> dict[str, dict[str, int]]:
         counts: dict[str, dict[str, int]] = {}
         for row in self.rows().values():
@@ -104,7 +93,13 @@ class Ledger:
         return counts
 
 
-DEFAULT_LEDGER: Path = Path.home() / 'Desktop' / 'Adapt' / 'demo-videos' / 'ledger' / 'manifest.jsonl'
+LEDGER_ENV: str = 'ADAPT_DEMO_LEDGER'
+
+
+def default_ledger() -> Path:
+    """The ledger file: ADAPT_DEMO_LEDGER, else build/demo/ledger/manifest.jsonl in this checkout."""
+    configured: str = os.environ.get(LEDGER_ENV, '')
+    return Path(configured).expanduser() if configured else Path(__file__).resolve().parents[4] / 'build' / 'demo' / 'ledger' / 'manifest.jsonl'
 
 
 def main() -> int:
@@ -112,10 +107,11 @@ def main() -> int:
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description='Sync, compact or summarise the footage ledger.')
     parser.add_argument('action', choices=('sync', 'compact', 'summary', 'requeue'))
     parser.add_argument('--manifest', default='', help='generated manifest.jsonl, for sync')
-    parser.add_argument('--ledger', default=str(DEFAULT_LEDGER))
+    parser.add_argument('--ledger', default=str(default_ledger()), help='default: $' + LEDGER_ENV + ' or build/demo/ledger/manifest.jsonl')
     parser.add_argument('--status', default='untested', help='requeue: rows in this status go back to pending')
     parser.add_argument('--population', default='', help='requeue: only this population')
     parser.add_argument('--reason', default='', help='requeue: only rows whose reason contains this text')
+    parser.add_argument('--lead', default='', help='requeue: only rows whose first skill is this lead')
     args: argparse.Namespace = parser.parse_args()
     book: Ledger = Ledger(Path(args.ledger))
     if args.action == 'sync':
@@ -128,7 +124,7 @@ def main() -> int:
         with book.locked():
             requeued: list[dict] = [dict(row, status='pending', reason=None, attempts=0, updated=now()) for row in book.rows().values()
                                     if row.get('status') == args.status and (not args.population or row.get('population') == args.population)
-                                    and args.reason in str(row.get('reason') or '')]
+                                    and args.reason in str(row.get('reason') or '') and (not args.lead or (row.get('skills') or [''])[0] == args.lead)]
             book.append(requeued)
         print('requeued ' + str(len(requeued)))
     print(json.dumps(book.summary(), indent=1, sort_keys=True))

@@ -1,3 +1,8 @@
+"""Final clips: stored locally under their bucket keys, then uploaded with rclone and checked over the public URL.
+
+Uploads need two settings and have no defaults: ADAPT_DEMO_BUCKET, the rclone destination (`<remote>:<bucket>/`), and
+ADAPT_DEMO_PUBLIC_BASE, the URL that serves that bucket (`https://<host>/`).
+"""
 import hashlib
 import json
 import os
@@ -10,11 +15,10 @@ from pathlib import Path
 
 import ledger
 
-DEFAULT_FINALS: Path = Path('/Users/creepshow/Movies/AdaptDemoVideos')
-REMOTE: str = 'r2:'
-BUCKET: str = 'r2:volmit-docs-media/'
+FINALS_ENV: str = 'ADAPT_DEMO_FINALS'
+BUCKET_ENV: str = 'ADAPT_DEMO_BUCKET'
+PUBLIC_ENV: str = 'ADAPT_DEMO_PUBLIC_BASE'
 PREFIX: str = 'adapt-assets/'
-PUBLIC: str = 'https://media.volmitsoftware.com/'
 UPLOAD_HEADERS: tuple[str, ...] = ('Content-Type: video/webm', 'Cache-Control: public, max-age=86400')
 CHUNK: int = 1 << 20
 
@@ -27,7 +31,36 @@ class UploadReport:
 
 
 def finals_root() -> Path:
-    return Path(os.environ.get('ADAPT_DEMO_FINALS', str(DEFAULT_FINALS)))
+    """ADAPT_DEMO_FINALS, else build/demo/finals in this checkout."""
+    configured: str = os.environ.get(FINALS_ENV, '')
+    return Path(configured).expanduser() if configured else Path(__file__).resolve().parents[4] / 'build' / 'demo' / 'finals'
+
+
+def bucket() -> str:
+    """The rclone destination of the finals, or an empty string when none is set."""
+    configured: str = os.environ.get(BUCKET_ENV, '').strip()
+    if not configured:
+        return ''
+    return configured if configured.endswith('/') else configured + '/'
+
+
+def public_base() -> str:
+    """The public URL of the bucket, or an empty string when none is set."""
+    configured: str = os.environ.get(PUBLIC_ENV, '').strip()
+    if not configured:
+        return ''
+    return configured if configured.endswith('/') else configured + '/'
+
+
+def destination_problem() -> str | None:
+    """Why an upload cannot run: a missing setting, rclone, or the remote the bucket names."""
+    if not bucket() or not public_base():
+        return 'blocked: set ' + BUCKET_ENV + ' and ' + PUBLIC_ENV
+    if ':' not in bucket():
+        return 'blocked: ' + BUCKET_ENV + ' must name an rclone remote, <remote>:<bucket>/'
+    if not has_remote(bucket().split(':', 1)[0] + ':'):
+        return 'blocked: rclone has no remote ' + bucket().split(':', 1)[0]
+    return None
 
 
 def digest(path: Path, algorithm: str) -> str:
@@ -59,11 +92,11 @@ def du() -> int:
     return sum(path.stat().st_size for path in root.rglob('*') if path.is_file())
 
 
-def has_remote() -> bool:
+def has_remote(remote: str) -> bool:
     if shutil.which('rclone') is None:
         return False
     result: subprocess.CompletedProcess = subprocess.run(['rclone', 'listremotes'], capture_output=True, text=True, check=False)
-    return REMOTE in result.stdout.split()
+    return remote in result.stdout.split()
 
 
 def upload_command(local: Path, key: str) -> list[str]:
@@ -71,14 +104,16 @@ def upload_command(local: Path, key: str) -> list[str]:
     that differs, so an old clip is never overwritten."""
     if not key.startswith(PREFIX) or local.name != key.rsplit('/', 1)[-1]:
         raise ValueError('refusing to upload ' + str(local) + ' to ' + key + ': finals go under ' + PREFIX + ' with their own name')
-    command: list[str] = ['rclone', 'copy', str(local), BUCKET + key.rsplit('/', 1)[0], '--immutable']
+    if not bucket():
+        raise ValueError('refusing to upload ' + str(local) + ': ' + BUCKET_ENV + ' is not set')
+    command: list[str] = ['rclone', 'copy', str(local), bucket() + key.rsplit('/', 1)[0], '--immutable']
     for header in UPLOAD_HEADERS:
         command += ['--header-upload', header]
     return command
 
 
 def public_url(key: str) -> str:
-    return PUBLIC + key
+    return public_base() + key
 
 
 def serves_video(key: str) -> bool:
@@ -92,7 +127,7 @@ def serves_video(key: str) -> bool:
 
 
 def verify_command(key: str) -> list[str]:
-    return ['rclone', 'lsjson', '--hash', BUCKET + key]
+    return ['rclone', 'lsjson', '--hash', bucket() + key]
 
 
 def remote_matches(key: str, local: Path) -> bool:
@@ -115,8 +150,9 @@ def upload(rows: list[dict], *, dry_run: bool, store_ledger: ledger.Ledger | Non
     """Uploads every final of each ready row, checks size and hash remotely, fetches one uploaded key over the public
     URL, and only then marks the verified rows uploaded with their URLs."""
     report: UploadReport = UploadReport()
-    if not has_remote():
-        report.blocked = 'blocked: no r2 remote'
+    problem: str | None = destination_problem()
+    if problem is not None:
+        report.blocked = problem
         return report
     verified_rows: list[dict] = []
     for row in rows:

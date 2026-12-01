@@ -1,9 +1,9 @@
 """Records ledger rows on one footage lane, end to end: stage, takes with assertions, observer export, encode, verify,
-side-by-side composition, final storage under the R2 key layout, review frames and the ledger update.
+final storage under the bucket key layout, review frames and the ledger update.
 
     python3.14 bukkit/src/test/demo/footage.py --lane 1 --ids base:adapt:agility/air_dash,ui:mutate [--review <dir>] [--opponent]
 
-Rows that need the opponent client record only with --opponent, on an offline stage with the owner's cached skin; the
+Rows that need the opponent client record only with --opponent, on an offline stage with the actor's cached skin; the
 other rows record only without it.
 
 A row is skipped when its status is ready, uploaded or accepted at the current build commit. Every row ends as ready
@@ -12,6 +12,7 @@ A row is skipped when its status is ready, uploaded or accepted at the current b
 import argparse
 import dataclasses
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -21,8 +22,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import choreography
-import compose
-import composer
 import contact_sheet
 import encode
 import export_phase
@@ -33,7 +32,6 @@ import media_verify
 import record_phase
 from studio import ROOT, CLIENT_VERSION, DISCOVERY_SKILL, SERVER_VERSION, LaneBusy, Studio, claim, lane_lock
 
-LEDGER: Path = Path.home() / 'Desktop' / 'Adapt' / 'demo-videos' / 'ledger' / 'manifest.jsonl'
 SCENARIOS: Path = Path(__file__).resolve().parent / 'scenarios'
 DONE: frozenset[str] = frozenset({'ready', 'uploaded', 'accepted'})
 RETAKES: int = 3
@@ -51,6 +49,7 @@ class Shot:
     skill: str
     entry: choreography.Entry
     observer: bool
+    world: str = ''
 
 
 def build_commit() -> str:
@@ -66,19 +65,48 @@ def scenario_entry(identifier: str, body: dict) -> choreography.Entry:
     return dataclasses.replace(entry, pov_capture=True)
 
 
-def merged(shared: dict, own: dict) -> dict:
-    return {**{key: value for key, value in shared.items() if key != 'variants'}, **own}
+TRY_DRAFTS_ENV: str = 'ADAPT_DEMO_TRY_DRAFTS'
+READ_TRIES: int = 5
 
 
-def mutation_body(adaptation: str) -> dict | None:
-    try:
-        return composer.compose(adaptation)
-    except composer.Gap:
+def scenario_file(path: Path) -> dict:
+    """A scenario file's entries; a file saved while lanes run can be read half-written, so the read is retried."""
+    for attempt in range(READ_TRIES):
+        if not path.is_file():
+            return {}
+        try:
+            return json.loads(path.read_text())
+        except json.JSONDecodeError:
+            time.sleep(0.5 * (attempt + 1))
+    raise ValueError(str(path) + ' stays unreadable')
+
+
+def ability_body(row: dict) -> dict | None:
+    """The scenario of an ability row, `scenarios/abilities/<lead>.json` keyed `<partner>-<slot>`; None when unwritten
+    or a draft. ADAPT_DEMO_TRY_DRAFTS lets footage_try run drafts as they stand; never set it on a recording lane."""
+    scenario: dict = row.get('scenario') or {}
+    path: Path = SCENARIOS / 'abilities' / (str(scenario.get('file')) + '.json')
+    found: object = scenario_file(path).get(scenario.get('entry'))
+    if not isinstance(found, dict):
         return None
+    return found if not found.get('draft') or os.environ.get(TRY_DRAFTS_ENV) else None
+
+
+def ability_problems(identifier: str, body: dict) -> list[str]:
+    """What is malformed in an ability scenario, checked before any stage starts."""
+    try:
+        entry: choreography.Entry = scenario_entry(identifier, dict(body, claim=False))
+    except (ValueError, KeyError, TypeError) as failure:
+        return [str(failure)]
+    problems: list[str] = choreography.validate({identifier: entry}, {identifier})
+    problems.extend(choreography.world_problems(str(body.get('world', choreography.OVERWORLD))))
+    if not any(beat.get('verb') == 'mark' and beat.get('name') == MARKER for beat in entry.beats):
+        problems.append(identifier + ': no ' + MARKER + ' mark in beats')
+    return problems
 
 
 def shots_for(row: dict) -> list[Shot]:
-    """The takes a ledger row needs, from its sheet entry, its scenario file or the composer; empty when none exists yet."""
+    """The takes a ledger row needs, from its sheet entry or its scenario file; empty when none exists yet."""
     population: str = row['population']
     if population == 'base':
         scenario: dict | None = row.get('scenario')
@@ -96,21 +124,12 @@ def shots_for(row: dict) -> list[Shot]:
         if not isinstance(found, dict):
             return []
         return [Shot(row['id'], 'pov', '', scenario_entry(upgrade, dict(found, claim=False)), True)]
-    if population == 'mutation-pair':
-        a, b = row['skills']
-        path = SCENARIOS / 'mutations' / (a + '-' + b) / (row['recipe'] + '.json')
-        if path.is_file():
-            hand: dict = json.loads(path.read_text())
-            return [Shot(row['id'], half, '', scenario_entry(adaptation, merged(hand, hand['variants'][half])), False)
-                    for half, adaptation in zip(('a-b', 'b-a'), row['adaptations'])]
-        bodies: list[dict | None] = [mutation_body(adaptation) for adaptation in row['adaptations']]
-        if any(composed is None for composed in bodies):
+    if population == 'ability':
+        found: dict | None = ability_body(row)
+        if found is None or ability_problems(row['adaptations'][0], found):
             return []
-        return [Shot(row['id'], half, '', scenario_entry(adaptation, composed), False)
-                for half, adaptation, composed in zip(('a-b', 'b-a'), row['adaptations'], bodies)]
-    if population == 'mutation-single':
-        composed = mutation_body(row['adaptations'][0])
-        return [] if composed is None else [Shot(row['id'], 'pov', '', scenario_entry(row['adaptations'][0], composed), False)]
+        return [Shot(row['id'], 'pov', '', scenario_entry(row['adaptations'][0], dict(found, claim=False)), False,
+                     str(found.get('world', choreography.OVERWORLD)))]
     if population == 'ui':
         path = SCENARIOS / 'ui' / (row['id'].split(':', 1)[1] + '.json')
         if not path.is_file():
@@ -120,10 +139,10 @@ def shots_for(row: dict) -> list[Shot]:
 
 
 def missing_reason(row: dict) -> str:
-    if row['population'].startswith('mutation'):
-        reasons: list[str] = [reason for reason in (composer.gap(adaptation) for adaptation in row['adaptations']) if reason]
-        if reasons:
-            return '; '.join(reasons)
+    if row['population'] == 'ability':
+        found: dict | None = ability_body(row)
+        if found is not None:
+            return 'scenario problems: ' + '; '.join(ability_problems(row['adaptations'][0], found))[:400]
     return 'no scenario written yet'
 
 
@@ -196,32 +215,18 @@ def finish_row(row: dict, takes: dict[str, manifest.Take], shots: list[Shot], ou
             (finals.finals_root() / r2_key(template, commit)).unlink(missing_ok=True)
     stored: list[dict] = []
     expected: float = float(row.get('expected_seconds') or 12.0)
-    if row['population'] == 'mutation-pair':
-        left, right = own
-        missing: list[str] = [take.id for take in own if MARKER not in take.marks]
-        if missing:
-            return {'status': 'failed', 'reason': 'no ' + MARKER + ' mark in ' + ', '.join(missing)}
-        target: Path = work / (slug(row['id']) + '-pair.webm')
-        compose.compose_pair(live_file(output, left), live_file(output, right), left.marks[MARKER] / 20.0, right.marks[MARKER] / 20.0,
-                             (row['labels'][0], row['labels'][1]), target)
-        verdict: media_verify.Verdict = check(target, expected, live_fps=min(left.capture_fps, right.capture_fps))
+    take: manifest.Take = own[0]
+    angles: list[str] = ['pov', 'observer'] if shots[0].observer else ['pov']
+    for angle, template in zip(angles, row['r2_keys']):
+        target: Path = work / (slug(row['id']) + '-' + angle + '.webm')
+        source: Path = live_file(output, take) if angle == 'pov' else output / 'intermediate' / (manifest.file_stem(take.id) + '-observer.mp4')
+        encode.encode_within(ffmpeg, source, target, False, export_phase.LIVE_TRIM_SECONDS if angle == 'pov' else 0.0)
+        verdict: media_verify.Verdict = check(target, expected, live_fps=take.capture_fps if angle == 'pov' else None,
+                                              motion_floor=media_verify.MOTION_FLOOR if angle == 'pov' else OBSERVER_MOTION_FLOOR)
         if not verdict.ok:
-            return {'status': 'failed', 'reason': 'pair clip: ' + '; '.join(verdict.reasons)}
-        stored.append(finals.store(target, r2_key(row['r2_keys'][0], commit)))
-        review(target, review_folder, slug(row['id']), 2.0)
-    else:
-        take: manifest.Take = own[0]
-        angles: list[str] = ['pov', 'observer'] if shots[0].observer else ['pov']
-        for angle, template in zip(angles, row['r2_keys']):
-            target = work / (slug(row['id']) + '-' + angle + '.webm')
-            source: Path = live_file(output, take) if angle == 'pov' else output / 'intermediate' / (manifest.file_stem(take.id) + '-observer.mp4')
-            encode.encode_within(ffmpeg, source, target, False, export_phase.LIVE_TRIM_SECONDS if angle == 'pov' else 0.0)
-            verdict = check(target, expected, live_fps=take.capture_fps if angle == 'pov' else None,
-                            motion_floor=media_verify.MOTION_FLOOR if angle == 'pov' else OBSERVER_MOTION_FLOOR)
-            if not verdict.ok:
-                return discard(stored, angle + ' clip: ' + '; '.join(verdict.reasons))
-            stored.append(finals.store(target, r2_key(template, commit)))
-            review(target, review_folder, slug(row['id']) + '-' + angle, None)
+            return discard(stored, angle + ' clip: ' + '; '.join(verdict.reasons))
+        stored.append(finals.store(target, r2_key(template, commit)))
+        review(target, review_folder, slug(row['id']) + '-' + angle, None)
     drop_raw(own, output, work)
     return {'status': 'ready', 'reason': None, 'finals': stored,
             'assertion_result': {take.id: take.assertion_lines for take in own}}
@@ -246,7 +251,7 @@ def needs_discovery(entry: choreography.Entry) -> bool:
 
 
 def stage_for(shots: list[Shot]) -> Stage:
-    worlds: set[str] = {choreography.load_skill(ROOT, shot.skill).world if shot.skill else choreography.OVERWORLD for shot in shots}
+    worlds: set[str] = {shot.world or (choreography.load_skill(ROOT, shot.skill).world if shot.skill else choreography.OVERWORLD) for shot in shots}
     if len(worlds) != 1:
         raise ValueError('One batch plays on one world; these rows need ' + ', '.join(sorted(worlds)))
     skills: set[str] = {shot.skill for shot in shots if shot.skill}
@@ -257,11 +262,17 @@ def stage_for(shots: list[Shot]) -> Stage:
 
 
 def opponent_rows(rows: list[dict]) -> set[str]:
-    """The ids of the base rows whose sheet entry needs the opponent client; each sheet is read once."""
+    """The ids of the base rows whose sheet entry, and the claimable ability rows whose scenario, needs the opponent
+    client; each sheet is read once."""
     sheets: dict[str, choreography.Sheet] = {}
     found: set[str] = set()
     for row in rows:
         scenario: dict | None = row.get('scenario')
+        if row.get('population') == 'ability':
+            body: dict | None = ability_body(row) if row.get('status') in ('pending', 'failed') else None
+            if body is not None and body.get('opponent') is True:
+                found.add(row['id'])
+            continue
         if row.get('population') != 'base' or not scenario:
             continue
         if scenario['sheet'] not in sheets:
@@ -292,7 +303,7 @@ def runnable_rows(book: ledger.Ledger, rows: list[dict], opponent: bool = False)
 
 def record_rows(studio: Studio, book: ledger.Ledger, rows: list[dict], plan: dict[str, list[Shot]], output: Path, review_folder: Path | None) -> list[str]:
     """Records, exports, encodes and stores a batch on a staged lane; returns the ids that failed. The client is left
-    connected to the stage. Raises FocusViolation when the lane took the owner's focus."""
+    connected to the stage. Raises FocusViolation when a lane window took the desktop focus."""
     commit: str = build_commit()
     dirty: bool = tree_dirty()
     ffmpeg: Path = Path(shutil.which('ffmpeg') or 'ffmpeg')
@@ -381,10 +392,10 @@ def run(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    parser: argparse.ArgumentParser = argparse.ArgumentParser(description='Record ledger rows on one footage lane.')
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--lane', type=int, default=1)
-    parser.add_argument('--ids', required=True)
-    parser.add_argument('--ledger', default=str(LEDGER))
+    parser.add_argument('--ids', required=True, help='comma list of ledger row ids')
+    parser.add_argument('--ledger', default=str(ledger.default_ledger()), help='default: $' + ledger.LEDGER_ENV + ' or build/demo/ledger/manifest.jsonl')
     parser.add_argument('--review', default='')
     parser.add_argument('--skip-build', action='store_true')
     parser.add_argument('--opponent', action='store_true', help='record only the rows that need the opponent client, on an offline stage')

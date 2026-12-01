@@ -1,0 +1,8140 @@
+{
+ "agility-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking agility",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/agility/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/agility/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "data modify storage adapt:demo hop set value 0b",
+   "data modify storage adapt:demo hopback set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 160
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} if entity @s[x=2000,y=40,z=-1278.4,dx=100,dy=60,dz=30] run data modify storage adapt:demo hopback set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 20,
+    "off": [
+     "use"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} if entity @s[nbt={active_effects:[{id:\"minecraft:speed\"}]}] run data modify storage adapt:demo hop set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/agility/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo hopback",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the blocked hit hops the player back, away from the zombie"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo hop",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "sprinting right after the hop gives a Speed boost"
+   }
+  ],
+  "expect": {
+   "visual": "A hit the raised shield stops throws the player back away from the zombie, and a sprint right after starts at full speed."
+  }
+ },
+ "agility-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking agility",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/agility/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/agility/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "data modify storage adapt:demo stride set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use",
+     "forward"
+    ],
+    "ticks": 130
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo stride int 1 run attribute {actor} minecraft:movement_speed get 1000"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   }
+  ],
+  "maxTicks": 205,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo stride",
+    "op": "match",
+    "value": "contents: ([3-9]\\d\\d|\\d{4,})$",
+    "text": "movement speed while blocking is at least 0.3, well above the 0.1 walking speed"
+   }
+  ],
+  "expect": {
+   "visual": "The player walks forward with the shield raised at a steady pace instead of the usual crawl."
+  }
+ },
+ "agility-3": {
+  "level": 3,
+  "claim": false,
+  "opponent": true,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking agility",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/agility/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/agility/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run tp {opponent} ~ ~ ~-9"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "tap",
+    "key": "sneak",
+    "ticks": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 45
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 203,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/agility/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "z"
+    ],
+    "op": "delta<",
+    "value": -3,
+    "text": "the dash carries the player several blocks toward the ally"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking behind the raised shield dashes the player across the field to an ally standing ahead."
+  }
+ },
+ "architect-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking architect",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/architect/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/architect/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:cobblestone 32",
+   "data modify storage adapt:demo wall set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store success storage adapt:demo wall byte 1 if block ~ ~ ~-2 minecraft:cobblestone"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 235,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/architect/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo wall",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "a cobblestone wall stood two blocks ahead while the stance held"
+   }
+  ],
+  "expect": {
+   "visual": "Holding Bastion Stance with cobblestone in hand raises a stone wall in front of the player."
+  }
+ },
+ "architect-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking architect",
+   "adaptqa demo learn {actor} adapt:blocking/bulwark_bash 3",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/architect/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/architect/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.0 with minecraft:cobblestone 8",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "data modify storage adapt:demo slam set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:zombie,distance=..8,limit=1] ~4 ~ ~-3"
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.0,
+     -3.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] ~ ~ ~-3"
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.3,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 2,
+    "off": [
+     "forward",
+     "sprint"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt={active_effects:[{id:\"minecraft:weakness\",amplifier:1b}]}] run data modify storage adapt:demo slam set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 29
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/architect/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo slam",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the slammed zombie is weakened"
+   }
+  ],
+  "expect": {
+   "visual": "A Bulwark Bash that drives the zombie into a block the player placed pins it there, weakened."
+  }
+ },
+ "architect-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking architect",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/architect/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/architect/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} hotbar.0 with minecraft:cobblestone 8",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     0.0,
+     0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     0.0,
+     0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.0,
+     1.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 130
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   }
+  ],
+  "maxTicks": 307,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/architect/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} as @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] run data get entity @s Health",
+    "op": "match",
+    "value": "entity data: 94\\.",
+    "text": "the parry spends seven stacks, so the zombie takes 5.5 instead of the 4.5 five stacks would deal"
+   }
+  ],
+  "expect": {
+   "visual": "Beside a wall of placed blocks the counter stacks build past the usual five, and the parry strikes harder."
+  }
+ },
+ "axes-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking axes",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/axes/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/axes/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:armor base set 10",
+   "data modify storage adapt:demo armor set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 18
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 18
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo armor int 100 run attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:armor get 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 201,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/axes/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo armor",
+    "op": "match",
+    "value": "contents: ([0-9]|[1-9][0-9]|[1-8][0-9]{2})$",
+    "text": "the zombie's armor drops well below its 10 points"
+   }
+  ],
+  "expect": {
+   "visual": "Blocked hits with an axe in hand strip armor from the zombie."
+  }
+ },
+ "axes-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking axes",
+   "adaptqa demo learn {actor} adapt:blocking/bulwark_bash 3",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/axes/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/axes/second"
+  ],
+  "set": "blocking-bash",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "data modify storage adapt:demo hurt set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.3,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 2,
+    "off": [
+     "forward",
+     "sprint"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result storage adapt:demo hurt int 1 if entity @e[type=minecraft:zombie,distance=..10,nbt=!{Health:100.0f}]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/axes/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo hurt",
+    "op": "match",
+    "value": "contents: [2-9]$",
+    "text": "the target and at least one zombie beside it are hurt"
+   }
+  ],
+  "expect": {
+   "visual": "A Bulwark Bash with an axe also cleaves the zombies standing beside the target."
+  }
+ },
+ "axes-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking axes",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/axes/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/axes/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 72
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 218,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/axes/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "absorption"
+    ],
+    "op": "after>=",
+    "value": 8,
+    "text": "two stacks of bark turn into at least four hearts of absorption"
+   }
+  ],
+  "expect": {
+   "visual": "Taking hits in Bastion Stance with an axe stores them, and standing up turns them into absorption."
+  }
+ },
+ "brewing-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking brewing",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/brewing/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/brewing/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "data modify storage adapt:demo catch set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:splash_potion ~ ~1.5 ~-1.8 {Motion:[0.0d,0.0d,0.6d],Item:{id:\"minecraft:splash_potion\",count:1,components:{\"minecraft:potion_contents\":{potion:\"minecraft:strong_swiftness\"}}}}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} if entity @s[nbt={active_effects:[{id:\"minecraft:speed\"}]}] run data modify storage adapt:demo catch set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/brewing/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo catch",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the player gains the potion Speed from the shield"
+   }
+  ],
+  "expect": {
+   "visual": "A helpful splash potion thrown at the raised shield is caught and taken in."
+  }
+ },
+ "brewing-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking brewing",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/brewing/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/brewing/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "effect clear {actor}",
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "data modify storage adapt:demo tonic set value 0b",
+   "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:potion_contents={custom_effects:[{id:\"minecraft:speed\",duration:30,amplifier:1}]}]"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 36
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} if entity @s[nbt={active_effects:[{id:\"minecraft:speed\",amplifier:1b}]}] run data modify storage adapt:demo tonic set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 230,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/brewing/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo tonic",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "Speed II returns after the parry, long after the drunk potion ran out"
+   }
+  ],
+  "expect": {
+   "visual": "A parry gives the player a fresh dose of the potion drunk a moment before."
+  }
+ },
+ "brewing-3": {
+  "level": 3,
+  "claim": false,
+  "opponent": true,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking brewing",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/brewing/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/brewing/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "effect give {actor} minecraft:speed 200 1",
+   "data modify storage adapt:demo shared set value 0b",
+   "effect give {opponent} minecraft:hunger 4 255 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 120
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "command",
+    "text": "damage {opponent} 13 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "damage {opponent} 5 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute as {opponent} if entity @s[nbt={active_effects:[{id:\"minecraft:speed\"}]}] run data modify storage adapt:demo shared set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   }
+  ],
+  "maxTicks": 205,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/brewing/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo shared",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the covered ally receives the guard's Speed"
+   }
+  ],
+  "expect": {
+   "visual": "An ally the guard covers with Interpose shares the guard's helpful potion effects."
+  }
+ },
+ "chronos-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking chronos",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/chronos/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/chronos/first"
+  ],
+  "set": "blocking-volley",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b}",
+   "data modify storage adapt:demo held set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -7.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 190
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,2.0d],Tags:[\"adapt_volley\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:arrow,distance=..8,nbt={NoGravity:1b}] run data modify storage adapt:demo held set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 215,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/chronos/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo held",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "a stopped arrow hung weightless near the shield"
+   }
+  ],
+  "expect": {
+   "visual": "An arrow the raised shield stops hangs frozen in front of it."
+  }
+ },
+ "chronos-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking chronos",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/chronos/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/chronos/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "data modify storage adapt:demo slow set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 35
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt={active_effects:[{id:\"minecraft:slowness\",amplifier:3b}]}] run data modify storage adapt:demo slow set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt={active_effects:[{id:\"minecraft:slowness\",amplifier:3b}]}] run data modify storage adapt:demo slow set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt={active_effects:[{id:\"minecraft:slowness\",amplifier:3b}]}] run data modify storage adapt:demo slow set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt={active_effects:[{id:\"minecraft:slowness\",amplifier:3b}]}] run data modify storage adapt:demo slow set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 36
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 253,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/chronos/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo slow",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the parried zombie carries Slowness IV"
+   }
+  ],
+  "expect": {
+   "visual": "Parrying the zombie twice in a row stacks slowness on it until it roots."
+  }
+ },
+ "chronos-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking chronos",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/chronos/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/chronos/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "data modify storage adapt:demo familiar set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 110
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp @e[type=minecraft:zombie,limit=1,sort=nearest] ~ ~ ~3"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo familiar int 10 run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/chronos/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo familiar",
+    "op": "match",
+    "value": "contents: (11[5-9]0|1[2-5]\\d0|1600)$",
+    "text": "the hit from behind costs less than the full 10 points but is never cut below 4"
+   }
+  ],
+  "expect": {
+   "visual": "In Bastion Stance a zombie that already hit the shield deals less when it breaks through from behind."
+  }
+ },
+ "crafting-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking crafting",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/crafting/first 3",
+   "adaptqa demo luck {actor} adapt:mutated/blocking/adapt/crafting/first",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/crafting/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:damage=150,minecraft:custom_data={PublicBukkitValues:{\"adapt:crafted_masterwork\":20}}]",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "item replace entity {actor} hotbar.1 with minecraft:iron_nugget 16"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/crafting/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:iron_nugget 0",
+    "op": "match",
+    "value": "Found ([0-9]|1[0-5]) matching",
+    "text": "at least one nugget was spent on shield wear"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:damage\"",
+    "op": "match",
+    "value": "entity data: ([0-9]|[1-9]\\d|1[0-4]\\d)$",
+    "text": "the Masterwork shield ends under the 150 damage it started with: each spent nugget mended it more than the hits wore it (six hits alone would take it to 192)"
+   }
+  ],
+  "expect": {
+   "visual": "Iron nuggets pay for the wear that blocked hits put on a Masterwork shield, and each one mends the shield."
+  }
+ },
+ "crafting-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking crafting",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/crafting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/crafting/second"
+  ],
+  "set": "blocking-volley",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -7.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 180
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,2.0d],Tags:[\"va\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=va,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,2.0d],Tags:[\"vb\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=vb,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,2.0d],Tags:[\"vc\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=vc,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 220,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/crafting/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:arrow 0",
+    "op": "match",
+    "value": "Found [1-9]",
+    "text": "caught arrows are in the inventory"
+   }
+  ],
+  "expect": {
+   "visual": "Arrows the shield stops are caught and land in the inventory instead of breaking."
+  }
+ },
+ "crafting-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking crafting",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/crafting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/crafting/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "item replace entity {actor} armor.head with minecraft:chainmail_helmet",
+   "item replace entity {actor} armor.chest with minecraft:chainmail_chestplate",
+   "item replace entity {actor} armor.legs with minecraft:chainmail_leggings",
+   "item replace entity {actor} armor.feet with minecraft:chainmail_boots"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/crafting/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "guard",
+     "offhand",
+     "damage"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "the blocked hits still wear the shield"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "guard",
+     "offhand",
+     "damage"
+    ],
+    "op": "after<=",
+    "value": 22,
+    "text": "four blocked hits wear it by 22 or less, where plain wear is 28"
+   }
+  ],
+  "expect": {
+   "visual": "Wearing chain armor cuts the wear blocked hits put on the shield."
+  }
+ },
+ "discovery-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt clear stats player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking discovery",
+   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/discovery/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/discovery/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run summon minecraft:zombie ~3 ~ ~4 {NoAI:1b,Silent:1b,Tags:[\"kf_seed\"]}",
+   "execute at {actor} run summon minecraft:zombie ~3 ~ ~4 {NoAI:1b,Silent:1b,Tags:[\"kf_seed\"]}",
+   "execute at {actor} run summon minecraft:zombie ~3 ~ ~4 {NoAI:1b,Silent:1b,Tags:[\"kf_seed\"]}",
+   "execute at {actor} run summon minecraft:zombie ~3 ~ ~4 {NoAI:1b,Silent:1b,Tags:[\"kf_seed\"]}",
+   "execute at {actor} run summon minecraft:zombie ~3 ~ ~4 {NoAI:1b,Silent:1b,Tags:[\"kf_seed\"]}",
+   "execute at {actor} run summon minecraft:zombie ~3 ~ ~4 {NoAI:1b,Silent:1b,Tags:[\"kf_seed\"]}",
+   "execute as @e[tag=kf_seed] run damage @s 100 minecraft:player_attack by {actor}",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..12]",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/discovery/first",
+    "op": "changed",
+    "text": "a landed Known Foe stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.field-notes.bonus.ZOMBIE"
+    ],
+    "op": "after>=",
+    "value": 0.6,
+    "text": "Field Notes holds at least four zombie kills before the blocks"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} as @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] run data get entity @s Health",
+    "op": "match",
+    "value": "entity data: 94\\.[5-7]",
+    "text": "two blocked hits build four counter stacks instead of two, so the parry counter (plus the Field Notes bonus) leaves the zombie near 94.6 instead of 95.6"
+   }
+  ],
+  "expect": {
+   "visual": "Two hits blocked from a zombie species you have studied in Field Notes build four Counter Guard stacks, and the parry that follows spends them in a heavier counter strike."
+  }
+ },
+ "discovery-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt clear stats player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking discovery",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/discovery/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/discovery/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 35
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/discovery/second",
+    "op": "changed",
+    "text": "a landed Studied Parry stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "stats",
+     "discovery.field-notes.bonus.ZOMBIE"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "the parried zombie is banked in Field Notes as if it had been killed"
+   }
+  ],
+  "expect": {
+   "visual": "Each Perfect Guard parry teaches you about the species that swung. It counts toward that species' Field Notes damage bank as if you had killed one."
+  }
+ },
+ "discovery-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking discovery",
+   "adaptqa demo learn {actor} adapt:discovery/world_armor 3",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/discovery/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/discovery/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run fill ~-5 ~-5 ~-5 ~5 ~-1 ~5 minecraft:obsidian",
+   "data modify storage adapt:demo bedrock set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 150
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo bedrock int 1 run attribute {actor} minecraft:armor get 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo bedrock",
+    "op": "match",
+    "value": "contents: (1[1-9]\\d\\d|[2-9]\\d{3})$",
+    "text": "the stance pushes armor past the 10 points World Armor alone can reach"
+   }
+  ],
+  "expect": {
+   "visual": "Holding Bastion Stance on solid stone raises the armor World Armor reads from the ground."
+  }
+ },
+ "enchanting-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking enchanting",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/enchanting/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/enchanting/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run item replace entity @s armor.head with minecraft:leather_helmet",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run item replace entity @s weapon.mainhand with minecraft:iron_sword[enchantments={\"minecraft:fire_aspect\":2}]"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 335,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/enchanting/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt=!{Fire:-1s}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the zombie is on fire"
+   }
+  ],
+  "expect": {
+   "visual": "A counter strike turns the zombie's own Fire Aspect on it."
+  }
+ },
+ "enchanting-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking enchanting",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/enchanting/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/enchanting/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:enchantments={\"minecraft:unbreaking\":3},minecraft:damage=120]",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 11
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 305,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/enchanting/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "guard",
+     "offhand",
+     "damage"
+    ],
+    "op": "changed",
+    "text": "the shield durability moves as hits wear and mend it"
+   }
+  ],
+  "expect": {
+   "visual": "Blocked hits on a shield with Unbreaking sometimes mend it as they wear it."
+  }
+ },
+ "enchanting-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking enchanting",
+   "adaptqa demo learn {actor} adapt:blocking/bulwark_bash 3",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/enchanting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/enchanting/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run item replace entity @s weapon.mainhand with minecraft:iron_sword[enchantments={\"minecraft:sharpness\":3}]"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.3,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 2,
+    "off": [
+     "forward",
+     "sprint"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/enchanting/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if items entity @e[type=minecraft:zombie,distance=..10,limit=1] weapon.mainhand minecraft:iron_sword[enchantments={\"minecraft:sharpness\":2}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the zombie's Sharpness III sword reads Sharpness II"
+   }
+  ],
+  "expect": {
+   "visual": "A Bulwark Bash knocks a level off the zombie's sword enchantment."
+  }
+ },
+ "excavation-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking excavation",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/excavation/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/excavation/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run fill ~-3 ~-1 ~-3 ~3 ~-1 ~3 minecraft:dirt",
+   "data modify storage adapt:demo wall set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if block ~ ~ ~-2 minecraft:dirt run data modify storage adapt:demo wall set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/excavation/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo wall",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "a dirt wall stands two blocks ahead"
+   }
+  ],
+  "expect": {
+   "visual": "Raising the shield on soft ground heaps a wall of that earth in front of the player."
+  }
+ },
+ "excavation-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking excavation",
+   "adaptqa demo learn {actor} adapt:blocking/bulwark_bash 3",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/excavation/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/excavation/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} run fill ~-2 ~-1 ~-5 ~2 ~-1 ~-1 minecraft:sand",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "data modify storage adapt:demo blind set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.3,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 2,
+    "off": [
+     "forward",
+     "sprint"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt={active_effects:[{id:\"minecraft:blindness\"}]}] run data modify storage adapt:demo blind set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 27
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/excavation/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo blind",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the zombie is blinded"
+   }
+  ],
+  "expect": {
+   "visual": "A Bulwark Bash onto a zombie standing in sand throws up a cloud that blinds it."
+  }
+ },
+ "excavation-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking excavation",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/excavation/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/excavation/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:dirt",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 35
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 45
+   }
+  ],
+  "maxTicks": 255,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/excavation/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt=!{Health:100.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the clod hurts the zombie, which nothing else touches"
+   }
+  ],
+  "expect": {
+   "visual": "A parry on soft ground kicks a clod of dirt into the zombie."
+  }
+ },
+ "golemancy-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking golemancy",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/golemancy/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/golemancy/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "execute at {actor} run summon minecraft:copper_golem ~1.5 ~ ~-1.5 {Rotation:[0.0f,0.0f],Tags:[\"adapt-qa-golemancy-copper-golem\",\"gb\"],NoAI:1b}",
+   "adaptqa demo bind {actor} gb gatherer"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 66
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 277,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/golemancy/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} as @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] run data get entity @s Health",
+    "op": "match",
+    "value": "entity data: 8\\d\\.",
+    "text": "the zombie loses over 10 health: the counter plus the golem punch"
+   }
+  ],
+  "expect": {
+   "visual": "A parry that spends counter stacks also sends the player's golem to punch the zombie."
+  },
+  "allowClose": [
+   {
+    "from": 0,
+    "to": 15.8,
+    "reason": "golem-errand"
+   }
+  ]
+ },
+ "golemancy-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking golemancy",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/golemancy/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/golemancy/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run summon minecraft:copper_golem ~1.5 ~ ~-1.5 {Rotation:[0.0f,0.0f],Tags:[\"adapt-qa-golemancy-copper-golem\",\"gb\"],NoAI:1b}",
+   "adaptqa demo bind {actor} gb gatherer"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 120
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "damage @e[tag=gb,limit=1] 4 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "command",
+    "text": "damage @e[tag=gb,limit=1] 4 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/golemancy/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "guard",
+     "offhand",
+     "damage"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "the golem's share of the damage wears the player's shield"
+   }
+  ],
+  "expect": {
+   "visual": "While the player blocks, part of the damage the bound golem takes lands on the shield."
+  },
+  "allowClose": [
+   {
+    "from": 0,
+    "to": 11.8,
+    "reason": "golem-errand"
+   }
+  ]
+ },
+ "golemancy-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking golemancy",
+   "adaptqa demo learn {actor} adapt:blocking/bulwark_bash 3",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/golemancy/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/golemancy/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "execute at {actor} run summon minecraft:copper_golem ~ ~ ~-5.5 {Rotation:[180.0f,0.0f],Tags:[\"adapt-qa-golemancy-copper-golem\",\"gb\"],NoAI:1b}",
+   "adaptqa demo bind {actor} gb gatherer"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.3,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 2,
+    "off": [
+     "forward",
+     "sprint"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/golemancy/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "A Bulwark Bash that knocks the zombie toward the golem has the golem punch it into the air."
+  }
+ },
+ "herbalism-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/herbalism/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/herbalism/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "execute at {actor} run summon minecraft:bee ~1.0 ~1.5 ~-1.0",
+   "execute at {actor} run summon minecraft:bee ~-1.0 ~1.5 ~-1.0",
+   "execute at {actor} run summon minecraft:bee ~0.0 ~2.0 ~-1.5"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/herbalism/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt=!{Health:100.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the bee stings hurt the zombie, which the shield alone never does"
+   }
+  ],
+  "expect": {
+   "visual": "Blocked melee hits send the nearby bees to sting the zombie."
+  }
+ },
+ "herbalism-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/herbalism/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/herbalism/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:damage=200]",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "item replace entity {actor} hotbar.1 with minecraft:bone_meal 20"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 266,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/herbalism/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:bone_meal 0",
+    "op": "match",
+    "value": "Found ([0-9]|1[0-9]) matching",
+    "text": "bone meal was spent on a repair roll"
+   }
+  ],
+  "expect": {
+   "visual": "Bone meal from the inventory is spent to mend the shield as blocked hits wear it."
+  }
+ },
+ "herbalism-3": {
+  "level": 3,
+  "claim": false,
+  "opponent": true,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/herbalism/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/herbalism/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "effect give {opponent} minecraft:hunger 4 255 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 120
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "command",
+    "text": "damage {opponent} 13 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "damage {opponent} 5 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   }
+  ],
+  "maxTicks": 205,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/herbalism/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "food"
+    ],
+    "op": "delta<",
+    "value": 0,
+    "text": "the guard pays part of the covered damage in food"
+   }
+  ],
+  "expect": {
+   "visual": "Part of the damage Interpose pulls onto the shield is paid from the guard's food."
+  }
+ },
+ "hunter-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking hunter",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/hunter/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/hunter/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "data modify storage adapt:demo instinct set value 0b",
+   "data modify storage adapt:demo glow set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute as {actor} if entity @s[nbt={active_effects:[{id:\"minecraft:strength\"}]}] run data modify storage adapt:demo instinct set value 1b"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt={active_effects:[{id:\"minecraft:glowing\"}]}] run data modify storage adapt:demo glow set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 17
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/hunter/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo instinct",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the player gains Strength from the instinct"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo glow",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the zombie that struck glows"
+   }
+  ],
+  "expect": {
+   "visual": "A blocked hit wakes the Hunter instincts and marks the zombie with a glow."
+  }
+ },
+ "hunter-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking hunter",
+   "adaptqa demo learn {actor} adapt:blocking/bulwark_bash 3",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/hunter/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/hunter/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "data modify storage adapt:demo root set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.3,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 2,
+    "off": [
+     "forward",
+     "sprint"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..10,limit=1,sort=nearest] store result storage adapt:demo root int 1000 run attribute @s minecraft:movement_speed get 1000"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 29
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/hunter/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo root",
+    "op": "match",
+    "value": "contents: ([0-9]|[1-9][0-9])$",
+    "text": "the zombie's movement speed is pinned near zero instead of 0.23"
+   }
+  ],
+  "expect": {
+   "visual": "A Bulwark Bash roots the zombie where it stands."
+  }
+ },
+ "hunter-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking hunter",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/hunter/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/hunter/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run item replace entity @s armor.head with minecraft:leather_helmet",
+   "execute at {actor} run tp @e[type=minecraft:zombie,limit=1,sort=nearest] ~ ~ ~-24",
+   "scoreboard objectives add adq dummy",
+   "data modify storage adapt:demo stalled set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 55
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #za adq run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Pos[2] 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} store result score #zb adq run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Pos[2] 100"
+   },
+   {
+    "verb": "command",
+    "text": "scoreboard players operation #zb adq -= #za adq"
+   },
+   {
+    "verb": "command",
+    "text": "execute if score #zb adq matches -30..30 run data modify storage adapt:demo stalled set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 120
+   }
+  ],
+  "maxTicks": 290,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/hunter/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo stalled",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the charging zombie stalls for a second right after the stance drops its target"
+   }
+  ],
+  "expect": {
+   "visual": "A zombie charges from far down the plate, the actor holds Bastion Stance, and the zombie loses track and stalls before picking the trail up again."
+  }
+ },
+ "kinetics-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking kinetics",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/kinetics/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/kinetics/first"
+  ],
+  "set": "blocking-volley",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} run tp @e[type=minecraft:skeleton,distance=..24,limit=1] ~ ~ ~-25",
+   "data modify storage adapt:demo spring set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-4 {Motion:[0.0d,0.0d,2.0d],Tags:[\"adapt_volley\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,distance=..40,limit=1,sort=nearest] store result storage adapt:demo spring int 100 run data get entity @s Motion[2] 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 208,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/kinetics/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo spring",
+    "op": "match",
+    "value": "contents: -\\d+$",
+    "text": "the arrow now moves away from the player"
+   }
+  ],
+  "expect": {
+   "visual": "An arrow the shield stops flies back faster, the way it came."
+  }
+ },
+ "kinetics-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking kinetics",
+   "adaptqa demo learn {actor} adapt:blocking/bulwark_bash 3",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/kinetics/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/kinetics/second"
+  ],
+  "set": "kinetics-smash",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} run kill @e[type=minecraft:cow,distance=..14]",
+   "execute at {actor} run summon minecraft:cow ~ ~-5 ~-4.5 {NoAI:1b,Silent:1b,Tags:[\"fbc\"],attributes:[{id:\"minecraft:max_health\",base:200.0d},{id:\"minecraft:scale\",base:2.0d}]}",
+   "execute at {actor} as @e[type=minecraft:cow,distance=..14] run data merge entity @s {Health:200f}",
+   "scoreboard objectives add fbh dummy",
+   "execute at {actor} as @e[type=minecraft:cow,distance=..14] run scoreboard players set @s fbh 200",
+   "attribute {actor} minecraft:attack_speed base set 100"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 45
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 30
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:cow,distance=..14] store result score @s fbh run data get entity @s Health 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "command",
+    "text": "attribute {actor} minecraft:attack_speed base set 4"
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/kinetics/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:cow,tag=fbc,distance=..14,scores={fbh=..183}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the bash that lands at the end of the drop takes at least 17 off the cow, where the same bash without the ability takes 15"
+   }
+  ],
+  "expect": {
+   "visual": "The actor sprints off the platform with a sword and shield and bashes a large cow on the way down; the falling Bulwark Bash hits much harder."
+  }
+ },
+ "kinetics-3": {
+  "level": 3,
+  "claim": false,
+  "opponent": true,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking kinetics",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/kinetics/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/kinetics/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "damage {opponent} 6 minecraft:fall"
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/kinetics/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "guard",
+     "offhand",
+     "damage"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "the shield takes part of the ally's fall damage"
+   }
+  ],
+  "expect": {
+   "visual": "Part of an ally's fall damage lands on the guard's raised shield."
+  }
+ },
+ "nether-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking nether",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/nether/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/nether/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run item replace entity @s armor.head with minecraft:leather_helmet",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "execute at {actor} run setblock ~ ~ ~ minecraft:fire"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 18
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 18
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 196,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/nether/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt=!{Fire:-1s}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the zombie is on fire"
+   }
+  ],
+  "expect": {
+   "visual": "While the player burns, a blocked melee hit sets the zombie alight."
+  }
+ },
+ "nether-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking nether",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/nether/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/nether/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "data modify storage adapt:demo ash set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 120
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "damage {actor} 10 minecraft:on_fire"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo ash int 10 run data get entity {actor} Health 10"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 203,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/nether/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo ash",
+    "op": "match",
+    "value": "contents: 1[5-7]\\d{2}$",
+    "text": "10 points of fire leave the player near 16 health instead of 10"
+   }
+  ],
+  "expect": {
+   "visual": "In Bastion Stance a burst of fire damage lands at less than half strength."
+  }
+ },
+ "nether-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking nether",
+   "adaptqa demo learn {actor} adapt:blocking/bulwark_bash 3",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/nether/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/nether/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "item replace entity {actor} armor.chest with minecraft:netherite_chestplate",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "data modify storage adapt:demo wither set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.3,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 2,
+    "off": [
+     "forward",
+     "sprint"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt={active_effects:[{id:\"minecraft:wither\"}]}] run data modify storage adapt:demo wither set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 29
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/nether/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo wither",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the zombie withers"
+   }
+  ],
+  "expect": {
+   "visual": "A Bulwark Bash in netherite armor lays Wither on the zombie."
+  }
+ },
+ "pickaxe-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking pickaxe",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/pickaxe/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/pickaxe/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:damage=100]",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "item replace entity {actor} hotbar.1 with minecraft:cobblestone 16"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 210,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/pickaxe/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:cobblestone 0",
+    "op": "match",
+    "value": "Found ([0-9]|1[0-5]) matching",
+    "text": "cobblestone was spent on shield wear"
+   }
+  ],
+  "expect": {
+   "visual": "Cobblestone from the inventory pays for shield wear and mends the shield."
+  }
+ },
+ "pickaxe-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking pickaxe",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/pickaxe/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/pickaxe/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+   "execute at {actor} run fill ~-3 ~ ~-6 ~3 ~4 ~-5 minecraft:stone",
+   "execute at {actor} run tp {actor} ~ ~ ~5"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.5,
+     -3.0
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint",
+     "jump"
+    ],
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 240,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/pickaxe/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:cobblestone 0",
+    "op": "match",
+    "value": "Found ([2-9]|[1-9]\\d) matching",
+    "text": "the broken face of stone is in the inventory"
+   }
+  ],
+  "expect": {
+   "visual": "A sprint-jumping shield bearer strikes a stone wall on the way down, breaks a face of it and the stone goes to the inventory."
+  }
+ },
+ "pickaxe-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking pickaxe",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/pickaxe/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/pickaxe/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:stone",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/pickaxe/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt=!{Health:100.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the shards hurt the zombie, which the shield alone never does"
+   }
+  ],
+  "expect": {
+   "visual": "Blocking a melee hit while standing on stone flings shards at the zombie."
+  }
+ },
+ "ranged-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking ranged",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/ranged/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/ranged/first"
+  ],
+  "set": "blocking-volley",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -7.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 150
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,2.0d],Tags:[\"va\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=va,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-5 {Motion:[0.0d,0.0d,2.0d],Tags:[\"vb\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=vb,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/ranged/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:arrow 0",
+    "op": "match",
+    "value": "Found [1-9]",
+    "text": "the caught arrows are in the inventory"
+   }
+  ],
+  "expect": {
+   "visual": "An arrow the shield stops is caught into the inventory, tip and all."
+  }
+ },
+ "ranged-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking ranged",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/ranged/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/ranged/second"
+  ],
+  "set": "blocking-volley",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b}",
+   "data modify storage adapt:demo pin set value 0",
+   "data modify storage adapt:demo pinned set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -7.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-3.5 {Motion:[0.0d,0.0d,2.0d],Tags:[\"adapt_volley\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:skeleton,distance=..24,limit=1,sort=nearest] store result storage adapt:demo pin int 1000 run attribute @s minecraft:movement_speed get 1000"
+   },
+   {
+    "verb": "command",
+    "text": "execute if data storage adapt:demo {pin:0} run data modify storage adapt:demo pinned set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-6 {Motion:[0.0d,0.0d,2.0d],Tags:[\"adapt_volley\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:skeleton,distance=..24,limit=1,sort=nearest] store result storage adapt:demo pin int 1000 run attribute @s minecraft:movement_speed get 1000"
+   },
+   {
+    "verb": "command",
+    "text": "execute if data storage adapt:demo {pin:0} run data modify storage adapt:demo pinned set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 0
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-8 {Motion:[0.0d,0.0d,2.0d],Tags:[\"adapt_volley\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:skeleton,distance=..24,limit=1,sort=nearest] store result storage adapt:demo pin int 1000 run attribute @s minecraft:movement_speed get 1000"
+   },
+   {
+    "verb": "command",
+    "text": "execute if data storage adapt:demo {pin:0} run data modify storage adapt:demo pinned set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-3.5 {Motion:[0.0d,0.0d,2.0d],Tags:[\"adapt_volley\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:skeleton,distance=..24,limit=1,sort=nearest] store result storage adapt:demo pin int 1000 run attribute @s minecraft:movement_speed get 1000"
+   },
+   {
+    "verb": "command",
+    "text": "execute if data storage adapt:demo {pin:0} run data modify storage adapt:demo pinned set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   }
+  ],
+  "maxTicks": 226,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/ranged/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo pinned",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the skeleton hit by the returned arrow cannot move"
+   }
+  ],
+  "expect": {
+   "visual": "A parried arrow flies back at the skeleton and pins it in place."
+  }
+ },
+ "ranged-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking ranged",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/ranged/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/ranged/third"
+  ],
+  "set": "blocking-volley",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -7.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-3.5 {Motion:[0.0d,0.0d,2.0d],Tags:[\"adapt_volley\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-6 {Motion:[0.0d,0.0d,2.0d],Tags:[\"adapt_volley\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 0
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-8 {Motion:[0.0d,0.0d,2.0d],Tags:[\"adapt_volley\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:arrow ~ ~1.3 ~-3.5 {Motion:[0.0d,0.0d,2.0d],Tags:[\"adapt_volley\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "data modify entity @e[type=minecraft:arrow,tag=adapt_volley,limit=1] Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   }
+  ],
+  "maxTicks": 226,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/ranged/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "The shield parries an arrow that lands well after it was raised."
+  }
+ },
+ "rift-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking rift",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/rift/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/rift/first"
+  ],
+  "set": "blocking-volley",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} run kill @e[type=minecraft:arrow,distance=..24]"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -7.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ ~1.3 ~-3.5 summon minecraft:arrow run data merge entity @s {NoGravity:1b,Tags:[\"adapt_volley\",\"rp_fresh\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,tag=rp_fresh,distance=..12] run data modify entity @s Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,tag=rp_fresh,distance=..12] run data merge entity @s {Motion:[0.0d,0.0d,2.0d],Tags:[\"adapt_volley\"]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ ~1.3 ~-4.5 summon minecraft:arrow run data merge entity @s {NoGravity:1b,Tags:[\"adapt_volley\",\"rp_fresh\"]}"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,tag=rp_fresh,distance=..12] run data modify entity @s Owner set from entity @e[type=minecraft:skeleton,limit=1,sort=nearest] UUID"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:arrow,tag=rp_fresh,distance=..12] run data merge entity @s {Motion:[0.0d,0.0d,2.0d],Tags:[\"adapt_volley\"]}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/rift/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..3]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the player now stands beside the skeleton"
+   }
+  ],
+  "expect": {
+   "visual": "Parrying an arrow blinks the player right next to the skeleton that shot it."
+  }
+ },
+ "rift-2": {
+  "level": 3,
+  "claim": false,
+  "opponent": true,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking rift",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/rift/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/rift/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} run tp {opponent} ~ ~ ~-12",
+   "effect give {opponent} minecraft:hunger 4 255 true"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 120
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "command",
+    "text": "damage {opponent} 13 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "damage {opponent} 5 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   }
+  ],
+  "maxTicks": 205,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/rift/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "guard",
+     "offhand",
+     "damage"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "the covered damage from 12 blocks away wears the guard's shield"
+   }
+  ],
+  "expect": {
+   "visual": "The guard covers a wounded ally far beyond the usual reach, taking the hit on the shield."
+  }
+ },
+ "rift-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking rift",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/rift/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/rift/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "damage {actor} 17 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "damage {actor} 19 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/rift/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "health"
+    ],
+    "op": "after>=",
+    "value": 1,
+    "text": "the player survives a hit worth more than the health left"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "guard",
+     "offhand",
+     "damage"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "the shield pays with durability"
+   }
+  ],
+  "expect": {
+   "visual": "A hit that would kill the player is taken by the raised shield instead."
+  }
+ },
+ "seaborne-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking seaborne",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/seaborne/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/seaborne/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} run fill ~-1 ~ ~-1 ~1 ~1 ~1 minecraft:water"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 18
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 18
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 196,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/seaborne/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "absorption"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "blocked hits in water add absorption"
+   }
+  ],
+  "expect": {
+   "visual": "Standing in water, blocked hits add absorption hearts."
+  }
+ },
+ "seaborne-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking seaborne",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/seaborne/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/seaborne/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} run fill ~-1 ~ ~-1 ~1 ~1 ~1 minecraft:water",
+   "data modify storage adapt:demo ink set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 35
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt={active_effects:[{id:\"minecraft:blindness\"}]}] run data modify storage adapt:demo ink set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 17
+   }
+  ],
+  "maxTicks": 255,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/seaborne/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo ink",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the parried zombie is blinded"
+   }
+  ],
+  "expect": {
+   "visual": "A parry in water squirts ink that blinds the zombie."
+  }
+ },
+ "seaborne-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking seaborne",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/seaborne/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/seaborne/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield[minecraft:damage=150]",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} run fill ~-1 ~ ~-1 ~1 ~1 ~1 minecraft:water"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 272,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/seaborne/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "guard",
+     "offhand",
+     "damage"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "the blocked hits wear the shield, the mends are the rolls"
+   }
+  ],
+  "expect": {
+   "visual": "In water, blocked hits that wear the shield sometimes mend it."
+  }
+ },
+ "stealth-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking stealth",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/stealth/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/stealth/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run item replace entity @s armor.head with minecraft:leather_helmet",
+   "execute at {actor} run tp @e[type=minecraft:zombie,limit=1,sort=nearest] ~ ~ ~-14"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 150
+   }
+  ],
+  "maxTicks": 245,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/stealth/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[type=minecraft:zombie,distance=..3]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the zombie never reaches the player"
+   }
+  ],
+  "expect": {
+   "visual": "Dropping into Bastion Stance makes a charging zombie lose track of the player."
+  }
+ },
+ "stealth-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking stealth",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/stealth/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/stealth/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 35
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 255,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/stealth/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "x"
+    ],
+    "op": "delta>",
+    "value": 1,
+    "text": "the parry steps the player sideways"
+   }
+  ],
+  "expect": {
+   "visual": "A parry slips the player aside while the zombie goes for where they stood."
+  }
+ },
+ "stealth-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking stealth",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/stealth/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/stealth/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 160
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 110
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 230,
+  "assert": [
+   {
+    "probe": "snapshot",
+    "path": [
+     "absorption"
+    ],
+    "op": "after>=",
+    "value": 4,
+    "text": "the buffer holds at least two hearts after a few seconds of blocking"
+   }
+  ],
+  "expect": {
+   "visual": "Holding the shield up slowly fills a ghostly absorption buffer."
+  }
+ },
+ "swords-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking swords",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/swords/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/swords/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 35
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 35
+   }
+  ],
+  "maxTicks": 255,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/swords/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} as @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] run data get entity @s Health",
+    "op": "match",
+    "value": "entity data: 9[0-4]\\.",
+    "text": "the zombie takes a sword cut from the parry"
+   }
+  ],
+  "expect": {
+   "visual": "A parry with a sword in hand cuts the zombie at once."
+  }
+ },
+ "swords-2": {
+  "level": 3,
+  "claim": false,
+  "opponent": true,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking swords",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/swords/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/swords/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "effect give {opponent} minecraft:hunger 4 255 true"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "command",
+    "text": "damage {opponent} 13 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run damage {opponent} 5 minecraft:mob_attack by @e[type=minecraft:zombie,limit=1,sort=nearest]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 7
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 238,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/swords/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} as @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] run data get entity @s Health",
+    "op": "match",
+    "value": "entity data: (8\\d|9[0-3])\\.",
+    "text": "one sword hit on the marked zombie lands for about 8, where a plain iron sword hit leaves it near 94"
+   }
+  ],
+  "expect": {
+   "visual": "Covering an ally from the zombie marks it, and the next sword hits on it land harder."
+  }
+ },
+ "swords-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking swords",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/swords/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/swords/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "data modify storage adapt:demo flow set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo flow int 100 run attribute {actor} minecraft:attack_speed get 100"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/swords/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo flow",
+    "op": "match",
+    "value": "contents: ([2-9]\\d\\d|\\d{4,})$",
+    "text": "attack speed climbs past the 1.6 of a bare sword"
+   }
+  ],
+  "expect": {
+   "visual": "Every blocked hit with a sword in hand adds to Blade Flow, quickening the next swings."
+  }
+ },
+ "taming-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking taming",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/taming/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/taming/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1.0 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[180.0f,0.0f]}",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
+   "execute as @e[tag=adapt_demo_pet] run attribute @s minecraft:max_health base set 40",
+   "execute as @e[tag=adapt_demo_pet] run data modify entity @s Health set value 40.0f"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak",
+     "use"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "damage @e[tag=adapt_demo_pet,limit=1] 6 minecraft:generic"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/taming/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} as @e[type=minecraft:wolf,distance=..12,limit=1,sort=nearest] run data get entity @s Health",
+    "op": "match",
+    "value": "entity data: 3[6-9]\\.",
+    "text": "the wolf loses only part of the 6 damage"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "guard",
+     "offhand",
+     "damage"
+    ],
+    "op": "delta>",
+    "value": 0,
+    "text": "the wolf's share wears the shield"
+   }
+  ],
+  "expect": {
+   "visual": "In Bastion Stance part of the damage the player's wolf takes lands on the shield."
+  }
+ },
+ "taming-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking taming",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/taming/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/taming/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-1.0 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+   "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "damage @e[tag=adapt_demo_pet,limit=1] 3 minecraft:mob_attack by @e[type=minecraft:zombie,limit=1,sort=nearest]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 70
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   }
+  ],
+  "maxTicks": 195,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/taming/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt=!{Health:100.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the zombie takes the counter strike, which nothing else hurts it with"
+   }
+  ],
+  "expect": {
+   "visual": "When a zombie hits the wolf beside the player, one counter stack is spent on a strike back."
+  }
+ },
+ "tragoul-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking tragoul",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/tragoul/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/tragoul/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "command",
+    "text": "damage {actor} 8 minecraft:generic"
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 198,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/tragoul/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt=!{Health:100.0f}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the zombie is drained by the blocked hits"
+   }
+  ],
+  "expect": {
+   "visual": "Blocked hits drain the zombie to heal the player."
+  }
+ },
+ "tragoul-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking tragoul",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/tragoul/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/tragoul/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "item replace entity {actor} hotbar.1 with minecraft:bone 16"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 16
+   },
+   {
+    "verb": "hit",
+    "amount": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 198,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/tragoul/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:bone 0",
+    "op": "match",
+    "value": "Found ([0-9]|1[0-5]) matching",
+    "text": "bones were spent in place of shield wear"
+   }
+  ],
+  "expect": {
+   "visual": "A bone from the inventory takes the wear a blocked hit puts on the shield."
+  }
+ },
+ "tragoul-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking tragoul",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/tragoul/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/tragoul/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:5f}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 35
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 255,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/tragoul/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} unless entity @e[type=minecraft:zombie,distance=..10]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the parried zombie is dead"
+   }
+  ],
+  "expect": {
+   "visual": "Parrying a zombie that is nearly dead finishes it and bursts its corpse."
+  }
+ },
+ "unarmed-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking unarmed",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/unarmed/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/unarmed/first"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:movement_speed base set 0",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "execute at {actor} run fill ~-3 ~ ~-5 ~4 ~3 ~-5 minecraft:stone_bricks",
+   "scoreboard objectives add cth dummy",
+   "scoreboard players reset {actor} cth"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] store result score {actor} cth run data get entity @s Health 1"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/unarmed/first",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "scoreboard players get {actor} cth",
+    "op": "match",
+    "value": "has (\\d|[1-8]\\d|9[0-7]) \\[",
+    "text": "the thrown zombie hits the wall and takes the counter stacks the blocked hits built as damage (100 health without the wall strike)"
+   }
+  ],
+  "expect": {
+   "visual": "Two blocked hits and a parry build stacks; the parry grabs the zombie and releasing sneak throws it into the wall, where it takes the stacks as damage."
+  }
+ },
+ "unarmed-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking unarmed",
+   "adaptqa demo learn {actor} adapt:blocking/bulwark_bash 3",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/unarmed/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/unarmed/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.3,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward",
+     "sprint"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 2
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump"
+    ],
+    "ticks": 2,
+    "off": [
+     "forward",
+     "sprint"
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 7
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 13
+   }
+  ],
+  "maxTicks": 200,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/unarmed/second",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} as @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] run data get entity @s Health",
+    "op": "match",
+    "value": "entity data: ([0-7]\\d|8[0-7])\\.",
+    "text": "the combo punches strip over 12 health, more than the same punches without a chain"
+   }
+  ],
+  "expect": {
+   "visual": "A bare-handed Bulwark Bash opens a combo, and the punches after it hit harder and harder."
+  }
+ },
+ "unarmed-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} blocking unarmed",
+   "adaptqa demo learn {actor} adapt:mutated/blocking/adapt/unarmed/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/blocking/adapt/unarmed/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "item replace entity {actor} weapon.offhand with minecraft:shield",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run attribute @s minecraft:max_health base set 100",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..10] run data merge entity @s {Health:100f}",
+   "data modify storage adapt:demo press set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.2,
+     -2.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 66
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 14
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 22
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..10,nbt={active_effects:[{id:\"minecraft:slowness\"}]}] run data modify storage adapt:demo press set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 277,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/blocking/adapt/unarmed/third",
+    "op": "changed",
+    "text": "the ability lands and stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo press",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the zombie is slowed by the counter"
+   }
+  ],
+  "expect": {
+   "visual": "A parry that spends counter stacks also presses slowness into the zombie."
+  }
+ }
+}

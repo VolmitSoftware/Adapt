@@ -1,10 +1,11 @@
-"""Uploads ready finals to R2 continuously, several transfers at once, beside the recording lanes.
+"""Uploads ready finals to the bucket continuously, several transfers at once, beside the recording lanes.
 
-    python3.14 bukkit/src/test/demo/footage_upload.py [--transfers 4] [--every 60]
+    ADAPT_DEMO_BUCKET=<remote>:<bucket>/ ADAPT_DEMO_PUBLIC_BASE=https://<host>/ \
+        python3.14 bukkit/src/test/demo/footage_upload.py [--transfers 4] [--every 60] [--once]
 
 Each pass splits the ready rows over the transfers; `finals.upload` copies, checks size and hash, fetches one key over the
-public URL and only then marks rows uploaded. Local finals are pruned only while the disk budget is exceeded. A `stop`
-file beside the ledger ends the loop after the current pass.
+public URL and only then marks rows uploaded. Without both settings nothing is uploaded. Local finals are pruned only
+while the disk budget is exceeded. An `upload-stop` file beside the ledger ends the loop after the current pass.
 """
 import argparse
 import sys
@@ -17,9 +18,6 @@ import finals
 import footage_worker
 import ledger
 
-STOP: Path = ledger.DEFAULT_LEDGER.parent / 'upload-stop'
-
-
 def one_pass(book: ledger.Ledger, transfers: int) -> tuple[int, list[str]]:
     ready: list[dict] = sorted((row for row in book.rows().values() if row.get('status') == 'ready' and row.get('finals')), key=lambda row: row['id'])
     if not ready:
@@ -31,16 +29,19 @@ def one_pass(book: ledger.Ledger, transfers: int) -> tuple[int, list[str]]:
 
 
 def main() -> int:
-    parser: argparse.ArgumentParser = argparse.ArgumentParser(description='Upload ready finals to R2 continuously.')
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--transfers', type=int, default=4)
     parser.add_argument('--every', type=float, default=60.0)
     parser.add_argument('--once', action='store_true')
+    parser.add_argument('--ledger', default=str(ledger.default_ledger()))
     args: argparse.Namespace = parser.parse_args()
-    book: ledger.Ledger = ledger.Ledger(ledger.DEFAULT_LEDGER)
-    if not finals.has_remote():
-        print('[UPLOAD] blocked: no r2 remote', flush=True)
+    book: ledger.Ledger = ledger.Ledger(Path(args.ledger))
+    problem: str | None = finals.destination_problem()
+    if problem is not None:
+        print('[UPLOAD] ' + problem, flush=True)
         return 2
-    while not STOP.exists():
+    stop: Path = book.path.parent / 'upload-stop'
+    while not stop.exists():
         uploaded, blocked = one_pass(book, args.transfers)
         print('[UPLOAD] ' + str(uploaded) + ' finals uploaded and verified' + ''.join('; ' + reason for reason in blocked), flush=True)
         if not footage_worker.under_budget():

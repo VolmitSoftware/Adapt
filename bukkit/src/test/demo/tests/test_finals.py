@@ -18,7 +18,8 @@ class FinalsTest(unittest.TestCase):
     def setUp(self) -> None:
         self.scratch: tempfile.TemporaryDirectory = tempfile.TemporaryDirectory()
         self.folder: Path = Path(self.scratch.name)
-        self.patch = mock.patch.dict(os.environ, {'ADAPT_DEMO_FINALS': str(self.folder / 'finals')})
+        self.patch = mock.patch.dict(os.environ, {finals.FINALS_ENV: str(self.folder / 'finals'), finals.BUCKET_ENV: 'media:clips',
+                                                  finals.PUBLIC_ENV: 'https://media.example.com'})
         self.patch.start()
         self.clip: Path = self.folder / 'clip.webm'
         self.clip.write_bytes(b'clip-one')
@@ -50,27 +51,38 @@ class FinalsTest(unittest.TestCase):
             finals.store(other, KEY)
         self.assertEqual((self.folder / 'finals' / KEY).read_bytes(), b'clip-one')
 
-    def test_upload_is_blocked_without_an_r2_remote(self) -> None:
+    def test_upload_is_blocked_without_the_named_remote(self) -> None:
         row: dict = self.ready_row()
         with mock.patch.object(finals, 'has_remote', return_value=False), mock.patch.object(subprocess, 'run') as run:
             report: finals.UploadReport = finals.upload([row], dry_run=False)
-        self.assertEqual(report.blocked, 'blocked: no r2 remote')
+        self.assertEqual(report.blocked, 'blocked: rclone has no remote media')
         self.assertEqual((report.commands, report.uploaded), ([], []))
         run.assert_not_called()
 
+    def test_upload_is_blocked_without_an_explicit_destination(self) -> None:
+        row: dict = self.ready_row()
+        for unset in (finals.BUCKET_ENV, finals.PUBLIC_ENV):
+            with mock.patch.dict(os.environ, {unset: ''}), mock.patch.object(finals, 'has_remote', return_value=True), \
+                    mock.patch.object(subprocess, 'run') as run:
+                report: finals.UploadReport = finals.upload([row], dry_run=False)
+            self.assertEqual(report.blocked, 'blocked: set ' + finals.BUCKET_ENV + ' and ' + finals.PUBLIC_ENV)
+            run.assert_not_called()
+        with mock.patch.dict(os.environ, {finals.BUCKET_ENV: ''}), self.assertRaises(ValueError):
+            finals.upload_command(Path(row['finals'][0]['path']), KEY)
+
     def test_has_remote_reads_the_remote_list(self) -> None:
-        listing: subprocess.CompletedProcess = subprocess.CompletedProcess([], 0, stdout='gdrive:\nr2:\n')
+        listing: subprocess.CompletedProcess = subprocess.CompletedProcess([], 0, stdout='gdrive:\nmedia:\n')
         with mock.patch.object(finals.shutil, 'which', return_value='/usr/bin/rclone'), mock.patch.object(subprocess, 'run', return_value=listing):
-            self.assertTrue(finals.has_remote())
+            self.assertTrue(finals.has_remote('media:'))
         with mock.patch.object(finals.shutil, 'which', return_value='/usr/bin/rclone'), mock.patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, stdout='gdrive:\n')):
-            self.assertFalse(finals.has_remote())
+            self.assertFalse(finals.has_remote('media:'))
 
     def test_dry_run_lists_the_exact_commands_and_changes_nothing(self) -> None:
         row: dict = self.ready_row()
         with mock.patch.object(finals, 'has_remote', return_value=True), mock.patch.object(subprocess, 'run') as run:
             report: finals.UploadReport = finals.upload([row], dry_run=True)
         run.assert_not_called()
-        self.assertEqual(report.commands[0], ['rclone', 'copy', row['finals'][0]['path'], 'r2:volmit-docs-media/' + KEY.rsplit('/', 1)[0],
+        self.assertEqual(report.commands[0], ['rclone', 'copy', row['finals'][0]['path'], 'media:clips/' + KEY.rsplit('/', 1)[0],
                                               '--immutable', '--header-upload', 'Content-Type: video/webm', '--header-upload', 'Cache-Control: public, max-age=86400'])
         self.assertEqual(report.uploaded, [])
 
@@ -85,7 +97,7 @@ class FinalsTest(unittest.TestCase):
             report: finals.UploadReport = finals.upload([row], dry_run=False, store_ledger=book)
         self.assertEqual(report.uploaded, [KEY])
         uploaded: dict = book.get('a')
-        self.assertEqual((uploaded['status'], uploaded['upload_verified'], uploaded['urls']), ('uploaded', True, ['https://media.volmitsoftware.com/' + KEY]))
+        self.assertEqual((uploaded['status'], uploaded['upload_verified'], uploaded['urls']), ('uploaded', True, ['https://media.example.com/' + KEY]))
         with self.assertRaises(ValueError):
             finals.prune_uploaded([row])
         self.assertTrue(Path(row['finals'][0]['path']).is_file())
@@ -106,7 +118,7 @@ class FinalsTest(unittest.TestCase):
                 mock.patch.object(subprocess, 'run') as run:
             run.side_effect = [subprocess.CompletedProcess([], 0, stdout='', stderr=''), subprocess.CompletedProcess([], 0, stdout='[{"Size": 8, "Hashes": {}}]', stderr='')]
             report: finals.UploadReport = finals.upload([row], dry_run=False, store_ledger=book)
-        self.assertTrue(str(report.blocked).startswith('blocked: https://media.volmitsoftware.com/'))
+        self.assertTrue(str(report.blocked).startswith('blocked: https://media.example.com/'))
         self.assertEqual(book.get('a')['status'], 'ready')
 
     def test_a_key_outside_the_adapt_folder_is_refused(self) -> None:

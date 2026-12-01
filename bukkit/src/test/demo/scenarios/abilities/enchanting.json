@@ -1,0 +1,7134 @@
+{
+ "agility-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting agility",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/agility/first 3",
+   "adaptqa demo luck {actor} adapt:mutated/enchanting/adapt/agility/first",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/agility/first"
+  ],
+  "set": "enchanting-library",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_boots",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp add {actor} 30 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/agility/first",
+    "op": "changed",
+    "text": "a landed Sprinter's Offer stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{id:\"minecraft:iron_boots\"}].components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:enchanting-sprinter-stamp\"",
+    "op": "match",
+    "value": "entity data: ",
+    "text": "the enchanted boots carry the landing roll stamp"
+   }
+  ],
+  "expect": {
+   "visual": "Iron boots enchanted at the table come out stamped with a landing roll that softens falls while worn."
+  }
+ },
+ "agility-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting agility",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/agility/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/agility/second"
+  ],
+  "set": "swords-grindstone",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_boots[minecraft:enchantments={'minecraft:protection':3,'minecraft:feather_falling':3}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 30
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 0,
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "jump",
+     "sneak"
+    ],
+    "ticks": 3
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "off": [
+     "jump"
+    ],
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/agility/second",
+    "op": "changed",
+    "text": "the banked air dash stamps its cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "location",
+     "z"
+    ],
+    "op": "delta>",
+    "value": 2,
+    "text": "the dash carries the actor south, away from the grindstone"
+   }
+  ],
+  "expect": {
+   "visual": "The enchantments ground off a pair of boots bank as air dashes, and a sneaking swing in mid air spends one to dash forward."
+  }
+ },
+ "agility-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill agility 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting agility",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/agility/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/agility/third"
+  ],
+  "set": "enchanting-library",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp add {actor} 30 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/agility/third",
+    "op": "changed",
+    "text": "a landed Lightfoot Blessing stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} active_effects",
+    "op": "match",
+    "value": "jump_boost",
+    "text": "the enchant leaves Jump Boost running"
+   }
+  ],
+  "expect": {
+   "visual": "A big enchant at the table leaves the player with a Jump Boost glow and softer landings for a minute."
+  }
+ },
+ "architect-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting architect",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/architect/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/architect/first"
+  ],
+  "set": "enchanting-chest",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:stone_bricks 16",
+   "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:blast_protection':4}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 55
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 54
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 54
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 236,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/architect/first",
+    "op": "changed",
+    "text": "a landed Warded Masonry stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{Slot:0b}]",
+    "op": "match",
+    "value": "glint",
+    "text": "the warded stack glows and the book is used up"
+   },
+   {
+    "probe": "command",
+    "command": "execute unless items entity {actor} hotbar.1 minecraft:enchanted_book",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the blast protection book is spent on the stack"
+   }
+  ],
+  "expect": {
+   "visual": "A Blast Protection book clicked onto a stack of stone bricks wards the whole stack, which then glows."
+  }
+ },
+ "architect-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting architect",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/architect/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/architect/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:cobblestone 16",
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.0,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 175,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/architect/second",
+    "op": "changed",
+    "text": "the fourth laid block stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "op": "match",
+    "value": "data: [1-9]\\d*",
+    "text": "the off hand book picked up Echo charge from the laid blocks"
+   }
+  ],
+  "expect": {
+   "visual": "Laying cobblestone one block after another with a book in the off hand charges the book."
+  }
+ },
+ "architect-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill architect 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting architect",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/architect/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/architect/third"
+  ],
+  "set": "adapt:architect/elevator",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run setblock ~ ~-1 ~-1 minecraft:air",
+   "execute at {actor} run setblock ~ ~3 ~-1 minecraft:air",
+   "item replace entity {actor} hotbar.0 with minecraft:note_block[minecraft:custom_data={PublicBukkitValues:{\"adapt:elevator\":0b}},minecraft:custom_name={text:\"Elevator Block\",italic:false}] 2",
+   "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:feather_falling':2}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     -1.02,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     3.5,
+     -1.05
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     -1.02,
+     -0.5
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 178,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/architect/third",
+    "op": "changed",
+    "text": "a landed Swift Lift stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute unless items entity {actor} hotbar.1 minecraft:enchanted_book",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the Feather Falling book is spent softening the elevator"
+   }
+  ],
+  "expect": {
+   "visual": "A Feather Falling book clicked onto a placed Elevator is used up, softening rides down from it."
+  }
+ },
+ "axes-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting axes",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/axes/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/axes/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:iron_axe",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:oak_log",
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 160,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/axes/first",
+    "op": "changed",
+    "text": "the felled log stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "op": "match",
+    "value": "data: [1-9]\\d*",
+    "text": "chopping the log charged the off hand book"
+   }
+  ],
+  "expect": {
+   "visual": "Chopping an oak log with an axe and a book in the off hand charges the book."
+  }
+ },
+ "axes-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting axes",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/axes/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/axes/second"
+  ],
+  "set": "enchanting-library",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.1 with minecraft:oak_log 16"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 128,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/axes/second",
+    "op": "changed",
+    "text": "the log-paid reroll stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{Slot:1b}].count",
+    "op": "match",
+    "value": "data: 8$",
+    "text": "eight of the sixteen logs paid for the reroll"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "seed"
+    ],
+    "op": "changed",
+    "text": "the table offers were reshuffled"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking at an enchanting table with a stack of logs pays eight logs for a fresh set of offers."
+  }
+ },
+ "axes-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill axes 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting axes",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/axes/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/axes/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:iron_axe",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:oak_log",
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':3,'minecraft:looting':2,'minecraft:unbreaking':2}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 142,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/axes/third",
+    "op": "changed",
+    "text": "the chop splits books and stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:stored_enchantments\"",
+    "op": "match",
+    "value": "data: \\{[^,}]*\\}$",
+    "text": "two enchantments split off, leaving one on the book"
+   }
+  ],
+  "expect": {
+   "visual": "Right-clicking a log with an axe splits single-enchantment books off the multi-enchant book in the off hand."
+  }
+ },
+ "blocking-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting blocking",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/blocking/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/blocking/first"
+  ],
+  "set": "enchanting-chest",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:shield",
+   "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:protection':4}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 55
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 54
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 54
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 236,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/blocking/first",
+    "op": "changed",
+    "text": "a landed Rune Shield stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{Slot:0b}].components.\"minecraft:enchantments\"",
+    "op": "match",
+    "value": "protection",
+    "text": "the shield now carries Protection"
+   }
+  ],
+  "expect": {
+   "visual": "A Protection book clicked onto a shield writes the enchantment onto it and the book is used up."
+  }
+ },
+ "blocking-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting blocking",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/blocking/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/blocking/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "item replace entity {actor} weapon.mainhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} weapon.offhand with minecraft:shield"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 157,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/blocking/second",
+    "op": "changed",
+    "text": "a blocked hit stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "op": "match",
+    "value": "data: [1-9]\\d*",
+    "text": "the blocked hit charged the book in the main hand"
+   }
+  ],
+  "expect": {
+   "visual": "Raising a shield and taking a hit while holding a book in the other hand charges the book."
+  }
+ },
+ "blocking-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill blocking 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting blocking",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/blocking/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/blocking/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:protection':4}]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 60
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 162,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/blocking/third",
+    "op": "changed",
+    "text": "the raised book stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "health"
+    ],
+    "op": "after>=",
+    "value": 17,
+    "text": "the book soaks nearly all of a ten point hit"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking with a Protection book in the off hand takes most of the damage from an incoming hit."
+  }
+ },
+ "brewing-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting brewing",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/brewing/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/brewing/first"
+  ],
+  "set": "enchanting-library",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp add {actor} 30 levels",
+   "item replace entity {actor} weapon.offhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:swiftness\"}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 80
+   }
+  ],
+  "maxTicks": 340,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/brewing/first",
+    "op": "changed",
+    "text": "a landed Steeped Enchant stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{id:\"minecraft:iron_sword\"}].components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:enchanting-steeped-effect\"",
+    "op": "match",
+    "value": "entity data: ",
+    "text": "the enchanted sword carries the soaked potion effect"
+   }
+  ],
+  "expect": {
+   "visual": "A potion in the off hand is soaked into the sword being enchanted, and holding the sword keeps the effect running."
+  }
+ },
+ "brewing-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting brewing",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/brewing/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/brewing/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:swiftness\"}]",
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 150,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/brewing/second",
+    "op": "changed",
+    "text": "the drunk potion stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "op": "match",
+    "value": "data: [1-9]\\d*",
+    "text": "drinking charged the book in the off hand"
+   }
+  ],
+  "expect": {
+   "visual": "Drinking a potion with a book in the other hand pours part of the potion into the book as charge."
+  }
+ },
+ "brewing-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill brewing 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting brewing",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/brewing/third 3",
+   "adaptqa demo luck {actor} adapt:mutated/enchanting/adapt/brewing/third",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/brewing/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "execute at {actor} run summon minecraft:husk ~0 ~ ~-2 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Silent:1b,Health:1.0f,Tags:[\"bw\"],PersistenceRequired:1b,active_effects:[{id:\"minecraft:speed\",duration:6000,amplifier:0}]}"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 152,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/brewing/third",
+    "op": "changed",
+    "text": "the kill of an affected mob stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"minecraft:splash_potion\"}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the dead husk leaves a matching splash potion"
+   }
+  ],
+  "expect": {
+   "visual": "Killing a mob that carries a potion effect drops a splash potion of that effect."
+  }
+ },
+ "chronos-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting chronos",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/chronos/first 3",
+   "adaptqa demo config {actor} adapt:mutated/enchanting/adapt/chronos/first ageMillisByLevel 1000"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 240
+   }
+  ],
+  "maxTicks": 400,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{id:\"minecraft:enchanted_book\"}].components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "op": "match",
+    "value": "entity data: [1-9]",
+    "text": "the carried enchanted book gained Echo of Knowledge charge from aging"
+   }
+  ],
+  "expect": {
+   "visual": "Enchanted books you carry age like wine: time in your inventory slowly adds Echo of Knowledge charge, faster inside your Accelerate aura."
+  }
+ },
+ "chronos-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting chronos",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/chronos/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/chronos/second"
+  ],
+  "set": "enchanting-library",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.offhand with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":60.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 128,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/chronos/second",
+    "op": "changed",
+    "text": "the bottled-time reroll stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:custom_data\"",
+    "op": "match",
+    "value": "storedSeconds[^0-9]*50",
+    "text": "ten seconds of bottled time paid for the reroll"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "seed"
+    ],
+    "op": "changed",
+    "text": "the table offers were reshuffled"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking at an enchanting table with a Time bottle in the off hand spends ten seconds of it on new offers."
+  }
+ },
+ "chronos-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill chronos 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting chronos",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/chronos/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/chronos/third"
+  ],
+  "set": "enchanting-library",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp add {actor} 30 levels",
+   "item replace entity {actor} hotbar.2 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":5.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/chronos/third",
+    "op": "changed",
+    "text": "a landed Spent Hours stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{Slot:2b}].components.\"minecraft:custom_data\"",
+    "op": "match",
+    "value": "storedSeconds[^0-9]*35",
+    "text": "the enchant poured thirty seconds into the carried bottle"
+   }
+  ],
+  "expect": {
+   "visual": "Enchanting at a table pours time into a Time bottle in the inventory."
+  }
+ },
+ "crafting-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting crafting",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/crafting/second 3"
+  ],
+  "set": "enchanting-table",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword[minecraft:custom_data={PublicBukkitValues:{\"adapt:masterwork_roll\":1b,\"adapt:masterwork_durability\":120}},minecraft:max_damage=370]",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp set {actor} 0 points",
+   "xp set {actor} 3 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "client",
+    "path": [
+     "container",
+     "slots",
+     0,
+     "item"
+    ],
+    "op": "after==",
+    "value": "minecraft:iron_sword",
+    "text": "the item sits in the enchanting table with the lapis"
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo offers {actor}",
+    "op": "match",
+    "value": "OFFERS (?:[7-9]|[12]\\d|30):",
+    "text": "the Masterwork sword lifts the first offer to cost 7 or more; a bare table asks at most 2 there"
+   }
+  ],
+  "expect": {
+   "visual": "Enchanting table offers on Masterwork gear gain extra Bookshelf Attunement power."
+  }
+ },
+ "crafting-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill crafting 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting crafting",
+   "adaptqa demo learn {actor} adapt:enchanting/upgrade/arcane_hand 3",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/crafting/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/crafting/third"
+  ],
+  "set": "crafting-open",
+  "pre": [
+   "clear {actor}",
+   "experience set {actor} 0 points",
+   "experience set {actor} 30 levels",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword[minecraft:enchantments={'minecraft:sharpness':2}]",
+   "item replace entity {actor} hotbar.1 with minecraft:iron_sword"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 2
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "inventory"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 120
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 36
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 37
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 37,
+    "button": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 37
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   }
+  ],
+  "maxTicks": 360,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/crafting/third",
+    "op": "changed",
+    "text": "a landed Donor Salvage stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:iron_ingot 0",
+    "op": "match",
+    "value": "Found [1-9]\\d* matching",
+    "text": "the donor sword stripped bare by the transfer broke down into iron ingots"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:iron_sword 0",
+    "op": "match",
+    "value": "Found 1 matching",
+    "text": "only the receiving sword is left; the bare donor is gone"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking in your inventory, you move Sharpness from one sword onto another, and the bare donor sword breaks down into iron."
+  }
+ },
+ "discovery-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting discovery",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/discovery/first 3",
+   "adaptqa demo luck {actor} adapt:mutated/enchanting/adapt/discovery/first"
+  ],
+  "set": "discovery-structure-approach",
+  "pre": [
+   "execute at {actor} rotated ~ 0 positioned ^ ^ ^195 run spreadplayers ~ ~ 0 1 false {actor}",
+   "clear {actor}",
+   "effect clear {actor}",
+   "effect give {actor} minecraft:night_vision 60 0 true",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_leggings",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp add {actor} 30 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-3 ~-1 ~-4 ~3 ~4 ~3 minecraft:deepslate_bricks"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run fill ~-2 ~ ~-3 ~2 ~3 ~2 minecraft:air"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run setblock ~ ~ ~-2 minecraft:enchanting_table"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run setblock ~1 ~2 ~-3 minecraft:soul_lantern"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run setblock ~-1 ~2 ~-3 minecraft:soul_lantern"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run kill @e[type=!minecraft:player,distance=..12]"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ -200 ~ run tp {actor} ~ ~ ~ 180 30"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30,
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 400,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{id:\"minecraft:iron_leggings\"}].components.\"minecraft:enchantments\".\"minecraft:swift_sneak\"",
+    "op": "match",
+    "value": "entity data: [1-3]$",
+    "text": "the leggings enchanted at a table over the buried ancient city carry Swift Sneak, a treasure enchantment a table never offers"
+   }
+  ],
+  "expect": {
+   "visual": "In a pocket dug into the buried ancient city, the enchanting table offers Swift Sneak and the leggings come out with it."
+  }
+ },
+ "discovery-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting discovery",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/discovery/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/discovery/second"
+  ],
+  "set": "swords-grindstone",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..24]",
+   "execute at {actor} run setblock ~2 ~ ~-1 minecraft:chest[facing=west]{LootTable:\"minecraft:chests/end_city_treasure\",LootTableSeed:2L}"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     0.5,
+     -0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 2
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 15
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 22
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 38
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 37
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 36
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 35
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 420,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/discovery/second",
+    "op": "changed",
+    "text": "a landed Relic Grind stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:enchanted_book 0",
+    "op": "match",
+    "value": "Found [1-9]\\d* matching",
+    "text": "the gear from the end city chest gave up enchanted books at the grindstone"
+   }
+  ],
+  "expect": {
+   "visual": "The actor loots an end city chest, then grinds the enchanted gear from it and gets the enchantments back as books."
+  }
+ },
+ "discovery-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill discovery 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting discovery",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/discovery/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/discovery/third"
+  ],
+  "set": "enchanting-chest",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:compass",
+   "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:mending':1}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 55
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 54
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 54
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 326,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/discovery/third",
+    "op": "changed",
+    "text": "a landed Seeking Tome stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if data entity {actor} Inventory[{Slot:0b}].components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:enchanting-seeking-tome\"",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the compass is charged to seek the structure that holds Mending"
+   }
+  ],
+  "expect": {
+   "visual": "Clicking a Mending book onto a compass charges it to point at the nearest stronghold."
+  }
+ },
+ "excavation-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting excavation",
+   "adaptqa demo learn {actor} adapt:excavation/upgrade/gravekeeper 3",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/excavation/first 3",
+   "adaptqa demo luck {actor} adapt:mutated/enchanting/adapt/excavation/first",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/excavation/first"
+  ],
+  "set": "excavation-mound",
+  "pre": [
+   "execute at {actor} run kill @e[type=#minecraft:undead,distance=..30]",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_shovel[enchantments={efficiency:5}]",
+   "item replace entity {actor} hotbar.1 with minecraft:iron_sword"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 135.0,
+    "pitch": -17.3
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "look",
+    "yaw": 123.7,
+    "pitch": -13.7,
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "look",
+    "yaw": 153.4,
+    "pitch": -21.5,
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "look",
+    "yaw": 180.0,
+    "pitch": -23.7,
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "look",
+    "yaw": -153.4,
+    "pitch": -21.5,
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "look",
+    "yaw": -135.0,
+    "pitch": -17.3,
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 240,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/excavation/first",
+    "op": "changed",
+    "text": "a landed Haunted Graves stamps its cooldown"
+   }
+  ],
+  "expect": {
+   "visual": "Graves from Grave Digger raise mobs wearing one enchanted piece, and Arcane Siphon pays more for killing them."
+  }
+ },
+ "excavation-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting excavation",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/excavation/second 3",
+   "adaptqa demo learn {actor} adapt:excavation/omnitool 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/excavation/second"
+  ],
+  "set": "enchanting-chest",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe",
+   "item replace entity {actor} hotbar.1 with minecraft:diamond_axe",
+   "item replace entity {actor} hotbar.2 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:unbreaking':3,'minecraft:efficiency':3}]",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..16]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 54
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 55
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 56
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 55
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "drop",
+    "slot": 55
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 420,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/excavation/second",
+    "op": "changed",
+    "text": "a landed Omni Binding stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{id:\"minecraft:diamond_axe\"}].components.\"minecraft:enchantments\"",
+    "op": "match",
+    "value": "unbreaking\": 3",
+    "text": "the axe that was inside the OMNI tool, split out afterwards, carries the book enchantments"
+   }
+  ],
+  "expect": {
+   "visual": "Quick-Click Enchant onto an OMNI tool puts the book on every tool inside that can hold it, not only the one showing."
+  }
+ },
+ "excavation-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill excavation 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting excavation",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/excavation/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/excavation/third"
+  ],
+  "set": "enchanting-library",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.1 with minecraft:clay_ball 6"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 128,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/excavation/third",
+    "op": "changed",
+    "text": "the clay-paid reroll stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{Slot:1b}].count",
+    "op": "match",
+    "value": "data: 4$",
+    "text": "two clay balls paid for the reroll"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "seed"
+    ],
+    "op": "changed",
+    "text": "the table offers were reshuffled"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking at an enchanting table with clay in the pack spends two clay balls on a fresh set of offers."
+  }
+ },
+ "golemancy-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting golemancy",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/golemancy/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/golemancy/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run summon minecraft:iron_golem ~ ~ ~-2.7 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gc\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
+   "adaptqa demo bind {actor} gc blank",
+   "item replace entity {actor} weapon.mainhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':3,'minecraft:protection':3}]"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.4,
+     -2.2
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 142,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/golemancy/first",
+    "op": "changed",
+    "text": "the inscription stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute unless items entity {actor} weapon.mainhand minecraft:enchanted_book",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the book is written into the golem and used up"
+   }
+  ],
+  "expect": {
+   "visual": "Right-clicking a bound golem with an enchanted book writes the book onto the golem."
+  }
+ },
+ "golemancy-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting golemancy",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/golemancy/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/golemancy/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run summon minecraft:iron_golem ~ ~ ~-2 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gc\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
+   "adaptqa demo bind {actor} gc blank",
+   "execute at {actor} run summon minecraft:husk ~4 ~ ~-6 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Silent:1b,Health:8.0f,Tags:[\"gv\"],PersistenceRequired:1b}",
+   "execute at {actor} run item replace entity @e[type=minecraft:husk,tag=gv,limit=1] armor.head with minecraft:diamond_helmet[minecraft:enchantments={\"minecraft:protection\":2}]",
+   "execute at {actor} run item replace entity @e[type=minecraft:husk,tag=gv,limit=1] armor.chest with minecraft:diamond_chestplate[minecraft:enchantments={\"minecraft:thorns\":1}]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "damage @e[type=minecraft:husk,tag=gv,limit=1] 50 minecraft:mob_attack by @e[type=minecraft:iron_golem,tag=gc,limit=1]"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 142,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/golemancy/second",
+    "op": "changed",
+    "text": "the golem kill stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "experience query {actor} points",
+    "op": "match",
+    "value": "has [1-9][0-9]* experience points",
+    "text": "the owner is paid experience for the enchanted gear the golem killed"
+   }
+  ],
+  "expect": {
+   "visual": "A golem kills a mob wearing enchanted gear and its owner is paid experience for the enchantments."
+  },
+  "allowClose": [
+   {
+    "from": 0,
+    "to": 9.1,
+    "reason": "golem-errand"
+   }
+  ]
+ },
+ "golemancy-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill golemancy 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting golemancy",
+   "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/golemancy/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/golemancy/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run summon minecraft:iron_golem ~ ~ ~-2.7 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"gc\"],Rotation:[0.0f,0.0f],NoAI:1b,PlayerCreated:1b}",
+   "adaptqa demo bind {actor} gc blank",
+   "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={'minecraft:vanishing_curse':1,'minecraft:sharpness':1}]"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.4,
+     -2.2
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 142,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/golemancy/third",
+    "op": "changed",
+    "text": "the curse sink stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem.components.\"minecraft:enchantments\"",
+    "op": "match",
+    "value": "^(?!.*vanishing).*sharpness",
+    "text": "the curse left the sword and sank into the golem"
+   }
+  ],
+  "expect": {
+   "visual": "Right-clicking a bound golem with a cursed sword lifts the curse off the sword and onto the golem."
+  }
+ },
+ "herbalism-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/herbalism/first 3"
+  ],
+  "set": "enchanting-table",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp set {actor} 0 points",
+   "execute at {actor} run fill ~-3 ~-1 ~-4 ~3 ~-1 ~-2 minecraft:grass_block",
+   "execute at {actor} run fill ~-3 ~ ~-4 ~3 ~ ~-2 minecraft:poppy",
+   "xp set {actor} 3 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "client",
+    "path": [
+     "container",
+     "slots",
+     0,
+     "item"
+    ],
+    "op": "after==",
+    "value": "minecraft:iron_sword",
+    "text": "the item sits in the enchanting table with the lapis"
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo offers {actor}",
+    "op": "match",
+    "value": "OFFERS (?:1[1-9]|2\\d|30):",
+    "text": "the garden lifts the first offer to cost 11 or more; a bare table asks at most 2 there"
+   }
+  ],
+  "expect": {
+   "visual": "Flowers, azaleas and spore blossoms close to your enchanting table count toward Bookshelf Attunement, so a garden can stand in for a library."
+  }
+ },
+ "herbalism-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/herbalism/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/herbalism/second"
+  ],
+  "set": "enchanting-chest",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:wheat_seeds 16",
+   "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:fortune':3}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 55
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 54
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 54
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 236,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/herbalism/second",
+    "op": "changed",
+    "text": "a landed Fortune Seeds stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{Slot:0b}]",
+    "op": "match",
+    "value": "glint",
+    "text": "the seed stack glows with the written Fortune"
+   },
+   {
+    "probe": "command",
+    "command": "execute unless items entity {actor} hotbar.1 minecraft:enchanted_book",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the Fortune book is spent on the seeds"
+   }
+  ],
+  "expect": {
+   "visual": "A Fortune book clicked onto a stack of wheat seeds writes Fortune onto the seeds, and the stack glows."
+  }
+ },
+ "herbalism-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill herbalism 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting herbalism",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/herbalism/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/herbalism/third"
+  ],
+  "set": "herbalism-seedlings",
+  "pre": [
+   "execute at {actor} run gamerule random_tick_speed 0",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:netherite_hoe[minecraft:enchantments={'minecraft:efficiency':5,'minecraft:fortune':3}]",
+   "execute at {actor} run fill ~-7 ~ ~-11 ~6 ~ ~-1 minecraft:wheat[age=6] replace minecraft:wheat"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 30
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 150
+   }
+  ],
+  "maxTicks": 250,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "execute at {actor} run fill ~-7 ~ ~-11 ~6 ~ ~-1 minecraft:air replace minecraft:wheat[age=7]",
+    "op": "match",
+    "value": "Successfully filled",
+    "text": "the hoe pulses grew crops from the sixth stage to full age"
+   }
+  ],
+  "expect": {
+   "visual": "Holding a Fortune and Efficiency hoe brings the nearby wheat on a stage at a time."
+  }
+ },
+ "hunter-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting hunter",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/hunter/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/hunter/first"
+  ],
+  "set": "enchanting-library",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp add {actor} 30 levels",
+   "item replace entity {actor} weapon.offhand with minecraft:zombie_head"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/hunter/first",
+    "op": "changed",
+    "text": "a landed Bane of the Trophy stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{id:\"minecraft:iron_sword\"}].components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:enchanting-trophy-bane\"",
+    "op": "match",
+    "value": "entity data: ",
+    "text": "the enchanted sword carries the zombie bane mark"
+   }
+  ],
+  "expect": {
+   "visual": "Enchanting a sword at a table with a zombie head in the off hand marks the sword as a bane of zombies."
+  }
+ },
+ "hunter-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting hunter",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/hunter/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/hunter/second"
+  ],
+  "set": "enchanting-library",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.1 with minecraft:bone 5"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 128,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/hunter/second",
+    "op": "changed",
+    "text": "the trophy-paid reroll stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{Slot:1b}].count",
+    "op": "match",
+    "value": "data: 4$",
+    "text": "one bone paid for the reroll"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "seed"
+    ],
+    "op": "changed",
+    "text": "the table offers were reshuffled"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking at an enchanting table with a bone in the pack spends it on a fresh set of offers."
+  }
+ },
+ "hunter-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill hunter 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting hunter",
+   "adaptqa demo learn {actor} adapt:hunter/upgrade/apex_predator 3",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/hunter/third 3",
+   "adaptqa demo luck {actor} adapt:mutated/enchanting/adapt/hunter/third",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/hunter/third"
+  ],
+  "set": "enchanting-siphon",
+  "pre": [
+   "clear {actor} minecraft:enchanted_book",
+   "execute at {actor} run kill @e[type=minecraft:item,distance=..30]",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "execute at {actor} run summon minecraft:husk ~-1.75 ~ ~-1.0 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Health:1.0f,Rotation:[-60.0f,0.0f],drop_chances:{head:0.0f}}",
+   "execute at {actor} run summon minecraft:husk ~-1.0 ~ ~-1.75 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Health:1.0f,Rotation:[-30.0f,0.0f],drop_chances:{head:0.0f}}",
+   "execute at {actor} run summon minecraft:husk ~ ~ ~-2.0 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Health:1.0f,Rotation:[0.0f,0.0f],drop_chances:{head:0.0f}}",
+   "execute at {actor} run summon minecraft:husk ~1.0 ~ ~-1.75 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Health:1.0f,Rotation:[30.0f,0.0f],drop_chances:{head:0.0f}}",
+   "execute at {actor} run summon minecraft:husk ~1.75 ~ ~-1.0 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Health:1.0f,Rotation:[60.0f,0.0f],drop_chances:{head:0.0f}}",
+   "execute at {actor} run item replace entity @e[type=minecraft:husk,distance=..4] armor.head with minecraft:diamond_helmet[minecraft:enchantments={'minecraft:protection':2}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -1.25,
+     1.3,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     -0.5,
+     1.3,
+     -1.25
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.3,
+     -1.5
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.3,
+     -1.25
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.25,
+     1.3,
+     -0.5
+    ],
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 40,
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 360,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/hunter/third",
+    "op": "changed",
+    "text": "a landed Siphon Focus stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "clear {actor} minecraft:enchanted_book 0",
+    "op": "match",
+    "value": "Found ([4-9]|[1-9][0-9]) ",
+    "text": "at least four of the five enchanted husks dropped a siphoned book that you picked up; Arcane Siphon alone drops none or one"
+   }
+  ],
+  "expect": {
+   "visual": "Cutting down husks in enchanted helmets with focused sword hits makes one drop an enchanted book pulled from its gear."
+  }
+ },
+ "kinetics-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting kinetics",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/kinetics/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/kinetics/first"
+  ],
+  "set": "enchanting-chest",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:mace",
+   "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:feather_falling':4}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 55
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 54
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 54
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 236,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/kinetics/first",
+    "op": "changed",
+    "text": "a landed Weighted Books stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{Slot:0b}].components.\"minecraft:enchantments\"",
+    "op": "match",
+    "value": "density",
+    "text": "the Feather Falling book became Density on the mace"
+   }
+  ],
+  "expect": {
+   "visual": "A Feather Falling book clicked onto a mace turns into Density on the mace."
+  }
+ },
+ "kinetics-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting kinetics",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/kinetics/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/kinetics/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:mace",
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "execute at {actor} run summon minecraft:zombie ~ ~ ~1.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"mz\"],Health:12f,attributes:[{id:\"minecraft:max_health\",base:12d}],active_effects:[{id:\"minecraft:fire_resistance\",duration:4000,amplifier:0b}]}",
+   "execute at {actor} run fill ~ ~ ~3 ~ ~4 ~3 minecraft:stone",
+   "execute at {actor} run tp {actor} ~ ~5 ~3"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "beats": [
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "forward"
+    ],
+    "ticks": 4
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     1.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     1.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     1.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     1.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     1.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     1.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     1.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     1.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     1.5
+    ]
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 260,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/kinetics/second",
+    "op": "changed",
+    "text": "the smash kill stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "op": "match",
+    "value": "entity data: [1-9]",
+    "text": "the experience from the smash kill charges the enchanted book in your off hand"
+   }
+  ],
+  "expect": {
+   "visual": "You drop onto a zombie with a mace and smash it flat; its experience flows into the enchanted book in your off hand."
+  }
+ },
+ "kinetics-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill kinetics 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting kinetics",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/kinetics/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/kinetics/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:mace",
+   "item replace entity {actor} armor.feet with minecraft:iron_boots[minecraft:enchantments={'minecraft:feather_falling':4}]",
+   "effect clear {actor}",
+   "data merge entity {actor} {Health:20.0f}",
+   "attribute {actor} minecraft:fall_damage_multiplier base set 1",
+   "execute at {actor} run gamerule fall_damage true",
+   "data modify storage adapt:demo hp set value 0"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run tp {actor} ~ ~20 ~"
+   },
+   {
+    "verb": "wait",
+    "ticks": 48
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo hp int 1 run data get entity {actor} Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run gamerule fall_damage false"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   }
+  ],
+  "maxTicks": 162,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/kinetics/third",
+    "op": "changed",
+    "text": "the cushioned landing stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo hp",
+    "op": "match",
+    "value": "contents: (1[5-9]|20)$",
+    "text": "right after a twenty block fall you still have 15 or more health; Feather Falling IV alone leaves about 11"
+   }
+  ],
+  "expect": {
+   "visual": "Dropping twenty blocks in Feather Falling boots with a mace in hand leaves the player almost unhurt."
+  }
+ },
+ "nether-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting nether",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/nether/first 3",
+   "adaptqa demo config {actor} adapt:mutated/enchanting/adapt/nether/first leanByLevel 1,1,1"
+  ],
+  "set": "enchanting-table",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp set {actor} 0 points",
+   "execute at {actor} run fill ~-3 ~ ~-4 ~3 ~1 ~-4 minecraft:polished_blackstone_bricks",
+   "execute at {actor} run fill ~-3 ~ ~-3 ~3 ~ ~-3 minecraft:blackstone",
+   "xp set {actor} 3 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "client",
+    "path": [
+     "container",
+     "slots",
+     0,
+     "item"
+    ],
+    "op": "after==",
+    "value": "minecraft:iron_sword",
+    "text": "the item sits in the enchanting table with the lapis"
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo offers {actor}",
+    "op": "match",
+    "value": "OFFERS (?:1[6-9]|2\\d|30):fire_aspect:\\d",
+    "text": "the blackstone lifts the first offer to cost 16 or more and the table offers Fire Aspect on it"
+   }
+  ],
+  "expect": {
+   "visual": "Nether bricks and blackstone ringed around your enchanting table power it like bookshelves. A table powered that way leans its offers to Fire Aspect, Flame and Fire Protection."
+  }
+ },
+ "nether-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting nether",
+   "adaptqa demo learn {actor} adapt:enchanting/upgrade/soulforged 3",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/nether/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/nether/second"
+  ],
+  "set": "enchanting-anvil",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_pickaxe[minecraft:enchantments={'minecraft:efficiency':3}]",
+   "execute at {actor} run fill ~-1 ~-1 ~2 ~1 ~-1 ~4 minecraft:lava"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.95,
+     -0.4
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "look",
+    "yaw": 0,
+    "pitch": 35,
+    "ticks": 8
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "drop"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 188,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/nether/second",
+    "op": "changed",
+    "text": "the dropped linked item stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..10,nbt={Invulnerable:1b}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the linked pickaxe lies in the lava as a fireproof item"
+   }
+  ],
+  "expect": {
+   "visual": "A pickaxe linked at an anvil is dropped by a lava pool and survives as a fireproof item."
+  }
+ },
+ "nether-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill nether 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting nether",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/nether/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/nether/third"
+  ],
+  "set": "arena",
+  "world": "minecraft:the_nether",
+  "pre": [
+   "item replace entity {actor} weapon.mainhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 25
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:experience_orb ~ ~0.5 ~-3 {Value:20s}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 90
+   }
+  ],
+  "maxTicks": 182,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/nether/third",
+    "op": "changed",
+    "text": "experience gained in the Nether stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "op": "match",
+    "value": "data: [1-9]\\d*",
+    "text": "the Nether orb charged the held book"
+   }
+  ],
+  "expect": {
+   "visual": "Gathering experience in the Nether charges the enchanted book in the main hand."
+  }
+ },
+ "pickaxe-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting pickaxe",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/pickaxe/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/pickaxe/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={'minecraft:efficiency':5}]",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:diamond_ore",
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 160,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/pickaxe/first",
+    "op": "changed",
+    "text": "the mined ore stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "op": "match",
+    "value": "data: [1-9]\\d*",
+    "text": "the ore experience charged the off hand book"
+   }
+  ],
+  "expect": {
+   "visual": "Mining a diamond ore with a book in the off hand charges the book from the ore experience."
+  }
+ },
+ "pickaxe-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting pickaxe",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/pickaxe/second 3",
+   "adaptqa demo luck {actor} adapt:mutated/enchanting/adapt/pickaxe/second",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/pickaxe/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "item replace entity {actor} hotbar.0 with minecraft:iron_pickaxe[minecraft:damage=249,minecraft:enchantments={\"minecraft:efficiency\":3,\"minecraft:fortune\":2}]",
+   "execute at {actor} run setblock ~ ~ ~-2 minecraft:stone"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 164,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/pickaxe/second",
+    "op": "changed",
+    "text": "the breaking pickaxe stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"minecraft:enchanted_book\"}}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "an enchanted book drops where the pickaxe broke"
+   }
+  ],
+  "expect": {
+   "visual": "A pickaxe with one point of durability left breaks on the next block and leaves an enchanted book behind."
+  }
+ },
+ "pickaxe-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill pickaxe 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting pickaxe",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/pickaxe/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/pickaxe/third"
+  ],
+  "set": "enchanting-library",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 3",
+   "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe[minecraft:enchantments={'minecraft:efficiency':5}]",
+   "xp add {actor} 30 levels",
+   "execute at {actor} run setblock ~2 ~ ~ minecraft:lapis_ore",
+   "scoreboard objectives add adaptq dummy"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 2
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     2.5,
+     0.5,
+     0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "keys",
+    "hold": [
+     "attack"
+    ],
+    "ticks": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #m adaptq run clear {actor} minecraft:lapis_lazuli 0"
+   },
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "command",
+    "text": "execute store result score #f adaptq run clear {actor} minecraft:lapis_lazuli 0"
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   }
+  ],
+  "maxTicks": 340,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/pickaxe/third",
+    "op": "changed",
+    "text": "a landed Lapis Seam stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if score #f adaptq = #m adaptq",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the mined lapis refunds the three lapis the enchant spent"
+   }
+  ],
+  "expect": {
+   "visual": "Lapis mined by hand pays for itself: enchanting afterwards hands the spent lapis back."
+  }
+ },
+ "ranged-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting ranged",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/ranged/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/ranged/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:bow",
+   "item replace entity {actor} hotbar.2 with minecraft:arrow 16",
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:fire_aspect':2}]",
+   "execute at {actor} run summon minecraft:husk ~0 ~ ~-7 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Silent:1b,Health:100.0f,Tags:[\"bt\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}]}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.4,
+     -6.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 26
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 155,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/ranged/first",
+    "op": "changed",
+    "text": "the shot lends the book and stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[type=minecraft:husk,tag=bt,limit=1] Fire",
+    "op": "match",
+    "value": "data: [1-9]",
+    "text": "the husk is set alight by the lent Fire Aspect"
+   }
+  ],
+  "expect": {
+   "visual": "Shooting a bow with a Fire Aspect book in the off hand sets the target alight."
+  }
+ },
+ "ranged-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting ranged",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/ranged/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/ranged/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops true",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:bow[minecraft:damage=300,minecraft:enchantments={\"minecraft:mending\":1}]",
+   "item replace entity {actor} hotbar.2 with minecraft:arrow 16",
+   "execute at {actor} run summon minecraft:husk ~0 ~ ~-14 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Silent:1b,Health:1.0f,Tags:[\"rm\"],PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.9,
+     -13.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 26
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 165,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/ranged/second",
+    "op": "changed",
+    "text": "the distant kill stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem.components.\"minecraft:damage\"",
+    "op": "match",
+    "value": "data: ([0-9]|[0-9]{2}|[12][0-9]{2})$",
+    "text": "the far kill mended the bow below the 300 damage it started with"
+   }
+  ],
+  "expect": {
+   "visual": "A far arrow kill pays its experience straight into a damaged Mending bow instead of dropping orbs."
+  }
+ },
+ "ranged-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill ranged 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting ranged",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/ranged/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/ranged/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run gamerule mob_drops true",
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:bow",
+   "item replace entity {actor} hotbar.2 with minecraft:arrow 16",
+   "execute at {actor} run summon minecraft:husk ~0 ~ ~-14 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Silent:1b,Health:1.0f,Tags:[\"oc\"],PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.9,
+     -13.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "use"
+    ],
+    "ticks": 26
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   }
+  ],
+  "maxTicks": 165,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/ranged/third",
+    "op": "changed",
+    "text": "the far kill stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "experience query {actor} points",
+    "op": "match",
+    "value": "has [1-9][0-9]* experience points",
+    "text": "the kill experience goes straight to the shooter from fourteen blocks away"
+   }
+  ],
+  "expect": {
+   "visual": "An arrow kill from far away pays its experience directly to the shooter and charges the next shot."
+  }
+ },
+ "rift-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting rift",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/rift/first 3"
+  ],
+  "set": "enchanting-table",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp set {actor} 0 points",
+   "item replace entity {actor} enderchest.0 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.2 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.3 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.4 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.5 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.6 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.7 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.8 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.9 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.10 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.11 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.12 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.13 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.14 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.15 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.16 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.17 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.18 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.19 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "item replace entity {actor} enderchest.20 with minecraft:air",
+   "item replace entity {actor} enderchest.21 with minecraft:air",
+   "item replace entity {actor} enderchest.22 with minecraft:air",
+   "item replace entity {actor} enderchest.23 with minecraft:air",
+   "item replace entity {actor} enderchest.24 with minecraft:air",
+   "item replace entity {actor} enderchest.25 with minecraft:air",
+   "item replace entity {actor} enderchest.26 with minecraft:air",
+   "xp set {actor} 3 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "client",
+    "path": [
+     "container",
+     "slots",
+     0,
+     "item"
+    ],
+    "op": "after==",
+    "value": "minecraft:iron_sword",
+    "text": "the item sits in the enchanting table with the lapis"
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo offers {actor}",
+    "op": "match",
+    "value": "OFFERS (?:1[1-9]|2\\d|30):",
+    "text": "the ender chest books lift the first offer to cost 11 or more; a bare table asks at most 2 there"
+   }
+  ],
+  "expect": {
+   "visual": "Enchanted books kept in your ender chest add bookshelf power at any enchanting table you use. A bare table in the field enchants closer to your home one."
+  }
+ },
+ "rift-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting rift",
+   "adaptqa demo learn {actor} adapt:enchanting/upgrade/soulforged 3",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/rift/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/rift/second"
+  ],
+  "set": "enchanting-anvil",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={'minecraft:efficiency':3}]",
+   "xp add {actor} 3 levels",
+   "execute at {actor} run spawnpoint {actor} ~ ~ ~",
+   "execute at {actor} run gamerule keep_inventory false",
+   "execute at {actor} run gamerule immediate_respawn true"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.95,
+     -0.4
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 20
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 35,
+    "ticks": 12
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run gamerule keep_inventory true"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run gamerule immediate_respawn false"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   }
+  ],
+  "maxTicks": 215,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/rift/second",
+    "op": "changed",
+    "text": "the saved item stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} EnderItems",
+    "op": "match",
+    "value": "diamond_pickaxe",
+    "text": "the linked pickaxe waits in the ender chest after death"
+   }
+  ],
+  "expect": {
+   "visual": "A pickaxe linked at an anvil survives a death by landing in the ender chest."
+  }
+ },
+ "rift-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill rift 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting rift",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/rift/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/rift/third"
+  ],
+  "set": "enchanting-chest",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:ender_pearl 8",
+   "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:feather_falling':4}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 55
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 54
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 54
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 236,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/rift/third",
+    "op": "changed",
+    "text": "a landed Inked Pearls stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{Slot:0b}]",
+    "op": "match",
+    "value": "glint",
+    "text": "the inked pearls glow"
+   },
+   {
+    "probe": "command",
+    "command": "execute unless items entity {actor} hotbar.1 minecraft:enchanted_book",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the Feather Falling book is spent on the pearls"
+   }
+  ],
+  "expect": {
+   "visual": "A Feather Falling book clicked onto a stack of ender pearls inks the whole stack, which then glows."
+  }
+ },
+ "seaborne-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting seaborne",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/seaborne/first 3"
+  ],
+  "set": "enchanting-table",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp set {actor} 0 points",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_boots",
+   "execute at {actor} run tp {actor} ~ ~ ~1",
+   "execute at {actor} run fill ~-3 ~ ~-5 ~3 ~1 ~-5 minecraft:prismarine_bricks",
+   "execute at {actor} run fill ~-3 ~ ~-4 ~3 ~ ~-4 minecraft:prismarine",
+   "xp set {actor} 3 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ ~ ~-2 run fill ~-1 ~1 ~-1 ~1 ~2 ~1 minecraft:glass"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} positioned ~ ~ ~-2 run setblock ~ ~1 ~ minecraft:water"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "client",
+    "path": [
+     "container",
+     "slots",
+     0,
+     "item"
+    ],
+    "op": "after==",
+    "value": "minecraft:iron_boots",
+    "text": "the item sits in the enchanting table with the lapis"
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo offers {actor}",
+    "op": "match",
+    "value": "OFFERS (?:1[6-9]|2\\d|30):",
+    "text": "the sea blocks lift the first offer to cost 16 or more; a bare table asks at most 2 there"
+   }
+  ],
+  "expect": {
+   "visual": "An enchanting table underwater counts prismarine, sea lanterns and conduits around it as bookshelves, and its offers lean toward water enchantments: Respiration, Depth Strider, Riptide, Loyalty, Luck of the Sea and Lure."
+  }
+ },
+ "seaborne-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting seaborne",
+   "adaptqa demo learn {actor} adapt:enchanting/upgrade/soulforged 3",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/seaborne/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/seaborne/second"
+  ],
+  "set": "seaborne-pool",
+  "pre": [
+   "clear {actor}",
+   "give {actor} minecraft:fishing_rod 1",
+   "enchant {actor} minecraft:lure 3",
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "adaptqa demo bite 40"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 35
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 27
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 60
+   },
+   {
+    "verb": "waitFor",
+    "sound": "minecraft:entity.fishing_bobber.splash",
+    "timeout": 450
+   },
+   {
+    "verb": "wait",
+    "ticks": 3
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 600,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/seaborne/second",
+    "op": "changed",
+    "text": "a landed Catch Echo stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "op": "match",
+    "value": "entity data: [1-9]",
+    "text": "the fishing experience charges the enchanted book in your off hand"
+   }
+  ],
+  "expect": {
+   "visual": "Experience from fishing feeds Echo of Knowledge more than other experience, so an afternoon at the water fills the enchanted book in your hand."
+  }
+ },
+ "seaborne-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill seaborne 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting seaborne",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/seaborne/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/seaborne/third"
+  ],
+  "set": "enchanting-anvil",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run setblock ~ ~ ~ minecraft:water",
+   "execute at {actor} run fill ~-1 ~ ~ ~-1 ~ ~ minecraft:glass",
+   "execute at {actor} run fill ~1 ~ ~ ~1 ~ ~ minecraft:glass",
+   "execute at {actor} run fill ~ ~ ~1 ~ ~ ~1 minecraft:glass",
+   "item replace entity {actor} hotbar.0 with minecraft:trident[minecraft:enchantments={'minecraft:loyalty':3}]",
+   "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:riptide':3}]",
+   "xp add {actor} 10 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.95,
+     -0.4
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 30
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 31
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 0,
+    "button": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 271,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/seaborne/third",
+    "op": "changed",
+    "text": "the underwater pairing stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{id:\"minecraft:trident\"}].components.\"minecraft:enchantments\"",
+    "op": "match",
+    "value": "riptide",
+    "text": "the trident now holds Riptide beside its Loyalty"
+   }
+  ],
+  "expect": {
+   "visual": "Standing in water at an anvil, a Riptide book pairs onto a Loyalty trident, which vanilla never allows."
+  }
+ },
+ "stealth-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting stealth",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/stealth/first 3"
+  ],
+  "set": "enchanting-library",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "clear {actor}",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_leggings",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp add {actor} 30 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 30
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 140
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 29
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 320,
+  "assert": [
+   {
+    "probe": "command",
+    "command": "data get entity {actor} Inventory[{id:\"minecraft:iron_leggings\"}].components.\"minecraft:enchantments\"",
+    "op": "match",
+    "value": "swift_sneak",
+    "text": "the leggings enchanted while sneaking at the table came out with Swift Sneak, which a table never offers"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking at the enchanting table, you enchant iron leggings and they come out with Swift Sneak."
+  }
+ },
+ "stealth-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting stealth",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 3",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/stealth/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/stealth/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:experience_orb ~ ~0.5 ~-1.2 {Value:20s}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 130
+   }
+  ],
+  "maxTicks": 252,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/stealth/second",
+    "op": "changed",
+    "text": "experience gained while hidden stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "op": "match",
+    "value": "data: [1-9]\\d*",
+    "text": "the hidden experience charged the off hand book"
+   }
+  ],
+  "expect": {
+   "visual": "While sneaking out of sight, gathering experience charges the book in the off hand."
+  }
+ },
+ "stealth-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill stealth 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting stealth",
+   "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 3",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/stealth/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/stealth/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] at @s run tp @s ~ ~ ~ 180 0",
+   "item replace entity {actor} armor.chest with minecraft:iron_chestplate[minecraft:enchantments={'minecraft:thorns':3}]",
+   "data modify storage adapt:demo blind set value 0b"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 200
+   },
+   {
+    "verb": "wait",
+    "ticks": 120
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 3
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..8,nbt={active_effects:[{id:\"minecraft:blindness\"}]}] run data modify storage adapt:demo blind set value 1b"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 240,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/stealth/third",
+    "op": "changed",
+    "text": "the hit on a hidden player stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo blind",
+    "op": "match",
+    "value": "contents: 1b",
+    "text": "the attacker was blinded by the thorned shadow"
+   }
+  ],
+  "expect": {
+   "visual": "A hidden player in thorned armor is struck and the attacker is hurt and blinded."
+  }
+ },
+ "swords-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting swords",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/swords/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/swords/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "execute at {actor} run summon minecraft:husk ~0 ~ ~-2 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Silent:1b,Health:1.0f,Tags:[\"bi\"],PersistenceRequired:1b}",
+   "item replace entity {actor} weapon.offhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 60
+   }
+  ],
+  "maxTicks": 152,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/swords/first",
+    "op": "changed",
+    "text": "the sword kill stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} equipment.offhand.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "op": "match",
+    "value": "data: [1-9]\\d*",
+    "text": "the kill charged the off hand book"
+   }
+  ],
+  "expect": {
+   "visual": "Killing a mob with a sword while a book rests in the off hand charges the book."
+  }
+ },
+ "swords-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting swords",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/swords/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/swords/second"
+  ],
+  "set": "enchanting-anvil",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword[minecraft:custom_data={PublicBukkitValues:{\"adapt:heirloom_edge\":1b,\"adapt:heirloom_edge_bonus\":2.0d}}]",
+   "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':5}]",
+   "xp add {actor} 30 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.95,
+     -0.4
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 30
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 31
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 1
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 25
+   }
+  ],
+  "maxTicks": 271,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/swords/second",
+    "op": "changed",
+    "text": "the discounted anvil job stamps the cooldown"
+   },
+   {
+    "probe": "snapshot",
+    "path": [
+     "knowledge",
+     "level"
+    ],
+    "op": "after>=",
+    "value": 26,
+    "text": "the heirloom sword job cost under half the vanilla levels"
+   }
+  ],
+  "expect": {
+   "visual": "Working an heirloom sword at an anvil costs half the levels the anvil first asked for."
+  }
+ },
+ "swords-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill swords 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting swords",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/swords/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/swords/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "execute at {actor} run summon minecraft:husk ~0 ~ ~-2 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Silent:1b,Health:100.0f,Tags:[\"rr\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}]}",
+   "execute at {actor} run item replace entity @e[type=minecraft:husk,tag=rr,limit=1] armor.head with minecraft:leather_helmet[minecraft:enchantments={\"minecraft:protection\":3}]"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 14
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 164,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/swords/third",
+    "op": "changed",
+    "text": "the duel hits stamp the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[type=minecraft:husk,tag=rr,limit=1] Health",
+    "op": "match",
+    "value": "data: 8[0-3]\\.",
+    "text": "three hits cut through the helmet protection harder than plain damage would"
+   }
+  ],
+  "expect": {
+   "visual": "Fighting one enemy alone, the sword reads its armor enchantments and cuts through its Protection."
+  }
+ },
+ "taming-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting taming",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/taming/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/taming/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run summon minecraft:wolf ~ ~ ~-2 {NoAI:1b,Silent:1b,Tags:[\"tw\"],PersistenceRequired:1b}",
+   "execute at {actor} run data modify entity @e[type=minecraft:wolf,tag=tw,limit=1] Owner set from entity {actor} UUID",
+   "item replace entity {actor} weapon.mainhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:protection':3,'minecraft:sharpness':3}]"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.6,
+     -1.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 142,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/taming/first",
+    "op": "changed",
+    "text": "the collar binding stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute unless items entity {actor} weapon.mainhand minecraft:enchanted_book",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the book is bound to the wolf and used up"
+   }
+  ],
+  "expect": {
+   "visual": "Right-clicking a tamed wolf with an enchanted book binds the enchantments to its collar."
+  }
+ },
+ "taming-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting taming",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/taming/second 3"
+  ],
+  "set": "enchanting-table",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp set {actor} 0 points",
+   "execute at {actor} run summon minecraft:cat ~2 ~ ~-1 {Tags:[\"lc\"],NoAI:1b,Silent:1b,Sitting:1b,PersistenceRequired:1b}",
+   "execute at {actor} as @e[tag=lc,distance=..8] run data modify entity @s Owner set from entity {actor} UUID",
+   "xp set {actor} 3 levels"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 50
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 300,
+  "assert": [
+   {
+    "probe": "client",
+    "path": [
+     "container",
+     "slots",
+     0,
+     "item"
+    ],
+    "op": "after==",
+    "value": "minecraft:iron_sword",
+    "text": "the item sits in the enchanting table with the lapis"
+   },
+   {
+    "probe": "command",
+    "command": "adaptqa demo offers {actor}",
+    "op": "match",
+    "value": "OFFERS (?:[3-9]|[12]\\d|30):",
+    "text": "the cat lifts the first offer to cost 3 or more; a bare table asks at most 2 there"
+   }
+  ],
+  "expect": {
+   "visual": "Your cat sitting within 3 blocks of an enchanting table adds bookshelf power to its offers, on top of Bookshelf Attunement."
+  }
+ },
+ "taming-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill taming 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting taming",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/taming/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/taming/third"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} weapon.mainhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+   "execute at {actor} run summon minecraft:cow ~-1 ~ ~-2 {Tags:[\"bc\"],Silent:1b,PersistenceRequired:1b}",
+   "execute at {actor} run summon minecraft:cow ~1 ~ ~-2 {Tags:[\"bc\"],Silent:1b,PersistenceRequired:1b}"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 10
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:cow,tag=bc] run data modify entity @s LoveCause set from entity {actor} UUID"
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} as @e[type=minecraft:cow,tag=bc] run data merge entity @s {InLove:600}"
+   },
+   {
+    "verb": "wait",
+    "ticks": 200
+   }
+  ],
+  "maxTicks": 255,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/taming/third",
+    "op": "changed",
+    "text": "the breeding stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "op": "match",
+    "value": "data: [1-9]\\d*",
+    "text": "the breeding experience charged the held book"
+   }
+  ],
+  "expect": {
+   "visual": "Two cows bred while a book is held charge the book from the breeding experience."
+  }
+ },
+ "tragoul-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting tragoul",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/tragoul/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/tragoul/first"
+  ],
+  "set": "enchanting-library",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+   "xp add {actor} 30 levels",
+   "data modify storage adapt:demo hp set value 99"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.75,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 29
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "window",
+    "action": "button",
+    "index": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "command",
+    "text": "execute store result storage adapt:demo hp int 1 run data get entity {actor} Health"
+   },
+   {
+    "verb": "wait",
+    "ticks": 24
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   }
+  ],
+  "maxTicks": 245,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/tragoul/first",
+    "op": "changed",
+    "text": "a landed Blood Offer stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get storage adapt:demo hp",
+    "op": "match",
+    "value": "contents: ([0-9]|1[0-6])$",
+    "text": "the enchant is paid for in health"
+   }
+  ],
+  "expect": {
+   "visual": "Enchanting at a table with the big offer pays the levels back in health instead of experience."
+  }
+ },
+ "tragoul-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting tragoul",
+   "adaptqa demo learn {actor} adapt:tragoul/upgrade/crimson_tide 3",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/tragoul/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/tragoul/second"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "item replace entity {actor} weapon.mainhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 5
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 152,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/tragoul/second",
+    "op": "changed",
+    "text": "the drained pain stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity {actor} SelectedItem.components.\"minecraft:custom_data\".PublicBukkitValues.\"adapt:echo-charge\"",
+    "op": "match",
+    "value": "data: [1-9]\\d*",
+    "text": "the reflected pain charged the held book"
+   }
+  ],
+  "expect": {
+   "visual": "Pain turned back on an attacker by Crimson Tide charges the enchanted book in the main hand."
+  }
+ },
+ "tragoul-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill tragoul 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting tragoul",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/tragoul/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/tragoul/third"
+  ],
+  "set": "sparring",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
+   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 40",
+   "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:40.0f}",
+   "item replace entity {actor} armor.chest with minecraft:iron_chestplate[minecraft:enchantments={'minecraft:thorns':3}]"
+  ],
+  "prelude": [
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": 0
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "hit",
+    "amount": 4
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 158,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/tragoul/third",
+    "op": "changed",
+    "text": "the bound thorns stamp the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] Health",
+    "op": "match",
+    "value": "data: ([0-2]?[0-9]|3[0-5])\\.",
+    "text": "the zombie that struck takes more than vanilla thorns can deal"
+   }
+  ],
+  "expect": {
+   "visual": "Thorns armor bound by enchanting hits back harder when the player is struck."
+  }
+ },
+ "unarmed-1": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting unarmed",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/unarmed/first 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/unarmed/first"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run summon minecraft:husk ~0 ~ ~-1 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Silent:1b,Health:100.0f,Tags:[\"ks\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}]}",
+   "item replace entity {actor} weapon.mainhand with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':3}]"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 24
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "look",
+    "yaw": 180,
+    "pitch": -25,
+    "ticks": 6
+   },
+   {
+    "verb": "wait",
+    "ticks": 4
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -0.5
+    ]
+   },
+   {
+    "verb": "wait",
+    "ticks": 6
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 165,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/unarmed/first",
+    "op": "changed",
+    "text": "the inking stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[type=minecraft:husk,tag=ks,limit=1] Health",
+    "op": "match",
+    "value": "data: 9[01]\\.",
+    "text": "three inked punches deal about nine damage where bare fists deal three"
+   }
+  ],
+  "expect": {
+   "visual": "Sneaking and using a Sharpness book inks the knuckles, and the next punches hit for more."
+  }
+ },
+ "unarmed-2": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting unarmed",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/unarmed/second 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/unarmed/second"
+  ],
+  "set": "arena",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "execute at {actor} run summon minecraft:husk ~0 ~ ~-1 {active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],NoAI:1b,Silent:1b,Health:100.0f,Tags:[\"tk\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:100.0d}]}",
+   "item replace entity {actor} armor.chest with minecraft:iron_chestplate[minecraft:enchantments={'minecraft:thorns':3}]"
+  ],
+  "prelude": [
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     1.0,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 12
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   }
+  ],
+  "maxTicks": 160,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/unarmed/second",
+    "op": "changed",
+    "text": "the thorned punch stamps the cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "data get entity @e[type=minecraft:husk,tag=tk,limit=1] Health",
+    "op": "match",
+    "value": "data: 8[6-9]\\.",
+    "text": "three punches carry the worn Thorns as extra damage"
+   }
+  ],
+  "expect": {
+   "visual": "Bare-handed punches hit harder while thorned armor is worn."
+  }
+ },
+ "unarmed-3": {
+  "level": 3,
+  "claim": false,
+  "grants": [
+   "adapt mutation-reset player={actor}",
+   "adaptqa demo cooldown-reset {actor}",
+   "adapt claim-skill enchanting 30 player={actor}",
+   "adapt claim-skill unarmed 30 player={actor}",
+   "adaptqa demo mutate {actor} enchanting unarmed",
+   "adaptqa demo learn {actor} adapt:mutated/enchanting/adapt/unarmed/third 3",
+   "adaptqa demo trace {actor} adapt:mutated/enchanting/adapt/unarmed/third"
+  ],
+  "set": "swords-grindstone",
+  "pre": [
+   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
+   "item replace entity {actor} hotbar.0 with minecraft:iron_sword[minecraft:enchantments={'minecraft:vanishing_curse':1,'minecraft:sharpness':2}]",
+   "execute at {actor} run kill @e[type=minecraft:zombie,tag=hx,distance=..24]",
+   "item replace entity {actor} hotbar.1 with minecraft:air"
+  ],
+  "prelude": [
+   {
+    "verb": "slot",
+    "index": 0
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     0.5,
+     0.5,
+     -0.5
+    ]
+   }
+  ],
+  "beats": [
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "mark",
+    "name": "trigger"
+   },
+   {
+    "verb": "click",
+    "key": "use"
+   },
+   {
+    "verb": "wait",
+    "ticks": 5
+   },
+   {
+    "verb": "window",
+    "action": "list"
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 30
+   },
+   {
+    "verb": "window",
+    "action": "click",
+    "slot": 0
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 30
+   },
+   {
+    "verb": "press",
+    "hold": [
+     "sneak"
+    ],
+    "ticks": 100
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "window",
+    "action": "shift",
+    "slot": 2
+   },
+   {
+    "verb": "wait",
+    "ticks": 40
+   },
+   {
+    "verb": "window",
+    "action": "hover",
+    "slot": 30
+   },
+   {
+    "verb": "wait",
+    "ticks": 20
+   },
+   {
+    "verb": "window",
+    "action": "close"
+   },
+   {
+    "verb": "wait",
+    "ticks": 10
+   },
+   {
+    "verb": "command",
+    "text": "execute at {actor} run summon minecraft:zombie ~1 ~ ~1.5 {Tags:[\"hx\"],NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],active_effects:[{id:\"minecraft:fire_resistance\",amplifier:0b,duration:99999,show_particles:0b}],attributes:[{id:\"minecraft:max_health\",base:60.0d}],Health:60f}"
+   },
+   {
+    "verb": "slot",
+    "index": 1
+   },
+   {
+    "verb": "lookAt",
+    "offset": [
+     1.5,
+     1.2,
+     2.0
+    ],
+    "ticks": 10
+   },
+   {
+    "verb": "wait",
+    "ticks": 8
+   },
+   {
+    "verb": "click",
+    "key": "attack"
+   },
+   {
+    "verb": "wait",
+    "ticks": 15
+   }
+  ],
+  "maxTicks": 500,
+  "assert": [
+   {
+    "probe": "fired",
+    "adaptation": "adapt:mutated/enchanting/adapt/unarmed/third",
+    "op": "changed",
+    "text": "a landed Hex Punch stamps its cooldown"
+   },
+   {
+    "probe": "command",
+    "command": "execute if entity @e[type=minecraft:zombie,tag=hx,nbt={active_effects:[{id:\"minecraft:invisibility\"}]}]",
+    "op": "match",
+    "value": "Test passed",
+    "text": "the bare-handed punch after lifting Curse of Vanishing turns the zombie invisible"
+   }
+  ],
+  "expect": {
+   "visual": "You grind Curse of Vanishing off a sword while sneaking, then punch a zombie bare-handed and it turns invisible."
+  }
+ }
+}

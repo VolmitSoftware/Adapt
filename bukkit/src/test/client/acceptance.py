@@ -17,7 +17,7 @@ import pack_scenarios  # noqa: E402
 import uiclient  # noqa: E402
 
 PREFIX: str = 'rp-acc-'
-OUTPUT_ROOT: Path = Path.home() / 'Desktop' / 'Adapt' / 'resourcepack' / 'acceptance'
+OUTPUT_ROOT: Path = Path(__file__).resolve().parents[4] / 'build' / 'client-qa' / 'acceptance'
 WIDTH: int = 1920
 HEIGHT: int = 1080
 JOIN_WATCH_SECONDS: float = 25.0
@@ -27,7 +27,7 @@ DEFAULT_PROFILES: tuple[str, ...] = ('pack', 'declined', 'vanilla', 'modded')
 HELP: str = '''
 One command, one folder per combination:
   <output>/<platform>-<server version>-<client version>/<profile>/
-    screenshots/<scenario>-<step>-gui<scale>.png   what the owner judges by eye
+    screenshots/<scenario>-<step>-gui<scale>.png   what a reviewer checks by eye
     motion/                                       frame sequences, a contact sheet PNG and a GIF per animated page
     states/                                       title runs and slot items of every menu opened, as JSON
     steps.json                                    every step: pass, fail, skip (with the reason), shot, info

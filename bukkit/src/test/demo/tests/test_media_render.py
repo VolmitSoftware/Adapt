@@ -617,7 +617,7 @@ class DiagramTest(MediaCase):
         self.assertEqual((low, high), ((9, 62, -5), (14, 67, 0)))
 
     def test_work_radius_is_the_default_radius_of_a_new_node(self) -> None:
-        source: str = (ROOT / 'bukkit' / 'src' / 'main' / 'java' / 'art' / 'arcane' / 'adapt' / 'api' / 'golem' / 'node' / 'NodeRecord.java').read_text()
+        source: str = (ROOT / 'content' / 'src' / 'main' / 'java' / 'art' / 'arcane' / 'adapt' / 'content' / 'golem' / 'node' / 'NodeRecord.java').read_text()
         found = re.search(r'DEFAULT_RADIUS\s*=\s*(\d+)', source)
 
         self.assertIsNotNone(found)

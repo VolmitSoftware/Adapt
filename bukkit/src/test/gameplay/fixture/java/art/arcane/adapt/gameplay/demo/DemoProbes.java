@@ -8,23 +8,31 @@ import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.engine.adaptation.AdaptationLearningTransaction;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.mutation.SkillMutations;
+import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
 import art.arcane.adapt.engine.mutation.engine.MutationEngine;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.gameplay.GameplayFixture;
 import com.google.gson.JsonObject;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -35,6 +43,7 @@ import java.util.UUID;
  */
 public final class DemoProbes {
     private static final String READY_AT = "readyAt";
+    private static final String COOLDOWNS = "cooldownMillisByLevel";
 
     private final JavaPlugin plugin;
 
@@ -73,6 +82,227 @@ public final class DemoProbes {
     public String cooldownReset(Player player) {
         readyAt().remove(player.getUniqueId());
         return "ADAPT_QA DEMO COOLDOWN_RESET " + player.getName();
+    }
+
+    /**
+     * Gives a pair ability without a cooldown a 1 ms one, so the engine stamps every landed run and the `fired` probe
+     * sees abilities that would otherwise leave no trace. Abilities with a cooldown keep theirs.
+     */
+    public String trace(Player player, String id) {
+        Object config = config(heldAbility(player, id));
+        for (Field field : configFields(config)) {
+            if (field.getName().equals(COOLDOWNS) && field.getType() == long[].class) {
+                long[] cooldowns = (long[]) read(field, config);
+                for (int index = 0; index < cooldowns.length; index++) {
+                    cooldowns[index] = Math.max(1L, cooldowns[index]);
+                }
+                return "ADAPT_QA DEMO TRACE " + id;
+            }
+        }
+        throw new IllegalStateException("Ability config has no " + COOLDOWNS);
+    }
+
+    /**
+     * Makes every chance roll of an adaptation succeed: chance and roll fields (arrays and single values, shares and
+     * caps included) go to 1, one-in fields to 1. Works on the player's pair abilities and on any adaptation or upgrade
+     * the player can hold, so a parent's roll can be forced too. Only a scenario that asks for it gets it; replies with
+     * the fields it changed.
+     */
+    public String luck(Player player, String id) {
+        Object config = luckConfig(player, id);
+        List<String> changed = new ArrayList<>();
+        for (Field field : configFields(config)) {
+            String name = field.getName().toLowerCase(Locale.ROOT);
+            boolean chance = (name.contains("chance") || name.contains("roll")) && !name.contains("scale");
+            if (field.getType() == double[].class && chance) {
+                Arrays.fill((double[]) read(field, config), 1D);
+                changed.add(field.getName());
+            } else if (field.getType() == double.class && chance) {
+                write(field, config, 1D);
+                changed.add(field.getName());
+            } else if (field.getType() == int[].class && name.contains("onein")) {
+                Arrays.fill((int[]) read(field, config), 1);
+                changed.add(field.getName());
+            } else if (field.getType() == int.class && name.contains("onein")) {
+                write(field, config, 1);
+                changed.add(field.getName());
+            }
+        }
+        if (changed.isEmpty()) {
+            throw new IllegalStateException("Adaptation " + id + " has no chance fields");
+        }
+        return "ADAPT_QA DEMO LUCK " + id + " " + String.join(",", changed);
+    }
+
+    /**
+     * Sets one numeric config field of a held ability or adaptation for the rest of the stage: a scalar takes the first
+     * value, an array takes one value per level (the last value repeats). Used to time-lapse abilities that act over
+     * minutes or hours, so a take shows what the ability does.
+     */
+    public String config(Player player, String id, String fieldName, String values) {
+        Object config = luckConfig(player, id);
+        Field field = configFields(config).stream()
+                .filter((Field candidate) -> candidate.getName().equals(fieldName))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No config field " + fieldName + " on " + id));
+        String[] parts = values.split(",");
+        Class<?> type = field.getType();
+        if (type == long[].class) {
+            long[] array = (long[]) read(field, config);
+            for (int index = 0; index < array.length; index++) {
+                array[index] = Long.parseLong(parts[Math.min(index, parts.length - 1)]);
+            }
+        } else if (type == double[].class) {
+            double[] array = (double[]) read(field, config);
+            for (int index = 0; index < array.length; index++) {
+                array[index] = Double.parseDouble(parts[Math.min(index, parts.length - 1)]);
+            }
+        } else if (type == int[].class) {
+            int[] array = (int[]) read(field, config);
+            for (int index = 0; index < array.length; index++) {
+                array[index] = Integer.parseInt(parts[Math.min(index, parts.length - 1)]);
+            }
+        } else if (type == long.class) {
+            write(field, config, Long.parseLong(parts[0]));
+        } else if (type == double.class) {
+            write(field, config, Double.parseDouble(parts[0]));
+        } else if (type == int.class) {
+            write(field, config, Integer.parseInt(parts[0]));
+        } else {
+            throw new IllegalArgumentException("Config field " + fieldName + " is not numeric");
+        }
+        return "ADAPT_QA DEMO CONFIG " + fieldName + " " + values;
+    }
+
+    /**
+     * Runs a held pair ability's interval tick {@code times} times at once, the way its scheduler would over that many
+     * intervals; time-lapses abilities that act once a minute or slower.
+     */
+    public String tick(Player player, String id, int times) {
+        MutationAdaptation adaptation = heldAbility(player, id);
+        try {
+            Method signatureGetter = findMethod(adaptation.getClass(), "getSignature");
+            signatureGetter.setAccessible(true);
+            Object signature = Objects.requireNonNull(signatureGetter.invoke(adaptation), "Ability has no signature");
+            Method onTick = findMethod(signature.getClass(), "onTick");
+            onTick.setAccessible(true);
+            for (int run = 0; run < times; run++) {
+                onTick.invoke(signature);
+            }
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Ability tick is not callable", failure);
+        }
+        return "ADAPT_QA DEMO TICK " + id + " " + times;
+    }
+
+    /** The current attack target of the nearest entity carrying the scoreboard tag, or none. */
+    public String target(Player player, String tag) {
+        Mob mob = player.getWorld().getEntitiesByClass(Mob.class).stream()
+                .filter((Mob candidate) -> candidate.getScoreboardTags().contains(tag))
+                .min(Comparator.comparingDouble((Mob candidate) -> candidate.getLocation().distanceSquared(player.getLocation())))
+                .orElseThrow(() -> new IllegalArgumentException("No mob tagged " + tag));
+        LivingEntity target = mob.getTarget();
+        return "ADAPT_QA DEMO TARGET " + tag + " " + (target == null ? "none" : target.getName());
+    }
+
+    private static Object luckConfig(Player player, String id) {
+        try {
+            return config(heldAbility(player, id));
+        } catch (IllegalArgumentException notPairAbility) {
+            SkillRegistry registry = Adapt.instance.getAdaptServer().getSkillRegistry();
+            AdaptPlayer runtime = Objects.requireNonNull(Adapt.instance.getAdaptServer().getPlayer(BukkitRefs.player(player)), "Player has no Adapt data");
+            List<Adaptation<?>> candidates = new ArrayList<>();
+            for (SkillPair mutation : runtime.getData().getMutations()) {
+                MutatedSkill skill = registry.getMutatedSkill(mutation);
+                if (skill != null) {
+                    candidates.addAll(skill.switchedAdaptations());
+                }
+            }
+            for (Skill<?> skill : registry.getAllSkills()) {
+                candidates.addAll(skill.getAdaptations());
+            }
+            Adaptation<?> adaptation = candidates.stream()
+                    .filter((Adaptation<?> candidate) -> candidate.getId().toString().equals(id))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("No adaptation " + id));
+            try {
+                Method getter = findMethod(adaptation.getClass(), "getConfig");
+                getter.setAccessible(true);
+                return Objects.requireNonNull(getter.invoke(adaptation), "Adaptation has no config");
+            } catch (ReflectiveOperationException failure) {
+                throw new IllegalStateException("Adaptation config is not readable", failure);
+            }
+        }
+    }
+
+    private static MutationAdaptation heldAbility(Player player, String id) {
+        SkillRegistry registry = Adapt.instance.getAdaptServer().getSkillRegistry();
+        AdaptPlayer runtime = Objects.requireNonNull(Adapt.instance.getAdaptServer().getPlayer(BukkitRefs.player(player)), "Player has no Adapt data");
+        for (SkillPair mutation : runtime.getData().getMutations()) {
+            MutatedSkill skill = registry.getMutatedSkill(mutation);
+            if (skill == null) {
+                continue;
+            }
+            for (MutationAdaptation adaptation : skill.getMutationAdaptations()) {
+                if (adaptation.getId().toString().equals(id)) {
+                    return adaptation;
+                }
+            }
+        }
+        throw new IllegalArgumentException("The player holds no pair ability " + id);
+    }
+
+    private static Object config(MutationAdaptation adaptation) {
+        try {
+            Method signatureGetter = findMethod(adaptation.getClass(), "getSignature");
+            signatureGetter.setAccessible(true);
+            Object signature = Objects.requireNonNull(signatureGetter.invoke(adaptation), "Ability has no signature");
+            Method getter = findMethod(signature.getClass(), "getConfig");
+            getter.setAccessible(true);
+            return Objects.requireNonNull(getter.invoke(signature), "Ability has no config");
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Ability config is not readable", failure);
+        }
+    }
+
+    private static List<Field> configFields(Object config) {
+        List<Field> fields = new ArrayList<>();
+        for (Class<?> type = config.getClass(); type != null; type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                if (!Modifier.isStatic(field.getModifiers())) {
+                    field.setAccessible(true);
+                    fields.add(field);
+                }
+            }
+        }
+        return fields;
+    }
+
+    private static void write(Field field, Object owner, Object value) {
+        try {
+            field.set(owner, value);
+        } catch (IllegalAccessException failure) {
+            throw new IllegalStateException("Adaptation config field " + field.getName() + " is not writable", failure);
+        }
+    }
+
+    private static Object read(Field field, Object owner) {
+        try {
+            return field.get(owner);
+        } catch (IllegalAccessException failure) {
+            throw new IllegalStateException("Ability config field " + field.getName() + " is not readable", failure);
+        }
+    }
+
+    private static Method findMethod(Class<?> type, String name) throws NoSuchMethodException {
+        for (Class<?> current = type; current != null; current = current.getSuperclass()) {
+            for (Method method : current.getDeclaredMethods()) {
+                if (method.getName().equals(name) && method.getParameterCount() == 0) {
+                    return method;
+                }
+            }
+        }
+        throw new NoSuchMethodException(type.getName() + "." + name);
     }
 
     /** Mutates the player's lead and partner skills through the same rules as the mutate screen. */
