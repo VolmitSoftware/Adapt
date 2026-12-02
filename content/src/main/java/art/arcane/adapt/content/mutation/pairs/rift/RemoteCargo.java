@@ -168,7 +168,7 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
       }
     }
     int size = Math.max(ROW, Math.min(MAX_SLOTS, ((shown.size() + ROW - 1) / ROW) * ROW));
-    String title = Text.key("mutated.signature.rift.golemancy.third.title").resolve();
+    String title = Text.key("adapt.mutated.signature.rift.golemancy.third.title").resolve();
     StorageView view = AdaptApi.platform().menus().openStorage(player, title, size,
         (StorageView closed) -> closed(player, golem, shown, closed));
     if (view == null) {

@@ -17,7 +17,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 /** Hand wraps: leather wound for the off hand, worn down by punches; Hand Wraps makes them, its partners read them. */
 final class Wraps {
   static final Id BASE = Id.minecraft("leather");
-  static final String NAME_KEY = "mutated.signature.crafting.unarmed.first.name";
+  static final String NAME_KEY = "adapt.mutated.signature.crafting.unarmed.first.name";
   private static final DataKey<Integer> LEFT = DataKey.adapt("hand_wraps_left", DataCodecs.INT);
   private static final DataKey<Integer> MAX = DataKey.adapt("hand_wraps_max", DataCodecs.INT);
 
