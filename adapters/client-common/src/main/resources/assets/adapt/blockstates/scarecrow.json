@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=0": {
+      "model": "adapt:block/scarecrow"
+    },
+    "facing=1": {
+      "model": "adapt:block/scarecrow",
+      "y": 90
+    },
+    "facing=2": {
+      "model": "adapt:block/scarecrow",
+      "y": 180
+    },
+    "facing=3": {
+      "model": "adapt:block/scarecrow",
+      "y": 270
+    }
+  }
+}

@@ -42,19 +42,28 @@ final class SqliteDialect implements SqlDialect {
   private SqliteDialect() {
   }
 
-  /** {@code file} below {@code dataFolder}, or as given when absolute. */
-  static Path databaseFile(Path dataFolder, String file) {
+  /** {@code file} below {@code storage}, or as given when absolute. */
+  static Path databaseFile(Path storage, String file) {
     Path configured = Path.of(file);
-    if (configured.isAbsolute() || dataFolder == null) {
+    if (configured.isAbsolute() || storage == null) {
       return configured.toAbsolutePath().normalize();
     }
-    return dataFolder.resolve(configured).toAbsolutePath().normalize();
+    return storage.resolve(configured).toAbsolutePath().normalize();
+  }
+
+  /** The database file the config names. */
+  static Path databaseFile(AdaptConfig config) {
+    return databaseFile(AdaptEnvironment.storageDirectory(), config.getSql().getFile());
   }
 
   @Override
   public Connection open(AdaptConfig config) throws SQLException {
+    return open(databaseFile(config), config.getSql().getJournalMode());
+  }
+
+  /** Opens {@code database} with the pragmas every Adapt connection uses. */
+  static Connection open(Path database, AdaptConfig.SqlSettings.JournalMode journalMode) throws SQLException {
     Path dataFolder = AdaptEnvironment.dataDirectory();
-    Path database = databaseFile(dataFolder, config.getSql().getFile());
     try {
       Files.createDirectories(database.getParent());
     } catch (IOException failure) {
@@ -68,7 +77,7 @@ final class SqliteDialect implements SqlDialect {
       throw new SQLException("The SQLite driver refused " + database);
     }
     try {
-      applyPragmas(connection, config.getSql().getJournalMode(), database);
+      applyPragmas(connection, journalMode, database);
       return connection;
     } catch (SQLException failure) {
       try {

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "fuse=0": {
+      "model": "adapt:block/charge"
+    },
+    "fuse=1": {
+      "model": "adapt:block/charge_fuse_1"
+    },
+    "fuse=2": {
+      "model": "adapt:block/charge_fuse_2"
+    },
+    "fuse=3": {
+      "model": "adapt:block/charge_fuse_3"
+    }
+  }
+}

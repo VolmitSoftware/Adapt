@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "o": "adapt:block/smoke_wall_haze",
+    "particle": "minecraft:block/tinted_glass"
+  },
+  "elements": [
+    {
+      "from": [0.5, 0.5, 0.5],
+      "to": [15.5, 15.5, 15.5],
+      "faces": {
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#o",
+          "cullface": "down"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#o",
+          "cullface": "up"
+        },
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#o",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#o",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#o",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#o",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

@@ -33,20 +33,22 @@ class ArchitectGravityShiftRulesTest {
   }
 
   @Test
-  void eightBindingsSitOnTheArrowKeysPlainAndWithShift() {
+  void onlyShiftArrowsAreBoundByDefault() {
     Set<String> keys = new HashSet<>();
-    int shifted = 0;
+    int unbound = 0;
     for (Binding binding : GravityDeclarations.BINDINGS) {
       assertThat(binding.follows()).isNull();
       assertThat(binding.category()).isEqualTo(Id.adapt("architect"));
       assertThat(binding.id().path()).startsWith("architect/gravity_");
-      keys.add(binding.key().key() + "+" + binding.key().modifier());
-      if (binding.key().modifier() == KeyModifier.SHIFT) {
-        shifted++;
+      if (binding.key().key().equals("key.keyboard.unknown")) {
+        unbound++;
+      } else {
+        assertThat(binding.key().modifier()).isEqualTo(KeyModifier.SHIFT);
+        keys.add(binding.key().key());
       }
     }
-    assertThat(keys).hasSize(8);
-    assertThat(shifted).isEqualTo(4);
+    assertThat(keys).containsExactlyInAnyOrder("key.keyboard.up", "key.keyboard.down", "key.keyboard.left", "key.keyboard.right");
+    assertThat(unbound).isEqualTo(4);
   }
 
   @Test

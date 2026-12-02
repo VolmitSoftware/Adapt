@@ -38,6 +38,7 @@ public final class HerbalismDeclarations {
   /** Harvest Moon's scarecrow, which keeps its own count and wear. */
   public static final CustomBlock.Definition<ScarecrowData> SCARECROW = CustomBlock
       .builder(AdaptIds.Blocks.SCARECROW, Id.minecraft("hay_block"), SCARECROW_CODEC, new ScarecrowData(0, 0))
+      .seeThrough()
       .state("facing", 4)
       .build();
   /** Mushroom Wall's blocks: no drops, grown row by row, wilting in their last second. */

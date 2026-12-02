@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
 public final class ConfigFileSupport {
@@ -45,6 +46,21 @@ public final class ConfigFileSupport {
       Consumer<T> normalizeBeforeWrite,
       boolean forceCanonicalizeExisting
   ) throws IOException {
+    return load(canonicalFile, type, fallback, overwriteOnReadFailure, sourceTag, createdMessage, normalizeBeforeWrite,
+        forceCanonicalizeExisting, null);
+  }
+
+  public static <T> T load(
+      File canonicalFile,
+      Class<T> type,
+      T fallback,
+      boolean overwriteOnReadFailure,
+      String sourceTag,
+      String createdMessage,
+      Consumer<T> normalizeBeforeWrite,
+      boolean forceCanonicalizeExisting,
+      BiFunction<String, File, String> migrateBeforeRead
+  ) throws IOException {
     long maxConfigBytes = maxConfigBytesForSourceTag(sourceTag);
     boolean canonicalizeExisting = overwriteOnReadFailure
         && (forceCanonicalizeExisting || shouldCanonicalizeExisting(sourceTag));
@@ -54,7 +70,8 @@ public final class ConfigFileSupport {
           throw new IOException("Config file is too large (" + canonicalFile.length() + " bytes)");
         }
         String raw = IO.readAll(canonicalFile);
-        T loaded = normalizeConfig(deserialize(raw, canonicalFile, type), normalizeBeforeWrite);
+        String migratedRaw = migrateBeforeRead == null ? raw : migrateBeforeRead.apply(raw, canonicalFile);
+        T loaded = normalizeConfig(deserialize(migratedRaw, canonicalFile, type), normalizeBeforeWrite);
         if (loaded == null) {
           throw new IOException("Config parser returned null.");
         }

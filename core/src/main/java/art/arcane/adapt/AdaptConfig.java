@@ -37,6 +37,8 @@ import art.arcane.adapt.util.project.redis.RedisConfig;
 import art.arcane.volmlib.util.collection.KList;
 import art.arcane.volmlib.util.collection.KMap;
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -328,7 +330,8 @@ public class AdaptConfig {
         "core-config",
         "Created missing config [adapt.toml] from defaults.",
         AdaptConfig::normalize,
-        false
+        false,
+        (String raw, File source) -> SqlSettings.migrateLegacyKeys(raw)
     );
   }
 
@@ -616,15 +619,14 @@ public class AdaptConfig {
 
   @Getter
   public static class SqlSettings {
-    @ConfigDoc(value = "Stores player data in a database instead of local json files.", impact = "When disabled Adapt reads and writes data/players/<uuid>.json; when enabled the database chosen by sql.type must open or Adapt fails closed without loading a local fallback.")
-    private boolean enabled = false;
-    @ConfigDoc(value = "Database used while sql.enabled is true: MYSQL or SQLITE.", impact = "MYSQL uses the host, port, database and account below. SQLITE keeps the same tables in the local file named by sql.file and ignores the server settings.")
-    private Type type = Type.MYSQL;
-    @ConfigDoc(value = "SQLite database file, relative to the Adapt folder unless absolute.", impact = "Only read while sql.type is SQLITE. Missing folders are created.")
-    private String file = "data/adapt.db";
+    private static volatile Mode legacyMode;
+    @ConfigDoc(value = "Player data store: SQLITE, JSON or MYSQL.", impact = "SQLITE keeps every profile in the file named by sql.file. JSON writes players/<uuid>.json. MYSQL uses the server settings below. Changing it converts every profile into the new store at the next start and archives the old one under archive/; a MySQL source is left in place. If conversion fails Adapt does not start.")
+    private Mode mode = Mode.SQLITE;
+    @ConfigDoc(value = "SQLite database file, relative to the Adapt data folder unless absolute.", impact = "Only read while sql.mode is SQLITE or while converting from or to it. Missing folders are created.")
+    private String file = "adapt.db";
     @ConfigDoc(value = "SQLite journal mode: WAL, DELETE or TRUNCATE.", impact = "WAL keeps adapt.db-wal and adapt.db-shm beside the database and needs a local disk. DELETE and TRUNCATE use a rollback journal and work on network and container file systems. Every mode syncs each commit to disk.")
     private JournalMode journalMode = JournalMode.WAL;
-    @ConfigDoc(value = "Hostname or address of the SQL server.", impact = "Used to build the jdbc:mysql url; only read while sql.enabled is true and sql.type is MYSQL.")
+    @ConfigDoc(value = "Hostname or address of the SQL server.", impact = "Used to build the jdbc:mysql url; only read while sql.mode is MYSQL or while converting from or to it.")
     private String host = "localhost";
     @ConfigDoc(value = "TCP port the SQL server listens on.", impact = "Must match the server; 3306 is the MySQL default.")
     private int port = 3306;
@@ -641,21 +643,70 @@ public class AdaptConfig {
     @ConfigDoc(value = "Seconds passed to Connection.isValid when probing the SQL link.", impact = "Startup and reconnect validation clamp this to 1-5 seconds, and successful probes are reused for five seconds.")
     private int secondsCheckverify = 30;
 
-    public Type getType() {
-      return type == null ? Type.MYSQL : type;
+    public Mode getMode() {
+      return mode == null ? Mode.SQLITE : mode;
+    }
+
+    /** True unless profiles are kept as json files. */
+    public boolean usesDatabase() {
+      return getMode() != Mode.JSON;
     }
 
     public String getFile() {
-      return file == null || file.isBlank() ? "data/adapt.db" : file.trim();
+      return file == null || file.isBlank() ? "adapt.db" : file.trim();
     }
 
     public JournalMode getJournalMode() {
       return journalMode == null ? JournalMode.WAL : journalMode;
     }
 
-    public enum Type {
-      MYSQL,
-      SQLITE
+    /** The store an adapt.toml from before sql.mode was using, or null when none was read this process. */
+    public static Mode legacyMode() {
+      return legacyMode;
+    }
+
+    /**
+     * Rewrites the old sql.enabled and sql.type keys as sql.mode. A config that kept player data in json files moves
+     * to SQLITE; a database user keeps their database. The old store is remembered for the first conversion.
+     */
+    static String migrateLegacyKeys(String raw) {
+      if (raw == null || !raw.contains("enabled") && !raw.contains("type")) {
+        return raw;
+      }
+      try {
+        JsonElement root = TomlCodec.toJsonElement(raw);
+        if (!root.isJsonObject() || !root.getAsJsonObject().has("sql")
+            || !root.getAsJsonObject().get("sql").isJsonObject()) {
+          return raw;
+        }
+        JsonObject sql = root.getAsJsonObject().getAsJsonObject("sql");
+        if (!sql.has("enabled") && !sql.has("type")) {
+          return raw;
+        }
+        boolean enabled = sql.has("enabled") && sql.get("enabled").isJsonPrimitive() && sql.get("enabled").getAsBoolean();
+        boolean sqlite = sql.has("type") && sql.get("type").isJsonPrimitive()
+            && "SQLITE".equalsIgnoreCase(sql.get("type").getAsString());
+        Mode previous = !enabled ? Mode.JSON : sqlite ? Mode.SQLITE : Mode.MYSQL;
+        sql.remove("enabled");
+        sql.remove("type");
+        sql.addProperty("mode", (previous == Mode.MYSQL ? Mode.MYSQL : Mode.SQLITE).name());
+        if (sql.has("file") && sql.get("file").isJsonPrimitive()) {
+          String file = sql.get("file").getAsString().trim();
+          if (file.startsWith("data/") || file.startsWith("data\\")) {
+            sql.addProperty("file", file.substring("data/".length()));
+          }
+        }
+        legacyMode = previous;
+        return TomlCodec.toToml(root);
+      } catch (IOException | RuntimeException unreadable) {
+        return raw;
+      }
+    }
+
+    public enum Mode {
+      SQLITE,
+      JSON,
+      MYSQL
     }
 
     public enum JournalMode {

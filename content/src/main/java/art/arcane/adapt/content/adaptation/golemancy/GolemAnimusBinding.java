@@ -78,7 +78,6 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.fx.ParticleSpec;
-import art.arcane.adapt.platform.fx.SoundCategory;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -648,8 +647,8 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     AdaptApi.scheduler().runEntity(player, () -> HudStatus.show(player, TextFormat.RED + key.resolve()));
   }
 
-  private static void denySound(PlayerRef player) {
-    AdaptApi.scheduler().runEntity(player, () -> player.playSound(player.location(), Sounds.ENTITY_VILLAGER_NO, SoundCategory.MASTER, DENY_VOLUME, DENY_PITCH));
+  private void denySound(PlayerRef player) {
+    AdaptApi.scheduler().runEntity(player, () -> Fx.sound(this, player, player.location(), Sounds.ENTITY_VILLAGER_NO, DENY_VOLUME, DENY_PITCH, FxKind.FUNCTIONAL));
   }
 
   private record Assessment(BindingVerdict verdict, int golemCap, int tithe, int have) {

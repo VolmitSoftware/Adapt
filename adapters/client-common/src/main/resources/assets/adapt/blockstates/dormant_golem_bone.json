@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=0": {
+      "model": "adapt:block/dormant_golem_bone",
+      "y": 180
+    },
+    "facing=1": {
+      "model": "adapt:block/dormant_golem_bone",
+      "y": 270
+    },
+    "facing=2": {
+      "model": "adapt:block/dormant_golem_bone"
+    },
+    "facing=3": {
+      "model": "adapt:block/dormant_golem_bone",
+      "y": 90
+    }
+  }
+}

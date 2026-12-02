@@ -1,0 +1,38 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "adapt:block/void_glass"
+      }
+    },
+    {
+      "apply": {
+        "model": "adapt:block/void_glass_stars"
+      }
+    },
+    {
+      "when": {
+        "phase": "3"
+      },
+      "apply": {
+        "model": "adapt:block/glass_crack_1"
+      }
+    },
+    {
+      "when": {
+        "phase": "2"
+      },
+      "apply": {
+        "model": "adapt:block/glass_crack_2"
+      }
+    },
+    {
+      "when": {
+        "phase": "1"
+      },
+      "apply": {
+        "model": "adapt:block/glass_crack_3"
+      }
+    }
+  ]
+}

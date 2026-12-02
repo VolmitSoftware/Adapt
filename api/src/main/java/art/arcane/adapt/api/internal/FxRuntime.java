@@ -1,6 +1,5 @@
 package art.arcane.adapt.api.internal;
 
-import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
@@ -41,5 +40,5 @@ public interface FxRuntime {
 
   boolean soundsAllowed(ContentComponent owner, FxKind kind, PlayerRef cause);
 
-  void sound(Adaptation<?> owner, PlayerRef viewer, Loc location, Id sound, float volume, float pitch, FxKind kind);
+  void sound(ContentComponent owner, PlayerRef viewer, Loc location, Id sound, float volume, float pitch, FxKind kind);
 }

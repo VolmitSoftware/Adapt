@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.chronos;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.field.Anchor;
 import art.arcane.adapt.api.field.AnchorPort;
 import art.arcane.adapt.api.field.AnchorSpec;
@@ -14,6 +15,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.ShellRig;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -246,12 +248,19 @@ public final class ChronosStasis {
     return false;
   }
 
-  /** The flash, ring and expanding dome of a fresh bubble, within the cast effect budget. */
+  /**
+   * The cast cue of a fresh bubble and, where no client draws the bubble, its crystal dome, within the cast effect
+   * budget.
+   */
   public void castFx(StasisBubble bubble) {
     if (workBudget.tryCastFx()) {
       double radius = bubble.radius;
       Loc center = bubble.center;
       ChronosStasisField.castFx(owner, center, radius);
+      if (bubble.real == null && !Declarations.registered() && bubble.dome == null) {
+        int lifetime = (int) ((bubble.firstMillis * EXTEND_ROOM) / 50L) + 40;
+        bubble.dome = ChronosStasisField.dome(owner, center, radius, lifetime);
+      }
     }
   }
 
@@ -263,6 +272,7 @@ public final class ChronosStasis {
     for (StasisBubbleCoordinator.Lease lease : coordinator.removeOwner(player.uuid())) {
       StasisBubble bubble = bubbles.remove(lease.bubbleId());
       if (bubble != null && bubble.generation == lease.generation()) {
+        closeDome(bubble, false);
         closeReal(bubble);
         releaseBubbleProjectiles(bubble);
       }
@@ -284,6 +294,7 @@ public final class ChronosStasis {
     lifecycle.incrementAndGet();
     coordinator.clear();
     for (StasisBubble bubble : bubbles.values()) {
+      closeDome(bubble, false);
       closeReal(bubble);
     }
     bubbles.clear();
@@ -489,10 +500,23 @@ public final class ChronosStasis {
       return;
     }
     bubbles.remove(bubble.id, bubble);
+    closeDome(bubble, showFx);
     closeReal(bubble);
     releaseBubbleProjectiles(bubble);
     if (showFx) {
       emitExpiry(bubble);
+    }
+  }
+
+  /** Shrinks the bubble's dome away, or removes it at once. */
+  private void closeDome(StasisBubble bubble, boolean shrink) {
+    ShellRig dome = bubble.dome;
+    if (dome == null) {
+      return;
+    }
+    bubble.dome = null;
+    if (!shrink || !AdaptApi.scheduler().runAt(bubble.center, () -> dome.collapse(ChronosStasisField.DOME_CLOSE_TICKS))) {
+      dome.close();
     }
   }
 
@@ -644,7 +668,7 @@ public final class ChronosStasis {
       return;
     }
     ChronosStasisField.outlineFx(owner, bubble.center, bubble.radius, getOutlineParticleCount(), now,
-        workBudget::tryOutlinePoint);
+        workBudget::tryOutlinePoint, bubble.dome != null);
   }
 
   private void emitExpiry(StasisBubble bubble) {
@@ -711,6 +735,7 @@ public final class ChronosStasis {
     private volatile long nextVisualAt;
     private volatile Field real;
     private volatile Anchor look;
+    private volatile ShellRig dome;
 
     private StasisBubble(UUID id, long generation, UUID ownerId, PlayerRef owner,
                          Loc center, double radius, long expiresAt,

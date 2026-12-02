@@ -43,8 +43,6 @@ class FxKindCoverageTest {
   private static final Map<String, String> RAW_PLATFORM = Map.ofEntries(
       Map.entry("art/arcane/adapt/content/adaptation/architect/ArchitectWirelessRedstone.java",
           "functional: the note a remotely powered note block plays, in the records category, as the block itself would"),
-      Map.entry("art/arcane/adapt/content/adaptation/golemancy/GolemAnimusBinding.java",
-          "functional: the deny sound when a binding is refused"),
       Map.entry("art/arcane/adapt/content/adaptation/golemancy/HarvestFeedback.java",
           "aesthetic: bone-meal particles, gated by Fx.particlesAllowed"),
       Map.entry("art/arcane/adapt/content/adaptation/ranged/RangedHeartseeker.java",
@@ -55,10 +53,6 @@ class FxKindCoverageTest {
           "aesthetic: bleed block-break particles, gated by Fx.particlesAllowed"),
       Map.entry("art/arcane/adapt/content/golem/LiveGolemPlatform.java",
           "functional: the marker over a golem whose storage is full"),
-      Map.entry("art/arcane/adapt/content/golem/command/GolemReply.java",
-          "functional: the tone of a golem command reply, for the player who sent it"),
-      Map.entry("art/arcane/adapt/content/golem/plinth/LivePlinthPlatform.java",
-          "functional: the deny sound when a plinth action is refused"),
       Map.entry("art/arcane/adapt/content/golem/reveal/RevealService.java",
           "functional: the line to a revealed target, drawn for the player who asked")
   );

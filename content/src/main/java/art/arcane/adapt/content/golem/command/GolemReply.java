@@ -1,11 +1,14 @@
 package art.arcane.adapt.content.golem.command;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.command.CommandCaller;
+import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.fx.SoundCategory;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.ArrayList;
@@ -14,6 +17,7 @@ import java.util.Optional;
 
 /** A command answer in Adapt's chat style: prefixed lines in the tone's colour, and the tone's sounds for players. */
 record GolemReply(List<String> lines, Tone tone) {
+  private static final Id GOLEMANCY = Id.adapt(GolemCommand.SKILL);
   private static final String PREFIX = TextFormat.GRAY + "[" + TextFormat.DARK_RED + "Adapt" + TextFormat.GRAY + "] ";
 
   static GolemReply error(String message) {
@@ -48,9 +52,11 @@ record GolemReply(List<String> lines, Tone tone) {
   }
 
   private void deliver(CommandCaller caller, PlayerRef player) {
-    if (player != null) {
+    if (player != null && !tone.sounds.isEmpty()) {
+      Optional<Skill<?>> golemancy = AdaptApi.content().skill(GOLEMANCY);
       for (Sound sound : tone.sounds) {
-        player.playSound(player.location(), sound.id(), SoundCategory.MASTER, sound.volume(), sound.pitch());
+        golemancy.ifPresent((Skill<?> skill) -> Fx.sound(skill, player, player.location(), sound.id(), sound.volume(),
+            sound.pitch(), FxKind.FUNCTIONAL));
       }
     }
     for (String line : lines) {

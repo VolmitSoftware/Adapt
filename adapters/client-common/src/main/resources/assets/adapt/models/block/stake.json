@@ -1,0 +1,59 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "p": "minecraft:block/stripped_oak_log",
+    "t": "minecraft:block/stripped_oak_log_top",
+    "f": "minecraft:block/red_wool",
+    "particle": "minecraft:block/stripped_oak_log"
+  },
+  "elements": [
+    {
+      "from": [7, 0, 7],
+      "to": [9, 14, 9],
+      "faces": {
+        "down": {
+          "texture": "#t"
+        },
+        "up": {
+          "texture": "#t"
+        },
+        "north": {
+          "texture": "#p"
+        },
+        "south": {
+          "texture": "#p"
+        },
+        "west": {
+          "texture": "#p"
+        },
+        "east": {
+          "texture": "#p"
+        }
+      }
+    },
+    {
+      "from": [9, 9, 7.75],
+      "to": [14, 13, 8.25],
+      "faces": {
+        "down": {
+          "texture": "#f"
+        },
+        "up": {
+          "texture": "#f"
+        },
+        "north": {
+          "texture": "#f"
+        },
+        "south": {
+          "texture": "#f"
+        },
+        "west": {
+          "texture": "#f"
+        },
+        "east": {
+          "texture": "#f"
+        }
+      }
+    }
+  ]
+}

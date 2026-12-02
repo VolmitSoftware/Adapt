@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "all": "minecraft:block/tinted_glass",
+    "particle": "minecraft:block/tinted_glass"
+  }
+}

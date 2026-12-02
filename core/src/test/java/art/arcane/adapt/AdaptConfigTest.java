@@ -294,7 +294,7 @@ class AdaptConfigTest {
         AdaptConfig config = new AdaptConfig();
         String canonical = TomlCodec.toToml(config, "core-config");
 
-        assertThat(config.getSql().isEnabled()).isFalse();
+        assertThat(config.getSql().getMode()).isEqualTo(AdaptConfig.SqlSettings.Mode.SQLITE);
         assertThat(config.getRedis().isEnabled()).isFalse();
         assertThat(config.getSql().getPort()).isEqualTo(3306);
         assertThat(config.getSql().getSecondsCheckverify()).isEqualTo(30);
@@ -307,11 +307,11 @@ class AdaptConfigTest {
             .doesNotContain("sqlSecondsCheckverify");
 
         AdaptConfig configured = TomlCodec.fromToml(
-            "[sql]\nenabled = true\nsecondsCheckverify = 45\n\n[redis]\nenabled = true\n",
+            "[sql]\nmode = \"MYSQL\"\nsecondsCheckverify = 45\n\n[redis]\nenabled = true\n",
             AdaptConfig.class
         );
 
-        assertThat(configured.getSql().isEnabled()).isTrue();
+        assertThat(configured.getSql().getMode()).isEqualTo(AdaptConfig.SqlSettings.Mode.MYSQL);
         assertThat(configured.getSql().getSecondsCheckverify()).isEqualTo(45);
         assertThat(configured.getSql().getHost()).isEqualTo("localhost");
         assertThat(configured.getRedis().isEnabled()).isTrue();

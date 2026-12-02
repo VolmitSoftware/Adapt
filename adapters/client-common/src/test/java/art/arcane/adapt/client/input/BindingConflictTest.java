@@ -34,17 +34,13 @@ class BindingConflictTest {
         Binding.Builder builder = follows == null ? Binding.builder(Id.of("adapt", path), KeyDefault.of("key.keyboard.g"))
                 : Binding.builder(Id.of("adapt", path), follows);
         Binding binding = builder.category(skill).build();
-        BindingKeys.add(binding, new Key(binding));
+        BindingKeys.add(binding, new Key());
         return binding.id();
     }
 
     private static final class Key implements BoundKey {
         private InputConstants.Key key;
         private KeyModifier modifier = KeyModifier.NONE;
-
-        private Key(Binding binding) {
-            key = BindingKeys.defaultKey(binding);
-        }
 
         @Override
         public KeyMapping mapping() {

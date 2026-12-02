@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "charge=0": {
+      "model": "adapt:block/rift_anchor"
+    },
+    "charge=1": {
+      "model": "adapt:block/rift_anchor_charge_1"
+    },
+    "charge=2": {
+      "model": "adapt:block/rift_anchor_charge_2"
+    },
+    "charge=3": {
+      "model": "adapt:block/rift_anchor_charge_3"
+    }
+  }
+}

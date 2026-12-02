@@ -6,6 +6,7 @@ import art.arcane.adapt.AdaptEnvironment;
 import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.SimpleComponent;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -17,6 +18,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.engine.adaptation.PlayerStateRegistry;
 import art.arcane.adapt.engine.advancement.AdaptAdvancement;
 import art.arcane.adapt.engine.fx.Fx;
+import art.arcane.adapt.engine.fx.FxEvents;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.tick.TickedObject;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -509,7 +511,13 @@ public abstract class ComponentHost extends TickedObject implements ComponentRun
 
   @Override
   public void sfx(Loc location, Id sound, float volume, float pitch, FxKind kind, @Nullable PlayerRef cause) {
-    fx(location, FxPriority.GAMEPLAY, kind, cause).sound(sound, volume, pitch);
+    if (location == null || sound == null) {
+      return;
+    }
+    if (FxEvents.listening() && FxEvents.post(AdaptEffectEvent.sound(component, location, sound, volume, pitch, kind, cause)).isCancelled()) {
+      return;
+    }
+    Fx.open(component, location, FxPriority.GAMEPLAY, kind, cause).sound(sound, volume, pitch);
   }
 
   static boolean overridesTick(Class<?> type) {

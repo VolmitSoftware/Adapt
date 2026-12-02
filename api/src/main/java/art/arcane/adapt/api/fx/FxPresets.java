@@ -1,12 +1,19 @@
 package art.arcane.adapt.api.fx;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Ready-made effects with Adapt's look: charge, impact, success, failure, ready and progression cues. Each preset has
@@ -105,24 +112,41 @@ public final class FxPresets {
         .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.6F, 1.6F);
   }
 
+  /** The level-up cue at the player; args: integer {@code level}, id {@code skill}. */
+  public static final Id LEVEL_UP_CUE = Id.adapt("progress/level_up");
+  /** The learn cue at the player; args: id {@code adaptation} or {@code skill}, whichever learned. */
+  public static final Id LEARN_CUE = Id.adapt("progress/learn");
+  /** The first-find cue where the thing was found; args: id {@code item} for an item or block, id {@code biome}. */
+  public static final Id DISCOVER_CUE = Id.adapt("progress/discover");
+  /** Every progression cue, for declaring them. */
+  public static final List<Id> PROGRESS_CUES = List.of(LEVEL_UP_CUE, LEARN_CUE, DISCOVER_CUE);
+
   /**
-   * One small burst of dust at the player's chest, about a dozen particles in a ring half a block wide, when
-   * {@link art.arcane.adapt.api.AdaptSettings#progressionParticles()} allows. The level-up sound is the caller's.
-   * Does nothing for null.
+   * The level-up cue at the player when {@link art.arcane.adapt.api.AdaptSettings#progressionParticles()} allows: a
+   * client that draws cues draws it; others see a ring of the skill's icon spin up from the feet past the head and
+   * shrink away. The level-up sound is the caller's. Does nothing for null.
    */
   public static void levelUpBurst(ContentComponent owner, PlayerRef player, int level) {
     if (player == null || !AdaptApi.settings().progressionParticles()) {
       return;
     }
-    Fx.now(owner, player.location().add(0.0D, 1.0D, 0.0D), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .dustRing(0.5D, 8, 0.7F)
-        .dustBurst(4, 0.2D, 0.6F);
+    FxArgs.Builder args = FxArgs.builder().integer("level", level);
+    if (owner != null && owner.getId() != null) {
+      args.id("skill", owner.getId());
+    }
+    Fx.cue(owner, player, new FxCue(LEVEL_UP_CUE, args.build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> {
+          if (!Declarations.registered()) {
+            ProgressDisplays.levelUp(owner, player);
+          }
+        });
   }
 
   /**
-   * A dome of particles that closes on the player over 6 ticks, when
-   * {@link art.arcane.adapt.api.AdaptSettings#progressionParticles()} allows, with a soft chime when
-   * {@link art.arcane.adapt.api.AdaptSettings#progressionSounds()} allows. Does nothing for null.
+   * The learn cue at the player when {@link art.arcane.adapt.api.AdaptSettings#progressionParticles()} allows, with a
+   * soft chime when {@link art.arcane.adapt.api.AdaptSettings#progressionSounds()} allows: a client that draws cues
+   * draws it; others see the adaptation's icon rise in front of the player, turn once and scale out. Does nothing for
+   * null.
    */
   public static void learnCelebration(ContentComponent owner, PlayerRef player) {
     if (player == null) {
@@ -133,17 +157,44 @@ public final class FxPresets {
     if (!particles && !sounds) {
       return;
     }
-    FxTimeline.follow(owner, player, FxKind.AESTHETIC, player)
-        .duration(6)
-        .priority(FxPriority.TRANSITION)
-        .frame((fx, tick, progress) -> {
-          if (particles) {
-            fx.dome(Particles.ENCHANT, 1.6D - (1.2D * progress), 10);
+    if (sounds) {
+      Fx.now(owner, player, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 0.9F);
+    }
+    if (!particles) {
+      return;
+    }
+    FxArgs.Builder args = FxArgs.builder();
+    if (owner != null && owner.getId() != null) {
+      args.id(owner instanceof Adaptation<?> ? "adaptation" : "skill", owner.getId());
+    }
+    Fx.cue(owner, player, new FxCue(LEARN_CUE, args.build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> {
+          if (!Declarations.registered()) {
+            ProgressDisplays.learn(owner, player);
           }
-          if (tick == 0 && sounds) {
-            fx.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 0.9F);
+        });
+  }
+
+  /**
+   * The first-find cue at {@code at} for {@code player}, with {@code args} naming what was found (id {@code item} for
+   * an item or block, id {@code biome} for a biome): a client that draws cues draws it; others see {@code shown} float
+   * there, turn slowly and shrink away. {@code accents} adds what the caller draws with it on the fallback emitter,
+   * such as a chime. Does nothing for a null player or place.
+   */
+  public static void discovery(ContentComponent owner, PlayerRef player, Loc at, FxArgs args, @Nullable Id shown,
+                               FxPriority priority, @Nullable Consumer<FxEmitter> accents) {
+    if (player == null || at == null) {
+      return;
+    }
+    Fx.cue(owner, at, new FxCue(DISCOVER_CUE, args == null ? FxArgs.EMPTY : args), priority, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> {
+          if (accents != null) {
+            accents.accept(fx);
           }
-        })
-        .start();
+          if (shown != null && !Declarations.registered()) {
+            ProgressDisplays.discover(owner, player, at, ProgressDisplays.create(shown));
+          }
+        });
   }
 }

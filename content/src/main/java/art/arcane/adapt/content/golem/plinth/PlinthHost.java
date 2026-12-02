@@ -6,6 +6,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Optional;
@@ -27,6 +28,10 @@ public interface PlinthHost {
   /** Cue {@code cue} at {@code at}; viewers without it get {@code fallback}. */
   default void cue(Loc at, FxCue cue, FxPriority priority, FxKind kind, PlayerRef cause, Consumer<FxEmitter> fallback) {
     fallback.accept(fx(at, priority, kind, cause));
+  }
+
+  /** Plays {@code sound} for {@code viewer} alone. */
+  default void sound(PlayerRef viewer, Id sound, float volume, float pitch) {
   }
 
   void infused(PlayerRef player, Infusion infusion, Loc at);

@@ -30,6 +30,7 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
@@ -84,6 +85,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.Environment;
@@ -105,6 +107,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   private final XpSource orbs = xpSource("orbs", Text.key("adapt.xp_guide.discovery.orbs"));
   static final String UNKNOWN_ENTITY_TYPE = "UNKNOWN";
   private static final double DISCOVERY_RARE_VALUE = 24.0D;
+  private static final Id BIOME_FIND = Id.minecraft("compass");
   private static final long TARGET_CHECK_INTERVAL_MILLIS = 500L;
 
   private final Cooldowns targetCheckThrottle = cooldowns();
@@ -382,14 +385,14 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
       double value = getValue(bd);
       discovered.award(p, getConfig().discoverBlockBaseXP + (value * getConfig().discoverBlockValueXPMultiplier));
       addStat(p, "discovery.blocks", 1);
-      celebrateDiscovery(p, l.add(0.5, 0.5, 0.5), value);
+      celebrateDiscovery(p, l.add(0.5, 0.5, 0.5), value, bd.type());
       found(p, l, false);
     }
 
     seeItem(p, bd.type());
   }
 
-  private void celebrateDiscovery(PlayerRef cause, Loc loc, double value) {
+  private void celebrateDiscovery(PlayerRef cause, Loc loc, double value, Id found) {
     boolean force = getConfig().forceDiscoveryParticles;
     FxPriority priority = force ? FxPriority.GAMEPLAY : FxPriority.AMBIENT;
     if (Declarations.registered()) {
@@ -398,31 +401,30 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
       });
       return;
     }
-    if (value >= DISCOVERY_RARE_VALUE) {
-      timeline(loc, FxKind.AESTHETIC, cause)
-          .duration(8)
-          .priority(priority)
-          .cullRadius(20)
-          .frame((f, tick, progress) -> {
-            if (force) {
-              f.forced();
-            }
-            f.dustHelix(0.5D, 1.6D, 6, progress * Math.PI * 2.0D, 0.9F);
-            if (tick == 0) {
-              f.chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.0F, Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.3F, 1.0F);
-            }
-            if (tick == 4) {
-              f.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.5F);
-            }
-          })
-          .start();
-    } else {
-      FxEmitter emitter = fx(loc, priority, FxKind.AESTHETIC, cause);
+    boolean rare = value >= DISCOVERY_RARE_VALUE;
+    FxPresets.discovery(this, cause, loc.add(0D, 0.75D, 0D), FxArgs.builder().id("item", found).build(), found, priority,
+        (FxEmitter accents) -> {
       if (force) {
-        emitter.forced();
+        accents.forced();
       }
-      emitter.particle(Particles.END_ROD, 3, 0, 0, 0, 0.1, 0.02);
+      if (rare) {
+        accents.chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.6F, 1.0F, Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.3F, 1.0F);
+      }
+    });
+  }
+
+  /** A compass that floats up in front of the player and turns, with the biome named to clients that draw it. */
+  private void celebrateBiome(PlayerRef player, Id biome) {
+    Loc feet = player.location();
+    Vec3 facing = feet.direction().withY(0D);
+    facing = facing.lengthSquared() < 1.0E-4D ? new Vec3(0D, 0D, 1D) : facing.normalize();
+    Loc front = feet.add(facing.x() * 1.6D, 1.0D, facing.z() * 1.6D);
+    FxArgs.Builder args = FxArgs.builder();
+    if (biome != null) {
+      args.id("biome", biome);
     }
+    FxPresets.discovery(this, player, front, args.build(), BIOME_FIND, FxPriority.TRANSITION, (FxEmitter accents) -> accents
+        .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.2F, Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.3F, 1.4F));
   }
 
   public void seeItem(PlayerRef p, Id bd) {
@@ -647,17 +649,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
       boolean discoveredBiome = seeBiome(player, biome);
       lastTargetObservations.put(playerId, observation);
       if (discoveredBiome) {
-        timeline(player.location(), FxKind.AESTHETIC, player)
-            .duration(24)
-            .priority(FxPriority.TRANSITION)
-            .cullRadius(24)
-            .frame((f, tick, progress) -> {
-              f.dustRing(0.5D + (progress * 3.5D), 12, 1.0F);
-              if (tick == 0) {
-                f.chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.2F, Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.3F, 1.4F);
-              }
-            })
-            .start();
+        celebrateBiome(player, biome);
       }
     } catch (Throwable ex) {
       AdaptApi.log().verbose("Failed to get target block for " + player.name() + ": "

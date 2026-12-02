@@ -57,7 +57,7 @@ public final class CraftingDeclarations {
   public static final CustomItem.Definition<CustomItem.Plain> HAND_WRAPS =
       CustomItem.builder(AdaptIds.Items.HAND_WRAPS, Id.minecraft("leather")).maxStackSize(1).build();
   public static final CustomBlock.Definition<CustomBlock.Plain> PREFAB_CRATE =
-      CustomBlock.builder(AdaptIds.Blocks.PREFAB_CRATE, Id.minecraft("chest")).state("open", 2).build();
+      CustomBlock.builder(AdaptIds.Blocks.PREFAB_CRATE, Id.minecraft("chest")).seeThrough().state("open", 2).build();
 
   public static final SoundDefinition DECONSTRUCT_SOUND =
       new SoundDefinition(AdaptIds.Sounds.CRAFTING_DECONSTRUCT, Id.minecraft("entity.sheep.shear"));

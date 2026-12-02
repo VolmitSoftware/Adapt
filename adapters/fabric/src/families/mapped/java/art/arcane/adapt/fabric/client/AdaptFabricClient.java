@@ -13,6 +13,7 @@ public final class AdaptFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         FabricEntityRenderers.register();
+        FabricBlockLayers.register();
         AdaptClient client = ClientPlatform.start(FabricClientChannel.register(), FabricLoader.getInstance().getConfigDir());
         FabricKeyMappings.register();
         FabricClientFidelity.register(client);

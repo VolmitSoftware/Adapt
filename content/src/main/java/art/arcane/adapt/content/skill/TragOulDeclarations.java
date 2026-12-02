@@ -182,7 +182,7 @@ public final class TragOulDeclarations {
   public static final CustomBlock.Definition<CustomBlock.Plain> BONE_WALL =
       CustomBlock.builder(AdaptIds.Blocks.BONE_WALL, Id.minecraft("bone_block")).temporary().state("phase", 4).build();
   public static final CustomBlock.Definition<CustomBlock.Plain> SHALLOW_GRAVE =
-      CustomBlock.builder(AdaptIds.Blocks.SHALLOW_GRAVE, Id.minecraft("coarse_dirt")).temporary().build();
+      CustomBlock.builder(AdaptIds.Blocks.SHALLOW_GRAVE, Id.minecraft("coarse_dirt")).temporary().seeThrough().build();
 
   private TragOulDeclarations() {
   }

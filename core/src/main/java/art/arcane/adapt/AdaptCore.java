@@ -1,5 +1,6 @@
 package art.arcane.adapt;
 
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.ComponentRegistrar;
 import art.arcane.adapt.engine.adaptation.BonusBlockBreaks;
@@ -49,9 +50,11 @@ import art.arcane.adapt.engine.ability.internal.AbilityHooksRuntime;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.common.inventorygui.GuiSessions;
 import art.arcane.adapt.util.common.io.SQLManager;
+import art.arcane.adapt.util.common.io.StorageMigration;
 import art.arcane.adapt.util.common.world.BlockScanScheduler;
 import art.arcane.adapt.util.config.ConfigHotload;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -135,9 +138,14 @@ public final class AdaptCore {
     AdaptLog.debug("XP Curve: " + AdaptConfig.get().getXpCurve());
     AdaptLog.debug("XP/Level base: " + AdaptConfig.get().getPlayerXpPerSkillLevelUpBase());
     AdaptLog.debug("XP/Level multiplier: " + AdaptConfig.get().getPlayerXpPerSkillLevelUpLevelMultiplier());
+    Path storage = AdaptEnvironment.storageDirectory();
+    if (storage != null) {
+      StorageMigration.run(AdaptConfig.get(), storage);
+    }
     sqlManager = new SQLManager();
-    if (AdaptConfig.get().getSql().isEnabled() && !sqlManager.establishConnection()) {
-      throw new IllegalStateException("SQL persistence is enabled, but its transactional storage gate failed");
+    if (AdaptConfig.get().getSql().usesDatabase() && !sqlManager.establishConnection()) {
+      throw new IllegalStateException("Player data store " + AdaptConfig.get().getSql().getMode()
+          + " is selected, but its transactional storage gate failed");
     }
     startTicking();
     playerDataPersistenceQueue = new PlayerDataPersistenceQueue(new PlayerDataPersistenceQueue.Host() {
@@ -253,6 +261,7 @@ public final class AdaptCore {
       phase("Adapt server", server::unregister);
     }
     phase("components", registrar::unregisterAll);
+    phase("display rigs", DisplayRig::closeAll);
     phase("ability cost tickets", () -> AbilityHooksRuntime.get().cost().drain(AbilityRefundReason.SERVER_SHUTDOWN));
     phase("player state registry", PlayerStateRegistry::reset);
     AdvancementManager advancements = advancementManager;

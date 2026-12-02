@@ -25,7 +25,6 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.Billboard;
 import art.arcane.adapt.platform.entity.display.ItemDisplayMode;
 import art.arcane.adapt.platform.entity.display.ItemDisplayRef;
-import art.arcane.adapt.platform.fx.SoundCategory;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -201,7 +200,11 @@ final class LivePlinthPlatform implements PlinthPlatform {
 
   @Override
   public void denied(PlayerRef player) {
-    AdaptApi.scheduler().runEntity(player, () -> player.playSound(player.location(), Sounds.ENTITY_VILLAGER_NO, SoundCategory.MASTER, DENY_VOLUME, DENY_PITCH));
+    PlinthHost active = host.get();
+    if (active == null) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(player, () -> active.sound(player, Sounds.ENTITY_VILLAGER_NO, DENY_VOLUME, DENY_PITCH));
   }
 
   @Override

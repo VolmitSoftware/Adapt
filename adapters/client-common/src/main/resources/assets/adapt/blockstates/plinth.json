@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "infusing=0": {
+      "model": "adapt:block/plinth"
+    },
+    "infusing=1": {
+      "model": "adapt:block/plinth_infusing"
+    }
+  }
+}

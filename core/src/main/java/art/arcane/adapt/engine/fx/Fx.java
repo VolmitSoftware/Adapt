@@ -3,6 +3,7 @@ package art.arcane.adapt.engine.fx;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.api.content.Skill;
@@ -31,18 +32,33 @@ public final class Fx {
   private Fx() {
   }
 
+  /** An emitter at {@code location}; one that draws nothing when a listener cancels its {@link AdaptEffectEvent}. */
   public static FxEmitter now(ContentComponent owner, Loc location, FxPriority priority, FxKind kind, PlayerRef cause) {
     if (owner == null || location == null || priority == null) {
       return WorldEmitter.NO_OP;
     }
-    return emitter(particlesAllowed(owner, kind, cause), soundsAllowed(owner, kind, cause), color(owner), location.world(), location.x(), location.y(), location.z(), priority);
+    if (FxEvents.listening() && FxEvents.post(AdaptEffectEvent.emitter(owner, location, null, priority, kind, cause)).isCancelled()) {
+      return WorldEmitter.NO_OP;
+    }
+    return open(owner, location, priority, kind, cause);
   }
 
+  /** As {@link #now(ContentComponent, Loc, FxPriority, FxKind, PlayerRef)}, anchored at {@code entity}. */
   public static FxEmitter now(ContentComponent owner, EntityRef entity, FxPriority priority, FxKind kind, PlayerRef cause) {
     if (owner == null || entity == null || entity.world() == null || priority == null) {
       return WorldEmitter.NO_OP;
     }
-    Loc location = entity.location();
+    if (FxEvents.listening() && FxEvents.post(AdaptEffectEvent.emitter(owner, null, entity, priority, kind, cause)).isCancelled()) {
+      return WorldEmitter.NO_OP;
+    }
+    return open(owner, entity.location(), priority, kind, cause);
+  }
+
+  /** An emitter at {@code location} without an {@link AdaptEffectEvent}, for an effect that already posted its own. */
+  public static FxEmitter open(ContentComponent owner, Loc location, FxPriority priority, FxKind kind, PlayerRef cause) {
+    if (owner == null || location == null || location.world() == null || priority == null) {
+      return WorldEmitter.NO_OP;
+    }
     return emitter(particlesAllowed(owner, kind, cause), soundsAllowed(owner, kind, cause), color(owner), location.world(), location.x(), location.y(), location.z(), priority);
   }
 
@@ -97,8 +113,11 @@ public final class Fx {
    * Plays {@code sound} at {@code location} for {@code viewer} alone, wherever the viewer snapshot last placed them; for a
    * player who has just teleported, whom an emitter at their new location would still miss. The viewer is the cause.
    */
-  public static void sound(Adaptation<?> adaptation, PlayerRef viewer, Loc location, Id sound, float volume, float pitch, FxKind kind) {
-    if (adaptation == null || viewer == null || location == null || sound == null || !soundsAllowed(adaptation, kind, viewer)) {
+  public static void sound(ContentComponent owner, PlayerRef viewer, Loc location, Id sound, float volume, float pitch, FxKind kind) {
+    if (owner == null || viewer == null || location == null || sound == null || !soundsAllowed(owner, kind, viewer)) {
+      return;
+    }
+    if (FxEvents.listening() && FxEvents.post(AdaptEffectEvent.sound(owner, location, sound, volume, pitch, kind, viewer)).isCancelled()) {
       return;
     }
     if (FxBudget.densityScalar(FxPriority.TRANSITION) <= 0) {

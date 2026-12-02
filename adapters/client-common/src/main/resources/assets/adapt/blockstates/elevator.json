@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=0": {
+      "model": "adapt:block/elevator"
+    },
+    "lit=1": {
+      "model": "adapt:block/elevator_lit"
+    }
+  }
+}

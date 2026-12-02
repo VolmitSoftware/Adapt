@@ -83,9 +83,9 @@ class ConfigDocumentationTest {
     String canonical = TomlCodec.toToml(new AdaptConfig(), "core-config");
 
     assertThat(canonical)
-        .contains("# Stores player data in a database instead of local json files.")
+        .contains("# Player data store: SQLITE, JSON or MYSQL.")
         .contains("# Accelerates fenced player-data handoff between SQL-backed servers over Redis.")
-        .contains("# Effect: Used to build the jdbc:mysql url; only read while sql.enabled is true and sql.type is MYSQL.")
+        .contains("# Effect: Used to build the jdbc:mysql url; only read while sql.mode is MYSQL or while converting from or to it.")
         .contains("# Effect: Used for both the pub/sub subscriber and the publisher connection.");
   }
 

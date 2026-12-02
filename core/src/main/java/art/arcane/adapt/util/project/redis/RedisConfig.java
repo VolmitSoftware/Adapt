@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 @Data
 @Accessors(chain = true)
 public class RedisConfig {
-  @ConfigDoc(value = "Accelerates fenced player-data handoff between SQL-backed servers over Redis.", impact = "Ignored unless sql.enabled is also true; request-correlated transfer snapshots never replace SQL ownership, and the endpoint must be reachable at startup when enabled.")
+  @ConfigDoc(value = "Accelerates fenced player-data handoff between SQL-backed servers over Redis.", impact = "Ignored while sql.mode is JSON; request-correlated transfer snapshots never replace SQL ownership, and the endpoint must be reachable at startup when enabled.")
   private boolean enabled = false;
   @ConfigDoc(value = "Hostname or address of the Redis server.", impact = "Used for both the pub/sub subscriber and the publisher connection.")
   private @NonNull String host = "127.0.0.1";

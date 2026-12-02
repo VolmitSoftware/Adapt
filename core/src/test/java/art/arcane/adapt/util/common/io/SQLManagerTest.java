@@ -53,7 +53,11 @@ class SQLManagerTest {
     Field configField = AdaptConfig.class.getDeclaredField("config");
     configField.setAccessible(true);
     previousConfig = (AdaptConfig) configField.get(null);
-    configField.set(null, new AdaptConfig());
+    AdaptConfig config = new AdaptConfig();
+    Field modeField = AdaptConfig.SqlSettings.class.getDeclaredField("mode");
+    modeField.setAccessible(true);
+    modeField.set(config.getSql(), AdaptConfig.SqlSettings.Mode.MYSQL);
+    configField.set(null, config);
   }
 
   @AfterEach

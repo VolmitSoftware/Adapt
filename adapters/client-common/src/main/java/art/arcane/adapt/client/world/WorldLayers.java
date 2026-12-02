@@ -63,6 +63,7 @@ public final class WorldLayers {
             EntityLines.add(lines, frame.partialTick());
             AimArc.add(lines, frame.partialTick());
             WorldDraw.lines(frame, lines);
+            WorldDraw.meshes(frame, WorldMeshes.frame(frame.cameraX(), frame.cameraY(), frame.cameraZ(), frame.partialTick()));
         } catch (RuntimeException failure) {
             LOGGER.error("Adapt could not draw marks", failure);
         }

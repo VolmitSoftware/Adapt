@@ -30,12 +30,11 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
@@ -45,6 +44,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.ShellRig;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -53,6 +53,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.entity.display.Brightness;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
@@ -62,7 +63,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -78,6 +79,15 @@ import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
 
 public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Config> {
+  static final int DOME_CLOSE_TICKS = 7;
+  private static final int DOME_GROW_TICKS = 10;
+  private static final int DOME_STEP_TICKS = 10;
+  private static final double DOME_DEGREES_PER_STEP = 6D;
+  private static final double DOME_PANEL_THICKNESS = 0.06D;
+  private static final Id DOME_PANEL = Id.minecraft("purple_stained_glass");
+  private static final Id DOME_CRYSTAL = Id.minecraft("amethyst_cluster");
+  private static final Brightness DOME_PANEL_LIGHT = new Brightness(11, 15);
+  private static final Brightness DOME_CRYSTAL_LIGHT = new Brightness(15, 15);
   public static final Id ID = Id.adapt("chronos/stasis_field");
   public static final PlayerPreference<CommonPreferences.Toggle> CLOCK_SOUNDS = CommonPreferences.toggle("clock-sounds", Text.key("adapt.chronos.preferences.chronosstasisfield.clock-sounds"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> OFFHAND = CommonPreferences.toggle("offhand-shard", Text.key("adapt.chronos.preferences.chronosstasisfield.offhand-shard"), CommonPreferences.Toggle.OFF);
@@ -247,27 +257,31 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     xp(player, center, getCastXp(level));
   }
 
-  /** The flash, ring and expanding dome of a fresh bubble. */
+  /** The cast cue of a fresh bubble; vanilla clients see its dome grow instead of a particle burst. */
   public static void castFx(Adaptation<?> owner, Loc center, double radius) {
     ChronosCues.play(owner, center, ChronosCues.STASIS_CAST, FxArgs.builder().number("radius", radius).build(),
         FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null, (FxEmitter cueFx) -> cueFx
-        .particle(Particles.FLASH, 1, 0D, 0D, 0D, 0D, 0D)
-        .dustRing(new Rgb(120, 200, 255), radius, 24, 1.2F)
+        .particle(Particles.END_ROD, 4, 0D, 0D, 0D, 0.25D, 0.02D)
         .chord(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6F, 1.5F,
             Sounds.BLOCK_GLASS_PLACE, 0.5F, 0.7F));
-    if (Declarations.registered()) {
-      return;
+  }
+
+  /**
+   * The bubble as a faceted amethyst dome of glass panels and crystals for players whose client does not draw it:
+   * grows out of the centre, turns slowly while it holds; null when it cannot be shown.
+   */
+  static ShellRig dome(Adaptation<?> owner, Loc center, double radius, int lifetimeTicks) {
+    DisplayRig rig = DisplayRig.open(owner, center, radius + 48D, lifetimeTicks, FxKind.FUNCTIONAL, null,
+        DisplayRig::fallbackViewer);
+    if (rig == null) {
+      return null;
     }
-    FxTimeline.at(owner, center, FxKind.FUNCTIONAL, null)
-        .duration(4)
-        .priority(FxPriority.GAMEPLAY)
-        .cullRadius(radius + 16D)
-        .frame((emitter, tick, progress) -> emitter.dome(
-            Particles.END_ROD,
-            radius * (0.4D + (0.6D * progress)),
-            16
-        ))
-        .start();
+    ShellRig dome = new ShellRig(rig, radius, 0.04D);
+    int turn = dome.group(Vec3.UP, Math.toRadians(DOME_DEGREES_PER_STEP));
+    dome.facets(DOME_PANEL, DOME_PANEL_THICKNESS, turn, DOME_PANEL_LIGHT, radius >= 2D ? DOME_CRYSTAL : null,
+        DOME_CRYSTAL_LIGHT);
+    dome.start(DOME_GROW_TICKS, DOME_STEP_TICKS);
+    return dome;
   }
 
   public static void freezeFx(Adaptation<?> owner, Loc at, PlayerRef cause) {
@@ -277,14 +291,19 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   }
 
   /** The spinning shell of a live bubble; each point asks {@code budget} first. */
-  public static void outlineFx(Adaptation<?> owner, Loc center, double radius, int points, long now, BooleanSupplier budget) {
+  public static void outlineFx(Adaptation<?> owner, Loc center, double radius, int points, long now, BooleanSupplier budget,
+                               boolean domed) {
     double spin = ((now % 4_000L) / 4_000D) * Math.PI * 2D;
     if (!budget.getAsBoolean()) {
       return;
     }
     ChronosCues.play(owner, center, ChronosCues.STASIS_SHELL, FxArgs.builder().number("radius", radius).number("spin", spin)
             .integer("points", points).build(), FxPriority.AMBIENT, FxKind.FUNCTIONAL, null,
-        (FxEmitter shell) -> shellPoints(shell, radius, points, spin, budget));
+        (FxEmitter shell) -> {
+          if (!domed) {
+            shellPoints(shell, radius, points, spin, budget);
+          }
+        });
   }
 
   private static void shellPoints(FxEmitter shell, double radius, int points, double spin, BooleanSupplier budget) {
@@ -314,9 +333,8 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
   public static void expiryFx(Adaptation<?> owner, Loc center, double radius) {
     ChronosCues.play(owner, center, ChronosCues.STASIS_END, FxArgs.builder().number("radius", radius).build(),
         FxPriority.TRANSITION, FxKind.FUNCTIONAL, null, (FxEmitter cueFx) -> cueFx
-        .particle(Particles.FLASH, 1, 0D, 0D, 0D, 0D, 0D)
-        .particle(Particles.PORTAL, 20, 0D, 0D, 0D, radius * 0.4D, 0.5D)
-        .sound(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.5F, 0.9F));
+        .particle(Particles.END_ROD, 4, 0D, 0D, 0D, 0.25D, 0.02D)
+        .chord(Sounds.BLOCK_AMETHYST_BLOCK_BREAK, 0.5F, 0.9F, Sounds.BLOCK_AMETHYST_CLUSTER_BREAK, 0.4F, 1.3F));
   }
 
   private void playReject(PlayerRef player) {

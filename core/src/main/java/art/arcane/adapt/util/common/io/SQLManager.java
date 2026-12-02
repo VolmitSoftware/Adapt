@@ -85,7 +85,7 @@ public class SQLManager {
     nanoTime = required.nanoTime();
     tokenSupplier = required.tokenSupplier();
     claimScheduler = required.claimScheduler();
-    dialect = SqlDialect.of(AdaptConfig.get().getSql().getType());
+    dialect = SqlDialect.of(AdaptConfig.get().getSql().getMode());
   }
 
   public synchronized boolean establishConnection() {

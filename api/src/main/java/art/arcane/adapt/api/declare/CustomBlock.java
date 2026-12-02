@@ -46,6 +46,7 @@ public final class CustomBlock {
     private final boolean unbreakableByOthers;
     private final boolean faceAttached;
     private final boolean collides;
+    private final boolean occludes;
     private final boolean hasItem;
     private final int light;
     private final Map<String, Integer> states;
@@ -59,6 +60,7 @@ public final class CustomBlock {
       this.unbreakableByOthers = builder.unbreakableByOthers;
       this.faceAttached = builder.faceAttached;
       this.collides = builder.collides;
+      this.occludes = builder.occludes;
       this.hasItem = builder.hasItem;
       this.light = builder.light;
       this.states = Collections.unmodifiableMap(new LinkedHashMap<>(builder.states));
@@ -96,6 +98,11 @@ public final class CustomBlock {
 
     public boolean collides() {
       return collides;
+    }
+
+    /** False when the model is smaller than the cell, so neighbours keep the faces it would hide. */
+    public boolean occludes() {
+      return occludes;
     }
 
     public boolean hasItem() {
@@ -152,6 +159,7 @@ public final class CustomBlock {
     private boolean unbreakableByOthers;
     private boolean faceAttached;
     private boolean collides = true;
+    private boolean occludes = true;
     private boolean hasItem = true;
     private int light;
 
@@ -180,6 +188,11 @@ public final class CustomBlock {
 
     public Builder<D> noCollision() {
       this.collides = false;
+      return this;
+    }
+
+    public Builder<D> seeThrough() {
+      this.occludes = false;
       return this;
     }
 

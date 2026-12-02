@@ -161,7 +161,7 @@ public class AdaptServer extends TickedObject {
 
   public AdaptServer() {
     super("core", UUID.randomUUID().toString(), 1000);
-    sqlPersistenceEnabled = AdaptConfig.get().getSql().isEnabled();
+    sqlPersistenceEnabled = AdaptConfig.get().getSql().usesDatabase();
     load();
   }
 
@@ -1469,7 +1469,7 @@ public class AdaptServer extends TickedObject {
       completion.complete(PlayerDataResetResult.DISPATCH_REJECTED);
       return completion;
     }
-    if (AdaptConfig.get().getSql().isEnabled()) {
+    if (AdaptConfig.get().getSql().usesDatabase()) {
       resetFencedPlayerData(playerId, completion);
       return completion;
     }
@@ -2010,7 +2010,7 @@ public class AdaptServer extends TickedObject {
   }
 
   public void load() {
-    File f = AdaptEnvironment.dataFile("data", "server-data.json");
+    File f = AdaptEnvironment.storageFile("server-data.json");
     if (f.exists()) {
       try {
         AdaptServerData loaded = Json.fromJson(IO.readAll(f), AdaptServerData.class);
@@ -2027,7 +2027,7 @@ public class AdaptServer extends TickedObject {
 
   @SneakyThrows
   public void save() {
-    File file = AdaptEnvironment.dataFile("data", "server-data.json");
+    File file = AdaptEnvironment.storageFile("server-data.json");
     PlayerDataPersistenceQueue.writeSnapshot(file, Json.toJson(data, true));
   }
 

@@ -4,6 +4,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.declare.CueSource;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
@@ -18,6 +19,7 @@ import art.arcane.adapt.client.protocol.fidelity.FidelityProtocol;
 import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.client.server.ClientUiService;
 import art.arcane.adapt.engine.fx.Fx;
+import art.arcane.adapt.engine.fx.FxEvents;
 import art.arcane.adapt.engine.fx.FxTimeline;
 import art.arcane.adapt.engine.fx.WorldEmitter;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -65,37 +67,64 @@ public final class FxBridge implements FxRuntime {
   @Override
   public void cue(ContentComponent owner, Loc location, FxCue cue, FxPriority priority, FxKind kind, PlayerRef cause,
                   Consumer<FxEmitter> fallback) {
-    FxEmitter emitter = WorldEmitter.unscoped(() -> now(owner, location, priority, kind, cause));
+    FxArgs args = cue.args();
+    if (owner != null && FxEvents.listening()) {
+      AdaptEffectEvent event = FxEvents.post(AdaptEffectEvent.cue(owner, location, null, cue, priority, kind, cause));
+      if (event.isCancelled()) {
+        return;
+      }
+      args = event.args();
+    }
+    FxEmitter emitter = WorldEmitter.unscoped(() -> open(owner, location, priority, kind, cause));
     if (location == null) {
       fallback.accept(emitter);
       return;
     }
     FxFrame.Cue frame = new FxFrame.Cue(cue.id(), skill(owner), new Vec3(location.x(), location.y(), location.z()),
-        FxFrame.NO_ENTITY, cue.args());
+        FxFrame.NO_ENTITY, args);
     play(emitter, frame, priority, fallback);
   }
 
   @Override
   public void cue(ContentComponent owner, EntityRef entity, FxCue cue, FxPriority priority, FxKind kind,
                   PlayerRef cause, Consumer<FxEmitter> fallback) {
-    FxEmitter emitter = WorldEmitter.unscoped(() -> now(owner, entity, priority, kind, cause));
-    Loc location = entity == null ? null : entity.location();
+    FxArgs args = cue.args();
+    if (owner != null && entity != null && FxEvents.listening()) {
+      AdaptEffectEvent event = FxEvents.post(AdaptEffectEvent.cue(owner, null, entity, cue, priority, kind, cause));
+      if (event.isCancelled()) {
+        return;
+      }
+      args = event.args();
+    }
+    Loc location = entity == null || entity.world() == null ? null : entity.location();
+    FxEmitter emitter = WorldEmitter.unscoped(() -> open(owner, location, priority, kind, cause));
     if (location == null) {
       fallback.accept(emitter);
       return;
     }
     FxFrame.Cue frame = new FxFrame.Cue(cue.id(), skill(owner), new Vec3(location.x(), location.y(), location.z()),
-        entity.entityId(), cue.args());
+        entity.entityId(), args);
     play(emitter, frame, priority, fallback);
   }
 
   /**
    * Live on a modded server only, where every client plays cues; elsewhere some viewer could not, so the caller keeps
-   * its own timeline.
+   * its own timeline. Posted on every server, so a cancelled attachment stops that timeline too.
    */
   @Override
   public FxAttach attach(ContentComponent owner, EntityRef entity, FxCue cue, FxKind kind, PlayerRef cause) {
-    if (owner == null || entity == null || cue == null || ClientUiService.tier() != ServerTier.MODDED
+    if (owner == null || entity == null || cue == null) {
+      return FxAttach.NONE;
+    }
+    FxArgs args = cue.args();
+    if (FxEvents.listening()) {
+      AdaptEffectEvent event = FxEvents.post(AdaptEffectEvent.attach(owner, entity, cue, kind, cause));
+      if (event.isCancelled()) {
+        return new Cancelled(entity);
+      }
+      args = event.args();
+    }
+    if (ClientUiService.tier() != ServerTier.MODDED
         || !(particlesAllowed(owner, kind, cause) || soundsAllowed(owner, kind, cause))) {
       return FxAttach.NONE;
     }
@@ -104,7 +133,7 @@ public final class FxBridge implements FxRuntime {
       return FxAttach.NONE;
     }
     int handle = HANDLES.incrementAndGet();
-    FxFrame.CueAttach frame = new FxFrame.CueAttach(handle, cue.id(), skill(owner), entity.entityId(), cue.args());
+    FxFrame.CueAttach frame = new FxFrame.CueAttach(handle, cue.id(), skill(owner), entity.entityId(), args);
     List<UUID> viewers = new ArrayList<>();
     for (PlayerRef player : world.players()) {
       UUID viewer = player.uuid();
@@ -127,9 +156,14 @@ public final class FxBridge implements FxRuntime {
   }
 
   @Override
-  public void sound(Adaptation<?> owner, PlayerRef viewer, Loc location, Id sound,
+  public void sound(ContentComponent owner, PlayerRef viewer, Loc location, Id sound,
                     float volume, float pitch, FxKind kind) {
     Fx.sound(owner, viewer, location, sound, volume, pitch, kind);
+  }
+
+  /** An emitter whose cue already posted its {@link AdaptEffectEvent}. */
+  private static FxEmitter open(ContentComponent owner, Loc location, FxPriority priority, FxKind kind, PlayerRef cause) {
+    return WorldEmitter.owned(Fx.open(owner, location, priority, kind, cause), skill(owner), partner(owner));
   }
 
   /**
@@ -177,6 +211,35 @@ public final class FxBridge implements FxRuntime {
 
   private static boolean mutated(Id id) {
     return id != null && id.path() != null && id.path().startsWith(MUTATED);
+  }
+
+  /** An attachment a listener cancelled: draws nothing and stays active until ended, so no fallback runs. */
+  private static final class Cancelled implements FxAttach {
+    private final EntityRef entity;
+    private volatile boolean ended;
+
+    private Cancelled(EntityRef entity) {
+      this.entity = entity;
+    }
+
+    @Override
+    public void update(FxArgs args) {
+    }
+
+    @Override
+    public void end() {
+      ended = true;
+    }
+
+    @Override
+    public boolean active() {
+      return !ended && entity.isValid();
+    }
+
+    @Override
+    public boolean cancelled() {
+      return true;
+    }
   }
 
   private static final class Attached implements FxAttach {

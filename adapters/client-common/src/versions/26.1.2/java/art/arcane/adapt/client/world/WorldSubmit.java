@@ -3,6 +3,7 @@ package art.arcane.adapt.client.world;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.phys.Vec3;
 
@@ -11,7 +12,7 @@ public final class WorldSubmit {
     private WorldSubmit() {
     }
 
-    public static void render(LevelRenderer renderer) {
+    public static void render(LevelRenderer renderer, SubmitNodeCollector features) {
         Minecraft minecraft = Minecraft.getInstance();
         Vec3 camera = minecraft.gameRenderer.getMainCamera().position();
         float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);

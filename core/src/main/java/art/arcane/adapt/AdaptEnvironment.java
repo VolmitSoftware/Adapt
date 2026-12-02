@@ -12,7 +12,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Process-wide log sink, data directory and config binding for platform-neutral code. Each platform installs its own
+ * Process-wide log sink, data and storage directories, and config binding for platform-neutral code. Each platform installs its own
  * before any Adapt code runs; until then messages go to {@code java.util.logging}, there is no data directory, and
  * config block names are only normalized.
  */
@@ -22,6 +22,7 @@ public final class AdaptEnvironment {
   private static final AdaptConfig.Binding UNBOUND_CONFIG = new UnboundConfig();
   private static volatile PlatformLog log = FALLBACK_LOG;
   private static volatile Supplier<Path> dataDirectory = NO_DATA_DIRECTORY;
+  private static volatile Supplier<Path> storageDirectory = AdaptEnvironment::defaultStorageDirectory;
   private static volatile AdaptConfig.Binding configBinding = UNBOUND_CONFIG;
 
   private AdaptEnvironment() {
@@ -30,6 +31,12 @@ public final class AdaptEnvironment {
   public static void install(PlatformLog platformLog, Supplier<Path> platformDataDirectory) {
     log = Objects.requireNonNull(platformLog, "platformLog");
     dataDirectory = Objects.requireNonNull(platformDataDirectory, "platformDataDirectory");
+    storageDirectory = AdaptEnvironment::defaultStorageDirectory;
+  }
+
+  /** Moves runtime data out of the data directory; {@link #install} resets it to {@code <data directory>/data}. */
+  public static void installStorage(Supplier<Path> platformStorageDirectory) {
+    storageDirectory = Objects.requireNonNull(platformStorageDirectory, "platformStorageDirectory");
   }
 
   public static void bindConfig(AdaptConfig.Binding binding) {
@@ -47,6 +54,27 @@ public final class AdaptEnvironment {
   /** Adapt's data directory, or null when no platform has installed one. */
   public static Path dataDirectory() {
     return dataDirectory.get();
+  }
+
+  /** Where player profiles and other runtime data live, or null when no platform has installed one. */
+  public static Path storageDirectory() {
+    return storageDirectory.get();
+  }
+
+  private static Path defaultStorageDirectory() {
+    Path directory = dataDirectory();
+    return directory == null ? null : directory.resolve("data");
+  }
+
+  /** A file under the storage directory; its parent directories are created. */
+  public static File storageFile(String... path) {
+    Path directory = storageDirectory();
+    if (directory == null) {
+      throw new IllegalStateException("Adapt storage directory is not available");
+    }
+    File file = new File(directory.toFile(), String.join(File.separator, path));
+    file.getParentFile().mkdirs();
+    return file;
   }
 
   /** The config file of a skill or adaptation: {@code <kind>/<namespace>/<path>.toml} under the data directory. */

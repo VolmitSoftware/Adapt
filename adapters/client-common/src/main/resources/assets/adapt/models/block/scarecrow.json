@@ -1,0 +1,171 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "post": "minecraft:block/oak_log",
+    "shirt": "minecraft:block/red_wool",
+    "straw": "minecraft:block/hay_block_side",
+    "strawtop": "minecraft:block/hay_block_top",
+    "face": "minecraft:block/carved_pumpkin",
+    "pside": "minecraft:block/pumpkin_side",
+    "ptop": "minecraft:block/pumpkin_top",
+    "particle": "minecraft:block/hay_block_side"
+  },
+  "elements": [
+    {
+      "from": [7, 0, 7],
+      "to": [9, 7, 9],
+      "faces": {
+        "down": {
+          "texture": "#post"
+        },
+        "up": {
+          "texture": "#post"
+        },
+        "north": {
+          "texture": "#post"
+        },
+        "south": {
+          "texture": "#post"
+        },
+        "west": {
+          "texture": "#post"
+        },
+        "east": {
+          "texture": "#post"
+        }
+      }
+    },
+    {
+      "from": [5, 6, 6],
+      "to": [11, 12, 10],
+      "faces": {
+        "down": {
+          "texture": "#shirt"
+        },
+        "up": {
+          "texture": "#shirt"
+        },
+        "north": {
+          "texture": "#shirt"
+        },
+        "south": {
+          "texture": "#shirt"
+        },
+        "west": {
+          "texture": "#shirt"
+        },
+        "east": {
+          "texture": "#shirt"
+        }
+      }
+    },
+    {
+      "from": [0, 10, 7],
+      "to": [16, 12, 9],
+      "faces": {
+        "down": {
+          "texture": "#straw"
+        },
+        "up": {
+          "texture": "#straw"
+        },
+        "north": {
+          "texture": "#straw"
+        },
+        "south": {
+          "texture": "#straw"
+        },
+        "west": {
+          "texture": "#straw"
+        },
+        "east": {
+          "texture": "#straw"
+        }
+      }
+    },
+    {
+      "from": [5, 12, 5],
+      "to": [11, 18, 11],
+      "faces": {
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#ptop"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#ptop"
+        },
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#face"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#pside"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#pside"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#pside"
+        }
+      }
+    },
+    {
+      "from": [3, 18, 3],
+      "to": [13, 19, 13],
+      "faces": {
+        "down": {
+          "texture": "#strawtop"
+        },
+        "up": {
+          "texture": "#strawtop"
+        },
+        "north": {
+          "uv": [3, 0, 13, 1],
+          "texture": "#straw"
+        },
+        "south": {
+          "uv": [3, 0, 13, 1],
+          "texture": "#straw"
+        },
+        "west": {
+          "uv": [3, 0, 13, 1],
+          "texture": "#straw"
+        },
+        "east": {
+          "uv": [3, 0, 13, 1],
+          "texture": "#straw"
+        }
+      }
+    },
+    {
+      "from": [5, 19, 5],
+      "to": [11, 21, 11],
+      "faces": {
+        "up": {
+          "texture": "#strawtop"
+        },
+        "north": {
+          "uv": [5, 0, 11, 2],
+          "texture": "#straw"
+        },
+        "south": {
+          "uv": [5, 0, 11, 2],
+          "texture": "#straw"
+        },
+        "west": {
+          "uv": [5, 0, 11, 2],
+          "texture": "#straw"
+        },
+        "east": {
+          "uv": [5, 0, 11, 2],
+          "texture": "#straw"
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -12,6 +14,9 @@ public final class TragOulCues {
     private static final Rgb PLAGUE = new Rgb(96, 128, 40);
     /** How far a stream into the player runs before it stops short of the camera. */
     private static final double SHORT = 0.65D;
+    private static final int GLOBE_LIFE = 24;
+    private static final Id GLOBE_FLESH = Shells.texture("blood_globe");
+    private static final Id GLOBE_DRIP = Shells.texture("blood_drip");
 
     private TragOulCues() {
     }
@@ -348,25 +353,7 @@ public final class TragOulCues {
                 k.sound("minecraft:entity.slime.squish_small", 0.6D, 0.6D);
             }
         });
-        cues.cue("blood_wave", 10, (CueKit k) -> {
-            Vec3 struck = k.entity("struck");
-            Vec3 from = struck == null ? k.anchor() : struck.add(0.0D, 1.0D, 0.0D);
-            int count = k.integer("count", 0);
-            for (int index = 0; index < count; index++) {
-                Vec3 mob = k.entity("t" + index);
-                if (mob != null) {
-                    double share = Math.min(1.5D, 0.5D + k.number("d" + index, 1.0D) * 0.15D);
-                    ribbon(k, k.dust(BLOOD, (float) share), from, mob.add(0.0D, 1.0D, 0.0D), index, index + 5, 10, 0.15D);
-                    if (k.at(index + 5)) {
-                        k.sphere(k.dust(BLOOD, 1.1F), mob.add(0.0D, 1.0D, 0.0D), 0.35D, 10, 0.05D, false);
-                    }
-                }
-            }
-            if (k.at(0)) {
-                k.ring(k.dust(BLOOD, 1.2F), from, 0.3D, 12, 0.2D, 0.0D);
-                k.sound("adapt:tragoul.drain", 0.5D, 0.8D);
-            }
-        });
+        cues.cue("blood_wave", GLOBE_LIFE, TragOulCues::bloodGlobe);
         cues.cue("growth_wave", 14, (CueKit k) -> {
             double radius = k.number("radius", 4.0D);
             if (k.during(0, 10)) {
@@ -386,6 +373,38 @@ public final class TragOulCues {
                 k.sound("minecraft:entity.player.big_fall", 0.35D, 1.6D);
             }
         });
+    }
+
+    /**
+     * The globe of shared pain: a shell of veined flesh swells out from the player to the ability's range, holds and
+     * thins away with blood running down it, and a small clot of the same flesh beats once on every mob that took a share.
+     */
+    private static void bloodGlobe(CueKit k) {
+        int age = k.age();
+        double range = Math.max(1.0D, k.number("range", 6.0D));
+        double grown = Shells.ease((age + 1.0D) / 6.0D);
+        double strength = Math.min(Shells.ease((age + 1.0D) / 4.0D), Shells.ease((GLOBE_LIFE - age) / 9.0D));
+        Vec3 center = k.anchor();
+        double radius = range * (0.3D + 0.7D * grown);
+        k.mesh(0, Shells.sphere(GLOBE_FLESH, center, radius, range).scroll(0.0D, -age * 0.004D).alpha(0.8D * strength));
+        k.mesh(1, Shells.sphere(GLOBE_DRIP, center, radius * 0.985D, range).scroll(0.0D, -age * 0.03D).alpha(0.9D * strength));
+        int count = Math.min(8, k.integer("count", 0));
+        for (int index = 0; index < count; index++) {
+            Vec3 mob = k.entity("t" + index);
+            if (mob == null) {
+                continue;
+            }
+            double beat = Shells.ease((age - index + 1.0D) / 4.0D) * Shells.ease((GLOBE_LIFE - age) / 7.0D);
+            double size = Math.min(0.65D, 0.35D + k.number("d" + index, 1.0D) * 0.03D);
+            k.mesh(2 + index, WorldMeshes.sphere(GLOBE_FLESH, mob.add(0.0D, 1.0D, 0.0D), size * (0.6D + 0.4D * beat), 8, 0.0D, 1.0D)
+                    .segments(12).turn(age * 0.08D).alpha(0.95D * beat));
+            if (k.at(index + 4)) {
+                k.scatter(k.dust(BLOOD, 0.9F), mob.add(0.0D, 1.0D, 0.0D), 3, 0.15D, 0.03D);
+            }
+        }
+        if (k.at(0)) {
+            k.sound("adapt:tragoul.drain", 0.5D, 0.8D);
+        }
     }
 
     private static void servants(CueSet cues) {

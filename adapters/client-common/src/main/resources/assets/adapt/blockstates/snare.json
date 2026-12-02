@@ -1,10 +1,48 @@
 {
-  "variants": {
-    "ember=0": {
-      "model": "adapt:block/snare"
+  "multipart": [
+    {
+      "when": {
+        "sprung": "0",
+        "ember": "0"
+      },
+      "apply": {
+        "model": "adapt:block/snare"
+      }
     },
-    "ember=1": {
-      "model": "adapt:block/snare_ember"
+    {
+      "when": {
+        "sprung": "0",
+        "ember": "1"
+      },
+      "apply": {
+        "model": "adapt:block/snare_ember"
+      }
+    },
+    {
+      "when": {
+        "sprung": "1",
+        "ember": "0"
+      },
+      "apply": {
+        "model": "adapt:block/snare_sprung"
+      }
+    },
+    {
+      "when": {
+        "sprung": "1",
+        "ember": "1"
+      },
+      "apply": {
+        "model": "adapt:block/snare_sprung_ember"
+      }
+    },
+    {
+      "when": {
+        "baited": "1"
+      },
+      "apply": {
+        "model": "adapt:block/snare_lure"
+      }
     }
-  }
+  ]
 }

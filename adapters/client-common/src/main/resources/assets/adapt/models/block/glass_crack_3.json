@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "c": "adapt:block/glass_crack_3",
+    "particle": "minecraft:block/tinted_glass"
+  },
+  "elements": [
+    {
+      "from": [-0.05, -0.05, -0.05],
+      "to": [16.05, 16.05, 16.05],
+      "faces": {
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#c",
+          "cullface": "down"
+        },
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#c",
+          "cullface": "up"
+        },
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#c",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#c",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#c",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#c",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

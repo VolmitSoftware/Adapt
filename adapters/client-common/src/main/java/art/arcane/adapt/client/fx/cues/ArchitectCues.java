@@ -29,24 +29,24 @@ public final class ArchitectCues {
     private static void building(CueSet cues) {
         cues.cue("foundation_form", 10, (CueKit k) -> {
             if (k.at(0)) {
-                k.sound("adapt:architect.foundation_place", 0.55D, 1.1D);
+                k.sound("adapt:architect.foundation_place", 0.7D, k.number("pitch", 1.2D));
             }
         });
         cues.cue("foundation_fade", 10, (CueKit k) -> {
             if (k.at(0)) {
-                k.sound("minecraft:block.deepslate.break", 0.4D, 1.2D);
+                k.sound("minecraft:block.deepslate.break", 0.6D, 1.0D);
             }
         });
         cues.cue("foundation_spent", 10, (CueKit k) -> {
             if (k.at(0)) {
-                k.sound("minecraft:block.beacon.deactivate", 0.6D, 2.0D);
-                k.sound("minecraft:block.sculk_catalyst.break", 0.6D, 0.81D);
+                k.sound("minecraft:block.beacon.deactivate", 1.0D, 2.0D);
+                k.sound("minecraft:block.sculk_catalyst.break", 1.0D, 0.81D);
             }
         });
         cues.cue("foundation_ready", 10, (CueKit k) -> {
             if (k.at(0)) {
-                k.sound("minecraft:block.beacon.activate", 0.6D, 2.0D);
-                k.sound("minecraft:block.respawn_anchor.charge", 0.6D, 0.81D);
+                k.sound("minecraft:block.beacon.activate", 1.0D, 2.0D);
+                k.sound("minecraft:block.respawn_anchor.charge", 1.0D, 0.81D);
             }
         });
         cues.cue("rotate", 8, (CueKit k) -> {

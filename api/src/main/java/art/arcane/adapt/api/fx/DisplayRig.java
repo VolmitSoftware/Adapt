@@ -1,0 +1,334 @@
+package art.arcane.adapt.api.fx;
+
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.client.AdaptClientApi;
+import art.arcane.adapt.api.client.ClientFeature;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.integration.Integrations;
+import art.arcane.adapt.platform.AdaptScheduler;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.display.Billboard;
+import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
+import art.arcane.adapt.platform.entity.display.Brightness;
+import art.arcane.adapt.platform.entity.display.DisplayRef;
+import art.arcane.adapt.platform.entity.display.ItemDisplayMode;
+import art.arcane.adapt.platform.entity.display.ItemDisplayRef;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Transform;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockStateRef;
+import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
+
+/**
+ * Display entities posed around one anchor for a short effect, for clients that cannot draw the effect's cue. The
+ * parts are hidden by default and shown only to nearby players {@code audience} accepts, never saved with the chunk,
+ * and removed on {@link #close}, at the rig's lifetime and when Adapt stops. Every part stands on the anchor and is
+ * placed by its transform, so the rig lives on the anchor's region; call it from there.
+ */
+@ApiStatus.Experimental
+public final class DisplayRig {
+  private static final int MAX_LIVE = 96;
+  private static final int MAX_PARTS = 48;
+  private static final Set<DisplayRig> LIVE = ConcurrentHashMap.newKeySet();
+
+  private final ContentComponent owner;
+  private final Loc anchor;
+  private final double reach;
+  private final Predicate<PlayerRef> audience;
+  private final List<DisplayRef> parts = new CopyOnWriteArrayList<>();
+  private final Set<UUID> viewers = ConcurrentHashMap.newKeySet();
+  private volatile boolean closed;
+
+  private DisplayRig(ContentComponent owner, Loc anchor, double reach, Predicate<PlayerRef> audience) {
+    this.owner = owner;
+    this.anchor = anchor;
+    this.reach = reach;
+    this.audience = audience;
+  }
+
+  /**
+   * A rig at {@code anchor} seen by players within {@code reach} blocks that {@code audience} accepts, closed after
+   * {@code lifetimeTicks} at the latest; null when the effect is turned off or too many rigs are live.
+   */
+  public static @Nullable DisplayRig open(ContentComponent owner, Loc anchor, double reach, int lifetimeTicks,
+                                          FxKind kind, @Nullable PlayerRef cause, Predicate<PlayerRef> audience) {
+    if (owner == null || anchor == null || anchor.world() == null || audience == null || !AdaptApi.isRunning()
+        || LIVE.size() >= MAX_LIVE || !Fx.particlesAllowed(owner, kind, cause)) {
+      return null;
+    }
+    DisplayRig rig = new DisplayRig(owner, anchor.withRotation(0F, 0F), Math.max(8D, reach), audience);
+    LIVE.add(rig);
+    if (!AdaptApi.scheduler().runAt(anchor, rig::close, Math.max(1, lifetimeTicks))) {
+      LIVE.remove(rig);
+      return null;
+    }
+    return rig;
+  }
+
+  /** Whether {@code viewer}'s client draws effect cues itself, so a cue's fallback rig must stay hidden from it. */
+  public static boolean drawsCues(PlayerRef viewer) {
+    return AdaptClientApi.renders(viewer, ClientFeature.FX_CUES);
+  }
+
+  /** A viewer a cue's fallback is for: one whose client does not draw cues. */
+  public static boolean fallbackViewer(PlayerRef viewer) {
+    return !drawsCues(viewer);
+  }
+
+  public Loc anchor() {
+    return anchor;
+  }
+
+  public boolean closed() {
+    return closed;
+  }
+
+  /** A block part at {@code pose}; null once closed, at the part cap, or for an unknown block. */
+  public @Nullable BlockDisplayRef block(Id block, Transform pose, @Nullable Brightness light) {
+    BlockStateRef state = block == null ? null : AdaptApi.platform().host().items().blockState(block);
+    if (state == null || !room()) {
+      return null;
+    }
+    BlockDisplayRef part;
+    try {
+      part = anchor.world().spawnBlockDisplay(anchor, state, (BlockDisplayRef display) -> {
+        prepare(display, pose, light);
+        display.setBlock(state);
+      });
+    } catch (Throwable error) {
+      AdaptApi.log().error("DisplayRig failed to spawn a block part", error);
+      return null;
+    }
+    return adopt(part);
+  }
+
+  /** An item part at {@code pose}; null once closed, at the part cap, or for an empty item. */
+  public @Nullable ItemDisplayRef item(ItemRef item, Transform pose, Billboard billboard, @Nullable Brightness light) {
+    if (item == null || item.isEmpty() || !room()) {
+      return null;
+    }
+    ItemRef shown = item.copyWithAmount(1);
+    ItemDisplayRef part;
+    try {
+      part = anchor.world().spawnItemDisplay(anchor, shown, (ItemDisplayRef display) -> {
+        prepare(display, pose, light);
+        display.setItem(shown);
+        display.setDisplayMode(ItemDisplayMode.FIXED);
+        display.setBillboard(billboard == null ? Billboard.FIXED : billboard);
+      });
+    } catch (Throwable error) {
+      AdaptApi.log().error("DisplayRig failed to spawn an item part", error);
+      return null;
+    }
+    return adopt(part);
+  }
+
+  /** Moves {@code part} to {@code pose}, eased by the client over {@code ticks}. */
+  public void pose(DisplayRef part, Transform pose, int ticks) {
+    if (closed || part == null || !part.isValid()) {
+      return;
+    }
+    part.setInterpolationDelay(0);
+    part.setInterpolationDuration(Math.max(0, ticks));
+    part.setTransform(pose);
+  }
+
+  /** Shows every part to players in reach that the audience accepts and have not been shown it yet. */
+  public void reveal() {
+    WorldRef world = anchor.world();
+    if (closed || world == null || !world.isLoaded()) {
+      return;
+    }
+    double reachSquared = reach * reach;
+    for (PlayerRef player : world.players()) {
+      Loc at = player.location();
+      if (at == null || at.distanceSquared(anchor) > reachSquared || viewers.contains(player.uuid())
+          || !audience.test(player)) {
+        continue;
+      }
+      viewers.add(player.uuid());
+      AdaptApi.scheduler().runEntity(player, () -> {
+        for (DisplayRef part : parts) {
+          show(player, part);
+        }
+      });
+    }
+  }
+
+  /** Runs {@code task} on the anchor's region after {@code delayTicks}, unless the rig has closed by then. */
+  public void later(int delayTicks, Runnable task) {
+    if (closed) {
+      return;
+    }
+    AdaptApi.scheduler().runAt(anchor, () -> {
+      if (!closed) {
+        task.run();
+      }
+    }, Math.max(1, delayTicks));
+  }
+
+  /** Removes every part now. */
+  public void close() {
+    if (closed) {
+      return;
+    }
+    closed = true;
+    LIVE.remove(this);
+    AdaptScheduler scheduler = AdaptApi.scheduler();
+    boolean halted = scheduler.isRegionized() && !scheduler.isTickThread();
+    for (DisplayRef part : parts) {
+      if (!part.isValid()) {
+        continue;
+      }
+      // Off the region threads at shutdown removal throws; the parts are never saved, so the chunk drops them.
+      if (halted) {
+        continue;
+      }
+      if (scheduler.owns(part)) {
+        part.remove();
+      } else {
+        scheduler.runEntity(part, () -> {
+          if (part.isValid()) {
+            part.remove();
+          }
+        });
+      }
+    }
+    parts.clear();
+    viewers.clear();
+  }
+
+  /** Closes every live rig {@code owner} opened. */
+  public static void closeAll(ContentComponent owner) {
+    for (DisplayRig rig : List.copyOf(LIVE)) {
+      if (rig.owner == owner) {
+        rig.close();
+      }
+    }
+  }
+
+  /** Closes every live rig. */
+  public static void closeAll() {
+    for (DisplayRig rig : List.copyOf(LIVE)) {
+      rig.close();
+    }
+  }
+
+  /** Live rigs, for tests and diagnostics. */
+  public static int live() {
+    return LIVE.size();
+  }
+
+  /**
+   * The transform that sets a block model's point {@code pivot} (in its own 0 to 1 cube) at {@code at}, turned by
+   * {@code rotation} and sized by {@code scale}.
+   */
+  public static Transform pinned(Vec3 at, Quat rotation, Vec3 scale, Vec3 pivot) {
+    Vec3 offset = rotate(rotation, new Vec3(scale.x() * pivot.x(), scale.y() * pivot.y(), scale.z() * pivot.z()));
+    return new Transform(at.subtract(offset), rotation, scale, Quat.IDENTITY);
+  }
+
+  /** The rotation that applies {@code b} first and {@code a} after. */
+  public static Quat multiply(Quat a, Quat b) {
+    return new Quat(
+        (a.w() * b.x()) + (a.x() * b.w()) + (a.y() * b.z()) - (a.z() * b.y()),
+        (a.w() * b.y()) - (a.x() * b.z()) + (a.y() * b.w()) + (a.z() * b.x()),
+        (a.w() * b.z()) + (a.x() * b.y()) - (a.y() * b.x()) + (a.z() * b.w()),
+        (a.w() * b.w()) - (a.x() * b.x()) - (a.y() * b.y()) - (a.z() * b.z()));
+  }
+
+  public static Vec3 rotate(Quat q, Vec3 v) {
+    Vec3 axis = new Vec3(q.x(), q.y(), q.z());
+    Vec3 t = axis.cross(v).multiply(2D);
+    return v.add(t.multiply(q.w())).add(axis.cross(t));
+  }
+
+  /** The rotation taking the x, y and z axes onto the orthonormal {@code x}, {@code y} and {@code z}. */
+  public static Quat basis(Vec3 x, Vec3 y, Vec3 z) {
+    double trace = x.x() + y.y() + z.z();
+    double qx;
+    double qy;
+    double qz;
+    double qw;
+    if (trace > 0D) {
+      double s = Math.sqrt(trace + 1D) * 2D;
+      qw = 0.25D * s;
+      qx = (y.z() - z.y()) / s;
+      qy = (z.x() - x.z()) / s;
+      qz = (x.y() - y.x()) / s;
+    } else if (x.x() > y.y() && x.x() > z.z()) {
+      double s = Math.sqrt(1D + x.x() - y.y() - z.z()) * 2D;
+      qw = (y.z() - z.y()) / s;
+      qx = 0.25D * s;
+      qy = (y.x() + x.y()) / s;
+      qz = (z.x() + x.z()) / s;
+    } else if (y.y() > z.z()) {
+      double s = Math.sqrt(1D + y.y() - x.x() - z.z()) * 2D;
+      qw = (z.x() - x.z()) / s;
+      qx = (y.x() + x.y()) / s;
+      qy = 0.25D * s;
+      qz = (z.y() + y.z()) / s;
+    } else {
+      double s = Math.sqrt(1D + z.z() - x.x() - y.y()) * 2D;
+      qw = (x.y() - y.x()) / s;
+      qx = (z.x() + x.z()) / s;
+      qy = (z.y() + y.z()) / s;
+      qz = 0.25D * s;
+    }
+    return new Quat((float) qx, (float) qy, (float) qz, (float) qw);
+  }
+
+  private boolean room() {
+    return !closed && parts.size() < MAX_PARTS && anchor.world() != null && anchor.world().isLoaded();
+  }
+
+  private void prepare(DisplayRef display, Transform pose, @Nullable Brightness light) {
+    display.setVisibleByDefault(false);
+    display.setPersistent(false);
+    display.setGravity(false);
+    display.setInvulnerable(true);
+    display.setSilent(true);
+    Integrations.excludeFromStacking(display);
+    display.setShadowRadius(0F);
+    display.setViewRange((float) Math.max(1D, reach / 48D));
+    display.setBrightness(light);
+    display.setInterpolationDuration(0);
+    display.setTransform(pose);
+  }
+
+  private <T extends DisplayRef> @Nullable T adopt(@Nullable T part) {
+    if (part == null) {
+      return null;
+    }
+    if (closed) {
+      part.remove();
+      return null;
+    }
+    parts.add(part);
+    for (UUID id : viewers) {
+      PlayerRef player = AdaptApi.platform().host().player(id);
+      if (player != null) {
+        AdaptApi.scheduler().runEntity(player, () -> show(player, part));
+      }
+    }
+    return part;
+  }
+
+  private void show(PlayerRef player, DisplayRef part) {
+    if (!closed && player.isOnline() && part.isValid()) {
+      AdaptApi.platform().viewers().showEntity(player, part);
+    }
+  }
+}

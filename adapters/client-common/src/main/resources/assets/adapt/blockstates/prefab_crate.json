@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=0": {
+      "model": "adapt:block/prefab_crate"
+    },
+    "open=1": {
+      "model": "adapt:block/prefab_crate_open"
+    }
+  }
+}

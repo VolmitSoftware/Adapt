@@ -284,6 +284,9 @@ final class Verifier {
                 double[] to = numbers(cuboid.getAsJsonArray("to"));
                 for (Map.Entry<String, JsonElement> face : cuboid.getAsJsonObject("faces").entrySet()) {
                     JsonObject entry = face.getValue().getAsJsonObject();
+                    if (!entry.get("texture").getAsString().startsWith("#")) {
+                        problems.add(path + " face " + face.getKey() + " names a texture directly; name a #variable from textures");
+                    }
                     double[] uv = entry.has("uv") ? numbers(entry.getAsJsonArray("uv")) : uv(face.getKey(), from, to);
                     for (double value : uv) {
                         if (value < 0 || value > 16) {
@@ -318,25 +321,72 @@ final class Verifier {
         };
     }
 
+    /** Every block has its authored blockstate and base model, and every model a blockstate or block model names exists. */
     private void blocks() throws IOException {
         Set<String> expected = new HashSet<>();
         for (Canon.Block block : canon.blocks.values()) {
             String state = ROOT + "blockstates/" + block.id().path() + ".json";
-            String model = ROOT + "models/block/" + block.id().path() + ".json";
             expected.add(state);
             require(state, "block " + block.id());
-            require(model, "block " + block.id());
-            if (has(model)) {
-                for (Map.Entry<String, JsonElement> texture : read(model).getAsJsonObject("textures").entrySet()) {
-                    texture(texture.getValue().getAsString(), model);
+            require(ROOT + "models/block/" + block.id().path() + ".json", "block " + block.id() + " and its item form");
+        }
+        for (String path : files.keySet()) {
+            if (path.startsWith(ROOT + "blockstates/")) {
+                if (!expected.contains(path)) {
+                    problems.add(path + " belongs to no registered block");
+                }
+                for (String model : stateModels(read(path))) {
+                    model(model, path);
+                }
+            } else if (path.startsWith(ROOT + "models/block/") && path.endsWith(".json")) {
+                JsonObject model = read(path);
+                if (model.has("parent")) {
+                    model(model.get("parent").getAsString(), path);
+                }
+                if (model.has("textures")) {
+                    for (Map.Entry<String, JsonElement> texture : model.getAsJsonObject("textures").entrySet()) {
+                        String reference = texture.getValue().getAsString();
+                        if (!reference.startsWith("#")) {
+                            texture(reference, path);
+                        }
+                    }
                 }
             }
         }
-        for (String path : files.keySet()) {
-            if (path.startsWith(ROOT + "blockstates/") && !expected.contains(path)) {
-                problems.add(path + " belongs to no registered block");
+    }
+
+    /** An adapt model reference resolves to a model file; vanilla models are trusted. */
+    private void model(String reference, String why) {
+        Id id = Id.parse(reference);
+        if (id.namespace().equals(Id.ADAPT)) {
+            require(ROOT + "models/" + id.path() + ".json", why);
+        }
+    }
+
+    /** The models a blockstate draws, from its variants or its multipart cases. */
+    private static List<String> stateModels(JsonObject state) {
+        List<JsonElement> entries = new ArrayList<>();
+        if (state.has("variants")) {
+            for (Map.Entry<String, JsonElement> variant : state.getAsJsonObject("variants").entrySet()) {
+                entries.add(variant.getValue());
             }
         }
+        if (state.has("multipart")) {
+            for (JsonElement part : state.getAsJsonArray("multipart")) {
+                entries.add(part.getAsJsonObject().get("apply"));
+            }
+        }
+        List<String> models = new ArrayList<>();
+        for (JsonElement entry : entries) {
+            if (entry.isJsonArray()) {
+                for (JsonElement weighted : entry.getAsJsonArray()) {
+                    models.add(weighted.getAsJsonObject().get("model").getAsString());
+                }
+            } else {
+                models.add(entry.getAsJsonObject().get("model").getAsString());
+            }
+        }
+        return models;
     }
 
     private void effects() {

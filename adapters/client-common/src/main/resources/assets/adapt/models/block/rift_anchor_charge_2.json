@@ -1,0 +1,64 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "t0": "minecraft:block/lodestone_top",
+    "t1": "minecraft:block/lodestone_side",
+    "t2": "adapt:block/rift_anchor_charge_2",
+    "particle": "minecraft:block/lodestone_side"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": {
+          "texture": "#t0",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#t0",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#t1",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#t1",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#t1",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#t1",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "texture": "#t2",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#t2",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#t2",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#t2",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

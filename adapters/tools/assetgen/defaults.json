@@ -21,7 +21,7 @@
   "flame": {"family": "wisp", "motion": "rise", "lifetime": 16, "size": [0.12, 0.04], "tint": "skill", "emissive": true},
   "flash": {"family": "ring", "motion": "decal", "lifetime": 4, "size": [0.6, 1.0], "tint": "skill", "emissive": true},
   "glow": {"family": "mote", "motion": "drift", "lifetime": 30, "size": [0.08, 0.04], "tint": "skill", "emissive": true},
-  "gust": {"family": "wisp", "motion": "drift", "lifetime": 12, "size": [0.35, 0.5], "tint": "skill"},
+  "gust": {"family": "ribbon", "motion": "drift", "lifetime": 12, "size": [0.35, 0.5], "tint": "skill"},
   "happy_villager": {"family": "spark", "motion": "rise", "lifetime": 20, "size": [0.1, 0.06], "tint": "skill"},
   "heart": {"family": "glyph", "motion": "rise", "lifetime": 20, "size": [0.18, 0.18], "tint": "skill"},
   "item_slime": {"family": "droplet", "motion": "fall", "lifetime": 20, "size": [0.1, 0.08], "tint": "skill"},

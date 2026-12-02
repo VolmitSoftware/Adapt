@@ -1966,12 +1966,11 @@
       "sounds": [
         "BLOCK_AMETHYST_BLOCK_BREAK",
         "BLOCK_AMETHYST_BLOCK_RESONATE",
+        "BLOCK_AMETHYST_CLUSTER_BREAK",
         "BLOCK_GLASS_PLACE"
       ],
       "particles": [
         "END_ROD",
-        "FLASH",
-        "PORTAL",
         "WAX_ON"
       ],
       "feedbackPresets": []

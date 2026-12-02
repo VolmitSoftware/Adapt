@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
@@ -937,6 +938,11 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
     @Override
     public void cue(Loc at, FxCue cue, FxPriority priority, FxKind kind, PlayerRef cause, Consumer<FxEmitter> fallback) {
       SkillGolemancy.this.cue(at, cue, priority, kind, cause, fallback);
+    }
+
+    @Override
+    public void sound(PlayerRef viewer, Id sound, float volume, float pitch) {
+      Fx.sound(SkillGolemancy.this, viewer, viewer.location(), sound, volume, pitch, FxKind.FUNCTIONAL);
     }
 
     @Override

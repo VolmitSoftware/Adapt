@@ -12,8 +12,8 @@ interface SqlDialect {
   String FENCE_TABLE_NAME = "ADAPT_DATA_FENCE";
   String ZERO_OWNER_TOKEN = "00000000-0000-0000-0000-000000000000";
 
-  static SqlDialect of(AdaptConfig.SqlSettings.Type type) {
-    return type == AdaptConfig.SqlSettings.Type.SQLITE ? SqliteDialect.INSTANCE : MySqlDialect.INSTANCE;
+  static SqlDialect of(AdaptConfig.SqlSettings.Mode mode) {
+    return mode == AdaptConfig.SqlSettings.Mode.SQLITE ? SqliteDialect.INSTANCE : MySqlDialect.INSTANCE;
   }
 
   /** Opens and prepares a connection; the caller validates it and creates the tables. */

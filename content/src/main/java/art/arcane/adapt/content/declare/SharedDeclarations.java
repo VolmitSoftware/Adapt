@@ -6,14 +6,15 @@ import art.arcane.adapt.api.declare.EntityKind;
 import art.arcane.adapt.api.declare.EntityStyle;
 import art.arcane.adapt.api.declare.ParticleDefinition;
 import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
 /**
- * Declarations no single skill owns: the plain style of each entity kind, the shared cues, Adapt's particles and the
- * orbs.
+ * Declarations no single skill owns: the plain style of each entity kind, the shared and progression cues, Adapt's
+ * particles and the orbs.
  */
 public final class SharedDeclarations {
   /** Core's experience and knowledge orbs, declared here so modded platforms register them. */
@@ -36,6 +37,9 @@ public final class SharedDeclarations {
     plain(declarations, EntityKind.FIELD, "area_effect_cloud");
     for (Id look : AdaptIds.Cues.FIELD_LOOKS) {
       declarations.cue(look, CueSource.renderer());
+    }
+    for (Id progress : FxPresets.PROGRESS_CUES) {
+      declarations.cue(progress, CueSource.renderer());
     }
     particles(declarations);
     declarations.item(EXPERIENCE_ORB);

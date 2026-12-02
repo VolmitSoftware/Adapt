@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx;
 
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.internal.CueHooks;
 import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.mod.fidelity.field.FieldState;
 import art.arcane.adapt.platform.value.Id;
@@ -59,7 +60,10 @@ public final class CueRuntime {
     }
 
     static void play(FxFrame.Cue frame) {
-        start(new CueInstance(frame.cue(), frame.skill(), frame.at(), frame.entityId(), 0, frame.args()));
+        FxCue cue = CueHooks.apply(new FxCue(frame.cue(), frame.args()), frame.skill(), frame.entityId());
+        if (cue != null) {
+            start(new CueInstance(cue.id(), frame.skill(), frame.at(), frame.entityId(), 0, cue.args()));
+        }
     }
 
     static void attach(FxFrame.CueAttach frame) {
@@ -67,7 +71,10 @@ public final class CueRuntime {
             return;
         }
         end(new FxFrame.CueEnd(frame.handle()));
-        start(new CueInstance(frame.cue(), frame.skill(), null, frame.entityId(), frame.handle(), frame.args()));
+        FxCue cue = CueHooks.apply(new FxCue(frame.cue(), frame.args()), frame.skill(), frame.entityId());
+        if (cue != null) {
+            start(new CueInstance(cue.id(), frame.skill(), null, frame.entityId(), frame.handle(), cue.args()));
+        }
     }
 
     static void update(FxFrame.CueUpdate frame) {

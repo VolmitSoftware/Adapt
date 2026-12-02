@@ -1,0 +1,51 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "t0": "minecraft:block/snow",
+    "t1": "adapt:block/dormant_snow_face",
+    "particle": "minecraft:block/snow"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": {
+          "texture": "#t0",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#t0",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#t0",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#t0",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#t0",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#t0",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "texture": "#t1",
+          "cullface": "north"
+        }
+      }
+    }
+  ]
+}

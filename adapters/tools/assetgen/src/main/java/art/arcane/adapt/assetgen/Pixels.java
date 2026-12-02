@@ -97,20 +97,32 @@ final class Pixels {
                 return across < half * 0.4 ? 4 : across < half * 0.8 ? 3 : 2;
             }
             case "wisp": {
-                double phase = frame * StrictMath.PI / 2.0;
-                double curve = 2.6 * StrictMath.sin(dx * 0.55 + phase) * (1.0 - StrictMath.abs(dx) / 8.0);
-                double distance = StrictMath.abs(dy - curve);
-                double width = (2.2 - t * 0.8) * (1.0 - StrictMath.abs(dx) / 9.0);
-                return distance < width * 0.35 ? 4 : distance < width * 0.7 ? 3 : distance < width ? 2 : distance < width + 0.6 ? 1 : 0;
+                // a plume: round at the foot, drawn up to a point that leans a little each frame
+                double rise = (5.5 - dy) / 12.0;
+                if (rise < 0 || rise > 1) {
+                    return 0;
+                }
+                double lean = StrictMath.sin(frame * StrictMath.PI / 2.0) * 1.3 * rise * rise;
+                double swell = StrictMath.sin(StrictMath.PI * StrictMath.pow(rise, 0.55));
+                double width = (4.4 - t * 1.2) * swell * (1.0 - rise * 0.55);
+                double distance = StrictMath.abs(dx - lean);
+                if (width < 0.35) {
+                    return distance < 0.5 && rise < 0.97 ? 2 : 0;
+                }
+                double core = distance / width + rise * 0.5;
+                return core < 0.45 ? 4 : core < 0.8 ? 3 : distance < width ? 2 : distance < width + 0.6 ? 1 : 0;
             }
             case "ribbon": {
-                double phase = frame * StrictMath.PI / 2.0;
-                double centre = 1.5 * StrictMath.sin(dx * 0.45 + phase);
-                double width = 2.6 - t;
-                double distance = StrictMath.abs(dy - centre);
-                int edge = StrictMath.abs(dx) > 6.5 ? 1 : 0;
-                int level = distance < width * 0.3 ? 4 : distance < width * 0.65 ? 3 : distance < width ? 2 : 0;
-                return level == 0 ? 0 : StrictMath.max(1, level - edge);
+                // a straight blade of light, widest at its middle and drawn to a point at both ends
+                double reach = 7.5 - t * 2.0;
+                double along = StrictMath.abs(dx) / reach;
+                if (along > 1) {
+                    return 0;
+                }
+                double half = (2.3 - t * 0.9) * (1.0 - along * along);
+                double distance = StrictMath.abs(dy);
+                return distance < half * 0.3 ? 4 : distance < half * 0.65 ? 3 : distance < half ? 2
+                        : distance < half + 0.5 && along < 0.85 ? 1 : 0;
             }
             case "droplet": {
                 double stretch = 1.0 + t * 0.6;
@@ -246,25 +258,6 @@ final class Pixels {
                 if (levels[y * size + x] == 0 && neighbour(levels, size, x, y)) {
                     levels[y * size + x] = 1;
                 }
-            }
-        }
-        return levels;
-    }
-
-    /** A 16x16 block placeholder: a bevelled tile with speckles seeded by the id. */
-    static int[] block(String seed) {
-        int size = 16;
-        int[] levels = new int[size * size];
-        SplittableRandom random = new SplittableRandom(seed.hashCode());
-        for (int y = 0; y < size; y++) {
-            for (int x = 0; x < size; x++) {
-                int level = random.nextInt(100) < 18 ? 3 : 2;
-                if (x == 0 || y == 0) {
-                    level = 4;
-                } else if (x == size - 1 || y == size - 1) {
-                    level = 1;
-                }
-                levels[y * size + x] = level;
             }
         }
         return levels;

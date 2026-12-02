@@ -46,7 +46,7 @@ class ConfigFieldMessagesTest extends AdaptTestBase {
 
     assertThat(snapshot.resolve(label, MessageArgs.empty()).template()).isEqualTo("Sprache");
     assertThat(snapshot.resolve(description, MessageArgs.empty()).lines()).containsExactly("Sprache der Menüs.", "Übersetzungen werden bei Bedarf geladen.");
-    assertThat(snapshot.resolve(label("core.sql.enabled")).template()).isEqualTo("Enabled");
+    assertThat(snapshot.resolve(label("core.sql.mode")).template()).isEqualTo("Mode");
     Field language = AdaptConfig.class.getDeclaredField("language");
     assertThat(ConfigDocumentation.buildFieldComments("core-config", "core.language", language, "de_DE"))
         .containsExactlyElementsOf(description.english());
@@ -68,7 +68,7 @@ class ConfigFieldMessagesTest extends AdaptTestBase {
 
   @Test
   void nestedAndInheritedFieldsRetainCanonicalMachinePaths() {
-    assertThat(label("core.sql.enabled").id()).isEqualTo("adapt.config.fields.core.sql.enabled.label");
+    assertThat(label("core.sql.mode").id()).isEqualTo("adapt.config.fields.core.sql.mode.label");
     assertThat(label("adaptations.agility.wall_jump.enabled").english()).isEqualTo("Enabled");
     assertThat(ConfigFieldMessages.label("adaptations.adapt:agility/wall_jump.enabled")).isEqualTo("Enabled");
     assertThat(ConfigFieldMessages.declaresLabel("adaptations.adapt:agility/wall_jump.enabled")).isTrue();

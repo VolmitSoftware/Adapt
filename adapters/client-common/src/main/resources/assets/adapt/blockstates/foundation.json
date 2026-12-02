@@ -1,0 +1,49 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "adapt:block/foundation"
+      }
+    },
+    {
+      "when": {
+        "variant": "1"
+      },
+      "apply": {
+        "model": "adapt:block/foundation_rune"
+      }
+    },
+    {
+      "when": {
+        "variant": "2"
+      },
+      "apply": {
+        "model": "adapt:block/foundation_marrow"
+      }
+    },
+    {
+      "when": {
+        "variant": "3"
+      },
+      "apply": {
+        "model": "adapt:block/foundation_bounce"
+      }
+    },
+    {
+      "when": {
+        "phase": "2"
+      },
+      "apply": {
+        "model": "adapt:block/glass_crack_1"
+      }
+    },
+    {
+      "when": {
+        "phase": "3"
+      },
+      "apply": {
+        "model": "adapt:block/glass_crack_3"
+      }
+    }
+  ]
+}

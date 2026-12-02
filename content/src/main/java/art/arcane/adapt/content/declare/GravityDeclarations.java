@@ -20,10 +20,10 @@ import java.util.List;
 public final class GravityDeclarations {
   public static final Id CATEGORY = Id.adapt("architect");
   public static final Id OWNER = Id.adapt("architect/gravity_shift");
-  public static final Binding FLIP = binding("gravity_flip", KeyDefault.of("key.keyboard.up"));
-  public static final Binding HOME = binding("gravity_home", KeyDefault.of("key.keyboard.down"));
-  public static final Binding STEP_BACK = binding("gravity_step_back", KeyDefault.of("key.keyboard.left"));
-  public static final Binding FACE_PICK = binding("gravity_face_pick", KeyDefault.of("key.keyboard.right"));
+  public static final Binding FLIP = binding("gravity_flip", KeyDefault.of("key.keyboard.unknown"));
+  public static final Binding HOME = binding("gravity_home", KeyDefault.of("key.keyboard.unknown"));
+  public static final Binding STEP_BACK = binding("gravity_step_back", KeyDefault.of("key.keyboard.unknown"));
+  public static final Binding FACE_PICK = binding("gravity_face_pick", KeyDefault.of("key.keyboard.unknown"));
   public static final Binding AHEAD = binding("gravity_ahead", KeyDefault.shift("key.keyboard.up"));
   public static final Binding BEHIND = binding("gravity_behind", KeyDefault.shift("key.keyboard.down"));
   public static final Binding LEFT = binding("gravity_left", KeyDefault.shift("key.keyboard.left"));

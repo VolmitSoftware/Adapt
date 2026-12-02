@@ -1,0 +1,193 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "minecraft:block/tnt_side",
+    "top": "minecraft:block/tnt_top",
+    "bottom": "minecraft:block/tnt_bottom",
+    "band": "minecraft:block/iron_block",
+    "cord": "minecraft:block/black_wool",
+    "spark": "minecraft:block/shroomlight",
+    "particle": "minecraft:block/tnt_side"
+  },
+  "elements": [
+    {
+      "from": [3, 0, 5],
+      "to": [7, 10, 9],
+      "faces": {
+        "down": {
+          "uv": [6, 6, 10, 10],
+          "texture": "#bottom"
+        },
+        "up": {
+          "uv": [6, 6, 10, 10],
+          "texture": "#top"
+        },
+        "north": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [9, 0, 5],
+      "to": [13, 10, 9],
+      "faces": {
+        "down": {
+          "uv": [6, 6, 10, 10],
+          "texture": "#bottom"
+        },
+        "up": {
+          "uv": [6, 6, 10, 10],
+          "texture": "#top"
+        },
+        "north": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [6, 0, 9],
+      "to": [10, 10, 13],
+      "faces": {
+        "down": {
+          "uv": [6, 6, 10, 10],
+          "texture": "#bottom"
+        },
+        "up": {
+          "uv": [6, 6, 10, 10],
+          "texture": "#top"
+        },
+        "north": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [0, 0, 4, 16],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [2.75, 1.5, 4.75],
+      "to": [13.25, 2.25, 13.25],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#band"
+        },
+        "south": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#band"
+        },
+        "west": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#band"
+        },
+        "east": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#band"
+        }
+      }
+    },
+    {
+      "from": [2.75, 7.75, 4.75],
+      "to": [13.25, 8.5, 13.25],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#band"
+        },
+        "south": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#band"
+        },
+        "west": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#band"
+        },
+        "east": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#band"
+        }
+      }
+    },
+    {
+      "from": [7.5, 10, 10.5],
+      "to": [8.5, 12, 11.5],
+      "faces": {
+        "up": {
+          "texture": "#cord"
+        },
+        "north": {
+          "texture": "#cord"
+        },
+        "south": {
+          "texture": "#cord"
+        },
+        "west": {
+          "texture": "#cord"
+        },
+        "east": {
+          "texture": "#cord"
+        }
+      }
+    },
+    {
+      "from": [7.25, 12, 10.25],
+      "to": [8.75, 13.5, 11.75],
+      "faces": {
+        "down": {
+          "texture": "#spark"
+        },
+        "up": {
+          "texture": "#spark"
+        },
+        "north": {
+          "texture": "#spark"
+        },
+        "south": {
+          "texture": "#spark"
+        },
+        "west": {
+          "texture": "#spark"
+        },
+        "east": {
+          "texture": "#spark"
+        }
+      }
+    }
+  ]
+}

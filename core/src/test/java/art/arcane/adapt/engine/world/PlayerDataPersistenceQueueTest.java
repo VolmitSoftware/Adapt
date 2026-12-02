@@ -70,7 +70,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     UUID owner = UUID.randomUUID();
     AdaptConfig config = mock(AdaptConfig.class);
     AdaptConfig.SqlSettings sql = stubSqlSettings(config);
-    when(sql.isEnabled()).thenReturn(true);
+    when(sql.usesDatabase()).thenReturn(true);
     SQLManager manager = mock(SQLManager.class);
     when(core.getSqlManager()).thenReturn(manager);
     when(manager.updateFencedDataBatch(any())).thenAnswer(call -> fencedResults(call.getArgument(0), SQLManager.FencedWriteStatus.SUPERSEDED));
@@ -123,13 +123,13 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     AdaptConfig config = mock(AdaptConfig.class);
     AdaptConfig.SqlSettings sqlSettings = stubSqlSettings(config);
     SQLManager sqlManager = mock(SQLManager.class);
-    when(sqlSettings.isEnabled()).thenReturn(false);
+    when(sqlSettings.usesDatabase()).thenReturn(false);
     when(core.getSqlManager()).thenReturn(sqlManager);
 
     try (MockedStatic<AdaptConfig> configured = mockStatic(AdaptConfig.class)) {
       configured.when(AdaptConfig::get).thenReturn(config);
       queue.queueSave(playerId, "local", target);
-      when(sqlSettings.isEnabled()).thenReturn(true);
+      when(sqlSettings.usesDatabase()).thenReturn(true);
       executor.runNext();
     }
 
@@ -177,7 +177,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     UUID ownerToken = UUID.randomUUID();
     FencedPlayerSnapshot snapshot = new FencedPlayerSnapshot(
         playerId, ownerToken, 7L, 12L, "sql");
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(core.getSqlManager()).thenReturn(sqlManager);
     when(sqlManager.updateFencedDataBatch(any())).thenAnswer(invocation ->
         fencedResults(invocation.getArgument(0), SQLManager.FencedWriteStatus.FAILED))
@@ -239,7 +239,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     AdaptConfig config = mock(AdaptConfig.class);
     AdaptConfig.SqlSettings sqlSettings = stubSqlSettings(config);
     SQLManager sqlManager = mock(SQLManager.class);
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(core.getSqlManager()).thenReturn(sqlManager);
     File localFile = new File(dataFolder, "unused.json");
     UUID ownerToken = UUID.randomUUID();
@@ -315,7 +315,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
         SQLManager.TokenMutationStatus.COMMITTED,
         new SQLManager.SqlToken(newOwnerToken, 9L)
     );
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(core.getSqlManager()).thenReturn(sqlManager);
     when(sqlManager.resetFencedData(playerId, "fresh")).thenReturn(failed, committed);
 
@@ -358,7 +358,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
         SQLManager.TokenMutationStatus.COMMITTED,
         new SQLManager.SqlToken(newOwnerToken, 10L)
     );
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(core.getSqlManager()).thenReturn(sqlManager);
     when(sqlManager.purgeFencedData(playerId)).thenReturn(committed);
 
@@ -396,7 +396,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     SQLManager sqlManager = mock(SQLManager.class);
     SQLManager.TokenMutationResult failed = new SQLManager.TokenMutationResult(
         playerId, SQLManager.TokenMutationStatus.FAILED, null);
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(core.getSqlManager()).thenReturn(sqlManager);
     when(sqlManager.purgeFencedData(playerId)).thenReturn(failed);
 
@@ -424,7 +424,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     SQLManager sqlManager = mock(SQLManager.class);
     SQLManager.TokenMutationResult failed = new SQLManager.TokenMutationResult(
         playerId, SQLManager.TokenMutationStatus.FAILED, null);
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(core.getSqlManager()).thenReturn(sqlManager);
     when(sqlManager.purgeFencedData(playerId)).thenReturn(failed);
 
@@ -476,7 +476,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     staleRecovery.addStat("stale", 99D);
     AdaptConfig config = mock(AdaptConfig.class);
     AdaptConfig.SqlSettings sqlSettings = stubSqlSettings(config);
-    when(sqlSettings.isEnabled()).thenReturn(false);
+    when(sqlSettings.usesDatabase()).thenReturn(false);
     when(core.getPlayerDataPersistenceQueue()).thenReturn(restartQueue);
 
     try (MockedStatic<AdaptConfig> configured = mockStatic(AdaptConfig.class)) {
@@ -618,7 +618,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
         playerId, ownerToken, 6L, 10L, "conflicting");
     FencedPlayerSnapshot latest = new FencedPlayerSnapshot(
         playerId, ownerToken, 6L, 11L, "latest");
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(core.getSqlManager()).thenReturn(sqlManager);
     when(sqlManager.updateFencedDataBatch(any())).thenAnswer(invocation ->
         fencedResults(invocation.getArgument(0), SQLManager.FencedWriteStatus.COMMITTED));
@@ -648,7 +648,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     AdaptConfig.SqlSettings sqlSettings = stubSqlSettings(config);
     SQLManager sqlManager = mock(SQLManager.class);
     List<List<SQLManager.FencedDataUpdate>> committedBatches = new ArrayList<>();
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(core.getSqlManager()).thenReturn(sqlManager);
     when(sqlManager.updateFencedDataBatch(any())).thenAnswer(invocation -> {
       List<SQLManager.FencedDataUpdate> updates = invocation.getArgument(0);
@@ -701,7 +701,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     AtomicInteger batchCalls = new AtomicInteger();
     List<String> committedSnapshots = new ArrayList<>();
     UUID ownerToken = UUID.randomUUID();
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(core.getSqlManager()).thenReturn(sqlManager);
     when(sqlManager.updateFencedDataBatch(any())).thenAnswer(invocation -> {
       List<SQLManager.FencedDataUpdate> updates = invocation.getArgument(0);
@@ -747,7 +747,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     AdaptConfig config = mock(AdaptConfig.class);
     AdaptConfig.SqlSettings sqlSettings = stubSqlSettings(config);
     SQLManager sqlManager = mock(SQLManager.class);
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(core.getSqlManager()).thenReturn(sqlManager);
     when(sqlManager.updateFencedDataBatch(any())).thenAnswer(invocation ->
         fencedResults(invocation.getArgument(0), SQLManager.FencedWriteStatus.FAILED))
@@ -787,7 +787,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     AdaptConfig config = mock(AdaptConfig.class);
     AdaptConfig.SqlSettings sqlSettings = stubSqlSettings(config);
     SQLManager sqlManager = mock(SQLManager.class);
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(core.getSqlManager()).thenReturn(sqlManager);
     when(sqlManager.updateFencedDataBatch(any())).thenAnswer(invocation ->
         fencedResults(invocation.getArgument(0), SQLManager.FencedWriteStatus.FAILED));
@@ -820,7 +820,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     AdaptConfig config = mock(AdaptConfig.class);
     AdaptConfig.SqlSettings sqlSettings = stubSqlSettings(config);
     SQLManager sqlManager = mock(SQLManager.class);
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(core.getSqlManager()).thenReturn(sqlManager);
     when(sqlManager.updateFencedDataBatch(any())).thenAnswer(invocation ->
         fencedResults(invocation.getArgument(0), SQLManager.FencedWriteStatus.COMMITTED));
@@ -847,7 +847,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     AdaptConfig config = mock(AdaptConfig.class);
     AdaptConfig.SqlSettings sqlSettings = stubSqlSettings(config);
     SQLManager sqlManager = mock(SQLManager.class);
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(core.getSqlManager()).thenReturn(sqlManager);
     when(sqlManager.updateFencedDataBatch(any())).thenAnswer(invocation ->
         fencedResults(invocation.getArgument(0), SQLManager.FencedWriteStatus.FENCED));
@@ -893,7 +893,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     AdaptConfig config = mock(AdaptConfig.class);
     AdaptConfig.SqlSettings sqlSettings = stubSqlSettings(config);
     SQLManager sqlManager = mock(SQLManager.class);
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(sqlManager.fetchData(playerId)).thenReturn(SQLManager.FetchResult.failure());
     when(core.getSqlManager()).thenReturn(sqlManager);
     when(core.getPlayerDataPersistenceQueue()).thenReturn(queue);
@@ -982,7 +982,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     AdaptConfig config = mock(AdaptConfig.class);
     AdaptConfig.SqlSettings sqlSettings = stubSqlSettings(config);
     SQLManager sqlManager = mock(SQLManager.class);
-    when(sqlSettings.isEnabled()).thenReturn(true);
+    when(sqlSettings.usesDatabase()).thenReturn(true);
     when(core.getSqlManager()).thenReturn(sqlManager);
     when(sqlManager.fetchData(playerId)).thenReturn(SQLManager.FetchResult.success(null));
 
@@ -1006,7 +1006,7 @@ class PlayerDataPersistenceQueueTest extends AdaptTestBase {
     Files.writeString(playerFile.toPath(), "{");
     AdaptConfig config = mock(AdaptConfig.class);
     AdaptConfig.SqlSettings sqlSettings = stubSqlSettings(config);
-    when(sqlSettings.isEnabled()).thenReturn(false);
+    when(sqlSettings.usesDatabase()).thenReturn(false);
 
     try (MockedStatic<AdaptConfig> configured = mockStatic(AdaptConfig.class)) {
       configured.when(AdaptConfig::get).thenReturn(config);

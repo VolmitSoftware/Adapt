@@ -1,6 +1,7 @@
 package art.arcane.adapt.api.client;
 
 import art.arcane.adapt.api.internal.ClientFeatures;
+import art.arcane.adapt.api.internal.CueHooks;
 import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.api.internal.FrameRegistry;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -24,6 +25,14 @@ public final class AdaptClientApi {
    */
   public static boolean renders(PlayerRef viewer, ClientFeature feature) {
     return Engine.port(ClientFeatures.class, ClientFeatures.NONE).renders(viewer, feature);
+  }
+
+  /**
+   * Adds a hook that may drop or swap each cue the server sends before this client draws it, so a client mod can draw
+   * its own in its place. Client-side.
+   */
+  public static CueHook.Registration onCue(CueHook hook) {
+    return CueHooks.register(hook);
   }
 
   /** Where skills register hover frames drawn in code. */

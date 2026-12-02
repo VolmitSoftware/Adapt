@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "adapt:block/warded_spawner"
+    }
+  }
+}

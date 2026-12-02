@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeGemPolish;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -56,11 +57,16 @@ class GraveRobberTest {
     bench.breakBlock(bench.world.set(2, 60, 2, "skeleton_skull").blockAt(2, 60, 2));
     FakeItemEntity globe = bench.world.items().stream()
         .filter((FakeItemEntity item) -> item.isValid() && item.item().type().equals(GLOBE)).findFirst().orElseThrow();
+    double speed = bench.player.attributeValue(Attributes.MOVEMENT_SPEED);
+    double jump = bench.player.attributeValue(Attributes.JUMP_STRENGTH);
     EntityPickupItemEvent pickup = bench.adapt.post(new EntityPickupItemEvent(bench.player, globe, 0));
 
     assertThat(pickup.isCancelled()).isTrue();
     assertThat(globe.isValid()).isFalse();
-    assertThat(bench.player.effects()).isNotEmpty();
+    boolean buffed = !bench.player.effects().isEmpty()
+        || bench.player.attributeValue(Attributes.MOVEMENT_SPEED) > speed
+        || bench.player.attributeValue(Attributes.JUMP_STRENGTH) > jump;
+    assertThat(buffed).as("a bone buff: a potion effect, or the speed or jump attribute boost").isTrue();
   }
 
   @Test

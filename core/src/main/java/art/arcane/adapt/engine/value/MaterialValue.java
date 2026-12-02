@@ -57,7 +57,7 @@ public class MaterialValue {
       return;
     }
 
-    File l = AdaptEnvironment.dataFile("data", "value-cache.json");
+    File l = AdaptEnvironment.storageFile("value-cache.json");
     try {
       IO.writeAll(l, Json.toJson(CacheFile.of(cache), true));
     } catch (IOException e) {
@@ -81,7 +81,7 @@ public class MaterialValue {
         return cache;
       }
       MaterialValue dummy = new MaterialValue();
-      File l = AdaptEnvironment.dataFile("data", "value-cache.json");
+      File l = AdaptEnvironment.storageFile("value-cache.json");
 
       if (!l.exists()) {
         try {

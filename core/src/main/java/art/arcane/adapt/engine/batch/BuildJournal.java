@@ -42,7 +42,7 @@ final class BuildJournal {
   }
 
   static BuildJournal load(UUID player) {
-    Path file = AdaptEnvironment.dataFile("data", "build-journal", player + ".json").toPath();
+    Path file = AdaptEnvironment.storageFile("build-journal", player + ".json").toPath();
     BuildJournal journal = new BuildJournal(player, file);
     if (Files.isRegularFile(file)) {
       try {

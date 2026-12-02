@@ -440,42 +440,10 @@ final class Generator {
         }
     }
 
+    /** Block models and blockstates are authored; only their names come from here. */
     private void blocks() {
-        JsonObject hints = data.models.getAsJsonObject("blocks");
         for (Canon.Block block : canon.blocks.values()) {
-            String path = block.id().path();
-            JsonObject hint = hint(hints, path);
-            String shape = hint.has("shape") ? hint.get("shape").getAsString() : block.faceAttached() ? "plate" : "cube";
-            String texture = "adapt:block/" + path;
-            put(ROOT + "textures/block/" + path + ".png", Pixels.png(Pixels.block(block.id().toString()), 16, ramp(path, hint)));
-            JsonObject textures = new JsonObject();
-            JsonObject model = new JsonObject();
-            switch (shape) {
-                case "plate" -> {
-                    model.addProperty("parent", "minecraft:block/pressure_plate_up");
-                    textures.addProperty("texture", texture);
-                }
-                case "cross" -> {
-                    model.addProperty("parent", "minecraft:block/cross");
-                    textures.addProperty("cross", texture);
-                }
-                case "cube" -> {
-                    model.addProperty("parent", "minecraft:block/cube_all");
-                    textures.addProperty("all", texture);
-                }
-                default -> throw new IllegalArgumentException("models.json gives " + path + " an unknown shape " + shape);
-            }
-            textures.addProperty("particle", texture);
-            model.add("textures", textures);
-            json(ROOT + "models/block/" + path + ".json", model);
-            JsonObject variant = new JsonObject();
-            variant.addProperty("model", "adapt:block/" + path);
-            JsonObject variants = new JsonObject();
-            variants.add("", variant);
-            JsonObject state = new JsonObject();
-            state.add("variants", variants);
-            json(ROOT + "blockstates/" + path + ".json", state);
-            lang.put("block.adapt." + key(path), title(path));
+            lang.put("block.adapt." + key(block.id().path()), title(block.id().path()));
         }
     }
 

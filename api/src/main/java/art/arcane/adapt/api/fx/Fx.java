@@ -1,6 +1,5 @@
 package art.arcane.adapt.api.fx;
 
-import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -85,7 +84,7 @@ public final class Fx {
   }
 
   /** An {@link FxKind#AESTHETIC} sound for the viewer alone; prefer the overload that states the kind. */
-  public static void sound(Adaptation<?> owner, PlayerRef viewer, Loc location, Id sound, float volume,
+  public static void sound(ContentComponent owner, PlayerRef viewer, Loc location, Id sound, float volume,
                            float pitch) {
     sound(owner, viewer, location, sound, volume, pitch, FxKind.AESTHETIC);
   }
@@ -94,7 +93,7 @@ public final class Fx {
    * Plays {@code sound} for {@code viewer} alone at {@code location}, where Adapt last saw the viewer; for a player
    * who has just teleported, whom an emitter at the new location would miss. The viewer is the causing player.
    */
-  public static void sound(Adaptation<?> owner, PlayerRef viewer, Loc location, Id sound, float volume,
+  public static void sound(ContentComponent owner, PlayerRef viewer, Loc location, Id sound, float volume,
                            float pitch, FxKind kind) {
     Engine.bridge().fx().sound(owner, viewer, location, sound, volume, pitch, kind);
   }

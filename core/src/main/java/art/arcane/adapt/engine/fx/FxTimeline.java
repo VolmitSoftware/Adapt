@@ -3,6 +3,7 @@ package art.arcane.adapt.engine.fx;
 import art.arcane.adapt.AdaptLog;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -62,18 +63,29 @@ public final class FxTimeline implements art.arcane.adapt.api.fx.FxTimeline {
     this.fixedAnchor = anchorEntity == null && world != null ? new Loc(world, anchorX, anchorY, anchorZ) : null;
   }
 
+  /**
+   * A timeline at {@code location}. When a listener cancels its {@link AdaptEffectEvent} it still runs its frames and
+   * completion, on emitters that draw nothing.
+   */
   public static FxTimeline at(ContentComponent owner, Loc location, FxKind kind, PlayerRef cause) {
     if (owner == null || location == null) {
       return dead();
     }
-    return new FxTimeline(key(owner), Fx.particlesAllowed(owner, kind, cause), Fx.soundsAllowed(owner, kind, cause), Fx.color(owner), location.world(), location.x(), location.y(), location.z(), null).owned(owner);
+    boolean shown = !cancelled(owner, location, null, kind, cause);
+    return new FxTimeline(key(owner), shown && Fx.particlesAllowed(owner, kind, cause), shown && Fx.soundsAllowed(owner, kind, cause), Fx.color(owner), location.world(), location.x(), location.y(), location.z(), null).owned(owner);
   }
 
+  /** As {@link #at}, following {@code entity}. */
   public static FxTimeline follow(ContentComponent owner, EntityRef entity, FxKind kind, PlayerRef cause) {
     if (owner == null || entity == null) {
       return dead();
     }
-    return new FxTimeline(key(owner), Fx.particlesAllowed(owner, kind, cause), Fx.soundsAllowed(owner, kind, cause), Fx.color(owner), null, 0.0D, 0.0D, 0.0D, entity).owned(owner);
+    boolean shown = !cancelled(owner, null, entity, kind, cause);
+    return new FxTimeline(key(owner), shown && Fx.particlesAllowed(owner, kind, cause), shown && Fx.soundsAllowed(owner, kind, cause), Fx.color(owner), null, 0.0D, 0.0D, 0.0D, entity).owned(owner);
+  }
+
+  private static boolean cancelled(ContentComponent owner, Loc location, EntityRef entity, FxKind kind, PlayerRef cause) {
+    return FxEvents.listening() && FxEvents.post(AdaptEffectEvent.timeline(owner, location, entity, kind, cause)).isCancelled();
   }
 
   /** Names the skills whose palette a capable client draws this timeline's shapes with. */

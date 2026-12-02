@@ -1,0 +1,154 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "peg": "minecraft:block/spruce_log",
+    "cord": "minecraft:block/mushroom_stem",
+    "particle": "minecraft:block/spruce_log"
+  },
+  "elements": [
+    {
+      "from": [7, 0, 7],
+      "to": [9, 5, 9],
+      "faces": {
+        "down": {
+          "texture": "#peg"
+        },
+        "up": {
+          "texture": "#peg"
+        },
+        "north": {
+          "texture": "#peg"
+        },
+        "south": {
+          "texture": "#peg"
+        },
+        "west": {
+          "texture": "#peg"
+        },
+        "east": {
+          "texture": "#peg"
+        }
+      }
+    },
+    {
+      "from": [3, 0, 3],
+      "to": [13, 0.5, 3.75],
+      "faces": {
+        "down": {
+          "texture": "#cord"
+        },
+        "up": {
+          "texture": "#cord"
+        },
+        "north": {
+          "texture": "#cord"
+        },
+        "south": {
+          "texture": "#cord"
+        },
+        "west": {
+          "texture": "#cord"
+        },
+        "east": {
+          "texture": "#cord"
+        }
+      }
+    },
+    {
+      "from": [3, 0, 12.25],
+      "to": [13, 0.5, 13],
+      "faces": {
+        "down": {
+          "texture": "#cord"
+        },
+        "up": {
+          "texture": "#cord"
+        },
+        "north": {
+          "texture": "#cord"
+        },
+        "south": {
+          "texture": "#cord"
+        },
+        "west": {
+          "texture": "#cord"
+        },
+        "east": {
+          "texture": "#cord"
+        }
+      }
+    },
+    {
+      "from": [3, 0, 3.75],
+      "to": [3.75, 0.5, 12.25],
+      "faces": {
+        "down": {
+          "texture": "#cord"
+        },
+        "up": {
+          "texture": "#cord"
+        },
+        "north": {
+          "texture": "#cord"
+        },
+        "south": {
+          "texture": "#cord"
+        },
+        "west": {
+          "texture": "#cord"
+        },
+        "east": {
+          "texture": "#cord"
+        }
+      }
+    },
+    {
+      "from": [12.25, 0, 3.75],
+      "to": [13, 0.5, 12.25],
+      "faces": {
+        "down": {
+          "texture": "#cord"
+        },
+        "up": {
+          "texture": "#cord"
+        },
+        "north": {
+          "texture": "#cord"
+        },
+        "south": {
+          "texture": "#cord"
+        },
+        "west": {
+          "texture": "#cord"
+        },
+        "east": {
+          "texture": "#cord"
+        }
+      }
+    },
+    {
+      "from": [7.6, 0, 9],
+      "to": [8.4, 0.5, 12.25],
+      "faces": {
+        "down": {
+          "texture": "#cord"
+        },
+        "up": {
+          "texture": "#cord"
+        },
+        "north": {
+          "texture": "#cord"
+        },
+        "south": {
+          "texture": "#cord"
+        },
+        "west": {
+          "texture": "#cord"
+        },
+        "east": {
+          "texture": "#cord"
+        }
+      }
+    }
+  ]
+}

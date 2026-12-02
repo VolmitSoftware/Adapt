@@ -19,6 +19,8 @@ tasks.named('test', Test).configure {
     exclude('art/arcane/adapt/mod/feature/recipe/RecipeMapsTest*')
     exclude('art/arcane/adapt/mod/feature/recipe/RecipeFactoryRenamedItemTest*')
     exclude('art/arcane/adapt/mod/platform/text/ComponentJsonTest*')
+    // Key bindings load InputConstants, which needs LWJGL; legacy Forge test classpaths leave LWJGL out.
+    exclude('art/arcane/adapt/client/input/BindingConflictTest*')
 }
 
 List<String> mixinConfigs = ['adapt.mixins.json', 'adapt-platform.mixins.json', 'adapt.feature.mixins.json', 'adapt.gap-block.mixins.json', 'adapt.gap-entity.mixins.json']

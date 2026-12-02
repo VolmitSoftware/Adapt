@@ -1,0 +1,14 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "adapt:block/smoke_wall"
+      }
+    },
+    {
+      "apply": {
+        "model": "adapt:block/smoke_wall_haze"
+      }
+    }
+  ]
+}

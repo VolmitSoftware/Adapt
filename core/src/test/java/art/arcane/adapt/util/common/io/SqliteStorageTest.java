@@ -250,7 +250,7 @@ class SqliteStorageTest {
   }
 
   @Test
-  void relativeFileResolvesInsideTheDataFolder() {
+  void relativeFileResolvesInsideTheStorageFolder() {
     Path resolved = SqliteDialect.databaseFile(folder, "data/adapt.db");
     assertThat(resolved).isEqualTo(folder.resolve("data").resolve("adapt.db"));
     Path absolute = folder.resolve("elsewhere.db").toAbsolutePath();
@@ -268,8 +268,7 @@ class SqliteStorageTest {
   private static void install(Path database, AdaptConfig.SqlSettings.JournalMode mode) throws Exception {
     AdaptConfig config = new AdaptConfig();
     AdaptConfig.SqlSettings sql = config.getSql();
-    set(sql, "enabled", true);
-    set(sql, "type", AdaptConfig.SqlSettings.Type.SQLITE);
+    set(sql, "mode", AdaptConfig.SqlSettings.Mode.SQLITE);
     set(sql, "file", database.toAbsolutePath().toString());
     set(sql, "journalMode", mode);
     Field configField = AdaptConfig.class.getDeclaredField("config");

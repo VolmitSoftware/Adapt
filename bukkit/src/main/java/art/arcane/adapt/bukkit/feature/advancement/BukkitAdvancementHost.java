@@ -105,11 +105,11 @@ public final class BukkitAdvancementHost implements AdvancementHost {
 
   private static void openConfiguredDatabase(AdvancementMain main) {
     AdaptConfig.SqlSettings sql = AdaptConfig.get().getSql();
-    if (sql.isEnabled() && sql.getType() == AdaptConfig.SqlSettings.Type.MYSQL) {
+    if (sql.getMode() == AdaptConfig.SqlSettings.Mode.MYSQL) {
       main.enableMySQL(sql.getUsername(), sql.getPassword(), sql.getDatabase(), sql.getHost(), sql.getPort(),
           sql.getPoolSize(), sql.getConnectionTimeout());
     } else {
-      main.enableSQLite(AdaptEnvironment.dataFile("data", "advancements.db"));
+      main.enableSQLite(AdaptEnvironment.storageFile("advancements.db"));
     }
   }
 

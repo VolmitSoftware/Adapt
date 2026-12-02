@@ -26,4 +26,12 @@ public interface FxAttach {
   void end();
 
   boolean active();
+
+  /**
+   * Whether a listener cancelled the effect through {@code AdaptEffectEvent}. Such an attachment sends nothing but
+   * stays {@link #active()} until ended, so its caller draws no fallback.
+   */
+  default boolean cancelled() {
+    return false;
+  }
 }

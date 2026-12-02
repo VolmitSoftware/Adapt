@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "adapt:block/snare_web"
+    }
+  }
+}

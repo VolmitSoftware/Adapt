@@ -30,11 +30,11 @@ class SkillAxesIrisRegistrationTest {
     assertThat(name.template()).isEqualTo("Iris Feller");
     assertThat(lore4.template()).isEqualTo("Hunger Points Per Log");
     assertThat(lore5.template()).isEqualTo("Cooldown After a Felling Starts");
-    assertThat(lore6.template()).isEqualTo("Sneak continuously; releasing sneak halts the run");
-    assertThat(lore7.template()).isEqualTo("Keep the original axe held; switching or losing it halts the run");
+    assertThat(lore6.template()).isEqualTo("Felling stops when you let go");
+    assertThat(lore7.template()).isEqualTo("Felling stops if you switch axes");
     assertThat(description.template()).contains(
-        "Each log costs hunger points",
-        "the felling stops when you stand up, switch axes or run low on food"
+        "erode outward",
+        "hunger cost per log"
     );
   }
 }

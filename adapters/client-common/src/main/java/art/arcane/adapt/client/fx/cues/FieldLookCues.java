@@ -4,6 +4,7 @@ import art.arcane.adapt.client.fx.CueInstance;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.fx.CueRuntime;
 import art.arcane.adapt.client.fx.FieldLooks;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -21,6 +22,12 @@ final class FieldLookCues {
     private static final Rgb FROST = new Rgb(200, 235, 255);
     private static final Rgb BREW = new Rgb(130, 90, 200);
     private static final Rgb SHIELD = new Rgb(170, 200, 230);
+    private static final Id VEIL = Shells.texture("veil");
+    private static final Id RIPPLE = Shells.texture("ripple");
+    private static final Id EDGE_RING = Shells.texture("edge_ring");
+    private static final int STILL_AIR = 0xAAD0FF;
+    private static final int AIR_SKIN = 0x8FE6F0;
+    private static final int SHADOW = 0x2A2144;
     /** A clock face lasts 24 ticks and a resting hand 12; one laid every three quarters of that holds steady. */
     private static final int TIME_FACE_BEAT = 18;
     private static final int TIME_HAND_BEAT = 9;
@@ -97,15 +104,17 @@ final class FieldLookCues {
         return "SPHERE".equals(k.args().text("shape", ""));
     }
 
-    /** A field with no look of its own: a sparse ring of its colour round its foot. */
+    /** A field with no look of its own: a thin ring of its colour round its foot. */
     private static void edge(CueKit k) {
-        if (!k.every(8)) {
-            return;
-        }
         Rgb color = k.color("color", k.color("tint", EDGE));
         double y = sphere(k) ? -radius(k) * 0.5D : 0.05D;
         double reach = sphere(k) ? radius(k) * 0.87D : radius(k);
-        k.ring(k.dust(color, 0.6F), k.at(0.0D, y, 0.0D), reach, across(k, 5.0D, 8, 36), 0.0D, 0.0D);
+        k.mesh(0, Shells.ring(EDGE_RING, k.at(0.0D, y, 0.0D), reach).tint(color.packed()).alpha(0.85D * rise(k)));
+    }
+
+    /** How far a look has faded in, 0 to 1 over its first 12 ticks. */
+    static double rise(CueKit k) {
+        return Shells.ease((k.age() + 1.0D) / 12.0D);
     }
 
     /** Living Wall's shelter: ward glyphs rise off the ground behind the wall and its crest sparks now and then. */
@@ -160,56 +169,40 @@ final class FieldLookCues {
         }
     }
 
-    /** Steeped Bomb's bubble: two bands of motes in the brew's colour swirl round it inside a slowly turning dashed band. */
+    /** Steeped Bomb's bubble: two skins in the brew's colour turn against each other. */
     private static void steepedField(CueKit k) {
         double radius = radius(k);
-        Rgb color = k.color("color", BREW);
+        int color = k.color("color", BREW).packed();
         Vec3 center = sphere(k) ? k.anchor() : k.at(0.0D, radius * 0.5D, 0.0D);
-        if (k.every(2)) {
-            for (int band = 0; band < 2; band++) {
-                double latitude = Math.toRadians(band == 0 ? 25.0D : -25.0D);
-                double angle = Math.toRadians(k.age() * (band == 0 ? 9.0D : -9.0D));
-                for (int arm = 0; arm < 3; arm++) {
-                    double turn = angle + Math.PI * 2.0D * arm / 3.0D;
-                    Vec3 spoke = new Vec3(Math.cos(turn) * Math.cos(latitude), Math.sin(latitude), Math.sin(turn) * Math.cos(latitude));
-                    Vec3 along = new Vec3(-Math.sin(turn), 0.0D, Math.cos(turn)).multiply(band == 0 ? 0.03D : -0.03D);
-                    k.point(k.dust(color, 1.0F), center.add(spoke.multiply(radius)), along);
-                }
-            }
-        }
-        if (k.every(4)) {
-            ChronosStateCues.band(k, center, Vec3.UP, radius, across(k, 4.0D, 8, 24), k.age() * 2.0D);
-        }
+        double rise = rise(k);
+        k.mesh(0, Shells.sphere(VEIL, center, radius).scroll(k.age() * 0.006D, 0.0D).tint(color).alpha(0.8D * rise));
+        k.mesh(1, Shells.sphere(VEIL, center, radius * 0.93D).scroll(-k.age() * 0.004D, 0.4D).tint(color).alpha(0.5D * rise));
     }
 
     /**
-     * Air that holds shots still: a dashed band stands round the bubble and a tilted second band turns slowly through
-     * it, at the shield for Shield Bubble.
+     * Air that holds shots still: a still glassy bubble with a hoop round its middle and a leaning second hoop that
+     * turns slowly through it, at the shield for Shield Bubble.
      */
     private static void stoppedAir(CueKit k) {
         double radius = radius(k);
         Vec3 center = k.flag("shield") ? k.at(0.0D, 1.2D, 0.0D).add(CueKit.flat(k.look()).multiply(0.6D))
                 : sphere(k) ? k.at(0.0D, Math.min(1.0D, radius), 0.0D) : k.anchor();
-        if (k.every(4)) {
-            ChronosStateCues.band(k, center, Vec3.UP, radius, across(k, 5.0D, 8, 30), 0.0D);
-            double tilt = Math.toRadians(k.age() * 4.0D);
-            ChronosStateCues.band(k, center, new Vec3(Math.sin(tilt), 1.0D, Math.cos(tilt)), radius * 0.9D, across(k, 4.0D, 6, 24), 0.0D);
-        }
+        double rise = rise(k);
+        double tilt = Math.toRadians(k.age() * 1.0D);
+        k.mesh(0, Shells.sphere(VEIL, center, radius).tint(STILL_AIR).alpha(0.7D * rise));
+        k.mesh(1, Shells.hoop(EDGE_RING, center, radius * 1.01D).tint(STILL_AIR).alpha(0.9D * rise));
+        k.mesh(2, Shells.hoop(EDGE_RING, center, radius * 0.96D).axis(new Vec3(Math.sin(tilt), 1.0D, Math.cos(tilt)))
+                .tint(STILL_AIR).alpha(0.75D * rise));
     }
 
-    /** Diving Bell's air pocket: bubbles bead on its skin and rise, and the skin glints like the inside of a bubble. */
+    /** Diving Bell's air pocket: a skin of rippling light like the inside of a bubble, a bead of air rising off it now and then. */
     private static void airDome(CueKit k) {
         double radius = radius(k);
         boolean dome = !sphere(k);
-        if (k.every(3)) {
-            for (int bubble = 0; bubble < k.count(2); bubble++) {
-                k.point(k.brush("adapt:bubble_stream", "minecraft:bubble"), shell(k, k.anchor(), radius, dome), Vec3.ZERO);
-            }
-        }
-        if (k.every(10)) {
-            for (int glint = 0; glint < k.count(across(k, 2.0D, 3, 10)); glint++) {
-                k.point(k.brush("adapt:tide_glint", "minecraft:glow"), shell(k, k.anchor(), radius, dome), Vec3.ZERO);
-            }
+        WorldMeshes.Mesh skin = dome ? Shells.dome(RIPPLE, k.anchor(), radius) : Shells.sphere(RIPPLE, k.anchor(), radius);
+        k.mesh(0, skin.scroll(k.age() * 0.0015D, -k.age() * 0.0025D).tint(AIR_SKIN).alpha(0.7D * rise(k)));
+        if (k.every(9)) {
+            k.point(k.brush("adapt:bubble_stream", "minecraft:bubble"), shell(k, k.anchor(), radius, dome), Vec3.ZERO);
         }
     }
 
@@ -246,16 +239,14 @@ final class FieldLookCues {
         }
     }
 
-    /** Still Shadows' dome: shadow wisps hang motionless on its skin and a faint shade ring marks its foot. */
+    /** Still Shadows' dome: a still skin of shadow over a dark ring at its foot, a wisp hanging on it now and then. */
     private static void stillDome(CueKit k) {
         double radius = radius(k);
-        if (k.every(6)) {
-            for (int wisp = 0; wisp < k.count(3); wisp++) {
-                k.point(k.brush("adapt:umbra_wisp", "minecraft:squid_ink"), shell(k, k.anchor(), radius, true), Vec3.ZERO);
-            }
-        }
-        if (k.every(20)) {
-            k.ring(k.brush("adapt:shade", "minecraft:smoke"), k.at(0.0D, 0.1D, 0.0D), radius, across(k, 3.0D, 6, 20), 0.0D, 0.0D);
+        double rise = rise(k);
+        k.mesh(0, Shells.dome(VEIL, k.anchor(), radius).tint(SHADOW).alpha(0.85D * rise));
+        k.mesh(1, Shells.ring(EDGE_RING, k.at(0.0D, 0.06D, 0.0D), radius).tint(SHADOW).alpha(rise));
+        if (k.every(14)) {
+            k.point(k.brush("adapt:umbra_wisp", "minecraft:squid_ink"), shell(k, k.anchor(), radius, true), Vec3.ZERO);
         }
     }
 
@@ -269,13 +260,11 @@ final class FieldLookCues {
         }
     }
 
-    /** Stasis Kennel's shell: frost glints hold still round the frozen pet and a single tick marks the stopped clock. */
+    /** Stasis Kennel's shell: a still skin of frost round the frozen pet and a single tick marking the stopped clock. */
     private static void kennelShell(CueKit k) {
         double radius = radius(k);
         Vec3 center = k.at(0.0D, radius * 0.8D, 0.0D);
-        if (k.every(6)) {
-            k.sphere(k.brush("adapt:ore_glint", "minecraft:wax_off").tint(FROST), center, radius, k.count(8), 0.0D, false);
-        }
+        k.mesh(0, Shells.sphere(VEIL, center, radius).tint(FROST.packed()).alpha(0.8D * rise(k)));
         if (k.every(20)) {
             k.point(ChronosArt.sprite(k, ChronosArt.TICK), center.add(0.0D, radius + 0.2D, 0.0D), Vec3.ZERO);
         }
@@ -325,15 +314,9 @@ final class FieldLookCues {
         }
     }
 
-    /** Shield Foxhole's dome: a faint cap of glints in the shield's colour over the shaft mouth. */
+    /** Shield Foxhole's dome: a glassy cap in the shield's colour over the shaft mouth. */
     private static void foxholeDome(CueKit k) {
-        double radius = radius(k);
-        Rgb color = k.color("tint", SHIELD);
-        if (k.every(8)) {
-            for (int glint = 0; glint < k.count(across(k, 6.0D, 6, 14)); glint++) {
-                k.point(k.brush("adapt:ore_glint", "minecraft:wax_on").tint(color), shell(k, k.anchor(), radius, true), Vec3.ZERO);
-            }
-        }
+        k.mesh(0, Shells.dome(VEIL, k.anchor(), radius(k)).tint(k.color("tint", SHIELD).packed()).alpha(0.75D * rise(k)));
     }
 
     /** Potion Doses' pool: ripples spread on its surface and fumes of the dose lift from it. */
@@ -348,7 +331,7 @@ final class FieldLookCues {
         }
     }
 
-    /** Pack Leader Aura and Alpha: paw prints walk round the ring and a faint bond line marks its edge. */
+    /** Pack Leader Aura and Alpha: paw prints walk round a ring in the bond's colour. */
     static void aura(CueKit k) {
         double radius = radius(k);
         if (k.every(6)) {
@@ -357,18 +340,14 @@ final class FieldLookCues {
             double side = step % 2 == 0 ? 0.12D : -0.12D;
             k.point(k.brush("paw").tint(BOND), rim(k, radius + side, degrees, 0.05D), Vec3.ZERO);
         }
-        if (k.every(20)) {
-            k.ring(k.dust(BOND, 0.5F), k.at(0.0D, 0.05D, 0.0D), radius, across(k, 4.0D, 8, 32), 0.0D, 0.0D);
-        }
+        k.mesh(0, Shells.ring(EDGE_RING, k.at(0.0D, 0.05D, 0.0D), radius).tint(BOND.packed()).alpha(0.6D * rise(k)));
     }
 
     /** Shared Stillness: a ring round the calmed pack that swells and settles on a slow breath. */
     static void breath(CueKit k) {
         double radius = radius(k);
-        if (k.every(4)) {
-            double breath = Math.sin(Math.PI * 2.0D * k.age() / 60.0D);
-            k.ring(k.dust(CALM, 0.7F), k.at(0.0D, 0.1D, 0.0D), radius * (0.8D + 0.12D * breath), across(k, 5.0D, 10, 36), 0.0D,
-                    breath > 0.0D ? 0.01D : 0.0D);
-        }
+        double breath = Math.sin(Math.PI * 2.0D * k.age() / 60.0D);
+        k.mesh(0, Shells.ring(EDGE_RING, k.at(0.0D, 0.1D, 0.0D), radius * (0.8D + 0.12D * breath)).tint(CALM.packed())
+                .alpha((0.7D + 0.2D * breath) * rise(k)));
     }
 }

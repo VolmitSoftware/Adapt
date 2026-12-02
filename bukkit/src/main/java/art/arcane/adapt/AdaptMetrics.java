@@ -66,10 +66,11 @@ public final class AdaptMetrics {
         return "redis";
       }
 
-      if (!config.getSql().isEnabled()) {
-        return "json";
-      }
-      return config.getSql().getType() == AdaptConfig.SqlSettings.Type.SQLITE ? "sqlite" : "sql";
+      return switch (config.getSql().getMode()) {
+        case JSON -> "json";
+        case SQLITE -> "sqlite";
+        case MYSQL -> "sql";
+      };
     }));
     metrics.addCustomChart(new SimplePie("custom_models", () -> String.valueOf(AdaptConfig.get().isCustomModels())));
     metrics.addCustomChart(new SimplePie("advancements", () -> String.valueOf(AdaptConfig.get().isAdvancements())));

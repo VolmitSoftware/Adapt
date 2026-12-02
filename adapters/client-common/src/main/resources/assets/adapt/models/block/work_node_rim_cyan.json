@@ -1,0 +1,105 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "r": "minecraft:block/cyan_concrete",
+    "particle": "minecraft:block/cyan_concrete"
+  },
+  "elements": [
+    {
+      "from": [2, 0, 2],
+      "to": [14, 1.5, 3],
+      "faces": {
+        "down": {
+          "texture": "#r"
+        },
+        "up": {
+          "texture": "#r"
+        },
+        "north": {
+          "texture": "#r"
+        },
+        "south": {
+          "texture": "#r"
+        },
+        "west": {
+          "texture": "#r"
+        },
+        "east": {
+          "texture": "#r"
+        }
+      }
+    },
+    {
+      "from": [2, 0, 13],
+      "to": [14, 1.5, 14],
+      "faces": {
+        "down": {
+          "texture": "#r"
+        },
+        "up": {
+          "texture": "#r"
+        },
+        "north": {
+          "texture": "#r"
+        },
+        "south": {
+          "texture": "#r"
+        },
+        "west": {
+          "texture": "#r"
+        },
+        "east": {
+          "texture": "#r"
+        }
+      }
+    },
+    {
+      "from": [2, 0, 3],
+      "to": [3, 1.5, 13],
+      "faces": {
+        "down": {
+          "texture": "#r"
+        },
+        "up": {
+          "texture": "#r"
+        },
+        "north": {
+          "texture": "#r"
+        },
+        "south": {
+          "texture": "#r"
+        },
+        "west": {
+          "texture": "#r"
+        },
+        "east": {
+          "texture": "#r"
+        }
+      }
+    },
+    {
+      "from": [13, 0, 3],
+      "to": [14, 1.5, 13],
+      "faces": {
+        "down": {
+          "texture": "#r"
+        },
+        "up": {
+          "texture": "#r"
+        },
+        "north": {
+          "texture": "#r"
+        },
+        "south": {
+          "texture": "#r"
+        },
+        "west": {
+          "texture": "#r"
+        },
+        "east": {
+          "texture": "#r"
+        }
+      }
+    }
+  ]
+}

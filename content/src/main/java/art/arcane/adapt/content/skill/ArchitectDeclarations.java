@@ -49,7 +49,6 @@ public final class ArchitectDeclarations {
   public static final Id BLUEPRINT = Id.adapt("architect/blueprint");
   public static final Id MORTAR = Id.adapt("architect/mortar");
 
-  public static final Id FOUNDATION_STEP = Id.adapt("architect.foundation_step");
   public static final Id FOUNDATION_PLACE = Id.adapt("architect.foundation_place");
   public static final Id ELEVATOR_HUM = Id.adapt("architect.elevator_hum");
 
@@ -204,8 +203,7 @@ public final class ArchitectDeclarations {
     declarations.item(BoundRedstoneTorch.ITEM);
     declarations.block(FOUNDATION);
     declarations.block(ELEVATOR);
-    declarations.sound(new SoundDefinition(FOUNDATION_STEP, Id.minecraft("block.amethyst_block.step")));
-    declarations.sound(new SoundDefinition(FOUNDATION_PLACE, Id.minecraft("block.amethyst_block.place")));
+    declarations.sound(new SoundDefinition(FOUNDATION_PLACE, Id.minecraft("block.deepslate.place")));
     declarations.sound(new SoundDefinition(ELEVATOR_HUM, Id.minecraft("block.beacon.ambient")));
     declarations.particle(new ParticleDefinition(CHALK_DUST, "architect_chalk_dust", ParticleDefinition.Motion.DRIFT, 20, 0.1F,
         0.16F, ParticleDefinition.Tint.CALLER, false, ParticleSpec.of(Id.minecraft("white_ash"))));

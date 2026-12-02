@@ -1,13 +1,18 @@
 package art.arcane.adapt.mod.registry.block;
 
 import art.arcane.adapt.api.declare.CustomBlock;
+import art.arcane.adapt.mod.platform.ModConversions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HalfTransparentBlock;
+import net.minecraft.world.level.block.TintedGlassBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -19,16 +24,19 @@ import java.util.Map;
 
 /**
  * A declared block. Integer state properties come from the definition; a face-attached block also has a facing. A
- * scheduled tick removes the block, which is how a placement with a lifetime ends.
+ * scheduled tick removes the block, which is how a placement with a lifetime ends. Sound, occlusion and glass
+ * behaviour follow the vanilla fallback block, so the block feels as it does where the fallback stands in for it.
  */
-public class AdaptBlock extends Block {
+public class AdaptBlock extends AdaptBlockBase {
     private static final ThreadLocal<CustomBlock.Definition<?>> BUILDING = new ThreadLocal<>();
 
     private final CustomBlock.Definition<?> definition;
+    private final boolean glass;
 
     protected AdaptBlock(CustomBlock.Definition<?> definition, BlockBehaviour.Properties properties) {
-        super(properties);
+        super(properties, fallback(definition) instanceof TintedGlassBlock);
         this.definition = definition;
+        this.glass = fallback(definition) instanceof HalfTransparentBlock;
     }
 
     /** The block for {@code definition}; one with block entity data when the definition has a codec. */
@@ -44,6 +52,14 @@ public class AdaptBlock extends Block {
     /** Properties every declared block shares; the factory adds the id and collision. */
     public static BlockBehaviour.Properties properties(CustomBlock.Definition<?> definition) {
         BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().noLootTable();
+        Block fallback = fallback(definition);
+        if (fallback != null) {
+            properties.sound(fallback.defaultBlockState().getSoundType());
+        }
+        if (fallback instanceof HalfTransparentBlock) {
+            properties.isSuffocating((BlockState state, BlockGetter level, BlockPos pos) -> false)
+                    .isRedstoneConductor((BlockState state, BlockGetter level, BlockPos pos) -> false);
+        }
         int light = definition.light();
         if (light > 0) {
             properties.lightLevel((BlockState state) -> light);
@@ -53,10 +69,22 @@ public class AdaptBlock extends Block {
         } else {
             properties.strength(1.5F, 6.0F);
         }
-        if (definition.faceAttached() || !definition.collides()) {
+        boolean fallbackOccludes = fallback == null || fallback.defaultBlockState().canOcclude();
+        if (definition.faceAttached() || !definition.collides() || !definition.occludes() || !fallbackOccludes) {
             properties.noOcclusion();
         }
         return properties;
+    }
+
+    /** The registered vanilla block the definition falls back to, or null. */
+    public static Block fallback(CustomBlock.Definition<?> definition) {
+        return BuiltInRegistries.BLOCK.getOptional(ModConversions.identifier(definition.fallbackBlock())).orElse(null);
+    }
+
+    /** Glass hides the faces it shares with the same block, as vanilla glass does. */
+    @Override
+    public boolean skipRendering(BlockState state, BlockState neighbor, Direction direction) {
+        return (glass && neighbor.is(this)) || super.skipRendering(state, neighbor, direction);
     }
 
     public CustomBlock.Definition<?> definition() {

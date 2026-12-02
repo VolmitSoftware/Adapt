@@ -106,7 +106,7 @@ class AdaptPlayerSaveDebounceTest extends AdaptTestBase {
     AdaptConfig config = mock(AdaptConfig.class);
     AdaptConfig.SqlSettings sqlSettings = mock(AdaptConfig.SqlSettings.class);
     when(config.getSql()).thenReturn(sqlSettings);
-    when(sqlSettings.isEnabled()).thenReturn(false);
+    when(sqlSettings.usesDatabase()).thenReturn(false);
     return config;
   }
 }

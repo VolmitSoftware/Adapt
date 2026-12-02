@@ -14,6 +14,8 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.fx.FxHost;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.fx.SoundCategory;
+import art.arcane.adapt.platform.item.ItemOps;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -22,27 +24,26 @@ import art.arcane.adapt.util.config.TomlCodec;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyFloat;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** The level-up burst: one small burst, no sound of its own, off with its switch or the player's preference. */
+/** The level-up cue's fallback: a ring of item displays, no particles or sound, off with its switch or the player's preference. */
 class ProgressionFxTest {
   private FxHost fx;
   private WorldRef world;
@@ -54,11 +55,19 @@ class ProgressionFxTest {
   void install() {
     AdaptCore core = TestCores.install();
     fx = core.getPlatform().fx();
+    ItemRef icon = mock(ItemRef.class);
+    when(icon.copyWithAmount(anyInt())).thenReturn(icon);
+    ItemOps items = mock(ItemOps.class);
+    when(items.create(any(Id.class), anyInt())).thenReturn(icon);
+    when(core.getPlatform().host().items()).thenReturn(items);
     world = mock(WorldRef.class);
     when(world.uid()).thenReturn(UUID.randomUUID());
     player = mock(PlayerRef.class);
     when(player.uuid()).thenReturn(UUID.randomUUID());
     when(player.location()).thenReturn(new Loc(world, 0D, 64D, 0D));
+    when(player.world()).thenReturn(world);
+    when(world.isLoaded()).thenReturn(true);
+    when(world.players()).thenReturn(List.of());
     data = new PlayerData();
     AdaptPlayer runtime = mock(AdaptPlayer.class);
     when(runtime.getData()).thenReturn(data);
@@ -84,13 +93,11 @@ class ProgressionFxTest {
   }
 
   @Test
-  void aLevelUpDrawsOneSmallBurstAndNoSound() throws Exception {
+  void aLevelUpRaisesARingOfIconsWithNoParticlesOrSound() throws Exception {
     burst("");
 
-    ArgumentCaptor<Integer> counts = ArgumentCaptor.forClass(Integer.class);
-    verify(fx, atLeastOnce()).particle(eq(player), any(ParticleSpec.class), anyDouble(), anyDouble(), anyDouble(),
-        counts.capture(), anyDouble(), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
-    assertThat(counts.getAllValues().stream().mapToInt(Integer::intValue).sum()).isBetween(1, 12);
+    verify(world, times(7)).spawnItemDisplay(any(Loc.class), any(ItemRef.class), any());
+    verifyNoParticles();
     verify(player, never()).playSound(any(Loc.class), any(Id.class), any(SoundCategory.class), anyFloat(), anyFloat());
   }
 
@@ -98,7 +105,7 @@ class ProgressionFxTest {
   void theProgressionParticlesSwitchTurnsTheBurstOff() throws Exception {
     burst("progressionParticlesEnabled = false\n");
 
-    verifyNoParticles();
+    verifyNothingDrawn();
   }
 
   @Test
@@ -107,7 +114,7 @@ class ProgressionFxTest {
 
     burst("");
 
-    verifyNoParticles();
+    verifyNothingDrawn();
   }
 
   private void burst(String toml) throws Exception {
@@ -119,8 +126,14 @@ class ProgressionFxTest {
         call.<Runnable>getArgument(1).run();
         return true;
       });
+      scheduling.when(() -> Tasks.runAt(any(Loc.class), any(Runnable.class), anyInt())).thenReturn(true);
       FxPresets.levelUpBurst(skill, player, 30);
     }
+  }
+
+  private void verifyNothingDrawn() {
+    verifyNoParticles();
+    verify(world, never()).spawnItemDisplay(any(Loc.class), any(ItemRef.class), any());
   }
 
   private void verifyNoParticles() {

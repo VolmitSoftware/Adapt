@@ -285,12 +285,11 @@ public final class SeaborneCues {
             }
         });
         cues.cue("tide_shrine", 1, (CueKit k) -> {
-            if (k.every(4)) {
-                k.sphere(k.brush("adapt:bubble_stream", "minecraft:bubble"), k.anchor(), FieldLookCues.radius(k),
-                        FieldLookCues.across(k, 4.0D, 10, 28), 0.0D, true);
-            }
-            if (k.every(2)) {
-                double spread = FieldLookCues.radius(k) * 0.4D;
+            double radius = FieldLookCues.radius(k);
+            k.mesh(0, Shells.dome(Shells.texture("ripple"), k.anchor(), radius).scroll(k.age() * 0.002D, -k.age() * 0.003D)
+                    .tint(0x6FD3EE).alpha(0.75D * FieldLookCues.rise(k)));
+            if (k.every(6)) {
+                double spread = radius * 0.4D;
                 k.point(k.brush("adapt:tide_glint", "minecraft:glow"), k.at(k.gauss(spread), 0.5D + k.random().nextDouble() * spread * 2.0D,
                         k.gauss(spread)), new Vec3(0.0D, 0.02D, 0.0D));
             }

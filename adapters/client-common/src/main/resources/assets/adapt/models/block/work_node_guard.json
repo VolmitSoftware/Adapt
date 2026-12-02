@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "p": "minecraft:block/polished_deepslate",
+    "particle": "minecraft:block/polished_deepslate",
+    "g": "adapt:block/work_node_guard"
+  },
+  "elements": [
+    {
+      "from": [3, 0, 3],
+      "to": [13, 1, 13],
+      "faces": {
+        "down": {
+          "texture": "#p"
+        },
+        "up": {
+          "texture": "#p"
+        },
+        "north": {
+          "texture": "#p"
+        },
+        "south": {
+          "texture": "#p"
+        },
+        "west": {
+          "texture": "#p"
+        },
+        "east": {
+          "texture": "#p"
+        }
+      }
+    },
+    {
+      "from": [3, 1.01, 3],
+      "to": [13, 1.01, 13],
+      "faces": {
+        "up": {
+          "uv": [3, 3, 13, 13],
+          "texture": "#g"
+        }
+      }
+    }
+  ]
+}

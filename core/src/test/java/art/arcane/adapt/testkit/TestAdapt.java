@@ -1,6 +1,7 @@
 package art.arcane.adapt.testkit;
 
 import art.arcane.adapt.AdaptCore;
+import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptEnvironment;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.addon.AdaptAddon;
@@ -72,6 +73,7 @@ public final class TestAdapt implements AutoCloseable {
   public static TestAdapt start(TestPlatform platform, AdaptAddon... addons) {
     Path data = platform.host().dataDirectory();
     AdaptEnvironment.install(platform.log(), () -> data);
+    useJsonStore();
     List<AddonHandle> handles = new ArrayList<>();
     for (AdaptAddon addon : addons) {
       Engine.addons().handle(HostKeys.key(), addon.namespace()).ifPresent(AddonHandle::uninstall);
@@ -87,6 +89,17 @@ public final class TestAdapt implements AutoCloseable {
       throw failure;
     }
     return adapt;
+  }
+
+  /** The runtime here never opens a database, so profiles stay in json files. */
+  private static void useJsonStore() {
+    try {
+      Field mode = AdaptConfig.SqlSettings.class.getDeclaredField("mode");
+      mode.setAccessible(true);
+      mode.set(AdaptConfig.get().getSql(), AdaptConfig.SqlSettings.Mode.JSON);
+    } catch (ReflectiveOperationException failure) {
+      throw new IllegalStateException("Cannot select the json store", failure);
+    }
   }
 
   private static BuiltinAddon.Entry entry(Class<? extends SimpleSkill<?>> type) {

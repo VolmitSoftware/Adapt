@@ -10,8 +10,11 @@ import art.arcane.adapt.platform.PlatformFamily;
 import art.arcane.adapt.platform.event.AdaptEvent;
 import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.platform.permission.PermissionHost;
+import art.arcane.adapt.util.common.io.StorageMigration;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.LevelResource;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,10 +81,17 @@ public final class ModPlatform {
         scheduler = created;
         permissions = new ModPermissionHost();
         Path dataDirectory = configDirectory.resolve(AdaptModIdentity.ID);
+        Path storageDirectory = running.getWorldPath(LevelResource.ROOT).resolve(AdaptModIdentity.ID).toAbsolutePath().normalize();
         AdaptEnvironment.install(LOG, () -> dataDirectory);
+        AdaptEnvironment.installStorage(() -> storageDirectory);
         host = new ModPlatformHost(running, family, platformName, dataDirectory, LOG, modPresent);
         AdaptEnvironment.bindConfig(new RegistryConfigBinding(host.registries()));
-        platform = assemble();
+        try {
+            StorageMigration.relocate(dataDirectory.resolve("data"), storageDirectory);
+            platform = assemble();
+        } catch (IOException failure) {
+            LOG.error("Adapt will not start: could not move its data from " + dataDirectory.resolve("data") + " to " + storageDirectory, failure);
+        }
     }
 
     /** Server thread, once the server finished starting. */

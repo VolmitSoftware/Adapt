@@ -1,0 +1,55 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "t0": "minecraft:block/note_block",
+    "t1": "adapt:block/elevator_arrows_lit",
+    "particle": "minecraft:block/note_block"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": {
+          "texture": "#t0",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#t0",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#t0",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#t0",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#t0",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#t0",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": {
+          "texture": "#t1",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#t1",
+          "cullface": "up"
+        }
+      }
+    }
+  ]
+}

@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -39,18 +40,25 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.fx.ShellRig;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.display.Billboard;
+import art.arcane.adapt.platform.entity.display.Brightness;
+import art.arcane.adapt.platform.entity.display.ItemDisplayRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Transform;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -67,6 +75,20 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
   private static final int MAX_SHARED_TARGETS_PER_WINDOW = 256;
   private static final long WORK_WINDOW_MILLIS = 50L;
   private static final long MIN_COOLDOWN_MILLIS = 500L;
+  private static final int GLOBE_LIFETIME_TICKS = 40;
+  private static final int GLOBE_GROW_TICKS = 5;
+  private static final int GLOBE_STEP_TICKS = 4;
+  private static final int GLOBE_HOLD_TICKS = 6;
+  private static final int GLOBE_FADE_TICKS = 8;
+  private static final double GLOBE_START_SIZE = 0.3D;
+  private static final double GLOBE_INNER = 0.9D;
+  private static final double GLOBE_DEGREES_PER_STEP = 5D;
+  private static final double ORB_SIZE = 0.8D;
+  private static final double ORB_LIFT = 1.2D;
+  private static final double ORB_FRONT = 0.55D;
+  private static final Id GLOBE_PANEL = Id.minecraft("red_stained_glass");
+  private static final Brightness GLOBE_LIGHT = new Brightness(9, 15);
+  private static final Brightness ORB_LIGHT = new Brightness(15, 15);
   private final Cooldowns cooldowns = cooldowns();
   private final Map<UUID, Boolean> sharingDamage = playerState();
   private final GlobeWorkBudget workBudget = new GlobeWorkBudget(
@@ -241,14 +263,61 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
   private void playBloodWave(Loc chest, LivingRef struck, List<Shared> linked, double range, PlayerRef cause) {
     TragoulCues.play(this, chest, TragOulDeclarations.CUE_BLOOD_WAVE, waveArgs(struck.uuid(), linked, range),
         FxPriority.COMBAT, cause, (FxEmitter tether) -> {
-          for (Shared shared : linked) {
-            Loc at = shared.location();
-            tether.line(Particles.SOUL, at.x(), at.y() + 1.0, at.z(), 3);
+          if (TragoulCues.registered()) {
+            for (Shared shared : linked) {
+              Loc at = shared.location();
+              tether.line(Particles.SOUL, at.x(), at.y() + 1.0, at.z(), 3);
+            }
+            return;
           }
-          if (!TragoulCues.registered()) {
-            playShareShockwave(chest.add(0, -1.0, 0), range, linked.size(), cause);
-          }
+          tether.chord(Sounds.ENTITY_WITHER_SHOOT, 0.4F, 1.6F, Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5F, 0.9F);
+          showGlobe(chest, linked, range, cause);
         });
+  }
+
+  /**
+   * The globe for players whose client does not draw the wave: a faceted shell of blood glass {@code range} wide around
+   * the chest that swells out, holds and shrinks away, and a small blood orb at each mob that shared the hit.
+   */
+  private void showGlobe(Loc chest, List<Shared> linked, double range, PlayerRef cause) {
+    DisplayRig rig = DisplayRig.open(this, chest, range + 48D, GLOBE_LIFETIME_TICKS, FxKind.AESTHETIC, cause,
+        DisplayRig::fallbackViewer);
+    if (rig == null) {
+      return;
+    }
+    ShellRig globe = new ShellRig(rig, range, GLOBE_START_SIZE);
+    int turn = globe.group(Vec3.UP, Math.toRadians(GLOBE_DEGREES_PER_STEP));
+    int counter = globe.group(Vec3.UP, -Math.toRadians(GLOBE_DEGREES_PER_STEP));
+    globe.facets(GLOBE_PANEL, 0.06D, turn, GLOBE_LIGHT, null, null);
+    globe.facets(GLOBE_PANEL, 0.06D, counter, GLOBE_LIGHT, null, null, GLOBE_INNER);
+    ItemRef blood = TragoulBoneHarvest.globe(true);
+    List<ItemDisplayRef> orbs = new ArrayList<>(linked.size());
+    for (Shared shared : linked) {
+      Loc at = shared.location();
+      Vec3 toward = new Vec3(chest.x() - at.x(), 0D, chest.z() - at.z());
+      Vec3 front = toward.lengthSquared() < 1.0E-4D ? Vec3.ZERO : toward.normalize().multiply(ORB_FRONT);
+      Vec3 offset = new Vec3(at.x() - chest.x(), at.y() + ORB_LIFT - chest.y(), at.z() - chest.z()).add(front);
+      ItemDisplayRef orb = rig.item(blood, orb(offset, 0.05D), Billboard.CENTER, ORB_LIGHT);
+      if (orb != null) {
+        orbs.add(orb);
+      }
+    }
+    globe.start(GLOBE_GROW_TICKS, GLOBE_STEP_TICKS);
+    rig.later(2, () -> {
+      for (ItemDisplayRef orb : orbs) {
+        rig.pose(orb, orb(orb.transform().translation(), ORB_SIZE), GLOBE_GROW_TICKS);
+      }
+    });
+    rig.later(2 + GLOBE_GROW_TICKS + GLOBE_HOLD_TICKS, () -> {
+      globe.collapse(GLOBE_FADE_TICKS);
+      for (ItemDisplayRef orb : orbs) {
+        rig.pose(orb, orb(orb.transform().translation(), 0.02D), GLOBE_FADE_TICKS);
+      }
+    });
+  }
+
+  private static Transform orb(Vec3 at, double size) {
+    return new Transform(at, Quat.IDENTITY, new Vec3(size, size, size), Quat.IDENTITY);
   }
 
   private double getRange(int level) {
@@ -279,31 +348,6 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
     int divisor = Math.max(0, sharedTargets) + 1;
     return Math.max(0D, (originalDamage / divisor) + Math.max(0D, bonusDamage));
   }
-
-  private void playShareShockwave(Loc center, double range, int mobsSharedWith, PlayerRef cause) {
-    if (mobsSharedWith <= 0) {
-      return;
-    }
-
-    double inner = range * 0.3D;
-    int ringPoints = Math.max(8, Math.min(24, mobsSharedWith * 4));
-    timeline(center, FxKind.AESTHETIC, cause)
-        .duration(6)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(range + 8)
-        .frame((fx, tick, progress) -> {
-          double radius = inner + ((range - inner) * progress);
-          Rgb ringColor = new Rgb((int) (150 - (120 * progress)), (int) (12 - (7 * progress)), (int) (12 - (7 * progress)));
-          fx.dustRing(ringColor, radius, ringPoints, 1.2F);
-          if (tick == 0) {
-            fx.chord(Sounds.ENTITY_WITHER_SHOOT, 0.4F, 1.6F, Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5F, 0.9F);
-          }
-        })
-        .start();
-  }
-
-
-
 
   @ConfigDescription("Spread your damage among all nearby enemies.")
   protected static class Config extends AdaptationConfig {

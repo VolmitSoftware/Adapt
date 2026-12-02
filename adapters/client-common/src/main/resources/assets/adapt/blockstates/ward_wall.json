@@ -1,0 +1,14 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "adapt:block/ward_wall"
+      }
+    },
+    {
+      "apply": {
+        "model": "adapt:block/ward_wall_frame"
+      }
+    }
+  ]
+}

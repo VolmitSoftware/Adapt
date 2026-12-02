@@ -201,7 +201,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
   boolean queueReset(UUID uuid, String json, File localFile, long purgeGeneration) {
     if (uuid == null || json == null || !acceptingTasks.get()
         || !PlayerDataPurgeGuard.allowsSave(uuid, purgeGeneration)
-        || AdaptConfig.get().getSql().isEnabled()) {
+        || AdaptConfig.get().getSql().usesDatabase()) {
       return false;
     }
 
@@ -327,7 +327,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
   }
 
   public void queueDelete(UUID uuid, File localFile) {
-    if (uuid == null || !acceptingTasks.get() || AdaptConfig.get().getSql().isEnabled()) {
+    if (uuid == null || !acceptingTasks.get() || AdaptConfig.get().getSql().usesDatabase()) {
       return;
     }
 
@@ -364,7 +364,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
   boolean resumeDeleteThenSave(UUID uuid, File localFile, DeleteJournal journal) {
     if (uuid == null || journal == null || !journal.valid()
         || !journal.hasSuccessor() || !acceptingTasks.get()
-        || AdaptConfig.get().getSql().isEnabled()) {
+        || AdaptConfig.get().getSql().usesDatabase()) {
       return false;
     }
 
@@ -429,7 +429,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
 
   private CompletableFuture<SQLManager.TokenMutationResult> submitFencedMutation(
       UUID uuid, File localFile, FencedMutation mutation) {
-    if (!acceptingTasks.get() || !AdaptConfig.get().getSql().isEnabled()) {
+    if (!acceptingTasks.get() || !AdaptConfig.get().getSql().usesDatabase()) {
       return CompletableFuture.failedFuture(
           new IllegalStateException("Fenced SQL mutation is unavailable"));
     }
@@ -659,7 +659,7 @@ public class PlayerDataPersistenceQueue implements AutoCloseable {
   private SaveTarget captureSaveTarget(File localFile) {
     File capturedFile = Objects.requireNonNull(localFile, "Local player data file is required").getAbsoluteFile();
     File recoveryFile = sqlRecoveryFile(capturedFile);
-    if (AdaptConfig.get().getSql().isEnabled()) {
+    if (AdaptConfig.get().getSql().usesDatabase()) {
       SQLManager sqlManager = host.sqlManager();
       return new SqlSaveTarget(sqlManager, recoveryFile);
     }

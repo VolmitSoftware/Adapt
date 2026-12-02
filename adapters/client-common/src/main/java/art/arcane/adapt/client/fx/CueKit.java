@@ -1,6 +1,7 @@
 package art.arcane.adapt.client.fx;
 
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.fx.ParticleData;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -71,6 +72,10 @@ public final class CueKit {
         default ParticleSpec tinted(Id skill, ParticleSpec spec) {
             return spec;
         }
+
+        /** Shows a world mesh under {@code key} for this tick. Nothing by default. */
+        default void mesh(Object key, WorldMeshes.Mesh mesh) {
+        }
     }
 
     static final Sink WORLD = new Sink() {
@@ -129,6 +134,11 @@ public final class CueKit {
         public ParticleSpec tinted(Id skill, ParticleSpec spec) {
             return Palette.tinted(skill, null, spec);
         }
+
+        @Override
+        public void mesh(Object key, WorldMeshes.Mesh mesh) {
+            WorldMeshes.show(key, mesh);
+        }
     };
 
     /** A particle with its tint and visibility, resolved once per tick against what this client can draw. */
@@ -164,6 +174,7 @@ public final class CueKit {
     private final int entityId;
     private final Id skill;
     private final Random random;
+    private Object owner = this;
 
     public CueKit(Sink sink, int age, int lifetime, boolean attached, Vec3 anchor, FxArgs args, int entityId, Id skill,
                   Random random) {
@@ -184,8 +195,10 @@ public final class CueKit {
         if (anchor == null) {
             return null;
         }
-        return new CueKit(WORLD, cue.age(), lifetime, cue.attached(), anchor, cue.args(), cue.entityId(), cue.skill(),
+        CueKit kit = new CueKit(WORLD, cue.age(), lifetime, cue.attached(), anchor, cue.args(), cue.entityId(), cue.skill(),
                 ThreadLocalRandom.current());
+        kit.owner = cue;
+        return kit;
     }
 
     public int age() {
@@ -499,6 +512,23 @@ public final class CueKit {
      */
     public void streak(Brush brush, Vec3 at, Vec3 along) {
         point(brush, at, oriented(brush) ? unit(along, FORWARD) : Vec3.ZERO);
+    }
+
+    /** Shows {@code mesh} this tick as this cue's surface number {@code slot}; shown every tick it moves smoothly. */
+    public void mesh(int slot, WorldMeshes.Mesh mesh) {
+        sink.mesh(new MeshKey(owner, slot), mesh);
+    }
+
+    private record MeshKey(Object owner, int slot) {
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof MeshKey key && key.owner == owner && key.slot == slot;
+        }
+
+        @Override
+        public int hashCode() {
+            return System.identityHashCode(owner) * 31 + slot;
+        }
     }
 
     /** Plays {@code sound} at the anchor. */

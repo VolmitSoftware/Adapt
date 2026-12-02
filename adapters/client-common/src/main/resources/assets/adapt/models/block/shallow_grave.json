@@ -1,0 +1,100 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "d": "minecraft:block/coarse_dirt",
+    "s": "minecraft:block/mossy_cobblestone",
+    "particle": "minecraft:block/coarse_dirt"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 2, 13],
+      "faces": {
+        "down": {
+          "texture": "#d"
+        },
+        "up": {
+          "texture": "#d"
+        },
+        "north": {
+          "texture": "#d"
+        },
+        "south": {
+          "texture": "#d"
+        },
+        "west": {
+          "texture": "#d"
+        },
+        "east": {
+          "texture": "#d"
+        }
+      }
+    },
+    {
+      "from": [3, 2, 2],
+      "to": [13, 4, 12],
+      "faces": {
+        "up": {
+          "texture": "#d"
+        },
+        "north": {
+          "texture": "#d"
+        },
+        "south": {
+          "texture": "#d"
+        },
+        "west": {
+          "texture": "#d"
+        },
+        "east": {
+          "texture": "#d"
+        }
+      }
+    },
+    {
+      "from": [5, 4, 4],
+      "to": [11, 5, 10],
+      "faces": {
+        "up": {
+          "texture": "#d"
+        },
+        "north": {
+          "texture": "#d"
+        },
+        "south": {
+          "texture": "#d"
+        },
+        "west": {
+          "texture": "#d"
+        },
+        "east": {
+          "texture": "#d"
+        }
+      }
+    },
+    {
+      "from": [5, 0, 13],
+      "to": [11, 9, 15],
+      "faces": {
+        "down": {
+          "texture": "#s"
+        },
+        "up": {
+          "texture": "#s"
+        },
+        "north": {
+          "texture": "#s"
+        },
+        "south": {
+          "texture": "#s"
+        },
+        "west": {
+          "texture": "#s"
+        },
+        "east": {
+          "texture": "#s"
+        }
+      }
+    }
+  ]
+}

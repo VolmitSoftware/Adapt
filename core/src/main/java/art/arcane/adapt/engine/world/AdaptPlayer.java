@@ -128,7 +128,7 @@ public class AdaptPlayer extends TickedObject {
     UUID playerId = p.uuid();
     long loadGeneration = PlayerDataPurgeGuard.generation(playerId);
     boolean purged = PlayerDataPurgeGuard.isPurged(playerId);
-    boolean sqlEnabled = AdaptConfig.get().getSql().isEnabled();
+    boolean sqlEnabled = AdaptConfig.get().getSql().usesDatabase();
     persistenceFenceRequired = sqlEnabled;
     if (sqlEnabled && (prefetchedData == null || !prefetchedData.isOwned())) {
       throw new IllegalStateException("SQL-backed player runtime requires claimed persistence ownership for "
@@ -185,7 +185,7 @@ public class AdaptPlayer extends TickedObject {
     File f = getPlayerDataFile(uuid);
     File deleteMarker = PlayerDataPersistenceQueue.deleteMarkerFile(f);
     PlayerDataPersistenceQueue persistenceQueue = AdaptCore.get().getPlayerDataPersistenceQueue();
-    boolean sqlEnabled = AdaptConfig.get().getSql().isEnabled();
+    boolean sqlEnabled = AdaptConfig.get().getSql().usesDatabase();
     if (deleteMarker.exists() && !sqlEnabled) {
       PlayerDataPersistenceQueue.DeleteJournal journal = PlayerDataPersistenceQueue.readDeleteJournal(deleteMarker);
       if (!journal.valid()) {
@@ -363,7 +363,7 @@ public class AdaptPlayer extends TickedObject {
   }
 
   static LoadedPlayerData claimPlayerData(UUID uuid) {
-    if (!AdaptConfig.get().getSql().isEnabled()) {
+    if (!AdaptConfig.get().getSql().usesDatabase()) {
       PlayerData loaded = loadPlayerData(uuid);
       if (LOAD_FAILURE_GUARD.contains(uuid)) {
         throw new IllegalStateException(
@@ -542,7 +542,7 @@ public class AdaptPlayer extends TickedObject {
   }
 
   static File getPlayerDataFile(UUID uuid) {
-    return AdaptEnvironment.dataFile("data", "players", uuid.toString() + ".json");
+    return AdaptEnvironment.storageFile("players", uuid.toString() + ".json");
   }
 
   static PlayerTransferPort transferPort() {
@@ -644,7 +644,7 @@ public class AdaptPlayer extends TickedObject {
     File playerDataFile = getPlayerDataFile(uuid);
 
     if (pendingDataDeletion || PlayerDataPurgeGuard.isPurged(uuid)) {
-      if (!AdaptConfig.get().getSql().isEnabled()) {
+      if (!AdaptConfig.get().getSql().usesDatabase()) {
         queueDelete(uuid, playerDataFile);
       }
       return;
@@ -663,7 +663,7 @@ public class AdaptPlayer extends TickedObject {
     synchronized (this) {
       CompletableFuture<Void> checkpoint = pendingCheckpoint.get();
       boolean carriesCheckpoint = queue != null && checkpoint != null && !checkpoint.isDone();
-      if (AdaptConfig.get().getSql().isEnabled()) {
+      if (AdaptConfig.get().getSql().usesDatabase()) {
         FencedPlayerSnapshot snapshot = capturePersistenceSnapshot(false);
         if (snapshot == null) {
           AdaptLog.warn("Skipping unfenced SQL player data save for " + uuid);
@@ -714,7 +714,7 @@ public class AdaptPlayer extends TickedObject {
     CompletableFuture<Void> pending = pendingCheckpoint.get();
     CompletableFuture<Void> acknowledged = pending != null && !pending.isDone() ? pending : new CompletableFuture<>();
     File file = getPlayerDataFile(owner);
-    if (!AdaptConfig.get().getSql().isEnabled()) {
+    if (!AdaptConfig.get().getSql().usesDatabase()) {
       String json = data.toJson(false);
       pendingCheckpoint.set(acknowledged);
       writeCheckpoint(acknowledged, () -> queue.checkpoint(owner, json, file, purgeGeneration));
@@ -799,7 +799,7 @@ public class AdaptPlayer extends TickedObject {
     UUID uuid = player.uuid();
     if (replacement == null || pendingDataDeletion
         || !PlayerDataPurgeGuard.allowsSave(uuid, purgeGeneration)
-        || AdaptConfig.get().getSql().isEnabled()) {
+        || AdaptConfig.get().getSql().usesDatabase()) {
       return false;
     }
 

@@ -20,6 +20,7 @@ package art.arcane.adapt.content.adaptation.architect;
 
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -206,7 +207,7 @@ public class ArchitectFoundation extends SimpleAdaptation<ArchitectFoundation.Co
 
     if (power != startPower) {
       float pitch = (float) (0.8D + (0.8D * (power / (double) Math.max(1, getConfig().maxBlocks))));
-      cue(location, FxCue.of(ArchitectDeclarations.Cues.FOUNDATION_FORM), FxPriority.TRAIL, FxKind.AESTHETIC, p,
+      cue(location, new FxCue(ArchitectDeclarations.Cues.FOUNDATION_FORM, FxArgs.builder().number("pitch", pitch).build()), FxPriority.TRAIL, FxKind.AESTHETIC, p,
           (FxEmitter fallback) -> fallback
               .dustRing(new Rgb(120, 255, 200), 0.6D, 12, 0.8F)
               .sound(Sounds.BLOCK_DEEPSLATE_PLACE, 0.7f, pitch));

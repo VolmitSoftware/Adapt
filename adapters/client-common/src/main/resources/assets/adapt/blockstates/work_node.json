@@ -1,0 +1,1616 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "face": "0",
+        "type": "0"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_guard",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "type": "1"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_collection",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "type": "2"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_deposit",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "type": "3"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_harvest",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "type": "4"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_lumber",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "type": "5"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_breaker",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "type": "6"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_pasture",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "type": "7"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_input",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "type": "8"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_filter",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "type": "9"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_fishing",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "1"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_white",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "2"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_orange",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "3"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_magenta",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "4"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_light_blue",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "5"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_yellow",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "6"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_lime",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "7"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_pink",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "8"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_gray",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "9"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_light_gray",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "10"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_cyan",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "11"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_purple",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "12"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_blue",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "13"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_brown",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "14"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_green",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "15"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_red",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "0",
+        "channel": "16"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_black",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "type": "0"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_guard"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "type": "1"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_collection"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "type": "2"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_deposit"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "type": "3"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_harvest"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "type": "4"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_lumber"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "type": "5"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_breaker"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "type": "6"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_pasture"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "type": "7"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_input"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "type": "8"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_filter"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "type": "9"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_fishing"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "1"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_white"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "2"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_orange"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "3"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_magenta"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "4"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_light_blue"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "5"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_yellow"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "6"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_lime"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "7"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_pink"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "8"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_gray"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "9"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_light_gray"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "10"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_cyan"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "11"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_purple"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "12"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_blue"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "13"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_brown"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "14"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_green"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "15"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_red"
+      }
+    },
+    {
+      "when": {
+        "face": "1",
+        "channel": "16"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_black"
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "type": "0"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_guard",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "type": "1"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_collection",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "type": "2"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_deposit",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "type": "3"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_harvest",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "type": "4"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_lumber",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "type": "5"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_breaker",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "type": "6"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_pasture",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "type": "7"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_input",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "type": "8"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_filter",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "type": "9"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_fishing",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "1"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_white",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "2"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_orange",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "3"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_magenta",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "4"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_light_blue",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "5"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_yellow",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "6"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_lime",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "7"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_pink",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "8"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_gray",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "9"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_light_gray",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "10"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_cyan",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "11"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_purple",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "12"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_blue",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "13"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_brown",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "14"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_green",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "15"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_red",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "2",
+        "channel": "16"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_black",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "type": "0"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_guard",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "type": "1"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_collection",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "type": "2"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_deposit",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "type": "3"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_harvest",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "type": "4"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_lumber",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "type": "5"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_breaker",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "type": "6"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_pasture",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "type": "7"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_input",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "type": "8"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_filter",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "type": "9"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_fishing",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "1"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_white",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "2"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_orange",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "3"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_magenta",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "4"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_light_blue",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "5"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_yellow",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "6"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_lime",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "7"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_pink",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "8"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_gray",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "9"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_light_gray",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "10"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_cyan",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "11"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_purple",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "12"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_blue",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "13"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_brown",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "14"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_green",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "15"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_red",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "3",
+        "channel": "16"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_black",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "type": "0"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_guard",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "type": "1"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_collection",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "type": "2"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_deposit",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "type": "3"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_harvest",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "type": "4"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_lumber",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "type": "5"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_breaker",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "type": "6"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_pasture",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "type": "7"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_input",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "type": "8"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_filter",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "type": "9"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_fishing",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "1"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_white",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "2"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_orange",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "3"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_magenta",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "4"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_light_blue",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "5"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_yellow",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "6"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_lime",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "7"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_pink",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "8"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_gray",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "9"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_light_gray",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "10"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_cyan",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "11"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_purple",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "12"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_blue",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "13"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_brown",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "14"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_green",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "15"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_red",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "4",
+        "channel": "16"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_black",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "type": "0"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_guard",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "type": "1"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_collection",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "type": "2"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_deposit",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "type": "3"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_harvest",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "type": "4"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_lumber",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "type": "5"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_breaker",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "type": "6"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_pasture",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "type": "7"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_input",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "type": "8"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_filter",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "type": "9"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_fishing",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "1"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_white",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "2"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_orange",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "3"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_magenta",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "4"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_light_blue",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "5"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_yellow",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "6"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_lime",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "7"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_pink",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "8"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_gray",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "9"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_light_gray",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "10"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_cyan",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "11"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_purple",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "12"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_blue",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "13"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_brown",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "14"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_green",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "15"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_red",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "5",
+        "channel": "16"
+      },
+      "apply": {
+        "model": "adapt:block/work_node_rim_black",
+        "x": 90,
+        "y": 90
+      }
+    }
+  ]
+}

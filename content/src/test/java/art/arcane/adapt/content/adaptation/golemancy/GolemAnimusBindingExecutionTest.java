@@ -15,6 +15,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Sounds;
@@ -45,7 +46,6 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
-import art.arcane.adapt.platform.fx.SoundCategory;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
@@ -311,7 +311,8 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
       String refusal = "Not enough experience: binding this golem costs 1 levels and you have 0";
       assertThat(ritual.shown).containsExactly(refusal);
       assertThat(ritual.shownRaw).containsExactly(C.RED + refusal);
-      verify(ritual.owner).playSound(any(Loc.class), eq(Sounds.ENTITY_VILLAGER_NO), any(SoundCategory.class), anyFloat(), anyFloat());
+      ritual.effects.verify(() -> Fx.sound(eq(ritual.learned), eq(ritual.owner), any(Loc.class), eq(Sounds.ENTITY_VILLAGER_NO),
+          anyFloat(), anyFloat(), eq(FxKind.FUNCTIONAL)));
       assertThat(ritual.pulses).isEmpty();
       verify(ritual.held, never()).setAmount(anyInt());
       verify(ritual.owner, never()).giveExpLevels(anyInt());
@@ -349,7 +350,8 @@ class GolemAnimusBindingExecutionTest extends AdaptTestBase {
       ritual.finish();
 
       assertThat(ritual.shown).containsExactly("Not enough experience: binding this golem costs 1 levels and you have 0");
-      verify(ritual.owner).playSound(any(Loc.class), eq(Sounds.ENTITY_VILLAGER_NO), any(SoundCategory.class), anyFloat(), anyFloat());
+      ritual.effects.verify(() -> Fx.sound(eq(ritual.learned), eq(ritual.owner), any(Loc.class), eq(Sounds.ENTITY_VILLAGER_NO),
+          anyFloat(), anyFloat(), eq(FxKind.FUNCTIONAL)));
       ritual.assertReturnedOnce();
       verify(ritual.owner, never()).giveExpLevels(anyInt());
       verify(ritual.registry, never()).bind(any(), any(), any(), any());

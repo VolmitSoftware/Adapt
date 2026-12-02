@@ -64,7 +64,7 @@ public class RedisSync implements AutoCloseable {
       .build();
 
   public RedisSync() {
-    if (!AdaptConfig.get().getRedis().isEnabled() || !AdaptConfig.get().getSql().isEnabled()) {
+    if (!AdaptConfig.get().getRedis().isEnabled() || !AdaptConfig.get().getSql().usesDatabase()) {
       redisClient = null;
       pubSub = null;
       staging = new DisabledTransferStaging();
